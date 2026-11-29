@@ -308,8 +308,11 @@ async function loadFinanceRequests() {
     message.textContent = "Finance records are not visible to this account. Check finance permissions and database access policies.";
     return;
   }
-
+  
+  console.log("FINANCE REQUESTS:", data);
   const [
+
+    
     { data: canVerify, error: verifyError },
     { data: canApprove, error: approveError }
   ] = await Promise.all([
