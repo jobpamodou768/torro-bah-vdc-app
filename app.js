@@ -312,7 +312,7 @@ async function loadFinanceRequests() {
   console.log("FINANCE REQUESTS:", data);
   const [
 
-    
+  
     { data: canVerify, error: verifyError },
     { data: canApprove, error: approveError }
   ] = await Promise.all([
