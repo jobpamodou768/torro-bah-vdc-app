@@ -2155,25 +2155,31 @@ $("#confirmApplicantApproval").addEventListener("click", async () => {
   await approveApplicant(selectedApplicantAccountId, $("#confirmApplicantApproval"));
 });
 
-$("#loginForm").addEventListener("submit", async event => {
+window.handleLoginSubmit = async event => {
   event.preventDefault();
   const email = $("#loginEmail").value.trim();
   const password = $("#loginPassword").value;
-
-  showLoginMessage("Signing in...");
-
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    showLoginMessage("Sign-in failed: " + error.message);
-    return;
+  if (!email || !password) {
+    showLoginMessage("Enter both your email address and password.");
+    return false;
   }
-
-  await openUserAccount(data.user);
-});
+  showLoginMessage("Signing in...");
+  const submitButton = $("#loginForm button[type='submit']");
+  if (submitButton) submitButton.disabled = true;
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) {
+      showLoginMessage("Sign-in failed: " + error.message);
+      return false;
+    }
+    await openUserAccount(data.user);
+  } catch (error) {
+    showLoginMessage("Sign-in could not complete: " + (error?.message || String(error)));
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
+  return false;
+};
 
 $("#signOutBtn").addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();
