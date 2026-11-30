@@ -191,7 +191,44 @@
       <h3>Action receipts & notifications</h3>
       <p class="hint">Receipts are permanent records. Rejection receipts are also delivered here to the original requester.</p>
       <div id="financeReceiptsList" class="records-list"></div>
-    </section>
+    <section class="currency-admin" aria-labelledby="currencyAdminTitle">
+        <h3 id="currencyAdminTitle">VDC currencies & exchange rates</h3>
+        <p class="hint">Configure currencies for this VDC. Currency changes and exchange-rate records are controlled by finance permissions. Exchange rates are append-only.</p>
+        <div id="currencyAdminMessage" class="notice" role="status">Loading currency settings...</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="currencyCatalogSelect">Currency to enable</label>
+            <select id="currencyCatalogSelect"></select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button type="button" id="enableCurrencyBtn" class="secondary">Enable currency</button>
+          </div>
+          <div class="field">
+            <label for="mainCurrencySelect">VDC main currency</label>
+            <select id="mainCurrencySelect"></select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button type="button" id="saveMainCurrencyBtn" class="secondary">Save main currency</button>
+          </div>
+        </div>
+        <h4>Record a new exchange rate</h4>
+        <p class="hint">Enter how many target-currency units equal one source-currency unit. The database preserves each rate as a historical record.</p>
+        <div class="form-grid">
+          <div class="field"><label for="rateSourceCurrency">From currency</label><select id="rateSourceCurrency"></select></div>
+          <div class="field"><label for="rateTargetCurrency">To currency</label><select id="rateTargetCurrency"></select></div>
+          <div class="field"><label for="exchangeRateValue">Rate</label><input id="exchangeRateValue" type="number" min="0.00000001" step="any" inputmode="decimal"></div>
+          <div class="field"><label for="exchangeRateEffectiveAt">Effective date & time</label><input id="exchangeRateEffectiveAt" type="datetime-local"></div>
+          <div class="field"><label for="exchangeRateSource">Rate source</label><input id="exchangeRateSource" type="text" maxlength="160" placeholder="e.g. bank, exchange bureau, official source"></div>
+          <div class="field"><label for="exchangeRateReference">Reference note (optional)</label><input id="exchangeRateReference" type="text" maxlength="240"></div>
+        </div>
+        <div class="form-actions"><button type="button" id="saveExchangeRateBtn" class="secondary">Record exchange rate</button></div>
+        <h4>Enabled currencies</h4>
+        <div id="enabledCurrenciesList" class="records-list"></div>
+        <h4>Exchange-rate history</h4>
+        <div id="exchangeRatesList" class="records-list"></div>
+      </section></section>
 
     <section id="workspace" class="panel">
       <div class="section-heading">
