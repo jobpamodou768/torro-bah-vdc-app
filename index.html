@@ -159,7 +159,8 @@
         <h3 id="financeAccountsTitle">VDC bank accounts & cashbooks</h3>
         <p class="hint">Each account or cashbook has its own currency. Only enabled VDC currencies can be selected. Opening balances are recorded in that account's currency.</p>
         <div id="financeAccountsMessage" class="notice" role="status">Loading VDC accounts...</div>
-        <div class="form-grid">
+        <form id="bankAccountForm" class="record-form">
+          <div class="form-grid">
           <div class="field full"><h4>Register a bank account</h4></div>
           <div class="field"><label for="bankAccountName">Account label *</label><input id="bankAccountName" maxlength="120" required></div>
           <div class="field"><label for="bankAccountBankName">Bank name *</label><input id="bankAccountBankName" maxlength="160" required></div>
@@ -168,9 +169,9 @@
           <div class="field"><label for="bankAccountCurrency">Currency *</label><select id="bankAccountCurrency" required></select></div>
           <div class="field"><label for="bankAccountOpeningBalance">Opening balance *</label><input id="bankAccountOpeningBalance" type="number" min="0" step="0.01" value="0" required></div>
           <div class="field"><label for="bankAccountOpeningDate">Opening date</label><input id="bankAccountOpeningDate" type="date"></div>
-          <div class="field full"><button type="submit" form="bankAccountForm" id="saveBankAccountBtn" class="secondary">Save bank account</button></div>
-        </div>
-        <form id="bankAccountForm" hidden></form>
+          <div class="field full"><button type="submit" id="saveBankAccountBtn" class="secondary">Save bank account</button></div>
+          </div>
+        </form>
         <h4>Register a cashbook</h4>
         <form id="cashbookForm" class="record-form">
           <div class="form-grid">
