@@ -316,28 +316,7 @@ async function loadFinanceRequests() {
   const financeActorIds = [...new Set((data || []).flatMap(row =>
     [row.requested_by, row.verified_by, row.approved_by, row.rejected_by].filter(Boolean)
   ))];
-  if (financeActorIds.length) {
-    const { data: actorMembers, error: actorLookupError } = await supabaseClient
-      .from("members").select("id, user_id, full_name")
-      .eq("vdc_id", currentVdcId).in("user_id", financeActorIds);
-    if (!actorLookupError && actorMembers?.length) {
-      const actorMemberIds = actorMembers.map(member => member.id);
-      const { data: actorRoles, error: actorRoleError } = await supabaseClient
-        .from("member_role_assignments").select("member_id, roles(role_name)")
-        .eq("vdc_id", currentVdcId).eq("is_active", true)
-        .in("member_id", actorMemberIds);
-      for (const member of actorMembers) {
-        const roleNames = !actorRoleError
-          ? [...new Set((actorRoles || []).filter(row => row.member_id === member.id)
-              .map(row => row.roles?.role_name).filter(Boolean))]
-          : [];
-        financeActorLabels.set(member.user_id, [
-          member.full_name || "Name unavailable",
-          roleNames.join(", ") || "VDC role not available"
-        ].join(" — "));
-      }
-    }
-  }
+  if (financeActorIds.length) await loadFinanceActorLabels(financeActorIds);
   const [
     { data: canVerify, error: verifyError },
     { data: canApprove, error: approveError },
@@ -493,23 +472,15 @@ function financeActorLabel(userId) {
 async function loadFinanceActorLabels(userIds) {
   const ids = [...new Set((userIds || []).filter(Boolean))];
   if (!ids.length || !currentVdcId) return;
-  const { data: actorMembers, error: memberError } = await supabaseClient
-    .from("members").select("id, user_id, full_name")
-    .eq("vdc_id", currentVdcId).in("user_id", ids);
-  if (memberError || !actorMembers?.length) return;
-  const memberIds = actorMembers.map(member => member.id);
-  const { data: actorRoles, error: roleError } = await supabaseClient
-    .from("member_role_assignments").select("member_id, roles(role_name)")
-    .eq("vdc_id", currentVdcId).eq("is_active", true)
-    .in("member_id", memberIds);
-  for (const member of actorMembers) {
-    const roleNames = !roleError
-      ? [...new Set((actorRoles || []).filter(row => row.member_id === member.id)
-          .map(row => row.roles?.role_name).filter(Boolean))]
-      : [];
-    financeActorLabels.set(member.user_id, [
-      member.full_name || "Name unavailable",
-      roleNames.join(", ") || "VDC role not available"
+  const { data, error } = await supabaseClient.rpc("get_financial_actor_labels", {
+    target_vdc_id: currentVdcId,
+    target_user_ids: ids
+  });
+  if (error) return;
+  for (const actor of data || []) {
+    financeActorLabels.set(actor.user_id, [
+      actor.full_name || "Name unavailable",
+      actor.role_names || "VDC role not available"
     ].join(" — "));
   }
 }
