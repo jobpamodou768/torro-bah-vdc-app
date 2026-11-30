@@ -12,6 +12,33 @@ const supabaseClient = window.supabase.createClient(
  
 );
 const $ = s => document.querySelector(s);
+
+// Register login immediately, before optional modules initialise.
+window.handleLoginSubmit = async event => {
+  event.preventDefault();
+  const email = $("#loginEmail").value.trim();
+  const password = $("#loginPassword").value;
+  if (!email || !password) {
+    showLoginMessage("Enter both your email address and password.");
+    return false;
+  }
+  showLoginMessage("Signing in...");
+  const submitButton = $("#loginForm button[type='submit']");
+  if (submitButton) submitButton.disabled = true;
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) {
+      showLoginMessage("Sign-in failed: " + error.message);
+      return false;
+    }
+    await openUserAccount(data.user);
+  } catch (error) {
+    showLoginMessage("Sign-in could not complete: " + (error?.message || String(error)));
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
+  return false;
+};
 const STORAGE_KEY_BASE = "torroBahVdcPreviewRecordsV1";
 let STORAGE_KEY = STORAGE_KEY_BASE;
 
@@ -2155,31 +2182,7 @@ $("#confirmApplicantApproval").addEventListener("click", async () => {
   await approveApplicant(selectedApplicantAccountId, $("#confirmApplicantApproval"));
 });
 
-window.handleLoginSubmit = async event => {
-  event.preventDefault();
-  const email = $("#loginEmail").value.trim();
-  const password = $("#loginPassword").value;
-  if (!email || !password) {
-    showLoginMessage("Enter both your email address and password.");
-    return false;
-  }
-  showLoginMessage("Signing in...");
-  const submitButton = $("#loginForm button[type='submit']");
-  if (submitButton) submitButton.disabled = true;
-  try {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (error) {
-      showLoginMessage("Sign-in failed: " + error.message);
-      return false;
-    }
-    await openUserAccount(data.user);
-  } catch (error) {
-    showLoginMessage("Sign-in could not complete: " + (error?.message || String(error)));
-  } finally {
-    if (submitButton) submitButton.disabled = false;
-  }
-  return false;
-};
+
 
 $("#signOutBtn").addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();
