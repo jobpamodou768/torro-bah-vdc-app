@@ -632,15 +632,19 @@ async function loadFinanceTransactions() {
     const statusLabel = String(t.status || "").replace(/_/g, " ");
     const money = `${escapeHtml(t.currency)} ${Number(t.amount).toLocaleString()}`;
     const actions = [];
-    if (t.status === "pending_verification" && allowed.verify_payments) {
+    const txApprovals = financeTransactionApprovalCache.get(t.id) || [];
+    const currentIsCreator = t.created_by === currentUser?.id;
+    const currentIsVerifier = txApprovals.some(a => a.approval_stage === "verification" && a.officer_id === currentUser?.id);
+    const currentIsApprover = txApprovals.some(a => a.approval_stage === "approval" && a.officer_id === currentUser?.id);
+    if (t.status === "pending_verification" && allowed.verify_payments && !currentIsCreator) {
       actions.push('<button type="button" class="secondary" data-tx-action="verify">Verify</button>');
       actions.push('<button type="button" class="danger" data-tx-action="verification-reject">Reject</button>');
     }
-    if (t.status === "pending_approval") {
+    if (t.status === "pending_approval" && !currentIsCreator && !currentIsVerifier) {
       if (allowed.approve_payments) actions.push('<button type="button" class="primary" data-tx-action="approve">Approve</button>');
       if (allowed.reject_payments) actions.push('<button type="button" class="danger" data-tx-action="approval-reject">Reject</button>');
     }
-    if (t.status === "approved" && allowed.manage_finances) {
+    if (t.status === "approved" && allowed.manage_finances && !currentIsCreator && !currentIsVerifier && !currentIsApprover) {
       actions.push('<button type="button" class="primary" data-tx-action="post">Post to ledger</button>');
     }
     const history = (financeTransactionApprovalCache.get(t.id) || []).map(a =>
