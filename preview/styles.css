@@ -255,3 +255,15 @@ body>*{position:relative;z-index:1}
   dialog[open]{position:static!important;display:block!important;border:0!important;box-shadow:none!important;max-width:none!important;width:100%!important}
   dialog[open] button{display:none!important}
 }
+
+
+/* Role-based workspace restrictions must override component display rules. */
+#financeAccountsSection[hidden],
+#currencyAdminSection[hidden],
+#paymentRequestEntrySection[hidden],
+#financeTransactionEntrySection[hidden],
+#recordForm[hidden],
+#bankAccountForm[hidden],
+#cashbookForm[hidden] {
+  display: none !important;
+}
