@@ -246,6 +246,7 @@ async function openUserAccount(user) {
   $("#signOutBtn").hidden = false;
   await initializeUserContext(user);
   populateRoles();
+  await initializeMembershipPanel();
   await initializeApprovalPanel(user);
   await initializeFinancePanel();
 }
@@ -297,6 +298,134 @@ async function initializeUserContext(user) {
       : []
   );
 }
+
+
+// MEMBERSHIP & OFFICERS
+let canViewMembership=false,canManageMembership=false,canApproveMembership=false;
+let membershipMembers=[],membershipApplications=[],membershipVerifications=[],membershipRoles=[],membershipAssignments=[];
+let selectedMembershipApplicationId=null;
+async function membershipPermission(permission){
+ if(!currentVdcId)return false;
+ const {data,error}=await supabaseClient.rpc("has_vdc_permission",{requested_permission:permission,target_vdc_id:currentVdcId});
+ return !error&&data===true;
+}
+async function initializeMembershipPanel(){
+ if(!currentVdcId){$("#membershipMessage").textContent="Your VDC could not be identified.";return;}
+ const [view,manage,approve]=await Promise.all([membershipPermission("view_members"),membershipPermission("manage_members"),membershipPermission("approve_members")]);
+ canViewMembership=view;canManageMembership=manage;canApproveMembership=approve;
+ $("#membershipTab").hidden=!view;
+ if(!view){$("#membershipMessage").textContent="Your account cannot view the membership register.";return;}
+ $("#newMembershipApplicationBtn").hidden=!manage;$("#officerAppointmentForm").hidden=!manage;
+ $("#membershipApplicationsSection").hidden=!(manage||approve);
+ $("#membershipMessage").textContent="Membership access verified. Applications require separate Secretary General and Chairperson decisions.";
+ await Promise.all([loadMembershipMembers(),loadMembershipApplications(),loadMembershipRoles(),loadOfficerAssignments()]);
+}
+function renderMembershipMembers(){
+ const q=($("#membershipSearch").value||"").trim().toLowerCase();
+ const rows=membershipMembers.filter(m=>[m.full_name,m.membership_id,m.phone,m.email,m.category,m.status].join(" ").toLowerCase().includes(q));
+ $("#membersList").innerHTML=rows.length?rows.map(m=>`
+ <details class="record-card membership-card"><summary><strong>${escapeHtml(m.full_name)}</strong><small>${escapeHtml(m.membership_id||"Membership number pending")} • ${escapeHtml(m.status||"Unknown")}</small></summary>
+ <div class="membership-detail-grid"><div><small>Category</small><span>${escapeHtml(m.category||"—")}</span></div><div><small>Phone</small><span>${escapeHtml(m.phone||"—")}</span></div><div><small>Email</small><span>${escapeHtml(m.email||"—")}</span></div><div><small>Residential status</small><span>${escapeHtml(m.residential_status||"—")}</span></div><div><small>Current residence</small><span>${escapeHtml(m.current_residence||"—")}</span></div><div><small>Registration date</small><span>${escapeHtml(m.registration_date||"—")}</span></div></div></details>`).join(""):`<p class="hint">No member records match this search.</p>`;
+ const sel=$("#appointmentMember");
+ if(sel){const approved=membershipMembers.filter(m=>m.status==="approved");sel.innerHTML=approved.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.full_name)} — ${escapeHtml(m.membership_id||"No ID")}</option>`).join("")||`<option value="">No approved members</option>`;}
+}
+async function loadMembershipMembers(){
+ const {data,error}=await supabaseClient.from("members").select("id,full_name,phone,email,category,status,membership_id,residential_status,current_residence,registration_date").eq("vdc_id",currentVdcId).order("membership_id");
+ if(error){$("#membershipMessage").textContent="Could not load the membership register. Check access policies.";return;}
+ membershipMembers=data||[];renderMembershipMembers();
+}
+function renderMembershipApplications(){
+ const list=$("#membershipApplicationsList");
+ if(!membershipApplications.length){list.innerHTML=`<p class="hint">No membership applications have been submitted.</p>`;return;}
+ list.innerHTML=membershipApplications.map(app=>{
+  const vs=membershipVerifications.filter(v=>v.application_id===app.id);
+  const s=vs.find(v=>v.officer_role==="secretary"),c=vs.find(v=>v.officer_role==="chairperson");
+  return `<article class="record-card"><div class="meta"><strong>${escapeHtml(app.full_name)}</strong><small>${escapeHtml((app.application_status||"pending").toUpperCase())} • ${escapeHtml(app.category)} • ${escapeHtml(app.submitted_at?new Date(app.submitted_at).toLocaleDateString():"Date unavailable")}</small></div>
+  <div class="membership-verification-summary"><span>Secretary: ${escapeHtml(s?.decision||"Awaiting")}</span><span>Chairperson: ${escapeHtml(c?.decision||"Awaiting")}</span></div><button type="button" class="secondary" data-review-membership="${escapeHtml(app.id)}">View application</button></article>`;
+ }).join("");
+}
+async function loadMembershipApplications(){
+ if(!canManageMembership&&!canApproveMembership)return;
+ const {data,error}=await supabaseClient.from("membership_applications").select("id,full_name,phone,email,category,residential_status,current_residence,village_connection,application_status,submitted_at,rejection_reason,submitted_by").eq("vdc_id",currentVdcId).order("submitted_at",{ascending:false});
+ if(error){$("#membershipApplicationsList").innerHTML=`<p class="hint">Could not load applications. Check access policies.</p>`;return;}
+ membershipApplications=data||[];
+ if(membershipApplications.length){
+  const ids=membershipApplications.map(a=>a.id);
+  const result=await supabaseClient.from("membership_verifications").select("id,application_id,officer_role,decision,comments,verified_by,verified_at").in("application_id",ids);
+  if(result.error){$("#membershipApplicationsList").innerHTML=`<p class="hint">Verification history could not be loaded.</p>`;return;}
+  membershipVerifications=result.data||[];
+ }else membershipVerifications=[];
+ renderMembershipApplications();
+}
+function openMembershipReview(id){
+ const app=membershipApplications.find(a=>a.id===id);if(!app)return;selectedMembershipApplicationId=id;
+ const fields=[["Full name",app.full_name],["Phone",app.phone],["Email",app.email],["Category",app.category],["Residential status",app.residential_status],["Current residence",app.current_residence],["Village connection",app.village_connection],["Submitted",app.submitted_at?new Date(app.submitted_at).toLocaleString():null],["Status",app.application_status],["Rejection reason",app.rejection_reason]];
+ $("#membershipReviewDetails").innerHTML=fields.map(([k,v])=>`<div class="finance-receipt-row"><strong>${escapeHtml(k)}</strong><span>${escapeHtml(v||"—")}</span></div>`).join("");
+ const vs=membershipVerifications.filter(v=>v.application_id===id);
+ $("#membershipVerificationStatus").innerHTML=["secretary","chairperson"].map(role=>{
+  const v=vs.find(x=>x.officer_role===role);
+  return `<article class="record-card"><strong>${role==="secretary"?"Secretary General":"Chairperson"}</strong><small>${escapeHtml(v?.decision||"Awaiting decision")}</small>${v?.comments?`<p>${escapeHtml(v.comments)}</p>`:""}</article>`;
+ }).join("");
+ const own=currentRoleCodes.has("secretary_general")&&!currentRoleCodes.has("chairperson")?"secretary":currentRoleCodes.has("chairperson")&&!currentRoleCodes.has("secretary_general")?"chairperson":null;
+ const already=own&&vs.some(v=>v.officer_role===own),allowed=canApproveMembership&&app.application_status==="pending"&&!!own&&!already;
+ $("#approveMembershipApplication").hidden=!allowed;$("#rejectMembershipApplication").hidden=!allowed;
+ $("#membershipDecisionComments").value="";$("#membershipDecisionComments").disabled=!allowed;
+ $("#membershipReviewMessage").textContent=app.application_status!=="pending"?"This application already has a final decision.":!own?"This account cannot submit an independent decision.":already?"Your decision is recorded; the other officer must review.":"Review all details before deciding.";
+ $("#membershipReviewDialog").showModal();
+}
+async function recordMembershipDecision(decision){
+ if(!selectedMembershipApplicationId)return;
+ const comments=$("#membershipDecisionComments").value.trim();
+ if(decision==="rejected"&&!comments){$("#membershipReviewMessage").textContent="A written rejection reason is required.";return;}
+ const btn=decision==="approved"?$("#approveMembershipApplication"):$("#rejectMembershipApplication");btn.disabled=true;
+ const {data,error}=await supabaseClient.rpc("record_membership_verification",{p_application_id:selectedMembershipApplicationId,p_decision:decision,p_comments:comments||null});
+ btn.disabled=false;if(error){$("#membershipReviewMessage").textContent="Decision not recorded: "+error.message;return;}
+ const id=selectedMembershipApplicationId;
+ await Promise.all([loadMembershipApplications(),loadMembershipMembers()]);
+ if(data==="pending"){openMembershipReview(id);$("#membershipReviewMessage").textContent="Your decision is recorded. The other officer must complete the review.";}
+ else{$("#membershipReviewDialog").close();selectedMembershipApplicationId=null;}
+}
+async function loadMembershipRoles(){
+ const {data,error}=await supabaseClient.from("roles").select("id,role_code,role_name").eq("is_active",true).order("role_name");
+ if(error){$("#officerAssignmentsList").innerHTML=`<p class="hint">Could not load officer roles.</p>`;return;}
+ membershipRoles=(data||[]).filter(r=>r.role_code!=="system_admin");
+ $("#appointmentRole").innerHTML=membershipRoles.map(r=>`<option value="${escapeHtml(r.id)}">${escapeHtml(r.role_name)}</option>`).join("");$("#appointmentStartDate").value=today();
+}
+async function loadOfficerAssignments(){
+ const {data,error}=await supabaseClient.from("member_role_assignments").select("id,member_id,role_id,start_date,end_date,is_active,notes").eq("vdc_id",currentVdcId).order("start_date",{ascending:false});
+ if(error){$("#officerAssignmentsList").innerHTML=`<p class="hint">Could not load officer appointments.</p>`;return;}
+ membershipAssignments=data||[];const mm=new Map(membershipMembers.map(m=>[m.id,m])),rr=new Map(membershipRoles.map(r=>[r.id,r]));
+ $("#officerAssignmentsList").innerHTML=membershipAssignments.length?membershipAssignments.map(a=>{
+  const m=mm.get(a.member_id),r=rr.get(a.role_id);
+  return `<article class="record-card"><div class="meta"><strong>${escapeHtml(m?.full_name||"Member unavailable")}</strong><small>${escapeHtml(r?.role_name||"Role unavailable")} • ${a.is_active?"Active":"Ended"} • From ${escapeHtml(a.start_date||"unspecified")}${a.end_date?" to "+escapeHtml(a.end_date):""}</small></div>${a.notes?`<p class="hint">${escapeHtml(a.notes)}</p>`:""}</article>`;
+ }).join(""):`<p class="hint">No officer appointments have been recorded yet.</p>`;
+}
+async function submitMembershipApplication(e){
+ e.preventDefault();if(!canManageMembership||!currentVdcId||!currentUser?.id)return;
+ const btn=$("#membershipApplicationForm").querySelector('button[type="submit"]');btn.disabled=true;
+ const {error}=await supabaseClient.from("membership_applications").insert({full_name:$("#applicationFullName").value.trim(),phone:$("#applicationPhone").value.trim()||null,email:$("#applicationEmail").value.trim()||null,category:$("#applicationCategory").value,residential_status:$("#applicationResidentialStatus").value||null,current_residence:$("#applicationResidence").value.trim()||null,village_connection:$("#applicationVillageConnection").value.trim()||null,application_status:"pending",vdc_id:currentVdcId,submitted_by:currentUser.id,applicant_user_id:null});
+ btn.disabled=false;if(error){$("#membershipApplicationMessage").textContent="Application not saved: "+error.message;return;}
+ $("#membershipApplicationForm").reset();$("#membershipApplicationDialog").close();await loadMembershipApplications();
+}
+async function submitOfficerAppointment(e){
+ e.preventDefault();if(!canManageMembership||!currentVdcId)return;
+ const memberId=$("#appointmentMember").value,roleId=$("#appointmentRole").value;if(!memberId||!roleId)return;
+ const btn=$("#officerAppointmentForm").querySelector('button[type="submit"]');btn.disabled=true;
+ const {error}=await supabaseClient.from("member_role_assignments").insert({member_id:memberId,role_id:roleId,vdc_id:currentVdcId,start_date:$("#appointmentStartDate").value||today(),end_date:$("#appointmentEndDate").value||null,is_active:true,notes:$("#appointmentNotes").value.trim()||null});
+ btn.disabled=false;if(error){$("#membershipMessage").textContent="Appointment not saved: "+error.message;return;}
+ $("#officerAppointmentForm").reset();$("#appointmentStartDate").value=today();$("#membershipMessage").textContent="Officer appointment recorded.";await loadOfficerAssignments();
+}
+$("#refreshMembershipBtn").addEventListener("click",async()=>{await Promise.all([loadMembershipMembers(),loadMembershipApplications(),loadMembershipRoles(),loadOfficerAssignments()]);});
+$("#membershipSearch").addEventListener("input",renderMembershipMembers);
+$("#newMembershipApplicationBtn").addEventListener("click",()=>{$("#membershipApplicationForm").reset();$("#membershipApplicationDialog").showModal();});
+$("#closeMembershipApplication").addEventListener("click",()=>$("#membershipApplicationDialog").close());
+$("#cancelMembershipApplication").addEventListener("click",()=>$("#membershipApplicationDialog").close());
+$("#membershipApplicationForm").addEventListener("submit",submitMembershipApplication);
+$("#membershipApplicationsList").addEventListener("click",e=>{const b=e.target.closest("[data-review-membership]");if(b)openMembershipReview(b.dataset.reviewMembership);});
+$("#closeMembershipReview").addEventListener("click",()=>$("#membershipReviewDialog").close());
+$("#approveMembershipApplication").addEventListener("click",()=>recordMembershipDecision("approved"));
+$("#rejectMembershipApplication").addEventListener("click",()=>recordMembershipDecision("rejected"));
+$("#officerAppointmentForm").addEventListener("submit",submitOfficerAppointment);
 
 async function initializeApprovalPanel(user) {
   const tab = $("#approvalsTab");
