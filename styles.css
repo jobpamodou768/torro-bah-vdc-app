@@ -235,3 +235,23 @@ body>*{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){
   .quick-card{transition:none}
 }
+
+/* Finance request review, decision review and permanent receipts */
+.finance-review{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.finance-review summary{cursor:pointer;color:var(--vdc-primary-dark);font-weight:750;padding:7px 0}
+.finance-detail-grid,.finance-receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.finance-detail-grid>div,.finance-receipt-row{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fbfcfb;min-width:0}
+.finance-detail-grid .wide{grid-column:1/-1}
+.finance-detail-grid strong,.finance-receipt-row strong{font-size:11px;color:var(--muted)}
+.finance-detail-grid span,.finance-receipt-row span{font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.finance-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.finance-receipt-card{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.finance-receipt-card .meta{min-width:0}
+#financeSubmissionDialog,#financeReceiptDialog{max-width:650px}
+#financeDecisionReview{margin:12px 0}
+@media(max-width:560px){.finance-detail-grid,.finance-receipt-grid{grid-template-columns:1fr}.finance-receipt-card button{width:100%}}
+@media print{
+  body>*:not(dialog){display:none!important}
+  dialog[open]{position:static!important;display:block!important;border:0!important;box-shadow:none!important;max-width:none!important;width:100%!important}
+  dialog[open] button{display:none!important}
+}
