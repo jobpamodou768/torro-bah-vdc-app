@@ -559,6 +559,8 @@ function transactionAccountLabel(row, type) {
 }
 
 async function loadFinanceTransactions() {
+  if (!$("#transactionDate").value) $("#transactionDate").value = today();
+  if (!$("#transferDate").value) $("#transferDate").value = today();
   const message = $("#financeTransactionsMessage");
   const list = $("#financeTransactionsList");
   if (!message || !list || !currentVdcId) return;
