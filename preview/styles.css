@@ -285,3 +285,25 @@ body>*{position:relative;z-index:1}
 #membershipApplicationsSection[hidden],#officerAppointmentForm[hidden],#newMembershipApplicationBtn[hidden]{display:none!important}
 #membershipReviewDialog .button-row{display:flex;flex-wrap:wrap;gap:9px}
 @media(max-width:560px){.membership-detail-grid{grid-template-columns:1fr}#membershipReviewDialog .button-row button{width:100%}}
+
+
+/* Clear, page-based module navigation */
+.module-subnav{
+ display:flex;gap:8px;overflow-x:auto;padding:8px 0 14px;margin:4px 0 14px;
+ border-bottom:1px solid var(--line);scrollbar-width:thin
+}
+.module-subtab{
+ flex:0 0 auto;border:1px solid var(--line);border-radius:10px;
+ background:#f8faf8;color:var(--ink);padding:10px 13px;
+ font-size:13px;font-weight:700;white-space:nowrap
+}
+.module-subtab.active{background:var(--vdc-primary-dark);border-color:var(--vdc-primary-dark);color:#fff}
+.module-subtab[hidden]{display:none!important}
+.module-subpage{padding-top:2px}
+.module-subpage[hidden]{display:none!important}
+.module-subpage>h3:first-child{margin-top:4px}
+#membershipGroupsSection .notice{margin-top:12px}
+@media(max-width:560px){
+ .module-subnav{margin-left:-2px;margin-right:-2px}
+ .module-subtab{padding:10px 12px}
+}
