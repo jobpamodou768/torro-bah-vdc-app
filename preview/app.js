@@ -337,6 +337,7 @@ let membershipMembers=[],membershipApplications=[],membershipVerifications=[],me
 let selectedMembershipApplicationId=null;
 let canViewGroups=false,canManageGroups=false,canApproveGroupAppointments=false;
 let vdcGroups=[],vdcGroupMemberships=[];
+let selectedVdcGroupId=null;
 
 async function membershipPermission(permission){
  if(!currentVdcId)return false;
@@ -396,7 +397,7 @@ async function loadVdcGroups(){
  const memberMap=new Map(membershipMembers.map(m=>[m.id,m])),counts=new Map();
  vdcGroupMemberships.filter(x=>x.approval_status==="approved"&&x.is_active).forEach(x=>counts.set(x.group_id,(counts.get(x.group_id)||0)+1));
  groupsList.innerHTML=vdcGroups.length?vdcGroups.map(g=>`
-  <article class="record-card group-card"><div class="meta"><strong>${escapeHtml(g.group_name)}</strong><small>${escapeHtml(String(g.group_category||"group").replace(/_/g," "))} • ${escapeHtml(g.status)} • ${counts.get(g.id)||0} approved member(s)</small><p>${escapeHtml(g.description||"No description recorded.")}</p>${g.mandate?`<small>Mandate: ${escapeHtml(g.mandate)}</small>`:""}</div></article>`).join(""):`<p class="empty-state">No groups have been registered yet.</p>`;
+  <button type="button" class="record-card group-card group-card-button" data-open-group="${escapeHtml(g.id)}"><span class="meta"><strong>${escapeHtml(g.group_name)}</strong><small>${escapeHtml(String(g.group_category||"group").replace(/_/g," "))} • ${escapeHtml(g.status)} • ${counts.get(g.id)||0} approved member(s)</small><span class="group-card-description">${escapeHtml(g.description||"No description recorded.")}</span>${g.mandate?`<small>Mandate: ${escapeHtml(g.mandate)}</small>`:""}<span class="group-card-open-hint">Tap to view group members and details →</span></span></button>`).join(""):`<p class="empty-state">No groups have been registered yet.</p>`;
  const activeGroups=vdcGroups.filter(g=>g.status==="active");
  $("#groupMemberGroup").innerHTML=activeGroups.map(g=>`<option value="${escapeHtml(g.id)}">${escapeHtml(g.group_name)}</option>`).join("")||'<option value="">No active groups</option>';
  const approvedMembers=membershipMembers.filter(m=>m.status==="approved");
@@ -412,6 +413,19 @@ async function loadVdcGroups(){
  $("#groupHistoryList").innerHTML=history.length?history.map(card).join(""):`<p class="empty-state">No completed group membership decisions yet.</p>`;
  message.textContent="Group access verified. Group membership appointments require independent Chairperson approval.";
 }
+function renderVdcGroupDetail(groupId){
+ const group=vdcGroups.find(g=>g.id===groupId);if(!group)return;selectedVdcGroupId=groupId;
+ const esc=escapeHtml,records=vdcGroupMemberships.filter(x=>x.group_id===groupId);
+ const current=records.filter(x=>x.approval_status==="approved"&&x.is_active&&(!x.end_date||x.end_date>=today()));
+ const history=records.filter(x=>x.approval_status!=="pending"&&current.indexOf(x)===-1);
+ const nameFor=x=>{const m=membershipMembers.find(y=>y.id===x.member_id);return m?m.full_name:(x.external_member_name||"Member details unavailable");};
+ const cardFor=x=>{const m=membershipMembers.find(y=>y.id===x.member_id);let s="<article class=\"group-person-card\"><strong>"+esc(nameFor(x))+"</strong><small>"+esc((m&&m.membership_id)||"Membership ID unavailable")+" • "+esc(x.position||"Member")+"</small><span>Start: "+esc(x.start_date||"Not recorded")+" • End: "+esc(x.end_date||"Not specified")+"</span>";if(x.notes)s+="<p>"+esc(x.notes)+"</p>";return s+"</article>";};
+ $("#groupDetailSummary").innerHTML="<h3>"+esc(group.group_name)+"</h3><p>"+esc(String(group.group_category||"group").replace(/_/g," "))+" • "+esc(group.status)+"</p><p>"+esc(group.description||"No description recorded.")+"</p>"+(group.mandate?"<p><strong>Mandate:</strong> "+esc(group.mandate)+"</p>":"")+"<div class=\"group-detail-count\">"+current.length+" current approved member(s)</div>";
+ $("#groupDetailMembers").innerHTML=current.length?current.map(cardFor).join(""):"<p class=\"empty-state\">No current approved members are recorded in this group.</p>";
+ $("#groupDetailHistory").innerHTML=history.length?history.map(x=>{const m=membershipMembers.find(y=>y.id===x.member_id);return "<article class=\"group-person-card\"><strong>"+esc(nameFor(x))+"</strong><small>"+esc(x.position||"Member")+" • "+esc(String(x.approval_status||"").toUpperCase())+"</small><span>Start: "+esc(x.start_date||"Not recorded")+" • End: "+esc(x.end_date||"Not specified")+"</span>"+(x.approval_notes?"<p>Decision: "+esc(x.approval_notes)+"</p>":"")+(x.notes?"<p>"+esc(x.notes)+"</p>":"")+"</article>";}).join(""):"<p class=\"empty-state\">No previous group membership records.</p>";
+ $("#groupRegisterWorkspace").hidden=true;$("#groupDetailPage").hidden=false;
+}
+function closeVdcGroupDetail(){selectedVdcGroupId=null;$("#groupDetailPage").hidden=true;$("#groupRegisterWorkspace").hidden=false;}
 async function createVdcGroup(event){
  event.preventDefault();if(!canManageGroups)return;
  const name=$("#vdcGroupName").value.trim();
@@ -449,7 +463,12 @@ async function decideGroupMembership(id,decision,button){
 }
 $("#vdcGroupForm").addEventListener("submit",createVdcGroup);
 $("#vdcGroupMemberForm").addEventListener("submit",submitGroupMembership);
-$("#membershipGroupsSection").addEventListener("click",async e=>{const b=e.target.closest("[data-group-decision]");if(b)await decideGroupMembership(b.dataset.groupMembershipId,b.dataset.groupDecision,b);});
+$("#membershipGroupsSection").addEventListener("click",async e=>{
+ const open=e.target.closest("[data-open-group]");if(open){renderVdcGroupDetail(open.dataset.openGroup);return;}
+ if(e.target.closest("#backToGroupsBtn")){closeVdcGroupDetail();return;}
+ if(e.target.closest("#addMemberToCurrentGroupBtn")){const id=selectedVdcGroupId;closeVdcGroupDetail();if(id)$("#groupMemberGroup").value=id;$("#vdcGroupMemberForm").scrollIntoView({behavior:"smooth",block:"start"});$("#groupMemberPerson").focus();return;}
+ const b=e.target.closest("[data-group-decision]");if(b)await decideGroupMembership(b.dataset.groupMembershipId,b.dataset.groupDecision,b);
+});
 
 async function loadMembershipMembers(){
  const {data,error}=await supabaseClient.from("members").select("id,full_name,phone,email,category,status,membership_id,residential_status,current_residence,registration_date").eq("vdc_id",currentVdcId).order("membership_id");
