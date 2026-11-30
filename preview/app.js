@@ -383,7 +383,7 @@ async function recordMembershipDecision(decision){
  btn.disabled=false;if(error){$("#membershipReviewMessage").textContent="Decision not recorded: "+error.message;return;}
  const id=selectedMembershipApplicationId;
  await Promise.all([loadMembershipApplications(),loadMembershipMembers()]);
- if(data==="pending"){openMembershipReview(id);$("#membershipReviewMessage").textContent="Your decision is recorded. The other officer must complete the review.";}
+ if(data==="pending"){$("#membershipReviewDialog").close();openMembershipReview(id);$("#membershipReviewMessage").textContent="Your decision is recorded. The other officer must complete the review.";}
  else{$("#membershipReviewDialog").close();selectedMembershipApplicationId=null;}
 }
 async function loadMembershipRoles(){
