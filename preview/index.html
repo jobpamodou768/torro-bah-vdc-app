@@ -685,6 +685,17 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+window.addEventListener("error", function(event) {
+  const box = document.getElementById("loginMessage");
+  if (box) box.textContent = "App startup error: " + (event.message || "A script failed to load") +
+    (event.filename ? " (" + event.filename.split("/").pop() + ":" + event.lineno + ")" : "");
+});
+window.addEventListener("unhandledrejection", function(event) {
+  const box = document.getElementById("loginMessage");
+  if (box) box.textContent = "App startup error: " + (event.reason && event.reason.message ? event.reason.message : String(event.reason));
+});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
