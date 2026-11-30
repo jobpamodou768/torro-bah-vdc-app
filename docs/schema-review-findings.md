@@ -133,3 +133,11 @@ The first frontend identity lookup used direct member/role table queries, which 
 - Production PWA cache handling now deletes only its own cache family (and the known legacy v19 cache) and caches only same-origin GET requests. It no longer clears unrelated app caches on the shared GitHub Pages origin.
 - A fresh GitHub Actions run for the latest branch head has not yet been observed. The previous automated checks passed on an earlier commit; the workflow now includes regression checks for these additional safeguards.
 - The preview app has not been deployed to a separate path/origin and does not yet have its preview-specific `config.js`. No browser tests have been performed.
+
+
+### Separation-of-duties stage correction
+
+A further review against the database policy and agreed governance caught an important distinction: the Secretary General's `verify_payments` authority includes rejecting a request at the verification stage; the separate `reject_payments` permission is for rejection at the Chairperson's final-approval stage. The UI was corrected accordingly:
+- `pending_verification`: both Confirm verification and Reject request require `mayVerifyPayments`.
+- `pending_approval`: Confirm approval requires `mayApprovePayments`; Reject request requires the separate `mayRejectPayments`.
+A static regression check now enforces this distinction. This preserves the Secretary General's limited permission set and prevents rejection rights at final approval from being inferred from verification or approval rights.
