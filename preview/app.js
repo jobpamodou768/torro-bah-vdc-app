@@ -12,7 +12,7 @@ const supabaseClient = window.supabase.createClient(
  
 );
 const $ = s => document.querySelector(s);
-const STORAGE_KEY_BASE = "torroBahVdcRecordsV1";
+const STORAGE_KEY_BASE = "torroBahVdcPreviewRecordsV1";
 let STORAGE_KEY = STORAGE_KEY_BASE;
 
 const templates = [
