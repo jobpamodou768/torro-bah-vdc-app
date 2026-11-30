@@ -157,3 +157,21 @@ No VDC or Auth users were added to preview, no real exchange rate was entered, a
 - Currency disablement now fails closed if the currency is the VDC main currency, is used by an active bank account/cashbook, has open payment requests or unposted/awaiting-decision transactions, or has a currently active delegation/approval limit.
 - Transaction submission and posting now take a share lock on the VDC's enabled-currency rows and recheck both source and destination currencies. This prevents a currency from being disabled concurrently while the transaction is being submitted or posted.
 - These changes are applied to preview and committed as the migration matching preview version `20261130130155`.
+
+## Currency administration UI checkpoint — 30 November 2026, 13:07 UTC
+
+- Added a finance-workspace currency administration panel in `index.html` and `app.js`.
+- It reads the active ISO currency catalogue, the VDC's enabled currencies, and the configured main currency.
+- Officers without the VDC-scoped `manage_finances` permission can view the available settings but cannot change them.
+- Authorised finance officers can enable a currency, set the VDC main currency only from the enabled list, and record directional exchange rates with an effective date/time, source and optional reference.
+- Exchange-rate history is displayed read-only; the UI does not offer editing or deletion.
+- The existing payment-request form remains explicitly GMD-only for now. This avoids silently switching the live request workflow to another currency before its end-to-end currency handling is implemented.
+- GitHub Actions validation run `46425199364` completed successfully after the UI changes. It checked JavaScript syntax, finance UI safeguards, section structure and unique HTML IDs.
+- No production deployment, production migration, VDC currency setting, exchange rate or test transaction was created.
+
+### Next implementation items
+
+1. Add currency selection and amount formatting to bank-account and cashbook administration, with database-backed currency validation.
+2. Implement transaction creation/review UI for income, expenditure and transfers, including FX quote selection and a visible immutable rate snapshot.
+3. Update receipt and report presentation to display source/destination amounts, currencies, rate, source and effective timestamp.
+4. Add synthetic preview VDC membership and Auth accounts, then run role-separated browser tests and negative permission tests.
