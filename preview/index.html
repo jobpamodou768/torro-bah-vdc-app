@@ -77,6 +77,7 @@
 
     <nav class="tabs" aria-label="Main sections">
       <button class="tab active" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="membership" id="membershipTab" hidden>Membership & officers</button>
       <button class="tab" data-tab="approvals" id="approvalsTab" hidden>Account approvals</button>
       <button class="tab" data-tab="finance" id="financeTab" hidden>Finance</button>
       <button class="tab" data-tab="workspace">Officer toolkit</button>
@@ -140,6 +141,45 @@
       </div>
 
       <p class="hint">These modules will be activated as they are developed and connected to secure accounts and the database.</p>
+    </section>
+
+    <section id="membership" class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">VDC GOVERNANCE</p><h2>Membership & officers</h2></div>
+        <button type="button" id="refreshMembershipBtn" class="secondary">Refresh</button>
+      </div>
+      <p id="membershipMessage" class="notice" role="status">Checking membership permissions...</p>
+
+      <section id="membershipRegisterSection">
+        <div class="section-heading">
+          <div><h3>Membership register</h3><p class="hint">Approved members and their permanent membership numbers.</p></div>
+          <button type="button" id="newMembershipApplicationBtn" class="primary" hidden>Register applicant</button>
+        </div>
+        <input id="membershipSearch" type="search" placeholder="Search name, membership number, phone">
+        <div id="membersList" class="records-list"></div>
+      </section>
+
+      <section id="membershipApplicationsSection">
+        <h3>Membership applications</h3>
+        <p class="hint">An application is approved only after separate approval by the Secretary General and Chairperson. A rejection must include a written reason.</p>
+        <div id="membershipApplicationsList" class="records-list"></div>
+      </section>
+
+      <section id="officerAppointmentsSection">
+        <h3>Officer appointments</h3>
+        <p class="hint">Officer appointments are separate from committee/group membership.</p>
+        <form id="officerAppointmentForm" class="record-form" hidden>
+          <div class="form-grid">
+            <div class="field"><label for="appointmentMember">VDC member</label><select id="appointmentMember" required></select></div>
+            <div class="field"><label for="appointmentRole">Officer role</label><select id="appointmentRole" required></select></div>
+            <div class="field"><label for="appointmentStartDate">Start date</label><input id="appointmentStartDate" type="date" required></div>
+            <div class="field"><label for="appointmentEndDate">End date (optional)</label><input id="appointmentEndDate" type="date"></div>
+            <div class="field full"><label for="appointmentNotes">Appointment reference / notes</label><textarea id="appointmentNotes" rows="2" maxlength="1000"></textarea></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="primary">Record appointment</button></div>
+        </form>
+        <div id="officerAssignmentsList" class="records-list"></div>
+      </section>
     </section>
 
     <section id="approvals" class="panel">
@@ -394,6 +434,49 @@
 
     <footer>VDC MANAGEMENT SYSTEM <span>•</span> Version 1.1 prototype</footer>
   </main>
+
+  <dialog id="membershipApplicationDialog" aria-labelledby="membershipApplicationTitle">
+    <div class="dialog-head"><h2 id="membershipApplicationTitle">Register membership applicant</h2>
+      <button type="button" id="closeMembershipApplication" class="icon-btn" aria-label="Close">×</button></div>
+    <p class="hint">Enter the applicant's details accurately. This creates a pending application, not an approved membership.</p>
+    <form id="membershipApplicationForm" class="record-form">
+      <div class="form-grid">
+        <div class="field full"><label for="applicationFullName">Full name *</label><input id="applicationFullName" required maxlength="180"></div>
+        <div class="field"><label for="applicationPhone">Phone number</label><input id="applicationPhone" type="tel" maxlength="40"></div>
+        <div class="field"><label for="applicationEmail">Email address</label><input id="applicationEmail" type="email" maxlength="180"></div>
+        <div class="field"><label for="applicationCategory">Membership category *</label>
+          <select id="applicationCategory" required>
+            <option value="resident_community_member">Resident community member</option>
+            <option value="non_resident_community_member">Non-resident community member</option>
+            <option value="vdc_executive_member">VDC executive member</option>
+            <option value="departmental_officer">Departmental officer</option>
+          </select>
+        </div>
+        <div class="field"><label for="applicationResidentialStatus">Residential status</label>
+          <select id="applicationResidentialStatus"><option value="">Not specified</option><option>Resident</option><option>Non-resident</option></select>
+        </div>
+        <div class="field full"><label for="applicationResidence">Current residence</label><input id="applicationResidence" maxlength="180"></div>
+        <div class="field full"><label for="applicationVillageConnection">Village connection / supporting information</label><textarea id="applicationVillageConnection" rows="3" maxlength="2000"></textarea></div>
+      </div>
+      <p id="membershipApplicationMessage" class="hint" role="status"></p>
+      <div class="button-row"><button type="button" id="cancelMembershipApplication" class="secondary">Cancel</button><button type="submit" class="primary">Submit for verification</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="membershipReviewDialog" aria-labelledby="membershipReviewTitle">
+    <div class="dialog-head"><h2 id="membershipReviewTitle">Review membership application</h2>
+      <button type="button" id="closeMembershipReview" class="icon-btn" aria-label="Close">×</button></div>
+    <div id="membershipReviewDetails" class="finance-receipt-grid"></div>
+    <h3>Independent officer verifications</h3>
+    <div id="membershipVerificationStatus" class="records-list"></div>
+    <label for="membershipDecisionComments">Comments / rejection reason</label>
+    <textarea id="membershipDecisionComments" rows="3" maxlength="2000"></textarea>
+    <p id="membershipReviewMessage" class="hint" role="status"></p>
+    <div class="button-row">
+      <button type="button" id="rejectMembershipApplication" class="danger">Reject application</button>
+      <button type="button" id="approveMembershipApplication" class="primary">Verify and approve</button>
+    </div>
+  </dialog>
 
   <dialog id="applicantDialog">
     <div class="dialog-head">
