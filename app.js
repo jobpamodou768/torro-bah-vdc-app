@@ -459,6 +459,8 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
 
 let pendingFinanceDecision = null;
 
+const financeRequestsReviewed = new Set();
+
 async function showFinanceRequestDetails(requestId) {
   const dialog = $("#financeDetailDialog");
   const body = $("#financeDetailBody");
@@ -506,6 +508,7 @@ async function showFinanceRequestDetails(requestId) {
   body.innerHTML = fields.map(([label, value]) =>
     `<div class="detail-row"><small>${escapeHtml(label)}</small><div>${escapeHtml(value === null || value === undefined || value === "" ? "—" : String(value))}</div></div>`
   ).join("");
+  financeRequestsReviewed.add(requestId);
 
   const { data: decisions, error: historyError } = await supabaseClient
     .from("financial_approvals")
@@ -537,6 +540,11 @@ $("#financeRequestsList").addEventListener("click", event => {
   if (!button) return;
 
   const action = button.dataset.financeAction;
+  if (!financeRequestsReviewed.has(button.dataset.requestId)) {
+    $("#financeMessage").textContent = "Review the complete request details and action history before making a decision.";
+    showFinanceRequestDetails(button.dataset.requestId);
+    return;
+  }
   const rejected = action.endsWith("rejected");
   const stage = action.startsWith("verification") || action === "verified"
     ? "verification"
