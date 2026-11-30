@@ -42,7 +42,7 @@ jobs:
             'has_vdc_financial_permission',
             'requested_permission: "reject_payments"',
             'mayRejectPayments ?',
-            'roles(role_name)',
+            'get_financial_actor_labels',
             'financeActorLabel(data.actor_user_id)',
             'async function openFinancialReceipt(data)',
             'await openFinancialReceipt(receipt);',
