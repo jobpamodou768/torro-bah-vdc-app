@@ -127,3 +127,27 @@ These functions have not yet been changed. The current payment-request and trans
 The posting function also still assumes GMD for cashbooks and posts the same amount to both transfer ledger legs. Cross-currency transfers remain disabled until source/destination amount fields, exchange-rate snapshot references, currency-aware posting, and atomic two-leg ledger posting are implemented together.
 
 No preview VDC was seeded, no Auth user was created, no exchange rate was entered, and no production object was modified by this checkpoint.
+
+## Preview implementation checkpoint — 30 November 2026, 12:59 UTC
+
+The preview implementation has progressed beyond the initial foundation:
+
+- The currency foundation migration is now ordered before the follow-up preview migrations, and the manually applied foundation is reconciled in preview migration history.
+- Cross-currency transfer snapshot fields are present on `financial_transactions`: destination amount/currency, exchange-rate record ID, exact rate, effective timestamp, source and reference.
+- Database constraints require transfer destination details. Same-currency transfers require equal amounts and rate 1; cross-currency transfers require a recorded positive rate snapshot.
+- A database trigger validates that the destination currency is enabled for the VDC, the referenced rate belongs to the same VDC and has the correct source/target direction, and the destination amount matches the rate rounded to the destination currency's minor-unit precision.
+- Approval-limit, delegation and approval validation now compare amounts only within the matching currency. The 11 inspected finance/delegation functions no longer contain GMD-only code paths.
+- Transaction submission now reads the currency configured on both bank accounts and cashbooks. Posting writes the source ledger leg using the source amount/currency and the destination leg using the destination amount/currency.
+- The preview health advisor currently reports no findings. The security advisor still reports the same 5 RLS-enabled tables without policies (intentional inaccessible tables) and 15 authenticated-callable SECURITY DEFINER functions requiring code-level review; this work did not claim those warnings were resolved.
+- The database migrations for this work are committed on `feature/finance-review-receipts` and their version numbers match the preview migration history.
+
+### Still required before enabling non-GMD finance
+
+- Add explicit checks at submission/posting time that source and destination currencies remain enabled, including safe behavior if a VDC disables a currency after a draft was created.
+- Review currency disablement rules so open requests, active accounts, delegations and approval limits cannot become stranded.
+- Add currency settings, exchange-rate, bank-account/cashbook and transaction UI support.
+- Add receipt and reporting display of the transaction currency and immutable FX snapshot.
+- Create synthetic preview VDC members/accounts and test the full Treasurer → Secretary General verification → Chairperson approval/rejection → independent posting/audit workflow, including cross-currency rounding, stale/wrong-direction rates, failed ledger-leg rollback and reversals.
+- Review all migration files and the preview migration history before any deployment to production.
+
+No VDC or Auth users were added to preview, no real exchange rate was entered, and production remains unchanged. The app is not yet ready to process non-GMD payments or cross-currency transfers.
