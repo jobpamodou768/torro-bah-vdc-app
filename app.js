@@ -489,6 +489,30 @@ function financeActorLabel(userId) {
     ? (financeActorLabels.get(userId) || "Name unavailable — " + String(userId).slice(0, 8))
     : "Not recorded";
 }
+
+async function loadFinanceActorLabels(userIds) {
+  const ids = [...new Set((userIds || []).filter(Boolean))];
+  if (!ids.length || !currentVdcId) return;
+  const { data: actorMembers, error: memberError } = await supabaseClient
+    .from("members").select("id, user_id, full_name")
+    .eq("vdc_id", currentVdcId).in("user_id", ids);
+  if (memberError || !actorMembers?.length) return;
+  const memberIds = actorMembers.map(member => member.id);
+  const { data: actorRoles, error: roleError } = await supabaseClient
+    .from("member_role_assignments").select("member_id, roles(role_name)")
+    .eq("vdc_id", currentVdcId).eq("is_active", true)
+    .in("member_id", memberIds);
+  for (const member of actorMembers) {
+    const roleNames = !roleError
+      ? [...new Set((actorRoles || []).filter(row => row.member_id === member.id)
+          .map(row => row.roles?.role_name).filter(Boolean))]
+      : [];
+    financeActorLabels.set(member.user_id, [
+      member.full_name || "Name unavailable",
+      roleNames.join(", ") || "VDC role not available"
+    ].join(" — "));
+  }
+}
 let financeSubmissionConfirmed = false;
 
 function financeField(label, value) {
@@ -519,6 +543,7 @@ $("#confirmFinanceSubmission")?.addEventListener("click", () => {
 
 function openFinancialReceipt(data) {
   if (!data) return;
+  await loadFinanceActorLabels([data.actor_user_id, data.recipient_user_id]);
   const snap = data.request_snapshot || {};
   $("#financeReceiptTitle").textContent = "Financial action receipt";
   $("#financeReceiptDetails").innerHTML = [
@@ -528,8 +553,6 @@ function openFinancialReceipt(data) {
     financeField("Request title", snap.request_title),
     financeField("Purpose", snap.purpose),
     financeField("Amount", (snap.currency || "GMD") + " " + Number(snap.amount || 0).toLocaleString()),
-    financeField("Actor", financeActorLabel(data.actor_user_id)),
-    financeField("Recipient", financeActorLabel(data.recipient_user_id)),
     financeField("Actor", financeActorLabel(data.actor_user_id)),
     financeField("Recipient", financeActorLabel(data.recipient_user_id)),
     financeField("Decision", data.action_decision || "Submitted"),
@@ -553,6 +576,9 @@ async function loadFinancialReceipts() {
     list.innerHTML = '<p class="hint">Receipts are temporarily unavailable for this account.</p>';
     return;
   }
+  await loadFinanceActorLabels((data || []).flatMap(receipt =>
+    [receipt.actor_user_id, receipt.recipient_user_id]
+  ));
   list.innerHTML = (data || []).map(receipt => {
     const snap = receipt.request_snapshot || {};
     const label = receipt.event_type === "request_rejected" ? "Request rejected"
@@ -587,6 +613,8 @@ $("#financeReceiptsList")?.addEventListener("click", async event => {
     financeField("Request title", snap.request_title),
     financeField("Purpose", snap.purpose),
     financeField("Amount", (snap.currency || "GMD") + " " + Number(snap.amount || 0).toLocaleString()),
+    financeField("Actor", financeActorLabel(data.actor_user_id)),
+    financeField("Recipient", financeActorLabel(data.recipient_user_id)),
     financeField("Decision", data.action_decision || "Submitted"),
     financeField("Comments / reason", data.action_comments || "—"),
     financeField("Recorded at", data.created_at)
