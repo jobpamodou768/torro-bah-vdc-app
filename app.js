@@ -311,21 +311,27 @@ async function loadFinanceRequests() {
   
   console.log("FINANCE REQUESTS:", data);
   const [
-
-  
     { data: canVerify, error: verifyError },
-    { data: canApprove, error: approveError }
+    { data: canApprove, error: approveError },
+    { data: canReject, error: rejectError }
   ] = await Promise.all([
-    supabaseClient.rpc("has_permission", {
+    supabaseClient.rpc("has_vdc_financial_permission", {
+      target_vdc_id: currentVdcId,
       requested_permission: "verify_payments"
     }),
-    supabaseClient.rpc("has_permission", {
+    supabaseClient.rpc("has_vdc_financial_permission", {
+      target_vdc_id: currentVdcId,
       requested_permission: "approve_payments"
+    }),
+    supabaseClient.rpc("has_vdc_financial_permission", {
+      target_vdc_id: currentVdcId,
+      requested_permission: "reject_payments"
     })
   ]);
 
   const mayVerifyPayments = !verifyError && canVerify === true;
   const mayApprovePayments = !approveError && canApprove === true;
+  const mayRejectPayments = !rejectError && canReject === true;
 
   message.textContent = data?.length
     ? `Showing ${data.length} payment request(s) for this VDC. Actions are validated by the database.`
@@ -335,14 +341,14 @@ async function loadFinanceRequests() {
   list.innerHTML = (data || []).map(request => {
     const status = String(request.status || "").replace(/_/g, " ");
     let actions = "";
-    if (request.status === "pending_verification" && mayVerifyPayments) {
+    if (request.status === "pending_verification") {
       actions = `
-        <button class="secondary" data-finance-action="verified" data-request-id="${escapeHtml(request.id)}">Confirm verification</button>
-        <button class="danger" data-finance-action="verification-rejected" data-request-id="${escapeHtml(request.id)}">Reject request</button>`;
-    } else if (request.status === "pending_approval" && mayApprovePayments) {
+        ${mayVerifyPayments ? `<button class="secondary" data-finance-action="verified" data-request-id="${escapeHtml(request.id)}">Confirm verification</button>` : ""}
+        ${mayRejectPayments ? `<button class="danger" data-finance-action="verification-rejected" data-request-id="${escapeHtml(request.id)}">Reject request</button>` : ""}`;
+    } else if (request.status === "pending_approval") {
       actions = `
-        <button class="primary" data-finance-action="approved" data-request-id="${escapeHtml(request.id)}">Confirm approval</button>
-        <button class="danger" data-finance-action="approval-rejected" data-request-id="${escapeHtml(request.id)}">Reject request</button>`;
+        ${mayApprovePayments ? `<button class="primary" data-finance-action="approved" data-request-id="${escapeHtml(request.id)}">Confirm approval</button>` : ""}
+        ${mayRejectPayments ? `<button class="danger" data-finance-action="approval-rejected" data-request-id="${escapeHtml(request.id)}">Reject request</button>` : ""}`;
     }
     const money = `${escapeHtml(request.currency || "GMD")} ${Number(request.amount).toLocaleString()}`;
     return `
