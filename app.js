@@ -653,6 +653,7 @@ async function loadFinanceTransactions() {
           <div><strong>Type</strong><span>${escapeHtml(typeLabel)}</span></div>
           <div><strong>Amount</strong><span>${money}</span></div>
           <div><strong>Transaction date</strong><span>${escapeHtml(t.transaction_date)}</span></div>
+          <div><strong>Account</strong><span>${escapeHtml(financeTransactionAccountLabels.get(t.account_type === "bank" ? `bank:${t.bank_account_id}` : `cashbook:${t.cashbook_id}`) || t.account_type)}</span></div>
           <div><strong>Reference</strong><span>${escapeHtml(t.reference_number || "Not supplied")}</span></div>
           <div><strong>Status</strong><span>${escapeHtml(statusLabel)}</span></div>
           <div><strong>Created by</strong><span>${escapeHtml(financeActorLabel(t.created_by))}</span></div>
@@ -908,8 +909,7 @@ async function loadFinancialTransactionReceipts() {
   if (!list || !currentVdcId || !currentUser) return;
   const { data, error } = await supabaseClient.from("financial_transaction_action_receipts")
     .select("*").eq("vdc_id", currentVdcId)
-    .or(`actor_user_id.eq.${currentUser.id},recipient_user_id.eq.${currentUser.id}`)
-    .order("created_at", { ascending: false }).limit(25);
+    .order("created_at", { ascending: false }).limit(50);
   if (error) {
     list.innerHTML = '<p class="hint">Transaction receipts are not available for this account.</p>';
     return;
