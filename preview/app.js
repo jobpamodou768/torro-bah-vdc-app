@@ -333,7 +333,7 @@ async function initializeUserContext(user) {
 
 // MEMBERSHIP & OFFICERS
 let canViewMembership=false,canManageMembership=false,canApproveMembership=false;
-let membershipMembers=[],membershipApplications=[],membershipVerifications=[],membershipRoles=[],membershipAssignments=[];
+let membershipMembers=[],membershipApplications=[],membershipVerifications=[],membershipRoles=[],membershipAssignments=[],membershipCustomPositions=[],membershipAppointmentRequests=[];
 let selectedMembershipApplicationId=null;
 async function membershipPermission(permission){
  if(!currentVdcId)return false;
@@ -347,7 +347,7 @@ async function initializeMembershipPanel(){
  $("#membershipTab").hidden=!view;
  if(!view){$("#membershipMessage").textContent="Your account cannot view the membership register.";return;}
  setModuleSubpage("membership","register");
- $("#newMembershipApplicationBtn").hidden=!manage;$("#officerAppointmentForm").hidden=!manage;
+ $("#newMembershipApplicationBtn").hidden=!manage;$("#officerAppointmentForm").hidden=!manage;$("#customPositionForm").hidden=!manage;
  $("#membershipApplicationsSection").hidden=!(manage||approve);
  const applicationsTab=document.querySelector('[data-membership-page="applications"]');
  if(applicationsTab) applicationsTab.hidden=!(manage||approve);
@@ -424,16 +424,34 @@ async function loadMembershipRoles(){
  const {data,error}=await supabaseClient.from("roles").select("id,role_code,role_name").eq("is_active",true).order("role_name");
  if(error){$("#officerAssignmentsList").innerHTML=`<p class="hint">Could not load officer roles.</p>`;return;}
  membershipRoles=(data||[]).filter(r=>r.role_code!=="system_admin");
- $("#appointmentRole").innerHTML=membershipRoles.map(r=>`<option value="${escapeHtml(r.id)}">${escapeHtml(r.role_name)}</option>`).join("");$("#appointmentStartDate").value=today();
+ $("#appointmentRole").innerHTML=membershipRoles.map(r=>`<option value="${escapeHtml(r.id)}">${escapeHtml(r.role_name)}</option>`).join("");
+ const custom=await supabaseClient.from("vdc_custom_positions").select("id,position_name,description,is_active").eq("vdc_id",currentVdcId).eq("is_active",true).order("position_name");
+ if(custom.error){$("#membershipMessage").textContent="Existing roles loaded, but custom positions could not be loaded: "+custom.error.message;return;}
+ membershipCustomPositions=custom.data||[];
+ $("#appointmentCustomPosition").innerHTML=membershipCustomPositions.map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.position_name)}</option>`).join("")||'<option value="">Create a custom position first</option>';
+ $("#appointmentStartDate").value=today();
 }
 async function loadOfficerAssignments(){
- const {data,error}=await supabaseClient.from("member_role_assignments").select("id,member_id,role_id,start_date,end_date,is_active,notes").eq("vdc_id",currentVdcId).order("start_date",{ascending:false});
- if(error){$("#officerAssignmentsList").innerHTML=`<p class="hint">Could not load officer appointments.</p>`;return;}
- membershipAssignments=data||[];const mm=new Map(membershipMembers.map(m=>[m.id,m])),rr=new Map(membershipRoles.map(r=>[r.id,r]));
- $("#officerAssignmentsList").innerHTML=membershipAssignments.length?membershipAssignments.map(a=>{
+ const [legacy,requests]=await Promise.all([
+  supabaseClient.from("member_role_assignments").select("id,member_id,role_id,start_date,end_date,is_active,notes").eq("vdc_id",currentVdcId).order("start_date",{ascending:false}),
+  supabaseClient.from("vdc_officer_appointments").select("id,member_id,role_id,custom_position_id,start_date,end_date,appointment_reference,notes,status,appointed_by,appointed_at,approved_by,approved_at,approval_notes").eq("vdc_id",currentVdcId).order("appointed_at",{ascending:false})
+ ]);
+ if(legacy.error||requests.error){$("#officerAssignmentsList").innerHTML=`<p class="hint">Could not load appointment records. Please refresh and check database access.</p>`;return;}
+ membershipAssignments=legacy.data||[];membershipAppointmentRequests=requests.data||[];
+ const mm=new Map(membershipMembers.map(m=>[m.id,m])),rr=new Map(membershipRoles.map(r=>[r.id,r])),pp=new Map(membershipCustomPositions.map(p=>[p.id,p]));
+ const legacyHtml=membershipAssignments.map(a=>{
   const m=mm.get(a.member_id),r=rr.get(a.role_id);
-  return `<article class="record-card"><div class="meta"><strong>${escapeHtml(m?.full_name||"Member unavailable")}</strong><small>${escapeHtml(r?.role_name||"Role unavailable")} • ${a.is_active?"Active":"Ended"} • From ${escapeHtml(a.start_date||"unspecified")}${a.end_date?" to "+escapeHtml(a.end_date):""}</small></div>${a.notes?`<p class="hint">${escapeHtml(a.notes)}</p>`:""}</article>`;
- }).join(""):`<p class="hint">No officer appointments have been recorded yet.</p>`;
+  return `<article class="record-card"><div class="meta"><strong>${escapeHtml(m?.full_name||"Member unavailable")}</strong><small>${escapeHtml(r?.role_name||"Role unavailable")} • ${a.is_active?"Active legacy appointment":"Ended legacy appointment"} • From ${escapeHtml(a.start_date||"unspecified")}${a.end_date?" to "+escapeHtml(a.end_date):""}</small></div>${a.notes?`<p class="hint">${escapeHtml(a.notes)}</p>`:""}</article>`;
+ }).join("");
+ const requestHtml=membershipAppointmentRequests.map(a=>{
+  const m=mm.get(a.member_id),position=a.role_id?rr.get(a.role_id)?.role_name:pp.get(a.custom_position_id)?.position_name;
+  const canDecide=canApproveMembership&&a.status==="pending"&&a.appointed_by!==currentUser?.id;
+  return `<article class="record-card"><div class="meta"><strong>${escapeHtml(m?.full_name||"Member unavailable")}</strong><small>${escapeHtml(position||"Position unavailable")} • ${escapeHtml(a.status.toUpperCase())} • Submitted ${escapeHtml(a.appointed_at?new Date(a.appointed_at).toLocaleDateString():"date unavailable")}</small></div>
+  <div class="membership-detail-grid"><div><small>Start date</small><span>${escapeHtml(a.start_date||"—")}</span></div><div><small>End date</small><span>${escapeHtml(a.end_date||"Not specified")}</span></div><div><small>Appointed by</small><span>${escapeHtml(a.appointed_by===currentUser?.id?"You":"Authorised VDC officer")}</span></div><div><small>Approval record</small><span>${escapeHtml(a.approved_at?new Date(a.approved_at).toLocaleDateString():"Awaiting approval")}</span></div></div>
+  ${a.appointment_reference?`<p class="hint">Reference: ${escapeHtml(a.appointment_reference)}</p>`:""}${a.notes?`<p class="hint">${escapeHtml(a.notes)}</p>`:""}${a.approval_notes?`<p class="hint">Decision note: ${escapeHtml(a.approval_notes)}</p>`:""}
+  ${canDecide?`<div class="form-actions"><button type="button" class="primary" data-appointment-decision="approved" data-appointment-id="${escapeHtml(a.id)}">Approve appointment</button><button type="button" class="secondary" data-appointment-decision="rejected" data-appointment-id="${escapeHtml(a.id)}">Reject</button></div>`:""}</article>`;
+ }).join("");
+ $("#officerAssignmentsList").innerHTML=requestHtml+legacyHtml||`<p class="hint">No officer appointments have been recorded yet.</p>`;
 }
 async function submitMembershipApplication(e){
  e.preventDefault();if(!canManageMembership||!currentVdcId||!currentUser?.id)return;
@@ -444,11 +462,39 @@ async function submitMembershipApplication(e){
 }
 async function submitOfficerAppointment(e){
  e.preventDefault();if(!canManageMembership||!currentVdcId)return;
- const memberId=$("#appointmentMember").value,roleId=$("#appointmentRole").value;if(!memberId||!roleId)return;
+ const memberId=$("#appointmentMember").value,type=$("#appointmentPositionType").value;
+ const roleId=type==="standard"?$("#appointmentRole").value:null;
+ const customPositionId=type==="custom"?$("#appointmentCustomPosition").value:null;
+ if(!memberId||(!roleId&&!customPositionId)){ $("#membershipMessage").textContent="Select an approved member and a valid position.";return; }
  const btn=$("#officerAppointmentForm").querySelector('button[type="submit"]');btn.disabled=true;
- const {error}=await supabaseClient.from("member_role_assignments").insert({member_id:memberId,role_id:roleId,vdc_id:currentVdcId,start_date:$("#appointmentStartDate").value||today(),end_date:$("#appointmentEndDate").value||null,is_active:true,notes:$("#appointmentNotes").value.trim()||null});
- btn.disabled=false;if(error){$("#membershipMessage").textContent="Appointment not saved: "+error.message;return;}
- $("#officerAppointmentForm").reset();$("#appointmentStartDate").value=today();$("#membershipMessage").textContent="Officer appointment recorded.";await loadOfficerAssignments();
+ const {error}=await supabaseClient.from("vdc_officer_appointments").insert({
+  member_id:memberId,role_id:roleId,custom_position_id:customPositionId,vdc_id:currentVdcId,
+  start_date:$("#appointmentStartDate").value||today(),end_date:$("#appointmentEndDate").value||null,
+  appointment_reference:$("#appointmentReference").value.trim()||null,notes:$("#appointmentNotes").value.trim()||null
+ });
+ btn.disabled=false;if(error){$("#membershipMessage").textContent="Appointment request not saved: "+error.message;return;}
+ $("#officerAppointmentForm").reset();$("#appointmentStartDate").value=today();$("#membershipMessage").textContent="Appointment submitted and is awaiting independent approval. No role permissions are activated until approval.";await loadOfficerAssignments();
+}
+async function saveCustomPosition(e){
+ e.preventDefault();if(!canManageMembership||!currentVdcId)return;
+ const name=$("#customPositionName").value.trim();if(!name)return;
+ const btn=$("#customPositionForm").querySelector('button[type="submit"]');btn.disabled=true;
+ const {error}=await supabaseClient.from("vdc_custom_positions").insert({vdc_id:currentVdcId,position_name:name,description:$("#customPositionDescription").value.trim()||null});
+ btn.disabled=false;
+ if(error){$("#membershipMessage").textContent="Position not saved: "+error.message;return;}
+ $("#customPositionForm").reset();$("#membershipMessage").textContent="New VDC position created. It carries no system permissions unless separately authorised through the role-permissions process.";await loadMembershipRoles();
+}
+async function decideOfficerAppointment(id,decision,button){
+ if(!canApproveMembership||!id)return;
+ let comments=null;
+ if(decision==="rejected"){comments=prompt("Enter the written reason for rejecting this appointment:");if(!comments||!comments.trim())return;}
+ if(!confirm(decision==="approved"?"Approve this officer appointment? The standard role's configured permissions will become effective.":"Confirm rejection of this appointment?"))return;
+ button.disabled=true;
+ const {data,error}=await supabaseClient.rpc("record_officer_appointment_decision",{p_appointment_id:id,p_decision:decision,p_comments:comments});
+ button.disabled=false;
+ if(error){$("#membershipMessage").textContent="Appointment decision not recorded: "+error.message;return;}
+ $("#membershipMessage").textContent="Appointment "+data+". The decision has been recorded.";
+ await loadOfficerAssignments();
 }
 $("#refreshMembershipBtn").addEventListener("click",async()=>{await Promise.all([loadMembershipMembers(),loadMembershipApplications(),loadMembershipRoles(),loadOfficerAssignments()]);});
 $("#membershipSearch").addEventListener("input",renderMembershipMembers);
@@ -461,6 +507,16 @@ $("#closeMembershipReview").addEventListener("click",()=>$("#membershipReviewDia
 $("#approveMembershipApplication").addEventListener("click",()=>recordMembershipDecision("approved"));
 $("#rejectMembershipApplication").addEventListener("click",()=>recordMembershipDecision("rejected"));
 $("#officerAppointmentForm").addEventListener("submit",submitOfficerAppointment);
+$("#customPositionForm").addEventListener("submit",saveCustomPosition);
+$("#appointmentPositionType").addEventListener("change",()=>{
+ const custom=$("#appointmentPositionType").value==="custom";
+ $("#standardRoleField").hidden=custom;$("#customPositionField").hidden=!custom;
+ $("#appointmentRole").required=!custom;$("#appointmentCustomPosition").required=custom;
+});
+$("#officerAssignmentsList").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-appointment-decision]");
+ if(b) await decideOfficerAppointment(b.dataset.appointmentId,b.dataset.appointmentDecision,b);
+});
 
 async function initializeApprovalPanel(user) {
   const tab = $("#approvalsTab");
