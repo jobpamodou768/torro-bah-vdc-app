@@ -37,5 +37,18 @@ jobs:
           ];
           const missing = required.filter(id => !ids.includes(id));
           if (missing.length) throw new Error('Missing finance UI IDs: ' + missing.join(', '));
-          console.log('Finance UI validation passed; required IDs are present and unique.');
+          const app = fs.readFileSync('app.js', 'utf8');
+          for (const requiredCode of [
+            'has_vdc_financial_permission',
+            'requested_permission: "reject_payments"',
+            'mayRejectPayments ?',
+            'roles(role_name)',
+            'financeActorLabel(data.actor_user_id)'
+          ]) {
+            if (!app.includes(requiredCode)) throw new Error('Missing finance safeguard: ' + requiredCode);
+          }
+          if (app.includes('requested_permission: "verify_payments"') && app.includes('supabaseClient.rpc("has_permission"')) {
+            throw new Error('Finance permissions must not use the global has_permission check.');
+          }
+          console.log('Finance UI and VDC-scoped permission validation passed.');
           NODE
