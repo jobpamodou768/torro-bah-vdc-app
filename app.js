@@ -909,7 +909,7 @@ $("#forgotPasswordLink").addEventListener("click", async event => {
   showLoginMessage("Sending password reset email...");
 
   const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-    redirectTo: "https://jobpamodou768.github.io/torro-bah-vdc-app/"
+    redirectTo: window.TORRO_BAH_CONFIG?.authRedirectUrl || window.location.href
   });
 
   showLoginMessage("Reset error: " + error.message);
