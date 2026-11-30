@@ -272,6 +272,176 @@ async function initializeApprovalPanel(user) {
 }
 
 
+
+// VDC CURRENCY ADMINISTRATION — settings and append-only exchange-rate history
+let vdcCurrencyCatalog = [];
+let vdcEnabledCurrencies = [];
+let vdcMainCurrency = null;
+let mayManageVdcCurrencies = false;
+
+function currencyAdminMessage(message) {
+  const node = $("#currencyAdminMessage");
+  if (node) node.textContent = message;
+}
+
+function currencyOption(code, name) {
+  return `<option value="${escapeHtml(code)}">${escapeHtml(code)} — ${escapeHtml(name)}</option>`;
+}
+
+async function initializeVdcCurrencyAdmin() {
+  if (!currentVdcId) {
+    currencyAdminMessage("Your VDC membership could not be identified. Currency settings are unavailable.");
+    return;
+  }
+  const { data: allowed, error: permissionError } = await supabaseClient.rpc(
+    "has_vdc_financial_permission",
+    { target_vdc_id: currentVdcId, requested_permission: "manage_finances" }
+  );
+  mayManageVdcCurrencies = !permissionError && allowed === true;
+
+  const { data: catalog, error: catalogError } = await supabaseClient
+    .from("currency_catalog")
+    .select("currency_code,currency_name,minor_unit")
+    .eq("is_active", true)
+    .order("currency_code");
+  if (catalogError) {
+    currencyAdminMessage("Currency catalogue could not be loaded. Check database migration and read permissions.");
+    return;
+  }
+  vdcCurrencyCatalog = catalog || [];
+
+  const [{ data: settings, error: settingsError }, { data: enabled, error: enabledError }] = await Promise.all([
+    supabaseClient.from("vdc_currency_settings").select("main_currency").eq("vdc_id", currentVdcId).maybeSingle(),
+    supabaseClient.from("vdc_enabled_currencies").select("currency_code,is_enabled,enabled_at").eq("vdc_id", currentVdcId).eq("is_enabled", true).order("currency_code")
+  ]);
+  if (settingsError || enabledError) {
+    currencyAdminMessage("VDC currency settings are not visible to this account. Check finance permissions and database policies.");
+    return;
+  }
+  vdcMainCurrency = settings?.main_currency || null;
+  vdcEnabledCurrencies = enabled || [];
+
+  $("#currencyCatalogSelect").innerHTML = vdcCurrencyCatalog
+    .filter(c => !vdcEnabledCurrencies.some(e => e.currency_code === c.currency_code))
+    .map(c => currencyOption(c.currency_code, c.currency_name)).join("");
+  $("#mainCurrencySelect").innerHTML = vdcEnabledCurrencies.map(e => {
+    const c = vdcCurrencyCatalog.find(x => x.currency_code === e.currency_code);
+    return currencyOption(e.currency_code, c?.currency_name || e.currency_code);
+  }).join("");
+  if (vdcMainCurrency) $("#mainCurrencySelect").value = vdcMainCurrency;
+
+  for (const id of ["rateSourceCurrency", "rateTargetCurrency"]) {
+    $(`#${id}`).innerHTML = vdcEnabledCurrencies.map(e => {
+      const c = vdcCurrencyCatalog.find(x => x.currency_code === e.currency_code);
+      return currencyOption(e.currency_code, c?.currency_name || e.currency_code);
+    }).join("");
+  }
+  if ($("#rateTargetCurrency").options.length > 1) $("#rateTargetCurrency").selectedIndex = 1;
+
+  for (const id of ["enableCurrencyBtn", "saveMainCurrencyBtn", "saveExchangeRateBtn"]) {
+    $(`#${id}`).disabled = !mayManageVdcCurrencies;
+  }
+  $("#currencyCatalogSelect").disabled = !mayManageVdcCurrencies || $("#currencyCatalogSelect").options.length === 0;
+  $("#mainCurrencySelect").disabled = !mayManageVdcCurrencies || vdcEnabledCurrencies.length === 0;
+  $("#rateSourceCurrency").disabled = !mayManageVdcCurrencies || vdcEnabledCurrencies.length < 2;
+  $("#rateTargetCurrency").disabled = !mayManageVdcCurrencies || vdcEnabledCurrencies.length < 2;
+
+  $("#enabledCurrenciesList").innerHTML = vdcEnabledCurrencies.length
+    ? vdcEnabledCurrencies.map(e => {
+        const c = vdcCurrencyCatalog.find(x => x.currency_code === e.currency_code);
+        return `<article class="record-card"><strong>${escapeHtml(e.currency_code)} — ${escapeHtml(c?.currency_name || e.currency_code)}</strong><span>${e.currency_code === vdcMainCurrency ? "Main currency" : "Enabled"}</span></article>`;
+      }).join("")
+    : '<p class="hint">No currencies have been enabled for this VDC yet.</p>';
+
+  if (!mayManageVdcCurrencies) {
+    currencyAdminMessage("You can view currency settings. Only an officer with the manage-finances permission can change them.");
+  } else if (!vdcEnabledCurrencies.length) {
+    currencyAdminMessage("No currencies are enabled yet. Enable the VDC's approved main currency first.");
+  } else if (!vdcMainCurrency) {
+    currencyAdminMessage("Currencies are loaded. Select and save the VDC main currency.");
+  } else {
+    currencyAdminMessage(`Main currency: ${vdcMainCurrency}. ${vdcEnabledCurrencies.length} currency/currencies enabled.`);
+  }
+  await loadVdcExchangeRates();
+}
+
+async function loadVdcExchangeRates() {
+  const list = $("#exchangeRatesList");
+  if (!currentVdcId) return;
+  const { data, error } = await supabaseClient
+    .from("vdc_exchange_rates")
+    .select("id,source_currency,target_currency,rate,effective_at,rate_source,reference_note,recorded_at")
+    .eq("vdc_id", currentVdcId)
+    .order("effective_at", { ascending: false })
+    .limit(50);
+  if (error) {
+    list.innerHTML = '<p class="hint">Exchange-rate history is not available to this account.</p>';
+    return;
+  }
+  list.innerHTML = data?.length ? data.map(row => `
+    <article class="record-card">
+      <strong>1 ${escapeHtml(row.source_currency)} = ${escapeHtml(row.rate)} ${escapeHtml(row.target_currency)}</strong>
+      <span>Effective: ${escapeHtml(new Date(row.effective_at).toLocaleString())}</span>
+      <span>Source: ${escapeHtml(row.rate_source)}</span>
+      ${row.reference_note ? `<span>Reference: ${escapeHtml(row.reference_note)}</span>` : ""}
+    </article>`).join("") : '<p class="hint">No exchange rates have been recorded for this VDC.</p>';
+}
+
+$("#enableCurrencyBtn")?.addEventListener("click", async () => {
+  if (!mayManageVdcCurrencies || !currentVdcId) return;
+  const code = $("#currencyCatalogSelect").value;
+  if (!code) { currencyAdminMessage("There are no additional currencies to enable."); return; }
+  const { error } = await supabaseClient.from("vdc_enabled_currencies").upsert({
+    vdc_id: currentVdcId, currency_code: code, is_enabled: true,
+    enabled_by: currentUser.id, enabled_at: new Date().toISOString(),
+    disabled_by: null, disabled_at: null
+  }, { onConflict: "vdc_id,currency_code" });
+  if (error) { currencyAdminMessage("Currency was not enabled: " + error.message); return; }
+  currencyAdminMessage(code + " enabled for this VDC.");
+  await initializeVdcCurrencyAdmin();
+});
+
+$("#saveMainCurrencyBtn")?.addEventListener("click", async () => {
+  if (!mayManageVdcCurrencies || !currentVdcId) return;
+  const code = $("#mainCurrencySelect").value;
+  if (!code || !vdcEnabledCurrencies.some(e => e.currency_code === code)) {
+    currencyAdminMessage("Choose a currency that is already enabled for this VDC.");
+    return;
+  }
+  const { error } = await supabaseClient.from("vdc_currency_settings").upsert({
+    vdc_id: currentVdcId, main_currency: code, updated_by: currentUser.id,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "vdc_id" });
+  if (error) { currencyAdminMessage("Main currency was not saved: " + error.message); return; }
+  currencyAdminMessage("VDC main currency saved as " + code + ".");
+  await initializeVdcCurrencyAdmin();
+});
+
+$("#saveExchangeRateBtn")?.addEventListener("click", async () => {
+  if (!mayManageVdcCurrencies || !currentVdcId) return;
+  const source = $("#rateSourceCurrency").value;
+  const target = $("#rateTargetCurrency").value;
+  const rate = Number($("#exchangeRateValue").value);
+  const effective = $("#exchangeRateEffectiveAt").value;
+  const rateSource = $("#exchangeRateSource").value.trim();
+  if (!source || !target || source === target || !Number.isFinite(rate) || rate <= 0 || !effective || !rateSource) {
+    currencyAdminMessage("Choose two different enabled currencies and provide a positive rate, effective date/time and rate source.");
+    return;
+  }
+  const { error } = await supabaseClient.from("vdc_exchange_rates").insert({
+    vdc_id: currentVdcId, source_currency: source, target_currency: target,
+    rate, effective_at: new Date(effective).toISOString(), rate_source: rateSource,
+    reference_note: $("#exchangeRateReference").value.trim() || null,
+    recorded_by: currentUser.id
+  });
+  if (error) { currencyAdminMessage("Exchange rate was not recorded: " + error.message); return; }
+  $("#exchangeRateValue").value = "";
+  $("#exchangeRateSource").value = "";
+  $("#exchangeRateReference").value = "";
+  currencyAdminMessage("Exchange rate recorded. Historical rates cannot be edited or deleted.");
+  await loadVdcExchangeRates();
+});
+
 // FINANCE WORKSPACE — payment requests and controlled approvals
 function makePaymentRequestNumber() {
   const token = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
@@ -284,7 +454,7 @@ async function initializeFinancePanel() {
   $("#financeMessage").textContent = currentVdcId
     ? "Loading finance records..."
     : "Your VDC could not be identified. Finance access is unavailable.";
-  if (currentVdcId) await loadFinanceRequests();
+  if (currentVdcId) { await initializeVdcCurrencyAdmin(); await loadFinanceRequests(); }
 }
 
 async function loadFinanceRequests() {
