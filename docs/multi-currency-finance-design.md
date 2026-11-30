@@ -151,3 +151,9 @@ The preview implementation has progressed beyond the initial foundation:
 - Review all migration files and the preview migration history before any deployment to production.
 
 No VDC or Auth users were added to preview, no real exchange rate was entered, and production remains unchanged. The app is not yet ready to process non-GMD payments or cross-currency transfers.
+
+### Follow-up safety hardening — 30 November 2026, 13:01 UTC
+
+- Currency disablement now fails closed if the currency is the VDC main currency, is used by an active bank account/cashbook, has open payment requests or unposted/awaiting-decision transactions, or has a currently active delegation/approval limit.
+- Transaction submission and posting now take a share lock on the VDC's enabled-currency rows and recheck both source and destination currencies. This prevents a currency from being disabled concurrently while the transaction is being submitted or posted.
+- These changes are applied to preview and committed as the migration matching preview version `20261130130155`.
