@@ -363,7 +363,110 @@ async function initializeVdcCurrencyAdmin() {
     currencyAdminMessage(`Main currency: ${vdcMainCurrency}. ${vdcEnabledCurrencies.length} currency/currencies enabled.`);
   }
   await loadVdcExchangeRates();
+  await loadFinanceAccounts();
 }
+
+
+// VDC BANK ACCOUNTS AND CASHBOOKS — account currency is validated by database triggers
+async function loadFinanceAccounts() {
+  if (!currentVdcId) return;
+  const message = $("#financeAccountsMessage");
+  const enabledCodes = vdcEnabledCurrencies.map(row => row.currency_code);
+  for (const id of ["bankAccountCurrency", "cashbookCurrency"]) {
+    $(`#${id}`).innerHTML = enabledCodes.map(code => {
+      const item = vdcCurrencyCatalog.find(c => c.currency_code === code);
+      return currencyOption(code, item?.currency_name || code);
+    }).join("");
+    $(`#${id}`).disabled = !mayManageVdcCurrencies || !enabledCodes.length;
+  }
+  $("#saveBankAccountBtn").disabled = !mayManageVdcCurrencies || !enabledCodes.length;
+  $("#saveCashbookBtn").disabled = !mayManageVdcCurrencies || !enabledCodes.length;
+
+  const [{ data: banks, error: bankError }, { data: books, error: bookError }] = await Promise.all([
+    supabaseClient.from("vdc_bank_accounts")
+      .select("id,account_name,bank_name,account_name_on_bank,account_number,currency,opening_balance,opening_date,is_active")
+      .eq("vdc_id", currentVdcId).order("account_name"),
+    supabaseClient.from("vdc_cashbooks")
+      .select("id,cashbook_name,purpose,currency,opening_balance,opening_date,is_active")
+      .eq("vdc_id", currentVdcId).order("cashbook_name")
+  ]);
+  if (bankError || bookError) {
+    message.textContent = "Account details are restricted or unavailable for this role. Account creation requires manage-finances permission.";
+    $("#bankAccountsList").innerHTML = "";
+    $("#cashbooksList").innerHTML = "";
+    return;
+  }
+  $("#bankAccountsList").innerHTML = banks?.length ? banks.map(row => {
+    const suffix = row.account_number ? " •••• " + String(row.account_number).slice(-4) : "No account number recorded";
+    return `<article class="record-card"><strong>${escapeHtml(row.account_name)}</strong><span>${escapeHtml(row.bank_name)} · ${escapeHtml(row.currency)}</span><span>${escapeHtml(row.account_name_on_bank || "Account holder not specified")}</span><span>${escapeHtml(suffix)}</span><span>Opening balance: ${escapeHtml(row.currency)} ${Number(row.opening_balance).toLocaleString()}</span><span>${row.is_active ? "Active" : "Inactive"}</span></article>`;
+  }).join("") : '<p class="hint">No bank accounts registered.</p>';
+  $("#cashbooksList").innerHTML = books?.length ? books.map(row =>
+    `<article class="record-card"><strong>${escapeHtml(row.cashbook_name)}</strong><span>${escapeHtml(row.currency)} · Opening balance: ${Number(row.opening_balance).toLocaleString()}</span><span>${escapeHtml(row.purpose || "Purpose not specified")}</span><span>${row.is_active ? "Active" : "Inactive"}</span></article>`
+  ).join("") : '<p class="hint">No cashbooks registered.</p>';
+  message.textContent = mayManageVdcCurrencies
+    ? "Accounts are loaded. New accounts can use only currencies enabled for this VDC."
+    : "Account balances and details are visible only to authorised finance roles.";
+}
+
+$("#cashbookForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!mayManageVdcCurrencies || !currentVdcId || !currentUser) return;
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const button = $("#saveCashbookBtn");
+  button.disabled = true;
+  const { error } = await supabaseClient.from("vdc_cashbooks").insert({
+    vdc_id: currentVdcId,
+    cashbook_name: $("#cashbookName").value.trim(),
+    purpose: $("#cashbookPurpose").value.trim() || null,
+    currency: $("#cashbookCurrency").value,
+    opening_balance: Number($("#cashbookOpeningBalance").value),
+    opening_date: $("#cashbookOpeningDate").value || null,
+    created_by: currentUser.id
+  });
+  button.disabled = false;
+  if (error) {
+    $("#financeAccountsMessage").textContent = "Cashbook was not saved: " + error.message;
+    return;
+  }
+  form.reset();
+  $("#cashbookOpeningBalance").value = "0";
+  $("#financeAccountsMessage").textContent = "Cashbook registered successfully.";
+  await loadFinanceAccounts();
+});
+
+$("#bankAccountForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!mayManageVdcCurrencies || !currentVdcId || !currentUser) return;
+  const form = event.currentTarget;
+  const values = {
+    account_name: $("#bankAccountName").value.trim(),
+    bank_name: $("#bankAccountBankName").value.trim(),
+    account_name_on_bank: $("#bankAccountHolder").value.trim() || null,
+    account_number: $("#bankAccountNumber").value.trim() || null,
+    currency: $("#bankAccountCurrency").value,
+    opening_balance: Number($("#bankAccountOpeningBalance").value),
+    opening_date: $("#bankAccountOpeningDate").value || null
+  };
+  if (!values.account_name || !values.bank_name || !values.currency || !Number.isFinite(values.opening_balance) || values.opening_balance < 0) {
+    $("#financeAccountsMessage").textContent = "Complete the required bank account fields with a valid non-negative opening balance.";
+    return;
+  }
+  const button = $("#saveBankAccountBtn");
+  button.disabled = true;
+  const { error } = await supabaseClient.from("vdc_bank_accounts").insert({
+    vdc_id: currentVdcId, ...values, created_by: currentUser.id
+  });
+  button.disabled = false;
+  if (error) {
+    $("#financeAccountsMessage").textContent = "Bank account was not saved: " + error.message;
+    return;
+  }
+  ["bankAccountName","bankAccountBankName","bankAccountHolder","bankAccountNumber","bankAccountOpeningDate"].forEach(id => $(`#${id}`).value = "");
+  $("#bankAccountOpeningBalance").value = "0";
+  $("#financeAccountsMessage").textContent = "Bank account registered successfully.";
+  await loadFinanceAccounts();
+});
 
 async function loadVdcExchangeRates() {
   const list = $("#exchangeRatesList");
