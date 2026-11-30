@@ -307,3 +307,57 @@ body>*{position:relative;z-index:1}
  .module-subnav{margin-left:-2px;margin-right:-2px}
  .module-subtab{padding:10px 12px}
 }
+
+
+/* Membership & Officers: clearer mobile-first form hierarchy */
+#membership .section-heading{align-items:flex-start;gap:12px;flex-wrap:wrap}
+#membership .section-heading h2{line-height:1.25}
+#membership .module-subnav{margin:12px 0 22px;padding:8px 0 14px}
+#membership .module-subpage{display:block;padding:4px 0 18px}
+#membership .module-subpage[hidden]{display:none!important}
+#membership .module-subpage>h3{font-size:19px;line-height:1.3;margin:4px 0 8px}
+#membership .module-subpage>.hint{font-size:13px;line-height:1.55;margin:0 0 16px}
+#membership .notice{line-height:1.55;margin:12px 0 18px}
+#officerAppointmentsSection .record-form{
+ display:block;background:#fbfcfb;border:1px solid var(--line);
+ border-radius:13px;padding:16px;margin:18px 0 22px;
+}
+#officerAppointmentsSection .record-form h4{
+ font-size:16px;line-height:1.35;margin:0 0 14px;padding:0 0 10px;
+ border-bottom:1px solid var(--line);color:var(--vdc-primary-dark)
+}
+#officerAppointmentsSection .form-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px
+}
+#officerAppointmentsSection .field{min-width:0}
+#officerAppointmentsSection .field label{
+ display:block;margin:0 0 7px;font-size:13px;line-height:1.4
+}
+#officerAppointmentsSection .field input,
+#officerAppointmentsSection .field select,
+#officerAppointmentsSection .field textarea{
+ display:block;width:100%;margin:0;min-width:0
+}
+#officerAppointmentsSection .field.full{grid-column:1/-1}
+#officerAppointmentsSection .form-actions{margin-top:16px}
+#officerAppointmentsSection .form-actions button{min-height:44px}
+#officerAppointmentsSection>h4{
+ font-size:17px;line-height:1.35;margin:26px 0 12px;padding-top:18px;
+ border-top:1px solid var(--line)
+}
+#officerAppointmentsSection .records-list{gap:12px;margin-top:12px}
+#officerAppointmentsSection .record-card{
+ align-items:flex-start;flex-wrap:wrap;padding:14px;gap:10px 12px
+}
+#officerAppointmentsSection .record-card .meta{flex:1 1 100%;line-height:1.5}
+#officerAppointmentsSection .record-card button{min-height:40px}
+#membership #membershipSearch{margin:10px 0 14px}
+@media(max-width:560px){
+ #membership .panel,#membership{padding-left:12px;padding-right:12px}
+ #officerAppointmentsSection .record-form{padding:13px;margin:16px 0 20px}
+ #officerAppointmentsSection .form-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+ #officerAppointmentsSection .field.full{grid-column:auto}
+ #officerAppointmentsSection .form-actions button{width:100%}
+ #officerAppointmentsSection .record-card{display:flex;flex-direction:column;align-items:stretch}
+ #officerAppointmentsSection .record-card button{width:100%}
+}
