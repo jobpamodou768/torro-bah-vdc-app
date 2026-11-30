@@ -267,3 +267,21 @@ body>*{position:relative;z-index:1}
 #cashbookForm[hidden] {
   display: none !important;
 }
+
+
+/* Membership & Officers workspace */
+.membership-card summary{cursor:pointer;display:flex;flex-direction:column;gap:5px;list-style:none}
+.membership-card summary::-webkit-details-marker{display:none}
+.membership-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.membership-detail-grid>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.membership-detail-grid small,.membership-verification-summary{font-size:11px;color:var(--muted)}
+.membership-detail-grid span{font-size:13px;overflow-wrap:anywhere}
+.membership-verification-summary{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
+#membershipApplicationDialog,#membershipReviewDialog{max-width:700px}
+#membershipReviewDetails{margin:12px 0}
+#membershipReviewDetails .finance-receipt-row{min-width:0}
+#membershipReviewDetails .finance-receipt-row span{white-space:pre-wrap;overflow-wrap:anywhere}
+#membershipApplicationsSection,#officerAppointmentsSection{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+#membershipApplicationsSection[hidden],#officerAppointmentForm[hidden],#newMembershipApplicationBtn[hidden]{display:none!important}
+#membershipReviewDialog .button-row{display:flex;flex-wrap:wrap;gap:9px}
+@media(max-width:560px){.membership-detail-grid{grid-template-columns:1fr}#membershipReviewDialog .button-row button{width:100%}}
