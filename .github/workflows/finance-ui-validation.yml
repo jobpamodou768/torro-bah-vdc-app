@@ -41,7 +41,7 @@ jobs:
           const config = fs.readFileSync('config.js', 'utf8');
           const sw = fs.readFileSync('sw.js', 'utf8');
           if (!html.includes('<script src="config.js"></script>')) throw new Error('config.js must load before app.js.');
-          if (!app.includes('window.TORRO_BAH_CONFIG?.supabaseUrl') || !config.includes('supabasePublishableKey')) {
+          if (!app.includes('window.TORRO_BAH_CONFIG?.supabaseUrl') || !config.includes('supabasePublishableKey') || !config.includes('authRedirectUrl')) {
             throw new Error('Supabase client configuration must be externalised into config.js.');
           }
           if (sw.includes('keys.filter(k=>k!==CACHE') || !sw.includes('key.startsWith(CACHE_PREFIX)')) {
