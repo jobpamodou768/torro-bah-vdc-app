@@ -48,3 +48,18 @@ The column inventory, including data types, nullability, and defaults, has been 
 3. Apply migrations only to the empty preview project.
 4. Compare preview catalog counts/definitions against production before any app testing.
 5. Keep production untouched and keep PR #3 unmerged until role-based browser tests pass.
+
+
+## Exact catalog definition capture — 30 November 2026
+
+The following read-only catalog result sets have now been exported from production and committed to this feature branch. These are schema metadata/definitions only; no member rows, user records, auth credentials, payment requests, or financial transaction rows were exported.
+
+- `docs/schema-capture/columns-batch-1.txt` through `columns-batch-4.txt`: complete public table column metadata, defaults, nullability, identity/generated attributes, partitioned across four result batches.
+- `docs/schema-capture/constraints.txt`: constraint definitions and validation state.
+- `docs/schema-capture/indexes.txt`: index definitions, including partial/expression indexes.
+- `docs/schema-capture/policies.txt`: RLS policy definitions.
+- `docs/schema-capture/triggers.txt`: non-internal public trigger definitions and target functions.
+- `docs/schema-capture/functions-batch-01.txt` through `functions-batch-06.txt`: public function definitions and signatures, exported in six batches.
+- `docs/schema-capture/grants-sequences-types-views.txt`: role grants, sequence metadata, public types, installed extensions, and views/materialized views inventory.
+
+All exported files were fetched back from the branch to verify that GitHub stored them. This confirms the catalog extraction is preserved in version control; it does **not** yet mean the preview database has been reconstructed or that these extracts are directly replayable migrations. Next steps are to review dependencies, role/grant assumptions, extension availability, auth/storage dependencies, and function ownership/security settings, then produce ordered migrations and validate them against the empty preview project.
