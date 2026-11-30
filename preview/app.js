@@ -385,7 +385,11 @@ async function loadVdcGroups(){
   supabaseClient.from("vdc_group_members").select("id,group_id,member_id,position,start_date,end_date,is_active,approval_status,appointed_by,created_at,approved_by,approved_at,approval_notes,notes").eq("vdc_id",currentVdcId).order("created_at",{ascending:false})
  ]);
  if(groupsResult.error||membersResult.error){
-  message.textContent="Group records could not be loaded. Please refresh and check group access policies.";
+  const failures=[];
+  if(groupsResult.error) failures.push("Groups query: "+(groupsResult.error.message||"Unknown database error"));
+  if(membersResult.error) failures.push("Group membership query: "+(membersResult.error.message||"Unknown database error"));
+  console.error("VDC group loading diagnostics",{groupsError:groupsResult.error,membersError:membersResult.error,vdcId:currentVdcId});
+  message.textContent="Group records could not be loaded. "+failures.join(" | ");
   groupsList.innerHTML="";$("#groupPendingList").innerHTML="";$("#groupHistoryList").innerHTML="";return;
  }
  vdcGroups=groupsResult.data||[];vdcGroupMemberships=membersResult.data||[];
