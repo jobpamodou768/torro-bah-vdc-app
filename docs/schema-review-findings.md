@@ -141,3 +141,8 @@ A further review against the database policy and agreed governance caught an imp
 - `pending_verification`: both Confirm verification and Reject request require `mayVerifyPayments`.
 - `pending_approval`: Confirm approval requires `mayApprovePayments`; Reject request requires the separate `mayRejectPayments`.
 A static regression check now enforces this distinction. This preserves the Secretary General's limited permission set and prevents rejection rights at final approval from being inferred from verification or approval rights.
+
+
+## Latest CI confirmation — 30 November 2026
+
+The latest feature-branch head `eaa6a3ac7354fd0318f09ea504ee2b2ab48040bc` completed GitHub Actions run #157 successfully (run ID `46411383119`). Both the JavaScript syntax step and the finance UI/safeguard validation step passed, including the verification-stage vs final-approval rejection distinction, VDC-scoped permission checks, secure actor-label RPC, environment config, and service-worker cache isolation. This is static validation only; browser/role tests remain outstanding.
