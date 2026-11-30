@@ -252,6 +252,7 @@ async function openUserAccount(user) {
 
 async function initializeUserContext(user) {
   currentVdcId = null;
+  currentRoleCodes = new Set();
   const { data: ownAccount, error: accountError } = await supabaseClient
     .from("user_accounts")
     .select("member_id")
@@ -444,6 +445,9 @@ async function initializeVdcCurrencyAdmin() {
   $("#mainCurrencySelect").disabled = !mayManageVdcCurrencies || vdcEnabledCurrencies.length === 0;
   $("#rateSourceCurrency").disabled = !mayManageVdcCurrencies || vdcEnabledCurrencies.length < 2;
   $("#rateTargetCurrency").disabled = !mayManageVdcCurrencies || vdcEnabledCurrencies.length < 2;
+  for (const id of ["exchangeRateValue", "exchangeRateEffectiveAt", "exchangeRateSource", "exchangeRateReference"]) {
+    $("#"+id).disabled = !mayManageVdcCurrencies;
+  }
 
   $("#enabledCurrenciesList").innerHTML = vdcEnabledCurrencies.length
     ? vdcEnabledCurrencies.map(e => {
@@ -468,6 +472,8 @@ async function initializeVdcCurrencyAdmin() {
 // VDC BANK ACCOUNTS AND CASHBOOKS — account currency is validated by database triggers
 async function loadFinanceAccounts() {
   if (!currentVdcId) return;
+  $("#bankAccountForm").hidden = !mayManageVdcCurrencies;
+  $("#cashbookForm").hidden = !mayManageVdcCurrencies;
   if (!mayManageVdcCurrencies && !mayAuditFinance) {
     $("#financeAccountsSection").hidden = true;
     return;
