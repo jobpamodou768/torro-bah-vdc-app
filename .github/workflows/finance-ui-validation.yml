@@ -1,0 +1,41 @@
+name: Finance UI validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/finance-review-receipts]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Validate finance UI elements
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
+          const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+          if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
+          const required = [
+            'paymentRequestForm', 'paymentRequestTitle', 'paymentRequestPurpose',
+            'paymentRequestAmount', 'paymentRequiredDate', 'paymentBudgetReference',
+            'reviewPaymentRequestBtn', 'financeSubmissionDialog', 'financeSubmissionReview',
+            'confirmFinanceSubmission', 'financeRequestsList', 'financeReceiptsList',
+            'financeDecisionDialog', 'financeDecisionReview', 'financeDecisionReason',
+            'confirmFinanceDecision', 'financeReceiptDialog', 'financeReceiptDetails',
+            'printFinanceReceipt'
+          ];
+          const missing = required.filter(id => !ids.includes(id));
+          if (missing.length) throw new Error('Missing finance UI IDs: ' + missing.join(', '));
+          console.log('Finance UI validation passed; required IDs are present and unique.');
+          NODE
