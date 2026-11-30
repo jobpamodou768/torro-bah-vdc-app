@@ -1,0 +1,68 @@
+# Schema and finance workflow review findings
+
+**Review date:** 30 November 2026  
+**Source:** production catalog for `epijlomphuouyrucwcqg`, branch `feature/finance-review-receipts`  
+**Disposition:** review only; no migration or application changes made during this review.
+
+## Blocking findings before preview deployment
+
+### 1. Database grants are captured but not reconstructed as a safe allowlist
+
+The draft SQL currently creates tables, constraints, indexes, functions, triggers, RLS and policies, but does not yet include a reviewed executable grant script.
+
+Production table-grant inventory includes broad `anon` privileges (SELECT/INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER) on 18 public tables. Production function ACL inventory includes EXECUTE granted to `PUBLIC` on 19 public functions and to `anon` on 20 public functions. These must not be copied blindly to preview.
+
+**Required:** create an explicit least-privilege grant plan by table/function and role. Start with no unnecessary API grants; grant only the privileges required by the app and its RLS policies. Review every SECURITY DEFINER function individually. Preserve postgres/service_role owner access where required by Supabase platform operation, but do not expose service_role credentials to the client.
+
+### 2. Finance action buttons do not fully match VDC-scoped permissions
+
+In `app.js`, `loadFinanceRequests()` currently calls `has_permission('verify_payments')` and `has_permission('approve_payments')`. The production `has_permission` function checks whether a user has a role with the permission in any VDC; it does not accept the current VDC ID. The UI can therefore show actions for a request in a VDC where the user does not hold that permission. Database-side checks should still reject unauthorised actions, but the UI is misleading and can produce avoidable failures.
+
+The approval branch also displays both **Approve** and **Reject** when `approve_payments` is true, while the database policy/function treats `reject_payments` as a separate permission.
+
+**Required:** query `has_vdc_financial_permission(target_vdc_id, requested_permission)` for the current VDC and check `verify_payments`, `approve_payments`, and `reject_payments` independently. Render the reject action only when `reject_payments` is true. Keep the database RPC as the final authority.
+
+### 3. Receipt table has broader table grants than its intended immutable design
+
+The receipt migration revokes privileges from `anon` and grants SELECT to `authenticated`, but it does not explicitly revoke the default authenticated INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER privileges. The live catalog currently shows those table privileges on `financial_action_receipts` for `authenticated`. RLS has no mutation policies, so those operations are presently blocked by RLS, but the underlying SQL privilege surface is broader than needed.
+
+**Required:** explicitly revoke all table privileges from `anon` and `authenticated`, then grant only SELECT to `authenticated`. The SECURITY DEFINER receipt triggers, owned by the database owner, remain responsible for inserting receipts. Confirm no client-side insert/update/delete path is required.
+
+## Important design decisions
+
+### 4. Multi-currency conflict in existing schema
+
+The production constraint `financial_delegations.delegation_currency_check` is `CHECK (currency = 'GMD')`. This is inconsistent with the planned multi-currency support if financial delegations and their monetary limits must support a VDC-selected main currency or other currencies.
+
+**Required:** decide whether to replace the fixed GMD check with a supported-currency / VDC currency validation rule before treating the captured schema as the final multi-currency design. Do not silently remove the constraint without an agreed validation model.
+
+### 5. Review dialog does not yet show all identity/history details
+
+The finance request query fetches `requested_by`, `verified_by`, `approved_by`, and `rejected_by`, but the request review and decision review panels do not display the requester/officer names or IDs. The request snapshot receipt stores `requested_by` but does not display the identity. The displayed request details cover financial fields, but do not yet fully identify who submitted or previously acted on the request.
+
+**Required:** add readable actor identity (name and role) to the expanded request review and receipt/history, using secure VDC-scoped lookups. Do not expose unrelated member information.
+
+## Draft migration completeness
+
+- Base table definitions: 32 tables / 348 columns captured.
+- Constraints: 185 captured.
+- Standalone indexes: 19 captured; constraint-backed indexes are created by their corresponding constraints.
+- Policies: 57 captured.
+- Triggers: 23 captured.
+- Functions: 36 definitions captured and split into manageable SQL files.
+- RLS enablement: 32 tables captured.
+- Sequence inventory: one sequence exists and must be explicitly created/owned/granted if it is required by the schema. No `nextval(...)` column defaults were found.
+- **Missing executable grant/ownership migration:** still required.
+- Supabase-managed Auth/Storage schemas must not be cloned. Confirm managed dependencies and extension availability before applying foreign keys/functions.
+
+## Validation status
+
+- Draft files were fetched back from GitHub after creation.
+- Production schema extraction was read-only during this review.
+- Preview remains empty; no SQL was applied to preview or production.
+- No payment request was approved or rejected during this review.
+- Finance UI static checks passed earlier, but role-based browser testing is still outstanding.
+
+## Release decision
+
+**Do not merge/deploy the finance UI or apply the schema drafts yet.** Address the VDC-scoped permission UI, separate reject permission, receipt-table least-privilege grants, missing safe grant/ownership migration, and the currency design decision. Then validate the complete preview schema and manually test Treasurer, Secretary General, Chairperson and Auditor accounts using synthetic preview-only data.
