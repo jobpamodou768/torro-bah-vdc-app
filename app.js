@@ -673,7 +673,10 @@ async function loadFinanceTransactions() {
 
 $("#transactionSourceAccount")?.addEventListener("change", event => {
   const selected = event.currentTarget.selectedOptions[0];
-  $("#transactionCurrencyDisplay").value = selected?.dataset.currency || "Select an account";
+  const currency = selected?.dataset.currency;
+  $("#transactionCurrencyDisplay").value = currency || "Select an account";
+  const precision = vdcCurrencyCatalog.find(c => c.currency_code === currency)?.minor_unit ?? 2;
+  $("#transactionAmount").step = precision === 0 ? "1" : "0." + "0".repeat(Math.max(0, precision - 1)) + "1";
 });
 
 function financialTransactionFormData() {
@@ -890,7 +893,12 @@ function calculateTransferDestinationAmount() {
   $("#transferRateSnapshot").value=`1 ${rate.source_currency} = ${rate.rate} ${rate.target_currency} • ${rate.effective_at} • ${rate.rate_source}`;
 }
 
-$("#transferSourceAccount")?.addEventListener("change",refreshTransferRates);
+$("#transferSourceAccount")?.addEventListener("change",() => {
+  const currency = selectedTransferAccount("#transferSourceAccount").currency;
+  const precision = vdcCurrencyCatalog.find(c => c.currency_code === currency)?.minor_unit ?? 2;
+  $("#transferSourceAmount").step = precision === 0 ? "1" : "0." + "0".repeat(Math.max(0, precision - 1)) + "1";
+  refreshTransferRates();
+});
 $("#transferDestinationAccount")?.addEventListener("change",refreshTransferRates);
 $("#transferDate")?.addEventListener("change",refreshTransferRates);
 $("#transferRateSelect")?.addEventListener("change",calculateTransferDestinationAmount);
