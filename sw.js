@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "torro-bah-vdc-prod-";
-const CACHE = CACHE_PREFIX + "v20";
+const CACHE = CACHE_PREFIX + "v21";
 const LEGACY_CACHE = "torro-bah-vdc-v19";
 const FILES = [
   "./", "./index.html", "./styles.css", "./app.js", "./config.js",
