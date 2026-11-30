@@ -773,6 +773,230 @@ $("#confirmTransactionSubmit")?.addEventListener("click", async () => {
   }
 });
 
+
+/* ACCOUNT TRANSFERS — explicit, effective-dated exchange-rate snapshots */
+let financeTransferRates = [];
+
+function populateTransferAccounts() {
+  const options = [...financeTransactionAccountLabels.entries()].map(([value,label]) =>
+    `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`
+  ).join("");
+  for (const id of ["transferSourceAccount","transferDestinationAccount"]) {
+    const node = $("#"+id);
+    if (!node) continue;
+    node.innerHTML = '<option value="">Select account</option>' + options;
+    node.disabled = !mayManageVdcCurrencies || !options;
+  }
+  $("#reviewFinancialTransferBtn").disabled = !mayManageVdcCurrencies || !options;
+}
+
+function selectedTransferAccount(selector) {
+  const key = $(selector).value || "";
+  const [type,id] = key.split(":");
+  const label = financeTransactionAccountLabels.get(key) || "";
+  const currency = label.match(/\(([A-Z]{3})\)$/)?.[1] || null;
+  return {key,type,id,currency,label};
+}
+
+function exactRoundedProduct(amountText, rateText, places) {
+  const parse = value => {
+    const [whole="0",fraction=""] = String(value).split(".");
+    return { integer: BigInt((whole || "0") + fraction), scale: fraction.length };
+  };
+  const a=parse(amountText), r=parse(rateText);
+  let product=a.integer*r.integer;
+  const scale=a.scale+r.scale;
+  if (scale>places) {
+    const divisor=10n**BigInt(scale-places);
+    const quotient=product/divisor, remainder=product%divisor;
+    product=quotient+(remainder*2n>=divisor?1n:0n);
+  } else if (scale<places) {
+    product*=10n**BigInt(places-scale);
+  }
+  const digits=product.toString().padStart(places+1,"0");
+  return places ? digits.slice(0,-places)+"."+digits.slice(-places) : digits;
+}
+
+async function refreshTransferRates() {
+  const source=selectedTransferAccount("#transferSourceAccount");
+  const destination=selectedTransferAccount("#transferDestinationAccount");
+  const select=$("#transferRateSelect");
+  financeTransferRates=[];
+  $("#transferDestinationAmount").value="";
+  $("#transferRateSnapshot").value="";
+  if (!source.id || !destination.id) {
+    select.innerHTML='<option value="">Choose both accounts first</option>';
+    select.disabled=true;
+    return;
+  }
+  if (source.key===destination.key) {
+    select.innerHTML='<option value="">Choose a different destination account</option>';
+    select.disabled=true;
+    $("#financeTransferMessage").textContent="Source and destination accounts must be different.";
+    return;
+  }
+  if (source.currency===destination.currency) {
+    select.innerHTML='<option value="same">Same currency — rate 1</option>';
+    select.disabled=true;
+    $("#transferRateSnapshot").value="1 (same currency)";
+    calculateTransferDestinationAmount();
+    $("#financeTransferMessage").textContent="Same-currency transfer. Destination amount equals source amount.";
+    return;
+  }
+  const date=$("#transferDate").value || today();
+  const {data,error}=await supabaseClient.from("vdc_exchange_rates")
+    .select("id,source_currency,target_currency,rate,effective_at,rate_source,reference_note")
+    .eq("vdc_id",currentVdcId).eq("source_currency",source.currency)
+    .eq("target_currency",destination.currency)
+    .lte("effective_at",date+"T23:59:59")
+    .order("effective_at",{ascending:false}).limit(50);
+  if (error) {
+    select.innerHTML='<option value="">Rates unavailable</option>';
+    select.disabled=true;
+    $("#financeTransferMessage").textContent="Recorded exchange rates could not be loaded.";
+    return;
+  }
+  financeTransferRates=data||[];
+  select.innerHTML='<option value="">Select an effective recorded rate</option>'+financeTransferRates.map(r=>
+    `<option value="${escapeHtml(r.id)}">${escapeHtml(r.rate)} • ${escapeHtml(r.source_currency)} → ${escapeHtml(r.target_currency)} • ${escapeHtml(r.effective_at)} • ${escapeHtml(r.rate_source)}</option>`
+  ).join("");
+  select.disabled=!financeTransferRates.length;
+  $("#financeTransferMessage").textContent=financeTransferRates.length
+    ? "Select the recorded rate. Its exact value, date and source will be saved with this transfer."
+    : `No recorded ${source.currency} to ${destination.currency} rate is effective on this date. No estimated conversion will be used.`;
+}
+
+function calculateTransferDestinationAmount() {
+  const source=selectedTransferAccount("#transferSourceAccount");
+  const destination=selectedTransferAccount("#transferDestinationAccount");
+  const amountText=$("#transferSourceAmount").value;
+  if (!amountText || !(Number(amountText)>0) || !source.currency || !destination.currency) return;
+  const places=vdcCurrencyCatalog.find(c=>c.currency_code===destination.currency)?.minor_unit ?? 2;
+  if (source.currency===destination.currency) {
+    $("#transferDestinationAmount").value=Number(amountText).toFixed(places);
+    $("#transferRateSnapshot").value="1 (same currency)";
+    return;
+  }
+  const rate=financeTransferRates.find(r=>r.id===$("#transferRateSelect").value);
+  if (!rate) {
+    $("#transferDestinationAmount").value="";
+    $("#transferRateSnapshot").value="Select a recorded rate";
+    return;
+  }
+  const rounded=exactRoundedProduct(amountText,String(rate.rate),places);
+  $("#transferDestinationAmount").value=rounded;
+  $("#transferRateSnapshot").value=`1 ${rate.source_currency} = ${rate.rate} ${rate.target_currency} • ${rate.effective_at} • ${rate.rate_source}`;
+}
+
+$("#transferSourceAccount")?.addEventListener("change",refreshTransferRates);
+$("#transferDestinationAccount")?.addEventListener("change",refreshTransferRates);
+$("#transferDate")?.addEventListener("change",refreshTransferRates);
+$("#transferRateSelect")?.addEventListener("change",calculateTransferDestinationAmount);
+$("#transferSourceAmount")?.addEventListener("input",calculateTransferDestinationAmount);
+
+function reviewFinancialTransfer() {
+  if (!$("#financialTransferForm").reportValidity()) return;
+  const source=selectedTransferAccount("#transferSourceAccount");
+  const destination=selectedTransferAccount("#transferDestinationAccount");
+  const amountText=$("#transferSourceAmount").value;
+  const amount=Number(amountText);
+  if (!source.id || !destination.id || source.key===destination.key || !Number.isFinite(amount) || amount<=0) {
+    $("#financeTransferMessage").textContent="Choose two different accounts and enter a positive amount.";
+    return;
+  }
+  let rate=null, destinationAmount=amountText;
+  if (source.currency!==destination.currency) {
+    rate=financeTransferRates.find(r=>r.id===$("#transferRateSelect").value);
+    if (!rate) { $("#financeTransferMessage").textContent="Select a recorded effective exchange rate."; return; }
+    const places=vdcCurrencyCatalog.find(c=>c.currency_code===destination.currency)?.minor_unit ?? 2;
+    destinationAmount=exactRoundedProduct(amountText,String(rate.rate),places);
+  }
+  $("#transferReviewDetails").innerHTML=[
+    financeField("From account",source.label),
+    financeField("Source amount",source.currency+" "+amount.toLocaleString()),
+    financeField("To account",destination.label),
+    financeField("Destination amount",destination.currency+" "+Number(destinationAmount).toLocaleString()),
+    financeField("Transfer date",$("#transferDate").value),
+    financeField("Exchange rate",rate?`1 ${rate.source_currency} = ${rate.rate} ${rate.target_currency}`:"1 (same currency)"),
+    financeField("Rate effective date",rate?.effective_at||"Not applicable"),
+    financeField("Rate source",rate?.rate_source||"Not applicable"),
+    financeField("Rate reference",rate?.reference_note||"Not supplied"),
+    financeField("Transfer reference",$("#transferReference").value.trim()||"Not supplied"),
+    financeField("Purpose",$("#transferDescription").value.trim())
+  ].join("");
+  $("#transferReviewMessage").textContent="Confirm only after checking both accounts, both amounts and the rate source.";
+  $("#transferReviewDialog").showModal();
+}
+
+$("#reviewFinancialTransferBtn")?.addEventListener("click",reviewFinancialTransfer);
+$("#closeTransferReview")?.addEventListener("click",()=>$("#transferReviewDialog").close());
+$("#cancelTransferReview")?.addEventListener("click",()=>$("#transferReviewDialog").close());
+$("#confirmTransferSubmit")?.addEventListener("click",async()=>{
+  const button=$("#confirmTransferSubmit"), message=$("#transferReviewMessage");
+  const source=selectedTransferAccount("#transferSourceAccount");
+  const destination=selectedTransferAccount("#transferDestinationAccount");
+  const amountText=$("#transferSourceAmount").value;
+  const amount=Number(amountText);
+  const date=$("#transferDate").value;
+  let rate=null, destinationAmount=amountText;
+  if (source.currency!==destination.currency) {
+    rate=financeTransferRates.find(r=>r.id===$("#transferRateSelect").value);
+    if (!rate) { message.textContent="The recorded exchange rate is no longer selected. Review the transfer again."; return; }
+    const places=vdcCurrencyCatalog.find(c=>c.currency_code===destination.currency)?.minor_unit ?? 2;
+    destinationAmount=exactRoundedProduct(amountText,String(rate.rate),places);
+  }
+  if (!mayManageVdcCurrencies || !currentVdcId || !currentUser) {
+    message.textContent="Your session or finance permission is no longer valid.";
+    return;
+  }
+  button.disabled=true;
+  message.textContent="Saving the transfer and submitting it for verification...";
+  const id=crypto.randomUUID();
+  const payload={
+    id,vdc_id:currentVdcId,transaction_type:"transfer",
+    account_type:source.type,bank_account_id:source.type==="bank"?source.id:null,
+    cashbook_id:source.type==="cashbook"?source.id:null,
+    destination_account_type:destination.type,
+    destination_bank_account_id:destination.type==="bank"?destination.id:null,
+    destination_cashbook_id:destination.type==="cashbook"?destination.id:null,
+    amount,currency:source.currency,destination_amount:destinationAmount,
+    destination_currency:destination.currency,
+    exchange_rate:rate?rate.rate:1,exchange_rate_id:rate?.id||null,
+    exchange_rate_effective_at:rate?.effective_at||null,
+    exchange_rate_source:rate?.rate_source||null,
+    exchange_rate_reference:rate?.reference_note||null,
+    transaction_date:date,description:$("#transferDescription").value.trim(),
+    reference_number:$("#transferReference").value.trim()||null,
+    status:"draft",created_by:currentUser.id
+  };
+  try {
+    const {error:insertError}=await supabaseClient.from("financial_transactions").insert(payload);
+    if (insertError) throw new Error("Transfer draft was not saved: "+insertError.message);
+    const {error:submitError}=await supabaseClient.rpc("submit_financial_transaction",{target_transaction_id:id});
+    if (submitError) {
+      message.textContent="Transfer draft saved but not submitted: "+submitError.message+". It remains a draft.";
+      await loadFinanceTransactions();
+      return;
+    }
+    $("#transferReviewDialog").close();
+    $("#financialTransferForm").reset();
+    $("#transferDate").value=today();
+    $("#transferRateSelect").innerHTML='<option value="">Choose source and destination accounts first</option>';
+    $("#transferRateSelect").disabled=true;
+    $("#transferDestinationAmount").value="";
+    $("#transferRateSnapshot").value="";
+    $("#financeTransferMessage").textContent="Transfer submitted for independent verification.";
+    await loadFinanceTransactions();
+    const {data:receipt}=await supabaseClient.from("financial_transaction_action_receipts")
+      .select("*").eq("transaction_id",id).eq("event_type","transaction_submitted").maybeSingle();
+    if (receipt) await openFinancialTransactionReceipt(receipt);
+  } catch(error) {
+    message.textContent=error?.message||String(error);
+  } finally {
+    button.disabled=false;
+  }
+});
+
 function transactionReviewMarkup(t) {
   const approvals = financeTransactionApprovalCache.get(t.id) || [];
   const history = approvals.map(a => `${a.approval_stage}: ${a.decision} — ${financeActorLabel(a.officer_id)}${a.comments ? `; ${a.comments}` : ""}`).join("\\n") || "No decisions recorded";
