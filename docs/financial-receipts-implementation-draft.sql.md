@@ -69,6 +69,17 @@ create unique index if not exists financial_action_receipts_one_submission_per_r
 create index if not exists financial_action_receipts_request_time_idx
   on public.financial_action_receipts (payment_request_id, action_at desc);
 
+create table if not exists public.financial_notification_exceptions (
+  id uuid primary key default gen_random_uuid(),
+  vdc_id uuid not null references public.vdcs(id),
+  payment_request_id uuid not null references public.financial_payment_requests(id) on delete restrict,
+  approval_id uuid not null unique references public.financial_approvals(id) on delete restrict,
+  eligible_treasurer_account_count integer not null check (eligible_treasurer_account_count <> 1),
+  created_at timestamptz not null default now(),
+  resolved_at timestamptz null,
+  resolution_notes text null
+);
+
 create table if not exists public.financial_notifications (
   id uuid primary key default gen_random_uuid(),
   vdc_id uuid not null references public.vdcs(id),
@@ -89,10 +100,10 @@ create index if not exists financial_notifications_recipient_unread_idx
   where read_at is null;
 
 alter table public.financial_action_receipts enable row level security;
-alter table public.financial_notifications enable row level security;
+alter table public.financial_notifications enable row level security;\nalter table public.financial_notification_exceptions enable row level security;
 
 revoke all on public.financial_action_receipts from anon, authenticated;
-revoke all on public.financial_notifications from anon, authenticated;
+revoke all on public.financial_notifications from anon, authenticated;\nrevoke all on public.financial_notification_exceptions from anon, authenticated;\ngrant select on public.financial_notification_exceptions to authenticated;
 grant select on public.financial_action_receipts to authenticated;
 grant select on public.financial_notifications to authenticated;
 grant update (read_at) on public.financial_notifications to authenticated;
@@ -108,6 +119,15 @@ using (
   or public.has_vdc_financial_permission(vdc_id, 'audit_records')
 );
 
+drop policy if exists financial_notification_exceptions_view on public.financial_notification_exceptions;
+create policy financial_notification_exceptions_view
+on public.financial_notification_exceptions
+for select to authenticated
+using (
+  public.has_vdc_financial_permission(vdc_id, 'manage_finances')
+  or public.has_vdc_financial_permission(vdc_id, 'audit_records')
+);
+
 drop policy if exists financial_notifications_recipient_view on public.financial_notifications;
 create policy financial_notifications_recipient_view
 on public.financial_notifications
@@ -120,6 +140,40 @@ on public.financial_notifications
 for update to authenticated
 using (recipient_user_id = auth.uid())
 with check (recipient_user_id = auth.uid());
+
+create or replace function public.prevent_financial_receipt_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  raise exception 'Financial action receipts are immutable.';
+end;
+$;
+
+create trigger financial_action_receipts_immutable
+before update or delete on public.financial_action_receipts
+for each row execute function public.prevent_financial_receipt_mutation();
+
+create or replace function public.prevent_financial_notification_tampering()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  if tg_op = 'DELETE' then
+    raise exception 'Financial notifications cannot be deleted.';
+  end if;
+  if (to_jsonb(new) - 'read_at') is distinct from (to_jsonb(old) - 'read_at') then
+    raise exception 'Only the notification read status may be changed.';
+  end if;
+  return new;
+end;
+$;
+
+create trigger financial_notifications_read_only_fields
+before update or delete on public.financial_notifications
+for each row execute function public.prevent_financial_notification_tampering();
 
 create or replace function public.make_financial_receipt_number()
 returns text
@@ -286,7 +340,7 @@ $$;
 
 revoke all on function public.make_financial_receipt_number() from public, anon, authenticated;
 revoke all on function public.create_financial_request_submission_receipt() from public, anon, authenticated;
-revoke all on function public.create_financial_approval_receipt_and_notice() from public, anon, authenticated;
+revoke all on function public.create_financial_approval_receipt_and_notice() from public, anon, authenticated;\nrevoke all on function public.prevent_financial_receipt_mutation() from public, anon, authenticated;\nrevoke all on function public.prevent_financial_notification_tampering() from public, anon, authenticated;
 
 drop trigger if exists financial_request_submission_receipt on public.financial_payment_requests;
 create trigger financial_request_submission_receipt
@@ -306,7 +360,7 @@ commit;
 - Partial unique indexes now enforce one submission receipt per request and one decision receipt per approval row, including the NULL-approval submission case.
 - Confirm `gen_random_uuid()` availability in this project.
 - Confirm `financial_payment_requests.created_at` is populated by its default; if not, event timestamp still falls back to now().
-- Confirm Treasurer resolution returns exactly one current account. The query intentionally counts all eligible linked accounts and sends only when exactly one is found. Add monitoring for zero/multiple results before production.
+- Treasurer resolution counts eligible accounts and sends only when exactly one is found. Zero/multiple matches create a reviewable exception row; production release still needs an operational owner and resolution procedure.
 - The current `financial_approvals_view` policy excludes `reject_payments` alone. Decide and test whether that permission should also allow SELECT of approvals in the same VDC, without granting it to unrelated roles.
 - Check whether request creators should be able to view their own receipts. The current draft permits financial officers/auditors only, matching the existing financial access model; requester self-service is a separate policy decision.
 - Review whether notification UPDATE policy plus column-level UPDATE grant is sufficient under the project's grants; explicitly test that only `read_at` can be changed and only by the recipient.
@@ -327,9 +381,9 @@ commit;
 9. Non-recipient attempts to read/update notification: denied.
 10. Cross-VDC receipt/notification access: denied.
 11. User with only `reject_payments`: test approval history read access after policy decision.
-12. Receipt snapshot tampering: denied to authenticated users; verify no UPDATE/DELETE policy or grant.
+12. Receipt snapshot tampering: denied to authenticated users and rejected by the immutable-row trigger, including privileged application roles; verify owner-level administration remains controlled.
 13. Forced receipt/notification trigger failure: original request/decision transaction rolls back.
 14. Re-run existing finance RLS, separation-of-duties, no-self-approval, rejection-reason, immutable-transaction and GMD-only tests.
-15. Confirm app can list receipts/history and mark own notifications read without changing any financial record.
+15. Confirm app can list receipts/history and mark own notifications read without changing any financial record.\n16. Confirm zero/multiple Treasurer matches create a visible exception for finance administrators/auditors and do not block the Secretary's rejection.
 
 No staging or production SQL has been run by saving this draft.
