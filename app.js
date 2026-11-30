@@ -665,6 +665,7 @@ async function loadFinanceTransactions() {
     </article>`;
   }).join("") || '<p class="hint">No income or expenditure transactions have been recorded yet.</p>';
   message.textContent = `Showing ${transactions?.length || 0} transaction(s). Actions are validated by the database; posting is blocked until independent verification and approval are complete.`;
+  populateTransferAccounts();
   await loadFinancialTransactionReceipts();
 }
 
