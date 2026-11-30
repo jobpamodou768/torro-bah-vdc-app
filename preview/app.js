@@ -458,12 +458,19 @@ async function loadMembershipMembers(){
 }
 function renderMembershipApplications(){
  const list=$("#membershipApplicationsList");
- if(!membershipApplications.length){list.innerHTML=`<p class="hint">No membership applications have been submitted.</p>`;return;}
+ if(!membershipApplications.length){list.innerHTML=`<div class="membership-empty-state"><strong>No applications yet</strong><span>New membership applications will appear here for review.</span></div>`;return;}
  list.innerHTML=membershipApplications.map(app=>{
   const vs=membershipVerifications.filter(v=>v.application_id===app.id);
   const s=vs.find(v=>v.officer_role==="secretary"),c=vs.find(v=>v.officer_role==="chairperson");
-  return `<article class="record-card"><div class="meta"><strong>${escapeHtml(app.full_name)}</strong><small>${escapeHtml((app.application_status||"pending").toUpperCase())} • ${escapeHtml(app.category)} • ${escapeHtml(app.submitted_at?new Date(app.submitted_at).toLocaleDateString():"Date unavailable")}</small></div>
-  <div class="membership-verification-summary"><span>Secretary: ${escapeHtml(s?.decision||"Awaiting")}</span><span>Chairperson: ${escapeHtml(c?.decision||"Awaiting")}</span></div><button type="button" class="secondary" data-review-membership="${escapeHtml(app.id)}">View application</button></article>`;
+  const status=String(app.application_status||"pending").toLowerCase();
+  const statusLabel=status.replace(/_/g," ");
+  const decisionLabel=value=>String(value||"Awaiting").replace(/_/g," ");
+  return `<article class="record-card membership-application-card">
+    <div class="membership-application-topline"><div class="membership-applicant-name"><strong>${escapeHtml(app.full_name)}</strong><small>Applicant</small></div><span class="membership-application-status status-${escapeHtml(status)}">${escapeHtml(statusLabel)}</span></div>
+    <div class="membership-application-meta"><span><small>Category</small><strong>${escapeHtml(String(app.category||"Not specified").replace(/_/g," "))}</strong></span><span><small>Submitted</small><strong>${escapeHtml(app.submitted_at?new Date(app.submitted_at).toLocaleDateString():"Date unavailable")}</strong></span></div>
+    <div class="membership-approval-progress"><strong>Approval progress</strong><div class="membership-verification-summary"><span><small>Secretary General</small><b>${escapeHtml(decisionLabel(s?.decision))}</b></span><span><small>Chairperson</small><b>${escapeHtml(decisionLabel(c?.decision))}</b></span></div></div>
+    <button type="button" class="secondary membership-view-application" data-review-membership="${escapeHtml(app.id)}">View application details</button>
+   </article>`;
  }).join("");
 }
 async function loadMembershipApplications(){
