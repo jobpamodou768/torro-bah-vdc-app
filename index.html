@@ -155,7 +155,7 @@
       <p class="hint">Create a request for VDC expenditure, review its status, and record verification or approval decisions. The database enforces officer permissions and approval limits.</p>
       <div id="financeMessage" class="notice" role="status">Finance workspace is loading...</div>
 
-      <section class="finance-accounts" aria-labelledby="financeAccountsTitle">
+      <section id="financeAccountsSection" class="finance-accounts" aria-labelledby="financeAccountsTitle">
         <h3 id="financeAccountsTitle">VDC bank accounts & cashbooks</h3>
         <p class="hint">Each account or cashbook has its own currency. Only enabled VDC currencies can be selected. Opening balances are recorded in that account's currency.</p>
         <div id="financeAccountsMessage" class="notice" role="status">Loading VDC accounts...</div>
@@ -189,10 +189,11 @@
         <div id="cashbooksList" class="records-list"></div>
       </section>
 
-      <section class="finance-accounts" aria-labelledby="financeTransactionsTitle">
+      <section id="financeTransactionsSection" class="finance-accounts" aria-labelledby="financeTransactionsTitle">
         <h3 id="financeTransactionsTitle">Income & expenditure transactions</h3>
         <p class="hint">Create an income or expenditure entry against a registered VDC bank account or cashbook. The entry remains pending until independently verified and approved. Only approved entries can be posted to the ledger.</p>
         <div id="financeTransactionsMessage" class="notice" role="status">Loading financial transactions...</div>
+        <div id="financeTransactionEntrySection">
         <form id="financialTransactionForm" class="record-form">
           <div class="form-grid">
             <div class="field"><label for="transactionType">Transaction type *</label>
@@ -240,11 +241,13 @@
           </div>
           <div class="form-actions"><button type="button" id="reviewFinancialTransferBtn" class="secondary">Review transfer</button></div>
         </form>
+        </div>
         <h4>Transaction register</h4>
         <div id="financeTransactionsList" class="records-list"></div>
         <h4>Transaction action receipts</h4>
         <div id="financeTransactionReceiptsList" class="records-list"></div>
       </section>
+      <div id="paymentRequestEntrySection">
       <h3>New payment request</h3>
       <form id="paymentRequestForm" class="record-form">
         <div class="form-grid">
@@ -281,13 +284,14 @@
         </div>
         <p class="hint">Submission requires the manage-finances permission. A submitted request enters the verification stage.</p>
       </form>
+      </div>
 
       <h3>VDC payment request register</h3>
       <div id="financeRequestsList" class="records-list"></div>
       <h3>Action receipts & notifications</h3>
       <p class="hint">Receipts are permanent records. Rejection receipts are also delivered here to the original requester.</p>
       <div id="financeReceiptsList" class="records-list"></div>
-    <section class="currency-admin" aria-labelledby="currencyAdminTitle">
+    <section id="currencyAdminSection" class="currency-admin" aria-labelledby="currencyAdminTitle">
         <h3 id="currencyAdminTitle">VDC currencies & exchange rates</h3>
         <p class="hint">Configure currencies for this VDC. Currency changes and exchange-rate records are controlled by finance permissions. Exchange rates are append-only.</p>
         <div id="currencyAdminMessage" class="notice" role="status">Loading currency settings...</div>
@@ -330,6 +334,7 @@
       <div class="section-heading">
         <div><p class="eyebrow">RECORDING TEMPLATES</p><h2>Officer workspace</h2></div>
       </div>
+      <p id="templateAccessMessage" class="hint">Officer templates will be loaded after your VDC role is verified.</p>
       <label for="roleSelect">Choose an executive role</label>
       <select id="roleSelect"></select>
       <label for="templateSelect">Choose a recording template</label>
