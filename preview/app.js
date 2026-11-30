@@ -439,7 +439,10 @@ async function loadOfficerAssignments(){
  if(legacy.error||requests.error){$("#officerAssignmentsList").innerHTML=`<p class="hint">Could not load appointment records. Please refresh and check database access.</p>`;return;}
  membershipAssignments=legacy.data||[];membershipAppointmentRequests=requests.data||[];
  const mm=new Map(membershipMembers.map(m=>[m.id,m])),rr=new Map(membershipRoles.map(r=>[r.id,r])),pp=new Map(membershipCustomPositions.map(p=>[p.id,p]));
- const legacyHtml=membershipAssignments.map(a=>{
+ const legacyHtml=membershipAssignments.filter(a=>!membershipAppointmentRequests.some(req=>
+  req.status==="approved"&&req.role_id===a.role_id&&req.member_id===a.member_id&&
+  (a.notes||"").includes("Approved appointment: "+req.id)
+ )).map(a=>{
   const m=mm.get(a.member_id),r=rr.get(a.role_id);
   return `<article class="record-card"><div class="meta"><strong>${escapeHtml(m?.full_name||"Member unavailable")}</strong><small>${escapeHtml(r?.role_name||"Role unavailable")} • ${a.is_active?"Active legacy appointment":"Ended legacy appointment"} • From ${escapeHtml(a.start_date||"unspecified")}${a.end_date?" to "+escapeHtml(a.end_date):""}</small></div>${a.notes?`<p class="hint">${escapeHtml(a.notes)}</p>`:""}</article>`;
  }).join("");
