@@ -478,7 +478,7 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
     .eq("event_type", "request_submitted").maybeSingle();
   $("#financeMessage").textContent = "Payment request submitted for verification. Receipt: " + (receipt?.receipt_number || "recorded in the receipt register");
   await loadFinanceRequests();
-  if (receipt) openFinancialReceipt(receipt);
+  if (receipt) await openFinancialReceipt(receipt);
 });
 
 let pendingFinanceDecision = null;
@@ -541,7 +541,7 @@ $("#confirmFinanceSubmission")?.addEventListener("click", () => {
   $("#paymentRequestForm").requestSubmit();
 });
 
-function openFinancialReceipt(data) {
+async function openFinancialReceipt(data) {
   if (!data) return;
   await loadFinanceActorLabels([data.actor_user_id, data.recipient_user_id]);
   const snap = data.request_snapshot || {};
