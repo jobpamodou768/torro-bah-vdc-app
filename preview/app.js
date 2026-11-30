@@ -423,9 +423,9 @@ function renderVdcGroupDetail(groupId){
  $("#groupDetailSummary").innerHTML="<h3>"+esc(group.group_name)+"</h3><p>"+esc(String(group.group_category||"group").replace(/_/g," "))+" • "+esc(group.status)+"</p><p>"+esc(group.description||"No description recorded.")+"</p>"+(group.mandate?"<p><strong>Mandate:</strong> "+esc(group.mandate)+"</p>":"")+"<div class=\"group-detail-count\">"+current.length+" current approved member(s)</div>";
  $("#groupDetailMembers").innerHTML=current.length?current.map(cardFor).join(""):"<p class=\"empty-state\">No current approved members are recorded in this group.</p>";
  $("#groupDetailHistory").innerHTML=history.length?history.map(x=>{const m=membershipMembers.find(y=>y.id===x.member_id);return "<article class=\"group-person-card\"><strong>"+esc(nameFor(x))+"</strong><small>"+esc(x.position||"Member")+" • "+esc(String(x.approval_status||"").toUpperCase())+"</small><span>Start: "+esc(x.start_date||"Not recorded")+" • End: "+esc(x.end_date||"Not specified")+"</span>"+(x.approval_notes?"<p>Decision: "+esc(x.approval_notes)+"</p>":"")+(x.notes?"<p>"+esc(x.notes)+"</p>":"")+"</article>";}).join(""):"<p class=\"empty-state\">No previous group membership records.</p>";
- $("#vdcGroupsList").hidden=true;$("#vdcGroupForm").hidden=true;$("#addMemberToCurrentGroupBtn").hidden=!canManageGroups;$("#groupDetailPage").hidden=false;
+ $("#membershipGroupsSection").hidden=true;$("#membership .module-subnav").hidden=true;$("#groupDetailPage").hidden=false;$("#groupDetailPageTitle").textContent=group.group_name;$("#addMemberToCurrentGroupBtn").hidden=!canManageGroups;
 }
-function closeVdcGroupDetail(){selectedVdcGroupId=null;$("#groupDetailPage").hidden=true;$("#vdcGroupsList").hidden=false;$("#vdcGroupForm").hidden=!canManageGroups;}
+function closeVdcGroupDetail(){selectedVdcGroupId=null;$("#groupDetailPage").hidden=true;$("#membership .module-subnav").hidden=false;setModuleSubpage("membership","groups");}
 async function createVdcGroup(event){
  event.preventDefault();if(!canManageGroups)return;
  const name=$("#vdcGroupName").value.trim();
