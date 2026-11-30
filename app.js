@@ -545,6 +545,392 @@ $("#saveExchangeRateBtn")?.addEventListener("click", async () => {
   await loadVdcExchangeRates();
 });
 
+
+/* INCOME & EXPENDITURE TRANSACTIONS — draft review, independent controls and ledger posting */
+let financeTransactionCache = new Map();
+let financeTransactionApprovalCache = new Map();
+let pendingTransactionAction = null;
+
+function transactionAccountLabel(row, type) {
+  return type === "bank"
+    ? `Bank: ${row.account_name} — ${row.bank_name} (${row.currency})`
+    : `Cashbook: ${row.cashbook_name} (${row.currency})`;
+}
+
+async function loadFinanceTransactions() {
+  const message = $("#financeTransactionsMessage");
+  const list = $("#financeTransactionsList");
+  if (!message || !list || !currentVdcId) return;
+
+  const [{ data: banks, error: bankError }, { data: books, error: bookError }] = await Promise.all([
+    supabaseClient.from("vdc_bank_accounts")
+      .select("id,account_name,bank_name,currency,is_active")
+      .eq("vdc_id", currentVdcId).eq("is_active", true).order("account_name"),
+    supabaseClient.from("vdc_cashbooks")
+      .select("id,cashbook_name,currency,is_active")
+      .eq("vdc_id", currentVdcId).eq("is_active", true).order("cashbook_name")
+  ]);
+
+  const accountSelect = $("#transactionSourceAccount");
+  if (!bankError && !bookError) {
+    const options = [
+      ...(banks || []).map(row => ({ value: `bank:${row.id}`, label: transactionAccountLabel(row, "bank"), currency: row.currency })),
+      ...(books || []).map(row => ({ value: `cashbook:${row.id}`, label: transactionAccountLabel(row, "cashbook"), currency: row.currency }))
+    ];
+    accountSelect.innerHTML = '<option value="">Select an account</option>' + options.map(row =>
+      `<option value="${escapeHtml(row.value)}" data-currency="${escapeHtml(row.currency)}">${escapeHtml(row.label)}</option>`
+    ).join("");
+    $("#transactionCurrencyDisplay").value = "Select an account";
+    accountSelect.disabled = options.length === 0;
+    $("#reviewFinancialTransactionBtn").disabled = !mayManageVdcCurrencies || options.length === 0;
+    if (!options.length) message.textContent = "Register an active bank account or cashbook in a VDC-enabled currency before entering transactions.";
+  } else {
+    accountSelect.innerHTML = '<option value="">Accounts unavailable</option>';
+    accountSelect.disabled = true;
+    $("#reviewFinancialTransactionBtn").disabled = true;
+    message.textContent = "Transaction accounts could not be loaded for this role.";
+  }
+
+  const [{ data: transactions, error }, permissions] = await Promise.all([
+    supabaseClient.from("financial_transactions").select("*")
+      .eq("vdc_id", currentVdcId).order("created_at", { ascending: false }).limit(100),
+    Promise.all(["verify_payments","approve_payments","reject_payments","manage_finances"].map(async permission => {
+      const { data, error } = await supabaseClient.rpc("has_vdc_financial_permission", {
+        target_vdc_id: currentVdcId, requested_permission: permission
+      });
+      return { permission, allowed: !error && data === true };
+    }))
+  ]);
+  if (error) {
+    list.innerHTML = '<p class="hint">Transaction records are unavailable for this account.</p>';
+    message.textContent = "The transaction register could not be loaded.";
+    return;
+  }
+  const allowed = Object.fromEntries(permissions.map(p => [p.permission, p.allowed]));
+  const approvalsResult = transactions?.length
+    ? await supabaseClient.from("financial_transaction_approvals").select("*")
+        .eq("vdc_id", currentVdcId).in("transaction_id", transactions.map(t => t.id))
+        .order("decision_date", { ascending: true })
+    : { data: [], error: null };
+  const approvals = approvalsResult.data || [];
+  financeTransactionApprovalCache = new Map();
+  for (const approval of approvals) {
+    const current = financeTransactionApprovalCache.get(approval.transaction_id) || [];
+    current.push(approval);
+    financeTransactionApprovalCache.set(approval.transaction_id, current);
+  }
+  await loadFinanceActorLabels(approvals.map(a => a.officer_id).concat((transactions || []).map(t => t.created_by)));
+
+  financeTransactionCache = new Map((transactions || []).map(t => [t.id, t]));
+  list.innerHTML = (transactions || []).map(t => {
+    const typeLabel = t.transaction_type === "income" ? "Income" : t.transaction_type === "expense" ? "Expenditure" : "Transfer";
+    const statusLabel = String(t.status || "").replace(/_/g, " ");
+    const money = `${escapeHtml(t.currency)} ${Number(t.amount).toLocaleString()}`;
+    const actions = [];
+    if (t.status === "pending_verification" && allowed.verify_payments) {
+      actions.push('<button type="button" class="secondary" data-tx-action="verify">Verify</button>');
+      actions.push('<button type="button" class="danger" data-tx-action="verification-reject">Reject</button>');
+    }
+    if (t.status === "pending_approval") {
+      if (allowed.approve_payments) actions.push('<button type="button" class="primary" data-tx-action="approve">Approve</button>');
+      if (allowed.reject_payments) actions.push('<button type="button" class="danger" data-tx-action="approval-reject">Reject</button>');
+    }
+    if (t.status === "approved" && allowed.manage_finances) {
+      actions.push('<button type="button" class="primary" data-tx-action="post">Post to ledger</button>');
+    }
+    const history = (financeTransactionApprovalCache.get(t.id) || []).map(a =>
+      `<div class="finance-detail-grid"><div><strong>${escapeHtml(a.approval_stage)}</strong><span>${escapeHtml(a.decision)} — ${escapeHtml(financeActorLabel(a.officer_id))}</span></div><div><strong>Recorded</strong><span>${escapeHtml(a.decision_date)}</span></div>${a.comments ? `<div class="wide"><strong>Comments</strong><span>${escapeHtml(a.comments)}</span></div>` : ""}</div>`
+    ).join("") || '<p class="hint">No verification or approval decision has been recorded.</p>';
+    return `<article class="record-card finance-card">
+      <div class="meta"><strong>${escapeHtml(typeLabel)} — ${money}</strong>
+        <small>${escapeHtml(t.transaction_date)} • ${escapeHtml(statusLabel)} • ${escapeHtml(t.reference_number || "No reference")}</small></div>
+      <details class="finance-review">
+        <summary>Review complete transaction details</summary>
+        <div class="finance-detail-grid">
+          <div><strong>Type</strong><span>${escapeHtml(typeLabel)}</span></div>
+          <div><strong>Amount</strong><span>${money}</span></div>
+          <div><strong>Transaction date</strong><span>${escapeHtml(t.transaction_date)}</span></div>
+          <div><strong>Reference</strong><span>${escapeHtml(t.reference_number || "Not supplied")}</span></div>
+          <div><strong>Status</strong><span>${escapeHtml(statusLabel)}</span></div>
+          <div><strong>Created by</strong><span>${escapeHtml(financeActorLabel(t.created_by))}</span></div>
+          <div class="wide"><strong>Description / purpose</strong><span>${escapeHtml(t.description)}</span></div>
+          <div class="wide"><strong>Verification and approval history</strong>${history}</div>
+        </div>
+        <div class="finance-actions">${actions.join("")}</div>
+      </details>
+    </article>`;
+  }).join("") || '<p class="hint">No income or expenditure transactions have been recorded yet.</p>';
+  message.textContent = `Showing ${transactions?.length || 0} transaction(s). Actions are validated by the database; posting is blocked until independent verification and approval are complete.`;
+  await loadFinancialTransactionReceipts();
+}
+
+$("#transactionSourceAccount")?.addEventListener("change", event => {
+  const selected = event.currentTarget.selectedOptions[0];
+  $("#transactionCurrencyDisplay").value = selected?.dataset.currency || "Select an account";
+});
+
+function financialTransactionFormData() {
+  const accountValue = $("#transactionSourceAccount").value;
+  const [accountType, accountId] = accountValue.split(":");
+  const selected = $("#transactionSourceAccount").selectedOptions[0];
+  return {
+    transaction_type: $("#transactionType").value,
+    account_type: accountType,
+    bank_account_id: accountType === "bank" ? accountId : null,
+    cashbook_id: accountType === "cashbook" ? accountId : null,
+    currency: selected?.dataset.currency || null,
+    amount: Number($("#transactionAmount").value),
+    transaction_date: $("#transactionDate").value,
+    reference_number: $("#transactionReference").value.trim() || null,
+    description: $("#transactionDescription").value.trim()
+  };
+}
+
+function reviewFinancialTransaction() {
+  const form = $("#financialTransactionForm");
+  if (!form.reportValidity()) return;
+  if (!mayManageVdcCurrencies || !currentVdcId || !currentUser) {
+    $("#financeTransactionsMessage").textContent = "Your account does not have permission to create and submit transactions.";
+    return;
+  }
+  const data = financialTransactionFormData();
+  if (!data.currency || !["bank","cashbook"].includes(data.account_type) || !Number.isFinite(data.amount) || data.amount <= 0) {
+    $("#financeTransactionsMessage").textContent = "Select a valid account and enter an amount greater than zero.";
+    return;
+  }
+  const type = data.transaction_type === "income" ? "Income received" : "Expenditure";
+  $("#transactionReviewDetails").innerHTML = [
+    financeField("Transaction type", type),
+    financeField("Account", $("#transactionSourceAccount").selectedOptions[0]?.textContent),
+    financeField("Currency", data.currency),
+    financeField("Amount", data.currency + " " + data.amount.toLocaleString()),
+    financeField("Transaction date", data.transaction_date),
+    financeField("Receipt / voucher reference", data.reference_number || "Not supplied"),
+    financeField("Description and purpose", data.description),
+    financeField("Workflow", "Submit → independent verification → independent approval → ledger posting")
+  ].join("");
+  $("#transactionReviewMessage").textContent = "Review every detail. Nothing is saved or submitted until you confirm.";
+  $("#transactionReviewDialog").showModal();
+}
+
+$("#reviewFinancialTransactionBtn")?.addEventListener("click", reviewFinancialTransaction);
+$("#closeTransactionReview")?.addEventListener("click", () => $("#transactionReviewDialog").close());
+$("#cancelTransactionReview")?.addEventListener("click", () => $("#transactionReviewDialog").close());
+$("#confirmTransactionSubmit")?.addEventListener("click", async () => {
+  const button = $("#confirmTransactionSubmit");
+  const message = $("#transactionReviewMessage");
+  const data = financialTransactionFormData();
+  if (!mayManageVdcCurrencies || !currentVdcId || !currentUser) {
+    message.textContent = "Your session or finance permission is no longer valid. Reopen the finance workspace.";
+    return;
+  }
+  button.disabled = true;
+  message.textContent = "Saving the draft and submitting it for verification...";
+  const transactionId = crypto.randomUUID();
+  const payload = {
+    id: transactionId, vdc_id: currentVdcId,
+    transaction_type: data.transaction_type,
+    account_type: data.account_type,
+    bank_account_id: data.bank_account_id,
+    cashbook_id: data.cashbook_id,
+    amount: data.amount, currency: data.currency,
+    transaction_date: data.transaction_date,
+    description: data.description,
+    reference_number: data.reference_number,
+    status: "draft", created_by: currentUser.id
+  };
+  try {
+    const { error: insertError } = await supabaseClient.from("financial_transactions").insert(payload);
+    if (insertError) throw new Error("Transaction draft was not saved: " + insertError.message);
+    const { error: submitError } = await supabaseClient.rpc("submit_financial_transaction", {
+      target_transaction_id: transactionId
+    });
+    if (submitError) {
+      message.textContent = "A draft was saved, but submission failed: " + submitError.message + ". It remains a draft and has not entered verification.";
+      button.disabled = false;
+      await loadFinanceTransactions();
+      return;
+    }
+    $("#transactionReviewDialog").close();
+    $("#financialTransactionForm").reset();
+    $("#transactionDate").value = today();
+    $("#transactionCurrencyDisplay").value = "Select an account";
+    $("#financeTransactionsMessage").textContent = "Transaction submitted for independent verification.";
+    await loadFinanceTransactions();
+    const { data: receipt } = await supabaseClient.from("financial_transaction_action_receipts")
+      .select("*").eq("transaction_id", transactionId)
+      .eq("event_type", "transaction_submitted").maybeSingle();
+    if (receipt) await openFinancialTransactionReceipt(receipt);
+  } catch (error) {
+    message.textContent = error.message || String(error);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+function transactionReviewMarkup(t) {
+  return [
+    financeField("Transaction type", t.transaction_type),
+    financeField("Amount", t.currency + " " + Number(t.amount).toLocaleString()),
+    financeField("Date", t.transaction_date),
+    financeField("Reference", t.reference_number || "Not supplied"),
+    financeField("Status", String(t.status).replace(/_/g, " ")),
+    financeField("Description / purpose", t.description),
+    financeField("Created by", financeActorLabel(t.created_by))
+  ].join("");
+}
+
+$("#financeTransactionsList")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-tx-action]");
+  if (!button) return;
+  const card = button.closest(".finance-card");
+  const transaction = [...financeTransactionCache.values()].find(t =>
+    card?.querySelector("summary")?.closest("details")?.querySelector("summary") &&
+    card.innerHTML.includes(escapeHtml(t.description))
+  );
+  // Resolve by card order from the current rendered register; never trust an ID supplied by markup.
+  const cards = [...$("#financeTransactionsList").querySelectorAll(".finance-card")];
+  const index = cards.indexOf(card);
+  const tx = [...financeTransactionCache.values()][index];
+  if (!tx) return;
+  const action = button.dataset.txAction;
+  pendingTransactionAction = { transactionId: tx.id, action };
+  $("#transactionDecisionDetails").innerHTML = transactionReviewMarkup(tx);
+  $("#transactionDecisionComments").value = "";
+  $("#transactionDecisionComments").required = action.includes("reject");
+  $("#transactionDecisionPrompt").textContent = action === "verify"
+    ? "Confirm only after checking the transaction and its supporting records."
+    : action === "verification-reject"
+      ? "A written reason is required. The Treasurer who submitted it will be notified through the receipt register."
+      : action === "approve"
+        ? "Confirm final approval only after independent verification and your full review."
+        : action === "approval-reject"
+          ? "A written rejection reason is required and will be recorded for the requester."
+          : "Posting creates permanent ledger entries. Confirm only after checking the approval history and source account.";
+  $("#transactionDecisionTitle").textContent = ({
+    verify: "Verify transaction",
+    "verification-reject": "Reject at verification",
+    approve: "Approve transaction",
+    "approval-reject": "Reject transaction",
+    post: "Post transaction to ledger"
+  })[action] || "Review transaction";
+  $("#confirmTransactionDecision").textContent = ({
+    verify: "Confirm verification",
+    "verification-reject": "Confirm rejection",
+    approve: "Confirm approval",
+    "approval-reject": "Confirm rejection",
+    post: "Confirm ledger posting"
+  })[action] || "Confirm";
+  $("#transactionDecisionDialog").showModal();
+});
+
+const closeTransactionDecision = () => {
+  pendingTransactionAction = null;
+  $("#transactionDecisionDialog").close();
+};
+$("#closeTransactionDecision")?.addEventListener("click", closeTransactionDecision);
+$("#cancelTransactionDecision")?.addEventListener("click", closeTransactionDecision);
+
+$("#confirmTransactionDecision")?.addEventListener("click", async () => {
+  if (!pendingTransactionAction) return;
+  const { transactionId, action } = pendingTransactionAction;
+  const comments = $("#transactionDecisionComments").value.trim();
+  const button = $("#confirmTransactionDecision");
+  const message = $("#transactionDecisionMessage");
+  if (action.includes("reject") && !comments) {
+    message.textContent = "A written rejection reason is required.";
+    return;
+  }
+  button.disabled = true;
+  message.textContent = "Recording action securely...";
+  try {
+    let result;
+    if (action === "verify" || action === "verification-reject") {
+      result = await supabaseClient.rpc("record_financial_transaction_verification", {
+        target_transaction_id: transactionId,
+        target_decision: action === "verify" ? "verified" : "rejected",
+        target_comments: comments || null
+      });
+    } else if (action === "approve" || action === "approval-reject") {
+      result = await supabaseClient.rpc("record_financial_transaction_decision", {
+        target_transaction_id: transactionId,
+        target_decision: action === "approve" ? "approved" : "rejected",
+        target_comments: comments || null,
+        target_delegation_id: null
+      });
+    } else if (action === "post") {
+      result = await supabaseClient.rpc("post_financial_transaction", {
+        target_transaction_id: transactionId
+      });
+    }
+    if (result?.error) throw new Error(result.error.message);
+    $("#transactionDecisionDialog").close();
+    pendingTransactionAction = null;
+    await loadFinanceTransactions();
+    const eventType = action === "verify" ? "verification_completed"
+      : action === "post" ? "transaction_posted"
+      : action === "approve" ? "approval_completed"
+      : "transaction_rejected";
+    const { data: receipt } = await supabaseClient.from("financial_transaction_action_receipts")
+      .select("*").eq("transaction_id", transactionId).eq("event_type", eventType)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    $("#financeTransactionsMessage").textContent = "Action recorded successfully. " + (receipt?.receipt_number ? "Receipt: " + receipt.receipt_number : "Receipt saved in the transaction receipt register.");
+    if (receipt) await openFinancialTransactionReceipt(receipt);
+  } catch (error) {
+    message.textContent = "Action was not recorded: " + (error?.message || String(error));
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function openFinancialTransactionReceipt(receipt) {
+  const snapshot = receipt.transaction_snapshot || {};
+  await loadFinanceActorLabels([receipt.actor_user_id, receipt.recipient_user_id]);
+  $("#transactionReceiptDetails").innerHTML = [
+    financeField("Receipt number", receipt.receipt_number),
+    financeField("Action", String(receipt.event_type).replace(/_/g, " ")),
+    financeField("Transaction", snapshot.transaction_type || "—"),
+    financeField("Amount", (snapshot.currency || "—") + " " + Number(snapshot.amount || 0).toLocaleString()),
+    financeField("Date", snapshot.transaction_date || "—"),
+    financeField("Description", snapshot.description || "—"),
+    financeField("Actor", financeActorLabel(receipt.actor_user_id)),
+    financeField("Recipient", financeActorLabel(receipt.recipient_user_id)),
+    financeField("Decision", receipt.action_decision || "—"),
+    financeField("Comments / reason", receipt.action_comments || "—"),
+    financeField("Recorded at", receipt.created_at)
+  ].join("");
+  $("#transactionReceiptDialog").showModal();
+}
+
+async function loadFinancialTransactionReceipts() {
+  const list = $("#financeTransactionReceiptsList");
+  if (!list || !currentVdcId || !currentUser) return;
+  const { data, error } = await supabaseClient.from("financial_transaction_action_receipts")
+    .select("*").eq("vdc_id", currentVdcId)
+    .or(`actor_user_id.eq.${currentUser.id},recipient_user_id.eq.${currentUser.id}`)
+    .order("created_at", { ascending: false }).limit(25);
+  if (error) {
+    list.innerHTML = '<p class="hint">Transaction receipts are not available for this account.</p>';
+    return;
+  }
+  list.innerHTML = (data || []).map((r, index) => `<article class="record-card">
+    <div class="meta"><strong>${escapeHtml(String(r.event_type).replace(/_/g, " "))}</strong>
+      <small>${escapeHtml(r.receipt_number)} • ${escapeHtml(r.created_at)}</small></div>
+    <button type="button" class="secondary" data-open-tx-receipt="${index}">View receipt</button>
+  </article>`).join("") || '<p class="hint">No transaction action receipts yet.</p>';
+  list._receiptRows = data || [];
+}
+
+$("#financeTransactionReceiptsList")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-open-tx-receipt]");
+  if (!button) return;
+  const receipt = $("#financeTransactionReceiptsList")._receiptRows?.[Number(button.dataset.openTxReceipt)];
+  if (receipt) openFinancialTransactionReceipt(receipt);
+});
+$("#closeTransactionReceipt")?.addEventListener("click", () => $("#transactionReceiptDialog").close());
+$("#printTransactionReceipt")?.addEventListener("click", () => window.print());
+
+
 // FINANCE WORKSPACE — payment requests and controlled approvals
 function makePaymentRequestNumber() {
   const token = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
@@ -557,7 +943,7 @@ async function initializeFinancePanel() {
   $("#financeMessage").textContent = currentVdcId
     ? "Loading finance records..."
     : "Your VDC could not be identified. Finance access is unavailable.";
-  if (currentVdcId) { await initializeVdcCurrencyAdmin(); await loadFinanceRequests(); }
+  if (currentVdcId) { await initializeVdcCurrencyAdmin(); await loadFinanceTransactions(); await loadFinanceRequests(); }
 }
 
 async function loadFinanceRequests() {
