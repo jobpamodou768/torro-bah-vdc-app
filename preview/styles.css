@@ -390,3 +390,36 @@ body>*{position:relative;z-index:1}
 #officerAppointmentsSection .appointment-decision-actions{grid-column:1/-1}
 #officerAppointmentsSection .empty-state{padding:13px;border:1px dashed #cbd8d0;border-radius:10px;color:var(--muted);font-size:13px;background:#fafcfa}
 @media(max-width:560px){#officerAppointmentsSection .appointment-workspace{padding:12px;margin:16px 0}#officerAppointmentsSection .appointment-workspace .record-form{padding:12px}#officerAppointmentsSection .appointment-record-details{grid-template-columns:minmax(0,1fr)}#officerAppointmentsSection .appointment-decision-actions{display:flex;flex-direction:column}#officerAppointmentsSection .appointment-decision-actions button{width:100%}#officerAppointmentsSection .appointment-record summary{align-items:flex-start}}
+
+/* Groups & Committees workspace */
+#membershipGroupsSection .group-workspace{margin:20px 0 24px;padding:17px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 14px #173d2a08}
+#membershipGroupsSection .appointment-section-heading{display:flex;align-items:flex-start;gap:12px;margin:0 0 16px}
+#membershipGroupsSection .appointment-section-heading .step-number{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--vdc-primary-dark);color:#fff;font-weight:800}
+#membershipGroupsSection .appointment-section-heading h4{margin:0 0 4px;font-size:17px;color:var(--vdc-primary-dark)}
+#membershipGroupsSection .appointment-section-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+#membershipGroupsSection .record-form{display:block;background:#f8faf8;border:1px solid var(--line);border-radius:13px;padding:15px;margin:14px 0 18px}
+#membershipGroupsSection .record-form h4{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#membershipGroupsSection .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+#membershipGroupsSection .field{min-width:0}
+#membershipGroupsSection .field.full{grid-column:1/-1}
+#membershipGroupsSection .field input,#membershipGroupsSection .field select,#membershipGroupsSection .field textarea{width:100%;min-width:0}
+#membershipGroupsSection .group-card .meta p{font-size:13px;line-height:1.5;margin:7px 0}
+#membershipGroupsSection .group-card .meta small{display:block;line-height:1.5}
+#membershipGroupsSection .records-list{gap:11px;margin-top:12px}
+#membershipGroupsSection .appointment-record{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+#membershipGroupsSection .appointment-record summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px;cursor:pointer;list-style:none}
+#membershipGroupsSection .appointment-record summary::-webkit-details-marker{display:none}
+#membershipGroupsSection .appointment-summary-main{display:flex;flex-direction:column;gap:3px;flex:1 1 145px;min-width:0}
+#membershipGroupsSection .appointment-summary-main strong{overflow-wrap:anywhere}
+#membershipGroupsSection .appointment-summary-main small{color:var(--muted);font-size:12px}
+#membershipGroupsSection .appointment-status{padding:5px 9px;border-radius:20px;background:#edf3ee;color:#315c43;font-size:10px;font-weight:800}
+#membershipGroupsSection .appointment-status.is-pending{background:#fff2d7;color:#825b13}
+#membershipGroupsSection .appointment-expand-label{flex:0 0 100%;font-size:11px;color:var(--vdc-primary-dark);font-weight:700}
+#membershipGroupsSection .appointment-record details[open] .appointment-expand-label{display:none}
+#membershipGroupsSection .appointment-record-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:14px;border-top:1px solid var(--line);background:#fbfcfb}
+#membershipGroupsSection .appointment-detail{min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+#membershipGroupsSection .appointment-detail small{font-size:10px;color:var(--muted);font-weight:750}
+#membershipGroupsSection .appointment-detail span{font-size:13px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+#membershipGroupsSection .appointment-decision-actions{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap}
+#membershipGroupsSection .empty-state{padding:13px;border:1px dashed #cbd8d0;border-radius:10px;color:var(--muted);font-size:13px;background:#fafcfa}
+@media(max-width:560px){#membershipGroupsSection .group-workspace{padding:12px;margin:16px 0}#membershipGroupsSection .form-grid,#membershipGroupsSection .appointment-record-details{grid-template-columns:minmax(0,1fr)}#membershipGroupsSection .field.full{grid-column:auto}#membershipGroupsSection .form-actions button,#membershipGroupsSection .appointment-decision-actions button{width:100%}}
