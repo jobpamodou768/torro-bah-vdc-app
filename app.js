@@ -69,6 +69,7 @@ let currentRecordId = null;
 let deferredInstall = null;
 let currentUser = null;
 let currentVdcId = null;
+let currentRoleCodes = new Set();
 
 function loadRecords(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return []}}
 function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));updateCounts()}
@@ -77,12 +78,44 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show"
 function today(){return new Date().toISOString().slice(0,10)}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function selectedTemplate(){const role=templates.find(t=>t.role===$("#roleSelect").value);return role?.items[Number($("#templateSelect").value)]}
+const templateRoleCodes = {
+ "Chairperson":"chairperson",
+ "Vice Chairperson":"vice_chairperson",
+ "Secretary General":"secretary_general",
+ "Assistant Secretary":"assistant_secretary",
+ "Treasurer":"treasurer",
+ "Auditor":"auditor",
+ "Project Officer":"project_officer",
+ "Procurement Officer":"procurement_officer",
+ "Mobilisation Officer":"mobilisation_officer",
+ "Welfare Officer":"welfare_officer",
+ "PRO":"pro",
+ "Assistant PRO":"assistant_pro"
+};
 function populateRoles(){
- $("#roleSelect").innerHTML=templates.map(t=>`<option>${escapeHtml(t.role)}</option>`).join("");
- populateTemplates();
+ const allowedTemplates = templates.filter(t => currentRoleCodes.has(templateRoleCodes[t.role]));
+ $("#roleSelect").innerHTML = allowedTemplates.map(t=>`<option>${escapeHtml(t.role)}</option>`).join("");
+ const canUseTemplates = allowedTemplates.length > 0;
+ $("#roleSelect").disabled = !canUseTemplates;
+ $("#templateSelect").disabled = !canUseTemplates;
+ $("#recordForm").hidden = !canUseTemplates;
+ $("#templateAccessMessage").textContent = canUseTemplates
+   ? "Only templates for your active VDC appointments are available in this account."
+   : "No active operational role is assigned to this account. Officer templates are unavailable.";
+ if (canUseTemplates) populateTemplates();
+ else {
+   $("#templateSelect").innerHTML = "";
+   $("#templateDescription").textContent = "";
+   $("#formFields").innerHTML = "";
+ }
 }
 function populateTemplates(){
  const role=templates.find(t=>t.role===$("#roleSelect").value);
+ if (!role || !currentRoleCodes.has(templateRoleCodes[role.role])) {
+   $("#templateSelect").innerHTML = "";
+   $("#formFields").innerHTML = "";
+   return;
+ }
  $("#templateSelect").innerHTML=role.items.map((x,i)=>`<option value="${i}">${escapeHtml(x[0])}</option>`).join("");
  renderFields();
 }
@@ -108,6 +141,7 @@ function formData(status){
 }
 function resetForm(){currentRecordId=null;$("#recordForm").reset();$("#recordDate").value=today();$("#status").value="Submitted"}
 function save(status){
+ if (!selectedTemplate()) { toast("No authorised officer template is available."); return; }
  const data=formData(status);
  const idx=records.findIndex(r=>r.id===data.id);
  if(idx>=0)records[idx]={...records[idx],...data,updatedAt:new Date().toISOString()};
@@ -211,6 +245,7 @@ async function openUserAccount(user) {
   $("#appShell").hidden = false;
   $("#signOutBtn").hidden = false;
   await initializeUserContext(user);
+  populateRoles();
   await initializeApprovalPanel(user);
   await initializeFinancePanel();
 }
@@ -242,6 +277,15 @@ async function initializeUserContext(user) {
   }
 
   currentVdcId = ownMember.vdc_id;
+  const { data: roleRows, error: roleError } = await supabaseClient.rpc(
+    "get_my_vdc_role_codes",
+    { target_vdc_id: currentVdcId }
+  );
+  currentRoleCodes = new Set(
+    !roleError && Array.isArray(roleRows)
+      ? roleRows.map(row => row.role_code).filter(Boolean)
+      : []
+  );
 }
 
 async function initializeApprovalPanel(user) {
@@ -278,6 +322,7 @@ let vdcCurrencyCatalog = [];
 let vdcEnabledCurrencies = [];
 let vdcMainCurrency = null;
 let mayManageVdcCurrencies = false;
+let mayAuditFinance = false;
 
 function currencyAdminMessage(message) {
   const node = $("#currencyAdminMessage");
@@ -305,11 +350,24 @@ async function initializeVdcCurrencyAdmin() {
     currencyAdminMessage("Your VDC membership could not be identified. Currency settings are unavailable.");
     return;
   }
-  const { data: allowed, error: permissionError } = await supabaseClient.rpc(
-    "has_vdc_financial_permission",
-    { target_vdc_id: currentVdcId, requested_permission: "manage_finances" }
-  );
-  mayManageVdcCurrencies = !permissionError && allowed === true;
+  const [
+    { data: manageAllowed, error: manageError },
+    { data: auditAllowed, error: auditError }
+  ] = await Promise.all([
+    supabaseClient.rpc("has_vdc_financial_permission", {
+      target_vdc_id: currentVdcId, requested_permission: "manage_finances"
+    }),
+    supabaseClient.rpc("has_vdc_financial_permission", {
+      target_vdc_id: currentVdcId, requested_permission: "audit_records"
+    })
+  ]);
+  mayManageVdcCurrencies = !manageError && manageAllowed === true;
+  mayAuditFinance = !auditError && auditAllowed === true;
+
+  $("#financeAccountsSection").hidden = !mayManageVdcCurrencies && !mayAuditFinance;
+  $("#currencyAdminSection").hidden = !mayManageVdcCurrencies && !mayAuditFinance;
+  $("#paymentRequestEntrySection").hidden = !mayManageVdcCurrencies;
+  $("#financeTransactionEntrySection").hidden = !mayManageVdcCurrencies;
 
   const { data: catalog, error: catalogError } = await supabaseClient
     .from("currency_catalog")
@@ -321,6 +379,16 @@ async function initializeVdcCurrencyAdmin() {
     return;
   }
   vdcCurrencyCatalog = catalog || [];
+
+  if (!mayManageVdcCurrencies && !mayAuditFinance) {
+    vdcMainCurrency = null;
+    vdcEnabledCurrencies = [];
+    currencyAdminMessage("Currency and bank-account administration is restricted to the Treasurer and Auditor.");
+    $("#paymentRequestCurrency").innerHTML = '<option value="">Not available for this role</option>';
+    $("#paymentRequestCurrency").disabled = true;
+    $("#submitPaymentRequestBtn").disabled = true;
+    return;
+  }
 
   const [{ data: settings, error: settingsError }, { data: enabled, error: enabledError }] = await Promise.all([
     supabaseClient.from("vdc_currency_settings").select("main_currency").eq("vdc_id", currentVdcId).maybeSingle(),
@@ -385,7 +453,7 @@ async function initializeVdcCurrencyAdmin() {
     : '<p class="hint">No currencies have been enabled for this VDC yet.</p>';
 
   if (!mayManageVdcCurrencies) {
-    currencyAdminMessage("You can view currency settings. Only an officer with the manage-finances permission can change them.");
+    currencyAdminMessage("Read-only audit access. Only the Treasurer can change currency settings or exchange rates.");
   } else if (!vdcEnabledCurrencies.length) {
     currencyAdminMessage("No currencies are enabled yet. Enable the VDC's approved main currency first.");
   } else if (!vdcMainCurrency) {
@@ -397,10 +465,13 @@ async function initializeVdcCurrencyAdmin() {
   await loadFinanceAccounts();
 }
 
-
 // VDC BANK ACCOUNTS AND CASHBOOKS — account currency is validated by database triggers
 async function loadFinanceAccounts() {
   if (!currentVdcId) return;
+  if (!mayManageVdcCurrencies && !mayAuditFinance) {
+    $("#financeAccountsSection").hidden = true;
+    return;
+  }
   const message = $("#financeAccountsMessage");
   const enabledCodes = vdcEnabledCurrencies.map(row => row.currency_code);
   for (const id of ["bankAccountCurrency", "cashbookCurrency"]) {
@@ -596,35 +667,54 @@ async function loadFinanceTransactions() {
   const list = $("#financeTransactionsList");
   if (!message || !list || !currentVdcId) return;
 
-  const [{ data: banks, error: bankError }, { data: books, error: bookError }] = await Promise.all([
-    supabaseClient.from("vdc_bank_accounts")
-      .select("id,account_name,bank_name,currency,is_active")
-      .eq("vdc_id", currentVdcId).eq("is_active", true).order("account_name"),
-    supabaseClient.from("vdc_cashbooks")
-      .select("id,cashbook_name,currency,is_active")
-      .eq("vdc_id", currentVdcId).eq("is_active", true).order("cashbook_name")
-  ]);
+  const { data: accountLabels, error: accountLabelsError } = await supabaseClient.rpc(
+    "get_financial_account_labels",
+    { target_vdc_id: currentVdcId }
+  );
+  financeTransactionAccountLabels = new Map();
+  if (!accountLabelsError) {
+    for (const row of accountLabels || []) {
+      const key = `${row.account_type}:${row.account_id}`;
+      const label = row.account_type === "bank"
+        ? `Bank: ${row.account_label}${row.institution_label ? " — " + row.institution_label : ""} (${row.currency})`
+        : `Cashbook: ${row.account_label} (${row.currency})`;
+      financeTransactionAccountLabels.set(key, label);
+    }
+  }
 
   const accountSelect = $("#transactionSourceAccount");
-  financeTransactionAccountLabels = new Map();
-  if (!bankError && !bookError) {
-    const options = [
-      ...(banks || []).map(row => ({ value: `bank:${row.id}`, label: transactionAccountLabel(row, "bank"), currency: row.currency })),
-      ...(books || []).map(row => ({ value: `cashbook:${row.id}`, label: transactionAccountLabel(row, "cashbook"), currency: row.currency }))
-    ];
-    for (const option of options) financeTransactionAccountLabels.set(option.value, option.label);
-    accountSelect.innerHTML = '<option value="">Select an account</option>' + options.map(row =>
-      `<option value="${escapeHtml(row.value)}" data-currency="${escapeHtml(row.currency)}">${escapeHtml(row.label)}</option>`
-    ).join("");
-    $("#transactionCurrencyDisplay").value = "Select an account";
-    accountSelect.disabled = options.length === 0;
-    $("#reviewFinancialTransactionBtn").disabled = !mayManageVdcCurrencies || options.length === 0;
-    if (!options.length) message.textContent = "Register an active bank account or cashbook in a VDC-enabled currency before entering transactions.";
+  if (mayManageVdcCurrencies) {
+    const [{ data: banks, error: bankError }, { data: books, error: bookError }] = await Promise.all([
+      supabaseClient.from("vdc_bank_accounts")
+        .select("id,account_name,bank_name,currency,is_active")
+        .eq("vdc_id", currentVdcId).eq("is_active", true).order("account_name"),
+      supabaseClient.from("vdc_cashbooks")
+        .select("id,cashbook_name,currency,is_active")
+        .eq("vdc_id", currentVdcId).eq("is_active", true).order("cashbook_name")
+    ]);
+    if (!bankError && !bookError) {
+      const options = [
+        ...(banks || []).map(row => ({ value: `bank:${row.id}`, label: transactionAccountLabel(row, "bank"), currency: row.currency })),
+        ...(books || []).map(row => ({ value: `cashbook:${row.id}`, label: transactionAccountLabel(row, "cashbook"), currency: row.currency }))
+      ];
+      for (const option of options) financeTransactionAccountLabels.set(option.value, option.label);
+      accountSelect.innerHTML = '<option value="">Select an account</option>' + options.map(row =>
+        `<option value="${escapeHtml(row.value)}" data-currency="${escapeHtml(row.currency)}">${escapeHtml(row.label)}</option>`
+      ).join("");
+      $("#transactionCurrencyDisplay").value = "Select an account";
+      accountSelect.disabled = options.length === 0;
+      $("#reviewFinancialTransactionBtn").disabled = options.length === 0;
+      if (!options.length) message.textContent = "Register an active bank account or cashbook in a VDC-enabled currency before entering transactions.";
+    } else {
+      accountSelect.innerHTML = '<option value="">Accounts unavailable</option>';
+      accountSelect.disabled = true;
+      $("#reviewFinancialTransactionBtn").disabled = true;
+      message.textContent = "Transaction accounts could not be loaded for this role.";
+    }
   } else {
-    accountSelect.innerHTML = '<option value="">Accounts unavailable</option>';
+    accountSelect.innerHTML = '<option value="">Account selection restricted to Treasurer</option>';
     accountSelect.disabled = true;
     $("#reviewFinancialTransactionBtn").disabled = true;
-    message.textContent = "Transaction accounts could not be loaded for this role.";
   }
 
   const [{ data: transactions, error }, permissions] = await Promise.all([
