@@ -155,6 +155,38 @@
       <p class="hint">Create a request for VDC expenditure, review its status, and record verification or approval decisions. The database enforces officer permissions and approval limits.</p>
       <div id="financeMessage" class="notice" role="status">Finance workspace is loading...</div>
 
+      <section class="finance-accounts" aria-labelledby="financeAccountsTitle">
+        <h3 id="financeAccountsTitle">VDC bank accounts & cashbooks</h3>
+        <p class="hint">Each account or cashbook has its own currency. Only enabled VDC currencies can be selected. Opening balances are recorded in that account's currency.</p>
+        <div id="financeAccountsMessage" class="notice" role="status">Loading VDC accounts...</div>
+        <div class="form-grid">
+          <div class="field full"><h4>Register a bank account</h4></div>
+          <div class="field"><label for="bankAccountName">Account label *</label><input id="bankAccountName" maxlength="120" required></div>
+          <div class="field"><label for="bankAccountBankName">Bank name *</label><input id="bankAccountBankName" maxlength="160" required></div>
+          <div class="field"><label for="bankAccountHolder">Account name at bank</label><input id="bankAccountHolder" maxlength="160"></div>
+          <div class="field"><label for="bankAccountNumber">Account number</label><input id="bankAccountNumber" maxlength="80" autocomplete="off"></div>
+          <div class="field"><label for="bankAccountCurrency">Currency *</label><select id="bankAccountCurrency" required></select></div>
+          <div class="field"><label for="bankAccountOpeningBalance">Opening balance *</label><input id="bankAccountOpeningBalance" type="number" min="0" step="0.01" value="0" required></div>
+          <div class="field"><label for="bankAccountOpeningDate">Opening date</label><input id="bankAccountOpeningDate" type="date"></div>
+          <div class="field full"><button type="submit" form="bankAccountForm" id="saveBankAccountBtn" class="secondary">Save bank account</button></div>
+        </div>
+        <form id="bankAccountForm" hidden></form>
+        <h4>Register a cashbook</h4>
+        <form id="cashbookForm" class="record-form">
+          <div class="form-grid">
+            <div class="field"><label for="cashbookName">Cashbook name *</label><input id="cashbookName" maxlength="120" required></div>
+            <div class="field"><label for="cashbookPurpose">Purpose</label><input id="cashbookPurpose" maxlength="240"></div>
+            <div class="field"><label for="cashbookCurrency">Currency *</label><select id="cashbookCurrency" required></select></div>
+            <div class="field"><label for="cashbookOpeningBalance">Opening balance *</label><input id="cashbookOpeningBalance" type="number" min="0" step="0.01" value="0" required></div>
+            <div class="field"><label for="cashbookOpeningDate">Opening date</label><input id="cashbookOpeningDate" type="date"></div>
+          </div>
+          <div class="form-actions"><button type="submit" id="saveCashbookBtn" class="secondary">Save cashbook</button></div>
+        </form>
+        <h4>Registered bank accounts</h4>
+        <div id="bankAccountsList" class="records-list"></div>
+        <h4>Registered cashbooks</h4>
+        <div id="cashbooksList" class="records-list"></div>
+      </section>
       <h3>New payment request</h3>
       <form id="paymentRequestForm" class="record-form">
         <div class="form-grid">
