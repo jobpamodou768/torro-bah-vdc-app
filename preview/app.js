@@ -527,7 +527,7 @@ $("#appointmentPositionType").addEventListener("change",()=>{
  $("#standardRoleField").hidden=custom;$("#customPositionField").hidden=!custom;
  $("#appointmentRole").required=!custom;$("#appointmentCustomPosition").required=custom;
 });
-$("#officerAssignmentsList").addEventListener("click",async e=>{
+$("#officerAppointmentsSection").addEventListener("click",async e=>{
  const b=e.target.closest("[data-appointment-decision]");
  if(b) await decideOfficerAppointment(b.dataset.appointmentId,b.dataset.appointmentDecision,b);
 });
