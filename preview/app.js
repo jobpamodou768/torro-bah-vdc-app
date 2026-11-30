@@ -1418,12 +1418,14 @@ async function loadFinanceRequests() {
     const money = `${escapeHtml(request.currency || "GMD")} ${Number(request.amount).toLocaleString()}`;
     return `
       <article class="record-card finance-card">
-        <div class="meta">
-          <strong>${escapeHtml(request.request_title)}</strong>
-          <small>${escapeHtml(request.request_number)} • ${money} • ${escapeHtml(status)}</small>
-        </div>
         <details class="finance-review">
-          <summary>Review complete request details</summary>
+          <summary>
+            <span class="meta">
+              <strong>${escapeHtml(request.request_title)}</strong>
+              <small>${escapeHtml(request.request_number)} • ${money} • ${escapeHtml(status)}</small>
+            </span>
+            <span class="hint">Tap to review complete request details</span>
+          </summary>
           <div class="finance-detail-grid">
             <div><strong>Request reference</strong><span>${escapeHtml(request.request_number)}</span></div>
             <div><strong>Amount</strong><span>${money}</span></div>
