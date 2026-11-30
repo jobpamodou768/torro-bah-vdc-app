@@ -61,11 +61,7 @@ create table if not exists public.financial_action_receipts (
   )),
   actor_user_id uuid not null references auth.users(id),
   action_at timestamptz not null default now(),
-  snapshot jsonb not null,
-  constraint financial_action_receipts_action_type_check check (action_type in (
-    'request_submitted', 'verification_approved', 'verification_rejected',
-    'payment_approved', 'payment_rejected'
-  ))
+  snapshot jsonb not null
 );
 
 create unique index if not exists financial_action_receipts_one_submission_per_request
@@ -130,6 +126,33 @@ using (
   public.has_vdc_financial_permission(vdc_id, 'manage_finances')
   or public.has_vdc_financial_permission(vdc_id, 'verify_payments')
   or public.has_vdc_financial_permission(vdc_id, 'approve_payments')
+  or public.has_vdc_financial_permission(vdc_id, 'reject_payments')
+  or public.has_vdc_financial_permission(vdc_id, 'audit_records')
+);
+
+-- Rejection officers must be able to inspect the full request and decision history.
+-- This broadens SELECT only; it does not grant approval, verification or mutation rights.
+drop policy if exists financial_approvals_view on public.financial_approvals;
+create policy financial_approvals_view
+on public.financial_approvals
+for select to authenticated
+using (
+  public.has_vdc_financial_permission(vdc_id, 'manage_finances')
+  or public.has_vdc_financial_permission(vdc_id, 'verify_payments')
+  or public.has_vdc_financial_permission(vdc_id, 'approve_payments')
+  or public.has_vdc_financial_permission(vdc_id, 'reject_payments')
+  or public.has_vdc_financial_permission(vdc_id, 'audit_records')
+);
+
+drop policy if exists payment_requests_view on public.financial_payment_requests;
+create policy payment_requests_view
+on public.financial_payment_requests
+for select to authenticated
+using (
+  public.has_vdc_financial_permission(vdc_id, 'manage_finances')
+  or public.has_vdc_financial_permission(vdc_id, 'verify_payments')
+  or public.has_vdc_financial_permission(vdc_id, 'approve_payments')
+  or public.has_vdc_financial_permission(vdc_id, 'reject_payments')
   or public.has_vdc_financial_permission(vdc_id, 'audit_records')
 );
 
@@ -377,7 +400,7 @@ commit;
 - Confirm `gen_random_uuid()` availability in this project.
 - Confirm `financial_payment_requests.created_at` is populated by its default; if not, event timestamp still falls back to now().
 - Treasurer resolution counts eligible accounts and sends only when exactly one is found. Zero/multiple matches create a reviewable exception row; production release still needs an operational owner and resolution procedure.
-- The current `financial_approvals_view` policy excludes `reject_payments` alone. Decide and test whether that permission should also allow SELECT of approvals in the same VDC, without granting it to unrelated roles.
+- The draft extends SELECT access for `reject_payments` officers on requests, approvals and receipts. Verify that the permission helper enforces the correct VDC and that this grants no write capability.
 - Check whether request creators should be able to view their own receipts. The current draft permits financial officers/auditors only, matching the existing financial access model; requester self-service is a separate policy decision.
 - Review whether notification UPDATE policy plus column-level UPDATE grant is sufficient under the project's grants; explicitly test that only `read_at` can be changed and only by the recipient.
 - Verify trigger functions are owned by a trusted database role that can insert into the receipt and notification tables despite RLS. Keep the SECURITY DEFINER search_path empty and schema-qualify all objects.
