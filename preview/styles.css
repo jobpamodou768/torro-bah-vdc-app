@@ -1,0 +1,257 @@
+*{box-sizing:border-box} :root{--vdc-primary:#176b45;--vdc-primary-dark:#104b34;--vdc-accent:#c83232;--vdc-background:#f5f7f2;--vdc-watermark-image:url('assets/torro-bah-vdc-icon.svg');--green:var(--vdc-primary);--green2:var(--vdc-primary-dark);--ink:#24332b;--muted:#718078;--line:#e1e8e1;--paper:#fff;--bg:var(--vdc-background);--soft:#edf3ee;--amber:#fff4dc}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.topbar{background:var(--green);color:#fff;display:flex;align-items:center;gap:12px;padding:13px max(16px,calc((100vw - 900px)/2));position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #102c2022}
+.brandmark{width:42px;height:42px;border:1px solid #ffffff88;border-radius:12px;display:grid;place-items:center;font-weight:800;letter-spacing:1px}
+.brandtext{display:flex;flex-direction:column;line-height:1.25}.brandtext span{font-size:12px;color:#d4e6dc}
+.small-btn{margin-left:auto;background:#fff;color:var(--green);border:0;border-radius:8px;padding:8px 12px;font-weight:700}
+.shell{max-width:900px;margin:auto;padding:22px 16px 40px}.welcome h1{font-size:clamp(27px,6vw,38px);line-height:1.12;margin:5px 0 9px}.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--green2);margin:0 0 5px}.muted,.hint{color:var(--muted)}.notice{background:var(--soft);border-left:4px solid var(--green2);padding:12px 14px;border-radius:8px;margin:18px 0;font-size:13px}.warning{background:var(--amber);border-color:#bd8424}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px}.stat span{display:block;font-size:24px;font-weight:800;color:var(--green)}.stat small{color:var(--muted)}
+.tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 12px}.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:9px 14px;white-space:nowrap;font-weight:650}.tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:4px}.panel.active{display:block}.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.section-heading h2,h2{font-size:22px;margin:0 0 8px}.panel h3{font-size:16px;margin:22px 0 6px}
+label{display:block;font-weight:700;font-size:13px;margin:13px 0 6px}select,input,textarea{width:100%;border:1px solid #cbd8d0;border-radius:9px;padding:12px;background:#fff;color:var(--ink);font:inherit;min-height:45px}textarea{min-height:100px;resize:vertical}.hint{font-size:12px;margin:8px 0 12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.field.full{grid-column:1/-1}.field label{margin-top:12px}.form-actions,.button-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}button,.file-button{font:inherit;cursor:pointer}.primary,.secondary,.danger,.file-button{border:0;border-radius:9px;padding:11px 15px;font-weight:750;text-align:center}.primary{background:var(--green);color:#fff}.secondary,.file-button{background:var(--soft);color:var(--green)}.danger{background:#fbe9e7;color:#9c3028}.file-button input{display:none}
+.records-list{display:grid;gap:9px;margin-top:14px}.record-card{border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;align-items:center;gap:12px}.record-card .meta{flex:1;min-width:0}.record-card strong{display:block;overflow-wrap:anywhere}.record-card small{color:var(--muted)}.record-card button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}footer span{padding:0 5px}
+dialog{border:0;border-radius:16px;max-width:650px;width:calc(100% - 24px);padding:20px;box-shadow:0 12px 60px #0004;max-height:88vh;overflow:auto}dialog::backdrop{background:#10241dcc}.dialog-head{display:flex;justify-content:space-between;align-items:center}.dialog-head h2{overflow-wrap:anywhere}.icon-btn{border:0;background:var(--soft);border-radius:50%;width:36px;height:36px;font-size:24px}.detail-row{padding:10px 0;border-bottom:1px solid var(--line)}.detail-row small{display:block;color:var(--muted);font-weight:700}.detail-row div{white-space:pre-wrap;overflow-wrap:anywhere}.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,120px);background:#142c22;color:white;padding:11px 16px;border-radius:9px;transition:transform .2s;z-index:10;max-width:90%;font-size:13px}.toast.show{transform:translate(-50%,0)}
+@media(max-width:560px){.shell{padding:17px 12px 30px}.panel{padding:14px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:7px}.stat{padding:10px}.stat span{font-size:21px}.record-card{align-items:flex-start}.record-card button{font-size:12px}}
+@media print{body{background:#fff}.topbar,.welcome,.stats,.tabs,.panel,dialog .button-row,.toast{display:none!important}dialog{display:block!important;position:static;max-height:none;width:100%;box-shadow:none;padding:0;margin:0}dialog::backdrop{display:none}.dialog-head .icon-btn{display:none}#dialogBody{font-size:12pt}.detail-row{break-inside:avoid} }/* Dashboard design */
+.dashboard-identity{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:14px;
+background:linear-gradient(120deg,#eaf2ed,#f7f4e9);
+border:1px solid var(--line);
+border-radius:13px;
+padding:16px;
+margin-bottom:22px
+}
+.dashboard-identity h2{margin:2px 0;font-size:23px}
+.dashboard-identity p{margin:0}
+.identity-mark{
+flex:0 0 54px;
+height:54px;
+border-radius:15px;
+background:var(--green);
+color:#e8d49a;
+display:grid;
+place-items:center;
+font-weight:850;
+font-size:19px;
+border:2px solid #d6a642
+}
+.quick-grid{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:10px
+}
+.quick-card{
+min-height:130px;
+text-align:left;
+display:flex;
+flex-direction:column;
+align-items:flex-start;
+gap:6px;
+padding:14px;
+border:1px solid var(--line);
+border-radius:12px;
+background:#fff;
+color:var(--ink)
+}
+.quick-card strong{font-size:14px}
+.quick-card small{font-size:12px;color:var(--muted)}
+.quick-icon{
+width:30px;
+height:30px;
+border-radius:9px;
+background:var(--soft);
+color:var(--green);
+display:grid;
+place-items:center;
+font-size:20px;
+font-weight:800
+}
+.roadmap-heading{margin-top:25px}
+.module-list{
+border:1px solid var(--line);
+border-radius:11px;
+overflow:hidden
+}
+.module-list>div{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+padding:11px 13px;
+border-bottom:1px solid var(--line);
+font-size:13px
+}
+.module-list>div:last-child{border-bottom:0}
+.module-list span{
+font-size:10px;
+font-weight:800;
+color:#7b612b;
+background:#fff4dc;
+border-radius:20px;
+padding:4px 8px
+}
+@media(max-width:560px){
+.quick-grid{grid-template-columns:1fr}
+.quick-card{
+min-height:0;
+display:grid;
+grid-template-columns:34px 1fr;
+column-gap:9px;
+align-items:center
+}
+.quick-card .quick-icon{grid-row:span 2}
+.quick-card small{grid-column:2}
+}
+/* Secure login screen */
+.login-screen{
+min-height:75vh;
+display:grid;
+place-items:center;
+padding:24px 16px
+}
+.login-card{
+width:100%;
+max-width:400px;
+background:#fff;
+border:1px solid var(--line);
+border-radius:16px;
+padding:25px;
+text-align:center;
+box-shadow:0 8px 30px #102c2010
+}
+.login-card .brandmark{
+margin:0 auto 15px;
+background:var(--green);
+color:#fff;
+width:55px;
+height:55px
+}
+.login-card h1{font-size:25px;margin:8px 0}
+.login-card p{color:var(--muted)}
+.login-card form{text-align:left}
+.login-card button{width:100%;margin-top:18px}
+#loginMessage{font-size:13px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+
+/* Account approval panel */
+.approval-card{align-items:center}
+.approval-card .primary{white-space:nowrap}
+.approval-card button:disabled{opacity:.65;cursor:wait}
+
+/* Applicant review and verification */
+#applicantDialog{max-width:680px}
+#applicantReviewDetails{margin:12px 0}
+#applicantReviewDetails .detail-row:first-child{border-top:1px solid var(--line)}
+.review-check{display:flex;align-items:flex-start;gap:10px;padding:10px 0;font-weight:600;line-height:1.4}
+.review-check input{width:20px;min-width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--green)}
+#confirmApplicantApproval:disabled{opacity:.45;cursor:not-allowed}
+/* Fix Finance approval button visibility */
+.record-card button.primary {
+  background: var(--green);
+  color: #fff;
+  border: 0;
+}
+
+.record-card button.danger {
+  background: #b42318;
+  color: #fff;
+  border: 0;
+}
+
+
+/* Strong visibility fix for the Finance approval action */
+#financeRequestsList .finance-card button[data-finance-action="approved"] {
+  display: inline-block !important;
+  background-color: #174b38 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  text-indent: 0 !important;
+  visibility: visible !important;
+}
+
+
+/* Finance decision confirmation dialog */
+#financeDecisionDialog{max-width:560px}
+#financeDecisionDialog form{margin-top:14px}
+#financeDecisionReason{width:100%;min-height:110px;resize:vertical}
+#financeDecisionMessage{overflow-wrap:anywhere}
+#financeDecisionDialog .button-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#financeDecisionDialog button:disabled{opacity:.6;cursor:wait}
+
+/* Torro Bah VDC identity */
+.brandmark-image{object-fit:cover;padding:0;border:1px solid #d6a642}
+.login-card .brandmark-image{width:112px;height:112px;border-radius:24px}
+.identity-mark-image{object-fit:cover;padding:0;border:2px solid #d6a642}
+
+
+/* Refined institutional dashboard identity.
+   Tenant-ready tokens: load each VDC's approved branding into these variables
+   from its own VDC profile when multi-VDC branding profiles are connected. */
+body::before{
+  content:"";
+  position:fixed;
+  inset:12% 0 0;
+  z-index:0;
+  pointer-events:none;
+  background-image:var(--vdc-watermark-image);
+  background-repeat:no-repeat;
+  background-position:center 62%;
+  background-size:min(68vw,520px);
+  opacity:.035;
+}
+body>*{position:relative;z-index:1}
+.topbar{
+  background:var(--vdc-primary-dark);
+  box-shadow:0 3px 14px #102c201c;
+}
+.dashboard-identity{
+  background:linear-gradient(120deg,#edf4ee 0%,#fbfaf4 100%);
+  border-color:#dfe8df;
+  box-shadow:0 4px 16px #173d2a0a;
+}
+.panel,.stat,.quick-card,.record-card{
+  box-shadow:0 3px 14px #173d2a08;
+}
+.quick-card{
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.quick-card:active{
+  transform:scale(.985);
+}
+.quick-card:focus-visible,.tab:focus-visible,button:focus-visible{
+  outline:3px solid #c8323266;
+  outline-offset:2px;
+}
+.primary,.tab.active{background:var(--vdc-primary-dark);border-color:var(--vdc-primary-dark)}
+.primary:hover,.tab.active:hover{filter:brightness(1.08)}
+.quick-icon{background:#edf4ee;color:var(--vdc-primary-dark)}
+@media(prefers-reduced-motion:reduce){
+  .quick-card{transition:none}
+}
+
+/* Finance request review, decision review and permanent receipts */
+.finance-review{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.finance-review summary{cursor:pointer;color:var(--vdc-primary-dark);font-weight:750;padding:7px 0}
+.finance-detail-grid,.finance-receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.finance-detail-grid>div,.finance-receipt-row{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fbfcfb;min-width:0}
+.finance-detail-grid .wide{grid-column:1/-1}
+.finance-detail-grid strong,.finance-receipt-row strong{font-size:11px;color:var(--muted)}
+.finance-detail-grid span,.finance-receipt-row span{font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.finance-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.finance-receipt-card{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.finance-receipt-card .meta{min-width:0}
+#financeSubmissionDialog,#financeReceiptDialog{max-width:650px}
+#financeDecisionReview{margin:12px 0}
+@media(max-width:560px){.finance-detail-grid,.finance-receipt-grid{grid-template-columns:1fr}.finance-receipt-card button{width:100%}}
+@media print{
+  body>*:not(dialog){display:none!important}
+  dialog[open]{position:static!important;display:block!important;border:0!important;box-shadow:none!important;max-width:none!important;width:100%!important}
+  dialog[open] button{display:none!important}
+}
