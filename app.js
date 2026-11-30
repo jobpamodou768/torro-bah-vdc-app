@@ -300,7 +300,7 @@ async function loadFinanceRequests() {
 
   const { data, error } = await supabaseClient
     .from("financial_payment_requests")
-    .select("id, request_number, request_title, purpose, amount, currency, request_date, required_date, budget_reference, status, created_at")
+    .select("id, request_number, request_title, purpose, amount, currency, request_date, required_date, budget_reference, status, created_at, requested_by, verified_by, verified_at, verification_notes, approved_by, approved_at, approval_notes, rejected_by, rejected_at, rejection_reason, payment_reference")
     .eq("vdc_id", currentVdcId)
     .order("created_at", { ascending: false });
 
@@ -331,49 +331,47 @@ async function loadFinanceRequests() {
     ? `Showing ${data.length} payment request(s) for this VDC. Actions are validated by the database.`
     : "No payment requests have been recorded for this VDC.";
 
+  financeRequestCache = new Map((data || []).map(request => [request.id, request]));
   list.innerHTML = (data || []).map(request => {
     const status = String(request.status || "").replace(/_/g, " ");
     let actions = "";
-
     if (request.status === "pending_verification" && mayVerifyPayments) {
       actions = `
-        <button class="secondary"
-          data-finance-action="verified"
-          data-request-id="${escapeHtml(request.id)}">Verify</button>
-        <button class="danger"
-          data-finance-action="verification-rejected"
-          data-request-id="${escapeHtml(request.id)}">Reject</button>`;
+        <button class="secondary" data-finance-action="verified" data-request-id="${escapeHtml(request.id)}">Confirm verification</button>
+        <button class="danger" data-finance-action="verification-rejected" data-request-id="${escapeHtml(request.id)}">Reject request</button>`;
     } else if (request.status === "pending_approval" && mayApprovePayments) {
       actions = `
-        <button class="primary"
-          data-finance-action="approved"
-          data-request-id="${escapeHtml(request.id)}">Approve</button>
-        <button class="danger"
-          data-finance-action="approval-rejected"
-          data-request-id="${escapeHtml(request.id)}">Reject</button>`;
+        <button class="primary" data-finance-action="approved" data-request-id="${escapeHtml(request.id)}">Confirm approval</button>
+        <button class="danger" data-finance-action="approval-rejected" data-request-id="${escapeHtml(request.id)}">Reject request</button>`;
     }
-
+    const money = `${escapeHtml(request.currency || "GMD")} ${Number(request.amount).toLocaleString()}`;
     return `
       <article class="record-card finance-card">
         <div class="meta">
           <strong>${escapeHtml(request.request_title)}</strong>
-          <small>
-            ${escapeHtml(request.request_number)}
-            • ${escapeHtml(request.currency || "GMD")}
-            ${Number(request.amount).toLocaleString()}
-            • ${escapeHtml(status)}
-          </small>
-          <small>
-            Requested: ${escapeHtml(request.request_date || "—")}
-            ${request.required_date
-              ? " • Needed: " + escapeHtml(request.required_date)
-              : ""}
-          </small>
-          <small>${escapeHtml(request.purpose)}</small>
+          <small>${escapeHtml(request.request_number)} • ${money} • ${escapeHtml(status)}</small>
         </div>
-        <div class="finance-actions">${actions}</div>
+        <details class="finance-review">
+          <summary>Review complete request details</summary>
+          <div class="finance-detail-grid">
+            <div><strong>Request reference</strong><span>${escapeHtml(request.request_number)}</span></div>
+            <div><strong>Amount</strong><span>${money}</span></div>
+            <div><strong>Request date</strong><span>${escapeHtml(request.request_date || "—")}</span></div>
+            <div><strong>Required date</strong><span>${escapeHtml(request.required_date || "Not specified")}</span></div>
+            <div><strong>Budget reference</strong><span>${escapeHtml(request.budget_reference || "Not supplied")}</span></div>
+            <div><strong>Current status</strong><span>${escapeHtml(status)}</span></div>
+            <div class="wide"><strong>Purpose and justification</strong><span>${escapeHtml(request.purpose || "—")}</span></div>
+            <div><strong>Submitted</strong><span>${escapeHtml(request.created_at || "—")}</span></div>
+            ${request.verification_notes ? `<div class="wide"><strong>Verification notes</strong><span>${escapeHtml(request.verification_notes)}</span></div>` : ""}
+            ${request.approval_notes ? `<div class="wide"><strong>Approval notes</strong><span>${escapeHtml(request.approval_notes)}</span></div>` : ""}
+            ${request.rejection_reason ? `<div class="wide"><strong>Rejection reason</strong><span>${escapeHtml(request.rejection_reason)}</span></div>` : ""}
+            ${request.payment_reference ? `<div><strong>Payment reference</strong><span>${escapeHtml(request.payment_reference)}</span></div>` : ""}
+          </div>
+          <div class="finance-actions">${actions}</div>
+        </details>
       </article>`;
   }).join("");
+  await loadFinancialReceipts();
 }
 
 const paymentSubmitButton = $("#submitPaymentRequestBtn");
@@ -395,6 +393,11 @@ if (paymentSubmitButton) {
 
 $("#paymentRequestForm").addEventListener("submit", async event => {
   event.preventDefault();
+  if (!financeSubmissionConfirmed) {
+    financeSubmissionPreview();
+    return;
+  }
+  financeSubmissionConfirmed = false;
   if (!currentUser || !currentVdcId) {
     $("#financeMessage").textContent = "Your login or VDC membership is not ready. Please sign in again.";
     return;
@@ -432,11 +435,102 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
   }
 
   $("#paymentRequestForm").reset();
-  $("#financeMessage").textContent = "Payment request submitted for verification.";
+  const { data: receipt } = await supabaseClient.from("financial_action_receipts")
+    .select("receipt_number").eq("payment_request_id", requestId)
+    .eq("event_type", "request_submitted").maybeSingle();
+  $("#financeMessage").textContent = "Payment request submitted for verification. Receipt: " + (receipt?.receipt_number || "recorded in the receipt register");
   await loadFinanceRequests();
 });
 
 let pendingFinanceDecision = null;
+let financeRequestCache = new Map();
+let financeSubmissionConfirmed = false;
+
+function financeField(label, value) {
+  return `<div class="finance-receipt-row"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(value ?? "—")}</span></div>`;
+}
+
+function financeSubmissionPreview() {
+  const form = $("#paymentRequestForm");
+  if (!form.reportValidity()) return;
+  const amount = Number($("#paymentRequestAmount").value);
+  $("#financeSubmissionReview").innerHTML = [
+    financeField("Request title", $("#paymentRequestTitle").value.trim()),
+    financeField("Purpose and justification", $("#paymentRequestPurpose").value.trim()),
+    financeField("Amount", "GMD " + amount.toLocaleString()),
+    financeField("Required date", $("#paymentRequiredDate").value || "Not specified"),
+    financeField("Budget reference", $("#paymentBudgetReference").value.trim() || "Not supplied")
+  ].join("");
+  $("#financeSubmissionMessage").textContent = "Check every detail. Nothing will be submitted until you confirm below.";
+  $("#financeSubmissionDialog").showModal();
+}
+
+$("#reviewPaymentRequestBtn")?.addEventListener("click", financeSubmissionPreview);
+$("#confirmFinanceSubmission")?.addEventListener("click", () => {
+  financeSubmissionConfirmed = true;
+  $("#financeSubmissionDialog").close();
+  $("#paymentRequestForm").requestSubmit();
+});
+
+async function loadFinancialReceipts() {
+  const list = $("#financeReceiptsList");
+  if (!list || !currentVdcId || !currentUser) return;
+  const { data, error } = await supabaseClient
+    .from("financial_action_receipts")
+    .select("id, receipt_number, event_type, payment_request_id, actor_user_id, recipient_user_id, action_decision, action_comments, request_snapshot, created_at")
+    .eq("vdc_id", currentVdcId)
+    .or(`actor_user_id.eq.${currentUser.id},recipient_user_id.eq.${currentUser.id}`)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (error) {
+    list.innerHTML = '<p class="hint">Receipts are temporarily unavailable for this account.</p>';
+    return;
+  }
+  list.innerHTML = (data || []).map(receipt => {
+    const snap = receipt.request_snapshot || {};
+    const label = receipt.event_type === "request_rejected" ? "Request rejected"
+      : receipt.event_type === "verification_completed" ? "Verification recorded"
+      : receipt.event_type === "approval_completed" ? "Approval decision recorded"
+      : "Request submitted";
+    const isNotice = receipt.recipient_user_id === currentUser.id && receipt.event_type === "request_rejected";
+    return `<article class="record-card finance-receipt-card">
+      <div class="meta"><strong>${escapeHtml(label)}${isNotice ? " — notification" : ""}</strong>
+      <small>${escapeHtml(receipt.receipt_number)} • ${escapeHtml(snap.request_number || "")}</small>
+      <small>${escapeHtml(snap.request_title || "")} • ${escapeHtml(receipt.created_at || "")}</small></div>
+      <button type="button" class="secondary" data-open-finance-receipt="${escapeHtml(receipt.id)}">View receipt</button>
+    </article>`;
+  }).join("") || '<p class="hint">No financial receipts yet.</p>';
+}
+
+$("#financeReceiptsList")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-open-finance-receipt]");
+  if (!button) return;
+  const { data, error } = await supabaseClient.from("financial_action_receipts")
+    .select("*").eq("id", button.dataset.openFinanceReceipt).maybeSingle();
+  if (error || !data) {
+    $("#financeMessage").textContent = "This receipt could not be opened.";
+    return;
+  }
+  const snap = data.request_snapshot || {};
+  $("#financeReceiptTitle").textContent = "Financial action receipt";
+  $("#financeReceiptDetails").innerHTML = [
+    financeField("Receipt number", data.receipt_number),
+    financeField("Action", data.event_type.replace(/_/g, " ")),
+    financeField("Request reference", snap.request_number),
+    financeField("Request title", snap.request_title),
+    financeField("Purpose", snap.purpose),
+    financeField("Amount", (snap.currency || "GMD") + " " + Number(snap.amount || 0).toLocaleString()),
+    financeField("Decision", data.action_decision || "Submitted"),
+    financeField("Comments / reason", data.action_comments || "—"),
+    financeField("Recorded at", data.created_at)
+  ].join("");
+  $("#financeReceiptDialog").showModal();
+});
+
+$("#closeFinanceReceipt")?.addEventListener("click", () => $("#financeReceiptDialog").close());
+$("#printFinanceReceipt")?.addEventListener("click", () => window.print());
+
+
 
 $("#financeRequestsList").addEventListener("click", event => {
   const button = event.target.closest("[data-finance-action]");
@@ -450,6 +544,18 @@ $("#financeRequestsList").addEventListener("click", event => {
   const decision = rejected ? "rejected" : (stage === "verification" ? "verified" : "approved");
 
   pendingFinanceDecision = { button, requestId: button.dataset.requestId, stage, decision };
+  const request = financeRequestCache.get(button.dataset.requestId);
+  if (request) {
+    $("#financeDecisionReview").innerHTML = [
+      financeField("Request reference", request.request_number),
+      financeField("Title", request.request_title),
+      financeField("Amount", (request.currency || "GMD") + " " + Number(request.amount).toLocaleString()),
+      financeField("Purpose", request.purpose),
+      financeField("Required date", request.required_date || "Not specified"),
+      financeField("Budget reference", request.budget_reference || "Not supplied"),
+      financeField("Current status", request.status.replace(/_/g, " "))
+    ].join("");
+  }
   $("#financeDecisionTitle").textContent = rejected
     ? "Reject payment request"
     : decision === "verified" ? "Verify payment request" : "Approve payment request";
@@ -513,9 +619,14 @@ window.confirmFinanceDecisionAction = async event => {
 
     $("#financeDecisionDialog").close();
     pendingFinanceDecision = null;
-    $("#financeMessage").textContent = "Decision recorded successfully. Refreshing the request list...";
+    const eventType = decision === "rejected" ? "request_rejected"
+      : decision === "verified" ? "verification_completed" : "approval_completed";
+    const { data: receipt } = await supabaseClient.from("financial_action_receipts")
+      .select("receipt_number").eq("payment_request_id", requestId)
+      .eq("event_type", eventType).eq("actor_user_id", currentUser.id)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    $("#financeMessage").textContent = "Decision recorded. Receipt: " + (receipt?.receipt_number || "recorded in the receipt register");
     await loadFinanceRequests();
-    $("#financeMessage").textContent = "Decision recorded successfully.";
   } catch (error) {
     message.textContent = "Unexpected error: " + (error?.message || String(error));
     confirmButton.disabled = false;
