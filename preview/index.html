@@ -149,8 +149,14 @@
         <button type="button" id="refreshMembershipBtn" class="secondary">Refresh</button>
       </div>
       <p id="membershipMessage" class="notice" role="status">Checking membership permissions...</p>
+      <nav class="module-subnav" aria-label="Membership sections">
+        <button type="button" class="module-subtab active" data-membership-page="register" aria-selected="true">Member register</button>
+        <button type="button" class="module-subtab" data-membership-page="applications" aria-selected="false">Applications</button>
+        <button type="button" class="module-subtab" data-membership-page="officers" aria-selected="false">Officer appointments</button>
+        <button type="button" class="module-subtab" data-membership-page="groups" aria-selected="false">Groups & committees</button>
+      </nav>
 
-      <section id="membershipRegisterSection">
+      <section id="membershipRegisterSection" class="module-subpage">
         <div class="section-heading">
           <div><h3>Membership register</h3><p class="hint">Approved members and their permanent membership numbers.</p></div>
           <button type="button" id="newMembershipApplicationBtn" class="primary" hidden>Register applicant</button>
@@ -159,13 +165,13 @@
         <div id="membersList" class="records-list"></div>
       </section>
 
-      <section id="membershipApplicationsSection">
+      <section id="membershipApplicationsSection" class="module-subpage" hidden>
         <h3>Membership applications</h3>
         <p class="hint">An application is approved only after separate approval by the Secretary General and Chairperson. A rejection must include a written reason.</p>
         <div id="membershipApplicationsList" class="records-list"></div>
       </section>
 
-      <section id="officerAppointmentsSection">
+      <section id="officerAppointmentsSection" class="module-subpage" hidden>
         <h3>Officer appointments</h3>
         <p class="hint">Officer appointments are separate from committee/group membership.</p>
         <form id="officerAppointmentForm" class="record-form" hidden>
@@ -179,6 +185,11 @@
           <div class="form-actions"><button type="submit" class="primary">Record appointment</button></div>
         </form>
         <div id="officerAssignmentsList" class="records-list"></div>
+      </section>
+      <section id="membershipGroupsSection" class="module-subpage" hidden>
+        <h3>Groups & committees</h3>
+        <p class="hint">This area will manage the Executive Committee, Organisers Group, Water Committee, Forestry Committee, Women’s Groups, Development Association and any additional groups authorised by the VDC.</p>
+        <div class="notice">Group registers, appointments, membership and activity records are planned for the next governance build. Group affiliation will remain separate from app permissions.</div>
       </section>
     </section>
 
@@ -197,7 +208,14 @@
       </div>
       <p class="hint">Create a request for VDC expenditure, review its status, and record verification or approval decisions. The database enforces officer permissions and approval limits.</p>
       <div id="financeMessage" class="notice" role="status">Finance workspace is loading...</div>
+      <nav class="module-subnav" aria-label="Finance sections">
+        <button type="button" class="module-subtab active" data-finance-page="payments" aria-selected="true">Payment requests</button>
+        <button type="button" class="module-subtab" data-finance-page="accounts" aria-selected="false">Bank & cashbooks</button>
+        <button type="button" class="module-subtab" data-finance-page="transactions" aria-selected="false">Income & expenditure</button>
+        <button type="button" class="module-subtab" data-finance-page="currencies" aria-selected="false">Currencies & rates</button>
+      </nav>
 
+      <section id="financeAccountsPage" class="module-subpage" hidden>
       <section id="financeAccountsSection" class="finance-accounts" aria-labelledby="financeAccountsTitle">
         <h3 id="financeAccountsTitle">VDC bank accounts & cashbooks</h3>
         <p class="hint">Each account or cashbook has its own currency. Only enabled VDC currencies can be selected. Opening balances are recorded in that account's currency.</p>
@@ -231,7 +249,9 @@
         <h4>Registered cashbooks</h4>
         <div id="cashbooksList" class="records-list"></div>
       </section>
+      </section>
 
+      <section id="financeTransactionsPage" class="module-subpage" hidden>
       <section id="financeTransactionsSection" class="finance-accounts" aria-labelledby="financeTransactionsTitle">
         <h3 id="financeTransactionsTitle">Income & expenditure transactions</h3>
         <p class="hint">Create an income or expenditure entry against a registered VDC bank account or cashbook. The entry remains pending until independently verified and approved. Only approved entries can be posted to the ledger.</p>
@@ -290,6 +310,9 @@
         <h4>Transaction action receipts</h4>
         <div id="financeTransactionReceiptsList" class="records-list"></div>
       </section>
+      </section>
+
+      <section id="financePaymentsPage" class="module-subpage">
       <div id="paymentRequestEntrySection">
       <h3>New payment request</h3>
       <form id="paymentRequestForm" class="record-form">
@@ -334,6 +357,8 @@
       <h3>Action receipts & notifications</h3>
       <p class="hint">Receipts are permanent records. Rejection receipts are also delivered here to the original requester.</p>
       <div id="financeReceiptsList" class="records-list"></div>
+      </section>
+      <section id="financeCurrenciesPage" class="module-subpage" hidden>
     <section id="currencyAdminSection" class="currency-admin" aria-labelledby="currencyAdminTitle">
         <h3 id="currencyAdminTitle">VDC currencies & exchange rates</h3>
         <p class="hint">Configure currencies for this VDC. Currency changes and exchange-rate records are controlled by finance permissions. Exchange rates are append-only.</p>
@@ -371,7 +396,9 @@
         <div id="enabledCurrenciesList" class="records-list"></div>
         <h4>Exchange-rate history</h4>
         <div id="exchangeRatesList" class="records-list"></div>
-      </section></section>
+      </section>
+      </section>
+    </section>
 
     <section id="workspace" class="panel">
       <div class="section-heading">
