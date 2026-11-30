@@ -467,10 +467,22 @@ document.addEventListener("click",async e=>{
  const target=e.target instanceof Element?e.target:null;if(!target)return;
  const open=target.closest("#membershipGroupsSection [data-open-group]");
  if(open){e.preventDefault();renderVdcGroupDetail(open.dataset.openGroup);return;}
- if(target.closest("#membershipGroupsSection #backToGroupsBtn")){e.preventDefault();closeVdcGroupDetail();return;}
- if(target.closest("#membershipGroupsSection #addMemberToCurrentGroupBtn")){e.preventDefault();const id=selectedVdcGroupId;closeVdcGroupDetail();if(id)$("#groupMemberGroup").value=id;$("#vdcGroupMemberForm").scrollIntoView({behavior:"smooth",block:"start"});$("#groupMemberPerson").focus();return;}
+ if(target.closest("#backToGroupsBtn")){e.preventDefault();closeVdcGroupDetail();return;}
+ if(target.closest("#addMemberToCurrentGroupBtn")){e.preventDefault();const id=selectedVdcGroupId;closeVdcGroupDetail();if(id)$("#groupMemberGroup").value=id;$("#vdcGroupMemberForm").scrollIntoView({behavior:"smooth",block:"start"});$("#groupMemberPerson").focus();return;}
  const b=target.closest("#membershipGroupsSection [data-group-decision]");if(b)await decideGroupMembership(b.dataset.groupMembershipId,b.dataset.groupDecision,b);
- });;
+ });
+ async function submitOfficerAppointment(e){
+ e.preventDefault();if(!canManageMembership||!currentVdcId)return;
+ const memberId=$("#appointmentMember").value,type=$("#appointmentPositionType").value;
+ const roleId=type==="standard"?$("#appointmentRole").value:null;
+ const customPositionId=type==="custom"?$("#appointmentCustomPosition").value:null;
+ if(!memberId||(!roleId&&!customPositionId)){ $("#membershipMessage").textContent="Select an approved member and a valid position.";return; }
+ const btn=$("#officerAppointmentForm").querySelector('button[type="submit"]');btn.disabled=true;
+ const {error}=await supabaseClient.from("vdc_officer_appointments").insert({
+  member_id:memberId,role_id:roleId,custom_position_id:customPositionId,vdc_id:currentVdcId,
+  start_date:$("#appointmentStartDate").value||today(),end_date:$("#appointmentEndDate").value||null,
+  appointment_reference:$("#appointmentReference").value.trim()||null,notes:$("#appointmentNotes").value.trim()||null
+ });
  btn.disabled=false;if(error){$("#membershipMessage").textContent="Appointment request not saved: "+error.message;return;}
  $("#officerAppointmentForm").reset();$("#appointmentStartDate").value=today();$("#membershipMessage").textContent="Appointment submitted and is awaiting independent approval. No role permissions are activated until approval.";await loadOfficerAssignments();
 }
