@@ -436,10 +436,11 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
 
   $("#paymentRequestForm").reset();
   const { data: receipt } = await supabaseClient.from("financial_action_receipts")
-    .select("receipt_number").eq("payment_request_id", requestId)
+    .select("*").eq("payment_request_id", requestId)
     .eq("event_type", "request_submitted").maybeSingle();
   $("#financeMessage").textContent = "Payment request submitted for verification. Receipt: " + (receipt?.receipt_number || "recorded in the receipt register");
   await loadFinanceRequests();
+  if (receipt) openFinancialReceipt(receipt);
 });
 
 let pendingFinanceDecision = null;
@@ -471,6 +472,10 @@ $("#confirmFinanceSubmission")?.addEventListener("click", () => {
   $("#financeSubmissionDialog").close();
   $("#paymentRequestForm").requestSubmit();
 });
+
+function openFinancialReceipt(data) {
+  openFinancialReceipt(data);
+}
 
 async function loadFinancialReceipts() {
   const list = $("#financeReceiptsList");
@@ -553,7 +558,13 @@ $("#financeRequestsList").addEventListener("click", event => {
       financeField("Purpose", request.purpose),
       financeField("Required date", request.required_date || "Not specified"),
       financeField("Budget reference", request.budget_reference || "Not supplied"),
-      financeField("Current status", request.status.replace(/_/g, " "))
+      financeField("Request date", request.request_date || "—"),
+      financeField("Submitted at", request.created_at || "—"),
+      financeField("Current status", String(request.status || "").replace(/_/g, " ")),
+      financeField("Verification notes", request.verification_notes || "—"),
+      financeField("Approval notes", request.approval_notes || "—"),
+      financeField("Rejection reason", request.rejection_reason || "—"),
+      financeField("Payment reference", request.payment_reference || "—")
     ].join("");
   }
   $("#financeDecisionTitle").textContent = rejected
@@ -622,11 +633,12 @@ window.confirmFinanceDecisionAction = async event => {
     const eventType = decision === "rejected" ? "request_rejected"
       : decision === "verified" ? "verification_completed" : "approval_completed";
     const { data: receipt } = await supabaseClient.from("financial_action_receipts")
-      .select("receipt_number").eq("payment_request_id", requestId)
+      .select("*").eq("payment_request_id", requestId)
       .eq("event_type", eventType).eq("actor_user_id", currentUser.id)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     $("#financeMessage").textContent = "Decision recorded. Receipt: " + (receipt?.receipt_number || "recorded in the receipt register");
     await loadFinanceRequests();
+    if (receipt) openFinancialReceipt(receipt);
   } catch (error) {
     message.textContent = "Unexpected error: " + (error?.message || String(error));
     confirmButton.disabled = false;
