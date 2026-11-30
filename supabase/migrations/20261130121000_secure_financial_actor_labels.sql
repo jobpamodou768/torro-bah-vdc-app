@@ -18,12 +18,14 @@ BEGIN
     RAISE EXCEPTION 'Sign-in required';
   END IF;
 
-  finance_reviewer :=
+  finance_reviewer := COALESCE(
     public.has_vdc_financial_permission(target_vdc_id, 'manage_finances')
     OR public.has_vdc_financial_permission(target_vdc_id, 'verify_payments')
     OR public.has_vdc_financial_permission(target_vdc_id, 'approve_payments')
     OR public.has_vdc_financial_permission(target_vdc_id, 'reject_payments')
-    OR public.has_vdc_financial_permission(target_vdc_id, 'audit_records');
+    OR public.has_vdc_financial_permission(target_vdc_id, 'audit_records'),
+    false
+  );
 
   IF NOT finance_reviewer AND NOT EXISTS (
     SELECT 1
