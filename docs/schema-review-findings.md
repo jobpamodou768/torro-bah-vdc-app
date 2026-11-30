@@ -66,3 +66,31 @@ The finance request query fetches `requested_by`, `verified_by`, `approved_by`, 
 ## Release decision
 
 **Do not merge/deploy the finance UI or apply the schema drafts yet.** Address the VDC-scoped permission UI, separate reject permission, receipt-table least-privilege grants, missing safe grant/ownership migration, and the currency design decision. Then validate the complete preview schema and manually test Treasurer, Secretary General, Chairperson and Auditor accounts using synthetic preview-only data.
+
+
+## Follow-up corrections applied — 30 November 2026
+
+The following production security and branch corrections were applied after the review:
+
+1. Finance UI permission checks now call `has_vdc_financial_permission(target_vdc_id, requested_permission)` for the current VDC. Verification, approval, and rejection are checked independently; rejection controls are not shown merely because approval is allowed.
+2. Finance request review and decision panels now resolve referenced actors to same-VDC member names and active role names, and receipt views show actor and recipient identity. Lookups are limited to actor IDs present in the current VDC's visible requests.
+3. `financial_action_receipts` now grants authenticated users SELECT only; anon and authenticated mutation privileges are revoked. Verified with database privilege checks.
+4. Anonymous privileges were revoked from all public tables. No public-table RLS policies target anon; all current policies target authenticated.
+5. Authenticated table grants were rebuilt from the actual public RLS policy commands. Authenticated users now receive only SELECT/INSERT/UPDATE privileges corresponding to policies; no DELETE or TRUNCATE table privileges are granted. Tables with RLS but no policies remain inaccessible.
+6. Membership functions and membership trigger functions now use an empty search_path. Direct EXECUTE was removed from trigger-only SECURITY DEFINER functions. Anonymous EXECUTE was removed from the VDC permission helper; authenticated EXECUTE remains for signed-in authorization checks.
+7. Anonymous access to `membership_number_seq` was revoked; authenticated receives USAGE only.
+
+Verification after these changes:
+- 0 of 32 public tables have any data privilege for anon.
+- Authenticated grants: SELECT on 27 tables, INSERT on 16, UPDATE on 11, DELETE on 0, TRUNCATE on 0.
+- Receipt table: authenticated SELECT true; INSERT/UPDATE/DELETE/TRUNCATE false.
+- Membership sequence: anon USAGE false; authenticated USAGE true.
+- Security Advisor: the previous 4 mutable-search-path warnings and 8 anonymous SECURITY DEFINER execution warnings are no longer present. 14 authenticated-callable SECURITY DEFINER RPC/helper warnings remain; these are the functions still intentionally exposed to signed-in workflows and require continued function-by-function authorization review. Leaked-password protection remains disabled.
+- Five RLS-enabled tables have no policies and remain inaccessible to authenticated users: `account_status_history`, `delegations`, `membership_categories`, `membership_status_history`, and `test_table`.
+
+## Still unresolved before preview deployment
+
+- The `financial_delegations` currency constraint remains GMD-only. A correct multi-currency design must cover VDC-selected main currency, enabled currencies, approval limits, delegation limits, payment requests, transactions, bank accounts, and validation triggers together. The constraint has not been loosened in isolation.
+- The complete schema replay and explicit object ownership/grant migration must still be validated against the empty preview project.
+- The new finance UI and actor-role lookup have not yet passed browser testing. Static/CI validation must be rerun against the latest branch head, followed by role-based testing with synthetic preview-only accounts.
+- Production finance requests and statuses were not altered; no payment was approved or rejected by these corrections. The feature branch remains unmerged and undeployed.
