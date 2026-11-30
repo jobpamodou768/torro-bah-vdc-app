@@ -1914,8 +1914,8 @@ $("#loginForm").addEventListener("submit", async event => {
   });
 
   if (error) {
-  showLoginMessage("Reset error: " + error.message);
-  return;
+    showLoginMessage("Sign-in failed: " + error.message);
+    return;
   }
 
   await openUserAccount(data.user);
@@ -1975,7 +1975,10 @@ $("#forgotPasswordLink").addEventListener("click", async event => {
     redirectTo: window.TORRO_BAH_CONFIG?.authRedirectUrl || window.location.href
   });
 
-  showLoginMessage("Reset error: " + error.message);
+  if (error) {
+    showLoginMessage("Password reset request failed: " + error.message);
+    return;
+  }
 
   showLoginMessage("Password reset instructions have been sent to your email.");
 });
