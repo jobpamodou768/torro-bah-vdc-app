@@ -1,0 +1,18 @@
+{
+  "name": "Torro Bah VDC Management System — Preview",
+  "short_name": "Torro Bah Preview",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f2",
+  "theme_color": "#104b34",
+  "description": "Isolated preview and testing environment for Torro Bah VDC Management System",
+  "icons": [
+    {
+      "src": "./assets/torro-bah-vdc-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
