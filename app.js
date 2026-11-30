@@ -347,10 +347,10 @@ async function initializeVdcCurrencyAdmin() {
         ? vdcMainCurrency
         : (vdcEnabledCurrencies[0]?.currency_code || ""));
     paymentCurrencySelect.value = defaultCurrency;
-    paymentCurrencySelect.disabled = !mayManageVdcCurrencies || !vdcEnabledCurrencies.length;
+    paymentCurrencySelect.disabled = !mayManageVdcCurrencies || !vdcMainCurrency || !vdcEnabledCurrencies.length;
     updatePaymentRequestAmountPrecision();
   }
-  $("#submitPaymentRequestBtn").disabled = !mayManageVdcCurrencies || !vdcEnabledCurrencies.length;
+  $("#submitPaymentRequestBtn").disabled = !mayManageVdcCurrencies || !vdcMainCurrency || !vdcEnabledCurrencies.length;
 
   $("#currencyCatalogSelect").innerHTML = vdcCurrencyCatalog
     .filter(c => !vdcEnabledCurrencies.some(e => e.currency_code === c.currency_code))
@@ -1356,6 +1356,10 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
     $("#financeMessage").textContent = "Your account does not have permission to submit payment requests.";
     return;
   }
+  if (!vdcMainCurrency) {
+    $("#financeMessage").textContent = "The VDC main currency must be configured before payment requests can be submitted.";
+    return;
+  }
   if (!vdcEnabledCurrencies.some(row => row.currency_code === requestCurrency)) {
     $("#financeMessage").textContent = "Select a currency that is enabled for this VDC.";
     return;
@@ -1440,8 +1444,12 @@ function financeSubmissionPreview() {
   const form = $("#paymentRequestForm");
   if (!form.reportValidity()) return;
   const currency = $("#paymentRequestCurrency").value;
-  if (!mayManageVdcCurrencies || !vdcEnabledCurrencies.some(row => row.currency_code === currency)) {
-    $("#financeSubmissionMessage").textContent = "A finance officer must first enable currencies for this VDC before a payment request can be submitted.";
+  if (!mayManageVdcCurrencies || !vdcMainCurrency) {
+    $("#financeSubmissionMessage").textContent = "A finance officer must configure the VDC main currency before payment requests can be submitted.";
+    return;
+  }
+  if (!vdcEnabledCurrencies.some(row => row.currency_code === currency)) {
+    $("#financeSubmissionMessage").textContent = "Select a currency that is enabled for this VDC.";
     return;
   }
   const amount = Number($("#paymentRequestAmount").value);
