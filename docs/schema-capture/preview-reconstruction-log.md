@@ -58,3 +58,11 @@ Security Advisor:
 A 37th public function, `get_financial_actor_labels(target_vdc_id, target_user_ids)`, was added to the preview and feature branch. It is SECURITY DEFINER with an empty search_path and returns only names/active roles for IDs referenced by the current VDC's finance records. Finance officers must hold a finance permission; non-finance request participants can see only the actor/recipient identities on receipts where they are themselves actor or recipient. The function is executable by authenticated only, not anon or PUBLIC.
 
 The app now calls this RPC instead of directly querying other members' records, avoiding a role-visibility/RLS gap for Treasurer and Auditor. Preview advisor count for authenticated-callable SECURITY DEFINER functions is consequently 15 (the original 14 plus this tightly scoped identity lookup). This is expected and remains a code-level review item.
+
+
+## Preview-safe app configuration groundwork
+
+- The Supabase URL, publishable key and password-reset redirect are now read from `config.js`; the application code no longer embeds a production endpoint/key or reset URL.
+- `config.js` currently contains the production public client configuration for the production app. It contains no service-role key.
+- The production service worker now uses a production-only cache prefix, removes only its own previous cache (plus the known legacy v19 cache), and caches only same-origin GET requests. It no longer deletes unrelated apps' caches on the shared GitHub Pages origin.
+- The preview still must receive its own preview `config.js`, separate path/origin and service-worker cache prefix before browser testing. No preview web deployment has been made.
