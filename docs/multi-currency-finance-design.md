@@ -175,3 +175,20 @@ No VDC or Auth users were added to preview, no real exchange rate was entered, a
 2. Implement transaction creation/review UI for income, expenditure and transfers, including FX quote selection and a visible immutable rate snapshot.
 3. Update receipt and report presentation to display source/destination amounts, currencies, rate, source and effective timestamp.
 4. Add synthetic preview VDC membership and Auth accounts, then run role-separated browser tests and negative permission tests.
+
+### Bank account and cashbook UI checkpoint — 30 November 2026, 13:12 UTC
+
+- Added bank-account registration with account label, bank name, optional account holder/account number, currency and opening balance/date.
+- Added cashbook registration with name, purpose, currency and opening balance/date.
+- Currency selectors are populated only from currencies enabled for the current VDC.
+- The UI displays registered accounts and cashbooks. Bank account numbers are masked to the last four digits in the list.
+- Create controls are permission-gated by the VDC-scoped `manage_finances` permission. The existing database RLS policies and currency-validation triggers remain authoritative.
+- The app does not yet provide account editing, deactivation, bank statement import or reconciliation. Those operations are intentionally not exposed until their audit and balance-impact rules are designed.
+- GitHub Actions validation run `46425423312` completed successfully after these changes. HTML section balance, unique IDs and the finance UI validation checks passed.
+
+### Transaction interface still to build
+
+- Create and submit income/expense transactions with review-before-submit.
+- Add transfer creation only after the UI can show both account currencies, exact FX rate snapshot, source/destination amounts, effective date and source.
+- Display transaction details, verification/approval decisions, posting status, ledger legs and audit history.
+- Ensure a transaction cannot be edited after submission/decision/posting except through a controlled reversal or correction workflow.
