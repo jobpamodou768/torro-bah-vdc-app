@@ -62,5 +62,13 @@ jobs:
           if (/rpc\(["']has_permission["'],\s*\{\s*requested_permission:\s*["'](?:verify_payments|approve_payments|reject_payments)["']/.test(app)) {
             throw new Error('Finance permissions must not use the global has_permission check.');
           }
+          const verificationActions = app.match(/if \(request\.status === "pending_verification"\) \{([\s\S]*?)\} else if \(request\.status === "pending_approval"\)/);
+          if (!verificationActions || !verificationActions[1].includes('mayVerifyPayments ?') || verificationActions[1].includes('mayRejectPayments ?')) {
+            throw new Error('Verification-stage rejection must be governed by verify_payments only.');
+          }
+          const approvalActions = app.match(/else if \(request\.status === "pending_approval"\) \{([\s\S]*?)\}\s*const money/);
+          if (!approvalActions || !approvalActions[1].includes('mayRejectPayments ?')) {
+            throw new Error('Final approval-stage rejection must use reject_payments separately.');
+          }
           console.log('Finance UI and VDC-scoped permission validation passed.');
           NODE
