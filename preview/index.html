@@ -212,8 +212,44 @@
       </section>
       <section id="membershipGroupsSection" class="module-subpage" hidden>
         <h3>Groups & committees</h3>
-        <p class="hint">This area will manage the Executive Committee, Organisers Group, Water Committee, Forestry Committee, Women’s Groups, Development Association and any additional groups authorised by the VDC.</p>
-        <div class="notice">Group registers, appointments, membership and activity records are planned for the next governance build. Group affiliation will remain separate from app permissions.</div>
+        <p class="hint">Manage the VDC’s recognised groups, committees and their members. Group affiliation is separate from officer appointments and system permissions.</p>
+        <div id="groupsMessage" class="notice" role="status">Checking group permissions...</div>
+        <section class="group-workspace">
+          <div class="appointment-section-heading"><span class="step-number">1</span><div><h4>VDC group register</h4><p>The six established groups are listed below. Authorised officers may add more groups when required.</p></div></div>
+          <form id="vdcGroupForm" class="record-form" hidden>
+            <h4>Create an additional group or committee</h4>
+            <div class="form-grid">
+              <div class="field"><label for="vdcGroupName">Group name *</label><input id="vdcGroupName" maxlength="140" required placeholder="Enter the approved group name"></div>
+              <div class="field"><label for="vdcGroupCategory">Group type *</label><select id="vdcGroupCategory" required><option value="committee">Committee</option><option value="community_group">Community group</option><option value="development_association">Development association</option><option value="working_group">Working group</option><option value="other">Other</option></select></div>
+              <div class="field full"><label for="vdcGroupDescription">Description</label><textarea id="vdcGroupDescription" rows="2" maxlength="1000"></textarea></div>
+              <div class="field full"><label for="vdcGroupMandate">Mandate / responsibilities</label><textarea id="vdcGroupMandate" rows="3" maxlength="2000"></textarea></div>
+            </div>
+            <div class="form-actions"><button type="submit" class="secondary">Save group</button></div>
+          </form>
+          <div id="vdcGroupsList" class="records-list"></div>
+        </section>
+        <section class="group-workspace">
+          <div class="appointment-section-heading"><span class="step-number">2</span><div><h4>Add a member to a group</h4><p>Only approved VDC members can be selected. Every proposed group appointment is sent for the Chairperson’s independent decision.</p></div></div>
+          <form id="vdcGroupMemberForm" class="record-form" hidden>
+            <div class="form-grid">
+              <div class="field"><label for="groupMemberGroup">Group *</label><select id="groupMemberGroup" required></select></div>
+              <div class="field"><label for="groupMemberPerson">Approved VDC member *</label><select id="groupMemberPerson" required></select></div>
+              <div class="field"><label for="groupMemberPosition">Group title / responsibility</label><input id="groupMemberPosition" maxlength="120" value="Member" placeholder="e.g. Chairperson, Secretary, Member"></div>
+              <div class="field"><label for="groupMemberStartDate">Start date *</label><input id="groupMemberStartDate" type="date" required></div>
+              <div class="field"><label for="groupMemberEndDate">End date (optional)</label><input id="groupMemberEndDate" type="date"></div>
+              <div class="field full"><label for="groupMemberNotes">Notes / resolution reference</label><textarea id="groupMemberNotes" rows="2" maxlength="1000"></textarea></div>
+            </div>
+            <div class="notice">This records group affiliation only. It does not grant access to financial records, administration tools or other app permissions.</div>
+            <div class="form-actions"><button type="submit" class="primary">Submit group appointment for approval</button></div>
+          </form>
+        </section>
+        <section class="group-workspace">
+          <div class="appointment-section-heading"><span class="step-number">3</span><div><h4>Group membership decisions & history</h4><p>Pending appointments are separate from approved or rejected records.</p></div></div>
+          <h5 class="appointment-list-heading">Pending approval</h5>
+          <div id="groupPendingList" class="records-list"></div>
+          <h5 class="appointment-list-heading">Group membership history</h5>
+          <div id="groupHistoryList" class="records-list"></div>
+        </section>
       </section>
     </section>
 
