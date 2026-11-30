@@ -423,3 +423,45 @@ body>*{position:relative;z-index:1}
 #membershipGroupsSection .appointment-decision-actions{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap}
 #membershipGroupsSection .empty-state{padding:13px;border:1px dashed #cbd8d0;border-radius:10px;color:var(--muted);font-size:13px;background:#fafcfa}
 @media(max-width:560px){#membershipGroupsSection .group-workspace{padding:12px;margin:16px 0}#membershipGroupsSection .form-grid,#membershipGroupsSection .appointment-record-details{grid-template-columns:minmax(0,1fr)}#membershipGroupsSection .field.full{grid-column:auto}#membershipGroupsSection .form-actions button,#membershipGroupsSection .appointment-decision-actions button{width:100%}}
+
+
+/* Membership applications: clear, phone-first page arrangement */
+#membership .module-subnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible;border:0;padding:0;margin:14px 0 20px}
+#membership .module-subtab{min-width:0;min-height:46px;white-space:normal;line-height:1.25;padding:9px 7px;text-align:center;display:flex;align-items:center;justify-content:center}
+#membership .membership-page-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 14px}
+#membership .membership-page-heading>div{min-width:0;flex:1}
+#membership .membership-page-heading .eyebrow{margin:0 0 4px}
+#membership .membership-page-heading h3{margin:0 0 5px;font-size:20px;line-height:1.25}
+#membership .membership-page-heading .hint{margin:0;line-height:1.45}
+#membership .membership-page-heading button{flex:0 0 auto;white-space:nowrap}
+#membership .membership-approval-notice{display:flex;flex-direction:column;gap:4px;padding:13px 14px;margin:14px 0 18px;border:1px solid var(--line);border-left:4px solid var(--vdc-primary-dark);border-radius:10px;background:#f8faf8;font-size:13px;line-height:1.5}
+#membership .membership-approval-notice strong{color:var(--vdc-primary-dark)}
+#membership .membership-applications-list{display:grid;grid-template-columns:1fr;gap:12px}
+#membership .membership-application-card{display:flex;flex-direction:column;align-items:stretch;gap:13px;padding:15px;background:#fff;border-radius:13px}
+#membership .membership-application-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#membership .membership-applicant-name{min-width:0;display:flex;flex-direction:column;gap:3px}
+#membership .membership-applicant-name strong{font-size:16px;line-height:1.3}
+#membership .membership-applicant-name small,#membership .membership-application-meta small,#membership .membership-verification-summary small{font-size:11px;color:var(--muted)}
+#membership .membership-application-status{flex:0 0 auto;padding:5px 9px;border-radius:20px;background:#edf3ee;color:#315c43;font-size:11px;font-weight:800;text-transform:capitalize}
+#membership .membership-application-status.status-pending{background:#fff2d7;color:#825b13}
+#membership .membership-application-status.status-rejected{background:#fbe9e7;color:#913d35}
+#membership .membership-application-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#membership .membership-application-meta span{display:flex;flex-direction:column;gap:4px;min-width:0}
+#membership .membership-application-meta strong{font-size:12px;font-weight:650;overflow-wrap:anywhere;text-transform:capitalize}
+#membership .membership-approval-progress{display:flex;flex-direction:column;gap:8px}
+#membership .membership-approval-progress>strong{font-size:12px}
+#membership .membership-verification-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0}
+#membership .membership-verification-summary span{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fafcfa;min-width:0}
+#membership .membership-verification-summary b{font-size:12px;font-weight:700;text-transform:capitalize;overflow-wrap:anywhere}
+#membership .membership-view-application{width:100%;min-height:44px;font-size:14px;font-weight:750}
+#membership .membership-empty-state{display:flex;flex-direction:column;gap:5px;padding:22px 16px;border:1px dashed var(--line);border-radius:12px;text-align:center;background:#fafcfa}
+#membership .membership-empty-state strong{font-size:15px}
+#membership .membership-empty-state span{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:560px){
+ #membership .module-subnav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 18px}
+ #membership .module-subtab{min-height:44px;padding:9px 6px;font-size:12px}
+ #membership .membership-page-heading{align-items:stretch;flex-direction:column}
+ #membership .membership-page-heading button{width:100%;min-height:44px}
+ #membership .membership-application-card{padding:13px}
+ #membership .membership-application-meta{grid-template-columns:1fr 1fr}
+}
