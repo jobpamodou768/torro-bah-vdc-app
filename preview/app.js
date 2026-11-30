@@ -349,6 +349,8 @@ async function initializeMembershipPanel(){
  setModuleSubpage("membership","register");
  $("#newMembershipApplicationBtn").hidden=!manage;$("#officerAppointmentForm").hidden=!manage;
  $("#membershipApplicationsSection").hidden=!(manage||approve);
+ const applicationsTab=document.querySelector('[data-membership-page="applications"]');
+ if(applicationsTab) applicationsTab.hidden=!(manage||approve);
  $("#membershipMessage").textContent="Membership access verified. Applications require separate Secretary General and Chairperson decisions.";
  await Promise.all([loadMembershipMembers(),loadMembershipApplications(),loadMembershipRoles()]);
  await loadOfficerAssignments();
@@ -1502,7 +1504,7 @@ async function initializeFinancePanel() {
   $("#financeMessage").textContent = currentVdcId
     ? "Loading finance records..."
     : "Your VDC could not be identified. Finance access is unavailable.";
-  if (currentVdcId) { await initializeVdcCurrencyAdmin(); refreshFinanceSubpages(); await loadFinanceTransactions(); await loadFinanceRequests(); }
+  if (currentVdcId) { await initializeVdcCurrencyAdmin(); await loadFinanceTransactions(); refreshFinanceSubpages(); await loadFinanceRequests(); }
 }
 
 async function loadFinanceRequests() {
