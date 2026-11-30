@@ -94,3 +94,26 @@ Verification after these changes:
 - The complete schema replay and explicit object ownership/grant migration must still be validated against the empty preview project.
 - The new finance UI and actor-role lookup have not yet passed browser testing. Static/CI validation must be rerun against the latest branch head, followed by role-based testing with synthetic preview-only accounts.
 - Production finance requests and statuses were not altered; no payment was approved or rejected by these corrections. The feature branch remains unmerged and undeployed.
+
+
+## Preview reconstruction completed — 30 November 2026
+
+The empty Supabase preview project has now been reconstructed from the captured production catalog, with no production application rows or Auth users copied. The initial all-in-one constraints migration failed because foreign keys were listed before referenced primary keys; the migration rolled back. It was safely split into core CHECK/PRIMARY KEY/UNIQUE constraints followed by foreign keys, and both phases succeeded.
+
+Preview now matches the captured catalog counts: 32 tables, 348 columns, 185 constraints, 71 indexes, 57 policies, 23 non-internal triggers, 36 functions, and RLS enabled on all 32 public tables. The 5 no-policy tables remain inaccessible. No preview health-advisor findings were reported.
+
+The preview grant checks also match the reviewed least-privilege model: no anonymous table data privileges; authenticated SELECT on 27 tables, INSERT on 16, UPDATE on 11, DELETE/TRUNCATE on none; receipt table SELECT only; authenticated-only membership sequence USAGE. The 14 authenticated-callable SECURITY DEFINER functions remain intentionally granted to authenticated only, with no PUBLIC/anon execution. Security Advisor still flags these 14 because they are SECURITY DEFINER RPCs; they require ongoing code-level authorization review rather than blanket revocation because several are needed by existing workflows and RLS policies.
+
+A detailed preview log is in `docs/schema-capture/preview-reconstruction-log.md`; the multi-currency architecture is in `docs/multi-currency-finance-design.md`.
+
+## Latest finance UI refinement
+
+Receipt history now loads actor/recipient names and active VDC role labels using only the current VDC's member IDs. Receipt detail views show those identities, and duplicate actor/recipient rows in the auto-open receipt were removed. This is code on the feature branch only and still requires browser/role testing.
+
+## Remaining blockers
+
+- The multi-currency schema and UI are designed but not yet implemented. The GMD-only delegation constraint remains unchanged.
+- Synthetic preview-only Auth accounts and test records still need to be created for all four finance roles.
+- Browser-based end-to-end checks and a fresh CI run against the latest branch head remain outstanding.
+- Preview hosting must use a distinct origin and preview Supabase config; the current service-worker scope must not overlap production.
+- The feature PR remains draft/unmerged. No production payment request was approved or rejected.
