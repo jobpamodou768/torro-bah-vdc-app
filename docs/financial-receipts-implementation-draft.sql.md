@@ -62,10 +62,9 @@ create table if not exists public.financial_action_receipts (
   actor_user_id uuid not null references auth.users(id),
   action_at timestamptz not null default now(),
   snapshot jsonb not null,
-  constraint financial_action_receipts_source_unique unique (action_type, payment_request_id, approval_id)
-);
+  constraint financial_action_receipts_action_type_check check (action_type in (\n    'request_submitted', 'verification_approved', 'verification_rejected',\n    'payment_approved', 'payment_rejected'\n  ))\n);
 
-create index if not exists financial_action_receipts_vdc_time_idx
+create unique index if not exists financial_action_receipts_one_submission_per_request\n  on public.financial_action_receipts (payment_request_id)\n  where action_type = 'request_submitted' and approval_id is null;\ncreate unique index if not exists financial_action_receipts_one_receipt_per_approval\n  on public.financial_action_receipts (approval_id)\n  where approval_id is not null;\n\ncreate index if not exists financial_action_receipts_vdc_time_idx
   on public.financial_action_receipts (vdc_id, action_at desc);
 create index if not exists financial_action_receipts_request_time_idx
   on public.financial_action_receipts (payment_request_id, action_at desc);
@@ -304,7 +303,7 @@ commit;
 
 ## Mandatory corrections before staging execution
 
-- The `financial_action_receipts_source_unique` constraint as drafted uses a nullable `approval_id`; PostgreSQL unique constraints allow multiple NULLs. Add a partial unique index for submission receipts on `payment_request_id WHERE approval_id IS NULL AND action_type='request_submitted'`, and a partial unique index for decision receipts on `approval_id WHERE approval_id IS NOT NULL`. Do not rely on the composite unique constraint alone.
+- Partial unique indexes now enforce one submission receipt per request and one decision receipt per approval row, including the NULL-approval submission case.
 - Confirm `gen_random_uuid()` availability in this project.
 - Confirm `financial_payment_requests.created_at` is populated by its default; if not, event timestamp still falls back to now().
 - Confirm Treasurer resolution returns exactly one current account. The query intentionally counts all eligible linked accounts and sends only when exactly one is found. Add monitoring for zero/multiple results before production.
