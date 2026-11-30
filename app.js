@@ -1,7 +1,9 @@
-// SUPABASE CONFIGURATION
-const SUPABASE_URL = "https://epijlomphuouyrucwcqg.supabase.co";
-
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Axa7ZzaQ_aRbmUV_C-uVBA_YyzG-Jv4";
+// SUPABASE CONFIGURATION (public client key only; service-role keys never belong in the app)
+const SUPABASE_URL = window.TORRO_BAH_CONFIG?.supabaseUrl;
+const SUPABASE_PUBLISHABLE_KEY = window.TORRO_BAH_CONFIG?.supabasePublishableKey;
+if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+  throw new Error("Supabase client configuration is missing. Check config.js.");
+}
 
 // INITIALISE SUPABASE CLIENT
 const supabaseClient = window.supabase.createClient(
