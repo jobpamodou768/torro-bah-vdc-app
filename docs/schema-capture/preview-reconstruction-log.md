@@ -29,7 +29,7 @@ Catalog counts match production's captured baseline:
 | Indexes | 71 | 71 |
 | RLS policies | 57 | 57 |
 | Non-internal public triggers | 23 | 23 |
-| Public functions | 36 | 36 |
+| Public functions | 36 | 37 (includes preview-only secure actor-label RPC) |
 | RLS-enabled public tables | 32 | 32 |
 
 Privilege checks:
@@ -52,3 +52,9 @@ Security Advisor:
 - Currency design is documented separately. The GMD-only delegation constraint has not been loosened, and no exchange rates or currency data have been invented.
 - Preview hosting/configuration still needs a separate origin and preview Supabase URL/publishable key. Do not deploy preview under the production GitHub Pages origin with the current service-worker scope/cache behaviour.
 - The production project was not used for schema reconstruction; production financial data and payment statuses were not altered by preview setup.
+
+## Preview-only finance actor lookup
+
+A 37th public function, `get_financial_actor_labels(target_vdc_id, target_user_ids)`, was added to the preview and feature branch. It is SECURITY DEFINER with an empty search_path and returns only names/active roles for IDs referenced by the current VDC's finance records. Finance officers must hold a finance permission; non-finance request participants can see only the actor/recipient identities on receipts where they are themselves actor or recipient. The function is executable by authenticated only, not anon or PUBLIC.
+
+The app now calls this RPC instead of directly querying other members' records, avoiding a role-visibility/RLS gap for Treasurer and Auditor. Preview advisor count for authenticated-callable SECURITY DEFINER functions is consequently 15 (the original 14 plus this tightly scoped identity lookup). This is expected and remains a code-level review item.
