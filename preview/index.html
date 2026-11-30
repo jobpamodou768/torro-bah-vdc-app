@@ -696,9 +696,25 @@ window.addEventListener("unhandledrejection", function(event) {
   if (box) box.textContent = "App startup error: " + (event.reason && event.reason.message ? event.reason.message : String(event.reason));
 });
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script>
+  // Keep startup diagnostics available even if an external script fails.
+  window.addEventListener("error", function(event) {
+    const box = document.getElementById("loginMessage");
+    if (box) box.textContent = "Startup error: " + (event.message || "Script failed") +
+      (event.filename ? " (" + event.filename.split("/").pop() + ":" + event.lineno + ")" : "");
+  }, true);
+  window.addEventListener("unhandledrejection", function(event) {
+    const box = document.getElementById("loginMessage");
+    if (box) box.textContent = "Startup error: " +
+      (event.reason && event.reason.message ? event.reason.message : String(event.reason));
+  });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  onerror="document.getElementById('loginMessage').textContent='Startup error: Supabase library could not load. Check your connection.'"></script>
+<script src="config.js"
+  onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
+<script src="app.js"
+  onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
 </body>
           </html>
