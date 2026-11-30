@@ -371,7 +371,10 @@ async function loadFinanceRequests() {
           </small>
           <small>${escapeHtml(request.purpose)}</small>
         </div>
-        <div class="finance-actions">${actions}</div>
+        <div class="finance-actions">
+          <button type="button" class="secondary" data-finance-details="${escapeHtml(request.id)}">Review details &amp; history</button>
+          ${actions}
+        </div>
       </article>`;
   }).join("");
 }
@@ -417,6 +420,24 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
     budget_reference: $("#paymentBudgetReference").value.trim() || null
   };
 
+  const reviewSummary = [
+    "Please review the payment request before submission:",
+    "",
+    "Request: " + payload.request_title,
+    "Purpose: " + payload.purpose,
+    "Amount: GMD " + payload.amount.toLocaleString(),
+    "Required date: " + (payload.required_date || "Not specified"),
+    "Budget reference: " + (payload.budget_reference || "Not specified"),
+    "",
+    "Submit this request for independent verification?"
+  ].join("\\n");
+  if (!window.confirm(reviewSummary)) {
+    button.disabled = false;
+    button.textContent = "Submit for verification";
+    $("#financeMessage").textContent = "Submission cancelled. You can review or edit the form.";
+    return;
+  }
+
   const { error } = await supabaseClient
     .from("financial_payment_requests")
     .insert(payload);
@@ -438,7 +459,80 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
 
 let pendingFinanceDecision = null;
 
+async function showFinanceRequestDetails(requestId) {
+  const dialog = $("#financeDetailDialog");
+  const body = $("#financeDetailBody");
+  const history = $("#financeDetailHistory");
+  body.innerHTML = '<p class="hint">Loading complete request details...</p>';
+  history.innerHTML = "";
+  dialog.showModal();
+
+  const { data: request, error } = await supabaseClient
+    .from("financial_payment_requests")
+    .select("*")
+    .eq("id", requestId)
+    .eq("vdc_id", currentVdcId)
+    .single();
+
+  if (error || !request) {
+    body.textContent = "The full request details could not be loaded. Check your finance access and try again.";
+    return;
+  }
+
+  const fields = [
+    ["Request number", request.request_number],
+    ["Title", request.request_title],
+    ["Purpose", request.purpose],
+    ["Amount", `${request.currency || "GMD"} ${Number(request.amount).toLocaleString()}`],
+    ["Requested by (account ID)", request.requested_by],
+    ["Request date", request.request_date],
+    ["Required date", request.required_date],
+    ["Budget reference", request.budget_reference],
+    ["Current status", String(request.status || "").replace(/_/g, " ")],
+    ["Submitted at", request.created_at ? new Date(request.created_at).toLocaleString() : null],
+    ["Verification notes", request.verification_notes],
+    ["Verified by (account ID)", request.verified_by],
+    ["Verified at", request.verified_at ? new Date(request.verified_at).toLocaleString() : null],
+    ["Approval notes", request.approval_notes],
+    ["Approved by (account ID)", request.approved_by],
+    ["Approved at", request.approved_at ? new Date(request.approved_at).toLocaleString() : null],
+    ["Rejection reason", request.rejection_reason],
+    ["Rejected by (account ID)", request.rejected_by],
+    ["Rejected at", request.rejected_at ? new Date(request.rejected_at).toLocaleString() : null],
+    ["Payment reference", request.payment_reference],
+    ["Paid by (account ID)", request.paid_by],
+    ["Paid at", request.paid_at ? new Date(request.paid_at).toLocaleString() : null]
+  ];
+  body.innerHTML = fields.map(([label, value]) =>
+    `<div class="detail-row"><small>${escapeHtml(label)}</small><div>${escapeHtml(value === null || value === undefined || value === "" ? "—" : String(value))}</div></div>`
+  ).join("");
+
+  const { data: decisions, error: historyError } = await supabaseClient
+    .from("financial_approvals")
+    .select("id, approval_stage, decision, officer_id, comments, decision_date, acted_under_delegation")
+    .eq("payment_request_id", requestId)
+    .eq("vdc_id", currentVdcId)
+    .order("decision_date", { ascending: true });
+
+  if (historyError) {
+    history.textContent = "Action history is not available to this account.";
+    return;
+  }
+  history.innerHTML = decisions?.length ? decisions.map(item => `
+    <article class="record-card">
+      <strong>${escapeHtml(String(item.approval_stage).replace(/_/g, " "))}: ${escapeHtml(item.decision)}</strong>
+      <small>Officer account: ${escapeHtml(item.officer_id)}</small>
+      <small>Recorded: ${escapeHtml(new Date(item.decision_date).toLocaleString())}</small>
+      <p>${escapeHtml(item.comments || "No comment recorded.")}</p>
+    </article>`).join("") : '<p class="hint">No verification or approval actions have been recorded yet.</p>';
+}
+
 $("#financeRequestsList").addEventListener("click", event => {
+  const detailButton = event.target.closest("[data-finance-details]");
+  if (detailButton) {
+    showFinanceRequestDetails(detailButton.dataset.financeDetails);
+    return;
+  }
   const button = event.target.closest("[data-finance-action]");
   if (!button) return;
 
@@ -466,6 +560,10 @@ $("#financeRequestsList").addEventListener("click", event => {
   $("#confirmFinanceDecision").disabled = false;
   $("#financeDecisionDialog").showModal();
 });
+
+const closeFinanceDetail = () => $("#financeDetailDialog").close();
+$("#closeFinanceDetail").addEventListener("click", closeFinanceDetail);
+$("#closeFinanceDetailBottom").addEventListener("click", closeFinanceDetail);
 
 const closeFinanceDecision = () => {
   pendingFinanceDecision = null;
