@@ -222,6 +222,24 @@
           </div>
           <p class="hint">The full details will be shown for your confirmation before the transaction is submitted for verification.</p>
         </form>
+
+        <h4>Transfer between VDC accounts</h4>
+        <p class="hint">Transfers require two different active accounts. Cross-currency transfers use a previously recorded, effective VDC exchange rate and preserve the exact rate snapshot.</p>
+        <div id="financeTransferMessage" class="notice" role="status">Transfers require registered accounts and recorded exchange rates.</div>
+        <form id="financialTransferForm" class="record-form">
+          <div class="form-grid">
+            <div class="field"><label for="transferSourceAccount">From account *</label><select id="transferSourceAccount" required></select></div>
+            <div class="field"><label for="transferDestinationAccount">To account *</label><select id="transferDestinationAccount" required></select></div>
+            <div class="field"><label for="transferSourceAmount">Amount to transfer *</label><input id="transferSourceAmount" type="number" min="0.01" step="0.01" required></div>
+            <div class="field"><label for="transferDate">Transfer date *</label><input id="transferDate" type="date" required></div>
+            <div class="field full"><label for="transferRateSelect">Recorded exchange rate *</label><select id="transferRateSelect" required disabled><option value="">Choose source and destination accounts first</option></select></div>
+            <div class="field"><label for="transferDestinationAmount">Destination amount</label><input id="transferDestinationAmount" readonly></div>
+            <div class="field"><label for="transferRateSnapshot">Rate snapshot</label><input id="transferRateSnapshot" readonly></div>
+            <div class="field"><label for="transferReference">Transfer reference (optional)</label><input id="transferReference" maxlength="120"></div>
+            <div class="field full"><label for="transferDescription">Transfer purpose / explanation *</label><textarea id="transferDescription" rows="3" maxlength="2000" required></textarea></div>
+          </div>
+          <div class="form-actions"><button type="button" id="reviewFinancialTransferBtn" class="secondary">Review transfer</button></div>
+        </form>
         <h4>Transaction register</h4>
         <div id="financeTransactionsList" class="records-list"></div>
         <h4>Transaction action receipts</h4>
@@ -382,6 +400,19 @@
     </div>
   </dialog>
 
+
+
+  <dialog id="transferReviewDialog" aria-labelledby="transferReviewTitle">
+    <div class="dialog-head"><h2 id="transferReviewTitle">Review account transfer</h2>
+      <button type="button" id="closeTransferReview" class="icon-btn" aria-label="Close">×</button></div>
+    <p class="hint">Check both accounts, amounts, currencies and the saved exchange-rate snapshot before submission.</p>
+    <div id="transferReviewDetails" class="finance-receipt-grid"></div>
+    <p id="transferReviewMessage" class="hint" role="status"></p>
+    <div class="button-row">
+      <button type="button" id="cancelTransferReview" class="secondary">Go back and edit</button>
+      <button type="button" id="confirmTransferSubmit" class="primary">Confirm and submit transfer</button>
+    </div>
+  </dialog>
 
   <dialog id="transactionReviewDialog" aria-labelledby="transactionReviewTitle">
     <div class="dialog-head"><h2 id="transactionReviewTitle">Review income / expenditure</h2>
