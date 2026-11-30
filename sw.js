@@ -1,5 +1,44 @@
-const CACHE="torro-bah-vdc-v19";
-const FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./assets/torro-bah-vdc-icon.svg"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(res=>{const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return res}).catch(()=>caches.match("./index.html"))))});
+const CACHE_PREFIX = "torro-bah-vdc-prod-";
+const CACHE = CACHE_PREFIX + "v20";
+const LEGACY_CACHE = "torro-bah-vdc-v19";
+const FILES = [
+  "./", "./index.html", "./styles.css", "./app.js", "./config.js",
+  "./manifest.webmanifest", "./assets/torro-bah-vdc-icon.svg"
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll(FILES))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys
+        .filter(key => key !== CACHE && (key.startsWith(CACHE_PREFIX) || key === LEGACY_CACHE))
+        .map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", event => {
+  if (event.request.method !== "GET") return;
+  if (new URL(event.request.url).origin !== self.location.origin) return;
+
+  event.respondWith(
+    caches.open(CACHE).then(async cache => {
+      const cached = await cache.match(event.request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(event.request);
+        if (response && response.ok) await cache.put(event.request, response.clone());
+        return response;
+      } catch {
+        return (await cache.match("./index.html")) || Response.error();
+      }
+    })
+  );
+});
