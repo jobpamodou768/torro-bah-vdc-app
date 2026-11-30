@@ -382,7 +382,7 @@ async function loadVdcGroups(){
  const message=$("#groupsMessage"),groupsList=$("#vdcGroupsList");
  const [groupsResult,membersResult]=await Promise.all([
   supabaseClient.from("vdc_groups").select("id,group_name,group_category,description,mandate,status,date_established,created_at").eq("vdc_id",currentVdcId).order("group_name"),
-  supabaseClient.from("vdc_group_members").select("id,group_id,member_id,position,start_date,end_date,is_active,approval_status,appointed_by,appointed_at,approved_by,approved_at,approval_notes,notes").eq("vdc_id",currentVdcId).order("created_at",{ascending:false})
+  supabaseClient.from("vdc_group_members").select("id,group_id,member_id,position,start_date,end_date,is_active,approval_status,appointed_by,created_at,approved_by,approved_at,approval_notes,notes").eq("vdc_id",currentVdcId).order("created_at",{ascending:false})
  ]);
  if(groupsResult.error||membersResult.error){
   message.textContent="Group records could not be loaded. Please refresh and check group access policies.";
@@ -400,7 +400,7 @@ async function loadVdcGroups(){
  const card=x=>{
   const g=vdcGroups.find(y=>y.id===x.group_id),m=memberMap.get(x.member_id);
   const canDecide=canApproveGroupAppointments&&x.approval_status==="pending"&&x.appointed_by!==currentUser?.id;
-  const details=[["Group",g?.group_name||"Group unavailable"],["Member",m?.full_name||"Member unavailable"],["Membership ID",m?.membership_id||"Unavailable"],["Group title / responsibility",x.position||"Member"],["Start date",x.start_date],["End date",x.end_date||"Not specified"],["Submitted",x.appointed_at?new Date(x.appointed_at).toLocaleString():"Unavailable"],["Decision",x.approval_status],["Decision notes",x.approval_notes||"—"],["Other notes",x.notes||"—"]];
+  const details=[["Group",g?.group_name||"Group unavailable"],["Member",m?.full_name||"Member unavailable"],["Membership ID",m?.membership_id||"Unavailable"],["Group title / responsibility",x.position||"Member"],["Start date",x.start_date],["End date",x.end_date||"Not specified"],["Submitted",x.created_at?new Date(x.created_at).toLocaleString():"Unavailable"],["Decision",x.approval_status],["Decision notes",x.approval_notes||"—"],["Other notes",x.notes||"—"]];
   return `<article class="appointment-record group-membership-record"><details><summary><span class="appointment-summary-main"><strong>${escapeHtml(m?.full_name||"Member unavailable")}</strong><small>${escapeHtml(g?.group_name||"Group unavailable")} • ${escapeHtml(x.position||"Member")}</small></span><span class="appointment-status ${x.approval_status==="pending"?"is-pending":""}">${escapeHtml(String(x.approval_status||"").toUpperCase())}</span><span class="appointment-expand-label">Tap to view full details</span></summary><div class="appointment-record-details">${details.map(([k,v])=>`<div class="appointment-detail"><small>${escapeHtml(k)}</small><span>${escapeHtml(v||"—")}</span></div>`).join("")}${canDecide?`<div class="appointment-decision-actions"><button type="button" class="primary" data-group-decision="approved" data-group-membership-id="${escapeHtml(x.id)}">Approve</button><button type="button" class="danger" data-group-decision="rejected" data-group-membership-id="${escapeHtml(x.id)}">Reject</button></div>`:""}</div></details></article>`;
  };
  const pending=vdcGroupMemberships.filter(x=>x.approval_status==="pending"),history=vdcGroupMemberships.filter(x=>x.approval_status!=="pending");
@@ -438,7 +438,7 @@ async function decideGroupMembership(id,decision,button){
  if(decision==="rejected"){notes=prompt("Enter the written reason for rejecting this group appointment:");if(!notes||!notes.trim())return;}
  if(!confirm(decision==="approved"?"Approve this group membership appointment?":"Confirm rejection of this group membership appointment?"))return;
  button.disabled=true;
- const {error}=await supabaseClient.from("vdc_group_members").update({approval_status:decision,approved_by:currentUser.id,approved_at:new Date().toISOString(),approval_notes:notes}).eq("id",id).eq("vdc_id",currentVdcId).eq("approval_status","pending");
+ const {error}=await supabaseClient.rpc("decide_vdc_group_appointment",{p_membership_id:id,p_decision:decision,p_notes:notes});
  button.disabled=false;
  if(error){$("#groupsMessage").textContent="Group appointment decision not saved: "+error.message;return;}
  $("#groupsMessage").textContent="Group appointment "+decision+". Decision recorded.";await loadVdcGroups();
