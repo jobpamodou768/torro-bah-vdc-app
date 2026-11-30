@@ -117,3 +117,8 @@ Receipt history now loads actor/recipient names and active VDC role labels using
 - Browser-based end-to-end checks and a fresh CI run against the latest branch head remain outstanding.
 - Preview hosting must use a distinct origin and preview Supabase config; the current service-worker scope must not overlap production.
 - The feature PR remains draft/unmerged. No production payment request was approved or rejected.
+
+
+### Secure officer-identity lookup refinement
+
+The first frontend identity lookup used direct member/role table queries, which could be denied by the existing member and role-assignment RLS policies for Treasurer/Auditor. That approach was replaced with `public.get_financial_actor_labels(target_vdc_id, target_user_ids)` on the preview schema. It uses an empty search_path, validates the caller's VDC finance permissions or their actor/recipient relationship to a receipt, and returns only same-VDC actor names and active roles for the requested IDs. The feature-branch UI now uses this RPC; the preview function is granted to authenticated only, not anon or PUBLIC. This adds one SECURITY DEFINER function (15 total Advisor findings on preview) and needs role-based browser verification before production migration.
