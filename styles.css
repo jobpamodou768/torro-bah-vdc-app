@@ -262,6 +262,8 @@ body>*{position:relative;z-index:1}
 #currencyAdminSection[hidden],
 #paymentRequestEntrySection[hidden],
 #financeTransactionEntrySection[hidden],
-#recordForm[hidden] {
+#recordForm[hidden],
+#bankAccountForm[hidden],
+#cashbookForm[hidden] {
   display: none !important;
 }
