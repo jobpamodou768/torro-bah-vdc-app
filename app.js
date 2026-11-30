@@ -353,7 +353,7 @@ async function loadFinanceRequests() {
     if (request.status === "pending_verification") {
       actions = `
         ${mayVerifyPayments ? `<button class="secondary" data-finance-action="verified" data-request-id="${escapeHtml(request.id)}">Confirm verification</button>` : ""}
-        ${mayRejectPayments ? `<button class="danger" data-finance-action="verification-rejected" data-request-id="${escapeHtml(request.id)}">Reject request</button>` : ""}`;
+        ${mayVerifyPayments ? `<button class="danger" data-finance-action="verification-rejected" data-request-id="${escapeHtml(request.id)}">Reject request</button>` : ""}`;
     } else if (request.status === "pending_approval") {
       actions = `
         ${mayApprovePayments ? `<button class="primary" data-finance-action="approved" data-request-id="${escapeHtml(request.id)}">Confirm approval</button>` : ""}
