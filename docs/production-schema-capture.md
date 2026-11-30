@@ -77,3 +77,18 @@ Additional metadata captures now include:
 - `docs/schema-capture/foreign-key-targets.txt`: exact foreign-key target relationships and definitions.
 
 The preview project was rechecked as ACTIVE_HEALTHY and still has zero public relations. No schema has been applied to preview. The migration reconstruction must still account for Supabase-managed auth/storage schemas and platform-level configuration without attempting to clone managed internals or copy auth/storage user data. Function body references that PostgreSQL does not record as catalog dependencies require manual review before migration execution.
+
+
+## Draft SQL reconstruction artifacts
+
+Catalog-derived draft SQL is now committed under `docs/schema-capture/`:
+
+- `01-create-tables-draft.sql`: 32 public table definitions / 348 columns, without constraints or data.
+- `02-constraints-draft.sql`: 185 exact constraints, including foreign keys; intended only after all base tables exist.
+- `03-indexes-draft.sql`: 19 standalone indexes; constraint-backed indexes are intentionally omitted because primary/unique constraints create them.
+- `04-policies-draft.sql`: 57 RLS policy definitions; helper functions and RLS enablement must exist first.
+- `05-triggers-draft.sql`: 23 public trigger definitions; trigger functions must exist first.
+- `06-functions-batch-1.sql` through `06-functions-batch-4.sql`, plus `06-functions-split-1.sql` through `06-functions-split-4.sql`: all 36 function definitions in replayable SQL form, split to avoid tool size limits.
+- `07-enable-rls-draft.sql`: RLS enablement statements for all 32 public tables.
+
+These files are explicitly drafts, not approved deployment migrations. Table/constraint/policy/trigger/function ordering and privilege hardening still need a final dependency review. Exact production function ACLs are preserved separately, but broad EXECUTE grants are not blindly replayed. No draft SQL has been run against preview or production.
