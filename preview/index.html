@@ -216,7 +216,7 @@
         <h3>Groups & committees</h3>
         <p class="hint">Manage the VDC’s recognised groups, committees and their members. Group affiliation is separate from officer appointments and system permissions.</p>
         <div id="groupsMessage" class="notice" role="status">Checking group permissions...</div>
-        <section class="group-workspace">
+        <section id="groupRegisterWorkspace" class="group-workspace">
           <div class="appointment-section-heading"><span class="step-number">1</span><div><h4>VDC group register</h4><p>The six established groups are listed below. Authorised officers may add more groups when required.</p></div></div>
           <form id="vdcGroupForm" class="record-form" hidden>
             <h4>Create an additional group or committee</h4>
@@ -229,6 +229,7 @@
             <div class="form-actions"><button type="submit" class="secondary">Save group</button></div>
           </form>
           <div id="vdcGroupsList" class="records-list"></div>
+<section id="groupDetailPage" class="group-detail-page" hidden aria-live="polite"><button type="button" id="backToGroupsBtn" class="secondary group-back-button">← Back to all groups</button><div id="groupDetailSummary" class="group-detail-summary"></div><section class="group-detail-section"><h4>Current approved members</h4><div id="groupDetailMembers" class="records-list"></div></section><section class="group-detail-section"><h4>Membership history</h4><div id="groupDetailHistory" class="records-list"></div></section><button type="button" id="addMemberToCurrentGroupBtn" class="primary group-add-member-button">Add a member to this group</button></section>
         </section>
         <section class="group-workspace">
           <div class="appointment-section-heading"><span class="step-number">2</span><div><h4>Add a member to a group</h4><p>Only approved VDC members can be selected. Every proposed group appointment is sent for the Chairperson’s independent decision.</p></div></div>
