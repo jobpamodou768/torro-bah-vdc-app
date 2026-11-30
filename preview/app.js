@@ -318,7 +318,8 @@ async function initializeMembershipPanel(){
  $("#newMembershipApplicationBtn").hidden=!manage;$("#officerAppointmentForm").hidden=!manage;
  $("#membershipApplicationsSection").hidden=!(manage||approve);
  $("#membershipMessage").textContent="Membership access verified. Applications require separate Secretary General and Chairperson decisions.";
- await Promise.all([loadMembershipMembers(),loadMembershipApplications(),loadMembershipRoles(),loadOfficerAssignments()]);
+ await Promise.all([loadMembershipMembers(),loadMembershipApplications(),loadMembershipRoles()]);
+ await loadOfficerAssignments();
 }
 function renderMembershipMembers(){
  const q=($("#membershipSearch").value||"").trim().toLowerCase();
