@@ -174,16 +174,30 @@
       <section id="officerAppointmentsSection" class="module-subpage" hidden>
         <h3>Officer appointments</h3>
         <p class="hint">Officer appointments are separate from committee/group membership.</p>
+        <div class="notice">Appointments are submitted for independent approval. Approved executive roles may grant system permissions according to the role's permission settings; custom positions do not grant app permissions automatically.</div>
+        <form id="customPositionForm" class="record-form" hidden>
+          <h4>Create an additional executive position</h4>
+          <div class="form-grid">
+            <div class="field"><label for="customPositionName">Position title *</label><input id="customPositionName" maxlength="120" required placeholder="e.g. Project Manager"></div>
+            <div class="field"><label for="customPositionDescription">Description (optional)</label><input id="customPositionDescription" maxlength="500" placeholder="Main responsibilities"></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="secondary">Save new position</button></div>
+        </form>
         <form id="officerAppointmentForm" class="record-form" hidden>
+          <h4>Submit an officer appointment</h4>
           <div class="form-grid">
             <div class="field"><label for="appointmentMember">VDC member</label><select id="appointmentMember" required></select></div>
-            <div class="field"><label for="appointmentRole">Officer role</label><select id="appointmentRole" required></select></div>
+            <div class="field"><label for="appointmentPositionType">Position type</label><select id="appointmentPositionType"><option value="standard">Existing role</option><option value="custom">Additional/custom position</option></select></div>
+            <div class="field" id="standardRoleField"><label for="appointmentRole">Existing officer role</label><select id="appointmentRole"></select></div>
+            <div class="field" id="customPositionField" hidden><label for="appointmentCustomPosition">Additional position</label><select id="appointmentCustomPosition"></select></div>
             <div class="field"><label for="appointmentStartDate">Start date</label><input id="appointmentStartDate" type="date" required></div>
             <div class="field"><label for="appointmentEndDate">End date (optional)</label><input id="appointmentEndDate" type="date"></div>
-            <div class="field full"><label for="appointmentNotes">Appointment reference / notes</label><textarea id="appointmentNotes" rows="2" maxlength="1000"></textarea></div>
+            <div class="field full"><label for="appointmentReference">Appointment / resolution reference</label><input id="appointmentReference" maxlength="160"></div>
+            <div class="field full"><label for="appointmentNotes">Notes</label><textarea id="appointmentNotes" rows="2" maxlength="1000"></textarea></div>
           </div>
-          <div class="form-actions"><button type="submit" class="primary">Record appointment</button></div>
+          <div class="form-actions"><button type="submit" class="primary">Submit for approval</button></div>
         </form>
+        <h4>Appointments and appointment history</h4>
         <div id="officerAssignmentsList" class="records-list"></div>
       </section>
       <section id="membershipGroupsSection" class="module-subpage" hidden>
