@@ -253,6 +253,15 @@ async function openUserAccount(user) {
 async function initializeUserContext(user) {
   currentVdcId = null;
   currentRoleCodes = new Set();
+  mayManageVdcCurrencies = false;
+  mayAuditFinance = false;
+  vdcMainCurrency = null;
+  vdcEnabledCurrencies = [];
+  financeTransactionAccountLabels = new Map();
+  $("#financeAccountsSection").hidden = true;
+  $("#currencyAdminSection").hidden = true;
+  $("#paymentRequestEntrySection").hidden = true;
+  $("#financeTransactionEntrySection").hidden = true;
   const { data: ownAccount, error: accountError } = await supabaseClient
     .from("user_accounts")
     .select("member_id")
