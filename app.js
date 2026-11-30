@@ -474,7 +474,21 @@ $("#confirmFinanceSubmission")?.addEventListener("click", () => {
 });
 
 function openFinancialReceipt(data) {
-  openFinancialReceipt(data);
+  if (!data) return;
+  const snap = data.request_snapshot || {};
+  $("#financeReceiptTitle").textContent = "Financial action receipt";
+  $("#financeReceiptDetails").innerHTML = [
+    financeField("Receipt number", data.receipt_number),
+    financeField("Action", String(data.event_type || "").replace(/_/g, " ")),
+    financeField("Request reference", snap.request_number),
+    financeField("Request title", snap.request_title),
+    financeField("Purpose", snap.purpose),
+    financeField("Amount", (snap.currency || "GMD") + " " + Number(snap.amount || 0).toLocaleString()),
+    financeField("Decision", data.action_decision || "Submitted"),
+    financeField("Comments / reason", data.action_comments || "—"),
+    financeField("Recorded at", data.created_at)
+  ].join("");
+  $("#financeReceiptDialog").showModal();
 }
 
 async function loadFinancialReceipts() {
