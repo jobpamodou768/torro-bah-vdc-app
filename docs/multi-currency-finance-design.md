@@ -94,3 +94,36 @@ For Torro Bah, GMD remains the initial main currency and initial enabled currenc
 - No exchange rate has been invented or seeded.
 - No cross-currency transfer has been enabled.
 - No production payment has been approved, rejected or posted as part of this work.
+
+## Preview implementation checkpoint — 30 November 2026
+
+The preview project now has the first database foundation applied:
+- `currency_catalog` seeded with an initial set of 15 currencies (GMD, USD, EUR, GBP, XOF, XAF, NGN, GHS, ZAR, CAD, AUD, CNY, JPY, CHF, AED).
+- `vdc_currency_settings`, `vdc_enabled_currencies`, and append-only `vdc_exchange_rates` created.
+- Cashbooks now have a currency field defaulting to GMD.
+- Currency catalogue foreign keys were added to bank accounts, cashbooks, delegations, approval limits, payment requests, transactions, ledger entries and debts.
+- Database triggers require a currency to be enabled for its VDC before it can be used on these records; exchange rates require both currencies enabled.
+- Main currency cannot be disabled while selected; exchange-rate history is append-only.
+- RLS is enabled on all four new tables. Anonymous access is absent. Authenticated grants were checked: catalogue SELECT only; VDC settings and enabled currencies SELECT/INSERT/UPDATE; exchange rates SELECT/INSERT only. No authenticated DELETE/TRUNCATE and no exchange-rate UPDATE.
+- Preview currently has no VDC rows, no cashbooks, no delegations and no approval-limit rows, so no live preview records needed conversion.
+
+### Remaining database blockers before non-GMD finance is enabled
+
+The preview database still contains hard-coded GMD-only logic in existing security-definer functions. Inspection identified at least:
+- `protect_financial_approval_limits`
+- `validate_financial_delegation`
+- `validate_delegation_authority`
+- `can_use_financial_delegation`
+- `can_use_financial_delegation_for_action`
+- `can_use_financial_transaction_delegation`
+- `validate_financial_approval`
+- `record_financial_approval`
+- `submit_financial_transaction`
+- `post_financial_transaction`
+- `record_financial_transaction_decision`
+
+These functions have not yet been changed. The current payment-request and transaction workflows must remain GMD-only until the full function set is revised and tested. Do not describe the app as multi-currency-enabled yet.
+
+The posting function also still assumes GMD for cashbooks and posts the same amount to both transfer ledger legs. Cross-currency transfers remain disabled until source/destination amount fields, exchange-rate snapshot references, currency-aware posting, and atomic two-leg ledger posting are implemented together.
+
+No preview VDC was seeded, no Auth user was created, no exchange rate was entered, and no production object was modified by this checkpoint.
