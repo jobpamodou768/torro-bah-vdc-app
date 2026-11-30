@@ -63,3 +63,17 @@ The following read-only catalog result sets have now been exported from producti
 - `docs/schema-capture/grants-sequences-types-views.txt`: role grants, sequence metadata, public types, installed extensions, and views/materialized views inventory.
 
 All exported files were fetched back from the branch to verify that GitHub stored them. This confirms the catalog extraction is preserved in version control; it does **not** yet mean the preview database has been reconstructed or that these extracts are directly replayable migrations. Next steps are to review dependencies, role/grant assumptions, extension availability, auth/storage dependencies, and function ownership/security settings, then produce ordered migrations and validate them against the empty preview project.
+
+
+## Completeness cross-check and dependency capture
+
+A fresh production catalog count cross-check returned: 348 table columns, 185 constraints, 71 indexes, 57 policies, 23 non-internal public triggers, 36 public functions, 719 table/sequence grant rows, 1 sequence, 32 public types (including composite row types), 5 installed extensions, and no public views or materialized views. The four column batches and structural export files are committed separately to avoid truncation of large result sets.
+
+Additional metadata captures now include:
+
+- `docs/schema-capture/function-security-acl.txt`: function owner, SECURITY DEFINER flag, function-level settings and effective EXECUTE ACLs.
+- `docs/schema-capture/table-ownership-rls.txt`: relation ownership, RLS/FORCE RLS state and relation options.
+- `docs/schema-capture/foreign-schema-dependencies.txt`: catalog-visible view/rewrite dependencies from public objects into other schemas.
+- `docs/schema-capture/foreign-key-targets.txt`: exact foreign-key target relationships and definitions.
+
+The preview project was rechecked as ACTIVE_HEALTHY and still has zero public relations. No schema has been applied to preview. The migration reconstruction must still account for Supabase-managed auth/storage schemas and platform-level configuration without attempting to clone managed internals or copy auth/storage user data. Function body references that PostgreSQL does not record as catalog dependencies require manual review before migration execution.
