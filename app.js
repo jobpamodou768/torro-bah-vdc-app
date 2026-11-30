@@ -338,10 +338,6 @@ async function loadFinanceRequests() {
       }
     }
   }
-  const actorLabel = userId => userId
-    ? (financeActorLabels.get(userId) || "Name unavailable — " + String(userId).slice(0, 8))
-    : "Not recorded";
-
   const [
     { data: canVerify, error: verifyError },
     { data: canApprove, error: approveError },
@@ -398,10 +394,10 @@ async function loadFinanceRequests() {
             <div><strong>Required date</strong><span>${escapeHtml(request.required_date || "Not specified")}</span></div>
             <div><strong>Budget reference</strong><span>${escapeHtml(request.budget_reference || "Not supplied")}</span></div>
             <div><strong>Current status</strong><span>${escapeHtml(status)}</span></div>
-            <div><strong>Requested by</strong><span>${escapeHtml(actorLabel(request.requested_by))}</span></div>
-            <div><strong>Verified by</strong><span>${escapeHtml(actorLabel(request.verified_by))}</span></div>
-            <div><strong>Approved by</strong><span>${escapeHtml(actorLabel(request.approved_by))}</span></div>
-            <div><strong>Rejected by</strong><span>${escapeHtml(actorLabel(request.rejected_by))}</span></div>
+            <div><strong>Requested by</strong><span>${escapeHtml(financeActorLabel(request.requested_by))}</span></div>
+            <div><strong>Verified by</strong><span>${escapeHtml(financeActorLabel(request.verified_by))}</span></div>
+            <div><strong>Approved by</strong><span>${escapeHtml(financeActorLabel(request.approved_by))}</span></div>
+            <div><strong>Rejected by</strong><span>${escapeHtml(financeActorLabel(request.rejected_by))}</span></div>
             <div class="wide"><strong>Purpose and justification</strong><span>${escapeHtml(request.purpose || "—")}</span></div>
             <div><strong>Submitted</strong><span>${escapeHtml(request.created_at || "—")}</span></div>
             ${request.verification_notes ? `<div class="wide"><strong>Verification notes</strong><span>${escapeHtml(request.verification_notes)}</span></div>` : ""}
@@ -488,6 +484,11 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
 let pendingFinanceDecision = null;
 let financeRequestCache = new Map();
 let financeActorLabels = new Map();
+function financeActorLabel(userId) {
+  return userId
+    ? (financeActorLabels.get(userId) || "Name unavailable — " + String(userId).slice(0, 8))
+    : "Not recorded";
+}
 let financeSubmissionConfirmed = false;
 
 function financeField(label, value) {
@@ -527,8 +528,10 @@ function openFinancialReceipt(data) {
     financeField("Request title", snap.request_title),
     financeField("Purpose", snap.purpose),
     financeField("Amount", (snap.currency || "GMD") + " " + Number(snap.amount || 0).toLocaleString()),
-    financeField("Actor", actorLabel(data.actor_user_id)),
-    financeField("Recipient", actorLabel(data.recipient_user_id)),
+    financeField("Actor", financeActorLabel(data.actor_user_id)),
+    financeField("Recipient", financeActorLabel(data.recipient_user_id)),
+    financeField("Actor", financeActorLabel(data.actor_user_id)),
+    financeField("Recipient", financeActorLabel(data.recipient_user_id)),
     financeField("Decision", data.action_decision || "Submitted"),
     financeField("Comments / reason", data.action_comments || "—"),
     financeField("Recorded at", data.created_at)
@@ -620,10 +623,10 @@ $("#financeRequestsList").addEventListener("click", event => {
       financeField("Request date", request.request_date || "—"),
       financeField("Submitted at", request.created_at || "—"),
       financeField("Current status", String(request.status || "").replace(/_/g, " ")),
-      financeField("Requested by", actorLabel(request.requested_by)),
-      financeField("Verified by", actorLabel(request.verified_by)),
-      financeField("Approved by", actorLabel(request.approved_by)),
-      financeField("Rejected by", actorLabel(request.rejected_by)),
+      financeField("Requested by", financeActorLabel(request.requested_by)),
+      financeField("Verified by", financeActorLabel(request.verified_by)),
+      financeField("Approved by", financeActorLabel(request.approved_by)),
+      financeField("Rejected by", financeActorLabel(request.rejected_by)),
       financeField("Verification notes", request.verification_notes || "—"),
       financeField("Approval notes", request.approval_notes || "—"),
       financeField("Rejection reason", request.rejection_reason || "—"),
