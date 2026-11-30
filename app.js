@@ -288,6 +288,18 @@ function currencyOption(code, name) {
   return `<option value="${escapeHtml(code)}">${escapeHtml(code)} — ${escapeHtml(name)}</option>`;
 }
 
+function updatePaymentRequestAmountPrecision() {
+  const currency = $("#paymentRequestCurrency")?.value;
+  const precision = vdcCurrencyCatalog.find(item => item.currency_code === currency)?.minor_unit ?? 2;
+  const amount = $("#paymentRequestAmount");
+  if (!amount) return;
+  const step = precision === 0 ? "1" : "0." + "0".repeat(Math.max(0, precision - 1)) + "1";
+  amount.step = step;
+  amount.min = step;
+}
+
+$("#paymentRequestCurrency")?.addEventListener("change", updatePaymentRequestAmountPrecision);
+
 async function initializeVdcCurrencyAdmin() {
   if (!currentVdcId) {
     currencyAdminMessage("Your VDC membership could not be identified. Currency settings are unavailable.");
@@ -320,6 +332,25 @@ async function initializeVdcCurrencyAdmin() {
   }
   vdcMainCurrency = settings?.main_currency || null;
   vdcEnabledCurrencies = enabled || [];
+
+  const paymentCurrencySelect = $("#paymentRequestCurrency");
+  if (paymentCurrencySelect) {
+    const previousCurrency = paymentCurrencySelect.value;
+    paymentCurrencySelect.innerHTML = '<option value="">Select an enabled currency</option>' +
+      vdcEnabledCurrencies.map(row => {
+        const item = vdcCurrencyCatalog.find(c => c.currency_code === row.currency_code);
+        return currencyOption(row.currency_code, item?.currency_name || row.currency_code);
+      }).join("");
+    const defaultCurrency = vdcEnabledCurrencies.some(row => row.currency_code === previousCurrency)
+      ? previousCurrency
+      : (vdcEnabledCurrencies.some(row => row.currency_code === vdcMainCurrency)
+        ? vdcMainCurrency
+        : (vdcEnabledCurrencies[0]?.currency_code || ""));
+    paymentCurrencySelect.value = defaultCurrency;
+    paymentCurrencySelect.disabled = !mayManageVdcCurrencies || !vdcEnabledCurrencies.length;
+    updatePaymentRequestAmountPrecision();
+  }
+  $("#submitPaymentRequestBtn").disabled = !mayManageVdcCurrencies || !vdcEnabledCurrencies.length;
 
   $("#currencyCatalogSelect").innerHTML = vdcCurrencyCatalog
     .filter(c => !vdcEnabledCurrencies.some(e => e.currency_code === c.currency_code))
@@ -1320,6 +1351,15 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
     $("#financeMessage").textContent = "Your login or VDC membership is not ready. Please sign in again.";
     return;
   }
+  const requestCurrency = $("#paymentRequestCurrency").value;
+  if (!mayManageVdcCurrencies) {
+    $("#financeMessage").textContent = "Your account does not have permission to submit payment requests.";
+    return;
+  }
+  if (!vdcEnabledCurrencies.some(row => row.currency_code === requestCurrency)) {
+    $("#financeMessage").textContent = "Select a currency that is enabled for this VDC.";
+    return;
+  }
 
   const button = $("#submitPaymentRequestBtn");
   button.disabled = true;
@@ -1332,6 +1372,7 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
     request_title: $("#paymentRequestTitle").value.trim(),
     purpose: $("#paymentRequestPurpose").value.trim(),
     amount: Number($("#paymentRequestAmount").value),
+    currency: requestCurrency,
     requested_by: currentUser.id,
     status: "pending_verification",
     required_date: $("#paymentRequiredDate").value || null,
@@ -1353,6 +1394,10 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
   }
 
   $("#paymentRequestForm").reset();
+  $("#paymentRequestCurrency").value = vdcEnabledCurrencies.some(row => row.currency_code === vdcMainCurrency)
+    ? vdcMainCurrency
+    : (vdcEnabledCurrencies[0]?.currency_code || "");
+  updatePaymentRequestAmountPrecision();
   const { data: receipt } = await supabaseClient.from("financial_action_receipts")
     .select("*").eq("payment_request_id", requestId)
     .eq("event_type", "request_submitted").maybeSingle();
@@ -1394,11 +1439,17 @@ function financeField(label, value) {
 function financeSubmissionPreview() {
   const form = $("#paymentRequestForm");
   if (!form.reportValidity()) return;
+  const currency = $("#paymentRequestCurrency").value;
+  if (!mayManageVdcCurrencies || !vdcEnabledCurrencies.some(row => row.currency_code === currency)) {
+    $("#financeSubmissionMessage").textContent = "A finance officer must first enable currencies for this VDC before a payment request can be submitted.";
+    return;
+  }
   const amount = Number($("#paymentRequestAmount").value);
   $("#financeSubmissionReview").innerHTML = [
     financeField("Request title", $("#paymentRequestTitle").value.trim()),
     financeField("Purpose and justification", $("#paymentRequestPurpose").value.trim()),
-    financeField("Amount", "GMD " + amount.toLocaleString()),
+    financeField("Currency", currency),
+    financeField("Amount", currency + " " + amount.toLocaleString()),
     financeField("Required date", $("#paymentRequiredDate").value || "Not specified"),
     financeField("Budget reference", $("#paymentBudgetReference").value.trim() || "Not supplied")
   ].join("");
