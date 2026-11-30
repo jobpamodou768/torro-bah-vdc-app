@@ -24,3 +24,7 @@ REVOKE ALL PRIVILEGES ON FUNCTION public.validate_vdc_document_links() FROM PUBL
 
 REVOKE EXECUTE ON FUNCTION public.has_vdc_permission(text, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.has_vdc_permission(text, uuid) TO authenticated;
+
+-- The membership-number trigger needs USAGE only for authenticated inserts.
+REVOKE ALL PRIVILEGES ON SEQUENCE public.membership_number_seq FROM PUBLIC, anon;
+GRANT USAGE ON SEQUENCE public.membership_number_seq TO authenticated;
