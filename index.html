@@ -188,6 +188,45 @@
         <h4>Registered cashbooks</h4>
         <div id="cashbooksList" class="records-list"></div>
       </section>
+
+      <section class="finance-accounts" aria-labelledby="financeTransactionsTitle">
+        <h3 id="financeTransactionsTitle">Income & expenditure transactions</h3>
+        <p class="hint">Create an income or expenditure entry against a registered VDC bank account or cashbook. The entry remains pending until independently verified and approved. Only approved entries can be posted to the ledger.</p>
+        <div id="financeTransactionsMessage" class="notice" role="status">Loading financial transactions...</div>
+        <form id="financialTransactionForm" class="record-form">
+          <div class="form-grid">
+            <div class="field"><label for="transactionType">Transaction type *</label>
+              <select id="transactionType" required><option value="income">Income received</option><option value="expense">Expenditure</option></select>
+            </div>
+            <div class="field"><label for="transactionSourceAccount">VDC account / cashbook *</label>
+              <select id="transactionSourceAccount" required><option value="">Loading accounts...</option></select>
+            </div>
+            <div class="field"><label for="transactionCurrencyDisplay">Account currency</label>
+              <input id="transactionCurrencyDisplay" readonly value="Select an account">
+            </div>
+            <div class="field"><label for="transactionAmount">Amount *</label>
+              <input id="transactionAmount" type="number" min="0.01" step="0.01" required>
+            </div>
+            <div class="field"><label for="transactionDate">Transaction date *</label>
+              <input id="transactionDate" type="date" required>
+            </div>
+            <div class="field"><label for="transactionReference">Receipt / voucher reference (optional)</label>
+              <input id="transactionReference" maxlength="120">
+            </div>
+            <div class="field full"><label for="transactionDescription">Description and purpose *</label>
+              <textarea id="transactionDescription" rows="3" maxlength="2000" required></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="reviewFinancialTransactionBtn" class="secondary">Review transaction</button>
+          </div>
+          <p class="hint">The full details will be shown for your confirmation before the transaction is submitted for verification.</p>
+        </form>
+        <h4>Transaction register</h4>
+        <div id="financeTransactionsList" class="records-list"></div>
+        <h4>Transaction action receipts</h4>
+        <div id="financeTransactionReceiptsList" class="records-list"></div>
+      </section>
       <h3>New payment request</h3>
       <form id="paymentRequestForm" class="record-form">
         <div class="form-grid">
@@ -341,6 +380,40 @@
     <div class="button-row">
       <button id="confirmApplicantApproval" class="primary" disabled>Approve account</button>
     </div>
+  </dialog>
+
+
+  <dialog id="transactionReviewDialog" aria-labelledby="transactionReviewTitle">
+    <div class="dialog-head"><h2 id="transactionReviewTitle">Review income / expenditure</h2>
+      <button type="button" id="closeTransactionReview" class="icon-btn" aria-label="Close">×</button></div>
+    <p class="hint">Check every field before submitting. This action sends the transaction to the independent verification stage.</p>
+    <div id="transactionReviewDetails" class="finance-receipt-grid"></div>
+    <p id="transactionReviewMessage" class="hint" role="status"></p>
+    <div class="button-row">
+      <button type="button" id="cancelTransactionReview" class="secondary">Go back and edit</button>
+      <button type="button" id="confirmTransactionSubmit" class="primary">Confirm and submit</button>
+    </div>
+  </dialog>
+
+  <dialog id="transactionDecisionDialog" aria-labelledby="transactionDecisionTitle">
+    <div class="dialog-head"><h2 id="transactionDecisionTitle">Review transaction decision</h2>
+      <button type="button" id="closeTransactionDecision" class="icon-btn" aria-label="Close">×</button></div>
+    <div id="transactionDecisionDetails" class="finance-receipt-grid"></div>
+    <p id="transactionDecisionPrompt" class="hint"></p>
+    <label for="transactionDecisionComments">Comments / rejection reason</label>
+    <textarea id="transactionDecisionComments" rows="3" maxlength="2000"></textarea>
+    <p id="transactionDecisionMessage" class="hint" role="status"></p>
+    <div class="button-row">
+      <button type="button" id="cancelTransactionDecision" class="secondary">Cancel</button>
+      <button type="button" id="confirmTransactionDecision" class="primary">Confirm action</button>
+    </div>
+  </dialog>
+
+  <dialog id="transactionReceiptDialog" aria-labelledby="transactionReceiptTitle">
+    <div class="dialog-head"><h2 id="transactionReceiptTitle">Transaction action receipt</h2>
+      <button type="button" id="closeTransactionReceipt" class="icon-btn" aria-label="Close">×</button></div>
+    <div id="transactionReceiptDetails" class="finance-receipt-grid"></div>
+    <div class="button-row"><button type="button" id="printTransactionReceipt" class="primary">Print / Save PDF</button></div>
   </dialog>
 
   <dialog id="financeSubmissionDialog" aria-labelledby="financeSubmissionTitle">
