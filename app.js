@@ -732,7 +732,7 @@ window.confirmFinanceDecisionAction = async event => {
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     $("#financeMessage").textContent = "Decision recorded. Receipt: " + (receipt?.receipt_number || "recorded in the receipt register");
     await loadFinanceRequests();
-    if (receipt) openFinancialReceipt(receipt);
+    if (receipt) await openFinancialReceipt(receipt);
   } catch (error) {
     message.textContent = "Unexpected error: " + (error?.message || String(error));
     confirmButton.disabled = false;
