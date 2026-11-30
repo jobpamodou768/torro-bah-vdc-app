@@ -122,3 +122,14 @@ Receipt history now loads actor/recipient names and active VDC role labels using
 ### Secure officer-identity lookup refinement
 
 The first frontend identity lookup used direct member/role table queries, which could be denied by the existing member and role-assignment RLS policies for Treasurer/Auditor. That approach was replaced with `public.get_financial_actor_labels(target_vdc_id, target_user_ids)` on the preview schema. It uses an empty search_path, validates the caller's VDC finance permissions or their actor/recipient relationship to a receipt, and returns only same-VDC actor names and active roles for the requested IDs. The feature-branch UI now uses this RPC; the preview function is granted to authenticated only, not anon or PUBLIC. This adds one SECURITY DEFINER function (15 total Advisor findings on preview) and needs role-based browser verification before production migration.
+
+
+## Additional verification and PWA safety
+
+- The finance actor lookup was moved to a SECURITY DEFINER RPC with an empty search_path and explicit caller authorization. The app no longer directly queries member/role tables to display finance actor labels.
+- A receipt-display bug introduced during that refinement (await used in a non-async function) was caught by source parsing and corrected. Both receipt-opening call sites now await the async identity lookup.
+- The current `app.js` parses successfully as an async script; `sw.js` parses successfully; the HTML ID audit reports no duplicate IDs and all required finance controls are present.
+- Supabase URL, publishable key and password-reset redirect now come from `config.js`; the application code no longer embeds the production URL/key. Only a publishable key is present, never a service-role key.
+- Production PWA cache handling now deletes only its own cache family (and the known legacy v19 cache) and caches only same-origin GET requests. It no longer clears unrelated app caches on the shared GitHub Pages origin.
+- A fresh GitHub Actions run for the latest branch head has not yet been observed. The previous automated checks passed on an earlier commit; the workflow now includes regression checks for these additional safeguards.
+- The preview app has not been deployed to a separate path/origin and does not yet have its preview-specific `config.js`. No browser tests have been performed.
