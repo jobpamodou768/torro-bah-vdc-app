@@ -549,6 +549,7 @@ $("#saveExchangeRateBtn")?.addEventListener("click", async () => {
 /* INCOME & EXPENDITURE TRANSACTIONS — draft review, independent controls and ledger posting */
 let financeTransactionCache = new Map();
 let financeTransactionApprovalCache = new Map();
+let financeTransactionAccountLabels = new Map();
 let pendingTransactionAction = null;
 
 function transactionAccountLabel(row, type) {
@@ -572,11 +573,13 @@ async function loadFinanceTransactions() {
   ]);
 
   const accountSelect = $("#transactionSourceAccount");
+  financeTransactionAccountLabels = new Map();
   if (!bankError && !bookError) {
     const options = [
       ...(banks || []).map(row => ({ value: `bank:${row.id}`, label: transactionAccountLabel(row, "bank"), currency: row.currency })),
       ...(books || []).map(row => ({ value: `cashbook:${row.id}`, label: transactionAccountLabel(row, "cashbook"), currency: row.currency }))
     ];
+    for (const option of options) financeTransactionAccountLabels.set(option.value, option.label);
     accountSelect.innerHTML = '<option value="">Select an account</option>' + options.map(row =>
       `<option value="${escapeHtml(row.value)}" data-currency="${escapeHtml(row.currency)}">${escapeHtml(row.label)}</option>`
     ).join("");
@@ -641,7 +644,7 @@ async function loadFinanceTransactions() {
     const history = (financeTransactionApprovalCache.get(t.id) || []).map(a =>
       `<div class="finance-detail-grid"><div><strong>${escapeHtml(a.approval_stage)}</strong><span>${escapeHtml(a.decision)} — ${escapeHtml(financeActorLabel(a.officer_id))}</span></div><div><strong>Recorded</strong><span>${escapeHtml(a.decision_date)}</span></div>${a.comments ? `<div class="wide"><strong>Comments</strong><span>${escapeHtml(a.comments)}</span></div>` : ""}</div>`
     ).join("") || '<p class="hint">No verification or approval decision has been recorded.</p>';
-    return `<article class="record-card finance-card">
+    return `<article class="record-card finance-card" data-transaction-id="${escapeHtml(t.id)}">
       <div class="meta"><strong>${escapeHtml(typeLabel)} — ${money}</strong>
         <small>${escapeHtml(t.transaction_date)} • ${escapeHtml(statusLabel)} • ${escapeHtml(t.reference_number || "No reference")}</small></div>
       <details class="finance-review">
@@ -769,14 +772,19 @@ $("#confirmTransactionSubmit")?.addEventListener("click", async () => {
 });
 
 function transactionReviewMarkup(t) {
+  const approvals = financeTransactionApprovalCache.get(t.id) || [];
+  const history = approvals.map(a => `${a.approval_stage}: ${a.decision} — ${financeActorLabel(a.officer_id)}${a.comments ? `; ${a.comments}` : ""}`).join("\\n") || "No decisions recorded";
+  const accountKey = t.account_type === "bank" ? `bank:${t.bank_account_id}` : `cashbook:${t.cashbook_id}`;
   return [
     financeField("Transaction type", t.transaction_type),
+    financeField("Account", financeTransactionAccountLabels.get(accountKey) || t.account_type),
     financeField("Amount", t.currency + " " + Number(t.amount).toLocaleString()),
     financeField("Date", t.transaction_date),
     financeField("Reference", t.reference_number || "Not supplied"),
     financeField("Status", String(t.status).replace(/_/g, " ")),
     financeField("Description / purpose", t.description),
-    financeField("Created by", financeActorLabel(t.created_by))
+    financeField("Created by", financeActorLabel(t.created_by)),
+    financeField("Verification / approval history", history)
   ].join("");
 }
 
@@ -784,14 +792,7 @@ $("#financeTransactionsList")?.addEventListener("click", async event => {
   const button = event.target.closest("[data-tx-action]");
   if (!button) return;
   const card = button.closest(".finance-card");
-  const transaction = [...financeTransactionCache.values()].find(t =>
-    card?.querySelector("summary")?.closest("details")?.querySelector("summary") &&
-    card.innerHTML.includes(escapeHtml(t.description))
-  );
-  // Resolve by card order from the current rendered register; never trust an ID supplied by markup.
-  const cards = [...$("#financeTransactionsList").querySelectorAll(".finance-card")];
-  const index = cards.indexOf(card);
-  const tx = [...financeTransactionCache.values()][index];
+  const tx = financeTransactionCache.get(card?.dataset.transactionId);
   if (!tx) return;
   const action = button.dataset.txAction;
   pendingTransactionAction = { transactionId: tx.id, action };
