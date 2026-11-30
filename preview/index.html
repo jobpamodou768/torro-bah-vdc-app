@@ -173,8 +173,10 @@
 
       <section id="officerAppointmentsSection" class="module-subpage" hidden>
         <h3>Officer appointments</h3>
-        <p class="hint">Officer appointments are separate from committee/group membership.</p>
-        <div class="notice">Appointments are submitted for independent approval. Approved executive roles may grant system permissions according to the role's permission settings; custom positions do not grant app permissions automatically.</div>
+        <p class="hint">Manage additional positions and appointments in separate steps. Every appointment must receive independent approval.</p>
+        <div class="notice">Approved standard executive roles may activate their configured system permissions. Additional/custom positions do not automatically grant app permissions.</div>
+        <section class="appointment-workspace">
+          <div class="appointment-section-heading"><span class="step-number">1</span><div><h4>Additional executive positions</h4><p>Create a position that is not already in the standard role list.</p></div></div>
         <form id="customPositionForm" class="record-form" hidden>
           <h4>Create an additional executive position</h4>
           <div class="form-grid">
@@ -183,8 +185,10 @@
           </div>
           <div class="form-actions"><button type="submit" class="secondary">Save new position</button></div>
         </form>
+        </section>
+        <section class="appointment-workspace">
+          <div class="appointment-section-heading"><span class="step-number">2</span><div><h4>Appoint a VDC member</h4><p>Select the member, position and appointment dates, then submit for independent approval.</p></div></div>
         <form id="officerAppointmentForm" class="record-form" hidden>
-          <h4>Submit an officer appointment</h4>
           <div class="form-grid">
             <div class="field"><label for="appointmentMember">VDC member</label><select id="appointmentMember" required></select></div>
             <div class="field"><label for="appointmentPositionType">Position type</label><select id="appointmentPositionType"><option value="standard">Existing role</option><option value="custom">Additional/custom position</option></select></div>
@@ -197,8 +201,14 @@
           </div>
           <div class="form-actions"><button type="submit" class="primary">Submit for approval</button></div>
         </form>
-        <h4>Appointments and appointment history</h4>
-        <div id="officerAssignmentsList" class="records-list"></div>
+        </section>
+        <section class="appointment-workspace appointment-register">
+          <div class="appointment-section-heading"><span class="step-number">3</span><div><h4>Appointment register</h4><p>Pending decisions are kept separate from completed appointments and historical records.</p></div></div>
+          <h5 class="appointment-list-heading">Pending approval</h5>
+          <div id="officerPendingList" class="records-list"></div>
+          <h5 class="appointment-list-heading">Appointment history</h5>
+          <div id="officerHistoryList" class="records-list"></div>
+        </section>
       </section>
       <section id="membershipGroupsSection" class="module-subpage" hidden>
         <h3>Groups & committees</h3>
