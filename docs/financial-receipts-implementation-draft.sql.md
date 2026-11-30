@@ -62,9 +62,20 @@ create table if not exists public.financial_action_receipts (
   actor_user_id uuid not null references auth.users(id),
   action_at timestamptz not null default now(),
   snapshot jsonb not null,
-  constraint financial_action_receipts_action_type_check check (action_type in (\n    'request_submitted', 'verification_approved', 'verification_rejected',\n    'payment_approved', 'payment_rejected'\n  ))\n);
+  constraint financial_action_receipts_action_type_check check (action_type in (
+    'request_submitted', 'verification_approved', 'verification_rejected',
+    'payment_approved', 'payment_rejected'
+  ))
+);
 
-create unique index if not exists financial_action_receipts_one_submission_per_request\n  on public.financial_action_receipts (payment_request_id)\n  where action_type = 'request_submitted' and approval_id is null;\ncreate unique index if not exists financial_action_receipts_one_receipt_per_approval\n  on public.financial_action_receipts (approval_id)\n  where approval_id is not null;\n\ncreate index if not exists financial_action_receipts_vdc_time_idx
+create unique index if not exists financial_action_receipts_one_submission_per_request
+  on public.financial_action_receipts (payment_request_id)
+  where action_type = 'request_submitted' and approval_id is null;
+create unique index if not exists financial_action_receipts_one_receipt_per_approval
+  on public.financial_action_receipts (approval_id)
+  where approval_id is not null;
+
+create index if not exists financial_action_receipts_vdc_time_idx
   on public.financial_action_receipts (vdc_id, action_at desc);
 create index if not exists financial_action_receipts_request_time_idx
   on public.financial_action_receipts (payment_request_id, action_at desc);
@@ -100,10 +111,13 @@ create index if not exists financial_notifications_recipient_unread_idx
   where read_at is null;
 
 alter table public.financial_action_receipts enable row level security;
-alter table public.financial_notifications enable row level security;\nalter table public.financial_notification_exceptions enable row level security;
+alter table public.financial_notifications enable row level security;
+alter table public.financial_notification_exceptions enable row level security;
 
 revoke all on public.financial_action_receipts from anon, authenticated;
-revoke all on public.financial_notifications from anon, authenticated;\nrevoke all on public.financial_notification_exceptions from anon, authenticated;\ngrant select on public.financial_notification_exceptions to authenticated;
+revoke all on public.financial_notifications from anon, authenticated;
+revoke all on public.financial_notification_exceptions from anon, authenticated;
+grant select on public.financial_notification_exceptions to authenticated;
 grant select on public.financial_action_receipts to authenticated;
 grant select on public.financial_notifications to authenticated;
 grant update (read_at) on public.financial_notifications to authenticated;
@@ -300,7 +314,7 @@ begin
   );
 
   if new.approval_stage = 'verification' and new.decision = 'rejected' then
-    select count(*), min(ua.id)
+    select count(*), (array_agg(ua.id order by ua.id))[1]
       into v_treasurer_count, v_treasurer_user_id
       from public.member_role_assignments ra
       join public.roles r on r.id = ra.role_id
@@ -340,7 +354,9 @@ $$;
 
 revoke all on function public.make_financial_receipt_number() from public, anon, authenticated;
 revoke all on function public.create_financial_request_submission_receipt() from public, anon, authenticated;
-revoke all on function public.create_financial_approval_receipt_and_notice() from public, anon, authenticated;\nrevoke all on function public.prevent_financial_receipt_mutation() from public, anon, authenticated;\nrevoke all on function public.prevent_financial_notification_tampering() from public, anon, authenticated;
+revoke all on function public.create_financial_approval_receipt_and_notice() from public, anon, authenticated;
+revoke all on function public.prevent_financial_receipt_mutation() from public, anon, authenticated;
+revoke all on function public.prevent_financial_notification_tampering() from public, anon, authenticated;
 
 drop trigger if exists financial_request_submission_receipt on public.financial_payment_requests;
 create trigger financial_request_submission_receipt
@@ -384,6 +400,7 @@ commit;
 12. Receipt snapshot tampering: denied to authenticated users and rejected by the immutable-row trigger, including privileged application roles; verify owner-level administration remains controlled.
 13. Forced receipt/notification trigger failure: original request/decision transaction rolls back.
 14. Re-run existing finance RLS, separation-of-duties, no-self-approval, rejection-reason, immutable-transaction and GMD-only tests.
-15. Confirm app can list receipts/history and mark own notifications read without changing any financial record.\n16. Confirm zero/multiple Treasurer matches create a visible exception for finance administrators/auditors and do not block the Secretary's rejection.
+15. Confirm app can list receipts/history and mark own notifications read without changing any financial record.
+16. Confirm zero/multiple Treasurer matches create a visible exception for finance administrators/auditors and do not block the Secretary's rejection.
 
 No staging or production SQL has been run by saving this draft.
