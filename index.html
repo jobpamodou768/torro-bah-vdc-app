@@ -180,6 +180,7 @@
           </div>
         </div>
         <div class="form-actions">
+          <button type="button" id="reviewPaymentRequestBtn" class="secondary">Review request</button>
           <button type="submit" id="submitPaymentRequestBtn" class="primary">Submit for verification</button>
         </div>
         <p class="hint">Submission requires the manage-finances permission. A submitted request enters the verification stage.</p>
@@ -187,6 +188,9 @@
 
       <h3>VDC payment request register</h3>
       <div id="financeRequestsList" class="records-list"></div>
+      <h3>Action receipts & notifications</h3>
+      <p class="hint">Receipts are permanent records. Rejection receipts are also delivered here to the original requester.</p>
+      <div id="financeReceiptsList" class="records-list"></div>
     </section>
 
     <section id="workspace" class="panel">
@@ -269,11 +273,31 @@
     </div>
   </dialog>
 
+  <dialog id="financeSubmissionDialog" aria-labelledby="financeSubmissionTitle">
+    <div class="dialog-head"><h2 id="financeSubmissionTitle">Review payment request</h2>
+      <button type="button" class="icon-btn" onclick="document.getElementById('financeSubmissionDialog').close()" aria-label="Close">×</button></div>
+    <p class="hint">Check all details carefully before submitting this request.</p>
+    <div id="financeSubmissionReview" class="finance-receipt-grid"></div>
+    <p id="financeSubmissionMessage" class="hint" role="status"></p>
+    <div class="button-row">
+      <button type="button" class="secondary" onclick="document.getElementById('financeSubmissionDialog').close()">Go back and edit</button>
+      <button type="button" id="confirmFinanceSubmission" class="primary">Confirm and submit</button>
+    </div>
+  </dialog>
+
+  <dialog id="financeReceiptDialog" aria-labelledby="financeReceiptTitle">
+    <div class="dialog-head"><h2 id="financeReceiptTitle">Financial action receipt</h2>
+      <button type="button" id="closeFinanceReceipt" class="icon-btn" aria-label="Close">×</button></div>
+    <div id="financeReceiptDetails" class="finance-receipt-grid"></div>
+    <div class="button-row"><button type="button" id="printFinanceReceipt" class="primary">Print / Save PDF</button></div>
+  </dialog>
+
   <dialog id="financeDecisionDialog" aria-labelledby="financeDecisionTitle">
     <div class="dialog-head">
       <h2 id="financeDecisionTitle">Confirm finance decision</h2>
       <button type="button" id="cancelFinanceDecision" class="icon-btn" aria-label="Cancel">×</button>
     </div>
+    <div id="financeDecisionReview" class="finance-receipt-grid"></div>
     <p id="financeDecisionPrompt" class="hint"></p>
     <form id="financeDecisionForm">
       <label id="financeDecisionReasonLabel" for="financeDecisionReason">Comments</label>
