@@ -43,7 +43,7 @@
       <img class="brandmark brandmark-image" src="assets/torro-bah-vdc-icon.svg" alt="Torro Bah VDC emblem">
       <h1>Torro Bah VDC</h1>
       <p>VDC Management System</p>
-      <form id="loginForm">
+      <form id="loginForm" onsubmit="event.preventDefault(); if (window.handleLoginSubmit) { window.handleLoginSubmit(event); } else { document.getElementById('loginMessage').textContent = 'The sign-in script did not finish loading. Refresh the page and try again.'; } return false;">
         <label for="loginEmail">Email address</label>
         <input id="loginEmail" type="email" required autocomplete="username">
 
