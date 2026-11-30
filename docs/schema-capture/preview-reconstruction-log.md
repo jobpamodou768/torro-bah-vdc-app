@@ -1,0 +1,54 @@
+# Preview schema reconstruction log
+
+**Date:** 30 November 2026  
+**Preview project:** `vnzqwjzqbijilppzanod` — Torro Bah Finance Preview  
+**Source project:** `epijlomphuouyrucwcqg` — production  
+**Data handling:** schema and catalog definitions only; no production application rows, Auth users, credentials, or financial records copied.
+
+## Applied to the empty preview project
+
+1. Created the 32 public base tables from the catalog-derived table draft.
+2. Applied 110 CHECK / PRIMARY KEY / UNIQUE constraints first, then 75 foreign keys. The initial all-in-one constraints attempt exposed a dependency-order issue (foreign keys were listed before referenced primary keys); it rolled back atomically. The corrected two-phase application succeeded.
+3. Applied the 19 standalone indexes.
+4. Enabled RLS on all 32 public tables.
+5. Created all 36 public functions from the captured definitions, in eight manageable batches.
+6. Created all 57 public RLS policies.
+7. Created all 23 non-internal public triggers.
+8. Created `public.membership_number_seq` with the captured bigint, start, increment, min, max, cycle and cache settings.
+9. Applied the reviewed function search-path/trigger-function restrictions, policy-derived table privilege allowlist, receipt-table read-only grants, and explicit function EXECUTE allowlist.
+
+## Preview verification
+
+Catalog counts match production's captured baseline:
+
+| Object | Production capture | Preview |
+|---|---:|---:|
+| Public tables | 32 | 32 |
+| Columns | 348 | 348 |
+| Constraints | 185 | 185 |
+| Indexes | 71 | 71 |
+| RLS policies | 57 | 57 |
+| Non-internal public triggers | 23 | 23 |
+| Public functions | 36 | 36 |
+| RLS-enabled public tables | 32 | 32 |
+
+Privilege checks:
+- No anonymous data privileges on any of the 32 public tables.
+- Authenticated: SELECT on 27 tables, INSERT on 16, UPDATE on 11, DELETE on 0, TRUNCATE on 0.
+- Receipt table: authenticated SELECT only; no client INSERT/UPDATE/DELETE/TRUNCATE.
+- Membership sequence: authenticated USAGE only; anon has no USAGE.
+
+Security Advisor:
+- Five tables have RLS but no policies and remain inaccessible: `account_status_history`, `delegations`, `membership_categories`, `membership_status_history`, and `test_table`.
+- Four mutable search-path warnings are absent after the function hardening.
+- No anonymous SECURITY DEFINER execution warnings remain.
+- Fourteen authenticated-callable SECURITY DEFINER functions remain intentionally exposed for the captured authenticated workflows/helpers. They are explicitly granted to `authenticated`, not `anon` or `PUBLIC`; the Advisor still flags them because they are SECURITY DEFINER RPCs.
+- No preview health-advisor findings.
+
+## Not yet completed
+
+- Preview contains schema only; it has no synthetic VDC/member/Auth test accounts or financial test records.
+- Browser-based tests for Treasurer, Secretary General, Chairperson and Auditor have not been run.
+- Currency design is documented separately. The GMD-only delegation constraint has not been loosened, and no exchange rates or currency data have been invented.
+- Preview hosting/configuration still needs a separate origin and preview Supabase URL/publishable key. Do not deploy preview under the production GitHub Pages origin with the current service-worker scope/cache behaviour.
+- The production project was not used for schema reconstruction; production financial data and payment statuses were not altered by preview setup.
