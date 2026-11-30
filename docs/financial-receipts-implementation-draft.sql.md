@@ -159,11 +159,11 @@ create or replace function public.prevent_financial_receipt_mutation()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $function$
 begin
   raise exception 'Financial action receipts are immutable.';
 end;
-$;
+$function$;
 
 create trigger financial_action_receipts_immutable
 before update or delete on public.financial_action_receipts
@@ -173,7 +173,7 @@ create or replace function public.prevent_financial_notification_tampering()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $function$
 begin
   if tg_op = 'DELETE' then
     raise exception 'Financial notifications cannot be deleted.';
@@ -183,7 +183,7 @@ begin
   end if;
   return new;
 end;
-$;
+$function$;
 
 create trigger financial_notifications_read_only_fields
 before update or delete on public.financial_notifications
