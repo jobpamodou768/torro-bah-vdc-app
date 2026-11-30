@@ -43,7 +43,10 @@ jobs:
             'requested_permission: "reject_payments"',
             'mayRejectPayments ?',
             'roles(role_name)',
-            'financeActorLabel(data.actor_user_id)'
+            'financeActorLabel(data.actor_user_id)',
+            'async function openFinancialReceipt(data)',
+            'await openFinancialReceipt(receipt);',
+            'loadFinanceActorLabels((data || []).flatMap(receipt =>'
           ]) {
             if (!app.includes(requiredCode)) throw new Error('Missing finance safeguard: ' + requiredCode);
           }
