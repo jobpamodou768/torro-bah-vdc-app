@@ -182,6 +182,37 @@ function switchTab(tab){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===tab));
 }
+function setModuleSubpage(module,page){
+ const config=module==="membership"
+  ? {buttons:"[data-membership-page]",pages:{register:"#membershipRegisterSection",applications:"#membershipApplicationsSection",officers:"#officerAppointmentsSection",groups:"#membershipGroupsSection"}}
+  : {buttons:"[data-finance-page]",pages:{payments:"#financePaymentsPage",accounts:"#financeAccountsPage",transactions:"#financeTransactionsPage",currencies:"#financeCurrenciesPage"}};
+ Object.entries(config.pages).forEach(([key,selector])=>{
+  const node=$(selector);
+  if(node) node.hidden=key!==page;
+ });
+ document.querySelectorAll(config.buttons).forEach(button=>{
+  const active=button.dataset[module+"Page"]===page;
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-selected",String(active));
+ });
+}
+function refreshFinanceSubpages(){
+ [["accounts","#financeAccountsSection"],["transactions","#financeTransactionsSection"],["currencies","#currencyAdminSection"]].forEach(([key,selector])=>{
+  const button=document.querySelector('[data-finance-page="'+key+'"]');
+  const panel=$(selector);
+  if(button) button.hidden=!panel||panel.hidden;
+ });
+ const first=["payments","accounts","transactions","currencies"].find(key=>{
+  const button=document.querySelector('[data-finance-page="'+key+'"]');
+  return button&&!button.hidden;
+ });
+ if(first) setModuleSubpage("finance",first);
+}
+document.querySelectorAll("[data-membership-page]").forEach(button=>
+ button.addEventListener("click",()=>setModuleSubpage("membership",button.dataset.membershipPage)));
+document.querySelectorAll("[data-finance-page]").forEach(button=>
+ button.addEventListener("click",()=>setModuleSubpage("finance",button.dataset.financePage)));
+
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>document.querySelector(`.tab[data-tab="${b.dataset.go}"]`)?.click()));
 $("#roleSelect").addEventListener("change",populateTemplates);
 $("#templateSelect").addEventListener("change",renderFields);
@@ -315,6 +346,7 @@ async function initializeMembershipPanel(){
  canViewMembership=view;canManageMembership=manage;canApproveMembership=approve;
  $("#membershipTab").hidden=!view;
  if(!view){$("#membershipMessage").textContent="Your account cannot view the membership register.";return;}
+ setModuleSubpage("membership","register");
  $("#newMembershipApplicationBtn").hidden=!manage;$("#officerAppointmentForm").hidden=!manage;
  $("#membershipApplicationsSection").hidden=!(manage||approve);
  $("#membershipMessage").textContent="Membership access verified. Applications require separate Secretary General and Chairperson decisions.";
@@ -1470,7 +1502,7 @@ async function initializeFinancePanel() {
   $("#financeMessage").textContent = currentVdcId
     ? "Loading finance records..."
     : "Your VDC could not be identified. Finance access is unavailable.";
-  if (currentVdcId) { await initializeVdcCurrencyAdmin(); await loadFinanceTransactions(); await loadFinanceRequests(); }
+  if (currentVdcId) { await initializeVdcCurrencyAdmin(); refreshFinanceSubpages(); await loadFinanceTransactions(); await loadFinanceRequests(); }
 }
 
 async function loadFinanceRequests() {
