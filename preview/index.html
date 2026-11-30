@@ -159,16 +159,18 @@
       <section id="membershipRegisterSection" class="module-subpage">
         <div class="section-heading">
           <div><h3>Membership register</h3><p class="hint">Approved members and their permanent membership numbers.</p></div>
-          <button type="button" id="newMembershipApplicationBtn" class="primary" hidden>Register applicant</button>
         </div>
         <input id="membershipSearch" type="search" placeholder="Search name, membership number, phone">
         <div id="membersList" class="records-list"></div>
       </section>
 
       <section id="membershipApplicationsSection" class="module-subpage" hidden>
-        <h3>Membership applications</h3>
-        <p class="hint">An application is approved only after separate approval by the Secretary General and Chairperson. A rejection must include a written reason.</p>
-        <div id="membershipApplicationsList" class="records-list"></div>
+        <div class="membership-page-heading">
+          <div><p class="eyebrow">MEMBERSHIP REVIEW</p><h3>Membership applications</h3><p class="hint">Review each applicant's information and track the two independent decisions.</p></div>
+          <button type="button" id="newMembershipApplicationBtn" class="primary" hidden>Register applicant</button>
+        </div>
+        <div class="membership-approval-notice"><strong>Two-officer approval required</strong><span>Every application needs a separate Secretary General decision and Chairperson decision. Rejections must include a written reason.</span></div>
+        <div id="membershipApplicationsList" class="records-list membership-applications-list"></div>
       </section>
 
       <section id="officerAppointmentsSection" class="module-subpage" hidden>
