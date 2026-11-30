@@ -432,29 +432,40 @@ async function loadMembershipRoles(){
  $("#appointmentStartDate").value=today();
 }
 async function loadOfficerAssignments(){
- const [legacy,requests]=await Promise.all([
-  supabaseClient.from("member_role_assignments").select("id,member_id,role_id,start_date,end_date,is_active,notes").eq("vdc_id",currentVdcId).order("start_date",{ascending:false}),
-  supabaseClient.from("vdc_officer_appointments").select("id,member_id,role_id,custom_position_id,start_date,end_date,appointment_reference,notes,status,appointed_by,appointed_at,approved_by,approved_at,approval_notes").eq("vdc_id",currentVdcId).order("appointed_at",{ascending:false})
- ]);
- if(legacy.error||requests.error){$("#officerAssignmentsList").innerHTML=`<p class="hint">Could not load appointment records. Please refresh and check database access.</p>`;return;}
- membershipAssignments=legacy.data||[];membershipAppointmentRequests=requests.data||[];
- const mm=new Map(membershipMembers.map(m=>[m.id,m])),rr=new Map(membershipRoles.map(r=>[r.id,r])),pp=new Map(membershipCustomPositions.map(p=>[p.id,p]));
- const legacyHtml=membershipAssignments.filter(a=>!membershipAppointmentRequests.some(req=>
-  req.status==="approved"&&req.role_id===a.role_id&&req.member_id===a.member_id&&
-  (a.notes||"").includes("Approved appointment: "+req.id)
- )).map(a=>{
-  const m=mm.get(a.member_id),r=rr.get(a.role_id);
-  return `<article class="record-card"><div class="meta"><strong>${escapeHtml(m?.full_name||"Member unavailable")}</strong><small>${escapeHtml(r?.role_name||"Role unavailable")} • ${a.is_active?"Active legacy appointment":"Ended legacy appointment"} • From ${escapeHtml(a.start_date||"unspecified")}${a.end_date?" to "+escapeHtml(a.end_date):""}</small></div>${a.notes?`<p class="hint">${escapeHtml(a.notes)}</p>`:""}</article>`;
- }).join("");
- const requestHtml=membershipAppointmentRequests.map(a=>{
-  const m=mm.get(a.member_id),position=a.role_id?rr.get(a.role_id)?.role_name:pp.get(a.custom_position_id)?.position_name;
-  const canDecide=canApproveMembership&&a.status==="pending"&&a.appointed_by!==currentUser?.id;
-  return `<article class="record-card"><div class="meta"><strong>${escapeHtml(m?.full_name||"Member unavailable")}</strong><small>${escapeHtml(position||"Position unavailable")} • ${escapeHtml(a.status.toUpperCase())} • Submitted ${escapeHtml(a.appointed_at?new Date(a.appointed_at).toLocaleDateString():"date unavailable")}</small></div>
-  <div class="membership-detail-grid"><div><small>Start date</small><span>${escapeHtml(a.start_date||"—")}</span></div><div><small>End date</small><span>${escapeHtml(a.end_date||"Not specified")}</span></div><div><small>Appointed by</small><span>${escapeHtml(a.appointed_by===currentUser?.id?"You":"Authorised VDC officer")}</span></div><div><small>Approval record</small><span>${escapeHtml(a.approved_at?new Date(a.approved_at).toLocaleDateString():"Awaiting approval")}</span></div></div>
-  ${a.appointment_reference?`<p class="hint">Reference: ${escapeHtml(a.appointment_reference)}</p>`:""}${a.notes?`<p class="hint">${escapeHtml(a.notes)}</p>`:""}${a.approval_notes?`<p class="hint">Decision note: ${escapeHtml(a.approval_notes)}</p>`:""}
-  ${canDecide?`<div class="form-actions"><button type="button" class="primary" data-appointment-decision="approved" data-appointment-id="${escapeHtml(a.id)}">Approve appointment</button><button type="button" class="secondary" data-appointment-decision="rejected" data-appointment-id="${escapeHtml(a.id)}">Reject</button></div>`:""}</article>`;
- }).join("");
- $("#officerAssignmentsList").innerHTML=requestHtml+legacyHtml||`<p class="hint">No officer appointments have been recorded yet.</p>`;
+  const [legacy,requests]=await Promise.all([
+   supabaseClient.from("member_role_assignments").select("id,member_id,role_id,start_date,end_date,is_active,notes").eq("vdc_id",currentVdcId).order("start_date",{ascending:false}),
+   supabaseClient.from("vdc_officer_appointments").select("id,member_id,role_id,custom_position_id,start_date,end_date,appointment_reference,notes,status,appointed_by,appointed_at,approved_by,approved_at,approval_notes").eq("vdc_id",currentVdcId).order("appointed_at",{ascending:false})
+  ]);
+  const pendingList=$("#officerPendingList"),historyList=$("#officerHistoryList");
+  if(legacy.error||requests.error){
+   pendingList.innerHTML='<p class="hint">Appointment records could not be loaded. Please refresh and check database access.</p>';
+   historyList.innerHTML="";
+   return;
+  }
+  membershipAssignments=legacy.data||[];membershipAppointmentRequests=requests.data||[];
+  const mm=new Map(membershipMembers.map(m=>[m.id,m])),rr=new Map(membershipRoles.map(r=>[r.id,r])),pp=new Map(membershipCustomPositions.map(p=>[p.id,p]));
+  const card=(a,isLegacy=false)=>{
+   const m=mm.get(a.member_id),position=isLegacy?rr.get(a.role_id)?.role_name:(a.role_id?rr.get(a.role_id)?.role_name:pp.get(a.custom_position_id)?.position_name);
+   const status=isLegacy?(a.is_active?"Active legacy appointment":"Ended legacy appointment"):String(a.status||"").replace(/_/g," ").toUpperCase();
+   const canDecide=!isLegacy&&canApproveMembership&&a.status==="pending"&&a.appointed_by!==currentUser?.id;
+   const detailRows=isLegacy
+    ? [["Position",position],["Start date",a.start_date],["End date",a.end_date||"Not specified"],["Record type","Earlier role assignment"]]
+    : [["Member",m?.full_name||"Member unavailable"],["Membership ID",m?.membership_id||"Unavailable"],["Position",position||"Position unavailable"],["Position category",a.role_id?"Standard executive role":"Additional/custom position"],["Start date",a.start_date],["End date",a.end_date||"Not specified"],["Appointment reference",a.appointment_reference||"Not supplied"],["Submitted",a.appointed_at?new Date(a.appointed_at).toLocaleString():"Unavailable"],["Appointed by",a.appointed_by===currentUser?.id?"You":"Authorised VDC officer"],["Approval status",a.status],["Approved by",a.approved_by?(a.approved_by===currentUser?.id?"You":"Authorised independent approver"):"Not approved"],["Approval date",a.approved_at?new Date(a.approved_at).toLocaleString():"Not approved"],["Appointment notes",a.notes||"None"],["Decision notes",a.approval_notes||"None"]];
+   return `<article class="appointment-record"><details>
+     <summary><span class="appointment-summary-main"><strong>${escapeHtml(m?.full_name||"Member unavailable")}</strong><small>${escapeHtml(position||"Position unavailable")}</small></span><span class="appointment-status ${!isLegacy&&a.status==="pending"?"is-pending":""}">${escapeHtml(status)}</span><span class="appointment-expand-label">Tap to view full details</span></summary>
+     <div class="appointment-record-details">
+      ${detailRows.map(([label,value])=>`<div class="appointment-detail"><small>${escapeHtml(label)}</small><span>${escapeHtml(value||"—")}</span></div>`).join("")}
+      ${canDecide?`<div class="form-actions appointment-decision-actions"><button type="button" class="primary" data-appointment-decision="approved" data-appointment-id="${escapeHtml(a.id)}">Approve appointment</button><button type="button" class="danger" data-appointment-decision="rejected" data-appointment-id="${escapeHtml(a.id)}">Reject appointment</button></div>`:""}
+     </div>
+    </details></article>`;
+  };
+  const pending=membershipAppointmentRequests.filter(a=>a.status==="pending");
+  const history=membershipAppointmentRequests.filter(a=>a.status!=="pending");
+  const legacyOnly=membershipAssignments.filter(a=>!membershipAppointmentRequests.some(req=>
+   req.status==="approved"&&req.role_id===a.role_id&&req.member_id===a.member_id&&(a.notes||"").includes("Approved appointment: "+req.id)
+  ));
+  pendingList.innerHTML=pending.map(a=>card(a)).join("")||'<p class="empty-state">There are no appointments awaiting approval.</p>';
+  historyList.innerHTML=history.map(a=>card(a)).join("")+legacyOnly.map(a=>card(a,true)).join("")||'<p class="empty-state">No completed or historical appointments have been recorded.</p>';
 }
 async function submitMembershipApplication(e){
  e.preventDefault();if(!canManageMembership||!currentVdcId||!currentUser?.id)return;
