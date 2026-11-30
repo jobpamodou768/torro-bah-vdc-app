@@ -498,7 +498,14 @@ document.addEventListener("click",async e=>{
  if(target.closest("#addMemberToCurrentGroupBtn")){e.preventDefault();const id=selectedVdcGroupId;closeVdcGroupDetail();if(id)$("#groupMemberGroup").value=id;$("#vdcGroupMemberForm").scrollIntoView({behavior:"smooth",block:"start"});$("#groupMemberPerson").focus();return;}
  const b=target.closest("#membershipGroupsSection [data-group-decision]");if(b)await decideGroupMembership(b.dataset.groupMembershipId,b.dataset.groupDecision,b);
  });
- async function submitOfficerAppointment(e){
+ async function submitMembershipApplication(e){
+ e.preventDefault();if(!canManageMembership||!currentVdcId||!currentUser?.id)return;
+ const btn=$("#membershipApplicationForm").querySelector('button[type="submit"]');btn.disabled=true;
+ const {error}=await supabaseClient.from("membership_applications").insert({full_name:$("#applicationFullName").value.trim(),phone:$("#applicationPhone").value.trim()||null,email:$("#applicationEmail").value.trim()||null,category:$("#applicationCategory").value,residential_status:$("#applicationResidentialStatus").value||null,current_residence:$("#applicationResidence").value.trim()||null,village_connection:$("#applicationVillageConnection").value.trim()||null,application_status:"pending",vdc_id:currentVdcId,submitted_by:currentUser.id,applicant_user_id:null});
+ btn.disabled=false;if(error){$("#membershipApplicationMessage").textContent="Application not saved: "+error.message;return;}
+ $("#membershipApplicationForm").reset();$("#membershipApplicationDialog").close();await loadMembershipApplications();
+}
+async function submitOfficerAppointment(e){
  e.preventDefault();if(!canManageMembership||!currentVdcId)return;
  const memberId=$("#appointmentMember").value,type=$("#appointmentPositionType").value;
  const roleId=type==="standard"?$("#appointmentRole").value:null;
