@@ -676,11 +676,32 @@ function transactionAccountLabel(row, type) {
 }
 
 async function loadFinanceTransactions() {
-  if (!$("#transactionDate").value) $("#transactionDate").value = today();
-  if (!$("#transferDate").value) $("#transferDate").value = today();
   const message = $("#financeTransactionsMessage");
   const list = $("#financeTransactionsList");
+  const section = $("#financeTransactionsSection");
   if (!message || !list || !currentVdcId) return;
+
+  // The Secretary General verifies payment requests, not the separate
+  // income/expenditure ledger register. Enforce the same boundary in the UI;
+  // database RLS independently enforces it.
+  const transactionViewPermissions = ["manage_finances", "approve_payments", "reject_payments", "audit_records"];
+  const transactionViewChecks = await Promise.all(transactionViewPermissions.map(async permission => {
+    const { data, error } = await supabaseClient.rpc("has_vdc_financial_permission", {
+      target_vdc_id: currentVdcId,
+      requested_permission: permission
+    });
+    return !error && data === true;
+  }));
+  if (!transactionViewChecks.some(Boolean)) {
+    if (section) section.hidden = true;
+    list.innerHTML = "";
+    message.textContent = "The income and expenditure transaction register is restricted to authorised finance officers, final approvers and the Auditor. Payment-request verification remains available separately.";
+    return;
+  }
+  if (section) section.hidden = false;
+
+  if (!$("#transactionDate").value) $("#transactionDate").value = today();
+  if (!$("#transferDate").value) $("#transferDate").value = today();
 
   const { data: accountLabels, error: accountLabelsError } = await supabaseClient.rpc(
     "get_financial_account_labels",
