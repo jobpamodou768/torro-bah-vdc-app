@@ -47,7 +47,7 @@ jobs:
           ]) {
             if (!app.includes(requiredCode)) throw new Error('Missing finance safeguard: ' + requiredCode);
           }
-          if (app.includes('requested_permission: "verify_payments"') && app.includes('supabaseClient.rpc("has_permission"')) {
+          if (/rpc\(["']has_permission["'],\s*\{\s*requested_permission:\s*["'](?:verify_payments|approve_payments|reject_payments)["']/.test(app)) {
             throw new Error('Finance permissions must not use the global has_permission check.');
           }
           console.log('Finance UI and VDC-scoped permission validation passed.');
