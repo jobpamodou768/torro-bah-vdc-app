@@ -38,6 +38,15 @@ jobs:
           const missing = required.filter(id => !ids.includes(id));
           if (missing.length) throw new Error('Missing finance UI IDs: ' + missing.join(', '));
           const app = fs.readFileSync('app.js', 'utf8');
+          const config = fs.readFileSync('config.js', 'utf8');
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          if (!html.includes('<script src="config.js"></script>')) throw new Error('config.js must load before app.js.');
+          if (!app.includes('window.TORRO_BAH_CONFIG?.supabaseUrl') || !config.includes('supabasePublishableKey')) {
+            throw new Error('Supabase client configuration must be externalised into config.js.');
+          }
+          if (sw.includes('keys.filter(k=>k!==CACHE') || !sw.includes('key.startsWith(CACHE_PREFIX)')) {
+            throw new Error('Service worker must delete only its own cache family.');
+          }
           for (const requiredCode of [
             'has_vdc_financial_permission',
             'requested_permission: "reject_payments"',
