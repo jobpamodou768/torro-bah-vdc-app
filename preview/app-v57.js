@@ -480,14 +480,18 @@ async function recordMembershipDecision(decision){
  if(decision==="rejected"&&!comments){$("#membershipReviewMessage").textContent="A written rejection reason is required.";return;}
  const promptText=decision==="approved"?"Confirm that you have reviewed the applicant's details and are satisfied with your independent verification.":"Confirm rejection. The written reason will be saved in the official application history.";
  if(!window.confirm(promptText))return;
- const button=decision==="approved"?$("#approveMembershipApplication"):$("#rejectMembershipApplication");button.disabled=true;
- const {data,error}=await supabaseClient.rpc("record_membership_verification",{p_application_id:selectedMembershipApplicationId,p_decision:decision,p_comments:comments||null});button.disabled=false;
- if(error){$("#membershipReviewMessage").textContent="Decision not recorded: "+error.message;return;}
- const applicationId=selectedMembershipApplicationId;
- $("#membershipReviewDialog").close();
- await loadMembershipApplications();
- await openMembershipReview(applicationId);
- $("#membershipReviewMessage").textContent=data==="pending"?"Your decision has been recorded. The application is awaiting the other officer's independent decision.":"Application status: "+data+". The decision is recorded and no further action is available.";
+ const button=decision==="approved"?$("#approveMembershipApplication"):$("#rejectMembershipApplication");
+ const pending=decision==="approved"?"Verifying…":"Rejecting…";if(!beginAction(button,pending))return;
+ try{
+  const {data,error}=await supabaseClient.rpc("record_membership_verification",{p_application_id:selectedMembershipApplicationId,p_decision:decision,p_comments:comments||null});
+  if(error){$("#membershipReviewMessage").textContent="Decision not recorded: "+error.message;finishAction(button,"error","Membership decision not recorded. "+error.message);return;}
+  const applicationId=selectedMembershipApplicationId;
+  $("#membershipReviewDialog").close();
+  await loadMembershipApplications();
+  await openMembershipReview(applicationId);
+  const message=data==="pending"?"Your decision has been recorded. The application is awaiting the other officer's independent decision.":"Application status: "+data+". The decision is recorded and no further action is available.";
+  $("#membershipReviewMessage").textContent=message;finishAction(button,"success",decision==="approved"?"Verification recorded successfully.":"Rejection recorded successfully.");
+ }catch(error){$("#membershipReviewMessage").textContent="Decision not recorded: "+(error?.message||String(error));finishAction(button,"error","Membership decision not recorded. "+(error?.message||String(error)));}
 }
 async function loadMembershipRoles(){
  const [{data:roles,error:roleError},{data:positions,error:positionError}]=await Promise.all([
@@ -651,8 +655,12 @@ function closeMembershipProfile(){selectedProfileMemberId=null;$("#membershipPro
 async function saveMemberProfile(event){
  event.preventDefault();if(!canManageMembership||!selectedProfileMemberId)return;
  const payload={phone:$("#profilePhone").value.trim()||null,email:$("#profileEmail").value.trim()||null,residential_status:$("#profileResidentialStatus").value||null,current_residence:$("#profileCurrentResidence").value.trim()||null,residence_district:$("#profileResidenceDistrict").value.trim()||null,residence_region:$("#profileResidenceRegion").value.trim()||null,residence_country:$("#profileResidenceCountry").value.trim()||null,village_connection:$("#profileVillageConnection").value.trim()||null};
- const btn=$("#memberProfileForm").querySelector('button[type="submit"]');btn.disabled=true;const {error}=await supabaseClient.from("members").update(payload).eq("id",selectedProfileMemberId).eq("vdc_id",currentVdcId);btn.disabled=false;
- if(error){$("#memberProfileMessage").textContent="Profile changes were not saved: "+error.message;return;}await loadMembershipMembers();$("#memberProfileMessage").textContent="Profile updated. Changes are recorded in the membership audit log.";await openMembershipProfile(selectedProfileMemberId);
+ const btn=$("#memberProfileForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Saving…"))return;
+ try{
+  const {error}=await supabaseClient.from("members").update(payload).eq("id",selectedProfileMemberId).eq("vdc_id",currentVdcId);
+  if(error){$("#memberProfileMessage").textContent="Profile changes were not saved: "+error.message;finishAction(btn,"error","Profile not saved. "+error.message);return;}
+  await loadMembershipMembers();$("#memberProfileMessage").textContent="Profile updated. Changes are recorded in the membership audit log.";finishAction(btn,"success","Member profile saved successfully.");await openMembershipProfile(selectedProfileMemberId);
+ }catch(error){$("#memberProfileMessage").textContent="Profile changes were not saved: "+(error?.message||String(error));finishAction(btn,"error","Profile not saved. "+(error?.message||String(error)));}
 }
 async function uploadMemberPhoto(event){
  event.preventDefault();if(!canManageMembership||!selectedProfileMemberId)return;const file=$("#memberPhotoFile").files?.[0];if(!file){$("#memberProfileMessage").textContent="Choose a member photograph first.";return;}
@@ -909,13 +917,14 @@ async function decideOfficerAppointment(id,decision,button){
  if(decision==="rejected"&&!comments){$("#officerAppointmentReviewMessage").textContent="A written reason is required before rejection.";return;}
  const promptText=decision==="approved"?"Confirm approval after reviewing the full appointment record. A standard role's configured permissions may become effective from its approved start date.":"Confirm rejection. Your written reason will be saved in the appointment history.";
  if(!window.confirm(promptText))return;
- button.disabled=true;
- const {data,error}=await supabaseClient.rpc("record_officer_appointment_decision",{p_appointment_id:id,p_decision:decision,p_comments:decision==="rejected"?comments:null});
- button.disabled=false;
- if(error){$("#officerAppointmentReviewMessage").textContent="Decision not recorded: "+error.message;return;}
- $("#officerAppointmentReviewDialog").close();
- $("#membershipMessage").textContent="Appointment "+data+". The decision and officer identity have been recorded.";
- await loadOfficerAssignments();
+ if(!beginAction(button,decision==="approved"?"Approving…":"Rejecting…"))return;
+ try{
+  const {data,error}=await supabaseClient.rpc("record_officer_appointment_decision",{p_appointment_id:id,p_decision:decision,p_comments:decision==="rejected"?comments:null});
+  if(error){$("#officerAppointmentReviewMessage").textContent="Decision not recorded: "+error.message;finishAction(button,"error","Appointment decision not recorded. "+error.message);return;}
+  $("#officerAppointmentReviewDialog").close();
+  $("#membershipMessage").textContent="Appointment "+data+". The decision and officer identity have been recorded.";
+  finishAction(button,"success","Appointment "+data+" successfully.");await loadOfficerAssignments();
+ }catch(error){$("#officerAppointmentReviewMessage").textContent="Decision not recorded: "+(error?.message||String(error));finishAction(button,"error","Appointment decision not recorded. "+(error?.message||String(error)));}
 }
 $("#refreshMembershipBtn").addEventListener("click",async()=>{await Promise.all([loadMembershipMembers(),loadMembershipApplications(),loadMembershipRoles(),loadOfficerAssignments()]);if(canViewGroups)await loadVdcGroups();});
 $("#membersList").addEventListener("click",e=>{const b=e.target.closest("[data-open-member]");if(b)openMembershipProfile(b.dataset.openMember);});
