@@ -1925,7 +1925,7 @@ $("#confirmTransactionDecision")?.addEventListener("click", async () => {
     message.textContent = "A written rejection reason is required.";
     return;
   }
-  button.disabled = true;
+  if(!beginAction(button,action.includes("reject")?"Rejecting…":action==="verify"?"Verifying…":action==="approve"?"Approving…":"Posting…"))return;
   message.textContent = "Recording action securely...";
   try {
     let result;
@@ -1959,11 +1959,13 @@ $("#confirmTransactionDecision")?.addEventListener("click", async () => {
       .select("*").eq("transaction_id", transactionId).eq("event_type", eventType)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     $("#financeTransactionsMessage").textContent = "Action recorded successfully. " + (receipt?.receipt_number ? "Receipt: " + receipt.receipt_number : "Receipt saved in the transaction receipt register.");
+    finishAction(button,"success","Financial action confirmed and recorded.");
     if (receipt) await openFinancialTransactionReceipt(receipt);
   } catch (error) {
     message.textContent = "Action was not recorded: " + (error?.message || String(error));
+    finishAction(button,"error","Financial action not recorded. "+(error?.message||String(error)));
   } finally {
-    button.disabled = false;
+    if(button.dataset.actionBusy==="true")finishAction(button,"error","Financial action did not complete. Please review the message and retry.");
   }
 });
 
