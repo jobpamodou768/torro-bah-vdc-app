@@ -633,3 +633,9 @@ body>*{position:relative;z-index:1}
 #toast[data-state="error"]{border-left:4px solid #c43b3b}
 #toast[data-state="pending"]{border-left:4px solid #b7791f}
 button[aria-busy="true"]{cursor:progress;opacity:.82}
+
+/* Membership card history: make the reopen action unmistakable on mobile and desktop. */
+#membershipCardHistory .membership-card-history-item{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;min-width:0}
+#membershipCardHistory .membership-card-history-details{display:block;min-width:0;overflow-wrap:anywhere}
+#membershipCardHistory .membership-card-history-details strong{display:block;font-size:14px;line-height:1.4}
+#membershipCardHistory .membership-card-open-button{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-height:46px;padding:12px 14px;background:var(--green)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:14px;font-weight:800;white-space:normal}
