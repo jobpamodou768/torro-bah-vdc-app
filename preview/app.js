@@ -791,7 +791,7 @@ $("#printMembershipRegisterBtn").addEventListener("click",()=>{
  const statusFilter=$("#membershipStatusFilter")?.value||"all";
  const categoryFilter=$("#membershipCategoryFilter")?.value||"all";
  const rows=membershipMembers.filter(m=>{
-  const searchable=[m.full_name,m.membership_id,m.category,m.status].join(" ").toLowerCase();
+  const searchable=[m.full_name,m.membership_id,m.phone,m.email,m.category,m.status].join(" ").toLowerCase();
   return searchable.includes(q)&&(statusFilter==="all"||m.status===statusFilter)&&(categoryFilter==="all"||m.category===categoryFilter);
  });
  if(!rows.length){$("#membershipMessage").textContent="There are no member records matching the current filters to print.";return;}
