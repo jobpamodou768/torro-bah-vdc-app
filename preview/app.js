@@ -465,8 +465,19 @@ async function openMembershipProfile(memberId){
  $("#memberProfilePositions").innerHTML=appointments.length?appointments.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.roles?.role_name||x.vdc_custom_positions?.position_name||"Position unavailable")+'</strong><small>'+escapeHtml(x.status)+' • '+escapeHtml(x.start_date||"Date unavailable")+(x.end_date?" to "+escapeHtml(x.end_date):"")+'</small>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+(x.approval_notes?'<p>'+escapeHtml(x.approval_notes)+'</p>':'')+'</article>').join(""):'<p class="empty-state">No officer appointments are recorded for this member.</p>';
  const groupRows=vdcGroupMemberships.filter(x=>x.member_id===memberId);
  $("#memberProfileGroups").innerHTML=groupRows.length?groupRows.map(x=>{const g=vdcGroups.find(y=>y.id===x.group_id);return '<article class="record-card"><strong>'+escapeHtml(g?.group_name||"Group unavailable")+'</strong><small>'+escapeHtml(x.position||"Member")+' • '+escapeHtml(x.approval_status)+'</small><p class="hint">Start: '+escapeHtml(x.start_date||"—")+' • End: '+escapeHtml(x.end_date||"Not specified")+'</p></article>';}).join(""):'<p class="empty-state">No group affiliations are recorded for this member.</p>';
- if(canManageMembership||canApproveMembership){const audit=await supabaseClient.from("membership_audit_logs").select("action,details,created_at,actor_user_id").eq("member_id",memberId).order("created_at",{ascending:false}).limit(20);$("#memberProfileHistory").innerHTML=!audit.error&&audit.data?.length?audit.data.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.action.replace(/_/g," "))+'</strong><small>'+escapeHtml(new Date(x.created_at).toLocaleString())+'</small><p>'+escapeHtml(JSON.stringify(x.details||{}))+'</p></article>').join(""):'<p class="empty-state">No profile change history is available.</p>';}else{$("#memberProfileHistory").innerHTML='<p class="hint">Profile change history is restricted to authorised reviewers.</p>';}
- $("#memberProfileEditSection").hidden=!canManageMembership;
+ if(canManageMembership||canApproveMembership){
+  const audit=await supabaseClient.from("membership_audit_logs").select("action,details,created_at").eq("member_id",memberId).order("created_at",{ascending:false}).limit(20);
+  const fieldNames={full_name:"Full name",phone:"Phone number",email:"Email address",category:"Membership category",status:"Membership status",residential_status:"Residential status",current_residence:"Current residence",residence_district:"District",residence_region:"Region",residence_country:"Country",village_connection:"Connection to Torro Bah",photo_path:"Member photograph",photo_uploaded_at:"Photograph record"};
+  $("#memberProfileHistory").innerHTML=!audit.error&&audit.data?.length?audit.data.map(x=>{
+   const details=x.details||{},keys=Object.keys(details),action=String(x.action||"").toLowerCase();
+   let summary=action.includes("created")?"Member record created.":keys.some(k=>k==="photo_path"||k==="photo_uploaded_at")?"Member photograph uploaded or replaced.":keys.length?"Updated: "+keys.map(k=>fieldNames[k]||"Member information").filter((v,i,a)=>a.indexOf(v)===i).join(", "):"Member record activity recorded.";
+   return '<article class="record-card"><strong>'+escapeHtml(summary)+'</strong><small>'+escapeHtml(new Date(x.created_at).toLocaleString())+'</small></article>';
+  }).join(""):'<p class="empty-state">No profile change history is available.</p>';
+ }else{$("#memberProfileHistory").innerHTML='<p class="hint">Profile change history is restricted to authorised reviewers.</p>';}
+ $("#memberProfileActions").hidden=!canManageMembership;
+ $("#memberProfileEditSection").hidden=true;
+ $("#toggleMemberProfileEditBtn").setAttribute("aria-expanded","false");
+ $("#toggleMemberProfileEditBtn").textContent="Manage member record";
  if(canManageMembership){$("#profilePhone").value=member.phone||"";$("#profileEmail").value=member.email||"";$("#profileResidentialStatus").value=member.residential_status||"";$("#profileCurrentResidence").value=member.current_residence||"";$("#profileResidenceDistrict").value=member.residence_district||"";$("#profileResidenceRegion").value=member.residence_region||"";$("#profileResidenceCountry").value=member.residence_country||"";$("#profileVillageConnection").value=member.village_connection||"";$("#memberPhotoFile").required=!hasPhoto;}
  $("#memberProfileMessage").textContent="Details are shown from the VDC register. Missing information is marked as not recorded; no details have been assumed.";
 }
@@ -693,6 +704,7 @@ $("#approveMembershipApplication").addEventListener("click",()=>recordMembership
 $("#rejectMembershipApplication").addEventListener("click",()=>recordMembershipDecision("rejected"));
 $("#officerAppointmentForm").addEventListener("submit",submitOfficerAppointment);
 $("#backToMemberRegisterBtn").addEventListener("click",closeMembershipProfile);
+$("#toggleMemberProfileEditBtn").addEventListener("click",()=>{if(!canManageMembership)return;const section=$("#memberProfileEditSection"),opening=section.hidden;section.hidden=!opening;$("#toggleMemberProfileEditBtn").setAttribute("aria-expanded",String(opening));$("#toggleMemberProfileEditBtn").textContent=opening?"Close member management":"Manage member record";});
 $("#memberProfileForm").addEventListener("submit",saveMemberProfile);
 $("#memberPhotoForm").addEventListener("submit",uploadMemberPhoto);
 $("#customPositionForm").addEventListener("submit",saveCustomPosition);
