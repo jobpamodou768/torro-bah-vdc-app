@@ -1242,6 +1242,7 @@ $("#cashbookForm")?.addEventListener("submit", async event => {
   if (!mayManageVdcCurrencies || !currentVdcId || !currentUser) return;
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
+  if(!confirmActionReview("Register cashbook",[["Name",$("#cashbookName").value.trim()],["Purpose",$("#cashbookPurpose").value.trim()],["Currency",$("#cashbookCurrency").value],["Opening balance",$("#cashbookOpeningBalance").value],["Opening date",$("#cashbookOpeningDate").value]]))return;
   const button = $("#saveCashbookBtn");
   if(!beginAction(button,"Saving…"))return;
   let error;
@@ -1288,6 +1289,7 @@ $("#bankAccountForm")?.addEventListener("submit", async event => {
     $("#financeAccountsMessage").textContent = "Complete the required bank account fields with a valid non-negative opening balance.";
     return;
   }
+  if(!confirmActionReview("Register bank account",Object.entries(values).map(([key,value])=>[key.replace(/_/g," "),value])))return;
   const button = $("#saveBankAccountBtn");
   if(!beginAction(button,"Saving…"))return;
   let error;
@@ -1337,6 +1339,7 @@ $("#enableCurrencyBtn")?.addEventListener("click", async () => {
   if (!mayManageVdcCurrencies || !currentVdcId) return;
   const code = $("#currencyCatalogSelect").value;
   if (!code) { currencyAdminMessage("There are no additional currencies to enable."); return; }
+  if(!confirmActionReview("Enable currency for this VDC",[["Currency",code]]))return;
   const button=$("#enableCurrencyBtn");if(!beginAction(button,"Saving…"))return;
   const { error } = await supabaseClient.from("vdc_enabled_currencies").upsert({
     vdc_id: currentVdcId, currency_code: code, is_enabled: true,
@@ -1355,6 +1358,7 @@ $("#saveMainCurrencyBtn")?.addEventListener("click", async () => {
     currencyAdminMessage("Choose a currency that is already enabled for this VDC.");
     return;
   }
+  if(!confirmActionReview("Set VDC main currency",[["Main currency",code],["Effect","This becomes the default currency for VDC financial records"]]))return;
   const button=$("#saveMainCurrencyBtn");if(!beginAction(button,"Saving…"))return;
   const { error } = await supabaseClient.from("vdc_currency_settings").upsert({
     vdc_id: currentVdcId, main_currency: code, updated_by: currentUser.id,
@@ -1376,6 +1380,7 @@ $("#saveExchangeRateBtn")?.addEventListener("click", async () => {
     currencyAdminMessage("Choose two different enabled currencies and provide a positive rate, effective date/time and rate source.");
     return;
   }
+  if(!confirmActionReview("Record exchange rate",[["Source currency",source],["Target currency",target],["Rate",rate],["Effective date/time",effective],["Rate source",rateSource],["Reference",$("#exchangeRateReference").value.trim()]]))return;
   const button=$("#saveExchangeRateBtn");if(!beginAction(button,"Saving…"))return;
   const { error } = await supabaseClient.from("vdc_exchange_rates").insert({
     vdc_id: currentVdcId, source_currency: source, target_currency: target,
