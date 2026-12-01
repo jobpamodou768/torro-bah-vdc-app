@@ -366,18 +366,19 @@ let canViewGroups=false,canManageGroups=false,canApproveGroupAppointments=false;
 let vdcGroups=[],vdcGroupMemberships=[];
 let selectedVdcGroupId=null;
 
-async function membershipPermission(permission){
- if(!currentVdcId)return false;
- const {data,error}=await supabaseClient.rpc("has_vdc_permission",{requested_permission:permission,target_vdc_id:currentVdcId});
- return !error&&data===true;
-}
 async function initializeMembershipPanel(){
  if(!currentVdcId){$("#membershipMessage").textContent="Your VDC could not be identified.";return;}
  $("#groupsMessage").textContent="Checking group permissions...";
- const [view,manage,approve,groupView,groupManage,groupApprove]=await Promise.all([
-  membershipPermission("view_members"),membershipPermission("manage_members"),membershipPermission("approve_members"),
-  membershipPermission("view_groups"),membershipPermission("manage_groups"),membershipPermission("approve_group_appointments")
- ]);
+ const {data:permissionRows,error:permissionError}=await supabaseClient.rpc("get_my_vdc_permissions",{target_vdc_id:currentVdcId});
+ if(permissionError){
+  console.error("VDC permission loading failed",permissionError);
+  $("#groupsMessage").textContent="Group permissions could not be checked: "+permissionError.message;
+  $("#membershipMessage").textContent="Membership permissions could not be checked: "+permissionError.message;
+  return;
+ }
+ const granted=new Set((permissionRows||[]).map(row=>row.permission_code));
+ const view=granted.has("view_members"),manage=granted.has("manage_members"),approve=granted.has("approve_members");
+ const groupView=granted.has("view_groups"),groupManage=granted.has("manage_groups"),groupApprove=granted.has("approve_group_appointments");
  canViewGroups=groupView;canManageGroups=groupManage;canApproveGroupAppointments=groupApprove;
  const groupsTab=document.querySelector('[data-membership-page="groups"]');
  if(groupsTab) groupsTab.hidden=!groupView;
