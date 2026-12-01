@@ -718,17 +718,24 @@ async function loadVdcGroups(){
  message.textContent="VDC group register loaded. Group membership appointments require independent Chairperson approval.";
 }
 async function saveVdcGroupDetails(event){
- event.preventDefault();if(!canManageGroups||!selectedVdcGroupId)return;
+ event?.preventDefault?.();
+ const message=$("#groupsMessage"),form=$("#vdcGroupEditForm"),button=$("#saveVdcGroupChangesBtn");
+ if(!canManageGroups||!selectedVdcGroupId){message.textContent="Your account does not currently have permission to manage VDC groups.";return;}
  const name=$("#groupEditName").value.trim();
- if(!name){$("#groupsMessage").textContent="Enter a group name.";return;}
- if(vdcGroups.some(g=>g.id!==selectedVdcGroupId&&g.group_name.trim().toLowerCase()===name.toLowerCase())){$("#groupsMessage").textContent="Another group already uses that name.";return;}
- const button=$("#vdcGroupEditForm").querySelector('button[type="submit"]');button.disabled=true;
+ if(!name){message.textContent="Enter a group name before saving.";$("#groupEditName").focus();return;}
+ if(vdcGroups.some(g=>g.id!==selectedVdcGroupId&&g.group_name.trim().toLowerCase()===name.toLowerCase())){message.textContent="Another group already uses that name.";return;}
  const payload={group_name:name,group_category:$("#groupEditCategory").value,description:$("#groupEditDescription").value.trim()||null,mandate:$("#groupEditMandate").value.trim()||null,date_established:$("#groupEditEstablished").value||null,status:$("#groupEditStatus").value};
- const {data,error}=await supabaseClient.from("vdc_groups").update(payload).eq("id",selectedVdcGroupId).eq("vdc_id",currentVdcId).select("id").maybeSingle();
- button.disabled=false;
- if(error||!data){$("#groupsMessage").textContent="Group details were not saved: "+(error?.message||"No matching authorised group record was updated.");return;}
- $("#groupsMessage").textContent="Group details updated. Existing membership history has been preserved.";
- await loadVdcGroups();renderVdcGroupDetail(selectedVdcGroupId);
+ if(!payload.group_category||!payload.status){message.textContent="Please select a valid group type and status.";return;}
+ button.disabled=true;message.textContent="Saving group details...";
+ try{
+  const {data,error}=await supabaseClient.from("vdc_groups").update(payload).eq("id",selectedVdcGroupId).eq("vdc_id",currentVdcId).select("id").maybeSingle();
+  if(error||!data){message.textContent="Group details were not saved: "+(error?.message||"No matching authorised group record was updated.");return;}
+  message.textContent="Group details updated successfully. Existing membership history has been preserved.";
+  await loadVdcGroups();renderVdcGroupDetail(selectedVdcGroupId);
+ }catch(error){
+  console.error("Group details save failed",error);
+  message.textContent="Group details could not be saved: "+(error?.message||String(error));
+ }finally{button.disabled=false;}
 }
 function renderVdcGroupDetail(groupId){
  const group=vdcGroups.find(g=>g.id===groupId);if(!group)return;selectedVdcGroupId=groupId;
@@ -807,7 +814,7 @@ async function decideGroupMembership(id,decision,button){
  $("#groupsMessage").textContent="Group appointment "+decision+". Decision recorded.";await loadVdcGroups();
 }
 $("#vdcGroupForm").addEventListener("submit",createVdcGroup);
-$("#vdcGroupEditForm").addEventListener("submit",saveVdcGroupDetails);
+$("#saveVdcGroupChangesBtn").addEventListener("click",saveVdcGroupDetails);
 $("#groupMemberType").addEventListener("change",syncGroupMemberType);
 $("#vdcGroupMemberForm").addEventListener("submit",submitGroupMembership);
 document.addEventListener("click",async e=>{
