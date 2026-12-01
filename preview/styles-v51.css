@@ -628,3 +628,8 @@ body>*{position:relative;z-index:1}
  body.printing-membership-register #membershipRegisterPrint tr{break-inside:avoid}
  body.printing-membership-register #membershipRegisterPrint .membership-print-footnote{margin-top:16px;font-size:8pt;color:#56645a}
 }
+/* Consistent action feedback states */
+#toast[data-state="success"]{border-left:4px solid #23864b}
+#toast[data-state="error"]{border-left:4px solid #c43b3b}
+#toast[data-state="pending"]{border-left:4px solid #b7791f}
+button[aria-busy="true"]{cursor:progress;opacity:.82}
