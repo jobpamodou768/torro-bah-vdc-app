@@ -1291,9 +1291,9 @@ async function loadVdcExchangeRates() {
 
 $("#enableCurrencyBtn")?.addEventListener("click", async () => {
   if (!mayManageVdcCurrencies || !currentVdcId) return;
-  const button=$("#enableCurrencyBtn");if(!beginAction(button,"Saving…"))return;
   const code = $("#currencyCatalogSelect").value;
   if (!code) { currencyAdminMessage("There are no additional currencies to enable."); return; }
+  const button=$("#enableCurrencyBtn");if(!beginAction(button,"Saving…"))return;
   const { error } = await supabaseClient.from("vdc_enabled_currencies").upsert({
     vdc_id: currentVdcId, currency_code: code, is_enabled: true,
     enabled_by: currentUser.id, enabled_at: new Date().toISOString(),
@@ -1306,12 +1306,12 @@ $("#enableCurrencyBtn")?.addEventListener("click", async () => {
 
 $("#saveMainCurrencyBtn")?.addEventListener("click", async () => {
   if (!mayManageVdcCurrencies || !currentVdcId) return;
-  const button=$("#saveMainCurrencyBtn");if(!beginAction(button,"Saving…"))return;
   const code = $("#mainCurrencySelect").value;
   if (!code || !vdcEnabledCurrencies.some(e => e.currency_code === code)) {
     currencyAdminMessage("Choose a currency that is already enabled for this VDC.");
     return;
   }
+  const button=$("#saveMainCurrencyBtn");if(!beginAction(button,"Saving…"))return;
   const { error } = await supabaseClient.from("vdc_currency_settings").upsert({
     vdc_id: currentVdcId, main_currency: code, updated_by: currentUser.id,
     updated_at: new Date().toISOString()
@@ -1323,7 +1323,6 @@ $("#saveMainCurrencyBtn")?.addEventListener("click", async () => {
 
 $("#saveExchangeRateBtn")?.addEventListener("click", async () => {
   if (!mayManageVdcCurrencies || !currentVdcId) return;
-  const button=$("#saveExchangeRateBtn");if(!beginAction(button,"Saving…"))return;
   const source = $("#rateSourceCurrency").value;
   const target = $("#rateTargetCurrency").value;
   const rate = Number($("#exchangeRateValue").value);
@@ -1333,6 +1332,7 @@ $("#saveExchangeRateBtn")?.addEventListener("click", async () => {
     currencyAdminMessage("Choose two different enabled currencies and provide a positive rate, effective date/time and rate source.");
     return;
   }
+  const button=$("#saveExchangeRateBtn");if(!beginAction(button,"Saving…"))return;
   const { error } = await supabaseClient.from("vdc_exchange_rates").insert({
     vdc_id: currentVdcId, source_currency: source, target_currency: target,
     rate, effective_at: new Date(effective).toISOString(), rate_source: rateSource,
