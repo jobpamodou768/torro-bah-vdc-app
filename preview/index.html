@@ -247,6 +247,7 @@
               <div class="field"><label for="vdcGroupCategory">Group type *</label><select id="vdcGroupCategory" required><option value="committee">Committee</option><option value="community_group">Community group</option><option value="development_association">Development association</option><option value="working_group">Working group</option><option value="other">Other</option></select></div>
               <div class="field full"><label for="vdcGroupDescription">Description</label><textarea id="vdcGroupDescription" rows="2" maxlength="1000"></textarea></div>
               <div class="field full"><label for="vdcGroupMandate">Mandate / responsibilities</label><textarea id="vdcGroupMandate" rows="3" maxlength="2000"></textarea></div>
+              <div class="field"><label for="vdcGroupEstablished">Date established (optional)</label><input id="vdcGroupEstablished" type="date"></div>
             </div>
             <div class="form-actions"><button type="submit" class="secondary">Save group</button></div>
           </form>
@@ -254,17 +255,19 @@
 
         </section>
         <section class="group-workspace">
-          <div class="appointment-section-heading"><span class="step-number">2</span><div><h4>Add a member to a group</h4><p>Only approved VDC members can be selected. Every proposed group appointment is sent for the Chairperson’s independent decision.</p></div></div>
+          <div class="appointment-section-heading"><span class="step-number">2</span><div><h4>Add a member to a group</h4><p>Record a formal VDC member or a community participant. Every proposed group appointment is sent for the Chairperson’s independent decision.</p></div></div>
           <form id="vdcGroupMemberForm" class="record-form" hidden>
             <div class="form-grid">
               <div class="field"><label for="groupMemberGroup">Group *</label><select id="groupMemberGroup" required></select></div>
-              <div class="field"><label for="groupMemberPerson">Approved VDC member *</label><select id="groupMemberPerson" required></select></div>
+              <div class="field"><label for="groupMemberType">Person type *</label><select id="groupMemberType"><option value="vdc_member">Approved VDC member</option><option value="community_participant">Community participant (not a VDC member)</option></select></div>
+              <div class="field" id="groupMemberPersonField"><label for="groupMemberPerson">Approved VDC member *</label><select id="groupMemberPerson" required></select></div>
+              <div class="field" id="groupExternalMemberField" hidden><label for="groupExternalMemberName">Community participant name *</label><input id="groupExternalMemberName" maxlength="180" placeholder="Enter the person's full name"></div>
               <div class="field"><label for="groupMemberPosition">Group title / responsibility</label><input id="groupMemberPosition" maxlength="120" value="Member" placeholder="e.g. Chairperson, Secretary, Member"></div>
               <div class="field"><label for="groupMemberStartDate">Start date *</label><input id="groupMemberStartDate" type="date" required></div>
               <div class="field"><label for="groupMemberEndDate">End date (optional)</label><input id="groupMemberEndDate" type="date"></div>
               <div class="field full"><label for="groupMemberNotes">Notes / resolution reference</label><textarea id="groupMemberNotes" rows="2" maxlength="1000"></textarea></div>
             </div>
-            <div class="notice">This records group affiliation only. It does not grant access to financial records, administration tools or other app permissions.</div>
+            <div class="notice">Group affiliation does not create formal VDC membership or an app account, and does not grant access to financial records, administration tools or other permissions.</div>
             <div class="form-actions"><button type="submit" class="primary">Submit group appointment for approval</button></div>
           </form>
         </section>
@@ -276,7 +279,27 @@
           <div id="groupHistoryList" class="records-list"></div>
         </section>
       </section>
-<section id="groupDetailPage" class="group-detail-page module-subpage" hidden aria-live="polite"><div class="membership-page-heading"><div><p class="eyebrow">GROUP OVERVIEW</p><h3 id="groupDetailPageTitle">Group details</h3><p class="hint">Basic information and responsibilities of this VDC group.</p></div></div><button type="button" id="backToGroupsBtn" class="secondary group-back-button">← Back to Groups & Committees</button><div id="groupDetailSummary" class="group-detail-summary"></div><button type="button" id="viewGroupMembersBtn" class="primary group-view-members-button">View Members & Membership Records</button></section><section id="groupMembersPage" class="group-detail-page module-subpage" hidden aria-live="polite"><div class="membership-page-heading"><div><p class="eyebrow">GROUP MEMBERS</p><h3 id="groupMembersPageTitle">Group members</h3><p class="hint">Current members, their responsibilities and membership history.</p></div></div><button type="button" id="backToGroupDetailsBtn" class="secondary group-back-button">← Back to Group Details</button><div class="group-member-page-count" id="groupMembersPageCount"></div><section class="group-detail-section"><h4>Current approved members</h4><div id="groupDetailMembers" class="records-list"></div></section><section class="group-detail-section"><h4>Membership history</h4><div id="groupDetailHistory" class="records-list"></div></section><button type="button" id="addMemberToCurrentGroupBtn" class="primary group-add-member-button">Add a member to this group</button></section>
+<section id="groupDetailPage" class="group-detail-page module-subpage" hidden aria-live="polite">
+ <div class="membership-page-heading"><div><p class="eyebrow">GROUP OVERVIEW</p><h3 id="groupDetailPageTitle">Group details</h3><p class="hint">Basic information and responsibilities of this VDC group.</p></div></div>
+ <button type="button" id="backToGroupsBtn" class="secondary group-back-button">← Back to Groups & Committees</button>
+ <div id="groupDetailSummary" class="group-detail-summary"></div>
+ <section id="groupEditSection" class="group-detail-section" hidden>
+  <h4>Manage group record</h4>
+  <form id="vdcGroupEditForm" class="record-form">
+   <div class="form-grid">
+    <div class="field"><label for="groupEditName">Group name *</label><input id="groupEditName" maxlength="140" required></div>
+    <div class="field"><label for="groupEditCategory">Group type *</label><select id="groupEditCategory" required><option value="executive_committee">Executive committee</option><option value="organisers_group">Organisers group</option><option value="committee">Committee</option><option value="community_group">Community group</option><option value="development_association">Development association</option><option value="working_group">Working group</option><option value="other">Other</option></select></div>
+    <div class="field full"><label for="groupEditDescription">Description</label><textarea id="groupEditDescription" rows="2" maxlength="1000"></textarea></div>
+    <div class="field full"><label for="groupEditMandate">Mandate / responsibilities</label><textarea id="groupEditMandate" rows="3" maxlength="2000"></textarea></div>
+    <div class="field"><label for="groupEditEstablished">Date established</label><input id="groupEditEstablished" type="date"></div>
+    <div class="field"><label for="groupEditStatus">Group status</label><select id="groupEditStatus"><option value="active">Active</option><option value="inactive">Inactive</option><option value="dissolved">Dissolved</option></select></div>
+   </div>
+   <p class="hint">Changing a group's status does not delete its membership records or history. Inactive and dissolved groups cannot receive new appointments.</p>
+   <div class="form-actions"><button type="submit" class="primary">Save group changes</button></div>
+  </form>
+ </section>
+ <button type="button" id="viewGroupMembersBtn" class="primary group-view-members-button">View Members & Membership Records</button>
+</section><section id="groupMembersPage" class="group-detail-page module-subpage" hidden aria-live="polite"><div class="membership-page-heading"><div><p class="eyebrow">GROUP MEMBERS</p><h3 id="groupMembersPageTitle">Group members</h3><p class="hint">Current members, their responsibilities and membership history.</p></div></div><button type="button" id="backToGroupDetailsBtn" class="secondary group-back-button">← Back to Group Details</button><div class="group-member-page-count" id="groupMembersPageCount"></div><section class="group-detail-section"><h4>Current approved members</h4><div id="groupDetailMembers" class="records-list"></div></section><section class="group-detail-section"><h4>Membership history</h4><div id="groupDetailHistory" class="records-list"></div></section><button type="button" id="addMemberToCurrentGroupBtn" class="primary group-add-member-button">Add a member to this group</button></section>
 
 
       <section id="membershipCardsSection" class="module-subpage" hidden>
