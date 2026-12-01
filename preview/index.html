@@ -160,9 +160,11 @@
       </nav>
 
       <section id="membershipRegisterSection" class="module-subpage">
-        <div class="section-heading">
+        <div class="section-heading membership-register-heading">
           <div><h3>Membership register</h3><p class="hint">A complete register of member records, including their current membership status.</p></div>
+          <button type="button" id="printMembershipRegisterBtn" class="secondary">Print / Save register PDF</button>
         </div>
+        <section id="membershipRegisterPrint" class="membership-register-print" hidden aria-label="Printable membership register"></section>
         <div class="membership-register-summary" aria-live="polite">
           <div><strong id="memberTotalCount">0</strong><span>Total records</span></div>
           <div><strong id="memberApprovedCount">0</strong><span>Approved</span></div>
