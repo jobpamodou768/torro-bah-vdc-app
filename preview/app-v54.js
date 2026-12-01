@@ -749,7 +749,6 @@ function renderVdcGroupDetail(groupId){
  $("#groupEditMandate").value=group.mandate||"";
  $("#groupEditEstablished").value=group.date_established||"";
  $("#groupEditStatus").value=group.status||"active";
- const saveButton=$("#saveVdcGroupChangesBtn");if(saveButton)saveButton.onclick=event=>{event.preventDefault();saveVdcGroupDetails(event);};
  const editForm=$("#vdcGroupEditForm");if(editForm)editForm.onsubmit=event=>{event.preventDefault();saveVdcGroupDetails(event);};
  $("#membershipGroupsSection").hidden=true;$("#groupMembersPage").hidden=true;$("#membership .module-subnav").hidden=true;$("#groupDetailPage").hidden=false;
  $("#groupDetailPageTitle").textContent=group.group_name;$("#viewGroupMembersBtn").textContent="View Members & Membership Records";
