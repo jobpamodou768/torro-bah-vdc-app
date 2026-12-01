@@ -158,9 +158,26 @@
 
       <section id="membershipRegisterSection" class="module-subpage">
         <div class="section-heading">
-          <div><h3>Membership register</h3><p class="hint">Approved members and their permanent membership numbers.</p></div>
+          <div><h3>Membership register</h3><p class="hint">A complete register of member records, including their current membership status.</p></div>
         </div>
-        <input id="membershipSearch" type="search" placeholder="Search name, membership number, phone">
+        <div class="membership-register-summary" aria-live="polite">
+          <div><strong id="memberTotalCount">0</strong><span>Total records</span></div>
+          <div><strong id="memberApprovedCount">0</strong><span>Approved</span></div>
+          <div><strong id="memberPendingCount">0</strong><span>Pending</span></div>
+          <div><strong id="memberOtherCount">0</strong><span>Other status</span></div>
+        </div>
+        <p class="membership-role-note">Designated VDC positions are recorded separately from app permissions. Future changes to the VDC structure will preserve previous appointments and their history.</p>
+        <div class="membership-register-filters">
+          <input id="membershipSearch" type="search" placeholder="Search name, membership number, phone or email" aria-label="Search membership register">
+          <label for="membershipStatusFilter" class="sr-only">Filter by membership status</label>
+          <select id="membershipStatusFilter" aria-label="Filter by membership status">
+            <option value="all">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option><option value="suspended">Suspended</option><option value="deactivated">Deactivated</option>
+          </select>
+          <label for="membershipCategoryFilter" class="sr-only">Filter by member category</label>
+          <select id="membershipCategoryFilter" aria-label="Filter by member category">
+            <option value="all">All categories</option><option value="resident_community_member">Resident community member</option><option value="non_resident_community_member">Non-resident community member</option><option value="vdc_executive_member">VDC executive member</option><option value="departmental_officer">Departmental officer</option>
+          </select>
+        </div>
         <div id="membersList" class="records-list"></div>
       </section>
 
