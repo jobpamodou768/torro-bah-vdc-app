@@ -786,6 +786,25 @@ async function decideOfficerAppointment(id,decision,button){
 $("#refreshMembershipBtn").addEventListener("click",async()=>{await Promise.all([loadMembershipMembers(),loadMembershipApplications(),loadMembershipRoles(),loadOfficerAssignments()]);if(canViewGroups)await loadVdcGroups();});
 $("#membersList").addEventListener("click",e=>{const b=e.target.closest("[data-open-member]");if(b)openMembershipProfile(b.dataset.openMember);});
 $("#membershipSearch").addEventListener("input",renderMembershipMembers); $("#membershipStatusFilter").addEventListener("change",renderMembershipMembers); $("#membershipCategoryFilter").addEventListener("change",renderMembershipMembers);
+$("#printMembershipRegisterBtn").addEventListener("click",()=>{
+ const q=(($("#membershipSearch")?.value)||"").trim().toLowerCase();
+ const statusFilter=$("#membershipStatusFilter")?.value||"all";
+ const categoryFilter=$("#membershipCategoryFilter")?.value||"all";
+ const rows=membershipMembers.filter(m=>{
+  const searchable=[m.full_name,m.membership_id,m.category,m.status].join(" ").toLowerCase();
+  return searchable.includes(q)&&(statusFilter==="all"||m.status===statusFilter)&&(categoryFilter==="all"||m.category===categoryFilter);
+ });
+ if(!rows.length){$("#membershipMessage").textContent="There are no member records matching the current filters to print.";return;}
+ const report=$("#membershipRegisterPrint");
+ const date=new Date().toLocaleString();
+ const safe=escapeHtml;
+ report.innerHTML='<div class="membership-print-brand"><img src="assets/torro-bah-vdc-icon.svg" alt=""><div><h1>TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</h1><p>Membership Register • Lower Baddib District • North Bank Region, The Gambia</p></div></div><div class="membership-print-meta"><strong>Membership register</strong><span>Generated: '+safe(date)+'</span><span>Records shown: '+rows.length+'</span></div><table><thead><tr><th>No.</th><th>Member name</th><th>Membership number</th><th>Category</th><th>Status</th></tr></thead><tbody>'+rows.map((m,i)=>'<tr><td>'+String(i+1)+'</td><td>'+safe(m.full_name||"")+'</td><td>'+safe(m.membership_id||"Pending")+'</td><td>'+safe(String(m.category||"Not recorded").replace(/_/g," "))+'</td><td>'+safe(m.status||"Unknown")+'</td></tr>').join("")+'</tbody></table><p class="membership-print-footnote">Confidential VDC administrative record. This printout intentionally excludes personal phone numbers, email addresses and residential details.</p>';
+ document.body.classList.add("printing-membership-register");
+ const cleanup=()=>{document.body.classList.remove("printing-membership-register");window.removeEventListener("afterprint",cleanup);};
+ window.addEventListener("afterprint",cleanup);
+ window.print();
+ setTimeout(cleanup,1500);
+});
 $("#newMembershipApplicationBtn").addEventListener("click",()=>{$("#membershipApplicationForm").reset();$("#membershipApplicationDialog").showModal();});
 $("#closeMembershipApplication").addEventListener("click",()=>$("#membershipApplicationDialog").close());
 $("#cancelMembershipApplication").addEventListener("click",()=>$("#membershipApplicationDialog").close());
