@@ -822,6 +822,8 @@ $("#groupMemberType").addEventListener("change",syncGroupMemberType);
 $("#vdcGroupMemberForm").addEventListener("submit",submitGroupMembership);
 document.addEventListener("click",async e=>{
  const target=e.target instanceof Element?e.target:null;if(!target)return;
+ const saveGroup=target.closest("#saveVdcGroupChangesBtn");
+ if(saveGroup){e.preventDefault();e.stopPropagation();await saveVdcGroupDetails(e);return;}
  const open=target.closest("#membershipGroupsSection [data-open-group]");
  if(open){e.preventDefault();renderVdcGroupDetail(open.dataset.openGroup);return;}
  if(target.closest("#backToGroupsBtn")){e.preventDefault();closeVdcGroupDetail();return;}
