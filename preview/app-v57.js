@@ -1350,11 +1350,12 @@ $("#enableCurrencyBtn")?.addEventListener("click", async () => {
   if (!code) { currencyAdminMessage("There are no additional currencies to enable."); return; }
   if(!confirmActionReview("Enable currency for this VDC",[["Currency",code]]))return;
   const button=$("#enableCurrencyBtn");if(!beginAction(button,"Saving…"))return;
-  const { error } = await supabaseClient.from("vdc_enabled_currencies").upsert({
+  let currencySave; try { currencySave = await supabaseClient.from("vdc_enabled_currencies").upsert({
     vdc_id: currentVdcId, currency_code: code, is_enabled: true,
     enabled_by: currentUser.id, enabled_at: new Date().toISOString(),
     disabled_by: null, disabled_at: null
-  }, { onConflict: "vdc_id,currency_code" });
+  }, { onConflict: "vdc_id,currency_code" }); } catch(requestError) { const detail=requestError?.message||String(requestError); currencyAdminMessage("Currency was not enabled: "+detail); finishAction(button,"error","Currency was not enabled. "+detail); return; }
+  const { error } = currencySave;
   if (error) { currencyAdminMessage("Currency was not enabled: " + error.message);finishAction(button,"error","Currency was not enabled. "+error.message); return; }
   currencyAdminMessage(code + " enabled for this VDC.");finishAction(button,"success",code+" enabled successfully.");
   await initializeVdcCurrencyAdmin();
@@ -1369,10 +1370,11 @@ $("#saveMainCurrencyBtn")?.addEventListener("click", async () => {
   }
   if(!confirmActionReview("Set VDC main currency",[["Main currency",code],["Effect","This becomes the default currency for VDC financial records"]]))return;
   const button=$("#saveMainCurrencyBtn");if(!beginAction(button,"Saving…"))return;
-  const { error } = await supabaseClient.from("vdc_currency_settings").upsert({
+  let currencySave; try { currencySave = await supabaseClient.from("vdc_currency_settings").upsert({
     vdc_id: currentVdcId, main_currency: code, updated_by: currentUser.id,
     updated_at: new Date().toISOString()
-  }, { onConflict: "vdc_id" });
+  }, { onConflict: "vdc_id" }); } catch(requestError) { const detail=requestError?.message||String(requestError); currencyAdminMessage("Main currency was not saved: "+detail); finishAction(button,"error","Main currency was not saved. "+detail); return; }
+  const { error } = currencySave;
   if (error) { currencyAdminMessage("Main currency was not saved: " + error.message);finishAction(button,"error","Main currency was not saved. "+error.message); return; }
   currencyAdminMessage("VDC main currency saved as " + code + ".");finishAction(button,"success","Main currency saved successfully.");
   await initializeVdcCurrencyAdmin();
@@ -1391,12 +1393,13 @@ $("#saveExchangeRateBtn")?.addEventListener("click", async () => {
   }
   if(!confirmActionReview("Record exchange rate",[["Source currency",source],["Target currency",target],["Rate",rate],["Effective date/time",effective],["Rate source",rateSource],["Reference",$("#exchangeRateReference").value.trim()]]))return;
   const button=$("#saveExchangeRateBtn");if(!beginAction(button,"Saving…"))return;
-  const { error } = await supabaseClient.from("vdc_exchange_rates").insert({
+  let rateSave; try { rateSave = await supabaseClient.from("vdc_exchange_rates").insert({
     vdc_id: currentVdcId, source_currency: source, target_currency: target,
     rate, effective_at: new Date(effective).toISOString(), rate_source: rateSource,
     reference_note: $("#exchangeRateReference").value.trim() || null,
     recorded_by: currentUser.id
-  });
+  }); } catch(requestError) { const detail=requestError?.message||String(requestError); currencyAdminMessage("Exchange rate was not recorded: "+detail); finishAction(button,"error","Exchange rate was not recorded. "+detail); return; }
+  const { error } = rateSave;
   if (error) { currencyAdminMessage("Exchange rate was not recorded: " + error.message);finishAction(button,"error","Exchange rate was not recorded. "+error.message); return; }
   $("#exchangeRateValue").value = "";
   $("#exchangeRateSource").value = "";
@@ -2260,9 +2263,10 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
     budget_reference: $("#paymentBudgetReference").value.trim() || null
   };
 
-  const { error } = await supabaseClient
+  let requestSave; try { requestSave = await supabaseClient
     .from("financial_payment_requests")
-    .insert(payload);
+    .insert(payload); } catch(requestError) { const detail=requestError?.message||String(requestError); $("#financeMessage").textContent="The request was not saved: "+detail; finishAction(button,"error","Payment request not submitted. "+detail); return; }
+  const { error } = requestSave;
 
   if (error) {
     const errorMessage = error.code === "23505"
