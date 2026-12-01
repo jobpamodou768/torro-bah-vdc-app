@@ -577,3 +577,29 @@ body>*{position:relative;z-index:1}
  .membership-id-card{width:85.6mm!important;height:54mm!important;flex:0 0 85.6mm!important;border-radius:3mm!important;box-shadow:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .membership-id-header strong{font-size:7pt}.membership-id-emblem{width:8mm;height:8mm}.membership-id-front-body img{width:21mm;height:26mm}.membership-id-member strong{font-size:10pt}.membership-id-member span{font-size:6pt}.membership-id-member b{font-size:6pt}.membership-id-footer,.membership-id-back-footer{font-size:5pt}.membership-id-back-title{font-size:7pt}.membership-id-back-details span,.membership-id-back-details p{font-size:5pt}.membership-id-back-details strong{font-size:6pt}.membership-id-qr-wrap{width:24mm}.membership-id-qr-wrap canvas{width:21mm!important;height:21mm!important}
 }
+
+
+/* Privacy-conscious printable member register */
+.membership-register-heading{align-items:center;gap:12px}
+.membership-register-heading button{flex:0 0 auto;white-space:nowrap}
+.membership-register-print{display:none}
+@media(max-width:560px){.membership-register-heading{align-items:stretch;flex-direction:column}.membership-register-heading button{width:100%;min-height:44px}}
+@media print{
+ body.printing-membership-register>*{display:none!important}
+ body.printing-membership-register #appShell{display:block!important;position:static!important;max-width:none!important;margin:0!important;padding:0!important}
+ body.printing-membership-register #membership{display:block!important;position:static!important;margin:0!important;padding:0!important}
+ body.printing-membership-register #membershipRegisterSection{display:block!important}
+ body.printing-membership-register #membershipRegisterPrint{display:block!important;visibility:visible!important;position:static!important;width:100%!important;padding:0!important;margin:0!important;background:#fff!important;color:#17251d!important}
+ body.printing-membership-register #membershipRegisterPrint *{visibility:visible!important}
+ body.printing-membership-register #membershipCardVisual{display:none!important;visibility:hidden!important}
+ body.printing-membership-register #membershipRegisterPrint .membership-print-brand{display:flex;align-items:center;gap:14px;border-bottom:2px solid #174b38;padding-bottom:12px;margin-bottom:18px}
+ body.printing-membership-register #membershipRegisterPrint .membership-print-brand img{width:62px;height:62px;object-fit:contain}
+ body.printing-membership-register #membershipRegisterPrint h1{font-size:16pt;margin:0 0 5px;color:#174b38}
+ body.printing-membership-register #membershipRegisterPrint p{font-size:9pt;margin:0}
+ body.printing-membership-register #membershipRegisterPrint .membership-print-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;font-size:9pt}
+ body.printing-membership-register #membershipRegisterPrint table{width:100%;border-collapse:collapse;font-size:9pt}
+ body.printing-membership-register #membershipRegisterPrint th,body.printing-membership-register #membershipRegisterPrint td{border:1px solid #aebbb1;padding:7px;text-align:left;vertical-align:top}
+ body.printing-membership-register #membershipRegisterPrint th{background:#eaf1ec;color:#174b38}
+ body.printing-membership-register #membershipRegisterPrint tr{break-inside:avoid}
+ body.printing-membership-register #membershipRegisterPrint .membership-print-footnote{margin-top:16px;font-size:8pt;color:#56645a}
+}
