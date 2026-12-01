@@ -1291,6 +1291,7 @@ async function loadVdcExchangeRates() {
 
 $("#enableCurrencyBtn")?.addEventListener("click", async () => {
   if (!mayManageVdcCurrencies || !currentVdcId) return;
+  const button=$("#enableCurrencyBtn");if(!beginAction(button,"Saving…"))return;
   const code = $("#currencyCatalogSelect").value;
   if (!code) { currencyAdminMessage("There are no additional currencies to enable."); return; }
   const { error } = await supabaseClient.from("vdc_enabled_currencies").upsert({
@@ -1298,13 +1299,14 @@ $("#enableCurrencyBtn")?.addEventListener("click", async () => {
     enabled_by: currentUser.id, enabled_at: new Date().toISOString(),
     disabled_by: null, disabled_at: null
   }, { onConflict: "vdc_id,currency_code" });
-  if (error) { currencyAdminMessage("Currency was not enabled: " + error.message); return; }
-  currencyAdminMessage(code + " enabled for this VDC.");
+  if (error) { currencyAdminMessage("Currency was not enabled: " + error.message);finishAction(button,"error","Currency was not enabled. "+error.message); return; }
+  currencyAdminMessage(code + " enabled for this VDC.");finishAction(button,"success",code+" enabled successfully.");
   await initializeVdcCurrencyAdmin();
 });
 
 $("#saveMainCurrencyBtn")?.addEventListener("click", async () => {
   if (!mayManageVdcCurrencies || !currentVdcId) return;
+  const button=$("#saveMainCurrencyBtn");if(!beginAction(button,"Saving…"))return;
   const code = $("#mainCurrencySelect").value;
   if (!code || !vdcEnabledCurrencies.some(e => e.currency_code === code)) {
     currencyAdminMessage("Choose a currency that is already enabled for this VDC.");
@@ -1314,13 +1316,14 @@ $("#saveMainCurrencyBtn")?.addEventListener("click", async () => {
     vdc_id: currentVdcId, main_currency: code, updated_by: currentUser.id,
     updated_at: new Date().toISOString()
   }, { onConflict: "vdc_id" });
-  if (error) { currencyAdminMessage("Main currency was not saved: " + error.message); return; }
-  currencyAdminMessage("VDC main currency saved as " + code + ".");
+  if (error) { currencyAdminMessage("Main currency was not saved: " + error.message);finishAction(button,"error","Main currency was not saved. "+error.message); return; }
+  currencyAdminMessage("VDC main currency saved as " + code + ".");finishAction(button,"success","Main currency saved successfully.");
   await initializeVdcCurrencyAdmin();
 });
 
 $("#saveExchangeRateBtn")?.addEventListener("click", async () => {
   if (!mayManageVdcCurrencies || !currentVdcId) return;
+  const button=$("#saveExchangeRateBtn");if(!beginAction(button,"Saving…"))return;
   const source = $("#rateSourceCurrency").value;
   const target = $("#rateTargetCurrency").value;
   const rate = Number($("#exchangeRateValue").value);
@@ -1336,11 +1339,11 @@ $("#saveExchangeRateBtn")?.addEventListener("click", async () => {
     reference_note: $("#exchangeRateReference").value.trim() || null,
     recorded_by: currentUser.id
   });
-  if (error) { currencyAdminMessage("Exchange rate was not recorded: " + error.message); return; }
+  if (error) { currencyAdminMessage("Exchange rate was not recorded: " + error.message);finishAction(button,"error","Exchange rate was not recorded. "+error.message); return; }
   $("#exchangeRateValue").value = "";
   $("#exchangeRateSource").value = "";
   $("#exchangeRateReference").value = "";
-  currencyAdminMessage("Exchange rate recorded. Historical rates cannot be edited or deleted.");
+  currencyAdminMessage("Exchange rate recorded. Historical rates cannot be edited or deleted.");finishAction(button,"success","Exchange rate recorded successfully.");
   await loadVdcExchangeRates();
 });
 
