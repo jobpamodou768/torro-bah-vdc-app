@@ -650,11 +650,16 @@ async function issueMembershipCard(){
   $("#cardSampleWatermark").hidden=true;
   const verifyUrl=new URL("index.html",window.location.href);
   verifyUrl.searchParams.set("verify-card",issued.verification_token);
-  await QRCode.toCanvas($("#membershipCardQrCanvas"),verifyUrl.toString(),{width:132,margin:1,errorCorrectionLevel:"M"});
-  $("#cardQrCaption").textContent="Scan to verify membership";
+  try{
+   await QRCode.toCanvas($("#membershipCardQrCanvas"),verifyUrl.toString(),{width:132,margin:1,errorCorrectionLevel:"M"});
+   $("#cardQrCaption").textContent="Scan to verify membership";
+  }catch(qrError){
+   console.error("Card issued but QR rendering failed",qrError);
+   $("#cardQrCaption").textContent="Card issued; QR could not be displayed. Reload card history and contact the administrator.";
+  }
   $("#printMembershipCardBtn").hidden=false;
   message.textContent="Card issued successfully. It is recorded in the VDC card register. You can print it or save it as PDF.";
-  finishAction(button,"success","Membership card issued successfully.",{finalLabel:"Issued ✓",keepDisabled:true});
+  finishAction(button,"success","Membership card issued successfully.",{finalLabel:"Issued ✓"});
   await refreshMembershipCardHistory(selectedCardMemberId);
  }catch(error){
   console.error("Membership card issuance failed",error);
