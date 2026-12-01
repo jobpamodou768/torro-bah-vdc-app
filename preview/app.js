@@ -404,8 +404,92 @@ async function initializeMembershipPanel(){
  await loadOfficerAssignments();
 
 }
+
+async function loadMembershipApplications(){
+ const list=$("#membershipApplicationsList");
+ const {data,error}=await supabaseClient.from("membership_applications").select("id,full_name,phone,email,residential_status,current_residence,village_connection,category,application_status,submitted_at,rejection_reason,submitted_by").eq("vdc_id",currentVdcId).order("submitted_at",{ascending:false});
+ if(error){list.innerHTML='<p class="empty-state">Applications could not be loaded: '+escapeHtml(error.message)+'</p>';return;}
+ membershipApplications=data||[];membershipVerifications=[];
+ const ids=membershipApplications.map(x=>x.id);
+ if(ids.length){const v=await supabaseClient.from("membership_verifications").select("id,application_id,officer_role,decision,comments,verified_at,verified_by").in("application_id",ids).order("verified_at",{ascending:true});if(!v.error)membershipVerifications=v.data||[];}
+ list.innerHTML=membershipApplications.length?membershipApplications.map(x=>{const checks=membershipVerifications.filter(v=>v.application_id===x.id);return '<article class="record-card"><strong>'+escapeHtml(x.full_name)+'</strong><small>'+escapeHtml((x.category||"").replace(/_/g," "))+' • '+escapeHtml(x.application_status)+'</small><p class="hint">Submitted: '+escapeHtml(x.submitted_at?new Date(x.submitted_at).toLocaleString():"Unavailable")+' • Verifications: '+checks.length+'/2</p><button type="button" class="secondary" data-review-membership="'+escapeHtml(x.id)+'">Review application</button></article>';}).join(""):'<p class="empty-state">No membership applications are recorded.</p>';
+}
+async function openMembershipReview(id){
+ const app=membershipApplications.find(x=>x.id===id);if(!app)return;selectedMembershipApplicationId=id;
+ const rows=[["Applicant",app.full_name],["Phone",app.phone],["Email",app.email],["Category",app.category],["Residential status",app.residential_status],["Current residence",app.current_residence],["Village connection",app.village_connection],["Submitted",app.submitted_at?new Date(app.submitted_at).toLocaleString():"—"],["Status",app.application_status]];
+ $("#membershipReviewDetails").innerHTML=rows.map(([k,v])=>'<div><small>'+escapeHtml(k)+'</small><strong>'+escapeHtml(v||"—")+'</strong></div>').join("");
+ const checks=membershipVerifications.filter(v=>v.application_id===id);
+ $("#membershipVerificationStatus").innerHTML=checks.length?checks.map(v=>'<article class="record-card"><strong>'+escapeHtml(v.officer_role)+'</strong><small>'+escapeHtml(v.decision)+' • '+escapeHtml(v.verified_at?new Date(v.verified_at).toLocaleString():"")+'</small>'+(v.comments?'<p>'+escapeHtml(v.comments)+'</p>':'')+'</article>').join(""):'<p class="hint">No officer verifications have been recorded yet.</p>';
+ $("#membershipDecisionComments").value="";$("#membershipReviewMessage").textContent="The database enforces separate Secretary General and Chairperson verification.";
+ const pending=app.application_status==="pending";$("#approveMembershipApplication").hidden=!pending;$("#rejectMembershipApplication").hidden=!pending;$("#membershipReviewDialog").showModal();
+}
+async function recordMembershipDecision(decision){
+ if(!selectedMembershipApplicationId||!canApproveMembership)return;const comments=$("#membershipDecisionComments").value.trim();
+ if(decision==="rejected"&&!comments){$("#membershipReviewMessage").textContent="A written rejection reason is required.";return;}
+ const button=decision==="approved"?$("#approveMembershipApplication"):$("#rejectMembershipApplication");button.disabled=true;
+ const {data,error}=await supabaseClient.rpc("record_membership_verification",{p_application_id:selectedMembershipApplicationId,p_decision:decision,p_comments:comments||null});button.disabled=false;
+ if(error){$("#membershipReviewMessage").textContent="Decision not recorded: "+error.message;return;}
+ $("#membershipReviewMessage").textContent="Decision recorded. Current application status: "+data+".";await loadMembershipApplications();
+}
+async function loadMembershipRoles(){
+ const [{data:roles,error:roleError},{data:positions,error:positionError}]=await Promise.all([
+  supabaseClient.from("roles").select("id,role_code,role_name,description").eq("is_active",true).order("role_name"),
+  supabaseClient.from("vdc_custom_positions").select("id,position_name,description").eq("vdc_id",currentVdcId).eq("is_active",true).order("position_name")
+ ]);
+ if(roleError){$("#membershipMessage").textContent="Officer role list could not be loaded: "+roleError.message;return;}
+ membershipRoles=(roles||[]).filter(r=>!["system_admin","restricted_reviewer","general_member"].includes(r.role_code));membershipCustomPositions=positionError?[]:(positions||[]);
+ $("#appointmentRole").innerHTML=membershipRoles.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml(r.role_name)+'</option>').join("")||'<option value="">No standard roles available</option>';
+ $("#appointmentCustomPosition").innerHTML=membershipCustomPositions.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.position_name)+'</option>').join("")||'<option value="">No additional positions available</option>';
+}
+async function loadOfficerAssignments(){
+ const {data,error}=await supabaseClient.from("vdc_officer_appointments").select("id,member_id,role_id,custom_position_id,start_date,end_date,appointment_reference,notes,status,appointed_by,appointed_at,approved_by,approved_at,approval_notes,roles(role_name,role_code),vdc_custom_positions(position_name),members(full_name,membership_id)").eq("vdc_id",currentVdcId).order("appointed_at",{ascending:false});
+ if(error){$("#officerPendingList").innerHTML='<p class="empty-state">Officer appointments could not be loaded: '+escapeHtml(error.message)+'</p>';return;}
+ membershipAppointmentRequests=data||[];const pending=membershipAppointmentRequests.filter(x=>x.status==="pending"),history=membershipAppointmentRequests.filter(x=>x.status!=="pending");
+ const render=x=>{const name=x.members?.full_name||"Member record unavailable",role=x.roles?.role_name||x.vdc_custom_positions?.position_name||"Position unavailable",mayDecide=canApproveMembership&&x.appointed_by!==currentUser?.id;
+ return '<article class="record-card"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(role)+' • '+escapeHtml(x.status)+'</small><p class="hint">Start: '+escapeHtml(x.start_date||"—")+' • End: '+escapeHtml(x.end_date||"Not specified")+'</p>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+(x.approval_notes?'<p>Decision notes: '+escapeHtml(x.approval_notes)+'</p>':'')+(x.status==="pending"&&mayDecide?'<div class="button-row"><button type="button" class="primary" data-appointment-decision="approved" data-appointment-id="'+escapeHtml(x.id)+'">Approve</button><button type="button" class="danger" data-appointment-decision="rejected" data-appointment-id="'+escapeHtml(x.id)+'">Reject</button></div>':'')+'</article>';};
+ $("#officerPendingList").innerHTML=pending.length?pending.map(render).join(""):'<p class="empty-state">No officer appointments are awaiting approval.</p>';
+ $("#officerHistoryList").innerHTML=history.length?history.map(render).join(""):'<p class="empty-state">No completed appointment history is recorded.</p>';
+}
+let selectedProfileMemberId=null;
+async function openMembershipProfile(memberId){
+ const member=membershipMembers.find(m=>m.id===memberId);if(!member)return;selectedProfileMemberId=memberId;
+ $("#membership .module-subnav").hidden=true;["membershipRegisterSection","membershipApplicationsSection","officerAppointmentsSection","membershipGroupsSection","groupDetailPage","groupMembersPage"].forEach(id=>$("#"+id).hidden=true);$("#membershipProfilePage").hidden=false;
+ $("#memberProfileTitle").textContent=member.full_name+" — Member Profile";$("#memberProfileName").textContent=member.full_name;$("#memberProfileNumber").textContent=(member.membership_id||"Membership number pending")+" • "+(member.status||"Status unavailable");
+ const hasPhoto=!!member.photo_path;$("#memberProfileCompletion").textContent=hasPhoto?"Photograph recorded":"Profile incomplete — photograph required";$("#memberProfilePhoto").hidden=true;$("#memberProfilePhotoPlaceholder").hidden=hasPhoto;
+ if(hasPhoto){const signed=await supabaseClient.storage.from("vdc-member-photos").createSignedUrl(member.photo_path,300);if(!signed.error&&signed.data?.signedUrl){$("#memberProfilePhoto").src=signed.data.signedUrl;$("#memberProfilePhoto").hidden=false;$("#memberProfilePhotoPlaceholder").hidden=true;}else{$("#memberProfilePhotoPlaceholder").hidden=false;$("#memberProfilePhotoPlaceholder").textContent="Photograph unavailable";}}
+ const field=(label,value)=>'<div><small>'+escapeHtml(label)+'</small><strong>'+escapeHtml(value||"Not recorded")+'</strong></div>';
+ $("#memberProfilePersonal").innerHTML=field("Full name",member.full_name)+field("Phone",member.phone)+field("Email",member.email);
+ $("#memberProfileResidence").innerHTML=field("Residential status",member.residential_status)+field("Current village / town / city",member.current_residence)+field("District",member.residence_district)+field("Region",member.residence_region)+field("Country",member.residence_country)+field("Connection to Torro Bah",member.village_connection);
+ $("#memberProfileMembership").innerHTML=field("Membership number",member.membership_id)+field("Category",String(member.category||"").replace(/_/g," "))+field("Status",member.status)+field("Registration date",member.registration_date);
+ const appointments=membershipAppointmentRequests.filter(x=>x.member_id===memberId);
+ $("#memberProfilePositions").innerHTML=appointments.length?appointments.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.roles?.role_name||x.vdc_custom_positions?.position_name||"Position unavailable")+'</strong><small>'+escapeHtml(x.status)+' • '+escapeHtml(x.start_date||"Date unavailable")+(x.end_date?" to "+escapeHtml(x.end_date):"")+'</small>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+(x.approval_notes?'<p>'+escapeHtml(x.approval_notes)+'</p>':'')+'</article>').join(""):'<p class="empty-state">No officer appointments are recorded for this member.</p>';
+ const groupRows=vdcGroupMemberships.filter(x=>x.member_id===memberId);
+ $("#memberProfileGroups").innerHTML=groupRows.length?groupRows.map(x=>{const g=vdcGroups.find(y=>y.id===x.group_id);return '<article class="record-card"><strong>'+escapeHtml(g?.group_name||"Group unavailable")+'</strong><small>'+escapeHtml(x.position||"Member")+' • '+escapeHtml(x.approval_status)+'</small><p class="hint">Start: '+escapeHtml(x.start_date||"—")+' • End: '+escapeHtml(x.end_date||"Not specified")+'</p></article>';}).join(""):'<p class="empty-state">No group affiliations are recorded for this member.</p>';
+ if(canManageMembership||canApproveMembership){const audit=await supabaseClient.from("membership_audit_logs").select("action,details,created_at,actor_user_id").eq("member_id",memberId).order("created_at",{ascending:false}).limit(20);$("#memberProfileHistory").innerHTML=!audit.error&&audit.data?.length?audit.data.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.action.replace(/_/g," "))+'</strong><small>'+escapeHtml(new Date(x.created_at).toLocaleString())+'</small><p>'+escapeHtml(JSON.stringify(x.details||{}))+'</p></article>').join(""):'<p class="empty-state">No profile change history is available.</p>';}else{$("#memberProfileHistory").innerHTML='<p class="hint">Profile change history is restricted to authorised reviewers.</p>';}
+ $("#memberProfileEditSection").hidden=!canManageMembership;
+ if(canManageMembership){$("#profilePhone").value=member.phone||"";$("#profileEmail").value=member.email||"";$("#profileResidentialStatus").value=member.residential_status||"";$("#profileCurrentResidence").value=member.current_residence||"";$("#profileResidenceDistrict").value=member.residence_district||"";$("#profileResidenceRegion").value=member.residence_region||"";$("#profileResidenceCountry").value=member.residence_country||"";$("#profileVillageConnection").value=member.village_connection||"";$("#memberPhotoFile").required=!hasPhoto;}
+ $("#memberProfileMessage").textContent="Details are shown from the VDC register. Missing information is marked as not recorded; no details have been assumed.";
+}
+function closeMembershipProfile(){selectedProfileMemberId=null;$("#membershipProfilePage").hidden=true;$("#membership .module-subnav").hidden=false;setModuleSubpage("membership","register");}
+async function saveMemberProfile(event){
+ event.preventDefault();if(!canManageMembership||!selectedProfileMemberId)return;
+ const payload={phone:$("#profilePhone").value.trim()||null,email:$("#profileEmail").value.trim()||null,residential_status:$("#profileResidentialStatus").value||null,current_residence:$("#profileCurrentResidence").value.trim()||null,residence_district:$("#profileResidenceDistrict").value.trim()||null,residence_region:$("#profileResidenceRegion").value.trim()||null,residence_country:$("#profileResidenceCountry").value.trim()||null,village_connection:$("#profileVillageConnection").value.trim()||null};
+ const btn=$("#memberProfileForm").querySelector('button[type="submit"]');btn.disabled=true;const {error}=await supabaseClient.from("members").update(payload).eq("id",selectedProfileMemberId).eq("vdc_id",currentVdcId);btn.disabled=false;
+ if(error){$("#memberProfileMessage").textContent="Profile changes were not saved: "+error.message;return;}await loadMembershipMembers();$("#memberProfileMessage").textContent="Profile updated. Changes are recorded in the membership audit log.";await openMembershipProfile(selectedProfileMemberId);
+}
+async function uploadMemberPhoto(event){
+ event.preventDefault();if(!canManageMembership||!selectedProfileMemberId)return;const file=$("#memberPhotoFile").files?.[0];if(!file){$("#memberProfileMessage").textContent="Choose a member photograph first.";return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){$("#memberProfileMessage").textContent="Use JPG, PNG or WebP, maximum 5 MB.";return;}
+ const member=membershipMembers.find(m=>m.id===selectedProfileMemberId);if(!member)return;const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=currentVdcId+"/"+member.id+"/"+crypto.randomUUID()+"."+ext;
+ const btn=$("#memberPhotoForm").querySelector('button[type="submit"]');btn.disabled=true;const uploaded=await supabaseClient.storage.from("vdc-member-photos").upload(path,file,{upsert:false,contentType:file.type});
+ if(uploaded.error){btn.disabled=false;$("#memberProfileMessage").textContent="Photograph upload failed: "+uploaded.error.message;return;}
+ const saved=await supabaseClient.from("members").update({photo_path:path,photo_uploaded_at:new Date().toISOString()}).eq("id",member.id).eq("vdc_id",currentVdcId);
+ if(saved.error){await supabaseClient.storage.from("vdc-member-photos").remove([path]);btn.disabled=false;$("#memberProfileMessage").textContent="Photograph could not be linked: "+saved.error.message;return;}
+ if(member.photo_path)await supabaseClient.storage.from("vdc-member-photos").remove([member.photo_path]);btn.disabled=false;$("#memberPhotoForm").reset();await loadMembershipMembers();await openMembershipProfile(member.id);$("#memberProfileMessage").textContent="Photograph uploaded and linked to the member profile.";
+}
+
 async function loadMembershipMembers(){
- const {data,error}=await supabaseClient.from("members").select("id,full_name,phone,email,category,status,membership_id,residential_status,current_residence,registration_date").eq("vdc_id",currentVdcId).order("membership_id");
+ const {data,error}=await supabaseClient.from("members").select("id,full_name,phone,email,category,status,membership_id,residential_status,current_residence,residence_district,residence_region,residence_country,village_connection,photo_path,photo_uploaded_at,registration_date").eq("vdc_id",currentVdcId).order("membership_id");
  if(error){$("#membershipMessage").textContent="Could not load the membership register. Check access policies.";return;}
  membershipMembers=data||[];renderMembershipMembers();
 }
@@ -424,8 +508,7 @@ function renderMembershipMembers(){
   return searchable.includes(q)&&(statusFilter==="all"||m.status===statusFilter)&&(categoryFilter==="all"||m.category===categoryFilter);
  });
  $("#membersList").innerHTML=rows.length?rows.map(m=>`
- <details class="record-card membership-card"><summary><strong>${escapeHtml(m.full_name)}</strong><small>${escapeHtml(m.membership_id||"Membership number pending")} • ${escapeHtml(m.status||"Unknown")}</small></summary>
- <div class="membership-detail-grid"><div><small>Category</small><span>${escapeHtml(m.category||"—")}</span></div><div><small>Phone</small><span>${escapeHtml(m.phone||"—")}</span></div><div><small>Email</small><span>${escapeHtml(m.email||"—")}</span></div><div><small>Residential status</small><span>${escapeHtml(m.residential_status||"—")}</span></div><div><small>Current residence</small><span>${escapeHtml(m.current_residence||"—")}</span></div><div><small>Registration date</small><span>${escapeHtml(m.registration_date||"—")}</span></div></div></details>`).join(""):`<p class="hint">No member records match the selected search and filters.</p>`;
+ <button type="button" class="record-card membership-card membership-profile-open" data-open-member="${escapeHtml(m.id)}"><strong>${escapeHtml(m.full_name)}</strong><small>${escapeHtml(m.membership_id||"Membership number pending")} • ${escapeHtml(m.status||"Unknown")}</small><span class="membership-card-meta">${escapeHtml(m.category||"Category not recorded")} • ${m.photo_path?"Photograph recorded":"Photograph required"}</span><span class="group-card-open-hint">Open member profile →</span></button>`).join(""):`<p class="hint">No member records match the selected search and filters.</p>`;
  const sel=$("#appointmentMember");
  if(sel){const approved=membershipMembers.filter(m=>m.status==="approved");sel.innerHTML=approved.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.full_name)} — ${escapeHtml(m.membership_id||"No ID")}</option>`).join("")||`<option value="">No approved members</option>`;}
 }
@@ -598,6 +681,7 @@ async function decideOfficerAppointment(id,decision,button){
  await loadOfficerAssignments();
 }
 $("#refreshMembershipBtn").addEventListener("click",async()=>{await Promise.all([loadMembershipMembers(),loadMembershipApplications(),loadMembershipRoles(),loadOfficerAssignments()]);if(canViewGroups)await loadVdcGroups();});
+$("#membersList").addEventListener("click",e=>{const b=e.target.closest("[data-open-member]");if(b)openMembershipProfile(b.dataset.openMember);});
 $("#membershipSearch").addEventListener("input",renderMembershipMembers); $("#membershipStatusFilter").addEventListener("change",renderMembershipMembers); $("#membershipCategoryFilter").addEventListener("change",renderMembershipMembers);
 $("#newMembershipApplicationBtn").addEventListener("click",()=>{$("#membershipApplicationForm").reset();$("#membershipApplicationDialog").showModal();});
 $("#closeMembershipApplication").addEventListener("click",()=>$("#membershipApplicationDialog").close());
@@ -608,6 +692,9 @@ $("#closeMembershipReview").addEventListener("click",()=>$("#membershipReviewDia
 $("#approveMembershipApplication").addEventListener("click",()=>recordMembershipDecision("approved"));
 $("#rejectMembershipApplication").addEventListener("click",()=>recordMembershipDecision("rejected"));
 $("#officerAppointmentForm").addEventListener("submit",submitOfficerAppointment);
+$("#backToMemberRegisterBtn").addEventListener("click",closeMembershipProfile);
+$("#memberProfileForm").addEventListener("submit",saveMemberProfile);
+$("#memberPhotoForm").addEventListener("submit",uploadMemberPhoto);
 $("#customPositionForm").addEventListener("submit",saveCustomPosition);
 $("#appointmentPositionType").addEventListener("change",()=>{
  const custom=$("#appointmentPositionType").value==="custom";
