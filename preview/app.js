@@ -474,11 +474,29 @@ async function loadMembershipRoles(){
 async function loadOfficerAssignments(){
  const {data,error}=await supabaseClient.from("vdc_officer_appointments").select("id,member_id,role_id,custom_position_id,start_date,end_date,appointment_reference,notes,status,appointed_by,appointed_at,approved_by,approved_at,approval_notes,roles(role_name,role_code),vdc_custom_positions(position_name),members(full_name,membership_id)").eq("vdc_id",currentVdcId).order("appointed_at",{ascending:false});
  if(error){$("#officerPendingList").innerHTML='<p class="empty-state">Officer appointments could not be loaded: '+escapeHtml(error.message)+'</p>';return;}
- membershipAppointmentRequests=data||[];const pending=membershipAppointmentRequests.filter(x=>x.status==="pending"),history=membershipAppointmentRequests.filter(x=>x.status!=="pending");
- const render=x=>{const name=x.members?.full_name||"Member record unavailable",role=x.roles?.role_name||x.vdc_custom_positions?.position_name||"Position unavailable",mayDecide=canApproveMembership&&x.appointed_by!==currentUser?.id;
- return '<article class="record-card"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(role)+' • '+escapeHtml(x.status)+'</small><p class="hint">Start: '+escapeHtml(x.start_date||"—")+' • End: '+escapeHtml(x.end_date||"Not specified")+'</p>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+(x.approval_notes?'<p>Decision notes: '+escapeHtml(x.approval_notes)+'</p>':'')+(x.status==="pending"&&mayDecide?'<div class="button-row"><button type="button" class="primary" data-appointment-decision="approved" data-appointment-id="'+escapeHtml(x.id)+'">Approve</button><button type="button" class="danger" data-appointment-decision="rejected" data-appointment-id="'+escapeHtml(x.id)+'">Reject</button></div>':'')+'</article>';};
+ membershipAppointmentRequests=data||[];
+ const pending=membershipAppointmentRequests.filter(x=>x.status==="pending"),history=membershipAppointmentRequests.filter(x=>x.status!=="pending");
+ const render=x=>{
+  const name=x.members?.full_name||"Member record unavailable";
+  const role=x.roles?.role_name||x.vdc_custom_positions?.position_name||"Position unavailable";
+  const mayDecide=canApproveMembership&&x.appointed_by!==currentUser?.id;
+  return '<article class="record-card"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(role)+' • '+escapeHtml(x.status.toUpperCase())+'</small><p class="hint">Membership ID: '+escapeHtml(x.members?.membership_id||"Not available")+' • Start: '+escapeHtml(x.start_date||"—")+' • End: '+escapeHtml(x.end_date||"No end date")+'</p>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+(x.status==="pending"&&mayDecide?'<button type="button" class="secondary" data-review-appointment="'+escapeHtml(x.id)+'">Review full appointment</button>':'<button type="button" class="secondary" data-review-appointment="'+escapeHtml(x.id)+'">View appointment record</button>')+'</article>';
+ };
  $("#officerPendingList").innerHTML=pending.length?pending.map(render).join(""):'<p class="empty-state">No officer appointments are awaiting approval.</p>';
  $("#officerHistoryList").innerHTML=history.length?history.map(render).join(""):'<p class="empty-state">No completed appointment history is recorded.</p>';
+}
+function openOfficerAppointmentReview(id){
+ const x=membershipAppointmentRequests.find(row=>row.id===id);if(!x)return;
+ const role=x.roles?.role_name||x.vdc_custom_positions?.position_name||"Position unavailable";
+ const rows=[["Member",x.members?.full_name],["Membership ID",x.members?.membership_id],["Position",role],["Position type",x.role_id?"Standard system role":"Additional VDC position"],["Start date",x.start_date],["End date",x.end_date||"No end date"],["Appointment reference",x.appointment_reference],["Appointment notes",x.notes],["Submitted",x.appointed_at?new Date(x.appointed_at).toLocaleString():"—"],["Status",x.status],["Decision date",x.approved_at?new Date(x.approved_at).toLocaleString():"—"],["Decision notes",x.approval_notes]];
+ $("#officerAppointmentReviewDetails").innerHTML=rows.map(([k,v])=>'<div><small>'+escapeHtml(k)+'</small><strong>'+escapeHtml(v||"—")+'</strong></div>').join("");
+ const mayDecide=x.status==="pending"&&canApproveMembership&&x.appointed_by!==currentUser?.id;
+ $("#officerAppointmentReviewComments").value="";
+ $("#officerAppointmentReviewComments").hidden=!mayDecide;
+ $("#officerAppointmentReviewDecisionActions").hidden=!mayDecide;
+ $("#officerAppointmentReviewMessage").textContent=x.status==="pending"?(mayDecide?"Check the member, position, dates and supporting reference before making an independent decision.":"This request is pending. Only an authorised officer other than the person who submitted it may decide."):"This is a historical appointment record. No further decision can be made.";
+ $("#officerAppointmentReviewDialog").dataset.appointmentId=id;
+ $("#officerAppointmentReviewDialog").showModal();
 }
 
 function getMemberCardPosition(memberId){
@@ -801,14 +819,16 @@ async function saveCustomPosition(e){
 }
 async function decideOfficerAppointment(id,decision,button){
  if(!canApproveMembership||!id)return;
- let comments=null;
- if(decision==="rejected"){comments=prompt("Enter the written reason for rejecting this appointment:");if(!comments||!comments.trim())return;}
- if(!confirm(decision==="approved"?"Approve this officer appointment? The standard role's configured permissions will become effective.":"Confirm rejection of this appointment?"))return;
+ const comments=$("#officerAppointmentReviewComments").value.trim();
+ if(decision==="rejected"&&!comments){$("#officerAppointmentReviewMessage").textContent="A written reason is required before rejection.";return;}
+ const promptText=decision==="approved"?"Confirm approval after reviewing the full appointment record. A standard role's configured permissions may become effective from its approved start date.":"Confirm rejection. Your written reason will be saved in the appointment history.";
+ if(!window.confirm(promptText))return;
  button.disabled=true;
- const {data,error}=await supabaseClient.rpc("record_officer_appointment_decision",{p_appointment_id:id,p_decision:decision,p_comments:comments});
+ const {data,error}=await supabaseClient.rpc("record_officer_appointment_decision",{p_appointment_id:id,p_decision:decision,p_comments:decision==="rejected"?comments:null});
  button.disabled=false;
- if(error){$("#membershipMessage").textContent="Appointment decision not recorded: "+error.message;return;}
- $("#membershipMessage").textContent="Appointment "+data+". The decision has been recorded.";
+ if(error){$("#officerAppointmentReviewMessage").textContent="Decision not recorded: "+error.message;return;}
+ $("#officerAppointmentReviewDialog").close();
+ $("#membershipMessage").textContent="Appointment "+data+". The decision and officer identity have been recorded.";
  await loadOfficerAssignments();
 }
 $("#refreshMembershipBtn").addEventListener("click",async()=>{await Promise.all([loadMembershipMembers(),loadMembershipApplications(),loadMembershipRoles(),loadOfficerAssignments()]);if(canViewGroups)await loadVdcGroups();});
@@ -856,10 +876,13 @@ $("#appointmentPositionType").addEventListener("change",()=>{
  $("#standardRoleField").hidden=custom;$("#customPositionField").hidden=!custom;
  $("#appointmentRole").required=!custom;$("#appointmentCustomPosition").required=custom;
 });
-$("#officerAppointmentsSection").addEventListener("click",async e=>{
- const b=e.target.closest("[data-appointment-decision]");
- if(b) await decideOfficerAppointment(b.dataset.appointmentId,b.dataset.appointmentDecision,b);
+$("#officerAppointmentsSection").addEventListener("click",e=>{
+ const b=e.target.closest("[data-review-appointment]");
+ if(b)openOfficerAppointmentReview(b.dataset.reviewAppointment);
 });
+$("#officerAppointmentReviewClose").addEventListener("click",()=>$("#officerAppointmentReviewDialog").close());
+$("#officerAppointmentReviewApprove").addEventListener("click",()=>decideOfficerAppointment($("#officerAppointmentReviewDialog").dataset.appointmentId,"approved",$("#officerAppointmentReviewApprove")));
+$("#officerAppointmentReviewReject").addEventListener("click",()=>decideOfficerAppointment($("#officerAppointmentReviewDialog").dataset.appointmentId,"rejected",$("#officerAppointmentReviewReject")));
 
 async function initializeApprovalPanel(user) {
   const tab = $("#approvalsTab");
