@@ -818,7 +818,7 @@ window.addEventListener("unhandledrejection", function(event) {
   onerror="document.getElementById('loginMessage').textContent='Startup error: Supabase library could not load. Check your connection.'"></script>
 <script src="config-v51.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" onerror="this.onerror=null;this.src=\'https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js\';"></script>
 <script src="app-v58.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
