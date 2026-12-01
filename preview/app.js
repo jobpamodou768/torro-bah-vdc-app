@@ -693,7 +693,7 @@ async function loadVdcGroups(){
  const approvedMembers=membershipMembers.filter(m=>m.status==="approved");
  $("#groupMemberPerson").innerHTML=approvedMembers.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.full_name)} — ${escapeHtml(m.membership_id||"No membership ID")}</option>`).join("")||'<option value="">No approved members available</option>';
  message.textContent=vdcGroups.length?"Six-group register loaded. Select any group to view its details.":"No groups are registered for this VDC.";
- const membersResult=await supabaseClient.from("vdc_group_members").select("id,group_id,member_id,position,start_date,end_date,is_active,approval_status,appointed_by,created_at,approved_by,approved_at,approval_notes,notes").eq("vdc_id",currentVdcId).order("created_at",{ascending:false});
+ const membersResult=await supabaseClient.from("vdc_group_members").select("id,group_id,member_id,external_member_name,position,start_date,end_date,is_active,approval_status,appointed_by,created_at,approved_by,approved_at,approval_notes,notes").eq("vdc_id",currentVdcId).order("created_at",{ascending:false});
  if(membersResult.error){
   console.error("VDC group membership loading failed",{error:membersResult.error,vdcId:currentVdcId});
   vdcGroupMemberships=[];
@@ -709,18 +709,38 @@ async function loadVdcGroups(){
  const card=x=>{
   const g=vdcGroups.find(y=>y.id===x.group_id),m=memberMap.get(x.member_id);
   const canDecide=canApproveGroupAppointments&&x.approval_status==="pending"&&x.appointed_by!==currentUser?.id;
-  const details=[["Group",g?.group_name||"Group unavailable"],["Member",m?.full_name||"Member unavailable"],["Membership ID",m?.membership_id||"Unavailable"],["Group title / responsibility",x.position||"Member"],["Start date",x.start_date],["End date",x.end_date||"Not specified"],["Submitted",x.created_at?new Date(x.created_at).toLocaleString():"Unavailable"],["Decision",x.approval_status],["Decision notes",x.approval_notes||"—"],["Other notes",x.notes||"—"]];
-  return `<article class="appointment-record group-membership-record"><details><summary><span class="appointment-summary-main"><strong>${escapeHtml(m?.full_name||"Member unavailable")}</strong><small>${escapeHtml(g?.group_name||"Group unavailable")} • ${escapeHtml(x.position||"Member")}</small></span><span class="appointment-status ${x.approval_status==="pending"?"is-pending":""}">${escapeHtml(String(x.approval_status||"").toUpperCase())}</span><span class="appointment-expand-label">Tap to view full details</span></summary><div class="appointment-record-details">${details.map(([k,v])=>`<div class="appointment-detail"><small>${escapeHtml(k)}</small><span>${escapeHtml(v||"—")}</span></div>`).join("")}${canDecide?`<div class="appointment-decision-actions"><button type="button" class="primary" data-group-decision="approved" data-group-membership-id="${escapeHtml(x.id)}">Approve</button><button type="button" class="danger" data-group-decision="rejected" data-group-membership-id="${escapeHtml(x.id)}">Reject</button></div>`:""}</div></details></article>`;
+  const details=[["Group",g?.group_name||"Group unavailable"],["Member",m?.full_name||x.external_member_name||"Member unavailable"],["Membership ID",m?.membership_id||(x.external_member_name?"Community participant — not a formal VDC member":"Unavailable")],["Group title / responsibility",x.position||"Member"],["Start date",x.start_date],["End date",x.end_date||"Not specified"],["Submitted",x.created_at?new Date(x.created_at).toLocaleString():"Unavailable"],["Decision",x.approval_status],["Decision notes",x.approval_notes||"—"],["Other notes",x.notes||"—"]];
+  return `<article class="appointment-record group-membership-record"><details><summary><span class="appointment-summary-main"><strong>${escapeHtml(m?.full_name||x.external_member_name||"Member unavailable")}</strong><small>${escapeHtml(g?.group_name||"Group unavailable")} • ${escapeHtml(x.position||"Member")}</small></span><span class="appointment-status ${x.approval_status==="pending"?"is-pending":""}">${escapeHtml(String(x.approval_status||"").toUpperCase())}</span><span class="appointment-expand-label">Tap to view full details</span></summary><div class="appointment-record-details">${details.map(([k,v])=>`<div class="appointment-detail"><small>${escapeHtml(k)}</small><span>${escapeHtml(v||"—")}</span></div>`).join("")}${canDecide?`<div class="appointment-decision-actions"><button type="button" class="primary" data-group-decision="approved" data-group-membership-id="${escapeHtml(x.id)}">Approve</button><button type="button" class="danger" data-group-decision="rejected" data-group-membership-id="${escapeHtml(x.id)}">Reject</button></div>`:""}</div></details></article>`;
  };
  const pending=vdcGroupMemberships.filter(x=>x.approval_status==="pending"),history=vdcGroupMemberships.filter(x=>x.approval_status!=="pending");
  $("#groupPendingList").innerHTML=pending.length?pending.map(card).join():`<p class="empty-state">No group appointments are awaiting approval.</p>`;
  $("#groupHistoryList").innerHTML=history.length?history.map(card).join():`<p class="empty-state">No completed group membership decisions yet.</p>`;
  message.textContent="Six-group register loaded. Select any group to view its details. Group membership appointments require independent Chairperson approval.";
 }
+async function saveVdcGroupDetails(event){
+ event.preventDefault();if(!canManageGroups||!selectedVdcGroupId)return;
+ const name=$("#groupEditName").value.trim();
+ if(!name){$("#groupsMessage").textContent="Enter a group name.";return;}
+ if(vdcGroups.some(g=>g.id!==selectedVdcGroupId&&g.group_name.trim().toLowerCase()===name.toLowerCase())){$("#groupsMessage").textContent="Another group already uses that name.";return;}
+ const button=$("#vdcGroupEditForm").querySelector('button[type="submit"]');button.disabled=true;
+ const payload={group_name:name,group_category:$("#groupEditCategory").value,description:$("#groupEditDescription").value.trim()||null,mandate:$("#groupEditMandate").value.trim()||null,date_established:$("#groupEditEstablished").value||null,status:$("#groupEditStatus").value};
+ const {data,error}=await supabaseClient.from("vdc_groups").update(payload).eq("id",selectedVdcGroupId).eq("vdc_id",currentVdcId).select("id").maybeSingle();
+ button.disabled=false;
+ if(error||!data){$("#groupsMessage").textContent="Group details were not saved: "+(error?.message||"No matching authorised group record was updated.");return;}
+ $("#groupsMessage").textContent="Group details updated. Existing membership history has been preserved.";
+ await loadVdcGroups();renderVdcGroupDetail(selectedVdcGroupId);
+}
 function renderVdcGroupDetail(groupId){
  const group=vdcGroups.find(g=>g.id===groupId);if(!group)return;selectedVdcGroupId=groupId;
  const esc=escapeHtml;
  $("#groupDetailSummary").innerHTML="<h3>"+esc(group.group_name)+"</h3><p>"+esc(String(group.group_category||"group").replace(/_/g," "))+" • "+esc(group.status)+"</p><p>"+esc(group.description||"No description recorded.")+"</p>"+(group.mandate?"<p><strong>Mandate / responsibilities:</strong> "+esc(group.mandate)+"</p>":"")+"<div class=\"group-detail-count\">"+vdcGroupMemberships.filter(x=>x.group_id===groupId&&x.approval_status==="approved"&&x.is_active&&(!x.end_date||x.end_date>=today())).length+" current approved member(s)</div>";
+ $("#groupEditSection").hidden=!canManageGroups;
+ $("#groupEditName").value=group.group_name||"";
+ $("#groupEditCategory").value=group.group_category||"other";
+ $("#groupEditDescription").value=group.description||"";
+ $("#groupEditMandate").value=group.mandate||"";
+ $("#groupEditEstablished").value=group.date_established||"";
+ $("#groupEditStatus").value=group.status||"active";
  $("#membershipGroupsSection").hidden=true;$("#groupMembersPage").hidden=true;$("#membership .module-subnav").hidden=true;$("#groupDetailPage").hidden=false;
  $("#groupDetailPageTitle").textContent=group.group_name;$("#viewGroupMembersBtn").textContent="View Members & Membership Records";
 }
@@ -744,23 +764,35 @@ async function createVdcGroup(event){
  const name=$("#vdcGroupName").value.trim();
  if(!name){$("#groupsMessage").textContent="Enter a group name.";return;}
  if(vdcGroups.some(g=>g.group_name.trim().toLowerCase()===name.toLowerCase())){$("#groupsMessage").textContent="A group with that name already exists.";return;}
- const payload={vdc_id:currentVdcId,group_name:name,group_category:$("#vdcGroupCategory").value,description:$("#vdcGroupDescription").value.trim()||null,mandate:$("#vdcGroupMandate").value.trim()||null,status:"active"};
+ const payload={vdc_id:currentVdcId,group_name:name,group_category:$("#vdcGroupCategory").value,description:$("#vdcGroupDescription").value.trim()||null,mandate:$("#vdcGroupMandate").value.trim()||null,date_established:$("#vdcGroupEstablished").value||null,status:"active"};
  const {error}=await supabaseClient.from("vdc_groups").insert(payload);
  if(error){$("#groupsMessage").textContent="Group not saved: "+error.message;return;}
  $("#vdcGroupForm").reset();$("#groupsMessage").textContent="Group saved successfully.";await loadVdcGroups();
 }
+function syncGroupMemberType(){
+ const type=$("#groupMemberType").value;
+ const memberField=$("#groupMemberPersonField"),externalField=$("#groupExternalMemberField");
+ const memberSelect=$("#groupMemberPerson"),externalInput=$("#groupExternalMemberName");
+ memberField.hidden=type!=="vdc_member";externalField.hidden=type!=="community_participant";
+ memberSelect.required=type==="vdc_member";externalInput.required=type==="community_participant";
+}
 async function submitGroupMembership(event){
  event.preventDefault();if(!canManageGroups)return;
- const groupId=$("#groupMemberGroup").value,memberId=$("#groupMemberPerson").value;
- if(!groupId||!memberId){$("#groupsMessage").textContent="Select an active group and an approved VDC member.";return;}
- const duplicate=vdcGroupMemberships.some(x=>x.group_id===groupId&&x.member_id===memberId&&x.approval_status!=="rejected"&&(x.end_date===null||x.end_date>=today()));
- if(duplicate){$("#groupsMessage").textContent="This member already has a pending or current appointment in that group.";return;}
+ const groupId=$("#groupMemberGroup").value,type=$("#groupMemberType").value;
+ const memberId=type==="vdc_member"?$("#groupMemberPerson").value:null;
+ const externalName=type==="community_participant"?$("#groupExternalMemberName").value.trim():null;
+ if(!groupId||(!memberId&&!externalName)){$("#groupsMessage").textContent="Select an active group and enter the required member details.";return;}
+ const duplicate=vdcGroupMemberships.some(x=>{
+  if(x.group_id!==groupId||x.approval_status==="rejected"||(x.end_date!==null&&x.end_date<today()))return false;
+  return memberId?x.member_id===memberId:(!x.member_id&&(x.external_member_name||"").trim().toLowerCase()===externalName.toLowerCase());
+ });
+ if(duplicate){$("#groupsMessage").textContent="This person already has a pending or current appointment in that group.";return;}
  const start=$("#groupMemberStartDate").value,end=$("#groupMemberEndDate").value||null;
  if(!start||(end&&end<start)){$("#groupsMessage").textContent="Check the group appointment dates.";return;}
- const payload={vdc_id:currentVdcId,group_id:groupId,member_id:memberId,position:$("#groupMemberPosition").value.trim()||"Member",start_date:start,end_date:end,notes:$("#groupMemberNotes").value.trim()||null,approval_status:"pending",approved_by:null,approved_at:null};
+ const payload={vdc_id:currentVdcId,group_id:groupId,member_id:memberId,external_member_name:externalName,position:$("#groupMemberPosition").value.trim()||"Member",start_date:start,end_date:end,notes:$("#groupMemberNotes").value.trim()||null,approval_status:"pending",approved_by:null,approved_at:null};
  const {error}=await supabaseClient.from("vdc_group_members").insert(payload);
  if(error){$("#groupsMessage").textContent="Group appointment not submitted: "+error.message;return;}
- $("#vdcGroupMemberForm").reset();$("#groupMemberPosition").value="Member";$("#groupMemberStartDate").value=today();
+ $("#vdcGroupMemberForm").reset();$("#groupMemberType").value="vdc_member";syncGroupMemberType();$("#groupMemberPosition").value="Member";$("#groupMemberStartDate").value=today();
  $("#groupsMessage").textContent="Group appointment submitted for independent approval.";await loadVdcGroups();
 }
 async function decideGroupMembership(id,decision,button){
@@ -775,6 +807,8 @@ async function decideGroupMembership(id,decision,button){
  $("#groupsMessage").textContent="Group appointment "+decision+". Decision recorded.";await loadVdcGroups();
 }
 $("#vdcGroupForm").addEventListener("submit",createVdcGroup);
+$("#vdcGroupEditForm").addEventListener("submit",saveVdcGroupDetails);
+$("#groupMemberType").addEventListener("change",syncGroupMemberType);
 $("#vdcGroupMemberForm").addEventListener("submit",submitGroupMembership);
 document.addEventListener("click",async e=>{
  const target=e.target instanceof Element?e.target:null;if(!target)return;
