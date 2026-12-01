@@ -404,6 +404,11 @@ async function initializeMembershipPanel(){
  await loadOfficerAssignments();
 
 }
+async function loadMembershipMembers(){
+ const {data,error}=await supabaseClient.from("members").select("id,full_name,phone,email,category,status,membership_id,residential_status,current_residence,registration_date").eq("vdc_id",currentVdcId).order("membership_id");
+ if(error){$("#membershipMessage").textContent="Could not load the membership register. Check access policies.";return;}
+ membershipMembers=data||[];renderMembershipMembers();
+}
 function renderMembershipMembers(){
  const q=($("#membershipSearch").value||"").trim().toLowerCase();
  const rows=membershipMembers.filter(m=>[m.full_name,m.membership_id,m.phone,m.email,m.category,m.status].join(" ").toLowerCase().includes(q));
