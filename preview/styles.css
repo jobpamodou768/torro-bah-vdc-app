@@ -204,9 +204,34 @@ body::before{
   background-repeat:no-repeat;
   background-position:center 62%;
   background-size:min(68vw,520px);
-  opacity:.035;
+  opacity:.05;
 }
 body>*{position:relative;z-index:1}
+
+/* Give the official crest a clearer presence on sign-in without covering the form. */
+.login-screen{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.login-screen::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-image:var(--vdc-watermark-image);
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:min(82vw,460px);
+  opacity:.075;
+}
+.login-screen>.login-card,
+.login-screen>#resetPasswordScreen{
+  position:relative;
+  z-index:1;
+}
+.login-screen #resetPasswordScreen .login-card{position:relative;z-index:1}
 .topbar{
   background:var(--vdc-primary-dark);
   box-shadow:0 3px 14px #102c201c;
