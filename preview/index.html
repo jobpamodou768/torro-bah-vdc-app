@@ -798,5 +798,20 @@ window.addEventListener("unhandledrejection", function(event) {
 <script src="app.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
+
+  <dialog id="officerAppointmentReviewDialog" aria-labelledby="officerAppointmentReviewTitle">
+    <div class="dialog-head"><h2 id="officerAppointmentReviewTitle">Officer appointment review</h2><button type="button" id="officerAppointmentReviewClose" class="icon-btn" aria-label="Close">×</button></div>
+    <p class="hint">Review the complete appointment request and supporting details before deciding.</p>
+    <div id="officerAppointmentReviewDetails" class="finance-receipt-grid"></div>
+    <div id="officerAppointmentReviewDecisionActions">
+      <label for="officerAppointmentReviewComments">Decision notes / written rejection reason</label>
+      <textarea id="officerAppointmentReviewComments" rows="3" maxlength="2000" placeholder="A written reason is mandatory when rejecting."></textarea>
+    </div>
+    <p id="officerAppointmentReviewMessage" class="hint" role="status"></p>
+    <div class="button-row" id="officerAppointmentReviewDecisionButtons">
+      <button type="button" class="danger" id="officerAppointmentReviewReject">Reject appointment</button>
+      <button type="button" class="primary" id="officerAppointmentReviewApprove">Approve appointment</button>
+    </div>
+  </dialog>
 </body>
           </html>
