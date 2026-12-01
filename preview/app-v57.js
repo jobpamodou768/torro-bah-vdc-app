@@ -131,6 +131,10 @@ function finishAction(button,state,message,options={}){
 }
 function today(){return new Date().toISOString().slice(0,10)}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function confirmActionReview(title,fields){
+ const lines=(fields||[]).map(([label,value])=>label+": "+(value===null||value===undefined||String(value).trim()===""?"Not supplied":String(value))).join("\n");
+ return window.confirm("REVIEW BEFORE SUBMISSION\n"+title+"\n\n"+lines+"\n\nNothing will be submitted unless you confirm. Continue?");
+}
 function selectedTemplate(){const role=templates.find(t=>t.role===$("#roleSelect").value);return role?.items[Number($("#templateSelect").value)]}
 const templateRoleCodes = {
  "Chairperson":"chairperson",
@@ -199,6 +203,7 @@ function save(status){
  if(!selectedTemplate()){const message="No authorised officer template is available.";toast(message,"error");finishAction(button,"error",message);return;}
  if(!beginAction(button,status==="Draft"?"Saving…":"Submitting…"))return;
  const data=formData(status);
+ if(!confirmActionReview(status==="Draft"?"Save officer record draft":"Submit officer record",Object.entries(data).filter(([key])=>!["id","createdAt","description"].includes(key)).map(([key,value])=>[key.replace(/([A-Z])/g," $1"),value])))return;
  const idx=records.findIndex(r=>r.id===data.id);
  if(idx>=0)records[idx]={...records[idx],...data,updatedAt:new Date().toISOString()};
  else records.unshift(data);
