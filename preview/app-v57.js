@@ -223,16 +223,23 @@ function printRecord(){
  window.print();
 }
 function exportBackup(){
- const blob=new Blob([JSON.stringify({app:"Torro Bah VDC",version:1,exportedAt:new Date().toISOString(),records},null,2)],{type:"application/json"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`torro-bah-vdc-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);
+ try{
+  const blob=new Blob([JSON.stringify({app:"Torro Bah VDC",version:1,exportedAt:new Date().toISOString(),records},null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`torro-bah-vdc-backup-${today()}.json`;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Backup export started successfully.");
+ }catch(error){toast("Backup export failed: "+(error?.message||"Unexpected error"),"error");}
 }
 function importBackup(file){
- const reader=new FileReader();reader.onload=()=>{
-  try{const parsed=JSON.parse(reader.result);if(!Array.isArray(parsed.records))throw Error("Invalid backup");
-   const map=new Map(records.map(r=>[r.id,r]));parsed.records.forEach(r=>{if(r.id)map.set(r.id,r)});
-   records=[...map.values()].sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));persist();renderRecords();toast("Backup imported");
-  }catch{toast("Could not read that backup file")}
- };reader.readAsText(file);
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const parsed=JSON.parse(reader.result);if(!Array.isArray(parsed.records))throw Error("Invalid backup file: records list is missing.");
+   const map=new Map(records.map(r=>[r.id,r]));parsed.records.forEach(r=>{if(r&&r.id)map.set(r.id,r)});
+   records=[...map.values()].sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));persist();renderRecords();toast("Backup imported successfully.");
+  }catch(error){toast("Backup import failed: "+(error?.message||"Could not read that file."),"error");}
+ };
+ reader.onerror=()=>toast("Backup import failed: the selected file could not be read.","error");
+ try{reader.readAsText(file);}catch(error){toast("Backup import failed: "+(error?.message||"Could not read that file."),"error");}
 }
 function switchTab(tab){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
@@ -2633,19 +2640,22 @@ $("#confirmApplicantApproval").addEventListener("click", async () => {
 
 
 $("#signOutBtn").addEventListener("click", async () => {
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    showLoginMessage("Sign out failed. Please try again.");
-    return;
+  const button=$("#signOutBtn");
+  if(!beginAction(button,"Signing out…"))return;
+  try{
+    const { error } = await supabaseClient.auth.signOut();
+    if(error)throw error;
+    records = [];
+    $("#appShell").hidden = true;
+    $("#loginScreen").hidden = false;
+    $("#signOutBtn").hidden = true;
+    $("#loginForm").reset();
+    showLoginMessage("You have signed out.");
+    finishAction(button,"success","Signed out successfully.");
+  }catch(error){
+    showLoginMessage("Sign out failed: "+(error?.message||"Please try again."));
+    finishAction(button,"error","Sign out failed. "+(error?.message||"Please try again."));
   }
-
-  records = [];
-  $("#appShell").hidden = true;
-  $("#loginScreen").hidden = false;
-  $("#signOutBtn").hidden = true;
-  $("#loginForm").reset();
-  showLoginMessage("You have signed out.");
 });
 
 async function restoreLoginSession() {
