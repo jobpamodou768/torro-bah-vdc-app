@@ -528,9 +528,9 @@ body>*{position:relative;z-index:1}
 .membership-card-preview{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#f8faf8}
 .membership-card-print-area{display:flex;justify-content:center;align-items:flex-start;gap:14px;flex-wrap:wrap;margin:14px 0}
 .membership-id-card{position:relative;overflow:hidden;box-sizing:border-box;width:340px;height:215px;flex:0 0 340px;border-radius:13px;border:1px solid #c8b98d;background:#f7f4e9;color:#1d3027;box-shadow:0 7px 20px #102a1d1a;padding:13px;font-family:Arial,sans-serif}
-.membership-id-card::before{content:"";position:absolute;inset:0;background-image:url("./assets/torro-bah-vdc-icon.svg");background-repeat:no-repeat;background-position:center;background-size:72% auto;opacity:.12;pointer-events:none;z-index:0}
+.membership-id-card::before{content:"";position:absolute;inset:0;background-image:url("./assets/torro-bah-vdc-icon.svg");background-repeat:no-repeat;background-position:center;background-size:84% auto;opacity:.21;pointer-events:none;z-index:0}
 .membership-id-card>*{position:relative;z-index:1}
-.membership-id-back::before{opacity:.16}
+.membership-id-back::before{filter:grayscale(1) brightness(0) invert(1);opacity:.22}
 .membership-id-front{background:linear-gradient(145deg,#f9f7ef 0%,#fffdf7 62%,#e8efe8 100%)}
 .membership-id-header{display:flex;align-items:center;gap:9px;padding-bottom:8px;border-bottom:2px solid #c9ad62}
 .membership-id-emblem{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#174b38;color:#f5df9d;font-weight:900;font-size:13px;border:2px solid #c9ad62}
