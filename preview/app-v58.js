@@ -306,7 +306,7 @@ $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true});
 populateRoles();updateCounts();renderRecords();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw-v63.js",{updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw-v64.js",{updateViaCache:"none"}).catch(()=>{});
 
 // SUPABASE LOGIN AND ACCOUNT ACCESS
 function showLoginMessage(message) {
@@ -599,7 +599,7 @@ async function previewMembershipCard(memberId){
  $("#membershipCardsMessage").textContent=records.some(x=>x.card_status==="active")?"An active card exists. Open it from card history to view or print it. Issuing another card requires a written reason.":"Preview only. Review the card details before issuing.";
 }
 function renderMembershipCardHistory(records){
- $("#membershipCardHistory").innerHTML=records.length?records.map(x=>'<article class="record-card"><div><strong>'+escapeHtml(x.card_serial||"Card serial unavailable")+'</strong><small>'+escapeHtml(String(x.card_status||"").toUpperCase())+' • '+escapeHtml(new Date(x.issued_at).toLocaleString())+'</small><p class="hint">'+escapeHtml(x.issue_reason||"No reason recorded")+'</p></div><button type="button" class="secondary" data-view-issued-card="'+escapeHtml(x.issue_id)+'">View issued card</button></article>').join(""):'<p class="empty-state">No card has been issued to this member yet.</p>';
+ $("#membershipCardHistory").innerHTML=records.length?records.map(x=>'<article class="membership-card-history-item"><div class="membership-card-history-details"><strong>'+escapeHtml(x.card_serial||"Card serial unavailable")+'</strong><small>'+escapeHtml(String(x.card_status||"").toUpperCase())+' • '+escapeHtml(new Date(x.issued_at).toLocaleString())+'</small><p class="hint">'+escapeHtml(x.issue_reason||"No reason recorded")+'</p></div><button type="button" class="primary membership-card-open-button" data-view-issued-card="'+escapeHtml(x.issue_id||x.id||"") +'">OPEN / VIEW ISSUED CARD</button></article>').join(""):'<p class="empty-state">No card has been issued to this member yet.</p>';
 }
 async function viewIssuedMembershipCard(issueId){
  const message=$("#membershipCardsMessage");
