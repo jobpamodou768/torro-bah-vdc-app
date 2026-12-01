@@ -272,6 +272,35 @@
         </section>
       </section>
 <section id="groupDetailPage" class="group-detail-page module-subpage" hidden aria-live="polite"><div class="membership-page-heading"><div><p class="eyebrow">GROUP OVERVIEW</p><h3 id="groupDetailPageTitle">Group details</h3><p class="hint">Basic information and responsibilities of this VDC group.</p></div></div><button type="button" id="backToGroupsBtn" class="secondary group-back-button">← Back to Groups & Committees</button><div id="groupDetailSummary" class="group-detail-summary"></div><button type="button" id="viewGroupMembersBtn" class="primary group-view-members-button">View Members & Membership Records</button></section><section id="groupMembersPage" class="group-detail-page module-subpage" hidden aria-live="polite"><div class="membership-page-heading"><div><p class="eyebrow">GROUP MEMBERS</p><h3 id="groupMembersPageTitle">Group members</h3><p class="hint">Current members, their responsibilities and membership history.</p></div></div><button type="button" id="backToGroupDetailsBtn" class="secondary group-back-button">← Back to Group Details</button><div class="group-member-page-count" id="groupMembersPageCount"></div><section class="group-detail-section"><h4>Current approved members</h4><div id="groupDetailMembers" class="records-list"></div></section><section class="group-detail-section"><h4>Membership history</h4><div id="groupDetailHistory" class="records-list"></div></section><button type="button" id="addMemberToCurrentGroupBtn" class="primary group-add-member-button">Add a member to this group</button></section>
+
+<section id="membershipProfilePage" class="membership-profile-page module-subpage" hidden aria-live="polite">
+ <div class="membership-page-heading"><div><p class="eyebrow">VDC MEMBER RECORD</p><h3 id="memberProfileTitle">Member profile</h3><p class="hint">Standard member profile and official VDC records.</p></div></div>
+ <button type="button" id="backToMemberRegisterBtn" class="secondary group-back-button">← Back to Member Register</button>
+ <div id="memberProfileMessage" class="notice" role="status"></div>
+ <div class="member-profile-hero"><img id="memberProfilePhoto" alt="Member photograph" hidden><div id="memberProfilePhotoPlaceholder" class="member-photo-placeholder">Photo required</div><div class="member-profile-heading"><strong id="memberProfileName"></strong><span id="memberProfileNumber"></span><span id="memberProfileCompletion"></span></div></div>
+ <section class="group-detail-section"><h4>Personal & contact information</h4><div id="memberProfilePersonal" class="member-profile-grid"></div></section>
+ <section class="group-detail-section"><h4>Residence & village connection</h4><div id="memberProfileResidence" class="member-profile-grid"></div></section>
+ <section class="group-detail-section"><h4>Membership information</h4><div id="memberProfileMembership" class="member-profile-grid"></div></section>
+ <section class="group-detail-section"><h4>Current & previous VDC positions</h4><div id="memberProfilePositions" class="records-list"></div></section>
+ <section class="group-detail-section"><h4>Groups & committees</h4><div id="memberProfileGroups" class="records-list"></div></section>
+ <section class="group-detail-section"><h4>Profile change history</h4><div id="memberProfileHistory" class="records-list"></div></section>
+ <section id="memberProfileEditSection" class="group-detail-section" hidden>
+  <h4>Update member details</h4><p class="hint">Changes are recorded in the membership audit history. Only authorised membership officers can update these fields.</p>
+  <form id="memberProfileForm" class="record-form"><div class="form-grid">
+   <div class="field"><label for="profilePhone">Phone number</label><input id="profilePhone" type="tel" maxlength="40"></div>
+   <div class="field"><label for="profileEmail">Email address</label><input id="profileEmail" type="email" maxlength="180"></div>
+   <div class="field"><label for="profileResidentialStatus">Residential status</label><select id="profileResidentialStatus"><option value="">Not specified</option><option value="Resident">Resident</option><option value="Non-resident">Non-resident</option></select></div>
+   <div class="field"><label for="profileCurrentResidence">Current village / town / city</label><input id="profileCurrentResidence" maxlength="180"></div>
+   <div class="field"><label for="profileResidenceDistrict">Current district</label><input id="profileResidenceDistrict" maxlength="120"></div>
+   <div class="field"><label for="profileResidenceRegion">Current region</label><input id="profileResidenceRegion" maxlength="120"></div>
+   <div class="field"><label for="profileResidenceCountry">Current country</label><input id="profileResidenceCountry" maxlength="120"></div>
+   <div class="field full"><label for="profileVillageConnection">Connection to Torro Bah</label><textarea id="profileVillageConnection" rows="2" maxlength="1000" placeholder="Record the member's stated village connection. Do not assume it from current residence."></textarea></div>
+  </div><div class="form-actions"><button type="submit" class="primary">Save profile changes</button></div></form>
+  <div class="member-photo-upload"><h5>Member photograph <span class="required-mark">Required</span></h5><p class="hint">Upload a clear, recent JPG, PNG or WebP photograph (maximum 5 MB). Photographs are private and permission-controlled.</p>
+   <form id="memberPhotoForm" class="record-form"><div class="field"><label for="memberPhotoFile">Choose member photograph *</label><input id="memberPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" required></div><button type="submit" class="secondary">Upload photograph</button></form>
+  </div>
+ </section>
+</section>
     </section>
 
     <section id="approvals" class="panel">
