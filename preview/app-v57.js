@@ -1239,15 +1239,22 @@ $("#cashbookForm")?.addEventListener("submit", async event => {
   if (!form.reportValidity()) return;
   const button = $("#saveCashbookBtn");
   if(!beginAction(button,"Saving…"))return;
-  const { error } = await supabaseClient.from("vdc_cashbooks").insert({
-    vdc_id: currentVdcId,
-    cashbook_name: $("#cashbookName").value.trim(),
-    purpose: $("#cashbookPurpose").value.trim() || null,
-    currency: $("#cashbookCurrency").value,
-    opening_balance: Number($("#cashbookOpeningBalance").value),
-    opening_date: $("#cashbookOpeningDate").value || null,
-    created_by: currentUser.id
-  });
+  let error;
+  try {
+    ({ error } = await supabaseClient.from("vdc_cashbooks").insert({
+      vdc_id: currentVdcId,
+      cashbook_name: $("#cashbookName").value.trim(),
+      purpose: $("#cashbookPurpose").value.trim() || null,
+      currency: $("#cashbookCurrency").value,
+      opening_balance: Number($("#cashbookOpeningBalance").value),
+      opening_date: $("#cashbookOpeningDate").value || null,
+      created_by: currentUser.id
+    }));
+  } catch (requestError) {
+    const message=requestError?.message||"Unexpected database error.";
+    $("#financeAccountsMessage").textContent="Cashbook was not saved: "+message;
+    finishAction(button,"error","Cashbook was not saved. "+message);return;
+  }
   if (error) {
     $("#financeAccountsMessage").textContent = "Cashbook was not saved: " + error.message;
     finishAction(button,"error","Cashbook was not saved. "+error.message);return;
@@ -1278,9 +1285,16 @@ $("#bankAccountForm")?.addEventListener("submit", async event => {
   }
   const button = $("#saveBankAccountBtn");
   if(!beginAction(button,"Saving…"))return;
-  const { error } = await supabaseClient.from("vdc_bank_accounts").insert({
-    vdc_id: currentVdcId, ...values, created_by: currentUser.id
-  });
+  let error;
+  try {
+    ({ error } = await supabaseClient.from("vdc_bank_accounts").insert({
+      vdc_id: currentVdcId, ...values, created_by: currentUser.id
+    }));
+  } catch (requestError) {
+    const message=requestError?.message||"Unexpected database error.";
+    $("#financeAccountsMessage").textContent="Bank account was not saved: "+message;
+    finishAction(button,"error","Bank account was not saved. "+message);return;
+  }
   if (error) {
     $("#financeAccountsMessage").textContent = "Bank account was not saved: " + error.message;
     finishAction(button,"error","Bank account was not saved. "+error.message);return;
