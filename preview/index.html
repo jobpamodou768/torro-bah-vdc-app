@@ -20,6 +20,8 @@
     <button id="installBtn" class="small-btn" hidden>Install</button>
   <button id="signOutBtn" class="small-btn" hidden>Sign out</button></header>
 
+  <section id="publicCardVerification" class="public-card-verification" hidden><div class="login-card"><p class="eyebrow">TORRO BAH VDC</p><h1>Membership card verification</h1><div id="publicCardVerificationResult" role="status">Checking card...</div><p class="hint">This page displays only basic membership verification information.</p></div></section>
+
   <section id="loginScreen" class="login-screen"><section id="resetPasswordScreen" hidden>
   <div class="login-card">
     <h1>Set New Password</h1>
@@ -154,6 +156,7 @@
         <button type="button" class="module-subtab" data-membership-page="applications" aria-selected="false">Applications</button>
         <button type="button" class="module-subtab" data-membership-page="officers" aria-selected="false">Officer appointments</button>
         <button type="button" class="module-subtab" data-membership-page="groups" aria-selected="false">Groups & committees</button>
+        <button type="button" class="module-subtab" data-membership-page="cards" aria-selected="false" id="membershipCardsTab" hidden>Membership cards</button>
       </nav>
 
       <section id="membershipRegisterSection" class="module-subpage">
@@ -272,6 +275,34 @@
         </section>
       </section>
 <section id="groupDetailPage" class="group-detail-page module-subpage" hidden aria-live="polite"><div class="membership-page-heading"><div><p class="eyebrow">GROUP OVERVIEW</p><h3 id="groupDetailPageTitle">Group details</h3><p class="hint">Basic information and responsibilities of this VDC group.</p></div></div><button type="button" id="backToGroupsBtn" class="secondary group-back-button">← Back to Groups & Committees</button><div id="groupDetailSummary" class="group-detail-summary"></div><button type="button" id="viewGroupMembersBtn" class="primary group-view-members-button">View Members & Membership Records</button></section><section id="groupMembersPage" class="group-detail-page module-subpage" hidden aria-live="polite"><div class="membership-page-heading"><div><p class="eyebrow">GROUP MEMBERS</p><h3 id="groupMembersPageTitle">Group members</h3><p class="hint">Current members, their responsibilities and membership history.</p></div></div><button type="button" id="backToGroupDetailsBtn" class="secondary group-back-button">← Back to Group Details</button><div class="group-member-page-count" id="groupMembersPageCount"></div><section class="group-detail-section"><h4>Current approved members</h4><div id="groupDetailMembers" class="records-list"></div></section><section class="group-detail-section"><h4>Membership history</h4><div id="groupDetailHistory" class="records-list"></div></section><button type="button" id="addMemberToCurrentGroupBtn" class="primary group-add-member-button">Add a member to this group</button></section>
+
+
+      <section id="membershipCardsSection" class="module-subpage" hidden>
+        <div class="membership-page-heading"><div><p class="eyebrow">IDENTITY & VERIFICATION</p><h3>Membership cards</h3><p class="hint">Preview and issue a printable card for an approved member. A recorded photograph and membership number are required.</p></div></div>
+        <div id="membershipCardsMessage" class="notice" role="status">Choose an approved member to preview a card.</div>
+        <div id="membershipCardsList" class="records-list"></div>
+        <section id="membershipCardPreview" class="membership-card-preview" hidden>
+          <div class="section-heading"><div><h4>Card preview</h4><p class="hint">Check the member details before issuing. The card is not valid until issued.</p></div></div>
+          <div id="membershipCardVisual" class="membership-card-print-area">
+            <article class="membership-id-card membership-id-front">
+              <div class="membership-id-header"><span class="membership-id-emblem">TB</span><div><strong id="cardVdcName">TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</strong><small id="cardVdcLocation">THE GAMBIA</small></div></div>
+              <div class="membership-id-front-body"><img id="cardMemberPhoto" alt="Member photograph"><div class="membership-id-member"><small>MEMBERSHIP CARD</small><strong id="cardMemberName">Member name</strong><span id="cardMemberNumber">Membership number</span><span id="cardMemberPosition">VDC Member</span><b id="cardMemberStatus">APPROVED</b></div></div>
+              <div class="membership-id-footer"><span id="cardSerialFront">PREVIEW — NOT ISSUED</span><strong>TORRO BAH VDC</strong></div>
+              <span class="membership-id-watermark" id="cardSampleWatermark">PREVIEW</span>
+            </article>
+            <article class="membership-id-card membership-id-back">
+              <div class="membership-id-back-title">MEMBERSHIP VERIFICATION</div>
+              <div class="membership-id-back-content"><div class="membership-id-back-details"><span>Card serial<strong id="cardSerialBack">To be assigned</strong></span><span>Issue date<strong id="cardIssueDate">After approval</strong></span><span>Expiry<strong id="cardExpiry">Not set</strong></span><p>This card remains valid only while the member's VDC membership is approved and this card is active.</p></div><div class="membership-id-qr-wrap"><canvas id="membershipCardQrCanvas" width="132" height="132"></canvas><small id="cardQrCaption">QR generated on issue</small></div></div>
+              <div class="membership-id-back-footer">If found, return to Torro Bah VDC • The Gambia</div>
+            </article>
+          </div>
+          <div class="membership-card-issue-controls">
+            <div class="field"><label for="membershipCardIssueReason">Issue / reissue reason</label><input id="membershipCardIssueReason" maxlength="500" placeholder="Required only when reissuing an existing card"></div>
+            <div class="form-actions"><button type="button" class="primary" id="issueMembershipCardBtn">Issue card & create verification QR</button><button type="button" class="secondary" id="printMembershipCardBtn" hidden>Print / Save card as PDF</button></div>
+          </div>
+          <div class="group-detail-section"><h4>Card issue history</h4><div id="membershipCardHistory" class="records-list"></div></div>
+        </section>
+      </section>
 
 <section id="membershipProfilePage" class="membership-profile-page module-subpage" hidden aria-live="polite">
  <div class="membership-page-heading"><div><p class="eyebrow">VDC MEMBER RECORD</p><h3 id="memberProfileTitle">Member profile</h3><p class="hint">Standard member profile and official VDC records.</p></div></div>
@@ -761,6 +792,7 @@ window.addEventListener("unhandledrejection", function(event) {
   onerror="document.getElementById('loginMessage').textContent='Startup error: Supabase library could not load. Check your connection.'"></script>
 <script src="config.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <script src="app.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
