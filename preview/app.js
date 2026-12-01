@@ -493,7 +493,7 @@ function openOfficerAppointmentReview(id){
  const mayDecide=x.status==="pending"&&canApproveMembership&&x.appointed_by!==currentUser?.id;
  $("#officerAppointmentReviewComments").value="";
  $("#officerAppointmentReviewComments").hidden=!mayDecide;
- $("#officerAppointmentReviewDecisionActions").hidden=!mayDecide;
+ $("#officerAppointmentReviewDecisionActions").hidden=!mayDecide;$("#officerAppointmentReviewDecisionButtons").hidden=!mayDecide;
  $("#officerAppointmentReviewMessage").textContent=x.status==="pending"?(mayDecide?"Check the member, position, dates and supporting reference before making an independent decision.":"This request is pending. Only an authorised officer other than the person who submitted it may decide."):"This is a historical appointment record. No further decision can be made.";
  $("#officerAppointmentReviewDialog").dataset.appointmentId=id;
  $("#officerAppointmentReviewDialog").showModal();
