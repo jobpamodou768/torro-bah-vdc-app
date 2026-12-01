@@ -204,7 +204,7 @@ body::before{
   background-repeat:no-repeat;
   background-position:center 62%;
   background-size:min(68vw,520px);
-  opacity:.25;
+  opacity:.35;
 }
 body>*{position:relative;z-index:1}
 
@@ -224,7 +224,7 @@ body>*{position:relative;z-index:1}
   background-repeat:no-repeat;
   background-position:center;
   background-size:min(82vw,460px);
-  opacity:.25;
+  opacity:.50;
 }
 .login-screen>.login-card,
 .login-screen>#resetPasswordScreen{
