@@ -491,3 +491,15 @@ body>*{position:relative;z-index:1}
 #membershipGroupsSection .group-person-card p{font-size:12px;line-height:1.5;margin:3px 0}
 #membershipGroupsSection .group-add-member-button{width:100%}
 @media(max-width:560px){#membershipGroupsSection .group-card-button{padding:13px}#membershipGroupsSection .group-detail-page{padding:11px}}
+
+
+/* Separate group overview and member register pages */
+#groupDetailPage,#groupMembersPage{padding:15px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:14px}
+#groupDetailPage .group-detail-summary{padding:16px;border:1px solid var(--line);border-radius:12px;background:#f8faf8;margin:16px 0}
+#groupDetailPage .group-detail-summary h3{margin:0 0 10px;color:var(--vdc-primary-dark);font-size:19px}
+#groupDetailPage .group-detail-summary p{font-size:14px;line-height:1.6;margin:8px 0;overflow-wrap:anywhere}
+#groupDetailPage .group-detail-count{font-size:14px;font-weight:800;padding-top:10px;margin-top:12px;border-top:1px solid var(--line)}
+#groupDetailPage .group-view-members-button,#groupMembersPage .group-add-member-button{width:100%;min-height:48px}
+#groupMembersPage .group-member-page-count{padding:12px;margin:12px 0;background:#f5f8f5;border-radius:10px;font-weight:800;color:var(--vdc-primary-dark)}
+#groupMembersPage .group-detail-section{margin:20px 0}
+@media(max-width:560px){#groupDetailPage,#groupMembersPage{padding:12px}#groupDetailPage .group-view-members-button,#groupMembersPage .group-add-member-button{width:100%}}
