@@ -880,9 +880,9 @@ $("#officerAppointmentsSection").addEventListener("click",e=>{
  const b=e.target.closest("[data-review-appointment]");
  if(b)openOfficerAppointmentReview(b.dataset.reviewAppointment);
 });
-$("#officerAppointmentReviewClose").addEventListener("click",()=>$("#officerAppointmentReviewDialog").close());
-$("#officerAppointmentReviewApprove").addEventListener("click",()=>decideOfficerAppointment($("#officerAppointmentReviewDialog").dataset.appointmentId,"approved",$("#officerAppointmentReviewApprove")));
-$("#officerAppointmentReviewReject").addEventListener("click",()=>decideOfficerAppointment($("#officerAppointmentReviewDialog").dataset.appointmentId,"rejected",$("#officerAppointmentReviewReject")));
+$("#officerAppointmentReviewClose")?.addEventListener("click",()=>$("#officerAppointmentReviewDialog")?.close());
+$("#officerAppointmentReviewApprove")?.addEventListener("click",()=>{const dialog=$("#officerAppointmentReviewDialog");const button=$("#officerAppointmentReviewApprove");if(dialog&&button)decideOfficerAppointment(dialog.dataset.appointmentId,"approved",button);});
+$("#officerAppointmentReviewReject")?.addEventListener("click",()=>{const dialog=$("#officerAppointmentReviewDialog");const button=$("#officerAppointmentReviewReject");if(dialog&&button)decideOfficerAppointment(dialog.dataset.appointmentId,"rejected",button);});
 
 async function initializeApprovalPanel(user) {
   const tab = $("#approvalsTab");
