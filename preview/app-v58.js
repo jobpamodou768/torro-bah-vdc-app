@@ -585,14 +585,60 @@ async function previewMembershipCard(memberId){
  $("#cardExpiry").textContent="Not set";
  $("#cardSampleWatermark").hidden=false;
  $("#cardQrCaption").textContent="QR generated on issue";
+ const qrCanvas=$("#membershipCardQrCanvas");
+ if(qrCanvas){const qrContext=qrCanvas.getContext("2d");qrContext?.clearRect(0,0,qrCanvas.width,qrCanvas.height);}
+ $("#membershipCardIssueReason").closest(".field").hidden=false;
+ $("#issueMembershipCardBtn").hidden=false;
  const photo=await supabaseClient.storage.from("vdc-member-photos").createSignedUrl(member.photo_path,600);
  if(photo.error||!photo.data?.signedUrl){$("#membershipCardsMessage").textContent="The private member photograph could not be loaded. Check photo access; no card has been issued.";return;}
  $("#cardMemberPhoto").src=photo.data.signedUrl;
  const history=await supabaseClient.rpc("get_vdc_membership_card_history",{target_member_id:memberId});
  if(history.error){$("#membershipCardHistory").innerHTML='<p class="empty-state">Card history could not be loaded: '+escapeHtml(history.error.message)+'</p>';return;}
  const records=history.data||[];selectedCardIssueCount=records.length;
- $("#membershipCardHistory").innerHTML=records.length?records.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.card_serial||"Card serial unavailable")+'</strong><small>'+escapeHtml(String(x.card_status||"").toUpperCase())+' • '+escapeHtml(new Date(x.issued_at).toLocaleString())+'</small><p class="hint">'+escapeHtml(x.issue_reason||"No reason recorded")+'</p></article>').join(""):'<p class="empty-state">No card has been issued to this member yet.</p>';
- $("#membershipCardsMessage").textContent=records.some(x=>x.card_status==="active")?"An active card exists. Issuing another card will supersede it; enter a reason for reissue.":"Preview only. Review the card details before issuing.";
+ renderMembershipCardHistory(records);
+ $("#membershipCardsMessage").textContent=records.some(x=>x.card_status==="active")?"An active card exists. Open it from card history to view or print it. Issuing another card requires a written reason.":"Preview only. Review the card details before issuing.";
+}
+function renderMembershipCardHistory(records){
+ $("#membershipCardHistory").innerHTML=records.length?records.map(x=>'<article class="record-card"><div><strong>'+escapeHtml(x.card_serial||"Card serial unavailable")+'</strong><small>'+escapeHtml(String(x.card_status||"").toUpperCase())+' • '+escapeHtml(new Date(x.issued_at).toLocaleString())+'</small><p class="hint">'+escapeHtml(x.issue_reason||"No reason recorded")+'</p></div><button type="button" class="secondary" data-view-issued-card="'+escapeHtml(x.issue_id)+'">View issued card</button></article>').join(""):'<p class="empty-state">No card has been issued to this member yet.</p>';
+}
+async function viewIssuedMembershipCard(issueId){
+ const message=$("#membershipCardsMessage");
+ message.textContent="Loading the issued membership card…";
+ try{
+  const result=await supabaseClient.rpc("get_vdc_membership_card_details",{target_issue_id:issueId});
+  if(result.error)throw result.error;
+  const card=Array.isArray(result.data)?result.data[0]:result.data;
+  if(!card)throw new Error("The issued card could not be found.");
+  const photo=await supabaseClient.storage.from("vdc-member-photos").createSignedUrl(card.member_photo_path,600);
+  if(photo.error||!photo.data?.signedUrl)throw new Error("The member photograph could not be loaded.");
+  selectedCardMemberId=card.member_id;
+  currentIssuedMembershipCard=card;
+  $("#membershipCardPreview").hidden=false;
+  $("#cardVdcName").textContent=card.vdc_name||"TORRO BAH VILLAGE DEVELOPMENT COMMITTEE";
+  $("#cardVdcLocation").textContent=[card.vdc_district,card.vdc_region,card.vdc_country].filter(Boolean).join(" • ").toUpperCase();
+  $("#cardMemberName").textContent=card.member_name;
+  $("#cardMemberNumber").textContent=card.membership_number;
+  $("#cardMemberPosition").textContent=getMemberCardPosition(card.member_id);
+  $("#cardMemberStatus").textContent=String(card.member_status||"").toUpperCase()+" MEMBER";
+  $("#cardMemberPhoto").src=photo.data.signedUrl;
+  $("#cardSerialFront").textContent=card.card_serial;
+  $("#cardSerialBack").textContent=card.card_serial;
+  $("#cardIssueDate").textContent=new Date(card.issued_at).toLocaleDateString();
+  $("#cardExpiry").textContent="No expiry policy set";
+  $("#cardSampleWatermark").hidden=true;
+  $("#membershipCardIssueReason").closest(".field").hidden=true;
+  $("#issueMembershipCardBtn").hidden=true;
+  $("#printMembershipCardBtn").hidden=false;
+  const verifyUrl=new URL("index.html",window.location.href);
+  verifyUrl.searchParams.set("verify-card",card.verification_token);
+  await QRCode.toCanvas($("#membershipCardQrCanvas"),verifyUrl.toString(),{width:132,margin:1,errorCorrectionLevel:"M"});
+  $("#cardQrCaption").textContent=card.card_status==="active"?"Scan to verify membership":"This card is "+String(card.card_status||"not active")+". Scan to check status.";
+  message.textContent="Issued card loaded. You can print it or save it as PDF. Card status: "+String(card.card_status||"unknown").toUpperCase()+".";
+ }catch(error){
+  console.error("Issued membership card could not be displayed",error);
+  message.textContent="The issued card could not be displayed: "+(error?.message||String(error));
+  toast(message.textContent,"error");
+ }
 }
 function confirmMembershipCardReview(member,reason){
  return new Promise(resolve=>{
@@ -673,7 +719,7 @@ async function refreshMembershipCardHistory(memberId){
  const result=await supabaseClient.rpc("get_vdc_membership_card_history",{target_member_id:memberId});
  if(result.error)return;
  const records=result.data||[];selectedCardIssueCount=records.length;
- $("#membershipCardHistory").innerHTML=records.length?records.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.card_serial||"Card serial unavailable")+'</strong><small>'+escapeHtml(String(x.card_status||"").toUpperCase())+' • '+escapeHtml(new Date(x.issued_at).toLocaleString())+'</small><p class="hint">'+escapeHtml(x.issue_reason||"No reason recorded")+'</p></article>').join(""):'<p class="empty-state">No card has been issued to this member yet.</p>';
+ renderMembershipCardHistory(records);
 }
 async function verifyPublicMembershipCard(token){
  $("#publicCardVerification").hidden=false;$("#loginScreen").hidden=true;$("#appShell").hidden=true;
@@ -1048,6 +1094,7 @@ $("#rejectMembershipApplication").addEventListener("click",()=>recordMembershipD
 $("#officerAppointmentForm").addEventListener("submit",submitOfficerAppointment);
 $("#backToMemberRegisterBtn").addEventListener("click",closeMembershipProfile);
 $("#membershipCardsList").addEventListener("click",e=>{const b=e.target.closest("[data-preview-membership-card]");if(b)previewMembershipCard(b.dataset.previewMembershipCard);});
+$("#membershipCardHistory").addEventListener("click",e=>{const b=e.target.closest("[data-view-issued-card]");if(b)viewIssuedMembershipCard(b.dataset.viewIssuedCard);});
 $("#issueMembershipCardBtn").addEventListener("click",issueMembershipCard);
 $("#printMembershipCardBtn").addEventListener("click",()=>{if(currentIssuedMembershipCard)window.print();});
 
