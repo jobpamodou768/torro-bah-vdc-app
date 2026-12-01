@@ -426,13 +426,13 @@ async function initializeMembershipPanel(){
  const view=granted.has("view_members"),manage=granted.has("manage_members"),approve=granted.has("approve_members");
  const groupView=granted.has("view_groups"),groupManage=granted.has("manage_groups"),groupApprove=granted.has("approve_group_appointments");
  canViewGroups=groupView;canManageGroups=groupManage;canApproveGroupAppointments=groupApprove;
- canViewMembership=view;canManageMembership=manage;canApproveMembership=approve;canIssueMembershipCards=manage;
+ canViewMembership=view;canManageMembership=manage;canApproveMembership=approve;canIssueMembershipCards=granted.has("issue_membership_cards");
  const groupsTab=document.querySelector('[data-membership-page="groups"]');
  if(groupsTab) groupsTab.hidden=!groupView;
  $("#membershipGroupsSection").hidden=!groupView;
  $("#vdcGroupForm").hidden=!groupManage;
  $("#vdcGroupMemberForm").hidden=!groupManage;
- $("#membershipCardsTab").hidden=!manage;$("#membershipCardsSection").hidden=!manage;
+ $("#membershipCardsTab").hidden=!canIssueMembershipCards;$("#membershipCardsSection").hidden=!canIssueMembershipCards;
  $("#membershipTab").hidden=!view;
  if(view){
   $("#membershipMessage").textContent="Loading the VDC membership register...";
