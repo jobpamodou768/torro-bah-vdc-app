@@ -295,6 +295,7 @@
     <div class="field"><label for="groupEditStatus">Group status</label><select id="groupEditStatus"><option value="active">Active</option><option value="inactive">Inactive</option><option value="dissolved">Dissolved</option></select></div>
    </div>
    <p class="hint">Changing a group's status does not delete its membership records or history. Inactive and dissolved groups cannot receive new appointments.</p>
+   <p id="groupEditMessage" class="notice" role="status" aria-live="polite">Edit the group details, then save your changes.</p>
    <div class="form-actions"><button type="button" id="saveVdcGroupChangesBtn" class="primary">Save group changes</button></div>
   </form>
  </section>
@@ -818,7 +819,7 @@ window.addEventListener("unhandledrejection", function(event) {
 <script src="config-v51.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
-<script src="app-v53.js"
+<script src="app-v54.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
 
