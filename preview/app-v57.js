@@ -769,17 +769,18 @@ async function saveVdcGroupDetails(event){
  if(vdcGroups.some(g=>g.id!==selectedVdcGroupId&&g.group_name.trim().toLowerCase()===name.toLowerCase())){message.textContent="Another group already uses that name.";return;}
  const payload={group_name:name,group_category:$("#groupEditCategory").value,description:$("#groupEditDescription").value.trim()||null,mandate:$("#groupEditMandate").value.trim()||null,date_established:$("#groupEditEstablished").value||null,status:$("#groupEditStatus").value};
  if(!payload.group_category||!payload.status){message.textContent="Please select a valid group type and status.";return;}
- button.disabled=true;message.textContent="Saving group details...";
+ if(!beginAction(button,"Saving…"))return;message.textContent="Saving group details...";
  try{
   const {data,error}=await supabaseClient.from("vdc_groups").update(payload).eq("id",selectedVdcGroupId).eq("vdc_id",currentVdcId).select("id").maybeSingle();
-  if(error||!data){message.textContent="Group details were not saved: "+(error?.message||"No matching authorised group record was updated.");return;}
+  if(error||!data){const detail=error?.message||"No matching authorised group record was updated.";message.textContent="Group details were not saved: "+detail;finishAction(button,"error","Group details were not saved. "+detail);return;}
   await loadVdcGroups();renderVdcGroupDetail(selectedVdcGroupId);
   message.textContent="Saved successfully. The group details and status have been updated; existing membership history is preserved.";
-  button.textContent="Saved ✓";button.classList.add("is-saved");
+  finishAction(button,"success","Group details saved successfully.");
  }catch(error){
   console.error("Group details save failed",error);
   message.textContent="Group details could not be saved: "+(error?.message||String(error));
- }finally{button.disabled=false;if(!button.classList.contains("is-saved"))button.textContent="Save group changes";}
+  finishAction(button,"error","Group details could not be saved. "+(error?.message||String(error)));
+ }finally{if(button.dataset.actionBusy==="true")finishAction(button,"error","Group details were not confirmed. Please review the message and retry.");}
 }
 function renderVdcGroupDetail(groupId){
  const group=vdcGroups.find(g=>g.id===groupId);if(!group)return;selectedVdcGroupId=groupId;
