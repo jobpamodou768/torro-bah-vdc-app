@@ -373,15 +373,23 @@ async function membershipPermission(permission){
 }
 async function initializeMembershipPanel(){
  if(!currentVdcId){$("#membershipMessage").textContent="Your VDC could not be identified.";return;}
- const [view,manage,approve]=await Promise.all([membershipPermission("view_members"),membershipPermission("manage_members"),membershipPermission("approve_members")]);
- const [groupView,groupManage,groupApprove]=await Promise.all([membershipPermission("view_groups"),membershipPermission("manage_groups"),membershipPermission("approve_group_appointments")]);
+ $("#groupsMessage").textContent="Checking group permissions...";
+ const [view,manage,approve,groupView,groupManage,groupApprove]=await Promise.all([
+  membershipPermission("view_members"),membershipPermission("manage_members"),membershipPermission("approve_members"),
+  membershipPermission("view_groups"),membershipPermission("manage_groups"),membershipPermission("approve_group_appointments")
+ ]);
  canViewGroups=groupView;canManageGroups=groupManage;canApproveGroupAppointments=groupApprove;
  const groupsTab=document.querySelector('[data-membership-page="groups"]');
  if(groupsTab) groupsTab.hidden=!groupView;
  $("#membershipGroupsSection").hidden=!groupView;
  $("#vdcGroupForm").hidden=!groupManage;
  $("#vdcGroupMemberForm").hidden=!groupManage;
-
+ if(groupView){
+  $("#groupsMessage").textContent="Permissions confirmed. Loading the six VDC groups...";
+  await loadVdcGroups();
+ }else{
+  $("#groupsMessage").textContent="This account does not have permission to view VDC groups.";
+ }
  canViewMembership=view;canManageMembership=manage;canApproveMembership=approve;
  $("#membershipTab").hidden=!view;
  if(!view){$("#membershipMessage").textContent="Your account cannot view the membership register.";return;}
@@ -393,7 +401,6 @@ async function initializeMembershipPanel(){
  $("#membershipMessage").textContent="Membership access verified. Applications require separate Secretary General and Chairperson decisions.";
  await Promise.all([loadMembershipMembers(),loadMembershipApplications(),loadMembershipRoles()]);
  await loadOfficerAssignments();
- if(canViewGroups) await loadVdcGroups();
 
 }
 function renderMembershipMembers(){
