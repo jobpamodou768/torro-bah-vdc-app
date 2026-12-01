@@ -477,20 +477,20 @@ body>*{position:relative;z-index:1}
 #membershipGroupsSection .group-card-button .meta strong{font-size:16px;color:var(--vdc-primary-dark)}
 #membershipGroupsSection .group-card-description{font-size:13px;line-height:1.5;color:var(--muted)}
 #membershipGroupsSection .group-card-open-hint{font-size:12px;font-weight:800;color:var(--vdc-primary-dark);margin-top:4px}
-#membershipGroupsSection .group-detail-page{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:14px}
-#membershipGroupsSection .group-back-button{width:100%;margin-bottom:14px}
-#membershipGroupsSection .group-detail-summary{padding:14px;border-radius:12px;background:#f5f8f5;margin-bottom:18px}
-#membershipGroupsSection .group-detail-summary h3{margin:0 0 7px;color:var(--vdc-primary-dark)}
-#membershipGroupsSection .group-detail-summary p{font-size:13px;line-height:1.5;margin:6px 0}
-#membershipGroupsSection .group-detail-count{font-weight:800;margin-top:10px;color:var(--vdc-primary-dark)}
-#membershipGroupsSection .group-detail-section{margin:18px 0}
-#membershipGroupsSection .group-detail-section h4{font-size:15px;margin:0 0 10px}
-#membershipGroupsSection .group-person-card{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfb}
-#membershipGroupsSection .group-person-card strong{font-size:14px}
-#membershipGroupsSection .group-person-card small,#membershipGroupsSection .group-person-card span{font-size:12px;color:var(--muted);line-height:1.5}
-#membershipGroupsSection .group-person-card p{font-size:12px;line-height:1.5;margin:3px 0}
-#membershipGroupsSection .group-add-member-button{width:100%}
-@media(max-width:560px){#membershipGroupsSection .group-card-button{padding:13px}#membershipGroupsSection .group-detail-page{padding:11px}}
+#groupDetailPage, #groupMembersPage{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:14px}
+#groupDetailPage .group-back-button, #groupMembersPage .group-back-button{width:100%;margin-bottom:14px}
+#groupDetailPage .group-detail-summary{padding:14px;border-radius:12px;background:#f5f8f5;margin-bottom:18px}
+#groupDetailPage .group-detail-summary h3{margin:0 0 7px;color:var(--vdc-primary-dark)}
+#groupDetailPage .group-detail-summary p{font-size:13px;line-height:1.5;margin:6px 0}
+#groupDetailPage .group-detail-count{font-weight:800;margin-top:10px;color:var(--vdc-primary-dark)}
+#groupMembersPage .group-detail-section{margin:18px 0}
+#groupMembersPage .group-detail-section h4{font-size:15px;margin:0 0 10px}
+#groupMembersPage .group-person-card{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfb}
+#groupMembersPage .group-person-card strong{font-size:14px}
+#groupMembersPage .group-person-card small,#groupMembersPage .group-person-card span{font-size:12px;color:var(--muted);line-height:1.5}
+#groupMembersPage .group-person-card p{font-size:12px;line-height:1.5;margin:3px 0}
+#groupMembersPage .group-add-member-button{width:100%}
+@media(max-width:560px){#membershipGroupsSection .group-card-button{padding:13px}#groupDetailPage, #groupMembersPage{padding:11px}}
 
 
 /* Separate group overview and member register pages */
