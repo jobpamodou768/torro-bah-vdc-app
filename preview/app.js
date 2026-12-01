@@ -752,8 +752,8 @@ function renderVdcGroupMembers(){
  const nameFor=x=>{const m=membershipMembers.find(y=>y.id===x.member_id);return m?m.full_name:(x.external_member_name||"Member details unavailable");};
  const cardFor=x=>{const m=membershipMembers.find(y=>y.id===x.member_id);let s="<article class=\"group-person-card\"><strong>"+esc(nameFor(x))+"</strong><small>"+esc((m&&m.membership_id)||(x.external_member_name?"Community participant — not a formal VDC member":"Membership ID unavailable"))+" • "+esc(x.position||"Member")+"</small><span>Start: "+esc(x.start_date||"Not recorded")+" • End: "+esc(x.end_date||"Not specified")+"</span>";if(x.notes)s+="<p>"+esc(x.notes)+"</p>";return s+"</article>";};
  $("#groupMembersPageTitle").textContent=group.group_name+" — Members";
- $("#groupMembersPageCount").textContent=current.length+" current approved member(s)";
- $("#groupDetailMembers").innerHTML=current.length?current.map(cardFor).join(""):"<p class=\"empty-state\">No current approved members are recorded in this group.</p>";
+ $("#groupMembersPageCount").textContent=current.length+" current approved participant(s)";
+ $("#groupDetailMembers").innerHTML=current.length?current.map(cardFor).join(""):"<p class=\"empty-state\">No current approved participants are recorded in this group.</p>";
  $("#groupDetailHistory").innerHTML=history.length?history.map(x=>{const m=membershipMembers.find(y=>y.id===x.member_id);return "<article class=\"group-person-card\"><strong>"+esc(nameFor(x))+"</strong><small>"+esc(x.position||"Member")+" • "+esc(String(x.approval_status||"").toUpperCase())+"</small><span>Start: "+esc(x.start_date||"Not recorded")+" • End: "+esc(x.end_date||"Not specified")+"</span>"+(x.approval_notes?"<p>Decision: "+esc(x.approval_notes)+"</p>":"")+(x.notes?"<p>"+esc(x.notes)+"</p>":"")+"</article>";}).join(""):"<p class=\"empty-state\">No previous group membership records.</p>";
  $("#groupDetailPage").hidden=true;$("#groupMembersPage").hidden=false;$("#addMemberToCurrentGroupBtn").hidden=!canManageGroups;
 }
