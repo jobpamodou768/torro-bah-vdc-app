@@ -672,11 +672,16 @@ async function uploadMemberPhoto(event){
  event.preventDefault();if(!canManageMembership||!selectedProfileMemberId)return;const file=$("#memberPhotoFile").files?.[0];if(!file){$("#memberProfileMessage").textContent="Choose a member photograph first.";return;}
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){$("#memberProfileMessage").textContent="Use JPG, PNG or WebP, maximum 5 MB.";return;}
  const member=membershipMembers.find(m=>m.id===selectedProfileMemberId);if(!member)return;const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=currentVdcId+"/"+member.id+"/"+crypto.randomUUID()+"."+ext;
- const btn=$("#memberPhotoForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Uploading…"))return;const uploaded=await supabaseClient.storage.from("vdc-member-photos").upload(path,file,{upsert:false,contentType:file.type});
- if(uploaded.error){$("#memberProfileMessage").textContent="Photograph upload failed: "+uploaded.error.message;finishAction(btn,"error","Photograph upload failed. "+uploaded.error.message);return;}
- const saved=await supabaseClient.from("members").update({photo_path:path,photo_uploaded_at:new Date().toISOString()}).eq("id",member.id).eq("vdc_id",currentVdcId);
- if(saved.error){await supabaseClient.storage.from("vdc-member-photos").remove([path]);$("#memberProfileMessage").textContent="Photograph could not be linked: "+saved.error.message;finishAction(btn,"error","Photograph could not be linked. "+saved.error.message);return;}
- if(member.photo_path)await supabaseClient.storage.from("vdc-member-photos").remove([member.photo_path]);$("#memberPhotoForm").reset();await loadMembershipMembers();await openMembershipProfile(member.id);$("#memberProfileMessage").textContent="Photograph uploaded and linked to the member profile.";finishAction(btn,"success","Member photograph uploaded successfully.");
+ const btn=$("#memberPhotoForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Uploading…"))return;
+ try{
+  const uploaded=await supabaseClient.storage.from("vdc-member-photos").upload(path,file,{upsert:false,contentType:file.type});
+  if(uploaded.error)throw uploaded.error;
+  const saved=await supabaseClient.from("members").update({photo_path:path,photo_uploaded_at:new Date().toISOString()}).eq("id",member.id).eq("vdc_id",currentVdcId);
+  if(saved.error){await supabaseClient.storage.from("vdc-member-photos").remove([path]);throw saved.error;}
+  if(member.photo_path)await supabaseClient.storage.from("vdc-member-photos").remove([member.photo_path]);
+  $("#memberPhotoForm").reset();await loadMembershipMembers();await openMembershipProfile(member.id);
+  $("#memberProfileMessage").textContent="Photograph uploaded and linked to the member profile.";finishAction(btn,"success","Member photograph uploaded successfully.");
+ }catch(error){const message=error?.message||"Unexpected upload error.";$("#memberProfileMessage").textContent="Photograph upload failed: "+message;finishAction(btn,"error","Photograph upload failed. "+message);}
 }
 
 async function loadMembershipMembers(){
@@ -859,11 +864,18 @@ async function decideGroupMembership(id,decision,button){
  let notes=null;
  if(decision==="rejected"){notes=prompt("Enter the written reason for rejecting this group appointment:");if(!notes||!notes.trim())return;}
  if(!confirm(decision==="approved"?"Approve this group membership appointment?":"Confirm rejection of this group membership appointment?"))return;
- button.disabled=true;
- const {error}=await supabaseClient.rpc("decide_vdc_group_appointment",{p_membership_id:id,p_decision:decision,p_notes:notes});
- button.disabled=false;
- if(error){$("#groupsMessage").textContent="Group appointment decision not saved: "+error.message;return;}
- $("#groupsMessage").textContent="Group appointment "+decision+". Decision recorded.";await loadVdcGroups();
+ if(!beginAction(button,decision==="approved"?"Approving…":"Rejecting…"))return;
+ try{
+  const {error}=await supabaseClient.rpc("decide_vdc_group_appointment",{p_membership_id:id,p_decision:decision,p_notes:notes});
+  if(error)throw error;
+  $("#groupsMessage").textContent="Group appointment "+decision+". Decision recorded.";
+  finishAction(button,"success","Group appointment "+decision+" successfully.");
+  await loadVdcGroups();
+ }catch(error){
+  const message=error?.message||"Unexpected decision error.";
+  $("#groupsMessage").textContent="Group appointment decision not saved: "+message;
+  finishAction(button,"error","Group appointment decision failed. "+message);
+ }
 }
 $("#vdcGroupForm").addEventListener("submit",createVdcGroup);
 // Save handler is attached when the group detail screen is rendered.
@@ -2536,19 +2548,19 @@ function updateApplicantApprovalReady() {
 async function approveApplicant(accountId, button) {
   if (!confirm("Have you personally verified the applicant's identity and approved VDC membership, and do you intend to activate this account?")) return;
   if(!beginAction(button,"Approving…"))return;
-  const { data, error } = await supabaseClient.rpc("approve_user_account", {
-    target_user_id: accountId
-  });
-  if (error || data !== true) {
-    $("#applicantReviewMessage").textContent = error?.message || "Approval could not be completed.";
-    finishAction(button,"error","Account approval failed. "+(error?.message||"Approval could not be completed."));
-    return;
+  try{
+    const { data, error } = await supabaseClient.rpc("approve_user_account", {target_user_id: accountId});
+    if (error || data !== true) throw error || new Error("Approval could not be completed.");
+    $("#applicantReviewMessage").textContent = "Account approved successfully.";
+    finishAction(button,"success","Account approved successfully.");
+    $("#applicantDialog").close();
+    $("#approvalMessage").textContent = "Account approved successfully.";
+    await loadPendingAccounts();
+  }catch(error){
+    const message=error?.message||"Unexpected approval error.";
+    $("#applicantReviewMessage").textContent=message;
+    finishAction(button,"error","Account approval failed. "+message);
   }
-  $("#applicantReviewMessage").textContent = "Account approved successfully.";
-  finishAction(button,"success","Account approved successfully.");
-  $("#applicantDialog").close();
-  $("#approvalMessage").textContent = "Account approved successfully.";
-  await loadPendingAccounts();
 }
 
 async function loadPendingAccounts() {
