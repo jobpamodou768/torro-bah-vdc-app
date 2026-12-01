@@ -410,11 +410,22 @@ async function loadMembershipMembers(){
  membershipMembers=data||[];renderMembershipMembers();
 }
 function renderMembershipMembers(){
- const q=($("#membershipSearch").value||"").trim().toLowerCase();
- const rows=membershipMembers.filter(m=>[m.full_name,m.membership_id,m.phone,m.email,m.category,m.status].join(" ").toLowerCase().includes(q));
+ const q=(($("#membershipSearch")?.value)||"").trim().toLowerCase();
+ const statusFilter=$("#membershipStatusFilter")?.value||"all";
+ const categoryFilter=$("#membershipCategoryFilter")?.value||"all";
+ const approvedCount=membershipMembers.filter(m=>m.status==="approved").length;
+ const pendingCount=membershipMembers.filter(m=>m.status==="pending").length;
+ $("#memberTotalCount").textContent=String(membershipMembers.length);
+ $("#memberApprovedCount").textContent=String(approvedCount);
+ $("#memberPendingCount").textContent=String(pendingCount);
+ $("#memberOtherCount").textContent=String(membershipMembers.length-approvedCount-pendingCount);
+ const rows=membershipMembers.filter(m=>{
+  const searchable=[m.full_name,m.membership_id,m.phone,m.email,m.category,m.status].join(" ").toLowerCase();
+  return searchable.includes(q)&&(statusFilter==="all"||m.status===statusFilter)&&(categoryFilter==="all"||m.category===categoryFilter);
+ });
  $("#membersList").innerHTML=rows.length?rows.map(m=>`
  <details class="record-card membership-card"><summary><strong>${escapeHtml(m.full_name)}</strong><small>${escapeHtml(m.membership_id||"Membership number pending")} • ${escapeHtml(m.status||"Unknown")}</small></summary>
- <div class="membership-detail-grid"><div><small>Category</small><span>${escapeHtml(m.category||"—")}</span></div><div><small>Phone</small><span>${escapeHtml(m.phone||"—")}</span></div><div><small>Email</small><span>${escapeHtml(m.email||"—")}</span></div><div><small>Residential status</small><span>${escapeHtml(m.residential_status||"—")}</span></div><div><small>Current residence</small><span>${escapeHtml(m.current_residence||"—")}</span></div><div><small>Registration date</small><span>${escapeHtml(m.registration_date||"—")}</span></div></div></details>`).join(""):`<p class="hint">No member records match this search.</p>`;
+ <div class="membership-detail-grid"><div><small>Category</small><span>${escapeHtml(m.category||"—")}</span></div><div><small>Phone</small><span>${escapeHtml(m.phone||"—")}</span></div><div><small>Email</small><span>${escapeHtml(m.email||"—")}</span></div><div><small>Residential status</small><span>${escapeHtml(m.residential_status||"—")}</span></div><div><small>Current residence</small><span>${escapeHtml(m.current_residence||"—")}</span></div><div><small>Registration date</small><span>${escapeHtml(m.registration_date||"—")}</span></div></div></details>`).join(""):`<p class="hint">No member records match the selected search and filters.</p>`;
  const sel=$("#appointmentMember");
  if(sel){const approved=membershipMembers.filter(m=>m.status==="approved");sel.innerHTML=approved.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.full_name)} — ${escapeHtml(m.membership_id||"No ID")}</option>`).join("")||`<option value="">No approved members</option>`;}
 }
@@ -587,7 +598,7 @@ async function decideOfficerAppointment(id,decision,button){
  await loadOfficerAssignments();
 }
 $("#refreshMembershipBtn").addEventListener("click",async()=>{await Promise.all([loadMembershipMembers(),loadMembershipApplications(),loadMembershipRoles(),loadOfficerAssignments()]);if(canViewGroups)await loadVdcGroups();});
-$("#membershipSearch").addEventListener("input",renderMembershipMembers);
+$("#membershipSearch").addEventListener("input",renderMembershipMembers); $("#membershipStatusFilter").addEventListener("change",renderMembershipMembers); $("#membershipCategoryFilter").addEventListener("change",renderMembershipMembers);
 $("#newMembershipApplicationBtn").addEventListener("click",()=>{$("#membershipApplicationForm").reset();$("#membershipApplicationDialog").showModal();});
 $("#closeMembershipApplication").addEventListener("click",()=>$("#membershipApplicationDialog").close());
 $("#cancelMembershipApplication").addEventListener("click",()=>$("#membershipApplicationDialog").close());
