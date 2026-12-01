@@ -1803,7 +1803,7 @@ $("#confirmTransferSubmit")?.addEventListener("click",async()=>{
     message.textContent="Your session or finance permission is no longer valid.";
     return;
   }
-  button.disabled=true;
+  if(!beginAction(button,"Submitting…"))return;
   message.textContent="Saving the transfer and submitting it for verification...";
   const id=crypto.randomUUID();
   const payload={
@@ -1829,6 +1829,7 @@ $("#confirmTransferSubmit")?.addEventListener("click",async()=>{
     const {error:submitError}=await supabaseClient.rpc("submit_financial_transaction",{target_transaction_id:id});
     if (submitError) {
       message.textContent="Transfer draft saved but not submitted: "+submitError.message+". It remains a draft.";
+      finishAction(button,"error","Transfer draft saved, but submission failed. "+submitError.message);
       await loadFinanceTransactions();
       return;
     }
@@ -1840,14 +1841,16 @@ $("#confirmTransferSubmit")?.addEventListener("click",async()=>{
     $("#transferDestinationAmount").value="";
     $("#transferRateSnapshot").value="";
     $("#financeTransferMessage").textContent="Transfer submitted for independent verification.";
+    finishAction(button,"success","Transfer submitted for independent verification.");
     await loadFinanceTransactions();
     const {data:receipt}=await supabaseClient.from("financial_transaction_action_receipts")
       .select("*").eq("transaction_id",id).eq("event_type","transaction_submitted").maybeSingle();
     if (receipt) await openFinancialTransactionReceipt(receipt);
   } catch(error) {
     message.textContent=error?.message||String(error);
+    finishAction(button,"error","Transfer submission failed. "+(error?.message||String(error)));
   } finally {
-    button.disabled=false;
+    if(button.dataset.actionBusy==="true")finishAction(button,"error","Transfer submission did not complete. Please review the message and retry.");
   }
 });
 
