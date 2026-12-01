@@ -239,7 +239,10 @@ function importBackup(file){
  reader.onload=()=>{
   try{
    const parsed=JSON.parse(reader.result);if(!Array.isArray(parsed.records))throw Error("Invalid backup file: records list is missing.");
-   const map=new Map(records.map(r=>[r.id,r]));parsed.records.forEach(r=>{if(r&&r.id)map.set(r.id,r)});
+   const incoming=parsed.records.filter(r=>r&&r.id), existingIds=new Set(records.map(r=>r.id));
+   const replacing=incoming.filter(r=>existingIds.has(r.id)).length, adding=incoming.length-replacing;
+   if(!confirmActionReview("Import local records backup",[["Backup file",file.name],["Valid records in backup",incoming.length],["Existing records to replace",replacing],["New records to add",adding],["Effect","Matching record IDs will be replaced; other existing records will be kept"]]))return;
+   const map=new Map(records.map(r=>[r.id,r]));incoming.forEach(r=>map.set(r.id,r));
    records=[...map.values()].sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));persist();renderRecords();toast("Backup imported successfully.");
   }catch(error){toast("Backup import failed: "+(error?.message||"Could not read that file."),"error");}
  };
@@ -293,7 +296,8 @@ $("#closeDialog").addEventListener("click",()=>$("#recordDialog").close());
 $("#printRecordBtn").addEventListener("click",printRecord);
 $("#deleteRecordBtn").addEventListener("click",()=>{
  if(!currentRecordId)return;
- if(confirm("Delete this record from this device? Export a backup first if you may need it.")){
+ const record=records.find(r=>r.id===currentRecordId);if(!record)return;
+ if(confirmActionReview("Delete local officer record",[["Record",record.recordTitle||record.template||"Selected record"],["Created",record.createdAt||"Not recorded"],["Effect","This removes the record from this device only. It does not delete VDC database records."],["Backup advice","Export a backup first if you may need this record later."]])){
   records=records.filter(r=>r.id!==currentRecordId);persist();renderRecords();$("#recordDialog").close();toast("Record deleted from this device");
  }
 });
