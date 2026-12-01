@@ -2182,8 +2182,7 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
   }
 
   const button = $("#submitPaymentRequestBtn");
-  button.disabled = true;
-  button.textContent = "Submitting...";
+  if(!beginAction(button,"Submitting…"))return;
   const requestId = crypto.randomUUID();
   const payload = {
     id: requestId,
@@ -2203,14 +2202,11 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
     .from("financial_payment_requests")
     .insert(payload);
 
-  button.disabled = false;
-  button.textContent = "Submit for verification";
-
   if (error) {
-    $("#financeMessage").textContent = error.code === "23505"
+    const errorMessage = error.code === "23505"
       ? "That request number already exists. Please submit again to generate another number."
       : "The request was not saved: " + error.message;
-    return;
+    $("#financeMessage").textContent = errorMessage;finishAction(button,"error",errorMessage);return;
   }
 
   $("#paymentRequestForm").reset();
@@ -2222,6 +2218,7 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
     .select("*").eq("payment_request_id", requestId)
     .eq("event_type", "request_submitted").maybeSingle();
   $("#financeMessage").textContent = "Payment request submitted for verification. Receipt: " + (receipt?.receipt_number || "recorded in the receipt register");
+  finishAction(button,"success","Payment request submitted for verification.");
   await loadFinanceRequests();
   if (receipt) await openFinancialReceipt(receipt);
 });
@@ -2449,7 +2446,7 @@ window.confirmFinanceDecisionAction = async event => {
     return;
   }
 
-  confirmButton.disabled = true;
+  if(!beginAction(confirmButton,decision==="rejected"?"Rejecting…":decision==="verified"?"Verifying…":"Approving…"))return;
   button.disabled = true;
   message.textContent = "Recording decision... Please wait.";
 
@@ -2464,9 +2461,8 @@ window.confirmFinanceDecisionAction = async event => {
 
     if (error) {
       message.textContent = "Decision not recorded: " + error.message;
-      confirmButton.disabled = false;
-      button.disabled = false;
-      return;
+      confirmButton.disabled = false;button.disabled = false;
+      finishAction(confirmButton,"error","Finance decision not recorded. "+error.message);return;
     }
 
     $("#financeDecisionDialog").close();
@@ -2478,12 +2474,13 @@ window.confirmFinanceDecisionAction = async event => {
       .eq("event_type", eventType).eq("actor_user_id", currentUser.id)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     $("#financeMessage").textContent = "Decision recorded. Receipt: " + (receipt?.receipt_number || "recorded in the receipt register");
+    finishAction(confirmButton,"success",decision==="rejected"?"Payment request rejected.":decision==="verified"?"Payment request verified.":"Payment request approved.");
     await loadFinanceRequests();
     if (receipt) await openFinancialReceipt(receipt);
   } catch (error) {
     message.textContent = "Unexpected error: " + (error?.message || String(error));
-    confirmButton.disabled = false;
-    button.disabled = false;
+    confirmButton.disabled = false;button.disabled = false;
+    finishAction(confirmButton,"error","Finance decision failed. "+(error?.message||String(error)));
   }
 };
 
