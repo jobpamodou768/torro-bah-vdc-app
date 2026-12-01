@@ -1576,7 +1576,7 @@ $("#confirmTransactionSubmit")?.addEventListener("click", async () => {
     message.textContent = "Your session or finance permission is no longer valid. Reopen the finance workspace.";
     return;
   }
-  button.disabled = true;
+  if (!beginAction(button,"Submitting…")) return;
   message.textContent = "Saving the draft and submitting it for verification...";
   const transactionId = crypto.randomUUID();
   const payload = {
@@ -1599,7 +1599,7 @@ $("#confirmTransactionSubmit")?.addEventListener("click", async () => {
     });
     if (submitError) {
       message.textContent = "A draft was saved, but submission failed: " + submitError.message + ". It remains a draft and has not entered verification.";
-      button.disabled = false;
+      finishAction(button,"error","Draft saved, but submission failed. "+submitError.message);
       await loadFinanceTransactions();
       return;
     }
@@ -1608,6 +1608,7 @@ $("#confirmTransactionSubmit")?.addEventListener("click", async () => {
     $("#transactionDate").value = today();
     $("#transactionCurrencyDisplay").value = "Select an account";
     $("#financeTransactionsMessage").textContent = "Transaction submitted for independent verification.";
+    finishAction(button,"success","Transaction submitted for independent verification.");
     await loadFinanceTransactions();
     const { data: receipt } = await supabaseClient.from("financial_transaction_action_receipts")
       .select("*").eq("transaction_id", transactionId)
@@ -1615,8 +1616,9 @@ $("#confirmTransactionSubmit")?.addEventListener("click", async () => {
     if (receipt) await openFinancialTransactionReceipt(receipt);
   } catch (error) {
     message.textContent = error.message || String(error);
+    finishAction(button,"error","Transaction submission failed. "+(error?.message||String(error)));
   } finally {
-    button.disabled = false;
+    if(button.dataset.actionBusy==="true")finishAction(button,"error","Transaction submission did not complete. Please review the message and retry.");
   }
 });
 
