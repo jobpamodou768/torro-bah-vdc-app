@@ -201,9 +201,9 @@ function resetForm(){currentRecordId=null;$("#recordForm").reset();$("#recordDat
 function save(status){
  const button=status==="Draft"?$("#saveDraftBtn"):$("#recordForm button[type='submit']");
  if(!selectedTemplate()){const message="No authorised officer template is available.";toast(message,"error");finishAction(button,"error",message);return;}
- if(!beginAction(button,status==="Draft"?"Saving…":"Submitting…"))return;
  const data=formData(status);
  if(!confirmActionReview(status==="Draft"?"Save officer record draft":"Submit officer record",Object.entries(data).filter(([key])=>!["id","createdAt","description"].includes(key)).map(([key,value])=>[key.replace(/([A-Z])/g," $1"),value])))return;
+ if(!beginAction(button,status==="Draft"?"Saving…":"Submitting…"))return;
  const idx=records.findIndex(r=>r.id===data.id);
  if(idx>=0)records[idx]={...records[idx],...data,updatedAt:new Date().toISOString()};
  else records.unshift(data);
