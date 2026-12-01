@@ -119,10 +119,13 @@ function finishAction(button,state,message,options={}){
  if(button){
   const original=button.dataset.actionOriginalText||button.textContent;
   const wasDisabled=button.dataset.actionWasDisabled==="true";
-  button.textContent=options.finalLabel||original;
+  const feedbackToken=String(Date.now())+String(Math.random());
+  button.dataset.actionFeedbackToken=feedbackToken;
+  button.textContent=options.finalLabel||(state==="success"?"Completed ✓":state==="error"?"Not completed":"Completed");
   button.disabled=options.keepDisabled===true?true:wasDisabled;
   button.removeAttribute("aria-busy");button.dataset.actionBusy="false";
   delete button.dataset.actionOriginalText;delete button.dataset.actionWasDisabled;
+  window.setTimeout(()=>{if(button.dataset.actionFeedbackToken===feedbackToken){button.textContent=original;delete button.dataset.actionFeedbackToken;}},2200);
  }
  if(message)toast(message,state);
 }
@@ -1215,7 +1218,7 @@ $("#cashbookForm")?.addEventListener("submit", async event => {
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
   const button = $("#saveCashbookBtn");
-  button.disabled = true;
+  if(!beginAction(button,"Saving…"))return;
   const { error } = await supabaseClient.from("vdc_cashbooks").insert({
     vdc_id: currentVdcId,
     cashbook_name: $("#cashbookName").value.trim(),
@@ -1225,14 +1228,14 @@ $("#cashbookForm")?.addEventListener("submit", async event => {
     opening_date: $("#cashbookOpeningDate").value || null,
     created_by: currentUser.id
   });
-  button.disabled = false;
   if (error) {
     $("#financeAccountsMessage").textContent = "Cashbook was not saved: " + error.message;
-    return;
+    finishAction(button,"error","Cashbook was not saved. "+error.message);return;
   }
   form.reset();
   $("#cashbookOpeningBalance").value = "0";
   $("#financeAccountsMessage").textContent = "Cashbook registered successfully.";
+  finishAction(button,"success","Cashbook registered successfully.");
   await loadFinanceAccounts();
 });
 
@@ -1254,18 +1257,18 @@ $("#bankAccountForm")?.addEventListener("submit", async event => {
     return;
   }
   const button = $("#saveBankAccountBtn");
-  button.disabled = true;
+  if(!beginAction(button,"Saving…"))return;
   const { error } = await supabaseClient.from("vdc_bank_accounts").insert({
     vdc_id: currentVdcId, ...values, created_by: currentUser.id
   });
-  button.disabled = false;
   if (error) {
     $("#financeAccountsMessage").textContent = "Bank account was not saved: " + error.message;
-    return;
+    finishAction(button,"error","Bank account was not saved. "+error.message);return;
   }
   ["bankAccountName","bankAccountBankName","bankAccountHolder","bankAccountNumber","bankAccountOpeningDate"].forEach(id => $(`#${id}`).value = "");
   $("#bankAccountOpeningBalance").value = "0";
   $("#financeAccountsMessage").textContent = "Bank account registered successfully.";
+  finishAction(button,"success","Bank account registered successfully.");
   await loadFinanceAccounts();
 });
 
@@ -2531,18 +2534,17 @@ function updateApplicantApprovalReady() {
 
 async function approveApplicant(accountId, button) {
   if (!confirm("Have you personally verified the applicant's identity and approved VDC membership, and do you intend to activate this account?")) return;
-  button.disabled = true;
-  button.textContent = "Approving...";
+  if(!beginAction(button,"Approving…"))return;
   const { data, error } = await supabaseClient.rpc("approve_user_account", {
     target_user_id: accountId
   });
   if (error || data !== true) {
     $("#applicantReviewMessage").textContent = error?.message || "Approval could not be completed.";
-    button.disabled = false;
-    button.textContent = "Approve account";
+    finishAction(button,"error","Account approval failed. "+(error?.message||"Approval could not be completed."));
     return;
   }
   $("#applicantReviewMessage").textContent = "Account approved successfully.";
+  finishAction(button,"success","Account approved successfully.");
   $("#applicantDialog").close();
   $("#approvalMessage").textContent = "Account approved successfully.";
   await loadPendingAccounts();
