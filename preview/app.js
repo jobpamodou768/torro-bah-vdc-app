@@ -413,25 +413,53 @@ async function loadMembershipApplications(){
  if(error){list.innerHTML='<p class="empty-state">Applications could not be loaded: '+escapeHtml(error.message)+'</p>';return;}
  membershipApplications=data||[];membershipVerifications=[];
  const ids=membershipApplications.map(x=>x.id);
- if(ids.length){const v=await supabaseClient.from("membership_verifications").select("id,application_id,officer_role,decision,comments,verified_at,verified_by").in("application_id",ids).order("verified_at",{ascending:true});if(!v.error)membershipVerifications=v.data||[];}
- list.innerHTML=membershipApplications.length?membershipApplications.map(x=>{const checks=membershipVerifications.filter(v=>v.application_id===x.id);return '<article class="record-card"><strong>'+escapeHtml(x.full_name)+'</strong><small>'+escapeHtml((x.category||"").replace(/_/g," "))+' • '+escapeHtml(x.application_status)+'</small><p class="hint">Submitted: '+escapeHtml(x.submitted_at?new Date(x.submitted_at).toLocaleString():"Unavailable")+' • Verifications: '+checks.length+'/2</p><button type="button" class="secondary" data-review-membership="'+escapeHtml(x.id)+'">Review application</button></article>';}).join(""):'<p class="empty-state">No membership applications are recorded.</p>';
+ if(ids.length){
+  const v=await supabaseClient.from("membership_verifications").select("id,application_id,officer_role,decision,comments,verified_at,verified_by").in("application_id",ids).order("verified_at",{ascending:true});
+  if(v.error){list.innerHTML='<p class="empty-state">Verification history could not be loaded: '+escapeHtml(v.error.message)+'</p>';return;}
+  membershipVerifications=v.data||[];
+ }
+ list.innerHTML=membershipApplications.length?membershipApplications.map(x=>{
+  const checks=membershipVerifications.filter(v=>v.application_id===x.id);
+  const secretary=checks.find(v=>v.officer_role==="secretary");
+  const chairperson=checks.find(v=>v.officer_role==="chairperson");
+  const decisionLabel=v=>v?(v.decision==="approved"?"Approved":"Rejected"):"Pending";
+  return '<article class="record-card"><strong>'+escapeHtml(x.full_name)+'</strong><small>'+escapeHtml((x.category||"").replace(/_/g," "))+' • '+escapeHtml(x.application_status)+'</small><p class="hint">Submitted: '+escapeHtml(x.submitted_at?new Date(x.submitted_at).toLocaleString():"Unavailable")+'</p><p class="hint">Secretary General: '+decisionLabel(secretary)+' • Chairperson: '+decisionLabel(chairperson)+'</p><button type="button" class="secondary" data-review-membership="'+escapeHtml(x.id)+'">Review application</button></article>';
+ }).join(""):'<p class="empty-state">No membership applications are recorded.</p>';
 }
 async function openMembershipReview(id){
  const app=membershipApplications.find(x=>x.id===id);if(!app)return;selectedMembershipApplicationId=id;
- const rows=[["Applicant",app.full_name],["Phone",app.phone],["Email",app.email],["Category",app.category],["Residential status",app.residential_status],["Current residence",app.current_residence],["Village connection",app.village_connection],["Submitted",app.submitted_at?new Date(app.submitted_at).toLocaleString():"—"],["Status",app.application_status]];
+ const rows=[["Applicant",app.full_name],["Phone",app.phone],["Email",app.email],["Category",app.category],["Residential status",app.residential_status],["Current residence",app.current_residence],["Village connection",app.village_connection],["Submitted",app.submitted_at?new Date(app.submitted_at).toLocaleString():"—"],["Status",app.application_status],["Rejection reason",app.rejection_reason]];
  $("#membershipReviewDetails").innerHTML=rows.map(([k,v])=>'<div><small>'+escapeHtml(k)+'</small><strong>'+escapeHtml(v||"—")+'</strong></div>').join("");
  const checks=membershipVerifications.filter(v=>v.application_id===id);
- $("#membershipVerificationStatus").innerHTML=checks.length?checks.map(v=>'<article class="record-card"><strong>'+escapeHtml(v.officer_role)+'</strong><small>'+escapeHtml(v.decision)+' • '+escapeHtml(v.verified_at?new Date(v.verified_at).toLocaleString():"")+'</small>'+(v.comments?'<p>'+escapeHtml(v.comments)+'</p>':'')+'</article>').join(""):'<p class="hint">No officer verifications have been recorded yet.</p>';
- $("#membershipDecisionComments").value="";$("#membershipReviewMessage").textContent="The database enforces separate Secretary General and Chairperson verification.";
- const pending=app.application_status==="pending";$("#approveMembershipApplication").hidden=!pending;$("#rejectMembershipApplication").hidden=!pending;$("#membershipReviewDialog").showModal();
+ $("#membershipVerificationStatus").innerHTML=checks.length?checks.map(v=>'<article class="record-card"><strong>'+escapeHtml(v.officer_role==="secretary"?"Secretary General":"Chairperson")+'</strong><small>'+escapeHtml(v.decision)+' • '+escapeHtml(v.verified_at?new Date(v.verified_at).toLocaleString():"")+'</small>'+(v.comments?'<p>'+escapeHtml(v.comments)+'</p>':'')+'</article>').join(""):'<p class="hint">No officer verifications have been recorded yet.</p>';
+ $("#membershipDecisionComments").value="";
+ const isSecretary=currentRoleCodes.has("secretary_general"),isChairperson=currentRoleCodes.has("chairperson");
+ const hasBoth=isSecretary&&isChairperson;
+ const myOfficerRole=isSecretary?"secretary":isChairperson?"chairperson":null;
+ const alreadyDecided=!!myOfficerRole&&checks.some(v=>v.officer_role===myOfficerRole);
+ const pending=app.application_status==="pending";
+ const mayDecide=pending&&canApproveMembership&&!!myOfficerRole&&!hasBoth&&!alreadyDecided;
+ $("#approveMembershipApplication").hidden=!mayDecide;$("#rejectMembershipApplication").hidden=!mayDecide;
+ if(!pending)$("#membershipReviewMessage").textContent="This application is "+app.application_status+". No further decisions can be submitted.";
+ else if(hasBoth)$("#membershipReviewMessage").textContent="This account has both officer roles. Separate Secretary General and Chairperson accounts are required.";
+ else if(alreadyDecided)$("#membershipReviewMessage").textContent="Your "+(myOfficerRole==="secretary"?"Secretary General":"Chairperson")+" decision is already recorded. The other officer must make the independent decision.";
+ else if(mayDecide)$("#membershipReviewMessage").textContent="Review all details before deciding. Your decision will be recorded under your officer role.";
+ else $("#membershipReviewMessage").textContent="This account can view the application but cannot make an approval decision.";
+ $("#membershipReviewDialog").showModal();
 }
 async function recordMembershipDecision(decision){
  if(!selectedMembershipApplicationId||!canApproveMembership)return;const comments=$("#membershipDecisionComments").value.trim();
  if(decision==="rejected"&&!comments){$("#membershipReviewMessage").textContent="A written rejection reason is required.";return;}
+ const promptText=decision==="approved"?"Confirm that you have reviewed the applicant's details and are satisfied with your independent verification.":"Confirm rejection. The written reason will be saved in the official application history.";
+ if(!window.confirm(promptText))return;
  const button=decision==="approved"?$("#approveMembershipApplication"):$("#rejectMembershipApplication");button.disabled=true;
  const {data,error}=await supabaseClient.rpc("record_membership_verification",{p_application_id:selectedMembershipApplicationId,p_decision:decision,p_comments:comments||null});button.disabled=false;
  if(error){$("#membershipReviewMessage").textContent="Decision not recorded: "+error.message;return;}
- $("#membershipReviewMessage").textContent="Decision recorded. Current application status: "+data+".";await loadMembershipApplications();
+ const applicationId=selectedMembershipApplicationId;
+ $("#membershipReviewDialog").close();
+ await loadMembershipApplications();
+ await openMembershipReview(applicationId);
+ $("#membershipReviewMessage").textContent=data==="pending"?"Your decision has been recorded. The application is awaiting the other officer's independent decision.":"Application status: "+data+". The decision is recorded and no further action is available.";
 }
 async function loadMembershipRoles(){
  const [{data:roles,error:roleError},{data:positions,error:positionError}]=await Promise.all([
