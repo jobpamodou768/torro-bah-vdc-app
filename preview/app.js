@@ -211,7 +211,7 @@ function switchTab(tab){
 }
 function setModuleSubpage(module,page){
  const config=module==="membership"
-  ? {buttons:"[data-membership-page]",pages:{register:"#membershipRegisterSection",applications:"#membershipApplicationsSection",officers:"#officerAppointmentsSection",groups:"#membershipGroupsSection"}}
+  ? {buttons:"[data-membership-page]",pages:{register:"#membershipRegisterSection",applications:"#membershipApplicationsSection",officers:"#officerAppointmentsSection",groups:"#membershipGroupsSection",cards:"#membershipCardsSection"}}
   : {buttons:"[data-finance-page]",pages:{payments:"#financePaymentsPage",accounts:"#financeAccountsPage",transactions:"#financeTransactionsPage",currencies:"#financeCurrenciesPage"}};
  Object.entries(config.pages).forEach(([key,selector])=>{
   const node=$(selector);
@@ -236,7 +236,7 @@ function refreshFinanceSubpages(){
  if(first) setModuleSubpage("finance",first);
 }
 document.querySelectorAll("[data-membership-page]").forEach(button=>
- button.addEventListener("click",()=>setModuleSubpage("membership",button.dataset.membershipPage)));
+ button.addEventListener("click",()=>{const page=button.dataset.membershipPage;setModuleSubpage("membership",page);if(page==="cards"&&canIssueMembershipCards)renderMembershipCardList();}));
 document.querySelectorAll("[data-finance-page]").forEach(button=>
  button.addEventListener("click",()=>setModuleSubpage("finance",button.dataset.financePage)));
 
@@ -360,6 +360,7 @@ async function initializeUserContext(user) {
 
 // MEMBERSHIP & OFFICERS
 let canViewMembership=false,canManageMembership=false,canApproveMembership=false;
+let canIssueMembershipCards=false,selectedCardMemberId=null,currentIssuedMembershipCard=null,selectedCardIssueCount=0;
 let membershipMembers=[],membershipApplications=[],membershipVerifications=[],membershipRoles=[],membershipAssignments=[],membershipCustomPositions=[],membershipAppointmentRequests=[];
 let selectedMembershipApplicationId=null;
 let canViewGroups=false,canManageGroups=false,canApproveGroupAppointments=false;
@@ -391,7 +392,8 @@ async function initializeMembershipPanel(){
  }else{
   $("#groupsMessage").textContent="This account does not have permission to view VDC groups.";
  }
- canViewMembership=view;canManageMembership=manage;canApproveMembership=approve;
+ canViewMembership=view;canManageMembership=manage;canApproveMembership=approve;canIssueMembershipCards=manage;
+ $("#membershipCardsTab").hidden=!manage;$("#membershipCardsSection").hidden=!manage;
  $("#membershipTab").hidden=!view;
  if(!view){$("#membershipMessage").textContent="Your account cannot view the membership register.";return;}
  setModuleSubpage("membership","register");
@@ -450,6 +452,96 @@ async function loadOfficerAssignments(){
  $("#officerPendingList").innerHTML=pending.length?pending.map(render).join(""):'<p class="empty-state">No officer appointments are awaiting approval.</p>';
  $("#officerHistoryList").innerHTML=history.length?history.map(render).join(""):'<p class="empty-state">No completed appointment history is recorded.</p>';
 }
+
+function getMemberCardPosition(memberId){
+ const today=new Date().toISOString().slice(0,10);
+ const row=membershipAppointmentRequests.find(x=>x.member_id===memberId&&x.status==="approved"&&(!x.start_date||x.start_date<=today)&&(!x.end_date||x.end_date>=today));
+ return row?.roles?.role_name||row?.vdc_custom_positions?.position_name||"VDC Member";
+}
+function renderMembershipCardList(){
+ if(!canIssueMembershipCards)return;
+ const rows=membershipMembers.filter(m=>m.status==="approved");
+ $("#membershipCardsList").innerHTML=rows.length?rows.map(m=>{
+  const ready=!!m.photo_path&&!!m.membership_id;
+  return '<article class="record-card membership-card-choice"><div><strong>'+escapeHtml(m.full_name)+'</strong><small>'+escapeHtml(m.membership_id||"Membership number missing")+' • Approved</small><span class="membership-card-meta">'+(m.photo_path?"Photograph recorded":"Photograph required")+'</span></div><button type="button" class="secondary" data-preview-membership-card="'+escapeHtml(m.id)+'" '+(ready?"":"disabled")+'>'+(ready?"Preview card":"Not ready")+'</button></article>';
+ }).join(""):'<p class="empty-state">No approved members are available for card issuance.</p>';
+ $("#membershipCardsMessage").textContent=rows.length?"Only approved members are listed. Members without a photograph or membership number cannot be issued a card.":"No approved members are available yet.";
+}
+async function previewMembershipCard(memberId){
+ if(!canIssueMembershipCards)return;
+ const member=membershipMembers.find(m=>m.id===memberId);
+ if(!member||member.status!=="approved"||!member.photo_path||!member.membership_id)return;
+ selectedCardMemberId=memberId;currentIssuedMembershipCard=null;selectedCardIssueCount=0;
+ $("#membershipCardPreview").hidden=false;$("#printMembershipCardBtn").hidden=true;
+ $("#membershipCardIssueReason").value="";
+ $("#cardVdcName").textContent="TORRO BAH VILLAGE DEVELOPMENT COMMITTEE";
+ $("#cardVdcLocation").textContent="LOWER BADDIB DISTRICT • NORTH BANK REGION • THE GAMBIA";
+ $("#cardMemberName").textContent=member.full_name;
+ $("#cardMemberNumber").textContent=member.membership_id;
+ $("#cardMemberPosition").textContent=getMemberCardPosition(memberId);
+ $("#cardMemberStatus").textContent="APPROVED MEMBER";
+ $("#cardSerialFront").textContent="PREVIEW — NOT ISSUED";
+ $("#cardSerialBack").textContent="To be assigned";
+ $("#cardIssueDate").textContent="After issue";
+ $("#cardExpiry").textContent="Not set";
+ $("#cardSampleWatermark").hidden=false;
+ $("#cardQrCaption").textContent="QR generated on issue";
+ const photo=await supabaseClient.storage.from("vdc-member-photos").createSignedUrl(member.photo_path,600);
+ if(photo.error||!photo.data?.signedUrl){$("#membershipCardsMessage").textContent="The private member photograph could not be loaded. Check photo access; no card has been issued.";return;}
+ $("#cardMemberPhoto").src=photo.data.signedUrl;
+ const history=await supabaseClient.rpc("get_vdc_membership_card_history",{target_member_id:memberId});
+ if(history.error){$("#membershipCardHistory").innerHTML='<p class="empty-state">Card history could not be loaded: '+escapeHtml(history.error.message)+'</p>';return;}
+ const records=history.data||[];selectedCardIssueCount=records.length;
+ $("#membershipCardHistory").innerHTML=records.length?records.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.card_serial||"Card serial unavailable")+'</strong><small>'+escapeHtml(String(x.card_status||"").toUpperCase())+' • '+escapeHtml(new Date(x.issued_at).toLocaleString())+'</small><p class="hint">'+escapeHtml(x.issue_reason||"No reason recorded")+'</p></article>').join(""):'<p class="empty-state">No card has been issued to this member yet.</p>';
+ $("#membershipCardsMessage").textContent=records.some(x=>x.card_status==="active")?"An active card exists. Issuing another card will supersede it; enter a reason for reissue.":"Preview only. Review the card details before issuing.";
+}
+async function issueMembershipCard(){
+ if(!canIssueMembershipCards||!selectedCardMemberId)return;
+ if(typeof QRCode==="undefined"){ $("#membershipCardsMessage").textContent="The QR generator has not loaded. Check your internet connection and try again; no card was issued.";return; }
+ const reason=$("#membershipCardIssueReason").value.trim();
+ if(selectedCardIssueCount>0&&!reason){$("#membershipCardsMessage").textContent="Please enter a reason before reissuing this card.";$("#membershipCardIssueReason").focus();return;}
+ const button=$("#issueMembershipCardBtn");button.disabled=true;$("#membershipCardsMessage").textContent="Issuing the card securely...";
+ try{
+  const result=await supabaseClient.rpc("issue_vdc_membership_card",{target_member_id:selectedCardMemberId,issue_reason:reason||null});
+  if(result.error)throw result.error;
+  const issued=Array.isArray(result.data)?result.data[0]:result.data;
+  if(!issued||!issued.verification_token)throw new Error("The database did not return a verification token.");
+  currentIssuedMembershipCard=issued;
+  $("#cardSerialFront").textContent=issued.card_serial;
+  $("#cardSerialBack").textContent=issued.card_serial;
+  $("#cardIssueDate").textContent=new Date(issued.issued_at).toLocaleDateString();
+  $("#cardExpiry").textContent="No expiry policy set";
+  $("#cardSampleWatermark").hidden=true;
+  const verifyUrl=new URL("index.html",window.location.href);
+  verifyUrl.searchParams.set("verify-card",issued.verification_token);
+  await QRCode.toCanvas($("#membershipCardQrCanvas"),verifyUrl.toString(),{width:132,margin:1,errorCorrectionLevel:"M"});
+  $("#cardQrCaption").textContent="Scan to verify membership";
+  $("#printMembershipCardBtn").hidden=false;
+  $("#membershipCardsMessage").textContent="Card issued successfully. It is now recorded in the VDC card register. You can print it or save it as PDF.";
+  await refreshMembershipCardHistory(selectedCardMemberId);
+ }catch(error){
+  $("#membershipCardsMessage").textContent="Card could not be issued: "+(error?.message||String(error));
+ }finally{button.disabled=false;}
+}
+async function refreshMembershipCardHistory(memberId){
+ const result=await supabaseClient.rpc("get_vdc_membership_card_history",{target_member_id:memberId});
+ if(result.error)return;
+ const records=result.data||[];selectedCardIssueCount=records.length;
+ $("#membershipCardHistory").innerHTML=records.length?records.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.card_serial||"Card serial unavailable")+'</strong><small>'+escapeHtml(String(x.card_status||"").toUpperCase())+' • '+escapeHtml(new Date(x.issued_at).toLocaleString())+'</small><p class="hint">'+escapeHtml(x.issue_reason||"No reason recorded")+'</p></article>').join(""):'<p class="empty-state">No card has been issued to this member yet.</p>';
+}
+async function verifyPublicMembershipCard(token){
+ $("#publicCardVerification").hidden=false;$("#loginScreen").hidden=true;$("#appShell").hidden=true;
+ const target=$("#publicCardVerificationResult");
+ try{
+  const result=await supabaseClient.rpc("verify_vdc_membership_card",{card_token:token});
+  if(result.error)throw result.error;
+  const row=Array.isArray(result.data)?result.data[0]:result.data;
+  if(!row){target.innerHTML='<p class="membership-verification-invalid">CARD NOT FOUND</p><p>This verification code is not recognised. Contact the VDC for confirmation.</p>';return;}
+  const valid=row.verification_status==="VALID";
+  target.innerHTML='<p class="'+(valid?"membership-verification-valid":"membership-verification-invalid")+'">'+(valid?"VALID MEMBERSHIP CARD":"CARD NOT VALID")+'</p><dl class="public-verification-details"><dt>VDC</dt><dd>'+escapeHtml(row.vdc_name)+'</dd><dt>Member</dt><dd>'+escapeHtml(row.member_name)+'</dd><dt>Membership number</dt><dd>'+escapeHtml(row.membership_number)+'</dd><dt>Membership status</dt><dd>'+escapeHtml(row.membership_status)+'</dd><dt>Card serial</dt><dd>'+escapeHtml(row.card_serial)+'</dd><dt>Issued</dt><dd>'+escapeHtml(new Date(row.issued_at).toLocaleDateString())+'</dd></dl>';
+ }catch(error){target.textContent="Verification could not be completed. Please try again later.";}
+}
+
 let selectedProfileMemberId=null;
 async function openMembershipProfile(memberId){
  const member=membershipMembers.find(m=>m.id===memberId);if(!member)return;selectedProfileMemberId=memberId;
@@ -704,6 +796,10 @@ $("#approveMembershipApplication").addEventListener("click",()=>recordMembership
 $("#rejectMembershipApplication").addEventListener("click",()=>recordMembershipDecision("rejected"));
 $("#officerAppointmentForm").addEventListener("submit",submitOfficerAppointment);
 $("#backToMemberRegisterBtn").addEventListener("click",closeMembershipProfile);
+$("#membershipCardsList").addEventListener("click",e=>{const b=e.target.closest("[data-preview-membership-card]");if(b)previewMembershipCard(b.dataset.previewMembershipCard);});
+$("#issueMembershipCardBtn").addEventListener("click",issueMembershipCard);
+$("#printMembershipCardBtn").addEventListener("click",()=>{if(currentIssuedMembershipCard)window.print();});
+
 $("#toggleMemberProfileEditBtn").addEventListener("click",()=>{if(!canManageMembership)return;const section=$("#memberProfileEditSection"),opening=section.hidden;section.hidden=!opening;$("#toggleMemberProfileEditBtn").setAttribute("aria-expanded",String(opening));$("#toggleMemberProfileEditBtn").textContent=opening?"Close member management":"Manage member record";});
 $("#memberProfileForm").addEventListener("submit",saveMemberProfile);
 $("#memberPhotoForm").addEventListener("submit",uploadMemberPhoto);
@@ -2381,7 +2477,8 @@ async function restoreLoginSession() {
   }
 });
 
-restoreLoginSession();
+const publicVerificationToken=new URLSearchParams(window.location.search).get("verify-card");
+if(publicVerificationToken){verifyPublicMembershipCard(publicVerificationToken);}else{restoreLoginSession();}
 
 $("#forgotPasswordLink").addEventListener("click", async event => {
   event.preventDefault();
