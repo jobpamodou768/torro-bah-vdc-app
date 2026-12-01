@@ -595,7 +595,8 @@ async function issueMembershipCard(){
  if(typeof QRCode==="undefined"){ $("#membershipCardsMessage").textContent="The QR generator has not loaded. Check your internet connection and try again; no card was issued.";return; }
  const reason=$("#membershipCardIssueReason").value.trim();
  if(selectedCardIssueCount>0&&!reason){$("#membershipCardsMessage").textContent="Please enter a reason before reissuing this card.";$("#membershipCardIssueReason").focus();return;}
- const button=$("#issueMembershipCardBtn");if(!beginAction(button,"Issuing…"))return;$("#membershipCardsMessage").textContent="Issuing the card securely...";
+ const member=membershipMembers.find(m=>m.id===selectedCardMemberId); if(!confirmActionReview("Issue membership card",[["Member",member?.full_name||"Selected member"],["Membership ID",member?.membership_id||"Unavailable"],["Reason",reason||"Initial issue"],["Effect","A new active card will be recorded; any previous active card may be superseded"]]))return;
+  const button=$("#issueMembershipCardBtn");if(!beginAction(button,"Issuing…"))return;$("#membershipCardsMessage").textContent="Issuing the card securely...";
  try{
   const result=await supabaseClient.rpc("issue_vdc_membership_card",{target_member_id:selectedCardMemberId,issue_reason:reason||null});
   if(result.error)throw result.error;
@@ -673,7 +674,8 @@ function closeMembershipProfile(){selectedProfileMemberId=null;$("#membershipPro
 async function saveMemberProfile(event){
  event.preventDefault();if(!canManageMembership||!selectedProfileMemberId)return;
  const payload={phone:$("#profilePhone").value.trim()||null,email:$("#profileEmail").value.trim()||null,residential_status:$("#profileResidentialStatus").value||null,current_residence:$("#profileCurrentResidence").value.trim()||null,residence_district:$("#profileResidenceDistrict").value.trim()||null,residence_region:$("#profileResidenceRegion").value.trim()||null,residence_country:$("#profileResidenceCountry").value.trim()||null,village_connection:$("#profileVillageConnection").value.trim()||null};
- const btn=$("#memberProfileForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Saving…"))return;
+ const member=membershipMembers.find(m=>m.id===selectedProfileMemberId); if(!confirmActionReview("Update member profile",[["Member",member?.full_name||"Selected member"],...Object.entries(payload).map(([k,v])=>[k.replace(/_/g," "),v])]))return;
+  const btn=$("#memberProfileForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Saving…"))return;
  try{
   const {error}=await supabaseClient.from("members").update(payload).eq("id",selectedProfileMemberId).eq("vdc_id",currentVdcId);
   if(error){$("#memberProfileMessage").textContent="Profile changes were not saved: "+error.message;finishAction(btn,"error","Profile not saved. "+error.message);return;}
@@ -684,7 +686,8 @@ async function uploadMemberPhoto(event){
  event.preventDefault();if(!canManageMembership||!selectedProfileMemberId)return;const file=$("#memberPhotoFile").files?.[0];if(!file){$("#memberProfileMessage").textContent="Choose a member photograph first.";return;}
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){$("#memberProfileMessage").textContent="Use JPG, PNG or WebP, maximum 5 MB.";return;}
  const member=membershipMembers.find(m=>m.id===selectedProfileMemberId);if(!member)return;const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=currentVdcId+"/"+member.id+"/"+crypto.randomUUID()+"."+ext;
- const btn=$("#memberPhotoForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Uploading…"))return;
+ if(!confirmActionReview("Upload member photograph",[["Member",member.full_name],["File",file.name],["File type",file.type],["File size",Math.round(file.size/1024)+" KB"],["Effect","The photograph will be linked to this member record"]]))return;
+  const btn=$("#memberPhotoForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Uploading…"))return;
  try{
   const uploaded=await supabaseClient.storage.from("vdc-member-photos").upload(path,file,{upsert:false,contentType:file.type});
   if(uploaded.error)throw uploaded.error;
@@ -786,7 +789,8 @@ async function saveVdcGroupDetails(event){
  if(vdcGroups.some(g=>g.id!==selectedVdcGroupId&&g.group_name.trim().toLowerCase()===name.toLowerCase())){message.textContent="Another group already uses that name.";return;}
  const payload={group_name:name,group_category:$("#groupEditCategory").value,description:$("#groupEditDescription").value.trim()||null,mandate:$("#groupEditMandate").value.trim()||null,date_established:$("#groupEditEstablished").value||null,status:$("#groupEditStatus").value};
  if(!payload.group_category||!payload.status){message.textContent="Please select a valid group type and status.";return;}
- if(!beginAction(button,"Saving…"))return;message.textContent="Saving group details...";
+ if(!confirmActionReview("Save VDC group changes",Object.entries(payload).map(([k,v])=>[k.replace(/_/g," "),v])))return;
+  if(!beginAction(button,"Saving…"))return;message.textContent="Saving group details...";
  try{
   const {data,error}=await supabaseClient.from("vdc_groups").update(payload).eq("id",selectedVdcGroupId).eq("vdc_id",currentVdcId).select("id").maybeSingle();
   if(error||!data){const detail=error?.message||"No matching authorised group record was updated.";message.textContent="Group details were not saved: "+detail;finishAction(button,"error","Group details were not saved. "+detail);return;}
@@ -834,7 +838,8 @@ async function createVdcGroup(event){
  const name=$("#vdcGroupName").value.trim();
  if(!name){$("#groupsMessage").textContent="Enter a group name.";return;}
  if(vdcGroups.some(g=>g.group_name.trim().toLowerCase()===name.toLowerCase())){$("#groupsMessage").textContent="A group with that name already exists.";return;}
- const button=$("#vdcGroupForm").querySelector('button[type="submit"]');if(!beginAction(button,"Saving…"))return;
+ if(!confirmActionReview("Create VDC group",[["Group name",name],["Group type",$("#vdcGroupCategory").value],["Description",$("#vdcGroupDescription").value.trim()],["Mandate",$("#vdcGroupMandate").value.trim()],["Date established",$("#vdcGroupEstablished").value],["Status","Active"]]))return;
+  const button=$("#vdcGroupForm").querySelector('button[type="submit"]');if(!beginAction(button,"Saving…"))return;
  try{
   const payload={vdc_id:currentVdcId,group_name:name,group_category:$("#vdcGroupCategory").value,description:$("#vdcGroupDescription").value.trim()||null,mandate:$("#vdcGroupMandate").value.trim()||null,date_established:$("#vdcGroupEstablished").value||null,status:"active"};
   const {error}=await supabaseClient.from("vdc_groups").insert(payload);
@@ -862,7 +867,8 @@ async function submitGroupMembership(event){
  if(duplicate){$("#groupsMessage").textContent="This person already has a pending or current appointment in that group.";return;}
  const start=$("#groupMemberStartDate").value,end=$("#groupMemberEndDate").value||null;
  if(!start||(end&&end<start)){$("#groupsMessage").textContent="Check the group appointment dates.";return;}
- const button=$("#vdcGroupMemberForm").querySelector('button[type="submit"]');if(!beginAction(button,"Submitting…"))return;
+ const group=vdcGroups.find(g=>g.id===groupId), member=memberId?membershipMembers.find(m=>m.id===memberId):null; if(!confirmActionReview("Submit group membership appointment",[["Group",group?.group_name||"Selected group"],["Person",member?.full_name||externalName],["Person type",type],["Position",$("#groupMemberPosition").value.trim()||"Member"],["Start date",start],["End date",end],["Notes",$("#groupMemberNotes").value.trim()]]))return;
+  const button=$("#vdcGroupMemberForm").querySelector('button[type="submit"]');if(!beginAction(button,"Submitting…"))return;
  try{
   const payload={vdc_id:currentVdcId,group_id:groupId,member_id:memberId,external_member_name:externalName,position:$("#groupMemberPosition").value.trim()||"Member",start_date:start,end_date:end,notes:$("#groupMemberNotes").value.trim()||null,approval_status:"pending",approved_by:null,approved_at:null};
   const {error}=await supabaseClient.from("vdc_group_members").insert(payload);
@@ -908,7 +914,8 @@ document.addEventListener("click",async e=>{
  });
  async function submitMembershipApplication(e){
  e.preventDefault();if(!canManageMembership||!currentVdcId||!currentUser?.id)return;
- const btn=$("#membershipApplicationForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Submitting…"))return;
+ if(!confirmActionReview("Submit membership application",[["Full name",$("#applicationFullName").value.trim()],["Phone",$("#applicationPhone").value.trim()],["Email",$("#applicationEmail").value.trim()],["Category",$("#applicationCategory").value],["Residential status",$("#applicationResidentialStatus").value],["Current residence",$("#applicationResidence").value.trim()],["Village connection",$("#applicationVillageConnection").value.trim()]]))return;
+  const btn=$("#membershipApplicationForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Submitting…"))return;
  try{
   const {error}=await supabaseClient.from("membership_applications").insert({full_name:$("#applicationFullName").value.trim(),phone:$("#applicationPhone").value.trim()||null,email:$("#applicationEmail").value.trim()||null,category:$("#applicationCategory").value,residential_status:$("#applicationResidentialStatus").value||null,current_residence:$("#applicationResidence").value.trim()||null,village_connection:$("#applicationVillageConnection").value.trim()||null,application_status:"pending",vdc_id:currentVdcId,submitted_by:currentUser.id,applicant_user_id:null});
   if(error){$("#membershipApplicationMessage").textContent="Application not saved: "+error.message;finishAction(btn,"error","Application not submitted. "+error.message);return;}
@@ -921,7 +928,8 @@ async function submitOfficerAppointment(e){
  const roleId=type==="standard"?$("#appointmentRole").value:null;
  const customPositionId=type==="custom"?$("#appointmentCustomPosition").value:null;
  if(!memberId||(!roleId&&!customPositionId)){ $("#membershipMessage").textContent="Select an approved member and a valid position.";return; }
- const btn=$("#officerAppointmentForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Submitting…"))return;
+ const member=membershipMembers.find(m=>m.id===memberId), role=type==="standard"?membershipRoles.find(r=>r.id===roleId):membershipCustomPositions.find(p=>p.id===customPositionId); if(!confirmActionReview("Submit officer appointment",[["Member",member?.full_name||"Selected member"],["Position",role?.role_name||role?.position_name||"Selected position"],["Start date",$("#appointmentStartDate").value||today()],["End date",$("#appointmentEndDate").value],["Reference",$("#appointmentReference").value.trim()],["Notes",$("#appointmentNotes").value.trim()],["Next step","Independent approval is required; permissions are not activated before approval"]]))return;
+  const btn=$("#officerAppointmentForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Submitting…"))return;
  try{
   const {error}=await supabaseClient.from("vdc_officer_appointments").insert({
    member_id:memberId,role_id:roleId,custom_position_id:customPositionId,vdc_id:currentVdcId,
@@ -935,7 +943,8 @@ async function submitOfficerAppointment(e){
 async function saveCustomPosition(e){
  e.preventDefault();if(!canManageMembership||!currentVdcId)return;
  const name=$("#customPositionName").value.trim();if(!name)return;
- const btn=$("#customPositionForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Saving…"))return;
+ if(!confirmActionReview("Create custom VDC position",[["Position name",name],["Description",$("#customPositionDescription").value.trim()],["System permissions","None are granted automatically"]]))return;
+  const btn=$("#customPositionForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Saving…"))return;
  try{
   const {error}=await supabaseClient.from("vdc_custom_positions").insert({vdc_id:currentVdcId,position_name:name,description:$("#customPositionDescription").value.trim()||null});
   if(error){$("#membershipMessage").textContent="Position not saved: "+error.message;finishAction(btn,"error","Position not saved. "+error.message);return;}
