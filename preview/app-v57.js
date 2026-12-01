@@ -578,7 +578,7 @@ async function issueMembershipCard(){
  if(typeof QRCode==="undefined"){ $("#membershipCardsMessage").textContent="The QR generator has not loaded. Check your internet connection and try again; no card was issued.";return; }
  const reason=$("#membershipCardIssueReason").value.trim();
  if(selectedCardIssueCount>0&&!reason){$("#membershipCardsMessage").textContent="Please enter a reason before reissuing this card.";$("#membershipCardIssueReason").focus();return;}
- const button=$("#issueMembershipCardBtn");button.disabled=true;$("#membershipCardsMessage").textContent="Issuing the card securely...";
+ const button=$("#issueMembershipCardBtn");if(!beginAction(button,"Issuing…"))return;$("#membershipCardsMessage").textContent="Issuing the card securely...";
  try{
   const result=await supabaseClient.rpc("issue_vdc_membership_card",{target_member_id:selectedCardMemberId,issue_reason:reason||null});
   if(result.error)throw result.error;
@@ -596,10 +596,11 @@ async function issueMembershipCard(){
   $("#cardQrCaption").textContent="Scan to verify membership";
   $("#printMembershipCardBtn").hidden=false;
   $("#membershipCardsMessage").textContent="Card issued successfully. It is now recorded in the VDC card register. You can print it or save it as PDF.";
-  await refreshMembershipCardHistory(selectedCardMemberId);
+  finishAction(button,"success","Membership card issued successfully.");await refreshMembershipCardHistory(selectedCardMemberId);
  }catch(error){
   $("#membershipCardsMessage").textContent="Card could not be issued: "+(error?.message||String(error));
- }finally{button.disabled=false;}
+  finishAction(button,"error","Membership card could not be issued. "+(error?.message||String(error)));
+ }finally{if(button.dataset.actionBusy==="true")finishAction(button,"error","Card issuance did not complete. Please review the message and retry.");}
 }
 async function refreshMembershipCardHistory(memberId){
  const result=await supabaseClient.rpc("get_vdc_membership_card_history",{target_member_id:memberId});
@@ -666,11 +667,11 @@ async function uploadMemberPhoto(event){
  event.preventDefault();if(!canManageMembership||!selectedProfileMemberId)return;const file=$("#memberPhotoFile").files?.[0];if(!file){$("#memberProfileMessage").textContent="Choose a member photograph first.";return;}
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){$("#memberProfileMessage").textContent="Use JPG, PNG or WebP, maximum 5 MB.";return;}
  const member=membershipMembers.find(m=>m.id===selectedProfileMemberId);if(!member)return;const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=currentVdcId+"/"+member.id+"/"+crypto.randomUUID()+"."+ext;
- const btn=$("#memberPhotoForm").querySelector('button[type="submit"]');btn.disabled=true;const uploaded=await supabaseClient.storage.from("vdc-member-photos").upload(path,file,{upsert:false,contentType:file.type});
- if(uploaded.error){btn.disabled=false;$("#memberProfileMessage").textContent="Photograph upload failed: "+uploaded.error.message;return;}
+ const btn=$("#memberPhotoForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Uploading…"))return;const uploaded=await supabaseClient.storage.from("vdc-member-photos").upload(path,file,{upsert:false,contentType:file.type});
+ if(uploaded.error){$("#memberProfileMessage").textContent="Photograph upload failed: "+uploaded.error.message;finishAction(btn,"error","Photograph upload failed. "+uploaded.error.message);return;}
  const saved=await supabaseClient.from("members").update({photo_path:path,photo_uploaded_at:new Date().toISOString()}).eq("id",member.id).eq("vdc_id",currentVdcId);
- if(saved.error){await supabaseClient.storage.from("vdc-member-photos").remove([path]);btn.disabled=false;$("#memberProfileMessage").textContent="Photograph could not be linked: "+saved.error.message;return;}
- if(member.photo_path)await supabaseClient.storage.from("vdc-member-photos").remove([member.photo_path]);btn.disabled=false;$("#memberPhotoForm").reset();await loadMembershipMembers();await openMembershipProfile(member.id);$("#memberProfileMessage").textContent="Photograph uploaded and linked to the member profile.";
+ if(saved.error){await supabaseClient.storage.from("vdc-member-photos").remove([path]);$("#memberProfileMessage").textContent="Photograph could not be linked: "+saved.error.message;finishAction(btn,"error","Photograph could not be linked. "+saved.error.message);return;}
+ if(member.photo_path)await supabaseClient.storage.from("vdc-member-photos").remove([member.photo_path]);$("#memberPhotoForm").reset();await loadMembershipMembers();await openMembershipProfile(member.id);$("#memberProfileMessage").textContent="Photograph uploaded and linked to the member profile.";finishAction(btn,"success","Member photograph uploaded successfully.");
 }
 
 async function loadMembershipMembers(){
