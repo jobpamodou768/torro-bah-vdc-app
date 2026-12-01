@@ -192,12 +192,14 @@ function formData(status){
 }
 function resetForm(){currentRecordId=null;$("#recordForm").reset();$("#recordDate").value=today();$("#status").value="Submitted"}
 function save(status){
- if (!selectedTemplate()) { toast("No authorised officer template is available."); return; }
+ const button=status==="Draft"?$("#saveDraftBtn"):$("#recordForm button[type='submit']");
+ if(!selectedTemplate()){const message="No authorised officer template is available.";toast(message,"error");finishAction(button,"error",message);return;}
+ if(!beginAction(button,status==="Draft"?"Saving…":"Submitting…"))return;
  const data=formData(status);
  const idx=records.findIndex(r=>r.id===data.id);
  if(idx>=0)records[idx]={...records[idx],...data,updatedAt:new Date().toISOString()};
  else records.unshift(data);
- persist();renderRecords();toast(status==="Draft"?"Draft saved on this device":"Record saved on this device");resetForm();
+ persist();renderRecords();const message=status==="Draft"?"Draft saved on this device":"Record saved on this device";finishAction(button,"success",message);resetForm();
 }
 function renderRecords(){
  const q=$("#searchRecords").value.toLowerCase();
