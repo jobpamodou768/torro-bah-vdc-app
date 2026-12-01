@@ -677,7 +677,7 @@ async function loadVdcGroups(){
   const counts=new Map();
   vdcGroupMemberships.filter(x=>x.approval_status==="approved"&&x.is_active&&(!x.end_date||x.end_date>=today())).forEach(x=>counts.set(x.group_id,(counts.get(x.group_id)||0)+1));
   groupsList.innerHTML=vdcGroups.length?vdcGroups.map(g=>`
-   <button type="button" class="record-card group-card group-card-button" data-open-group="${escapeHtml(g.id)}"><span class="meta"><strong>${escapeHtml(g.group_name)}</strong><small>${escapeHtml(String(g.group_category||"group").replace(/_/g," "))} • ${escapeHtml(g.status)} • ${counts.get(g.id)||0} approved member(s)</small><span class="group-card-description">${escapeHtml(g.description||"No description recorded.")}</span>${g.mandate?`<small>Mandate: ${escapeHtml(g.mandate)}</small>`:""}<span class="group-card-open-hint">Tap to view group details →</span></span></button>`).join(""):`<p class="empty-state">No groups have been registered yet.</p>`;
+   <button type="button" class="record-card group-card group-card-button" data-open-group="${escapeHtml(g.id)}"><span class="meta"><strong>${escapeHtml(g.group_name)}</strong><small>${escapeHtml(String(g.group_category||"group").replace(/_/g," "))} • ${escapeHtml(g.status)} • ${counts.get(g.id)||0} approved participant(s)</small><span class="group-card-description">${escapeHtml(g.description||"No description recorded.")}</span>${g.mandate?`<small>Mandate: ${escapeHtml(g.mandate)}</small>`:""}<span class="group-card-open-hint">Tap to view group details →</span></span></button>`).join(""):`<p class="empty-state">No groups have been registered yet.</p>`;
  };
  renderGroupCards();
  groupsList.onclick=event=>{
@@ -692,7 +692,7 @@ async function loadVdcGroups(){
  $("#groupMemberGroup").innerHTML=activeGroups.map(g=>`<option value="${escapeHtml(g.id)}">${escapeHtml(g.group_name)}</option>`).join("")||'<option value="">No active groups</option>';
  const approvedMembers=membershipMembers.filter(m=>m.status==="approved");
  $("#groupMemberPerson").innerHTML=approvedMembers.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.full_name)} — ${escapeHtml(m.membership_id||"No membership ID")}</option>`).join("")||'<option value="">No approved members available</option>';
- message.textContent=vdcGroups.length?"Six-group register loaded. Select any group to view its details.":"No groups are registered for this VDC.";
+ message.textContent=vdcGroups.length?"VDC group register loaded. Select any group to view its details.":"No groups are registered for this VDC.";
  const membersResult=await supabaseClient.from("vdc_group_members").select("id,group_id,member_id,external_member_name,position,start_date,end_date,is_active,approval_status,appointed_by,created_at,approved_by,approved_at,approval_notes,notes").eq("vdc_id",currentVdcId).order("created_at",{ascending:false});
  if(membersResult.error){
   console.error("VDC group membership loading failed",{error:membersResult.error,vdcId:currentVdcId});
@@ -715,7 +715,7 @@ async function loadVdcGroups(){
  const pending=vdcGroupMemberships.filter(x=>x.approval_status==="pending"),history=vdcGroupMemberships.filter(x=>x.approval_status!=="pending");
  $("#groupPendingList").innerHTML=pending.length?pending.map(card).join():`<p class="empty-state">No group appointments are awaiting approval.</p>`;
  $("#groupHistoryList").innerHTML=history.length?history.map(card).join():`<p class="empty-state">No completed group membership decisions yet.</p>`;
- message.textContent="Six-group register loaded. Select any group to view its details. Group membership appointments require independent Chairperson approval.";
+ message.textContent="VDC group register loaded. Group membership appointments require independent Chairperson approval.";
 }
 async function saveVdcGroupDetails(event){
  event.preventDefault();if(!canManageGroups||!selectedVdcGroupId)return;
@@ -733,7 +733,7 @@ async function saveVdcGroupDetails(event){
 function renderVdcGroupDetail(groupId){
  const group=vdcGroups.find(g=>g.id===groupId);if(!group)return;selectedVdcGroupId=groupId;
  const esc=escapeHtml;
- $("#groupDetailSummary").innerHTML="<h3>"+esc(group.group_name)+"</h3><p>"+esc(String(group.group_category||"group").replace(/_/g," "))+" • "+esc(group.status)+"</p><p>"+esc(group.description||"No description recorded.")+"</p>"+(group.mandate?"<p><strong>Mandate / responsibilities:</strong> "+esc(group.mandate)+"</p>":"")+"<div class=\"group-detail-count\">"+vdcGroupMemberships.filter(x=>x.group_id===groupId&&x.approval_status==="approved"&&x.is_active&&(!x.end_date||x.end_date>=today())).length+" current approved member(s)</div>";
+ $("#groupDetailSummary").innerHTML="<h3>"+esc(group.group_name)+"</h3><p>"+esc(String(group.group_category||"group").replace(/_/g," "))+" • "+esc(group.status)+"</p><p>"+esc(group.description||"No description recorded.")+"</p>"+(group.mandate?"<p><strong>Mandate / responsibilities:</strong> "+esc(group.mandate)+"</p>":"")+"<div class=\"group-detail-count\">"+vdcGroupMemberships.filter(x=>x.group_id===groupId&&x.approval_status==="approved"&&x.is_active&&(!x.end_date||x.end_date>=today())).length+" current approved participant(s)</div>";
  $("#groupEditSection").hidden=!canManageGroups;
  $("#groupEditName").value=group.group_name||"";
  $("#groupEditCategory").value=group.group_category||"other";
@@ -750,7 +750,7 @@ function renderVdcGroupMembers(){
  const current=records.filter(x=>x.approval_status==="approved"&&x.is_active&&(!x.end_date||x.end_date>=today()));
  const history=records.filter(x=>x.approval_status!=="pending"&&current.indexOf(x)===-1);
  const nameFor=x=>{const m=membershipMembers.find(y=>y.id===x.member_id);return m?m.full_name:(x.external_member_name||"Member details unavailable");};
- const cardFor=x=>{const m=membershipMembers.find(y=>y.id===x.member_id);let s="<article class=\"group-person-card\"><strong>"+esc(nameFor(x))+"</strong><small>"+esc((m&&m.membership_id)||"Membership ID unavailable")+" • "+esc(x.position||"Member")+"</small><span>Start: "+esc(x.start_date||"Not recorded")+" • End: "+esc(x.end_date||"Not specified")+"</span>";if(x.notes)s+="<p>"+esc(x.notes)+"</p>";return s+"</article>";};
+ const cardFor=x=>{const m=membershipMembers.find(y=>y.id===x.member_id);let s="<article class=\"group-person-card\"><strong>"+esc(nameFor(x))+"</strong><small>"+esc((m&&m.membership_id)||(x.external_member_name?"Community participant — not a formal VDC member":"Membership ID unavailable"))+" • "+esc(x.position||"Member")+"</small><span>Start: "+esc(x.start_date||"Not recorded")+" • End: "+esc(x.end_date||"Not specified")+"</span>";if(x.notes)s+="<p>"+esc(x.notes)+"</p>";return s+"</article>";};
  $("#groupMembersPageTitle").textContent=group.group_name+" — Members";
  $("#groupMembersPageCount").textContent=current.length+" current approved member(s)";
  $("#groupDetailMembers").innerHTML=current.length?current.map(cardFor).join(""):"<p class=\"empty-state\">No current approved members are recorded in this group.</p>";
