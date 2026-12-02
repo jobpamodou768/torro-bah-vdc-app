@@ -220,7 +220,7 @@ async function save(status){
 function renderRecords(){
  const q=$("#searchRecords").value.toLowerCase();
  const filtered=records.filter(r=>[r.recordTitle,r.role,r.template,r.reference].join(" ").toLowerCase().includes(q));
- $("#recordsList").innerHTML=filtered.length?filtered.map(r=>`<article class="record-card"><div class="meta"><strong>${escapeHtml(r.recordTitle||r.template)}</strong><small>${escapeHtml(r.role)} • ${escapeHtml(r.recordDate||"No date")} • ${escapeHtml(r.status)}${r._cloudRecord?" • Shared VDC record": " • Local record"}</small></div><button data-open="${r.id}">Open</button></article>`).join(""):`<p class="hint">No saved records yet. Create a record in the Officer Toolkit.</p>`;
+ $("#recordsList").innerHTML=filtered.length?filtered.map(r=>`<article class="record-card"><div class="meta"><strong>${escapeHtml(r.recordTitle||r.template)}</strong><small>${escapeHtml(r.role)} • ${escapeHtml(r.recordDate||"No date")} • ${escapeHtml(r.status)}${r._cloudRecord?" • Shared: "+escapeHtml(r._createdByName||"VDC officer"): " • Local record"}</small></div><button data-open="${r.id}">Open</button></article>`).join(""):`<p class="hint">No saved records yet. Create a record in the Officer Toolkit.</p>`;
 }
 function openRecord(id){
  const r=records.find(x=>x.id===id);if(!r)return;
