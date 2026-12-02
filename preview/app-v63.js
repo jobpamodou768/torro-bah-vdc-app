@@ -344,7 +344,7 @@ $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true});
 populateRoles();updateCounts();renderRecords();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw-v76.js",{updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw-v77.js",{updateViaCache:"none"}).catch(()=>{});
 
 // SUPABASE LOGIN AND ACCOUNT ACCESS
 function showLoginMessage(message) {
@@ -505,6 +505,7 @@ async function initializeOfficerOpportunities(){
  const {data:account,error:accountError}=await supabaseClient.from("user_accounts").select("member_id").eq("id",currentUser.id).maybeSingle();
  if(accountError||!account?.member_id){message.textContent="This login is not linked to an approved VDC member account. You can view opportunities only after your membership is linked.";return;}
  currentVdcMemberId=account.member_id;
+ if(!$("#vacancyOpenDate").value)$("#vacancyOpenDate").value=today();
  const {data:permissions,error:permissionError}=await supabaseClient.rpc("get_my_vdc_permissions",{target_vdc_id:currentVdcId});
  if(permissionError){message.textContent="Officer opportunity permissions could not be checked: "+permissionError.message;return;}
  const granted=new Set((permissions||[]).map(x=>x.permission_code));
