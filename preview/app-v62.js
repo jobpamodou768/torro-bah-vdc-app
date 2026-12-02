@@ -2312,14 +2312,15 @@ async function saveOfficerReport(submitAfterSave){
  let payload;
  try{payload=reportFormPayload();}catch(error){toast(error.message,"error");return;}
  if(payload.report_title.length<3||!payload.report_data.summary){toast("Enter a report title and activity summary before saving.", "error");return;}
- if(submitAfterSave&&!confirmActionReview("Submit officer report",[
+ const reviewFields=[
   ["Title",payload.report_title],["Officer role",payload.report_data.officer_role],
   ["Report category",payload.report_type],["Reporting period",payload.period_start+" to "+payload.period_end],
   ["Classification",payload.confidentiality],["Summary",payload.report_data.summary],
   ["Activities",payload.report_data.activities],["Results",payload.report_data.outcomes],
   ["Challenges",payload.report_data.challenges],["Next steps",payload.report_data.next_steps],
   ["Evidence references",payload.report_data.supporting_references]
- ]))return;
+ ];
+ if(!confirmActionReview(submitAfterSave?"Submit officer report":"Save officer report draft",reviewFields))return;
  if(!beginAction(button,submitAfterSave?"Submitting…":"Saving…"))return;
  try{
   let reportId=editingOfficerReportId;
