@@ -512,6 +512,13 @@ async function loadMembershipApplications(){
    '<div class="application-review-top"><div class="application-review-person"><strong>'+escapeHtml(x.full_name)+'</strong><small>'+escapeHtml((x.category||"Membership applicant").replace(/_/g," "))+'</small></div>'+
    '<span class="application-status-chip status-'+escapeHtml(status)+'">'+escapeHtml(status.replace(/_/g," "))+'</span></div>'+
    '<div class="application-review-stage"><span>Current stage</span><strong>'+escapeHtml(stage)+'</strong></div>'+
+   '<div class="application-detail-rows">'+
+    '<div class="application-detail-row"><small>Phone number</small><strong>'+escapeHtml(x.phone||"Not provided")+'</strong></div>'+
+    '<div class="application-detail-row"><small>Email address</small><strong>'+escapeHtml(x.email||"Not provided")+'</strong></div>'+
+    '<div class="application-detail-row"><small>Residential status</small><strong>'+escapeHtml((x.residential_status||"Not provided").replace(/_/g," "))+'</strong></div>'+
+    '<div class="application-detail-row"><small>Current residence</small><strong>'+escapeHtml(x.current_residence||"Not provided")+'</strong></div>'+
+    '<div class="application-detail-row"><small>Connection to Torro Bah</small><strong>'+escapeHtml(x.village_connection||"Not provided")+'</strong></div>'+
+   '</div>'+
    '<div class="application-review-steps">'+
     '<div class="application-review-step '+(secretary?'is-done':'is-waiting')+'"><span class="step-mark">'+(secretary?(secretary.decision==="approved"?"✓":"!"):"1")+'</span><span><strong>Secretary General</strong><small>'+escapeHtml(decisionText(secretary))+'</small></span></div>'+
     '<div class="application-review-step '+(chairperson?'is-done':'is-waiting')+'"><span class="step-mark">'+(chairperson?(chairperson.decision==="approved"?"✓":"!"):"2")+'</span><span><strong>Chairperson</strong><small>'+escapeHtml(decisionText(chairperson))+'</small></span></div>'+
