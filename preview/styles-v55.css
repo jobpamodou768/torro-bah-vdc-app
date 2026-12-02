@@ -1,0 +1,882 @@
+*{box-sizing:border-box} :root{--vdc-primary:#176b45;--vdc-primary-dark:#104b34;--vdc-accent:#c83232;--vdc-background:#f5f7f2;--vdc-watermark-image:url('assets/torro-bah-vdc-icon.svg');--green:var(--vdc-primary);--green2:var(--vdc-primary-dark);--ink:#24332b;--muted:#718078;--line:#e1e8e1;--paper:#fff;--bg:var(--vdc-background);--soft:#edf3ee;--amber:#fff4dc}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.topbar{background:var(--green);color:#fff;display:flex;align-items:center;gap:12px;padding:13px max(16px,calc((100vw - 900px)/2));position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #102c2022}
+.brandmark{width:42px;height:42px;border:1px solid #ffffff88;border-radius:12px;display:grid;place-items:center;font-weight:800;letter-spacing:1px}
+.brandtext{display:flex;flex-direction:column;line-height:1.25}.brandtext span{font-size:12px;color:#d4e6dc}
+.small-btn{margin-left:auto;background:#fff;color:var(--green);border:0;border-radius:8px;padding:8px 12px;font-weight:700}
+.shell{max-width:900px;margin:auto;padding:22px 16px 40px}.welcome h1{font-size:clamp(27px,6vw,38px);line-height:1.12;margin:5px 0 9px}.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--green2);margin:0 0 5px}.muted,.hint{color:var(--muted)}.notice{background:var(--soft);border-left:4px solid var(--green2);padding:12px 14px;border-radius:8px;margin:18px 0;font-size:13px}.warning{background:var(--amber);border-color:#bd8424}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px}.stat span{display:block;font-size:24px;font-weight:800;color:var(--green)}.stat small{color:var(--muted)}
+.tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 12px}.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:9px 14px;white-space:nowrap;font-weight:650}.tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:4px}.panel.active{display:block}.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.section-heading h2,h2{font-size:22px;margin:0 0 8px}.panel h3{font-size:16px;margin:22px 0 6px}
+label{display:block;font-weight:700;font-size:13px;margin:13px 0 6px}select,input,textarea{width:100%;border:1px solid #cbd8d0;border-radius:9px;padding:12px;background:#fff;color:var(--ink);font:inherit;min-height:45px}textarea{min-height:100px;resize:vertical}.hint{font-size:12px;margin:8px 0 12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.field.full{grid-column:1/-1}.field label{margin-top:12px}.form-actions,.button-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}button,.file-button{font:inherit;cursor:pointer}.primary,.secondary,.danger,.file-button{border:0;border-radius:9px;padding:11px 15px;font-weight:750;text-align:center}.primary{background:var(--green);color:#fff}.secondary,.file-button{background:var(--soft);color:var(--green)}.danger{background:#fbe9e7;color:#9c3028}.file-button input{display:none}
+.records-list{display:grid;gap:9px;margin-top:14px}.record-card{border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;align-items:center;gap:12px}.record-card .meta{flex:1;min-width:0}.record-card strong{display:block;overflow-wrap:anywhere}.record-card small{color:var(--muted)}.record-card button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}footer span{padding:0 5px}
+dialog{border:0;border-radius:16px;max-width:650px;width:calc(100% - 24px);padding:20px;box-shadow:0 12px 60px #0004;max-height:88vh;overflow:auto}dialog::backdrop{background:#10241dcc}.dialog-head{display:flex;justify-content:space-between;align-items:center}.dialog-head h2{overflow-wrap:anywhere}.icon-btn{border:0;background:var(--soft);border-radius:50%;width:36px;height:36px;font-size:24px}.detail-row{padding:10px 0;border-bottom:1px solid var(--line)}.detail-row small{display:block;color:var(--muted);font-weight:700}.detail-row div{white-space:pre-wrap;overflow-wrap:anywhere}.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,120px);background:#142c22;color:white;padding:11px 16px;border-radius:9px;transition:transform .2s;z-index:10;max-width:90%;font-size:13px}.toast.show{transform:translate(-50%,0)}
+@media(max-width:560px){.shell{padding:17px 12px 30px}.panel{padding:14px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:7px}.stat{padding:10px}.stat span{font-size:21px}.record-card{align-items:flex-start}.record-card button{font-size:12px}}
+@media print{body{background:#fff}.topbar,.welcome,.stats,.tabs,.panel,dialog .button-row,.toast{display:none!important}dialog{display:block!important;position:static;max-height:none;width:100%;box-shadow:none;padding:0;margin:0}dialog::backdrop{display:none}.dialog-head .icon-btn{display:none}#dialogBody{font-size:12pt}.detail-row{break-inside:avoid} }/* Dashboard design */
+.dashboard-identity{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:14px;
+background:linear-gradient(120deg,#eaf2ed,#f7f4e9);
+border:1px solid var(--line);
+border-radius:13px;
+padding:16px;
+margin-bottom:22px
+}
+.dashboard-identity h2{margin:2px 0;font-size:23px}
+.dashboard-identity p{margin:0}
+.identity-mark{
+flex:0 0 54px;
+height:54px;
+border-radius:15px;
+background:var(--green);
+color:#e8d49a;
+display:grid;
+place-items:center;
+font-weight:850;
+font-size:19px;
+border:2px solid #d6a642
+}
+.quick-grid{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:10px
+}
+.quick-card{
+min-height:130px;
+text-align:left;
+display:flex;
+flex-direction:column;
+align-items:flex-start;
+gap:6px;
+padding:14px;
+border:1px solid var(--line);
+border-radius:12px;
+background:#fff;
+color:var(--ink)
+}
+.quick-card strong{font-size:14px}
+.quick-card small{font-size:12px;color:var(--muted)}
+.quick-icon{
+width:30px;
+height:30px;
+border-radius:9px;
+background:var(--soft);
+color:var(--green);
+display:grid;
+place-items:center;
+font-size:20px;
+font-weight:800
+}
+.roadmap-heading{margin-top:25px}
+.module-list{
+border:1px solid var(--line);
+border-radius:11px;
+overflow:hidden
+}
+.module-list>div{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+padding:11px 13px;
+border-bottom:1px solid var(--line);
+font-size:13px
+}
+.module-list>div:last-child{border-bottom:0}
+.module-list span{
+font-size:10px;
+font-weight:800;
+color:#7b612b;
+background:#fff4dc;
+border-radius:20px;
+padding:4px 8px
+}
+@media(max-width:560px){
+.quick-grid{grid-template-columns:1fr}
+.quick-card{
+min-height:0;
+display:grid;
+grid-template-columns:34px 1fr;
+column-gap:9px;
+align-items:center
+}
+.quick-card .quick-icon{grid-row:span 2}
+.quick-card small{grid-column:2}
+}
+/* Secure login screen */
+.login-screen{
+min-height:75vh;
+display:grid;
+place-items:center;
+padding:24px 16px
+}
+.login-card{
+width:100%;
+max-width:400px;
+background:#fff;
+border:1px solid var(--line);
+border-radius:16px;
+padding:25px;
+text-align:center;
+box-shadow:0 8px 30px #102c2010
+}
+.login-card .brandmark{
+margin:0 auto 15px;
+background:var(--green);
+color:#fff;
+width:55px;
+height:55px
+}
+.login-card h1{font-size:25px;margin:8px 0}
+.login-card p{color:var(--muted)}
+.login-card form{text-align:left}
+.login-card button{width:100%;margin-top:18px}
+#loginMessage{font-size:13px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+
+/* Account approval panel */
+.approval-card{align-items:center}
+.approval-card .primary{white-space:nowrap}
+.approval-card button:disabled{opacity:.65;cursor:wait}
+
+/* Applicant review and verification */
+#applicantDialog{max-width:680px}
+#applicantReviewDetails{margin:12px 0}
+#applicantReviewDetails .detail-row:first-child{border-top:1px solid var(--line)}
+.review-check{display:flex;align-items:flex-start;gap:10px;padding:10px 0;font-weight:600;line-height:1.4}
+.review-check input{width:20px;min-width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--green)}
+#confirmApplicantApproval:disabled{opacity:.45;cursor:not-allowed}
+/* Fix Finance approval button visibility */
+.record-card button.primary {
+  background: var(--green);
+  color: #fff;
+  border: 0;
+}
+
+.record-card button.danger {
+  background: #b42318;
+  color: #fff;
+  border: 0;
+}
+
+
+/* Strong visibility fix for the Finance approval action */
+#financeRequestsList .finance-card button[data-finance-action="approved"] {
+  display: inline-block !important;
+  background-color: #174b38 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  text-indent: 0 !important;
+  visibility: visible !important;
+}
+
+
+/* Finance decision confirmation dialog */
+#financeDecisionDialog{max-width:560px}
+#financeDecisionDialog form{margin-top:14px}
+#financeDecisionReason{width:100%;min-height:110px;resize:vertical}
+#financeDecisionMessage{overflow-wrap:anywhere}
+#financeDecisionDialog .button-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#financeDecisionDialog button:disabled{opacity:.6;cursor:wait}
+
+/* Torro Bah VDC identity */
+.brandmark-image{object-fit:cover;padding:0;border:1px solid #d6a642}
+.login-card .brandmark-image{width:112px;height:112px;border-radius:24px}
+.identity-mark-image{object-fit:cover;padding:0;border:2px solid #d6a642}
+
+
+/* Refined institutional dashboard identity.
+   Tenant-ready tokens: load each VDC's approved branding into these variables
+   from its own VDC profile when multi-VDC branding profiles are connected. */
+body::before{
+  content:"";
+  position:fixed;
+  inset:12% 0 0;
+  z-index:0;
+  pointer-events:none;
+  background-image:var(--vdc-watermark-image);
+  background-repeat:no-repeat;
+  background-position:center 62%;
+  background-size:min(68vw,520px);
+  opacity:.35;
+}
+body>*{position:relative;z-index:1}
+
+/* Give the official crest a clearer presence on sign-in without covering the form. */
+.login-screen{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.login-screen::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-image:var(--vdc-watermark-image);
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:min(82vw,460px);
+  opacity:.50;
+}
+.login-screen>.login-card,
+.login-screen>#resetPasswordScreen{
+  position:relative;
+  z-index:1;
+}
+.login-screen #resetPasswordScreen .login-card{position:relative;z-index:1}
+.topbar{
+  background:var(--vdc-primary-dark);
+  box-shadow:0 3px 14px #102c201c;
+}
+.dashboard-identity{
+  background:linear-gradient(120deg,#edf4ee 0%,#fbfaf4 100%);
+  border-color:#dfe8df;
+  box-shadow:0 4px 16px #173d2a0a;
+}
+.panel,.stat,.quick-card,.record-card{
+  box-shadow:0 3px 14px #173d2a08;
+}
+.quick-card{
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.quick-card:active{
+  transform:scale(.985);
+}
+.quick-card:focus-visible,.tab:focus-visible,button:focus-visible{
+  outline:3px solid #c8323266;
+  outline-offset:2px;
+}
+.primary,.tab.active{background:var(--vdc-primary-dark);border-color:var(--vdc-primary-dark)}
+.primary:hover,.tab.active:hover{filter:brightness(1.08)}
+.quick-icon{background:#edf4ee;color:var(--vdc-primary-dark)}
+@media(prefers-reduced-motion:reduce){
+  .quick-card{transition:none}
+}
+
+/* Finance request review, decision review and permanent receipts */
+.finance-review{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.finance-review summary{cursor:pointer;color:var(--vdc-primary-dark);font-weight:750;padding:7px 0}
+.finance-detail-grid,.finance-receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.finance-detail-grid>div,.finance-receipt-row{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fbfcfb;min-width:0}
+.finance-detail-grid .wide{grid-column:1/-1}
+.finance-detail-grid strong,.finance-receipt-row strong{font-size:11px;color:var(--muted)}
+.finance-detail-grid span,.finance-receipt-row span{font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.finance-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.finance-receipt-card{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.finance-receipt-card .meta{min-width:0}
+#financeSubmissionDialog,#financeReceiptDialog{max-width:650px}
+#financeDecisionReview{margin:12px 0}
+@media(max-width:560px){.finance-detail-grid,.finance-receipt-grid{grid-template-columns:1fr}.finance-receipt-card button{width:100%}}
+@media print{
+  body>*:not(dialog){display:none!important}
+  dialog[open]{position:static!important;display:block!important;border:0!important;box-shadow:none!important;max-width:none!important;width:100%!important}
+  dialog[open] button{display:none!important}
+}
+
+
+/* Role-based workspace restrictions must override component display rules. */
+#financeAccountsSection[hidden],
+#currencyAdminSection[hidden],
+#paymentRequestEntrySection[hidden],
+#financeTransactionEntrySection[hidden],
+#recordForm[hidden],
+#bankAccountForm[hidden],
+#cashbookForm[hidden] {
+  display: none !important;
+}
+
+
+/* Membership & Officers workspace */
+.membership-card summary{cursor:pointer;display:flex;flex-direction:column;gap:5px;list-style:none}
+.membership-card summary::-webkit-details-marker{display:none}
+.membership-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.membership-detail-grid>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.membership-detail-grid small,.membership-verification-summary{font-size:11px;color:var(--muted)}
+.membership-detail-grid span{font-size:13px;overflow-wrap:anywhere}
+.membership-verification-summary{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
+#membershipApplicationDialog,#membershipReviewDialog{max-width:700px}
+#membershipReviewDetails{margin:12px 0}
+#membershipReviewDetails .finance-receipt-row{min-width:0}
+#membershipReviewDetails .finance-receipt-row span{white-space:pre-wrap;overflow-wrap:anywhere}
+#membershipApplicationsSection,#officerAppointmentsSection{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+#membershipApplicationsSection[hidden],#officerAppointmentForm[hidden],#newMembershipApplicationBtn[hidden]{display:none!important}
+#membershipReviewDialog .button-row{display:flex;flex-wrap:wrap;gap:9px}
+@media(max-width:560px){.membership-detail-grid{grid-template-columns:1fr}#membershipReviewDialog .button-row button{width:100%}}
+
+
+/* Clear, page-based module navigation */
+.module-subnav{
+ display:flex;gap:8px;overflow-x:auto;padding:8px 0 14px;margin:4px 0 14px;
+ border-bottom:1px solid var(--line);scrollbar-width:thin
+}
+.module-subtab{
+ flex:0 0 auto;border:1px solid var(--line);border-radius:10px;
+ background:#f8faf8;color:var(--ink);padding:10px 13px;
+ font-size:13px;font-weight:700;white-space:nowrap
+}
+.module-subtab.active{background:var(--vdc-primary-dark);border-color:var(--vdc-primary-dark);color:#fff}
+.module-subtab[hidden]{display:none!important}
+.module-subpage{padding-top:2px}
+.module-subpage[hidden]{display:none!important}
+.module-subpage>h3:first-child{margin-top:4px}
+#membershipGroupsSection .notice{margin-top:12px}
+@media(max-width:560px){
+ .module-subnav{margin-left:-2px;margin-right:-2px}
+ .module-subtab{padding:10px 12px}
+}
+
+
+/* Membership & Officers: clearer mobile-first form hierarchy */
+#membership .section-heading{align-items:flex-start;gap:12px;flex-wrap:wrap}
+#membership .section-heading h2{line-height:1.25}
+#membership .module-subnav{margin:12px 0 22px;padding:8px 0 14px}
+#membership .module-subpage{display:block;padding:4px 0 18px}
+#membership .module-subpage[hidden]{display:none!important}
+#membership .module-subpage>h3{font-size:19px;line-height:1.3;margin:4px 0 8px}
+#membership .module-subpage>.hint{font-size:13px;line-height:1.55;margin:0 0 16px}
+#membership .notice{line-height:1.55;margin:12px 0 18px}
+#officerAppointmentsSection .record-form{
+ display:block;background:#fbfcfb;border:1px solid var(--line);
+ border-radius:13px;padding:16px;margin:18px 0 22px;
+}
+#officerAppointmentsSection .record-form h4{
+ font-size:16px;line-height:1.35;margin:0 0 14px;padding:0 0 10px;
+ border-bottom:1px solid var(--line);color:var(--vdc-primary-dark)
+}
+#officerAppointmentsSection .form-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px
+}
+#officerAppointmentsSection .field{min-width:0}
+#officerAppointmentsSection .field label{
+ display:block;margin:0 0 7px;font-size:13px;line-height:1.4
+}
+#officerAppointmentsSection .field input,
+#officerAppointmentsSection .field select,
+#officerAppointmentsSection .field textarea{
+ display:block;width:100%;margin:0;min-width:0
+}
+#officerAppointmentsSection .field.full{grid-column:1/-1}
+#officerAppointmentsSection .form-actions{margin-top:16px}
+#officerAppointmentsSection .form-actions button{min-height:44px}
+#officerAppointmentsSection>h4{
+ font-size:17px;line-height:1.35;margin:26px 0 12px;padding-top:18px;
+ border-top:1px solid var(--line)
+}
+#officerAppointmentsSection .records-list{gap:12px;margin-top:12px}
+#officerAppointmentsSection .record-card{
+ align-items:flex-start;flex-wrap:wrap;padding:14px;gap:10px 12px
+}
+#officerAppointmentsSection .record-card .meta{flex:1 1 100%;line-height:1.5}
+#officerAppointmentsSection .record-card button{min-height:40px}
+#membership #membershipSearch{margin:10px 0 14px}
+@media(max-width:560px){
+ #membership .panel,#membership{padding-left:12px;padding-right:12px}
+ #officerAppointmentsSection .record-form{padding:13px;margin:16px 0 20px}
+ #officerAppointmentsSection .form-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+ #officerAppointmentsSection .field.full{grid-column:auto}
+ #officerAppointmentsSection .form-actions button{width:100%}
+ #officerAppointmentsSection .record-card{display:flex;flex-direction:column;align-items:stretch}
+ #officerAppointmentsSection .record-card button{width:100%}
+}
+
+
+/* Officer appointments: structured, step-by-step register */
+#officerAppointmentsSection .appointment-workspace{margin:20px 0 24px;padding:17px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 14px #173d2a08}
+#officerAppointmentsSection .appointment-section-heading{display:flex;align-items:flex-start;gap:12px;margin:0 0 16px}
+#officerAppointmentsSection .appointment-section-heading .step-number{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--vdc-primary-dark);color:#fff;font-weight:800}
+#officerAppointmentsSection .appointment-section-heading h4{margin:0 0 4px;font-size:17px;line-height:1.3;color:var(--vdc-primary-dark)}
+#officerAppointmentsSection .appointment-section-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+#officerAppointmentsSection .appointment-workspace .record-form{margin:0;padding:15px;background:#f8faf8;border:1px solid #e4ebe5}
+#officerAppointmentsSection .appointment-workspace .record-form h4{margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid var(--line)}
+#officerAppointmentsSection .appointment-list-heading{margin:18px 0 8px;font-size:14px;color:var(--vdc-primary-dark)}
+#officerAppointmentsSection .appointment-record{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+#officerAppointmentsSection .appointment-record details{margin:0}
+#officerAppointmentsSection .appointment-record summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px;cursor:pointer;list-style:none}
+#officerAppointmentsSection .appointment-record summary::-webkit-details-marker{display:none}
+#officerAppointmentsSection .appointment-summary-main{display:flex;flex-direction:column;gap:3px;flex:1 1 145px;min-width:0}
+#officerAppointmentsSection .appointment-summary-main strong{overflow-wrap:anywhere}
+#officerAppointmentsSection .appointment-summary-main small{color:var(--muted);font-size:12px}
+#officerAppointmentsSection .appointment-status{padding:5px 9px;border-radius:20px;background:#edf3ee;color:#315c43;font-size:10px;font-weight:800}
+#officerAppointmentsSection .appointment-status.is-pending{background:#fff2d7;color:#825b13}
+#officerAppointmentsSection .appointment-expand-label{flex:0 0 100%;font-size:11px;color:var(--vdc-primary-dark);font-weight:700}
+#officerAppointmentsSection .appointment-record details[open] .appointment-expand-label{display:none}
+#officerAppointmentsSection .appointment-record-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:14px;border-top:1px solid var(--line);background:#fbfcfb}
+#officerAppointmentsSection .appointment-detail{min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+#officerAppointmentsSection .appointment-detail small{font-size:10px;color:var(--muted);font-weight:750}
+#officerAppointmentsSection .appointment-detail span{font-size:13px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+#officerAppointmentsSection .appointment-decision-actions{grid-column:1/-1}
+#officerAppointmentsSection .empty-state{padding:13px;border:1px dashed #cbd8d0;border-radius:10px;color:var(--muted);font-size:13px;background:#fafcfa}
+@media(max-width:560px){#officerAppointmentsSection .appointment-workspace{padding:12px;margin:16px 0}#officerAppointmentsSection .appointment-workspace .record-form{padding:12px}#officerAppointmentsSection .appointment-record-details{grid-template-columns:minmax(0,1fr)}#officerAppointmentsSection .appointment-decision-actions{display:flex;flex-direction:column}#officerAppointmentsSection .appointment-decision-actions button{width:100%}#officerAppointmentsSection .appointment-record summary{align-items:flex-start}}
+
+/* Groups & Committees workspace */
+#membershipGroupsSection .group-workspace{margin:20px 0 24px;padding:17px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 14px #173d2a08}
+#membershipGroupsSection .appointment-section-heading{display:flex;align-items:flex-start;gap:12px;margin:0 0 16px}
+#membershipGroupsSection .appointment-section-heading .step-number{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--vdc-primary-dark);color:#fff;font-weight:800}
+#membershipGroupsSection .appointment-section-heading h4{margin:0 0 4px;font-size:17px;color:var(--vdc-primary-dark)}
+#membershipGroupsSection .appointment-section-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+#membershipGroupsSection .record-form{display:block;background:#f8faf8;border:1px solid var(--line);border-radius:13px;padding:15px;margin:14px 0 18px}
+#membershipGroupsSection .record-form h4{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#membershipGroupsSection .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+#membershipGroupsSection .field{min-width:0}
+#membershipGroupsSection .field.full{grid-column:1/-1}
+#membershipGroupsSection .field input,#membershipGroupsSection .field select,#membershipGroupsSection .field textarea{width:100%;min-width:0}
+#membershipGroupsSection .group-card .meta p{font-size:13px;line-height:1.5;margin:7px 0}
+#membershipGroupsSection .group-card .meta small{display:block;line-height:1.5}
+#membershipGroupsSection .records-list{gap:11px;margin-top:12px}
+#membershipGroupsSection .appointment-record{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+#membershipGroupsSection .appointment-record summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px;cursor:pointer;list-style:none}
+#membershipGroupsSection .appointment-record summary::-webkit-details-marker{display:none}
+#membershipGroupsSection .appointment-summary-main{display:flex;flex-direction:column;gap:3px;flex:1 1 145px;min-width:0}
+#membershipGroupsSection .appointment-summary-main strong{overflow-wrap:anywhere}
+#membershipGroupsSection .appointment-summary-main small{color:var(--muted);font-size:12px}
+#membershipGroupsSection .appointment-status{padding:5px 9px;border-radius:20px;background:#edf3ee;color:#315c43;font-size:10px;font-weight:800}
+#membershipGroupsSection .appointment-status.is-pending{background:#fff2d7;color:#825b13}
+#membershipGroupsSection .appointment-expand-label{flex:0 0 100%;font-size:11px;color:var(--vdc-primary-dark);font-weight:700}
+#membershipGroupsSection .appointment-record details[open] .appointment-expand-label{display:none}
+#membershipGroupsSection .appointment-record-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:14px;border-top:1px solid var(--line);background:#fbfcfb}
+#membershipGroupsSection .appointment-detail{min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+#membershipGroupsSection .appointment-detail small{font-size:10px;color:var(--muted);font-weight:750}
+#membershipGroupsSection .appointment-detail span{font-size:13px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+#membershipGroupsSection .appointment-decision-actions{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap}
+#membershipGroupsSection .empty-state{padding:13px;border:1px dashed #cbd8d0;border-radius:10px;color:var(--muted);font-size:13px;background:#fafcfa}
+@media(max-width:560px){#membershipGroupsSection .group-workspace{padding:12px;margin:16px 0}#membershipGroupsSection .form-grid,#membershipGroupsSection .appointment-record-details{grid-template-columns:minmax(0,1fr)}#membershipGroupsSection .field.full{grid-column:auto}#membershipGroupsSection .form-actions button,#membershipGroupsSection .appointment-decision-actions button{width:100%}}
+
+
+/* Membership applications: clear, phone-first page arrangement */
+#membership .module-subnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible;border:0;padding:0;margin:14px 0 20px}
+#membership .module-subtab{min-width:0;min-height:46px;white-space:normal;line-height:1.25;padding:9px 7px;text-align:center;display:flex;align-items:center;justify-content:center}
+#membership .membership-page-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 14px}
+#membership .membership-page-heading>div{min-width:0;flex:1}
+#membership .membership-page-heading .eyebrow{margin:0 0 4px}
+#membership .membership-page-heading h3{margin:0 0 5px;font-size:20px;line-height:1.25}
+#membership .membership-page-heading .hint{margin:0;line-height:1.45}
+#membership .membership-page-heading button{flex:0 0 auto;white-space:nowrap}
+#membership .membership-approval-notice{display:flex;flex-direction:column;gap:4px;padding:13px 14px;margin:14px 0 18px;border:1px solid var(--line);border-left:4px solid var(--vdc-primary-dark);border-radius:10px;background:#f8faf8;font-size:13px;line-height:1.5}
+#membership .membership-approval-notice strong{color:var(--vdc-primary-dark)}
+#membership .membership-applications-list{display:grid;grid-template-columns:1fr;gap:12px}
+#membership .membership-application-card{display:flex;flex-direction:column;align-items:stretch;gap:13px;padding:15px;background:#fff;border-radius:13px}
+#membership .membership-application-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#membership .membership-applicant-name{min-width:0;display:flex;flex-direction:column;gap:3px}
+#membership .membership-applicant-name strong{font-size:16px;line-height:1.3}
+#membership .membership-applicant-name small,#membership .membership-application-meta small,#membership .membership-verification-summary small{font-size:11px;color:var(--muted)}
+#membership .membership-application-status{flex:0 0 auto;padding:5px 9px;border-radius:20px;background:#edf3ee;color:#315c43;font-size:11px;font-weight:800;text-transform:capitalize}
+#membership .membership-application-status.status-pending{background:#fff2d7;color:#825b13}
+#membership .membership-application-status.status-rejected{background:#fbe9e7;color:#913d35}
+#membership .membership-application-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#membership .membership-application-meta span{display:flex;flex-direction:column;gap:4px;min-width:0}
+#membership .membership-application-meta strong{font-size:12px;font-weight:650;overflow-wrap:anywhere;text-transform:capitalize}
+#membership .membership-approval-progress{display:flex;flex-direction:column;gap:8px}
+#membership .membership-approval-progress>strong{font-size:12px}
+#membership .membership-verification-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0}
+#membership .membership-verification-summary span{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fafcfa;min-width:0}
+#membership .membership-verification-summary b{font-size:12px;font-weight:700;text-transform:capitalize;overflow-wrap:anywhere}
+#membership .membership-view-application{width:100%;min-height:44px;font-size:14px;font-weight:750}
+#membership .membership-empty-state{display:flex;flex-direction:column;gap:5px;padding:22px 16px;border:1px dashed var(--line);border-radius:12px;text-align:center;background:#fafcfa}
+#membership .membership-empty-state strong{font-size:15px}
+#membership .membership-empty-state span{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:560px){
+ #membership .module-subnav{display:flex;flex-direction:column;gap:7px;margin:12px 0 18px}
+ #membership .module-subtab{width:100%;min-height:46px;padding:11px 13px;font-size:13px;justify-content:flex-start;text-align:left}
+ #membership .membership-page-heading{align-items:stretch;flex-direction:column}
+ #membership .membership-page-heading button{width:100%;min-height:44px}
+ #membership .membership-application-card{padding:13px}
+ #membership .membership-application-topline{flex-direction:column;align-items:stretch}
+ #membership .membership-application-status{align-self:flex-start}
+ #membership .membership-application-meta{grid-template-columns:minmax(0,1fr)}
+ #membership .membership-verification-summary{grid-template-columns:minmax(0,1fr)}
+ #membership .membership-approval-notice{padding:12px}
+}
+
+/* Clickable group register and dedicated group detail view */
+#membershipGroupsSection .group-card-button{display:block;width:100%;text-align:left;color:inherit;cursor:pointer;font:inherit;border:1px solid var(--line);background:#fff;padding:15px;border-radius:12px}
+#membershipGroupsSection .group-card-button:focus-visible{outline:3px solid var(--vdc-primary);outline-offset:3px}
+#membershipGroupsSection .group-card-button .meta{display:flex;flex-direction:column;gap:6px}
+#membershipGroupsSection .group-card-button .meta strong{font-size:16px;color:var(--vdc-primary-dark)}
+#membershipGroupsSection .group-card-description{font-size:13px;line-height:1.5;color:var(--muted)}
+#membershipGroupsSection .group-card-open-hint{font-size:12px;font-weight:800;color:var(--vdc-primary-dark);margin-top:4px}
+#groupDetailPage, #groupMembersPage{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:14px}
+#groupDetailPage .group-back-button, #groupMembersPage .group-back-button{width:100%;margin-bottom:14px}
+#groupDetailPage .group-detail-summary{padding:14px;border-radius:12px;background:#f5f8f5;margin-bottom:18px}
+#groupDetailPage .group-detail-summary h3{margin:0 0 7px;color:var(--vdc-primary-dark)}
+#groupDetailPage .group-detail-summary p{font-size:13px;line-height:1.5;margin:6px 0}
+#groupDetailPage .group-detail-count{font-weight:800;margin-top:10px;color:var(--vdc-primary-dark)}
+#groupMembersPage .group-detail-section{margin:18px 0}
+#groupMembersPage .group-detail-section h4{font-size:15px;margin:0 0 10px}
+#groupMembersPage .group-person-card{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfb}
+#groupMembersPage .group-person-card strong{font-size:14px}
+#groupMembersPage .group-person-card small,#groupMembersPage .group-person-card span{font-size:12px;color:var(--muted);line-height:1.5}
+#groupMembersPage .group-person-card p{font-size:12px;line-height:1.5;margin:3px 0}
+#groupMembersPage .group-add-member-button{width:100%}
+@media(max-width:560px){#membershipGroupsSection .group-card-button{padding:13px}#groupDetailPage, #groupMembersPage{padding:11px}}
+
+
+/* Separate group overview and member register pages */
+#groupDetailPage,#groupMembersPage{padding:15px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:14px}
+#groupDetailPage .group-detail-summary{padding:16px;border:1px solid var(--line);border-radius:12px;background:#f8faf8;margin:16px 0}
+#groupDetailPage .group-detail-summary h3{margin:0 0 10px;color:var(--vdc-primary-dark);font-size:19px}
+#groupDetailPage .group-detail-summary p{font-size:14px;line-height:1.6;margin:8px 0;overflow-wrap:anywhere}
+#groupDetailPage .group-detail-count{font-size:14px;font-weight:800;padding-top:10px;margin-top:12px;border-top:1px solid var(--line)}
+#groupDetailPage .group-view-members-button,#groupMembersPage .group-add-member-button{width:100%;min-height:48px}
+#groupMembersPage .group-member-page-count{padding:12px;margin:12px 0;background:#f5f8f5;border-radius:10px;font-weight:800;color:var(--vdc-primary-dark)}
+#groupMembersPage .group-detail-section{margin:20px 0}
+@media(max-width:560px){#groupDetailPage,#groupMembersPage{padding:12px}#groupDetailPage .group-view-members-button,#groupMembersPage .group-add-member-button{width:100%}}
+
+
+/* Membership register summary and practical filters */
+.membership-register-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0;padding:0}
+.membership-register-summary>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px 9px;border:1px solid var(--line);border-radius:11px;background:#fff;text-align:center}
+.membership-register-summary strong{font-size:21px;line-height:1.2;color:var(--vdc-primary-dark);font-variant-numeric:tabular-nums}
+.membership-register-summary span{font-size:11px;line-height:1.3;color:var(--muted)}
+.membership-role-note{margin:12px 0;padding:11px 13px;border-left:3px solid var(--vdc-primary-dark);border-radius:8px;background:#f6f9f6;color:var(--muted);font-size:12px;line-height:1.5}
+.membership-register-filters{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:9px;margin:12px 0 15px}
+.membership-register-filters input,.membership-register-filters select{width:100%;min-width:0;margin:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:560px){.membership-register-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.membership-register-summary>div{padding:10px 7px}.membership-register-summary strong{font-size:20px}.membership-register-filters{grid-template-columns:minmax(0,1fr);gap:8px}.membership-register-filters input,.membership-register-filters select{min-height:44px}}
+
+.membership-profile-page{max-width:900px;margin:0 auto}.member-profile-hero{display:flex;align-items:center;gap:16px;margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff}.member-profile-hero img,.member-photo-placeholder{width:112px;height:112px;flex:0 0 112px;border-radius:12px;object-fit:cover}.member-photo-placeholder{display:grid;place-items:center;background:#eef3ef;color:var(--vdc-primary-dark);font-size:13px;font-weight:700;text-align:center}.member-profile-heading{display:flex;flex-direction:column;gap:6px;min-width:0}.member-profile-heading strong{font-size:20px;color:var(--vdc-primary-dark)}.member-profile-heading span{font-size:13px;color:var(--muted)}.member-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.member-profile-grid>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff}.member-profile-grid small{font-size:11px;color:var(--muted)}.member-profile-grid strong{font-size:14px;overflow-wrap:anywhere}.membership-profile-open{text-align:left;width:100%;display:flex;flex-direction:column;gap:6px;cursor:pointer}.membership-card-meta{font-size:12px;color:var(--muted)}.member-photo-upload{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fafcfb}.member-photo-upload h5{margin:0 0 6px;font-size:15px}.required-mark{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:5px;background:#fff1e7;color:#9a4c12;font-size:10px;text-transform:uppercase}@media(max-width:560px){.member-profile-hero{align-items:flex-start;gap:12px;padding:12px}.member-profile-hero img,.member-photo-placeholder{width:88px;height:88px;flex-basis:88px}.member-profile-heading strong{font-size:17px}.member-profile-grid{grid-template-columns:minmax(0,1fr)}}
+.member-photo-requirement{margin:12px 0 18px;padding:14px;border:1px solid var(--line);border-left:4px solid var(--vdc-primary);border-radius:10px;background:#fff}.member-photo-requirement h4{margin:0 0 6px;color:var(--vdc-primary-dark)}.member-photo-requirement p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+
+/* Membership card issuance and print layout */
+#membershipCardsSection .membership-card-choice{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#membershipCardsSection .membership-card-choice>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+#membershipCardsSection .membership-card-choice strong{overflow-wrap:anywhere}
+#membershipCardsSection .membership-card-choice small,#membershipCardsSection .membership-card-choice .membership-card-meta{font-size:12px;color:var(--muted)}
+#membershipCardsSection .membership-card-choice button{flex:0 0 auto;min-width:116px}
+.membership-card-preview{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#f8faf8}
+.membership-card-print-area{display:flex;justify-content:center;align-items:flex-start;gap:14px;flex-wrap:wrap;margin:14px 0}
+.membership-id-card{position:relative;overflow:hidden;box-sizing:border-box;width:340px;height:215px;flex:0 0 340px;border-radius:13px;border:1px solid #c8b98d;background:#f7f4e9;color:#1d3027;box-shadow:0 7px 20px #102a1d1a;padding:13px;font-family:Arial,sans-serif}
+.membership-id-card::before{content:"";position:absolute;inset:0;background-image:url("./assets/torro-bah-vdc-icon.svg");background-repeat:no-repeat;background-position:center;background-size:84% auto;opacity:.21;pointer-events:none;z-index:0}
+.membership-id-card>*{position:relative;z-index:1}
+.membership-id-back::before{filter:grayscale(1) brightness(0) invert(1);opacity:.22}
+.membership-id-front{background:linear-gradient(145deg,#f9f7ef 0%,#fffdf7 62%,#e8efe8 100%)}
+.membership-id-header{display:flex;align-items:center;gap:9px;padding-bottom:8px;border-bottom:2px solid #c9ad62}
+.membership-id-emblem{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#174b38;color:#f5df9d;font-weight:900;font-size:13px;border:2px solid #c9ad62}
+.membership-id-header>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.membership-id-header strong{font-size:10px;line-height:1.2;color:#174b38;letter-spacing:.25px}
+.membership-id-header small{font-size:8px;letter-spacing:1.3px;color:#856b31}
+.membership-id-front-body{display:flex;gap:12px;align-items:center;padding:12px 0 8px}
+.membership-id-front-body img{width:83px;height:102px;object-fit:cover;border:2px solid #c9ad62;border-radius:5px;background:#e5e9e4}
+.membership-id-member{display:flex;flex-direction:column;gap:5px;min-width:0}
+.membership-id-member small{font-size:8px;letter-spacing:1.4px;color:#8b6c2f;font-weight:800}
+.membership-id-member strong{font-size:16px;line-height:1.15;color:#173e2e;overflow-wrap:anywhere}
+.membership-id-member span{font-size:9px;line-height:1.25;overflow-wrap:anywhere}
+.membership-id-member b{align-self:flex-start;padding:4px 7px;background:#e2eee4;color:#174b38;font-size:8px;letter-spacing:.8px;border-radius:3px}
+.membership-id-footer{position:absolute;left:13px;right:13px;bottom:10px;display:flex;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid #d8d0b8;font-size:7px;color:#6b705f;letter-spacing:.35px}
+.membership-id-footer strong{color:#174b38}
+.membership-id-watermark{position:absolute;right:15px;top:100px;transform:rotate(-25deg);font-size:25px;font-weight:900;letter-spacing:3px;color:#174b38;opacity:.11;pointer-events:none}
+.membership-id-back{background:linear-gradient(145deg,#174b38,#0e3024);color:#f7f4e9;border-color:#c9ad62}
+.membership-id-back-title{font-size:11px;font-weight:800;letter-spacing:1.4px;color:#f2d98f;border-bottom:1px solid #b69b58;padding-bottom:9px}
+.membership-id-back-content{display:flex;gap:10px;align-items:center;padding-top:10px}
+.membership-id-back-details{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.membership-id-back-details span{display:flex;flex-direction:column;gap:2px;font-size:8px;color:#d7dfd7}
+.membership-id-back-details strong{font-size:10px;color:#fff}
+.membership-id-back-details p{font-size:8px;line-height:1.35;color:#e0e9e1;margin:1px 0}
+.membership-id-qr-wrap{width:104px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px;background:#fff;border-radius:6px}
+.membership-id-qr-wrap canvas{width:92px!important;height:92px!important;image-rendering:pixelated}
+.membership-id-qr-wrap small{font-size:7px;color:#174b38;text-align:center}
+.membership-id-back-footer{position:absolute;bottom:10px;left:13px;right:13px;border-top:1px solid #6f907d;padding-top:6px;font-size:7px;color:#dbe6dc;letter-spacing:.3px}
+.membership-card-issue-controls{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.membership-card-issue-controls .field{max-width:560px}
+.public-card-verification{min-height:100vh;display:grid;place-items:center;padding:20px;background:#f4f7f4}
+.public-card-verification .login-card{width:min(100%,520px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 10px 30px #173d2a12}
+.public-card-verification h1{font-size:23px;color:var(--vdc-primary-dark)}
+.membership-verification-valid,.membership-verification-invalid{padding:13px;border-radius:9px;font-weight:900;letter-spacing:.7px;text-align:center}
+.membership-verification-valid{background:#e5f2e8;color:#155b2d}
+.membership-verification-invalid{background:#fae9e7;color:#9a2e24}
+.public-verification-details{display:grid;grid-template-columns:1fr 1.3fr;gap:8px 12px;font-size:13px}
+.public-verification-details dt{color:var(--muted)}.public-verification-details dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:560px){#membershipCardsSection .membership-card-choice{align-items:stretch;flex-direction:column}#membershipCardsSection .membership-card-choice button{width:100%}.membership-card-preview{padding:9px}.membership-id-card{width:min(100%,340px);flex-basis:340px;max-width:100%}.public-verification-details{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4 landscape;margin:12mm}
+ body *{visibility:hidden!important}
+ #membershipCardVisual,#membershipCardVisual *{visibility:visible!important}
+ #membershipCardVisual{position:fixed!important;left:0!important;top:0!important;width:100%!important;display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:8mm!important;margin:0!important;padding:0!important}
+ .membership-id-card{width:85.6mm!important;height:54mm!important;flex:0 0 85.6mm!important;border-radius:3mm!important;box-shadow:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .membership-id-header strong{font-size:7pt}.membership-id-emblem{width:8mm;height:8mm}.membership-id-front-body img{width:21mm;height:26mm}.membership-id-member strong{font-size:10pt}.membership-id-member span{font-size:6pt}.membership-id-member b{font-size:6pt}.membership-id-footer,.membership-id-back-footer{font-size:5pt}.membership-id-back-title{font-size:7pt}.membership-id-back-details span,.membership-id-back-details p{font-size:5pt}.membership-id-back-details strong{font-size:6pt}.membership-id-qr-wrap{width:24mm}.membership-id-qr-wrap canvas{width:21mm!important;height:21mm!important}
+}
+
+
+/* Privacy-conscious printable member register */
+.membership-register-heading{align-items:center;gap:12px}
+.membership-register-heading button{flex:0 0 auto;white-space:nowrap}
+.membership-register-print{display:none}
+@media(max-width:560px){.membership-register-heading{align-items:stretch;flex-direction:column}.membership-register-heading button{width:100%;min-height:44px}}
+@media print{
+ body.printing-membership-register>*{display:none!important}
+ body.printing-membership-register #appShell{display:block!important;position:static!important;max-width:none!important;margin:0!important;padding:0!important}
+ body.printing-membership-register #membership{display:block!important;position:static!important;margin:0!important;padding:0!important}
+ body.printing-membership-register #membershipRegisterSection{display:block!important}
+ body.printing-membership-register #membershipRegisterPrint{display:block!important;visibility:visible!important;position:static!important;width:100%!important;padding:0!important;margin:0!important;background:#fff!important;color:#17251d!important}
+ body.printing-membership-register #membershipRegisterPrint *{visibility:visible!important}
+ body.printing-membership-register #membershipCardVisual{display:none!important;visibility:hidden!important}
+ body.printing-membership-register #membershipRegisterPrint .membership-print-brand{display:flex;align-items:center;gap:14px;border-bottom:2px solid #174b38;padding-bottom:12px;margin-bottom:18px}
+ body.printing-membership-register #membershipRegisterPrint .membership-print-brand img{width:62px;height:62px;object-fit:contain}
+ body.printing-membership-register #membershipRegisterPrint h1{font-size:16pt;margin:0 0 5px;color:#174b38}
+ body.printing-membership-register #membershipRegisterPrint p{font-size:9pt;margin:0}
+ body.printing-membership-register #membershipRegisterPrint .membership-print-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;font-size:9pt}
+ body.printing-membership-register #membershipRegisterPrint table{width:100%;border-collapse:collapse;font-size:9pt}
+ body.printing-membership-register #membershipRegisterPrint th,body.printing-membership-register #membershipRegisterPrint td{border:1px solid #aebbb1;padding:7px;text-align:left;vertical-align:top}
+ body.printing-membership-register #membershipRegisterPrint th{background:#eaf1ec;color:#174b38}
+ body.printing-membership-register #membershipRegisterPrint tr{break-inside:avoid}
+ body.printing-membership-register #membershipRegisterPrint .membership-print-footnote{margin-top:16px;font-size:8pt;color:#56645a}
+}
+/* Consistent action feedback states */
+#toast[data-state="success"]{border-left:4px solid #23864b}
+#toast[data-state="error"]{border-left:4px solid #c43b3b}
+#toast[data-state="pending"]{border-left:4px solid #b7791f}
+button[aria-busy="true"]{cursor:progress;opacity:.82}
+
+/* Membership card history: make the reopen action unmistakable on mobile and desktop. */
+#membershipCardHistory .membership-card-history-item{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;min-width:0}
+#membershipCardHistory .membership-card-history-details{display:block;min-width:0;overflow-wrap:anywhere}
+#membershipCardHistory .membership-card-history-details strong{display:block;font-size:14px;line-height:1.4}
+#membershipCardHistory .membership-card-open-button{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-height:46px;padding:12px 14px;background:var(--green)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:14px;font-weight:800;white-space:normal}
+
+
+/* v52: simplified, grouped navigation and consistent mobile workspace */
+.app-navigation{
+  display:grid;gap:9px;margin:16px 0 18px;padding:12px;
+  background:#fff;border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 3px 14px #173d2a08
+}
+.navigation-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 3px 5px}
+.navigation-heading>div{display:grid;gap:2px}
+.navigation-heading strong{font-size:15px}
+.navigation-heading .eyebrow{margin:0}
+.dashboard-nav{display:flex;align-items:center;gap:7px;background:var(--vdc-primary-dark);color:#fff;border-color:var(--vdc-primary-dark);font-weight:750}
+.dashboard-nav.active{background:var(--vdc-primary-dark);color:#fff}
+.nav-group{border:1px solid var(--line);border-radius:12px;background:#fbfcfa;overflow:hidden}
+.nav-group[open]{background:#fff;border-color:#cbdccf}
+.nav-group summary{list-style:none;display:flex;align-items:center;gap:11px;padding:12px;cursor:pointer;min-height:62px}
+.nav-group summary::-webkit-details-marker{display:none}
+.nav-group summary>span:nth-child(2){display:grid;gap:2px;flex:1}
+.nav-group summary strong{font-size:14px;color:var(--ink)}
+.nav-group summary small{font-size:11px;color:var(--muted)}
+.nav-group-icon{width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#edf4ee;color:var(--vdc-primary-dark);display:grid;place-items:center;font-size:17px;font-weight:800}
+.nav-chevron{color:var(--muted);font-size:20px;transition:transform .15s}
+.nav-group[open] .nav-chevron{transform:rotate(180deg)}
+.nav-group-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 10px 10px}
+.nav-group-links .tab{width:100%;min-height:46px;white-space:normal;text-align:left;border-radius:9px;padding:10px 12px;background:#f4f7f4;color:var(--vdc-primary-dark);font-size:13px;font-weight:700}
+.nav-group-links .tab.active{background:var(--vdc-primary-dark);color:#fff;border-color:var(--vdc-primary-dark)}
+.nav-group-links .tab[hidden]{display:none!important}
+.panel{scroll-margin-top:12px}
+.panel>.section-heading:first-child{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.panel h2{line-height:1.25}
+button,select,input,textarea{touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid #c8323266;outline-offset:2px}
+.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.quick-card{min-height:112px}
+@media(max-width:560px){
+ .app-navigation{padding:10px;margin:12px 0 15px;gap:8px}
+ .navigation-heading{align-items:center}
+ .nav-group-links{grid-template-columns:1fr}
+ .nav-group-links .tab{min-height:48px}
+ .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .quick-card{min-height:112px;padding:11px;display:flex;align-items:flex-start}
+ .quick-card strong{font-size:13px;line-height:1.3}
+ .quick-card small{font-size:11px;line-height:1.35}
+ .quick-icon{width:28px;height:28px}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stat small{font-size:10px;line-height:1.25}
+}
+@media(max-width:360px){
+ .quick-grid{grid-template-columns:1fr}
+ .quick-card{min-height:82px}
+}
+
+
+/* Stage 2: clearer layouts for reports, officer workspace, records and approvals */
+#approvals .hint,#reports>#reportsMessage{max-width:760px;line-height:1.55}
+#approvals #pendingAccountsList,#reports #officerReportsList,
+#records #recordsList{gap:12px}
+#approvals .record-card,#reports .record-card,#records .record-card{
+ border-radius:13px;padding:15px;background:#fff;box-shadow:0 1px 3px #102c2008
+}
+#reports .appointment-workspace,#workspace .record-form{
+ border:1px solid var(--line);border-radius:13px;background:#fbfdfb;
+ padding:15px;margin:16px 0
+}
+#reports .appointment-section-heading{
+ display:flex;align-items:flex-start;gap:11px;margin-bottom:12px
+}
+#reports .appointment-section-heading h3{margin:0 0 5px;font-size:18px;line-height:1.3}
+#reports .appointment-section-heading p{margin:0;color:var(--muted);font-size:13px}
+#reports .form-grid,#workspace .form-grid{gap:4px 14px}
+#reports .field.full,#workspace .field.full{grid-column:1/-1}
+#reports textarea,#workspace textarea{line-height:1.5}
+#reports .form-actions,#workspace .form-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#reports .form-actions button,#workspace .form-actions button{min-height:46px}
+#workspace>label{margin-top:17px}
+#workspace #templateDescription{
+ padding:11px 13px;background:#f2f7f3;border-radius:9px;margin:10px 0 14px;line-height:1.5
+}
+#workspace #recordForm{margin-top:14px}
+#records #searchRecords{
+ margin:8px 0 14px;background:#fbfdfb;border-color:#cbd8d0
+}
+#records .records-list:empty:after{
+ content:"No saved records are currently displayed.";display:block;padding:20px 14px;
+ border:1px dashed var(--line);border-radius:11px;color:var(--muted);text-align:center;font-size:13px
+}
+#approvals .records-list:empty:after{
+ content:"There are no pending account approvals to display.";display:block;padding:20px 14px;
+ border:1px dashed var(--line);border-radius:11px;color:var(--muted);text-align:center;font-size:13px
+}
+#reports .section-heading,#records .section-heading,#approvals .section-heading{
+ align-items:flex-start;gap:12px;flex-wrap:wrap
+}
+#reports .section-heading button,#approvals .section-heading button{min-height:43px}
+#about h3{padding-top:12px;border-top:1px solid var(--line);margin-top:22px}
+#about li{margin:6px 0;line-height:1.45}
+#about .button-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#about .button-row>*{min-height:46px;display:flex;align-items:center;justify-content:center}
+@media(max-width:560px){
+ #reports .appointment-workspace,#workspace .record-form{padding:12px;margin:13px 0}
+ #reports .form-actions,#workspace .form-actions{grid-template-columns:1fr}
+ #reports .form-actions button,#workspace .form-actions button{width:100%}
+ #about .button-row{grid-template-columns:1fr}
+ #approvals .section-heading button,#reports .section-heading button{width:100%}
+}
+
+
+/* Membership applications: clear applicant, stage and two-step decision cards */
+#membership .membership-applications-list{display:grid;gap:13px;margin-top:16px}
+#membership .application-review-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;box-shadow:0 2px 7px #173c2810}
+#membership .application-review-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#membership .application-review-person{display:flex;flex-direction:column;gap:3px;min-width:0}
+#membership .application-review-person strong{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+#membership .application-review-person small{font-size:12px;color:var(--muted);text-transform:capitalize}
+#membership .application-status-chip{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;text-transform:capitalize;background:#edf1ee;color:#45554b;white-space:nowrap}
+#membership .application-status-chip.status-pending{background:#fff3d9;color:#805400}
+#membership .application-status-chip.status-approved{background:#e6f4e9;color:#17603a}
+#membership .application-status-chip.status-rejected{background:#fbe9e7;color:#9c3028}
+#membership .application-review-stage{display:flex;flex-direction:column;gap:2px;margin:13px 0 11px;padding:10px 12px;border-radius:9px;background:#f4f7f4}
+#membership .application-review-stage span{font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+#membership .application-review-stage strong{font-size:14px;line-height:1.35}
+#membership .application-review-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#membership .application-review-step{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0}
+#membership .application-review-step .step-mark{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:50%;font-size:12px;font-weight:850;background:#edf1ee;color:#526157}
+#membership .application-review-step.is-done .step-mark{background:#e4f2e8;color:#17603a}
+#membership .application-review-step>span:last-child{display:flex;flex-direction:column;min-width:0}
+#membership .application-review-step strong{font-size:11px;line-height:1.25}
+#membership .application-review-step small{font-size:11px;color:var(--muted);line-height:1.3}
+#membership .application-review-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
+#membership .application-review-footer>small{font-size:11px;color:var(--muted)}
+#membership .application-review-footer button{min-height:42px;padding:9px 12px;font-size:12px}
+#membership .application-review-empty{display:flex;flex-direction:column;gap:5px;text-align:center;padding:24px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+#membership .application-review-empty strong{color:var(--ink);font-size:15px}
+@media(max-width:560px){
+ #membership .application-review-card{padding:12px}
+ #membership .application-review-steps{grid-template-columns:1fr}
+ #membership .application-review-footer{align-items:stretch;flex-direction:column}
+ #membership .application-review-footer button{width:100%;min-height:46px}
+}
+
+
+/* V55 responsive layout foundation — shared across every module */
+html,body{max-width:100%;overflow-x:clip}
+*,*::before,*::after{box-sizing:border-box}
+#appShell,.shell,.panel,.panel.active,.module-subpage,.module-subnav,
+.records-list,.record-card,.record-card>*,
+.section-heading>*,.form-grid>*,.field,.appointment-workspace,
+.group-workspace,.membership-profile-page,.dashboard-identity,
+.quick-grid,.module-list,.navigation-heading,.nav-group-links{
+ min-width:0;max-width:100%;
+}
+img,svg,video,canvas{max-width:100%;height:auto}
+p,small,strong,span,dd,dt,label,h1,h2,h3,h4,h5{overflow-wrap:anywhere}
+input,select,textarea,button{max-width:100%;min-width:0}
+input,select,textarea{width:100%}
+button{white-space:normal;overflow-wrap:anywhere}
+.panel{overflow:visible}
+.records-list{grid-template-columns:minmax(0,1fr)}
+.records-list>.record-card{
+ width:100%;min-width:0;display:flex;flex-direction:column;
+ align-items:stretch;gap:10px;overflow-wrap:anywhere
+}
+.records-list>.record-card .meta{width:100%;min-width:0;flex:1 1 auto}
+.records-list>.record-card button{max-width:100%;white-space:normal}
+.module-subnav{display:flex;flex-wrap:wrap;gap:8px;overflow:visible}
+.module-subtab{min-width:0;max-width:100%;white-space:normal;flex:1 1 150px}
+.form-grid,.membership-profile-grid,.member-profile-grid,
+.finance-detail-grid,.finance-receipt-grid,
+.appointment-record-details,.membership-detail-grid{
+ grid-template-columns:repeat(2,minmax(0,1fr))
+}
+.form-grid>.field,.field{min-width:0}
+.form-grid input,.form-grid select,.form-grid textarea,
+.field input,.field select,.field textarea{width:100%;min-width:0}
+.form-actions,.button-row,.finance-actions,.appointment-decision-actions{
+ display:flex;flex-wrap:wrap;gap:9px;min-width:0
+}
+.form-actions button,.button-row button,.finance-actions button,
+.appointment-decision-actions button{flex:1 1 160px;min-width:0}
+.topbar{flex-wrap:wrap;min-width:0}
+.brandtext{min-width:0;flex:1 1 150px}
+.small-btn{margin-left:0}
+.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.module-list>div{min-width:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.application-review-card{width:100%;min-width:0}
+.application-review-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.application-review-person{flex:1 1 180px;min-width:0}
+.application-review-person strong{overflow-wrap:anywhere}
+.application-status-chip{flex:0 1 auto;white-space:normal;max-width:100%}
+.application-detail-rows{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.application-detail-row{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px 2px;border-bottom:1px solid var(--line)}
+.application-detail-row:last-child{border-bottom:0}
+.application-detail-row small{font-size:11px;font-weight:750;color:var(--muted)}
+.application-detail-row strong{font-size:13px;line-height:1.45;font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+.application-review-steps{grid-template-columns:minmax(0,1fr)}
+.application-review-step{min-width:0}
+.application-review-footer{flex-wrap:wrap}
+@media(max-width:760px){
+ .shell{width:100%;padding-left:14px;padding-right:14px}
+ .panel{padding:14px}
+ .section-heading{align-items:stretch;flex-wrap:wrap;gap:10px}
+ .section-heading>*{min-width:0}
+ .membership-register-filters{grid-template-columns:minmax(0,1fr)}
+ .membership-register-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .form-grid,.membership-profile-grid,.member-profile-grid,
+ .finance-detail-grid,.finance-receipt-grid,
+ .appointment-record-details,.membership-detail-grid{grid-template-columns:minmax(0,1fr)}
+ .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-identity{flex-wrap:wrap}
+ .module-subnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .module-subtab{width:100%;flex:auto}
+ .application-review-steps{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:480px){
+ .shell{padding:12px 10px 26px}
+ .panel{padding:11px}
+ .topbar{gap:8px;padding:10px}
+ .brandmark{width:36px;height:36px;flex:0 0 36px}
+ .brandtext strong{font-size:12px}
+ .brandtext span{font-size:11px}
+ .small-btn{font-size:12px;padding:8px 10px}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .stat{padding:9px 6px}
+ .stat small{font-size:10px;line-height:1.25}
+ .quick-grid{grid-template-columns:minmax(0,1fr)}
+ .module-subnav{grid-template-columns:minmax(0,1fr)}
+ .form-actions,.button-row,.finance-actions,.appointment-decision-actions{flex-direction:column}
+ .form-actions button,.button-row button,.finance-actions button,
+ .appointment-decision-actions button{width:100%;flex:1 1 auto;min-height:44px}
+ .application-review-top{align-items:flex-start}
+ .application-review-footer{align-items:stretch;flex-direction:column}
+ .application-review-footer button{width:100%;min-height:46px}
+ dialog{width:calc(100% - 16px);max-width:calc(100% - 16px);padding:14px}
+ .dialog-head{align-items:flex-start;gap:8px}
+ .member-profile-hero{flex-wrap:wrap}
+}
+@media(min-width:761px){
+ .shell{width:min(100% - 32px,1120px)}
+ .records-list>.record-card{padding:15px}
+}
