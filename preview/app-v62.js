@@ -2390,7 +2390,7 @@ async function loadOfficerReports(){
   const events=eventMap.get(r.id)||[];
   const canEdit=own&&["draft","needs_clarification"].includes(r.status);
   const secretaryActions=reportCanSecretaryReview&&["submitted","needs_clarification"].includes(r.status)
-   ?'<button type="button" class="secondary" data-report-review="'+r.id+'">Review report</button>':'';
+   ?'<button type="button" class="secondary" data-report-review="'+r.id+'">Complete review</button><button type="button" class="secondary" data-report-secretary-clarify="'+r.id+'">Request clarification</button>':'';
   const chairActions=reportCanChairReview&&r.status==="under_review"
    ?'<button type="button" class="primary" data-report-ack="'+r.id+'">Acknowledge report</button><button type="button" class="secondary" data-report-chair-clarify="'+r.id+'">Request clarification</button>':'';
   const submitAction=own&&r.status==="draft"?'<button type="button" class="primary" data-report-submit="'+r.id+'">Submit</button>':'';
@@ -2456,6 +2456,7 @@ $("#officerReportsList")?.addEventListener("click",event=>{
  if(b.dataset.reportEdit)editOfficerReport(b.dataset.reportEdit);
  else if(b.dataset.reportSubmit)submitExistingOfficerReport(b.dataset.reportSubmit);
  else if(b.dataset.reportReview)reviewOfficerReport(b.dataset.reportReview,"reviewed",b);
+ else if(b.dataset.reportSecretaryClarify)reviewOfficerReport(b.dataset.reportSecretaryClarify,"needs_clarification",b);
  else if(b.dataset.reportAck)reviewOfficerReport(b.dataset.reportAck,"acknowledged",b);
  else if(b.dataset.reportChairClarify)reviewOfficerReport(b.dataset.reportChairClarify,"needs_clarification",b);
 });
