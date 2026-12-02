@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "torro-bah-vdc-preview-";
-const CACHE = CACHE_PREFIX + "v68";
+const CACHE = CACHE_PREFIX + "v69";
 const FILES = [
   "./", "./index.html", "./styles-v51.css", "./app-v60.js", "./config-v51.js",
   "./qrcode-generator.js", "./qr-canvas-adapter.js",
