@@ -344,7 +344,7 @@ $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true});
 populateRoles();updateCounts();renderRecords();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw-v77.js",{updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw-v78.js",{updateViaCache:"none"}).catch(()=>{});
 
 // SUPABASE LOGIN AND ACCOUNT ACCESS
 function showLoginMessage(message) {
@@ -439,8 +439,17 @@ async function openUserAccount(user) {
   await initializeUserContext(user);
   await syncOfficerToolkitRecords(true);
   populateRoles();
+  try {
+    await Promise.race([
+      initializeOfficerOpportunities(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("The officer opportunities request timed out. Please check your connection and refresh.")), 20000))
+    ]);
+  } catch (error) {
+    const status = $("#officerOpportunitiesMessage");
+    if (status) status.textContent = "Officer opportunities could not finish loading: " + (error?.message || String(error));
+    console.error("Officer opportunities initialisation failed", error);
+  }
   await initializeMembershipPanel();
-  await initializeOfficerOpportunities();
   await initializeApprovalPanel(user);
   await initializeFinancePanel();
   await initializeReportsPanel();
