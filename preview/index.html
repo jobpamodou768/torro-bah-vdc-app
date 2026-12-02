@@ -7,7 +7,7 @@
   <meta name="description" content="Village Development Committee management and records platform">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/torro-bah-vdc-icon.svg">
-  <link rel="stylesheet" href="styles-v51.css">
+  <link rel="stylesheet" href="styles-v52.css">
   <title>Torro Bah VDC</title>
 </head>
 <body>
@@ -77,15 +77,38 @@
       <div class="stat"><span id="roleCount">12</span><small>Officer workspaces</small></div>
     </section>
 
-    <nav class="tabs" aria-label="Main sections">
-      <button class="tab active" data-tab="dashboard">Dashboard</button>
-      <button class="tab" data-tab="membership" id="membershipTab" hidden>Membership & officers</button>
-      <button class="tab" data-tab="approvals" id="approvalsTab" hidden>Account approvals</button>
-      <button class="tab" data-tab="finance" id="financeTab" hidden>Finance</button>
-      <button class="tab" data-tab="reports" id="reportsTab" hidden>Reports</button>
-      <button class="tab" data-tab="workspace">Officer toolkit</button>
-      <button class="tab" data-tab="records">Saved records</button>
-      <button class="tab" data-tab="about">About & backup</button>
+    <nav class="app-navigation" aria-label="Main sections">
+      <div class="navigation-heading">
+        <div><p class="eyebrow">NAVIGATION</p><strong>Browse your workspace</strong></div>
+        <button class="tab active dashboard-nav" data-tab="dashboard" aria-label="Open dashboard">⌂ <span>Dashboard</span></button>
+      </div>
+      <details class="nav-group" open>
+        <summary><span class="nav-group-icon">▦</span><span><strong>VDC governance</strong><small>Membership and account access</small></span><span class="nav-chevron">⌄</span></summary>
+        <div class="nav-group-links">
+          <button class="tab" data-tab="membership" id="membershipTab" hidden>Membership & officers</button>
+          <button class="tab" data-tab="approvals" id="approvalsTab" hidden>Account approvals</button>
+        </div>
+      </details>
+      <details class="nav-group">
+        <summary><span class="nav-group-icon">G</span><span><strong>Finance & accountability</strong><small>Payments and officer reports</small></span><span class="nav-chevron">⌄</span></summary>
+        <div class="nav-group-links">
+          <button class="tab" data-tab="finance" id="financeTab" hidden>Finance</button>
+          <button class="tab" data-tab="reports" id="reportsTab" hidden>Officer reports</button>
+        </div>
+      </details>
+      <details class="nav-group" open>
+        <summary><span class="nav-group-icon">▤</span><span><strong>Daily work & records</strong><small>Create, find and manage records</small></span><span class="nav-chevron">⌄</span></summary>
+        <div class="nav-group-links">
+          <button class="tab" data-tab="workspace">Officer toolkit</button>
+          <button class="tab" data-tab="records">Saved records</button>
+        </div>
+      </details>
+      <details class="nav-group">
+        <summary><span class="nav-group-icon">⚙</span><span><strong>System & support</strong><small>Information and backups</small></span><span class="nav-chevron">⌄</span></summary>
+        <div class="nav-group-links">
+          <button class="tab" data-tab="about">About & backup</button>
+        </div>
+      </details>
     </nav>
 
     <section id="dashboard" class="panel active">
