@@ -82,6 +82,7 @@
       <button class="tab" data-tab="membership" id="membershipTab" hidden>Membership & officers</button>
       <button class="tab" data-tab="approvals" id="approvalsTab" hidden>Account approvals</button>
       <button class="tab" data-tab="finance" id="financeTab" hidden>Finance</button>
+      <button class="tab" data-tab="reports" id="reportsTab" hidden>Reports</button>
       <button class="tab" data-tab="workspace">Officer toolkit</button>
       <button class="tab" data-tab="records">Saved records</button>
       <button class="tab" data-tab="about">About & backup</button>
@@ -119,6 +120,11 @@
           <span class="quick-icon">▤</span>
           <strong>View saved records</strong>
           <small>Search and open records</small>
+        </button>
+        <button class="quick-card" id="reportsQuickCard" data-go="reports" hidden>
+          <span class="quick-icon">▧</span>
+          <strong>Officer reports</strong>
+          <small>Submit, review and track activity reports</small>
         </button>
         <button class="quick-card" data-go="about">
           <span class="quick-icon">⇧</span>
@@ -569,6 +575,44 @@
       </section>
     </section>
 
+    <section id="reports" class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">OFFICER ACCOUNTABILITY</p><h2>Officer reports</h2></div>
+        <button type="button" id="refreshOfficerReportsBtn" class="secondary">Refresh</button>
+      </div>
+      <p id="reportsMessage" class="notice" role="status">Checking report access...</p>
+      <section id="officerReportComposer" class="appointment-workspace" hidden>
+        <div class="appointment-section-heading"><span class="step-number">1</span><div><h3 id="reportComposerTitle">Prepare an officer activity report</h3><p>Save a draft first, or review the complete details before submitting it to the Secretary General.</p></div></div>
+        <form id="officerReportForm" class="record-form">
+          <div class="form-grid">
+            <div class="field full"><label for="reportTitle">Report title *</label><input id="reportTitle" maxlength="200" required placeholder="e.g. Monthly mobilisation activity report"></div>
+            <div class="field"><label for="reportOfficerRole">Reporting officer role *</label><select id="reportOfficerRole" required></select></div>
+            <div class="field"><label for="reportType">Report category *</label><select id="reportType" required></select></div>
+            <div class="field"><label for="reportPeriodType">Reporting period *</label><select id="reportPeriodType"><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="annual">Annual</option><option value="special">Special activity</option></select></div>
+            <div class="field"><label for="reportConfidentiality">Information classification *</label><select id="reportConfidentiality"><option value="standard">Standard VDC report</option><option value="restricted">Restricted / confidential report</option></select></div>
+            <div class="field"><label for="reportPeriodStart">Period starts *</label><input id="reportPeriodStart" type="date" required></div>
+            <div class="field"><label for="reportPeriodEnd">Period ends *</label><input id="reportPeriodEnd" type="date" required></div>
+            <div class="field full"><label for="reportSummary">Summary of work and activities *</label><textarea id="reportSummary" rows="3" maxlength="5000" required placeholder="Describe the work carried out during this reporting period."></textarea></div>
+            <div class="field full"><label for="reportActivities">Activities completed</label><textarea id="reportActivities" rows="3" maxlength="8000"></textarea></div>
+            <div class="field full"><label for="reportOutcomes">Results and achievements</label><textarea id="reportOutcomes" rows="3" maxlength="8000"></textarea></div>
+            <div class="field full"><label for="reportChallenges">Challenges and issues requiring attention</label><textarea id="reportChallenges" rows="3" maxlength="8000"></textarea></div>
+            <div class="field full"><label for="reportNextSteps">Recommendations and next steps</label><textarea id="reportNextSteps" rows="3" maxlength="8000"></textarea></div>
+            <div class="field full"><label for="reportEvidence">Supporting records / evidence references</label><textarea id="reportEvidence" rows="2" maxlength="4000" placeholder="List document references. Avoid entering unnecessary personal or sensitive details."></textarea></div>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="saveOfficerReportDraftBtn" class="secondary">Save draft</button>
+            <button type="button" id="submitOfficerReportBtn" class="primary">Review and submit</button>
+            <button type="button" id="cancelOfficerReportEditBtn" class="secondary" hidden>Cancel editing</button>
+          </div>
+          <p class="hint">Submitted reports cannot be silently edited or deleted. If clarification is requested, the author can revise and resubmit; the event history is retained.</p>
+        </form>
+      </section>
+      <section class="appointment-workspace">
+        <div class="appointment-section-heading"><span class="step-number">2</span><div><h3>VDC officer report register</h3><p>Reports are shown according to your VDC role and report classification. Restricted reports have additional access controls.</p></div></div>
+        <div id="officerReportsList" class="records-list"></div>
+      </section>
+    </section>
+
     <section id="workspace" class="panel">
       <div class="section-heading">
         <div><p class="eyebrow">RECORDING TEMPLATES</p><h2>Officer workspace</h2></div>
@@ -820,7 +864,7 @@ window.addEventListener("unhandledrejection", function(event) {
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
 <script src="qrcode-generator.js"></script>
 <script src="qr-canvas-adapter.js"></script>
-<script src="app-v61.js"
+<script src="app-v62.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
 
