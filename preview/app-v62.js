@@ -2381,7 +2381,7 @@ async function loadOfficerReports(){
  const eventMap=new Map();
  if(reportRows.length){
   const {data:events}=await supabaseClient.from("vdc_officer_report_events")
-   .select("report_id,event_type,from_status,to_status,event_note,occurred_at")
+   .select("report_id,event_type,from_status,to_status,event_note,occurred_at,report_snapshot")
    .in("report_id",reportRows.map(r=>r.id)).order("occurred_at",{ascending:true});
   (events||[]).forEach(e=>{if(!eventMap.has(e.report_id))eventMap.set(e.report_id,[]);eventMap.get(e.report_id).push(e);});
  }
@@ -2406,7 +2406,7 @@ async function loadOfficerReports(){
    (d.supporting_references?'<p><strong>Evidence references:</strong> '+escapeHtml(d.supporting_references)+'</p>':'')+
    (r.secretary_review_notes?'<p><strong>Secretary General notes:</strong> '+escapeHtml(r.secretary_review_notes)+'</p>':'')+
    (r.chair_review_notes?'<p><strong>Chairperson notes:</strong> '+escapeHtml(r.chair_review_notes)+'</p>':'')+
-   '<details><summary>Report action history ('+events.length+')</summary>'+events.map(e=>'<p class="hint">'+escapeHtml(new Date(e.occurred_at).toLocaleString())+' — '+escapeHtml(e.event_type.replaceAll("_"," "))+(e.event_note?': '+escapeHtml(e.event_note):"")+'</p>').join("")+'</details>'+
+   '<details><summary>Report action and version history ('+events.length+')</summary>'+events.map(e=>'<p class="hint">'+escapeHtml(new Date(e.occurred_at).toLocaleString())+' — '+escapeHtml(e.event_type.replaceAll("_"," "))+(e.event_note?': '+escapeHtml(e.event_note):"")+(e.report_snapshot?.report_data?.summary?'<br><small>Version summary: '+escapeHtml(e.report_snapshot.report_data.summary)+'</small>':'')+'</p>').join("")+'</details>'+
    '<div class="button-row">'+editAction+submitAction+secretaryActions+chairActions+'</div></article>';
  }).join(""):'<p class="hint">No VDC officer reports have been submitted or saved yet.</p>';
  message.textContent=reportRows.length+" report(s) available to this account. Drafts remain editable by their author; submitted records retain their review history.";
