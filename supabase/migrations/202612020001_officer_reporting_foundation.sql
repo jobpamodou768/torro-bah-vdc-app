@@ -88,6 +88,15 @@ using (created_by=(select auth.uid()) and status in ('draft','needs_clarificatio
 with check (
   created_by=(select auth.uid())
   and status in ('draft','needs_clarification')
+  and exists (
+    select 1 from public.user_accounts ua
+    join public.members m on m.id=ua.member_id
+    where ua.id=(select auth.uid()) and ua.account_status='active'
+      and m.id=vdc_officer_reports.created_member_id
+      and m.user_id=(select auth.uid())
+      and m.vdc_id=vdc_officer_reports.vdc_id
+      and m.status='approved'
+  )
   and exists (select 1 from public.get_my_vdc_role_codes(vdc_officer_reports.vdc_id) r where r.role_code=vdc_officer_reports.created_role_code)
 );
 -- No DELETE policy: official reports cannot be deleted through authenticated access.
