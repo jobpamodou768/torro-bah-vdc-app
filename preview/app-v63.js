@@ -1347,7 +1347,7 @@ async function initializeVdcCurrencyAdmin() {
   $("#enabledCurrenciesList").innerHTML = vdcEnabledCurrencies.length
     ? vdcEnabledCurrencies.map(e => {
         const c = vdcCurrencyCatalog.find(x => x.currency_code === e.currency_code);
-        return `<article class="record-card"><strong>${escapeHtml(e.currency_code)} — ${escapeHtml(c?.currency_name || e.currency_code)}</strong><span>${e.currency_code === vdcMainCurrency ? "Main currency" : "Enabled"}</span></article>`;
+        return `<article class="record-card finance-account-card"><strong>${escapeHtml(e.currency_code)} — ${escapeHtml(c?.currency_name || e.currency_code)}</strong><div class="finance-account-rows"><div><small>Currency code</small><span>${escapeHtml(e.currency_code)}</span></div><div><small>VDC setting</small><span>${e.currency_code === vdcMainCurrency ? "Main currency" : "Enabled currency"}</span></div></div></article>`;
       }).join("")
     : '<p class="hint">No currencies have been enabled for this VDC yet.</p>';
 
@@ -1400,11 +1400,29 @@ async function loadFinanceAccounts() {
     return;
   }
   $("#bankAccountsList").innerHTML = banks?.length ? banks.map(row => {
-    const suffix = row.account_number ? " •••• " + String(row.account_number).slice(-4) : "No account number recorded";
-    return `<article class="record-card"><strong>${escapeHtml(row.account_name)}</strong><span>${escapeHtml(row.bank_name)} · ${escapeHtml(row.currency)}</span><span>${escapeHtml(row.account_name_on_bank || "Account holder not specified")}</span><span>${escapeHtml(suffix)}</span><span>Opening balance: ${escapeHtml(row.currency)} ${Number(row.opening_balance).toLocaleString()}</span><span>${row.is_active ? "Active" : "Inactive"}</span></article>`;
+    const suffix = row.account_number ? "•••• " + String(row.account_number).slice(-4) : "Not recorded";
+    return `<article class="record-card finance-account-card">
+      <strong>${escapeHtml(row.account_name)}</strong>
+      <div class="finance-account-rows">
+        <div><small>Bank</small><span>${escapeHtml(row.bank_name)}</span></div>
+        <div><small>Account holder</small><span>${escapeHtml(row.account_name_on_bank || "Not specified")}</span></div>
+        <div><small>Account number</small><span>${escapeHtml(suffix)}</span></div>
+        <div><small>Currency</small><span>${escapeHtml(row.currency)}</span></div>
+        <div><small>Opening balance</small><span>${escapeHtml(row.currency)} ${Number(row.opening_balance).toLocaleString()}</span></div>
+        <div><small>Account status</small><span>${row.is_active ? "Active" : "Inactive"}</span></div>
+      </div>
+    </article>`;
   }).join("") : '<p class="hint">No bank accounts registered.</p>';
   $("#cashbooksList").innerHTML = books?.length ? books.map(row =>
-    `<article class="record-card"><strong>${escapeHtml(row.cashbook_name)}</strong><span>${escapeHtml(row.currency)} · Opening balance: ${Number(row.opening_balance).toLocaleString()}</span><span>${escapeHtml(row.purpose || "Purpose not specified")}</span><span>${row.is_active ? "Active" : "Inactive"}</span></article>`
+    `<article class="record-card finance-account-card">
+      <strong>${escapeHtml(row.cashbook_name)}</strong>
+      <div class="finance-account-rows">
+        <div><small>Purpose</small><span>${escapeHtml(row.purpose || "Not specified")}</span></div>
+        <div><small>Currency</small><span>${escapeHtml(row.currency)}</span></div>
+        <div><small>Opening balance</small><span>${escapeHtml(row.currency)} ${Number(row.opening_balance).toLocaleString()}</span></div>
+        <div><small>Cashbook status</small><span>${row.is_active ? "Active" : "Inactive"}</span></div>
+      </div>
+    </article>`
   ).join("") : '<p class="hint">No cashbooks registered.</p>';
   message.textContent = mayManageVdcCurrencies
     ? "Accounts are loaded. New accounts can use only currencies enabled for this VDC."
@@ -1501,11 +1519,13 @@ async function loadVdcExchangeRates() {
     return;
   }
   list.innerHTML = data?.length ? data.map(row => `
-    <article class="record-card">
+    <article class="record-card finance-account-card">
       <strong>1 ${escapeHtml(row.source_currency)} = ${escapeHtml(row.rate)} ${escapeHtml(row.target_currency)}</strong>
-      <span>Effective: ${escapeHtml(new Date(row.effective_at).toLocaleString())}</span>
-      <span>Source: ${escapeHtml(row.rate_source)}</span>
-      ${row.reference_note ? `<span>Reference: ${escapeHtml(row.reference_note)}</span>` : ""}
+      <div class="finance-account-rows">
+        <div><small>Effective date</small><span>${escapeHtml(new Date(row.effective_at).toLocaleString())}</span></div>
+        <div><small>Rate source</small><span>${escapeHtml(row.rate_source || "Not specified")}</span></div>
+        ${row.reference_note ? `<div><small>Reference note</small><span>${escapeHtml(row.reference_note)}</span></div>` : ""}
+      </div>
     </article>`).join("") : '<p class="hint">No exchange rates have been recorded for this VDC.</p>';
 }
 
