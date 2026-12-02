@@ -500,13 +500,25 @@ async function loadMembershipApplications(){
   if(v.error){list.innerHTML='<p class="empty-state">Verification history could not be loaded: '+escapeHtml(v.error.message)+'</p>';return;}
   membershipVerifications=v.data||[];
  }
+ const decisionText=v=>!v?"Awaiting decision":v.decision==="approved"?"Approved":"Rejected";
  list.innerHTML=membershipApplications.length?membershipApplications.map(x=>{
   const checks=membershipVerifications.filter(v=>v.application_id===x.id);
   const secretary=checks.find(v=>v.officer_role==="secretary");
   const chairperson=checks.find(v=>v.officer_role==="chairperson");
-  const decisionLabel=v=>v?(v.decision==="approved"?"Approved":"Rejected"):"Pending";
-  return '<article class="record-card"><strong>'+escapeHtml(x.full_name)+'</strong><small>'+escapeHtml((x.category||"").replace(/_/g," "))+' • '+escapeHtml(x.application_status)+'</small><p class="hint">Submitted: '+escapeHtml(x.submitted_at?new Date(x.submitted_at).toLocaleString():"Unavailable")+'</p><p class="hint">Secretary General: '+decisionLabel(secretary)+' • Chairperson: '+decisionLabel(chairperson)+'</p><button type="button" class="secondary" data-review-membership="'+escapeHtml(x.id)+'">Review application</button></article>';
- }).join(""):'<p class="empty-state">No membership applications are recorded.</p>';
+  const status=(x.application_status||"pending").toLowerCase();
+  const stage=status==="pending"?(secretary&&chairperson?"Final processing":secretary?"Awaiting Chairperson":chairperson?"Awaiting Secretary General":"Awaiting first review"):status==="approved"?"Application approved":status==="rejected"?"Application rejected":status.replace(/_/g," ");
+  const submitted=x.submitted_at?new Date(x.submitted_at).toLocaleDateString():"Date unavailable";
+  return '<article class="application-review-card">'+
+   '<div class="application-review-top"><div class="application-review-person"><strong>'+escapeHtml(x.full_name)+'</strong><small>'+escapeHtml((x.category||"Membership applicant").replace(/_/g," "))+'</small></div>'+
+   '<span class="application-status-chip status-'+escapeHtml(status)+'">'+escapeHtml(status.replace(/_/g," "))+'</span></div>'+
+   '<div class="application-review-stage"><span>Current stage</span><strong>'+escapeHtml(stage)+'</strong></div>'+
+   '<div class="application-review-steps">'+
+    '<div class="application-review-step '+(secretary?'is-done':'is-waiting')+'"><span class="step-mark">'+(secretary?(secretary.decision==="approved"?"✓":"!"):"1")+'</span><span><strong>Secretary General</strong><small>'+escapeHtml(decisionText(secretary))+'</small></span></div>'+
+    '<div class="application-review-step '+(chairperson?'is-done':'is-waiting')+'"><span class="step-mark">'+(chairperson?(chairperson.decision==="approved"?"✓":"!"):"2")+'</span><span><strong>Chairperson</strong><small>'+escapeHtml(decisionText(chairperson))+'</small></span></div>'+
+   '</div>'+
+   '<div class="application-review-footer"><small>Submitted '+escapeHtml(submitted)+'</small><button type="button" class="primary" data-review-membership="'+escapeHtml(x.id)+'">Open application review</button></div>'+
+  '</article>';
+ }).join(""):'<div class="application-review-empty"><strong>No applications yet</strong><span>New membership applications will appear here when they are submitted.</span></div>';
 }
 async function openMembershipReview(id){
  const app=membershipApplications.find(x=>x.id===id);if(!app)return;selectedMembershipApplicationId=id;
