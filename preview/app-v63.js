@@ -494,8 +494,12 @@ async function initializeUserContext(user) {
     .maybeSingle();
 
   if (accountError || !ownAccount?.member_id) {
+    const detail = accountError?.message || "No member_id was returned for this login.";
     const message = $("#financeMessage");
-    if (message) message.textContent = "Your VDC membership could not be identified. Finance access is unavailable.";
+    if (message) message.textContent = "VDC account lookup failed: " + detail;
+    const opportunityMessage = $("#officerOpportunitiesMessage");
+    if (opportunityMessage) opportunityMessage.textContent = "VDC membership lookup failed at user account: " + detail;
+    console.error("VDC account lookup failed", accountError, ownAccount);
     return;
   }
 
@@ -506,8 +510,12 @@ async function initializeUserContext(user) {
     .maybeSingle();
 
   if (memberError || !ownMember?.vdc_id) {
+    const detail = memberError?.message || "The linked member record did not return a VDC ID.";
     const message = $("#financeMessage");
-    if (message) message.textContent = "Your VDC could not be identified. Finance access is unavailable.";
+    if (message) message.textContent = "VDC member lookup failed: " + detail;
+    const opportunityMessage = $("#officerOpportunitiesMessage");
+    if (opportunityMessage) opportunityMessage.textContent = "VDC membership lookup failed at member record: " + detail;
+    console.error("VDC member lookup failed", memberError, ownMember);
     return;
   }
 
