@@ -2436,14 +2436,15 @@ async function submitExistingOfficerReport(id){
 }
 async function reviewOfficerReport(id,decision,button){
  const r=reportRows.find(x=>x.id===id);if(!r)return;
- const note=window.prompt(decision==="reviewed"?"Secretary General review notes (optional):":"Enter the reason clarification is required:");
+ const promptText=decision==="reviewed"?"Secretary General review notes (optional):":decision==="acknowledged"?"Chairperson acknowledgement notes (optional):":"Enter the reason clarification is required:";
+ const note=window.prompt(promptText);
  if(note===null)return;
  if(decision==="needs_clarification"&&!note.trim()){toast("A written clarification reason is required.","error");return;}
  if(!confirmActionReview("Confirm officer report review",[["Report",r.report_title],["Decision",decision.replaceAll("_"," ")],["Comments",note||"No additional comments"]]))return;
  if(!beginAction(button,"Recording…"))return;
  const {error}=await supabaseClient.rpc("review_vdc_officer_report",{p_report_id:id,p_decision:decision,p_comments:note});
  if(error){finishAction(button,"error","Review was not recorded: "+error.message);return;}
- finishAction(button,"success","Report review recorded.");await loadOfficerReports();
+ finishAction(button,"success",decision==="acknowledged"?"Report acknowledged successfully.":decision==="needs_clarification"?"Clarification requested successfully.":"Secretary General review recorded.");await loadOfficerReports();
 }
 $("#reportOfficerRole")?.addEventListener("change",populateReportTypeOptions);
 $("#saveOfficerReportDraftBtn")?.addEventListener("click",()=>saveOfficerReport());
