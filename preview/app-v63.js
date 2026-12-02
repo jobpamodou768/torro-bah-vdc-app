@@ -227,7 +227,7 @@ function openRecord(id){
  currentRecordId=id;
  $("#deleteRecordBtn").hidden=!!r._cloudRecord;
  $("#dialogTitle").textContent=r.recordTitle||r.template;
- const skip=new Set(["id","createdAt","updatedAt","description"]);
+ const skip=new Set(["id","createdAt","updatedAt","description","_cloudRecord","_legacyRecordId","_createdBy","_createdByName","_createdRoleCode","_cloudCreatedAt"]);
  $("#dialogBody").innerHTML=Object.entries(r).filter(([k])=>!skip.has(k)).map(([k,v])=>`<div class="detail-row"><small>${escapeHtml(k.replace(/([A-Z])/g," $1").replace(/^./,s=>s.toUpperCase()))}</small><div>${escapeHtml(v||"—")}</div></div>`).join("");
  $("#recordDialog").showModal();
 }
@@ -378,12 +378,18 @@ async function syncOfficerToolkitRecords(showFeedback=true){
   .eq("vdc_id",currentVdcId)
   .order("created_at",{ascending:false});
  if(readError){if(showFeedback)toast("The shared register could not be refreshed. Local copies remain safe.","error");return false;}
+ const creatorIds=[...new Set((cloudRows||[]).map(row=>row.created_by).filter(Boolean))];
+ const {data:creatorRows}=creatorIds.length
+  ?await supabaseClient.from("members").select("user_id,full_name").eq("vdc_id",currentVdcId).in("user_id",creatorIds)
+  :{data:[]};
+ const creatorNames=new Map((creatorRows||[]).map(member=>[member.user_id,member.full_name]));
  const shared=(cloudRows||[]).map(row=>({
   ...row.record_data,
   id:row.id,
   _cloudRecord:true,
   _legacyRecordId:row.legacy_record_id,
   _createdBy:row.created_by,
+  _createdByName:creatorNames.get(row.created_by)||"VDC officer",
   _createdRoleCode:row.created_role_code,
   _cloudCreatedAt:row.created_at
  }));
