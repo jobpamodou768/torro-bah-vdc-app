@@ -436,18 +436,38 @@ async function openUserAccount(user) {
   $("#loginScreen").hidden = true;
   $("#appShell").hidden = false;
   $("#signOutBtn").hidden = false;
-  await initializeUserContext(user);
-  await syncOfficerToolkitRecords(true);
+  const opportunityStatus = $("#officerOpportunitiesMessage");
+  if (opportunityStatus) opportunityStatus.textContent = "Step 1 of 3: identifying your VDC membership...";
+  try {
+    await Promise.race([
+      initializeUserContext(user),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("VDC membership lookup timed out. Please check your connection.")), 15000))
+    ]);
+  } catch (error) {
+    if (opportunityStatus) opportunityStatus.textContent = "Officer opportunities stopped at membership identification: " + (error?.message || String(error));
+    console.error("VDC context initialisation failed", error);
+  }
   populateRoles();
+  if (opportunityStatus) opportunityStatus.textContent = "Step 2 of 3: checking officer opportunity access...";
   try {
     await Promise.race([
       initializeOfficerOpportunities(),
-      new Promise((_, reject) => setTimeout(() => reject(new Error("The officer opportunities request timed out. Please check your connection and refresh.")), 20000))
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Officer opportunity loading timed out. Please check your connection.")), 15000))
     ]);
   } catch (error) {
-    const status = $("#officerOpportunitiesMessage");
-    if (status) status.textContent = "Officer opportunities could not finish loading: " + (error?.message || String(error));
+    if (opportunityStatus) opportunityStatus.textContent = "Officer opportunities stopped during access/data loading: " + (error?.message || String(error));
     console.error("Officer opportunities initialisation failed", error);
+  }
+  if (opportunityStatus && opportunityStatus.textContent.startsWith("Officer opportunities are ready")) {
+    opportunityStatus.textContent += " (Step 3 of 3 complete.)";
+  }
+  try {
+    await Promise.race([
+      syncOfficerToolkitRecords(true),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Officer toolkit sync timed out.")), 15000))
+    ]);
+  } catch (error) {
+    console.error("Officer toolkit sync failed", error);
   }
   await initializeMembershipPanel();
   await initializeApprovalPanel(user);
