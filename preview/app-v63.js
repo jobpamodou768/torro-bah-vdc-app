@@ -440,6 +440,7 @@ async function openUserAccount(user) {
   await syncOfficerToolkitRecords(true);
   populateRoles();
   await initializeMembershipPanel();
+  await initializeOfficerOpportunities();
   await initializeApprovalPanel(user);
   await initializeFinancePanel();
   await initializeReportsPanel();
@@ -492,6 +493,137 @@ async function initializeUserContext(user) {
       : []
   );
 }
+
+
+
+// OFFICER VACANCIES & POSITION APPLICATIONS
+let currentVdcMemberId=null, currentOfficerVacancyId=null, officerVacancies=[], officerPositionApplications=[];
+let canManageOfficerVacancies=false, canReviewOfficerApplications=false;
+async function initializeOfficerOpportunities(){
+ const message=$("#officerOpportunitiesMessage");
+ if(!currentVdcId){message.textContent="Your approved VDC membership could not be identified. Officer opportunities are unavailable.";return;}
+ const {data:account,error:accountError}=await supabaseClient.from("user_accounts").select("member_id").eq("id",currentUser.id).maybeSingle();
+ if(accountError||!account?.member_id){message.textContent="This login is not linked to an approved VDC member account. You can view opportunities only after your membership is linked.";return;}
+ currentVdcMemberId=account.member_id;
+ const {data:permissions,error:permissionError}=await supabaseClient.rpc("get_my_vdc_permissions",{target_vdc_id:currentVdcId});
+ if(permissionError){message.textContent="Officer opportunity permissions could not be checked: "+permissionError.message;return;}
+ const granted=new Set((permissions||[]).map(x=>x.permission_code));
+ canManageOfficerVacancies=granted.has("manage_members");
+ canReviewOfficerApplications=granted.has("approve_members");
+ $("#createOfficerVacancySection").hidden=!canManageOfficerVacancies;
+ $("#officerApplicationsReviewSection").hidden=!(canManageOfficerVacancies||canReviewOfficerApplications);
+ await loadOfficerOpportunityOptions();
+ await Promise.all([loadOfficerVacancies(),loadOfficerPositionApplications()]);
+ message.textContent="Officer opportunities are ready. Applications are limited to approved VDC members.";
+}
+async function loadOfficerOpportunityOptions(){
+ if(!membershipRoles.length){const {data}=await supabaseClient.from("roles").select("id,role_code,role_name").eq("is_active",true).order("role_name");membershipRoles=(data||[]).filter(r=>!["system_admin","restricted_reviewer","general_member"].includes(r.role_code));}
+ if(!membershipCustomPositions.length&&canManageOfficerVacancies){const {data}=await supabaseClient.from("vdc_custom_positions").select("id,position_name").eq("vdc_id",currentVdcId).eq("is_active",true).order("position_name");membershipCustomPositions=data||[];}
+ $("#vacancyRole").innerHTML=membershipRoles.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml(r.role_name)+'</option>').join("")||'<option value="">No standard roles available</option>';
+ $("#vacancyCustomPosition").innerHTML=membershipCustomPositions.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.position_name)+'</option>').join("")||'<option value="">No additional positions available</option>';
+}
+async function loadOfficerVacancies(){
+ const list=$("#officerVacanciesList");
+ const {data,error}=await supabaseClient.from("vdc_officer_vacancies").select("id,position_title,description,eligibility_criteria,application_open_date,application_close_date,vacancy_status,roles(role_name),vdc_custom_positions(position_name)").eq("vdc_id",currentVdcId).order("created_at",{ascending:false});
+ if(error){list.innerHTML='<p class="empty-state">Vacancies could not be loaded: '+escapeHtml(error.message)+'</p>';return;}
+ officerVacancies=data||[];
+ const today=new Date().toISOString().slice(0,10);
+ list.innerHTML=officerVacancies.length?officerVacancies.map(v=>{
+  const open=v.vacancy_status==="open"&&v.application_open_date<=today&&(!v.application_close_date||v.application_close_date>=today);
+  const title=v.position_title||v.roles?.role_name||v.vdc_custom_positions?.position_name||"VDC position";
+  const own=officerPositionApplications.find(a=>a.vacancy_id===v.id&&a.applicant_user_id===currentUser.id);
+  return '<article class="record-card"><div class="application-review-top"><strong>'+escapeHtml(title)+'</strong><span class="application-status-chip status-'+escapeHtml(v.vacancy_status)+'">'+escapeHtml(v.vacancy_status.replace(/_/g," "))+'</span></div>'+
+   '<p>'+escapeHtml(v.description||"No additional description provided.")+'</p><div class="application-detail-rows">'+
+   '<div class="application-detail-row"><small>Applications open</small><strong>'+escapeHtml(v.application_open_date||"—")+'</strong></div>'+
+   '<div class="application-detail-row"><small>Closing date</small><strong>'+escapeHtml(v.application_close_date||"Not specified")+'</strong></div>'+
+   '<div class="application-detail-row"><small>Eligibility</small><strong>'+escapeHtml(v.eligibility_criteria||"See vacancy details")+'</strong></div></div>'+
+   (own?'<p class="hint">Your application: <strong>'+escapeHtml(own.application_status.replace(/_/g," "))+'</strong></p>':
+    open&&currentVdcMemberId?'<button type="button" class="primary" data-apply-officer-vacancy="'+escapeHtml(v.id)+'">Apply for this position</button>':'')+
+   '</article>';
+ }).join(""):'<p class="empty-state">There are no published officer vacancies at present.</p>';
+}
+async function loadOfficerPositionApplications(){
+ const list=$("#officerPositionApplicationsList");
+ if(!currentVdcId)return;
+ const {data,error}=await supabaseClient.from("vdc_officer_position_applications").select("id,vacancy_id,applicant_member_id,applicant_user_id,motivation_statement,relevant_experience,qualifications,application_status,submitted_at,review_notes,members(full_name,membership_id),vdc_officer_vacancies(position_title)").eq("vdc_id",currentVdcId).order("submitted_at",{ascending:false});
+ if(error){if(canManageOfficerVacancies||canReviewOfficerApplications)list.innerHTML='<p class="empty-state">Applications could not be loaded: '+escapeHtml(error.message)+'</p>';return;}
+ officerPositionApplications=data||[];
+ if(canManageOfficerVacancies||canReviewOfficerApplications){
+  list.innerHTML=officerPositionApplications.length?officerPositionApplications.map(a=>{
+   const canDecide=canReviewOfficerApplications&&a.applicant_user_id!==currentUser.id&&["submitted","under_review","shortlisted"].includes(a.application_status);
+   const applicant=a.members?.full_name||"Member";
+   return '<article class="record-card"><div class="application-review-top"><strong>'+escapeHtml(applicant)+'</strong><span class="application-status-chip status-'+escapeHtml(a.application_status)+'">'+escapeHtml(a.application_status.replace(/_/g," "))+'</span></div>'+
+    '<p><strong>Position:</strong> '+escapeHtml(a.vdc_officer_vacancies?.position_title||"VDC vacancy")+'</p>'+
+    '<p><strong>Membership ID:</strong> '+escapeHtml(a.members?.membership_id||"Unavailable")+'</p>'+
+    '<p><strong>Motivation:</strong> '+escapeHtml(a.motivation_statement)+'</p>'+
+    (a.relevant_experience?'<p><strong>Experience:</strong> '+escapeHtml(a.relevant_experience)+'</p>':'')+
+    (a.qualifications?'<p><strong>Qualifications:</strong> '+escapeHtml(a.qualifications)+'</p>':'')+
+    (a.review_notes?'<p><strong>Review notes:</strong> '+escapeHtml(a.review_notes)+'</p>':'')+
+    (canDecide?'<div class="button-row"><button type="button" class="secondary" data-review-position-app="'+escapeHtml(a.id)+'" data-position-decision="under_review">Under review</button><button type="button" class="secondary" data-review-position-app="'+escapeHtml(a.id)+'" data-position-decision="shortlisted">Shortlist</button><button type="button" class="primary" data-review-position-app="'+escapeHtml(a.id)+'" data-position-decision="selected">Select</button><button type="button" class="danger" data-review-position-app="'+escapeHtml(a.id)+'" data-position-decision="not_selected">Not selected</button></div>':'')+
+    '</article>';
+  }).join(""):'<p class="empty-state">No applications have been received.</p>';
+ }
+}
+function openOfficerPositionApplication(vacancyId){
+ const vacancy=officerVacancies.find(v=>v.id===vacancyId);if(!vacancy||!currentVdcMemberId)return;
+ if(officerPositionApplications.some(a=>a.vacancy_id===vacancyId&&a.applicant_user_id===currentUser.id)){toast("You have already applied for this vacancy.","error");return;}
+ currentOfficerVacancyId=vacancyId;
+ $("#officerPositionApplyVacancy").textContent=(vacancy.position_title||vacancy.roles?.role_name||"Officer position")+" • Closing date: "+(vacancy.application_close_date||"Not specified");
+ $("#officerPositionApplyMessage").textContent="";
+ $("#officerPositionApplyForm").reset();
+ $("#officerPositionApplyDialog").showModal();
+}
+async function submitOfficerPositionApplication(e){
+ e.preventDefault();if(!currentOfficerVacancyId||!currentVdcMemberId)return;
+ const motivation=$("#positionApplicationMotivation").value.trim();
+ if(motivation.length<20){$("#officerPositionApplyMessage").textContent="Please provide at least 20 characters explaining your motivation.";return;}
+ const btn=$("#officerPositionApplyForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Submitting…"))return;
+ try{
+  const {error}=await supabaseClient.from("vdc_officer_position_applications").insert({vdc_id:currentVdcId,vacancy_id:currentOfficerVacancyId,applicant_member_id:currentVdcMemberId,applicant_user_id:currentUser.id,motivation_statement:motivation,relevant_experience:$("#positionApplicationExperience").value.trim()||null,qualifications:$("#positionApplicationQualifications").value.trim()||null,application_status:"submitted"});
+  if(error){$("#officerPositionApplyMessage").textContent="Application not submitted: "+error.message;finishAction(btn,"error","Application not submitted. "+error.message);return;}
+  finishAction(btn,"success","Officer position application submitted.");
+  $("#officerPositionApplyDialog").close();currentOfficerVacancyId=null;
+  await Promise.all([loadOfficerVacancies(),loadOfficerPositionApplications()]);
+ }catch(error){$("#officerPositionApplyMessage").textContent="Application not submitted: "+(error?.message||String(error));finishAction(btn,"error","Application not submitted. "+(error?.message||String(error)));}
+}
+async function createOfficerVacancy(e){
+ e.preventDefault();if(!canManageOfficerVacancies||!currentVdcId)return;
+ const type=$("#vacancyPositionType").value,roleId=type==="standard"?$("#vacancyRole").value:null,customId=type==="custom"?$("#vacancyCustomPosition").value:null;
+ const role=membershipRoles.find(r=>r.id===roleId),custom=membershipCustomPositions.find(p=>p.id===customId),title=role?.role_name||custom?.position_name;
+ const opening=$("#vacancyOpenDate").value,closing=$("#vacancyCloseDate").value;
+ if(!title||!opening||!closing||closing<opening){$("#officerOpportunitiesMessage").textContent="Select a position and valid opening and closing dates.";return;}
+ if(!confirmActionReview("Publish officer vacancy",[["Position",title],["Opening date",opening],["Closing date",closing],["Eligibility",$("#vacancyEligibility").value.trim()],["Publication","Visible to approved VDC members"]]))return;
+ const btn=$("#officerVacancyForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Publishing…"))return;
+ try{
+  const {data,error}=await supabaseClient.from("vdc_officer_vacancies").insert({vdc_id:currentVdcId,role_id:roleId,custom_position_id:customId,position_title:title,description:$("#vacancyDescription").value.trim(),eligibility_criteria:$("#vacancyEligibility").value.trim(),application_open_date:opening,application_close_date:closing,vacancy_status:"draft"}).select("id").single();
+  if(error){$("#officerOpportunitiesMessage").textContent="Vacancy not saved: "+error.message;finishAction(btn,"error","Vacancy not published. "+error.message);return;}
+  const published=await supabaseClient.rpc("publish_vdc_officer_vacancy",{p_vacancy_id:data.id});
+  if(published.error){$("#officerOpportunitiesMessage").textContent="Vacancy saved as a draft but could not be published: "+published.error.message;finishAction(btn,"error","Vacancy saved as draft; publication failed.");await loadOfficerVacancies();return;}
+  $("#officerVacancyForm").reset();$("#vacancyOpenDate").value=today();$("#vacancyCloseDate").value="";
+  $("#officerOpportunitiesMessage").textContent="Vacancy published. Approved VDC members can now view and apply.";
+  finishAction(btn,"success","Officer vacancy published successfully.");
+  await loadOfficerVacancies();
+ }catch(error){$("#officerOpportunitiesMessage").textContent="Vacancy could not be published: "+(error?.message||String(error));finishAction(btn,"error","Vacancy publication failed.");}
+}
+async function reviewOfficerPositionApplication(id,decision,button){
+ if(!canReviewOfficerApplications)return;
+ const app=officerPositionApplications.find(a=>a.id===id);if(!app||app.applicant_user_id===currentUser.id)return;
+ let notes="";
+ if(decision==="not_selected"){notes=(window.prompt("Enter the written reason for not selecting this applicant:")||"").trim();if(!notes)return;}
+ else if(decision==="selected"){notes=(window.prompt("Optional selection notes:")||"").trim();}
+ if(!confirmActionReview("Record officer application decision",[["Applicant",app.members?.full_name||"VDC member"],["Position",app.vdc_officer_vacancies?.position_title||"Officer position"],["Decision",decision.replace(/_/g," ")],["Notes",notes||"None"],["Next step",decision==="selected"?"A separate formal appointment and approval is still required.":"No appointment or permissions will be created."]]))return;
+ if(!beginAction(button,"Saving…"))return;
+ const {data,error}=await supabaseClient.rpc("review_vdc_officer_position_application",{p_application_id:id,p_decision:decision,p_notes:notes||null});
+ if(error){$("#officerOpportunitiesMessage").textContent="Decision not saved: "+error.message;finishAction(button,"error","Application decision failed. "+error.message);return;}
+ finishAction(button,"success","Application status updated: "+data+".");
+ await Promise.all([loadOfficerPositionApplications(),loadOfficerVacancies()]);
+}
+$("#officerVacancyForm").addEventListener("submit",createOfficerVacancy);
+$("#vacancyPositionType").addEventListener("change",()=>{const custom=$("#vacancyPositionType").value==="custom";$("#vacancyStandardRoleField").hidden=custom;$("#vacancyCustomPositionField").hidden=!custom;$("#vacancyRole").required=!custom;$("#vacancyCustomPosition").required=custom;});
+$("#officerVacanciesList").addEventListener("click",e=>{const b=e.target.closest("[data-apply-officer-vacancy]");if(b)openOfficerPositionApplication(b.dataset.applyOfficerVacancy);});
+$("#officerPositionApplyForm").addEventListener("submit",submitOfficerPositionApplication);
+$("#officerPositionApplyClose").addEventListener("click",()=>$("#officerPositionApplyDialog").close());
+$("#officerPositionApplicationsList").addEventListener("click",e=>{const b=e.target.closest("[data-review-position-app]");if(b)reviewOfficerPositionApplication(b.dataset.reviewPositionApp,b.dataset.positionDecision,b);});
 
 
 // MEMBERSHIP & OFFICERS
