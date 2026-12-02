@@ -1277,6 +1277,7 @@ let vdcEnabledCurrencies = [];
 let vdcMainCurrency = null;
 let mayManageVdcCurrencies = false;
 let mayAuditFinance = false;
+let mayViewFinances = false;
 
 function currencyAdminMessage(message) {
   const node = $("#currencyAdminMessage");
@@ -1306,20 +1307,26 @@ async function initializeVdcCurrencyAdmin() {
   }
   const [
     { data: manageAllowed, error: manageError },
-    { data: auditAllowed, error: auditError }
+    { data: auditAllowed, error: auditError },
+    { data: viewAllowed, error: viewError }
   ] = await Promise.all([
     supabaseClient.rpc("has_vdc_financial_permission", {
       target_vdc_id: currentVdcId, requested_permission: "manage_finances"
     }),
     supabaseClient.rpc("has_vdc_financial_permission", {
       target_vdc_id: currentVdcId, requested_permission: "audit_records"
+    }),
+    supabaseClient.rpc("has_vdc_financial_permission", {
+      target_vdc_id: currentVdcId, requested_permission: "view_finances"
     })
   ]);
   mayManageVdcCurrencies = !manageError && manageAllowed === true;
   mayAuditFinance = !auditError && auditAllowed === true;
+  mayViewFinances = !viewError && viewAllowed === true;
 
-  $("#financeAccountsSection").hidden = !mayManageVdcCurrencies && !mayAuditFinance;
-  $("#currencyAdminSection").hidden = !mayManageVdcCurrencies && !mayAuditFinance;
+  const canViewFinanceAccounts = mayManageVdcCurrencies || mayAuditFinance || mayViewFinances;
+  $("#financeAccountsSection").hidden = !canViewFinanceAccounts;
+  $("#currencyAdminSection").hidden = !canViewFinanceAccounts;
   $("#paymentRequestEntrySection").hidden = !mayManageVdcCurrencies;
   $("#financeTransactionEntrySection").hidden = !mayManageVdcCurrencies;
 
@@ -1334,14 +1341,14 @@ async function initializeVdcCurrencyAdmin() {
   }
   vdcCurrencyCatalog = catalog || [];
 
-  if (!mayManageVdcCurrencies && !mayAuditFinance) {
+  if (!mayManageVdcCurrencies && !mayAuditFinance && !mayViewFinances) {
     vdcMainCurrency = null;
     vdcEnabledCurrencies = [];
     $("#financeAccountsSection").hidden = false;
     $("#currencyAdminSection").hidden = false;
     $("#bankAccountForm").hidden = true;
     $("#cashbookForm").hidden = true;
-    $("#financeAccountsMessage").textContent = "Restricted area: bank account and cashbook details are available only to authorised finance officers and the Auditor.";
+    $("#financeAccountsMessage").textContent = "Restricted area: bank account and cashbook details are available only to authorised finance officers, the Auditor and officers with read-only finance access.";
     $("#bankAccountsList").innerHTML = "";
     $("#cashbooksList").innerHTML = "";
     $("#currencyAdminSection").querySelectorAll(".form-grid,.form-actions,h4").forEach(node=>{node.hidden=true;});
@@ -1435,9 +1442,9 @@ async function loadFinanceAccounts() {
   if (!currentVdcId) return;
   $("#bankAccountForm").hidden = !mayManageVdcCurrencies;
   $("#cashbookForm").hidden = !mayManageVdcCurrencies;
-  if (!mayManageVdcCurrencies && !mayAuditFinance) {
+  if (!mayManageVdcCurrencies && !mayAuditFinance && !mayViewFinances) {
     $("#financeAccountsSection").hidden = false;
-    $("#financeAccountsMessage").textContent = "Restricted area: bank account and cashbook details are available only to authorised finance officers and the Auditor.";
+    $("#financeAccountsMessage").textContent = "Restricted area: bank account and cashbook details are available only to authorised finance officers, the Auditor and officers with read-only finance access.";
     $("#bankAccountsList").innerHTML = "";
     $("#cashbooksList").innerHTML = "";
     return;
@@ -1495,7 +1502,9 @@ async function loadFinanceAccounts() {
   ).join("") : '<p class="hint">No cashbooks registered.</p>';
   message.textContent = mayManageVdcCurrencies
     ? "Accounts are loaded. New accounts can use only currencies enabled for this VDC."
-    : "Account balances and details are visible only to authorised finance roles.";
+    : mayViewFinances && !mayAuditFinance
+      ? "Read-only access: you can view bank accounts and cashbooks but cannot create or change them."
+      : "Read-only audit access: account balances and details can be viewed but not changed.";
 }
 
 $("#cashbookForm")?.addEventListener("submit", async event => {
