@@ -300,16 +300,10 @@ function setModuleSubpage(module,page){
  });
 }
 function refreshFinanceSubpages(){
- [["accounts","#financeAccountsSection"],["transactions","#financeTransactionsSection"],["currencies","#currencyAdminSection"]].forEach(([key,selector])=>{
-  const button=document.querySelector('[data-finance-page="'+key+'"]');
-  const panel=$(selector);
-  if(button) button.hidden=!panel||panel.hidden;
- });
- const first=["payments","accounts","transactions","currencies"].find(key=>{
-  const button=document.querySelector('[data-finance-page="'+key+'"]');
-  return button&&!button.hidden;
- });
- if(first) setModuleSubpage("finance",first);
+ // Keep every Finance area discoverable. Restricted areas display an access
+ // notice instead of disappearing; database permissions still protect data.
+ document.querySelectorAll("[data-finance-page]").forEach(button=>{button.hidden=false;});
+ setModuleSubpage("finance","payments");
 }
 document.querySelectorAll("[data-membership-page]").forEach(button=>
  button.addEventListener("click",()=>{const page=button.dataset.membershipPage;setModuleSubpage("membership",page);if(page==="cards"&&canIssueMembershipCards)renderMembershipCardList();}));
@@ -1279,7 +1273,15 @@ async function initializeVdcCurrencyAdmin() {
   if (!mayManageVdcCurrencies && !mayAuditFinance) {
     vdcMainCurrency = null;
     vdcEnabledCurrencies = [];
-    currencyAdminMessage("Currency and bank-account administration is restricted to the Treasurer and Auditor.");
+    $("#financeAccountsSection").hidden = false;
+    $("#currencyAdminSection").hidden = false;
+    $("#bankAccountForm").hidden = true;
+    $("#cashbookForm").hidden = true;
+    $("#financeAccountsMessage").textContent = "Restricted area: bank account and cashbook details are available only to authorised finance officers and the Auditor.";
+    $("#bankAccountsList").innerHTML = "";
+    $("#cashbooksList").innerHTML = "";
+    $("#currencyAdminSection").querySelectorAll(".form-grid,.form-actions,h4").forEach(node=>{node.hidden=true;});
+    currencyAdminMessage("Restricted area: currency settings and exchange-rate history are available only to authorised finance officers and the Auditor.");
     $("#paymentRequestCurrency").innerHTML = '<option value="">Not available for this role</option>';
     $("#paymentRequestCurrency").disabled = true;
     $("#submitPaymentRequestBtn").disabled = true;
@@ -1370,7 +1372,10 @@ async function loadFinanceAccounts() {
   $("#bankAccountForm").hidden = !mayManageVdcCurrencies;
   $("#cashbookForm").hidden = !mayManageVdcCurrencies;
   if (!mayManageVdcCurrencies && !mayAuditFinance) {
-    $("#financeAccountsSection").hidden = true;
+    $("#financeAccountsSection").hidden = false;
+    $("#financeAccountsMessage").textContent = "Restricted area: bank account and cashbook details are available only to authorised finance officers and the Auditor.";
+    $("#bankAccountsList").innerHTML = "";
+    $("#cashbooksList").innerHTML = "";
     return;
   }
   const message = $("#financeAccountsMessage");
@@ -1624,9 +1629,9 @@ async function loadFinanceTransactions() {
     return !error && data === true;
   }));
   if (!transactionViewChecks.some(Boolean)) {
-    if (section) section.hidden = true;
+    if (section) section.hidden = false;
     list.innerHTML = "";
-    message.textContent = "The income and expenditure transaction register is restricted to authorised finance officers, final approvers and the Auditor. Payment-request verification remains available separately.";
+    message.textContent = "Restricted area: the income and expenditure register is available to authorised finance officers, final approvers and the Auditor. Your payment-request verification duties remain available under Payment requests.";
     return;
   }
   if (section) section.hidden = false;
