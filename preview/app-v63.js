@@ -92,6 +92,7 @@ const commonFields = [
  ["status","Record status","select",true]
 ];
 let records = [];
+let localRecords = [];
 let currentRecordId = null;
 let deferredInstall = null;
 let currentUser = null;
@@ -99,7 +100,7 @@ let currentVdcId = null;
 let currentRoleCodes = new Set();
 
 function loadRecords(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return []}}
-function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));updateCounts()}
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(localRecords));updateCounts()}
 function updateCounts(){$("#recordCount").textContent=records.length;$("#draftCount").textContent=records.filter(r=>r.status==="Draft").length;$("#roleCount").textContent=templates.length}
 let toastTimer=null;
 function toast(msg,type="info"){
@@ -198,25 +199,33 @@ function formData(status){
  return {id:currentRecordId||crypto.randomUUID(),role:$("#roleSelect").value,template:item[0],description:item[1],createdAt:new Date().toISOString(),status,...data,status:status||data.status||"Submitted"};
 }
 function resetForm(){currentRecordId=null;$("#recordForm").reset();$("#recordDate").value=today();$("#status").value="Submitted"}
-function save(status){
+async function save(status){
  const button=status==="Draft"?$("#saveDraftBtn"):$("#recordForm button[type='submit']");
  if(!selectedTemplate()){const message="No authorised officer template is available.";toast(message,"error");finishAction(button,"error",message);return;}
  const data=formData(status);
  if(!confirmActionReview(status==="Draft"?"Save officer record draft":"Submit officer record",Object.entries(data).filter(([key])=>!["id","createdAt","description"].includes(key)).map(([key,value])=>[key.replace(/([A-Z])/g," $1"),value])))return;
  if(!beginAction(button,status==="Draft"?"Saving…":"Submitting…"))return;
- const idx=records.findIndex(r=>r.id===data.id);
- if(idx>=0)records[idx]={...records[idx],...data,updatedAt:new Date().toISOString()};
- else records.unshift(data);
- persist();renderRecords();const message=status==="Draft"?"Draft saved on this device":"Record saved on this device";finishAction(button,"success",message);resetForm();
+ const idx=localRecords.findIndex(r=>r.id===data.id);
+ if(idx>=0)localRecords[idx]={...localRecords[idx],...data,updatedAt:new Date().toISOString()};
+ else localRecords.unshift(data);
+ records=[...records.filter(r=>r._cloudRecord),...localRecords];
+ persist();renderRecords();resetForm();
+ let message=status==="Draft"?"Draft saved on this device":"Record saved on this device";
+ if(currentVdcId&&currentUser){
+   const synced=await syncOfficerToolkitRecords(false);
+   message=synced?(status==="Draft"?"Draft saved to the shared VDC register":"Record saved to the shared VDC register"):message+"; cloud sync will retry when available";
+ }
+ finishAction(button,"success",message);
 }
 function renderRecords(){
  const q=$("#searchRecords").value.toLowerCase();
  const filtered=records.filter(r=>[r.recordTitle,r.role,r.template,r.reference].join(" ").toLowerCase().includes(q));
- $("#recordsList").innerHTML=filtered.length?filtered.map(r=>`<article class="record-card"><div class="meta"><strong>${escapeHtml(r.recordTitle||r.template)}</strong><small>${escapeHtml(r.role)} • ${escapeHtml(r.recordDate||"No date")} • ${escapeHtml(r.status)}</small></div><button data-open="${r.id}">Open</button></article>`).join(""):`<p class="hint">No saved records yet. Create a record in the Officer Toolkit.</p>`;
+ $("#recordsList").innerHTML=filtered.length?filtered.map(r=>`<article class="record-card"><div class="meta"><strong>${escapeHtml(r.recordTitle||r.template)}</strong><small>${escapeHtml(r.role)} • ${escapeHtml(r.recordDate||"No date")} • ${escapeHtml(r.status)}${r._cloudRecord?" • Shared VDC record": " • Local record"}</small></div><button data-open="${r.id}">Open</button></article>`).join(""):`<p class="hint">No saved records yet. Create a record in the Officer Toolkit.</p>`;
 }
 function openRecord(id){
  const r=records.find(x=>x.id===id);if(!r)return;
  currentRecordId=id;
+ $("#deleteRecordBtn").hidden=!!r._cloudRecord;
  $("#dialogTitle").textContent=r.recordTitle||r.template;
  const skip=new Set(["id","createdAt","updatedAt","description"]);
  $("#dialogBody").innerHTML=Object.entries(r).filter(([k])=>!skip.has(k)).map(([k,v])=>`<div class="detail-row"><small>${escapeHtml(k.replace(/([A-Z])/g," $1").replace(/^./,s=>s.toUpperCase()))}</small><div>${escapeHtml(v||"—")}</div></div>`).join("");
@@ -271,11 +280,12 @@ function importBackup(file){
  reader.onload=()=>{
   try{
    const parsed=JSON.parse(reader.result);if(!Array.isArray(parsed.records))throw Error("Invalid backup file: records list is missing.");
-   const incoming=parsed.records.filter(r=>r&&r.id), existingIds=new Set(records.map(r=>r.id));
+   const incoming=parsed.records.filter(r=>r&&r.id&&!r._cloudRecord), existingIds=new Set(localRecords.map(r=>r.id));
    const replacing=incoming.filter(r=>existingIds.has(r.id)).length, adding=incoming.length-replacing;
    if(!confirmActionReview("Import local records backup",[["Backup file",file.name],["Valid records in backup",incoming.length],["Existing records to replace",replacing],["New records to add",adding],["Effect","Matching record IDs will be replaced; other existing records will be kept"]]))return;
-   const map=new Map(records.map(r=>[r.id,r]));incoming.forEach(r=>map.set(r.id,r));
-   records=[...map.values()].sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));persist();renderRecords();toast("Backup imported successfully.");
+   const map=new Map(localRecords.map(r=>[r.id,r]));incoming.forEach(r=>map.set(r.id,r));
+   localRecords=[...map.values()].sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+   records=[...records.filter(r=>r._cloudRecord),...localRecords];persist();renderRecords();toast("Backup imported locally. Shared records remain unchanged.");
   }catch(error){toast("Backup import failed: "+(error?.message||"Could not read that file."),"error");}
  };
  reader.onerror=()=>toast("Backup import failed: the selected file could not be read.","error");
@@ -324,7 +334,9 @@ $("#deleteRecordBtn").addEventListener("click",()=>{
  if(!currentRecordId)return;
  const record=records.find(r=>r.id===currentRecordId);if(!record)return;
  if(confirmActionReview("Delete local officer record",[["Record",record.recordTitle||record.template||"Selected record"],["Created",record.createdAt||"Not recorded"],["Effect","This removes the record from this device only. It does not delete VDC database records."],["Backup advice","Export a backup first if you may need this record later."]])){
-  records=records.filter(r=>r.id!==currentRecordId);persist();renderRecords();$("#recordDialog").close();toast("Record deleted from this device");
+  if(record._cloudRecord){toast("Shared VDC records cannot be deleted from this screen.","error");return;}
+  localRecords=localRecords.filter(r=>r.id!==currentRecordId);
+  records=[...records.filter(r=>r._cloudRecord),...localRecords];persist();renderRecords();$("#recordDialog").close();toast("Record deleted from this device");
  }
 });
 $("#exportBtn").addEventListener("click",exportBackup);
@@ -337,6 +349,50 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigato
 // SUPABASE LOGIN AND ACCOUNT ACCESS
 function showLoginMessage(message) {
   $("#loginMessage").textContent = message;
+}
+
+async function syncOfficerToolkitRecords(showFeedback=true){
+ if(!currentUser||!currentVdcId)return false;
+ const {data:existing,error:existingError}=await supabaseClient
+  .from("vdc_officer_toolkit_records")
+  .select("legacy_record_id")
+  .eq("vdc_id",currentVdcId)
+  .eq("created_by",currentUser.id);
+ if(existingError){if(showFeedback)toast("Shared records are temporarily unavailable. Your device copies remain safe.","error");return false;}
+ const known=new Set((existing||[]).map(row=>row.legacy_record_id));
+ const pending=localRecords.filter(record=>record&&record.id&&!known.has(String(record.id)));
+ const payload=pending.map(record=>({
+  vdc_id:currentVdcId,
+  legacy_record_id:String(record.id),
+  record_data:record,
+  created_by:currentUser.id,
+  created_role_code:templateRoleCodes[record.role]||""
+ })).filter(row=>row.created_role_code);
+ if(payload.length){
+  const {error:insertError}=await supabaseClient.from("vdc_officer_toolkit_records").insert(payload);
+  if(insertError){if(showFeedback)toast("Some records remain saved only on this device. Cloud sync will retry later.","error");return false;}
+ }
+ const {data:cloudRows,error:readError}=await supabaseClient
+  .from("vdc_officer_toolkit_records")
+  .select("id,legacy_record_id,record_data,created_by,created_role_code,created_at")
+  .eq("vdc_id",currentVdcId)
+  .order("created_at",{ascending:false});
+ if(readError){if(showFeedback)toast("The shared register could not be refreshed. Local copies remain safe.","error");return false;}
+ const shared=(cloudRows||[]).map(row=>({
+  ...row.record_data,
+  id:row.id,
+  _cloudRecord:true,
+  _legacyRecordId:row.legacy_record_id,
+  _createdBy:row.created_by,
+  _createdRoleCode:row.created_role_code,
+  _cloudCreatedAt:row.created_at
+ }));
+ const ownCloudIds=new Set((cloudRows||[]).filter(row=>row.created_by===currentUser.id).map(row=>row.legacy_record_id));
+ const unsyncedLocal=localRecords.filter(record=>!ownCloudIds.has(String(record.id)));
+ records=[...shared,...unsyncedLocal];
+ updateCounts();renderRecords();
+ if(showFeedback&&payload.length)toast(payload.length+" saved record(s) copied to the shared VDC register.");
+ return true;
 }
 
 async function openUserAccount(user) {
@@ -366,7 +422,8 @@ async function openUserAccount(user) {
 
   currentUser = user;
   STORAGE_KEY = STORAGE_KEY_BASE + "_" + user.id;
-  records = loadRecords();
+  localRecords = loadRecords();
+  records = [...localRecords];
   updateCounts();
   renderRecords();
 
@@ -374,6 +431,7 @@ async function openUserAccount(user) {
   $("#appShell").hidden = false;
   $("#signOutBtn").hidden = false;
   await initializeUserContext(user);
+  await syncOfficerToolkitRecords(true);
   populateRoles();
   await initializeMembershipPanel();
   await initializeApprovalPanel(user);
