@@ -924,3 +924,22 @@ button{white-space:normal;overflow-wrap:anywhere}
  #finance .finance-receipt-card{align-items:stretch;flex-direction:column}
  #finance .finance-receipt-card button{width:100%}
 }
+
+
+/* Finance section navigation: keep all four destinations visible on phones */
+#finance .module-subnav{
+ display:flex!important;
+ flex-wrap:wrap;
+ overflow:visible;
+ gap:8px;
+}
+#finance .module-subtab{
+ flex:1 1 calc(50% - 8px);
+ min-width:0;
+ white-space:normal;
+ text-align:center;
+ line-height:1.3;
+}
+@media(max-width:420px){
+ #finance .module-subtab{flex-basis:100%;}
+}
