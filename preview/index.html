@@ -86,6 +86,7 @@
         <summary><span class="nav-group-icon">▦</span><span><strong>VDC governance</strong><small>Membership and account access</small></span><span class="nav-chevron">⌄</span></summary>
         <div class="nav-group-links">
           <button class="tab" data-tab="membership" id="membershipTab" hidden>Membership & officers</button>
+          <button class="tab" data-tab="officerOpportunities" id="officerOpportunitiesTab">Officer opportunities</button>
           <button class="tab" data-tab="approvals" id="approvalsTab" hidden>Account approvals</button>
         </div>
       </details>
@@ -391,6 +392,36 @@
   </div>
  </section>
 </section>
+    </section>
+
+    <section id="officerOpportunities" class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">VDC GOVERNANCE</p><h2>Officer opportunities</h2><p class="hint">View published vacancies and apply for positions available to approved VDC members.</p></div>
+      </div>
+      <div id="officerOpportunitiesMessage" class="notice" role="status">Loading officer opportunities...</div>
+      <section id="createOfficerVacancySection" class="appointment-workspace" hidden>
+        <div class="appointment-section-heading"><span class="step-number">1</span><div><h3>Publish a vacancy</h3><p>Create a vacancy for a standard or additional VDC position. It will be visible to approved members after publication.</p></div></div>
+        <form id="officerVacancyForm" class="record-form">
+          <div class="form-grid">
+            <div class="field"><label for="vacancyPositionType">Position category</label><select id="vacancyPositionType"><option value="standard">Standard VDC role</option><option value="custom">Additional VDC position</option></select></div>
+            <div class="field" id="vacancyStandardRoleField"><label for="vacancyRole">Position *</label><select id="vacancyRole" required></select></div>
+            <div class="field" id="vacancyCustomPositionField" hidden><label for="vacancyCustomPosition">Additional position *</label><select id="vacancyCustomPosition"></select></div>
+            <div class="field"><label for="vacancyOpenDate">Opening date *</label><input id="vacancyOpenDate" type="date" required></div>
+            <div class="field"><label for="vacancyCloseDate">Closing date *</label><input id="vacancyCloseDate" type="date" required></div>
+            <div class="field full"><label for="vacancyDescription">Responsibilities and vacancy details *</label><textarea id="vacancyDescription" rows="3" maxlength="3000" required placeholder="Describe the responsibilities and expectations for this position."></textarea></div>
+            <div class="field full"><label for="vacancyEligibility">Eligibility criteria *</label><textarea id="vacancyEligibility" rows="2" maxlength="2000" required placeholder="State who is eligible and any experience or other requirements."></textarea></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="primary">Publish vacancy</button></div>
+        </form>
+      </section>
+      <section class="appointment-workspace">
+        <div class="appointment-section-heading"><span class="step-number">2</span><div><h3>Published vacancies</h3><p>Only open vacancies within their application dates can receive applications.</p></div></div>
+        <div id="officerVacanciesList" class="records-list"></div>
+      </section>
+      <section id="officerApplicationsReviewSection" class="appointment-workspace" hidden>
+        <div class="appointment-section-heading"><span class="step-number">3</span><div><h3>Applications received</h3><p>Review applications independently. Selection does not itself appoint an officer or grant system permissions.</p></div></div>
+        <div id="officerPositionApplicationsList" class="records-list"></div>
+      </section>
     </section>
 
     <section id="approvals" class="panel">
@@ -908,6 +939,17 @@ window.addEventListener("unhandledrejection", function(event) {
       <button type="button" class="danger" id="officerAppointmentReviewReject">Reject appointment</button>
       <button type="button" class="primary" id="officerAppointmentReviewApprove">Approve appointment</button>
     </div>
+  </dialog>
+  <dialog id="officerPositionApplyDialog" aria-labelledby="officerPositionApplyTitle">
+    <div class="dialog-head"><h2 id="officerPositionApplyTitle">Apply for officer position</h2><button type="button" id="officerPositionApplyClose" class="icon-btn" aria-label="Close">×</button></div>
+    <p id="officerPositionApplyVacancy" class="hint"></p>
+    <form id="officerPositionApplyForm" class="record-form">
+      <div class="field"><label for="positionApplicationMotivation">Why are you interested in this position? *</label><textarea id="positionApplicationMotivation" rows="4" minlength="20" maxlength="5000" required placeholder="Explain your motivation and what you would contribute."></textarea></div>
+      <div class="field"><label for="positionApplicationExperience">Relevant experience (optional)</label><textarea id="positionApplicationExperience" rows="3" maxlength="3000"></textarea></div>
+      <div class="field"><label for="positionApplicationQualifications">Qualifications and skills (optional)</label><textarea id="positionApplicationQualifications" rows="3" maxlength="3000"></textarea></div>
+      <p id="officerPositionApplyMessage" class="hint" role="status"></p>
+      <div class="form-actions"><button type="submit" class="primary">Submit application</button></div>
+    </form>
   </dialog>
 </body>
           </html>
