@@ -415,6 +415,55 @@
         <button type="button" class="module-subtab" data-finance-page="currencies" aria-selected="false">Currencies & rates</button>
       </nav>
 
+
+
+      <section id="financePaymentsPage" class="module-subpage">
+      <div id="paymentRequestEntrySection">
+      <h3>New payment request</h3>
+      <form id="paymentRequestForm" class="record-form">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="paymentRequestTitle">Request title *</label>
+            <input id="paymentRequestTitle" type="text" maxlength="180" required>
+          </div>
+          <div class="field full">
+            <label for="paymentRequestPurpose">Purpose and justification *</label>
+            <textarea id="paymentRequestPurpose" required></textarea>
+          </div>
+          <div class="field">
+            <label for="paymentRequestCurrency">Currency *</label>
+            <select id="paymentRequestCurrency" required>
+              <option value="">Loading enabled currencies...</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="paymentRequestAmount">Amount *</label>
+            <input id="paymentRequestAmount" type="number" min="0.01" step="0.01" required>
+          </div>
+          <div class="field">
+            <label for="paymentRequiredDate">Required date (optional)</label>
+            <input id="paymentRequiredDate" type="date">
+          </div>
+          <div class="field full">
+            <label for="paymentBudgetReference">Budget reference (optional)</label>
+            <input id="paymentBudgetReference" type="text" maxlength="120">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="reviewPaymentRequestBtn" class="secondary">Review request</button>
+          <button type="submit" id="submitPaymentRequestBtn" class="primary">Submit for verification</button>
+        </div>
+        <p class="hint">Submission requires the manage-finances permission. A submitted request enters the verification stage.</p>
+      </form>
+      </div>
+
+      <h3>VDC payment request register</h3>
+      <div id="financeRequestsList" class="records-list"></div>
+      <h3>Action receipts & notifications</h3>
+      <p class="hint">Receipts are permanent records. Rejection receipts are also delivered here to the original requester.</p>
+      <div id="financeReceiptsList" class="records-list"></div>
+      </section>
+
       <section id="financeAccountsPage" class="module-subpage" hidden>
       <section id="financeAccountsSection" class="finance-accounts" aria-labelledby="financeAccountsTitle">
         <h3 id="financeAccountsTitle">VDC bank accounts & cashbooks</h3>
@@ -512,52 +561,6 @@
       </section>
       </section>
 
-      <section id="financePaymentsPage" class="module-subpage">
-      <div id="paymentRequestEntrySection">
-      <h3>New payment request</h3>
-      <form id="paymentRequestForm" class="record-form">
-        <div class="form-grid">
-          <div class="field full">
-            <label for="paymentRequestTitle">Request title *</label>
-            <input id="paymentRequestTitle" type="text" maxlength="180" required>
-          </div>
-          <div class="field full">
-            <label for="paymentRequestPurpose">Purpose and justification *</label>
-            <textarea id="paymentRequestPurpose" required></textarea>
-          </div>
-          <div class="field">
-            <label for="paymentRequestCurrency">Currency *</label>
-            <select id="paymentRequestCurrency" required>
-              <option value="">Loading enabled currencies...</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="paymentRequestAmount">Amount *</label>
-            <input id="paymentRequestAmount" type="number" min="0.01" step="0.01" required>
-          </div>
-          <div class="field">
-            <label for="paymentRequiredDate">Required date (optional)</label>
-            <input id="paymentRequiredDate" type="date">
-          </div>
-          <div class="field full">
-            <label for="paymentBudgetReference">Budget reference (optional)</label>
-            <input id="paymentBudgetReference" type="text" maxlength="120">
-          </div>
-        </div>
-        <div class="form-actions">
-          <button type="button" id="reviewPaymentRequestBtn" class="secondary">Review request</button>
-          <button type="submit" id="submitPaymentRequestBtn" class="primary">Submit for verification</button>
-        </div>
-        <p class="hint">Submission requires the manage-finances permission. A submitted request enters the verification stage.</p>
-      </form>
-      </div>
-
-      <h3>VDC payment request register</h3>
-      <div id="financeRequestsList" class="records-list"></div>
-      <h3>Action receipts & notifications</h3>
-      <p class="hint">Receipts are permanent records. Rejection receipts are also delivered here to the original requester.</p>
-      <div id="financeReceiptsList" class="records-list"></div>
-      </section>
       <section id="financeCurrenciesPage" class="module-subpage" hidden>
     <section id="currencyAdminSection" class="currency-admin" aria-labelledby="currencyAdminTitle">
         <h3 id="currencyAdminTitle">VDC currencies & exchange rates</h3>
