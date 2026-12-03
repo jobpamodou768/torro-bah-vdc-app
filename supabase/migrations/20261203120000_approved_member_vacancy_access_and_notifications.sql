@@ -10,7 +10,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $func$
   select exists (
     select 1
     from public.user_accounts ua
@@ -20,7 +20,7 @@ as $
       and m.vdc_id = p_vdc_id
       and m.status = 'approved'
   );
-$$;
+$func$;
 
 revoke all on function private.is_approved_vdc_member(uuid) from public, anon;
 grant execute on function private.is_approved_vdc_member(uuid) to authenticated;
@@ -90,7 +90,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $func$
 begin
   if new.vacancy_status = 'open'
      and old.vacancy_status is distinct from 'open' then
@@ -113,7 +113,7 @@ begin
   end if;
   return new;
 end;
-$$;
+$func$;
 
 drop trigger if exists trg_notify_approved_members_officer_vacancy on public.vdc_officer_vacancies;
 create trigger trg_notify_approved_members_officer_vacancy
