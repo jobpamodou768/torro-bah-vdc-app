@@ -252,6 +252,7 @@
             <div class="field" id="customPositionField" hidden><label for="appointmentCustomPosition">Additional position</label><select id="appointmentCustomPosition"></select></div>
             <div class="field"><label for="appointmentStartDate">Start date</label><input id="appointmentStartDate" type="date" required></div>
             <div class="field"><label for="appointmentEndDate">End date (optional)</label><input id="appointmentEndDate" type="date"></div>
+            <div class="field full"><label for="appointmentSourceVacancy">Related published vacancy (optional)</label><select id="appointmentSourceVacancy"><option value="">Not linked to a published vacancy</option></select><small class="hint">Select this only when appointing the selected applicant for a published vacancy. Vacancy-filled notices are sent after approval.</small></div>
             <div class="field full"><label for="appointmentReference">Appointment / resolution reference</label><input id="appointmentReference" maxlength="160"></div>
             <div class="field full"><label for="appointmentNotes">Notes</label><textarea id="appointmentNotes" rows="2" maxlength="1000"></textarea></div>
           </div>
@@ -926,7 +927,7 @@ window.addEventListener("unhandledrejection", function(event) {
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
 <script src="qrcode-generator.js"></script>
 <script src="qr-canvas-adapter.js"></script>
-<script src="app-v65.js"
+<script src="app-v66.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
 
