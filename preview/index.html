@@ -126,6 +126,15 @@
         <img class="identity-mark identity-mark-image" src="assets/torro-bah-vdc-icon.svg" alt="Torro Bah VDC emblem">
       </div>
 
+      <section id="signedInIdentity" class="signed-in-identity" aria-label="Signed-in member identity">
+        <div class="signed-in-identity-heading">
+          <p class="eyebrow">SIGNED-IN ACCOUNT</p>
+          <span class="signed-in-status">Account session</span>
+        </div>
+        <strong id="signedInName" class="signed-in-name">Loading your name…</strong>
+        <div class="signed-in-role-line"><span class="signed-in-role-label">VDC role assignments</span><div id="signedInRoles" class="signed-in-roles">Checking assigned roles…</div></div>
+      </section>
+
       <section id="dashboardVacancyNotificationsCard" hidden aria-labelledby="dashboardNotificationsTitle">
         <div class="dashboard-notification-heading">
           <h3 id="dashboardNotificationsTitle">Important notifications</h3>
@@ -951,7 +960,7 @@ window.addEventListener("unhandledrejection", function(event) {
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
 <script src="qrcode-generator.js"></script>
 <script src="qr-canvas-adapter.js"></script>
-<script defer src="app-v72.js"
+<script defer src="app-v73.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
 
