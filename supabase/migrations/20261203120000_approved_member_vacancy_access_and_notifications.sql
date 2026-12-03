@@ -1,13 +1,16 @@
 -- Approved-member access and in-app vacancy notices.
 -- Uses user_accounts.member_id as the authoritative login-to-member link.
 
-create or replace function public.is_approved_vdc_member(p_vdc_id uuid)
+create schema if not exists private;
+grant usage on schema private to authenticated;
+
+create or replace function private.is_approved_vdc_member(p_vdc_id uuid)
 returns boolean
 language sql
 stable
 security definer
-set search_path = public, auth, pg_temp
-as $$
+set search_path = ''
+as $
   select exists (
     select 1
     from public.user_accounts ua
@@ -19,15 +22,15 @@ as $$
   );
 $$;
 
-revoke all on function public.is_approved_vdc_member(uuid) from public, anon;
-grant execute on function public.is_approved_vdc_member(uuid) to authenticated;
+revoke all on function private.is_approved_vdc_member(uuid) from public, anon;
+grant execute on function private.is_approved_vdc_member(uuid) to authenticated;
 
 drop policy if exists vdc_officer_vacancies_select on public.vdc_officer_vacancies;
 create policy vdc_officer_vacancies_select on public.vdc_officer_vacancies
 for select to authenticated using (
   public.has_vdc_permission('view_members', vdc_id)
   or public.has_vdc_permission('manage_members', vdc_id)
-  or (vacancy_status = 'open' and public.is_approved_vdc_member(vdc_id))
+  or (vacancy_status = 'open' and private.is_approved_vdc_member(vdc_id))
 );
 
 drop policy if exists vdc_officer_position_applications_insert on public.vdc_officer_position_applications;
@@ -37,7 +40,7 @@ for insert to authenticated with check (
   and application_status = 'submitted'
   and reviewed_by is null
   and reviewed_at is null
-  and public.is_approved_vdc_member(vdc_id)
+  and private.is_approved_vdc_member(vdc_id)
   and exists (
     select 1
     from public.user_accounts ua
@@ -82,12 +85,12 @@ on public.vdc_officer_vacancy_notifications
 for select to authenticated
 using (user_id = (select auth.uid()));
 
-create or replace function public.notify_approved_members_of_officer_vacancy()
+create or replace function private.notify_approved_members_of_officer_vacancy()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, auth, pg_temp
-as $$
+set search_path = ''
+as $
 begin
   if new.vacancy_status = 'open'
      and old.vacancy_status is distinct from 'open' then
@@ -116,7 +119,9 @@ drop trigger if exists trg_notify_approved_members_officer_vacancy on public.vdc
 create trigger trg_notify_approved_members_officer_vacancy
 after update of vacancy_status on public.vdc_officer_vacancies
 for each row
-execute function public.notify_approved_members_of_officer_vacancy();
+execute function private.notify_approved_members_of_officer_vacancy();
 
 comment on table public.vdc_officer_vacancy_notifications is
 'Private in-app vacancy publication notices delivered to active accounts linked to approved VDC members.';
+
+revoke all on function private.notify_approved_members_of_officer_vacancy() from public, anon, authenticated;
