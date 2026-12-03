@@ -1135,7 +1135,17 @@ async function openMembershipProfile(memberId){
  $("#memberProfileResidence").innerHTML=field("Residential status",member.residential_status)+field("Current village / town / city",member.current_residence)+field("District",member.residence_district)+field("Region",member.residence_region)+field("Country",member.residence_country)+field("Connection to Torro Bah",member.village_connection);
  $("#memberProfileMembership").innerHTML=field("Membership number",member.membership_id)+field("Category",String(member.category||"").replace(/_/g," "))+field("Status",member.status)+field("Registration date",member.registration_date);
  const appointments=membershipAppointmentRequests.filter(x=>x.member_id===memberId);
- $("#memberProfilePositions").innerHTML=appointments.length?appointments.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.roles?.role_name||x.vdc_custom_positions?.position_name||"Position unavailable")+'</strong><small>'+escapeHtml(x.record_scope==="official"?x.status.toUpperCase():"PREVIEW TEST — NOT OFFICIAL • "+x.status.toUpperCase())+' • '+escapeHtml(x.start_date||"Date unavailable")+(x.end_date?" to "+escapeHtml(x.end_date):"")+'</small>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+(x.approval_notes?'<p>'+escapeHtml(x.approval_notes)+'</p>':'')+'</article>').join(""):'<p class="empty-state">No officer appointments are recorded for this member.</p>';
+ const roleAssignmentResult=await supabaseClient.from("member_role_assignments")
+  .select("id,role_id,start_date,end_date,is_active,notes,roles(role_name,role_code)")
+  .eq("member_id",memberId).eq("vdc_id",currentVdcId).eq("is_active",true)
+  .order("start_date",{ascending:false});
+ const activeRoleAssignments=roleAssignmentResult.error?[]:(roleAssignmentResult.data||[]);
+ const roleAssignmentSection='<section class="member-profile-role-assignments"><h4>Active system role assignments</h4><p class="hint">These assignments control application permissions. They are shown separately from formal appointment history.</p>'+
+  (roleAssignmentResult.error?'<p class="empty-state">System role assignments could not be loaded: '+escapeHtml(roleAssignmentResult.error.message)+'</p>':
+   activeRoleAssignments.length?activeRoleAssignments.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.roles?.role_name||x.roles?.role_code||"Role unavailable")+'</strong><small>ACTIVE SYSTEM ROLE • '+escapeHtml(x.start_date||"Start date unavailable")+(x.end_date?" to "+escapeHtml(x.end_date):" • No end date recorded")+'</small>'+(x.notes?'<p class="hint">'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(""):'<p class="empty-state">No active system role assignments are recorded.</p>')+'</section>';
+ const appointmentSection='<section class="member-profile-appointment-history"><h4>Formal appointment history</h4>'+
+  (appointments.length?appointments.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.roles?.role_name||x.vdc_custom_positions?.position_name||"Position unavailable")+'</strong><small>'+escapeHtml(x.record_scope==="official"?x.status.toUpperCase():"PREVIEW TEST — NOT OFFICIAL • "+x.status.toUpperCase())+' • '+escapeHtml(x.start_date||"Date unavailable")+(x.end_date?" to "+escapeHtml(x.end_date):"")+'</small>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+(x.approval_notes?'<p>'+escapeHtml(x.approval_notes)+'</p>':'')+'</article>').join(""):'<p class="empty-state">No formal officer appointments are recorded for this member.</p>')+'</section>';
+ $("#memberProfilePositions").innerHTML=roleAssignmentSection+appointmentSection;
  const groupRows=vdcGroupMemberships.filter(x=>x.member_id===memberId);
  $("#memberProfileGroups").innerHTML=groupRows.length?groupRows.map(x=>{const g=vdcGroups.find(y=>y.id===x.group_id);return '<article class="record-card"><strong>'+escapeHtml(g?.group_name||"Group unavailable")+'</strong><small>'+escapeHtml(x.position||"Member")+' • '+escapeHtml(x.approval_status)+'</small><p class="hint">Start: '+escapeHtml(x.start_date||"—")+' • End: '+escapeHtml(x.end_date||"Not specified")+'</p></article>';}).join(""):'<p class="empty-state">No group affiliations are recorded for this member.</p>';
  if(canManageMembership||canApproveMembership){
@@ -2745,10 +2755,19 @@ async function initializeReportsPanel(){
  const {data:permissions,error:permissionError}=await supabaseClient.rpc("get_my_vdc_permissions",{target_vdc_id:currentVdcId});
  if(permissionError){tab.hidden=true;if(quick)quick.hidden=true;message.textContent="Report permissions could not be checked: "+permissionError.message;return;}
  reportCanView=(permissions||[]).some(p=>p.permission_code==="view_reports");
- reportCanSecretaryReview=currentRoleCodes.has("secretary_general");
- reportCanChairReview=currentRoleCodes.has("chairperson");
  tab.hidden=!reportCanView;if(quick)quick.hidden=!reportCanView;
  if(!reportCanView){message.textContent="Your account does not have permission to view VDC reports.";return;}
+ // Re-read role codes at the point report actions are prepared.
+ const {data:reportRoleRows,error:reportRoleError}=await supabaseClient.rpc(
+  "get_my_vdc_role_codes",{target_vdc_id:currentVdcId}
+ );
+ if(reportRoleError){
+  message.textContent="Your report access is available, but officer review roles could not be verified: "+reportRoleError.message;
+  return;
+ }
+ currentRoleCodes=new Set(Array.isArray(reportRoleRows)?reportRoleRows.map(row=>row.role_code).filter(Boolean):[]);
+ reportCanSecretaryReview=currentRoleCodes.has("secretary_general");
+ reportCanChairReview=currentRoleCodes.has("chairperson");
  const {data:account,error:accountError}=await supabaseClient.from("user_accounts").select("member_id").eq("id",currentUser.id).maybeSingle();
  if(accountError||!account?.member_id){message.textContent="Your approved VDC membership could not be verified. Report submission is unavailable.";return;}
  reportMemberId=account.member_id;
@@ -2797,7 +2816,12 @@ async function loadOfficerReports(){
    '<details><summary>Report action and version history ('+events.length+')</summary>'+events.map(e=>'<p class="hint">'+escapeHtml(new Date(e.occurred_at).toLocaleString())+' — '+escapeHtml(e.event_type.replaceAll("_"," "))+(e.event_note?': '+escapeHtml(e.event_note):"")+(e.report_snapshot?.report_data?.summary?'<br><small>Version summary: '+escapeHtml(e.report_snapshot.report_data.summary)+'</small>':'')+'</p>').join("")+'</details>'+
    '<div class="button-row">'+editAction+submitAction+secretaryActions+chairActions+'</div></article>';
  }).join(""):'<p class="hint">No VDC officer reports have been submitted or saved yet.</p>';
- message.textContent=reportRows.length+" report(s) available to this account. Drafts remain editable by their author; submitted records retain their review history.";
+ const pendingSecretaryReviews=reportRows.filter(r=>r.status==="submitted").length;
+ const pendingChairAcknowledgements=reportRows.filter(r=>r.status==="under_review").length;
+ message.textContent=reportRows.length+" report(s) available to this account. "+
+  (reportCanSecretaryReview?"Secretary General review access confirmed; "+pendingSecretaryReviews+" report(s) awaiting review. ":
+   reportCanChairReview?"Chairperson review access confirmed; "+pendingChairAcknowledgements+" report(s) awaiting acknowledgement. ":"")+
+  "Drafts remain editable by their author; submitted records retain their review history.";
 }
 function editOfficerReport(id){
  const r=reportRows.find(x=>x.id===id);if(!r||r.created_by!==currentUser.id||!["draft","needs_clarification"].includes(r.status))return;
