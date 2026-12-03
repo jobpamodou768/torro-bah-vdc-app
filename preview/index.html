@@ -7,7 +7,7 @@
   <meta name="description" content="Village Development Committee management and records platform">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/torro-bah-vdc-icon.svg">
-  <link rel="stylesheet" href="styles-v59.css">
+  <link rel="stylesheet" href="styles-v60.css">
   <title>Torro Bah VDC</title>
 </head>
 <body>
@@ -72,8 +72,16 @@
           <p class="eyebrow">SIGNED-IN ACCOUNT</p>
           <span class="signed-in-status">Account session</span>
         </div>
-        <strong id="signedInName" class="signed-in-name">Loading your name…</strong>
-        <div class="signed-in-role-line"><span class="signed-in-role-label">VDC role assignments</span><div id="signedInRoles" class="signed-in-roles">Checking assigned roles…</div></div>
+        <div class="signed-in-member-summary">
+          <div class="signed-in-photo-wrap">
+            <img id="signedInPhoto" class="signed-in-member-photo" alt="Signed-in VDC member photograph" hidden>
+            <span id="signedInPhotoPlaceholder" class="signed-in-member-photo-placeholder" aria-hidden="true">👤</span>
+          </div>
+          <div class="signed-in-member-copy">
+            <strong id="signedInName" class="signed-in-name">Loading your name…</strong>
+            <div class="signed-in-role-line"><span class="signed-in-role-label">VDC role assignments</span><div id="signedInRoles" class="signed-in-roles">Checking assigned roles…</div></div>
+          </div>
+        </div>
       </section>
       <div class="notice warning">
         <strong>PREVIEW TEST ENVIRONMENT:</strong> Use test accounts and fictional test data only. Do not enter real VDC financial transactions or confidential personal information.
@@ -999,7 +1007,7 @@ window.addEventListener("unhandledrejection", function(event) {
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
 <script src="qrcode-generator.js"></script>
 <script src="qr-canvas-adapter.js"></script>
-<script defer src="app-v78.js"
+<script defer src="app-v79.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
 
