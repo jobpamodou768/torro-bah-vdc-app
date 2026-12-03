@@ -7,7 +7,7 @@
   <meta name="description" content="Village Development Committee management and records platform">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/torro-bah-vdc-icon.svg">
-  <link rel="stylesheet" href="styles-v56.css">
+  <link rel="stylesheet" href="styles-v57.css">
   <title>Torro Bah VDC</title>
 </head>
 <body>
@@ -59,6 +59,10 @@
   </section>
 
   <main class="shell" id="appShell" hidden>
+    <section id="actionFeedbackBanner" class="action-feedback-banner" data-state="success" hidden role="status" aria-live="polite">
+      <div id="actionFeedbackText" class="feedback-copy"></div>
+      <button type="button" id="dismissActionFeedback" aria-label="Dismiss confirmation">Dismiss</button>
+    </section>
     <section class="welcome">
       <p class="eyebrow">VILLAGE DEVELOPMENT COMMITTEE</p>
       <h1>Management Dashboard</h1>
@@ -122,6 +126,14 @@
         <img class="identity-mark identity-mark-image" src="assets/torro-bah-vdc-icon.svg" alt="Torro Bah VDC emblem">
       </div>
 
+      <section id="dashboardVacancyNotificationsCard" hidden aria-labelledby="dashboardNotificationsTitle">
+        <div class="dashboard-notification-heading">
+          <h3 id="dashboardNotificationsTitle">Important notifications</h3>
+          <span id="dashboardVacancyNotificationsCount" class="dashboard-notification-count">New</span>
+        </div>
+        <p class="hint">Recent notices sent to your VDC account. Important updates appear here as soon as you sign in.</p>
+        <div id="dashboardVacancyNotificationsList" class="records-list"></div>
+      </section>
       <div class="section-heading">
         <div>
           <p class="eyebrow">QUICK ACCESS</p>
@@ -927,7 +939,7 @@ window.addEventListener("unhandledrejection", function(event) {
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
 <script src="qrcode-generator.js"></script>
 <script src="qr-canvas-adapter.js"></script>
-<script defer src="app-v67.js"
+<script defer src="app-v68.js
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
 
