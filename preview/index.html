@@ -7,7 +7,7 @@
   <meta name="description" content="Village Development Committee management and records platform">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/torro-bah-vdc-icon.svg">
-  <link rel="stylesheet" href="styles-v58.css">
+  <link rel="stylesheet" href="styles-v59.css">
   <title>Torro Bah VDC</title>
 </head>
 <body>
@@ -114,6 +114,7 @@
         <div class="nav-group-links">
           <button class="tab" data-tab="workspace">Officer toolkit</button>
           <button class="tab" data-tab="records">Saved records</button>
+          <button class="tab" data-tab="documents" id="documentsTab" hidden>Document Management</button>
         </div>
       </details>
       <details class="nav-group">
@@ -736,6 +737,45 @@
       <div id="recordsList" class="records-list"></div>
     </section>
 
+
+    <section id="documents" class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">INSTITUTIONAL RECORDS</p><h2>Document Management</h2><p class="muted">A secure register for official VDC documents and supporting files.</p></div>
+      </div>
+      <div class="notice warning"><strong>Preview safeguard:</strong> Use fictional test files only. The document store is private, but this Preview is still under testing. Do not upload confidential personal, legal or financial originals.</div>
+      <p id="documentsMessage" class="hint" role="status">Checking access...</p>
+      <section id="documentsMenuSection" class="document-menu-section">
+        <div class="quick-grid">
+          <button type="button" class="quick-card" data-document-page="register"><span class="quick-icon">▤</span><strong>Document Register</strong><small>Search and open registered documents</small></button>
+          <button type="button" class="quick-card" data-document-page="upload"><span class="quick-icon">＋</span><strong>Upload a document</strong><small>Add an official file to the private register</small></button>
+        </div>
+        <p id="documentsUploadAccessNote" class="hint"></p>
+        <div class="notice"><strong>Records protection:</strong> Registered originals cannot be edited or deleted through this module. A corrected or updated document must be uploaded as a separate record. Approval workflows and formal version history will be added in a later stage.</div>
+      </section>
+      <section id="documentsRegisterSection" hidden>
+        <div class="section-heading"><div><h3>Document Register</h3><p id="documentsCount" class="hint">Loading…</p></div><button type="button" class="secondary" data-document-back>Back to Document Management</button></div>
+        <div class="form-grid">
+          <div class="field"><label for="documentsSearch">Search documents</label><input id="documentsSearch" type="search" placeholder="Title, filename or description"></div>
+          <div class="field"><label for="documentsCategoryFilter">Filter by category</label><select id="documentsCategoryFilter"><option value="">All categories</option><option value="constitution">Constitution</option><option value="governance_policy">Governance policy / code</option><option value="meeting_minutes">Meeting minutes</option><option value="meeting_attendance">Meeting attendance</option><option value="resolution">Approved resolution</option><option value="correspondence_incoming">Incoming correspondence</option><option value="correspondence_outgoing">Outgoing correspondence</option><option value="project_proposal">Project proposal</option><option value="project_agreement">Project agreement</option><option value="project_report">Project report</option><option value="project_supporting">Project supporting document</option><option value="procurement_document">Procurement document</option><option value="asset_record">Asset record</option><option value="stakeholder_document">Stakeholder document</option><option value="general_record">General VDC record</option><option value="invoice">Invoice</option><option value="quotation">Quotation</option><option value="payment_voucher">Payment voucher</option><option value="receipt">Receipt</option><option value="delivery_note">Delivery note</option><option value="completion_certificate">Completion certificate</option><option value="bank_deposit_slip">Bank deposit slip</option><option value="withdrawal_evidence">Withdrawal evidence</option><option value="transfer_confirmation">Transfer confirmation</option><option value="approval_evidence">Financial approval evidence</option><option value="construction_document">Construction document</option><option value="code_of_conduct">Code of conduct</option><option value="other">Other</option></select></div>
+        </div>
+        <div id="documentsList" class="records-list"></div>
+      </section>
+      <section id="documentsUploadSection" hidden>
+        <div class="section-heading"><div><h3>Upload a document</h3><p class="hint">Allowed files: PDF, JPG, PNG, Word, Excel and TXT. Maximum 15 MB.</p></div><button type="button" class="secondary" data-document-back>Back to Document Management</button></div>
+        <form id="vdcDocumentUploadForm" class="record-form">
+          <div class="form-grid">
+            <div class="field full"><label for="vdcDocumentTitle">Document title *</label><input id="vdcDocumentTitle" required minlength="3" maxlength="200" placeholder="e.g. Torro Bah VDC Constitution"></div>
+            <div class="field"><label for="vdcDocumentCategory">Document category *</label><select id="vdcDocumentCategory" required><option value="constitution">Constitution</option><option value="governance_policy">Governance policy / code</option><option value="meeting_minutes">Meeting minutes</option><option value="meeting_attendance">Meeting attendance</option><option value="resolution">Approved resolution</option><option value="correspondence_incoming">Incoming correspondence</option><option value="correspondence_outgoing">Outgoing correspondence</option><option value="project_proposal">Project proposal</option><option value="project_agreement">Project agreement</option><option value="project_report">Project report</option><option value="project_supporting">Project supporting document</option><option value="procurement_document">Procurement document</option><option value="asset_record">Asset record</option><option value="stakeholder_document">Stakeholder document</option><option value="general_record">General VDC record</option><option value="invoice">Invoice</option><option value="quotation">Quotation</option><option value="payment_voucher">Payment voucher</option><option value="receipt">Receipt</option><option value="delivery_note">Delivery note</option><option value="completion_certificate">Completion certificate</option><option value="bank_deposit_slip">Bank deposit slip</option><option value="withdrawal_evidence">Withdrawal evidence</option><option value="transfer_confirmation">Transfer confirmation</option><option value="approval_evidence">Financial approval evidence</option><option value="construction_document">Construction document</option><option value="code_of_conduct">Code of conduct</option><option value="other">Other</option></select></div>
+            <div class="field"><label for="vdcDocumentDate">Document date</label><input id="vdcDocumentDate" type="date"></div>
+            <div class="field full"><label for="vdcDocumentDescription">Description / reference details</label><textarea id="vdcDocumentDescription" rows="3" maxlength="3000" placeholder="Briefly describe the document and its purpose."></textarea></div>
+            <div class="field full"><label for="vdcDocumentFile">Select file *</label><input id="vdcDocumentFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt" required></div>
+          </div>
+          <p id="vdcDocumentUploadMessage" class="hint" role="status"></p>
+          <div class="form-actions"><button type="submit" class="primary">Review & upload document</button></div>
+        </form>
+      </section>
+    </section>
+
     <section id="about" class="panel">
       <p class="eyebrow">PROJECT INFORMATION</p>
       <h2>About this prototype</h2>
@@ -959,7 +999,7 @@ window.addEventListener("unhandledrejection", function(event) {
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
 <script src="qrcode-generator.js"></script>
 <script src="qr-canvas-adapter.js"></script>
-<script defer src="app-v75.js"
+<script defer src="app-v76.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
 
