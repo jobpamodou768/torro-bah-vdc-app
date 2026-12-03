@@ -7,7 +7,7 @@
   <meta name="description" content="Village Development Committee management and records platform">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/torro-bah-vdc-icon.svg">
-  <link rel="stylesheet" href="styles-v57.css">
+  <link rel="stylesheet" href="styles-v58.css">
   <title>Torro Bah VDC</title>
 </head>
 <body>
@@ -657,6 +657,13 @@
         <button type="button" id="refreshOfficerReportsBtn" class="secondary">Refresh</button>
       </div>
       <p id="reportsMessage" class="notice" role="status">Checking report access...</p>
+      <div id="reportHubMenu" class="report-hub-grid" aria-label="Officer report options">
+        <button type="button" class="report-hub-card" data-report-page="prepare"><span class="report-hub-icon">＋</span><strong>Prepare an officer activity report</strong><small>Open the form to create or continue a report draft.</small></button>
+        <button type="button" class="report-hub-card" data-report-page="register"><span class="report-hub-icon">▤</span><strong>Officer report register</strong><small>View saved reports, submission status and available review actions.</small></button>
+      </div>
+
+      <div id="reportPreparePage" class="report-subpage" hidden>
+        <button type="button" class="secondary report-back-button" data-report-back>← Back to Office Reports</button>
       <section id="officerReportComposer" class="appointment-workspace" hidden>
         <div class="appointment-section-heading"><span class="step-number">1</span><div><h3 id="reportComposerTitle">Prepare an officer activity report</h3><p>Save a draft first, or review the complete details before submitting it to the Secretary General.</p></div></div>
         <form id="officerReportForm" class="record-form">
@@ -682,10 +689,14 @@
           <p class="hint">Submitted reports cannot be silently edited or deleted. If clarification is requested, the author can revise and resubmit; the event history is retained.</p>
         </form>
       </section>
+      </div>
+      <div id="reportRegisterPage" class="report-subpage" hidden>
+        <button type="button" class="secondary report-back-button" data-report-back>← Back to Office Reports</button>
       <section class="appointment-workspace">
-        <div class="appointment-section-heading"><span class="step-number">2</span><div><h3>VDC officer report register</h3><p>Reports are shown according to your VDC role and report classification. Restricted reports have additional access controls.</p></div></div>
+        <div class="appointment-section-heading"><span class="step-number">1</span><div><h3>VDC officer report register</h3><p>Reports are shown according to your VDC role and report classification. Restricted reports have additional access controls.</p></div></div>
         <div id="officerReportsList" class="records-list"></div>
       </section>
+      </div>
     </section>
 
     <section id="workspace" class="panel">
@@ -939,7 +950,7 @@ window.addEventListener("unhandledrejection", function(event) {
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
 <script src="qrcode-generator.js"></script>
 <script src="qr-canvas-adapter.js"></script>
-<script defer src="app-v68.js"
+<script defer src="app-v69.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
 
