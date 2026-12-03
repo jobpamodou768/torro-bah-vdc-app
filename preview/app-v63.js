@@ -656,12 +656,22 @@ async function reviewOfficerPositionApplication(id,decision,button){
  finishAction(button,"success","Application status updated: "+data+".");
  await Promise.all([loadOfficerPositionApplications(),loadOfficerVacancies()]);
 }
-$("#officerVacancyForm").addEventListener("submit",createOfficerVacancy);
-$("#vacancyPositionType").addEventListener("change",()=>{const custom=$("#vacancyPositionType").value==="custom";$("#vacancyStandardRoleField").hidden=custom;$("#vacancyCustomPositionField").hidden=!custom;$("#vacancyRole").required=!custom;$("#vacancyCustomPosition").required=custom;});
-$("#officerVacanciesList").addEventListener("click",e=>{const b=e.target.closest("[data-apply-officer-vacancy]");if(b)openOfficerPositionApplication(b.dataset.applyOfficerVacancy);});
-$("#officerPositionApplyForm").addEventListener("submit",submitOfficerPositionApplication);
-$("#officerPositionApplyClose").addEventListener("click",()=>$("#officerPositionApplyDialog").close());
-$("#officerPositionApplicationsList").addEventListener("click",e=>{const b=e.target.closest("[data-review-position-app]");if(b)reviewOfficerPositionApplication(b.dataset.reviewPositionApp,b.dataset.positionDecision,b);});
+function bindOfficerOpportunityEvents(){
+ const vacancyForm=$("#officerVacancyForm");
+ if(vacancyForm)vacancyForm.addEventListener("submit",createOfficerVacancy);
+ const positionType=$("#vacancyPositionType");
+ if(positionType)positionType.addEventListener("change",()=>{const custom=positionType.value==="custom";$("#vacancyStandardRoleField").hidden=custom;$("#vacancyCustomPositionField").hidden=!custom;$("#vacancyRole").required=!custom;$("#vacancyCustomPosition").required=custom;});
+ const vacancyList=$("#officerVacanciesList");
+ if(vacancyList)vacancyList.addEventListener("click",e=>{const b=e.target.closest("[data-apply-officer-vacancy]");if(b)openOfficerPositionApplication(b.dataset.applyOfficerVacancy);});
+ const applyForm=$("#officerPositionApplyForm");
+ if(applyForm)applyForm.addEventListener("submit",submitOfficerPositionApplication);
+ const applyClose=$("#officerPositionApplyClose");
+ if(applyClose)applyClose.addEventListener("click",()=>$("#officerPositionApplyDialog").close());
+ const applicationList=$("#officerPositionApplicationsList");
+ if(applicationList)applicationList.addEventListener("click",e=>{const b=e.target.closest("[data-review-position-app]");if(b)reviewOfficerPositionApplication(b.dataset.reviewPositionApp,b.dataset.positionDecision,b);});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindOfficerOpportunityEvents,{once:true});
+else bindOfficerOpportunityEvents();
 
 
 // MEMBERSHIP & OFFICERS
