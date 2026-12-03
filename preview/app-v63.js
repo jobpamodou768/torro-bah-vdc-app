@@ -448,7 +448,7 @@ async function openUserAccount(user) {
     console.error("VDC context initialisation failed", error);
   }
   populateRoles();
-  if (opportunityStatus) opportunityStatus.textContent = "Step 2 of 3: checking officer opportunity access...";
+  if (opportunityStatus && currentVdcId) opportunityStatus.textContent = "Step 2 of 3: checking officer opportunity access...";
   try {
     await Promise.race([
       initializeOfficerOpportunities(),
@@ -538,7 +538,7 @@ let currentVdcMemberId=null, currentOfficerVacancyId=null, officerVacancies=[], 
 let canManageOfficerVacancies=false, canReviewOfficerApplications=false;
 async function initializeOfficerOpportunities(){
  const message=$("#officerOpportunitiesMessage");
- if(!currentVdcId){message.textContent="Your approved VDC membership could not be identified. Officer opportunities are unavailable.";return;}
+ if(!currentVdcId){if(message.textContent.startsWith("Step 1 of 3:"))message.textContent="Your approved VDC membership could not be identified. Officer opportunities are unavailable.";return;}
  const {data:account,error:accountError}=await supabaseClient.from("user_accounts").select("member_id").eq("id",currentUser.id).maybeSingle();
  if(accountError||!account?.member_id){message.textContent="This login is not linked to an approved VDC member account. You can view opportunities only after your membership is linked.";return;}
  currentVdcMemberId=account.member_id;
