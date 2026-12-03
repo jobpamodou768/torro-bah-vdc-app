@@ -3576,11 +3576,12 @@ $("#resetPasswordForm").addEventListener("submit", async event => {
 
 
 // DOCUMENT MANAGEMENT — private VDC file register
-let documentsCanManage=false,documentsCanView=false;
+let documentsCanManage=false,documentsCanView=false,documentsCanViewAll=false;
 let vdcDocuments=[];
 
 const vdcDocumentCategories=[
  ["constitution","Constitution"],
+ ["disciplinary_procedure","Disciplinary procedure"],
  ["governance_policy","Governance policy / code"],
  ["meeting_minutes","Meeting minutes"],
  ["meeting_attendance","Meeting attendance"],
@@ -3632,7 +3633,7 @@ document.querySelectorAll("[data-document-back]").forEach(button=>
 
 async function initializeDocumentsPanel(){
  const tab=$("#documentsTab"),message=$("#documentsMessage");
- documentsCanManage=false;documentsCanView=false;
+ documentsCanManage=false;documentsCanView=false;documentsCanViewAll=false;
  if(!tab||!message)return;
  tab.hidden=true;
  if(!currentVdcId||!currentUser){message.textContent="Your VDC membership could not be identified. Documents are unavailable.";return;}
@@ -3641,7 +3642,8 @@ async function initializeDocumentsPanel(){
  if(error){message.textContent="Document permissions could not be checked: "+error.message;return;}
  const granted=new Set((permissionRows||[]).map(row=>row.permission_code));
  documentsCanManage=granted.has("manage_documents");
- documentsCanView=documentsCanManage||granted.has("view_documents");
+ documentsCanViewAll=documentsCanManage||granted.has("view_documents");
+ documentsCanView=documentsCanViewAll||granted.has("view_member_governance_documents");
  if(!documentsCanView){
   message.textContent="Your account does not currently have permission to access the VDC document register.";
   return;
@@ -3651,11 +3653,15 @@ async function initializeDocumentsPanel(){
  if(uploadButton)uploadButton.hidden=!documentsCanManage;
  $("#documentsUploadAccessNote").textContent=documentsCanManage
   ?"Secretary General access: you can upload and register official documents. Registered originals cannot be replaced or deleted."
-  :"Chairperson access: read-only. You can search, open and download registered documents, but cannot upload or change records.";
+  :documentsCanViewAll
+   ?"Authorised officer access: read-only. You can search, open and download documents allowed by your role, but cannot upload or change records."
+   :"Approved member access: read-only for the Constitution, Code of Conduct, governance policies, approved resolutions and disciplinary procedures. Confidential case files, financial records and internal operational documents remain restricted.";
  await loadVdcDocuments();
  message.textContent=documentsCanManage
   ?"Secure document register ready. You may manage uploads; registered originals remain protected."
-  :"Secure document register ready in read-only mode.";
+  :documentsCanViewAll
+   ?"Secure document register ready in authorised read-only mode."
+   :"General governance documents are ready in approved-member read-only mode.";
  setDocumentsSubpage("menu");
 }
 
