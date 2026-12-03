@@ -871,7 +871,7 @@ async function loadMembershipRoles(){
  $("#appointmentCustomPosition").innerHTML=membershipCustomPositions.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.position_name)+'</option>').join("")||'<option value="">No additional positions available</option>';
 }
 async function loadOfficerAssignments(){
- const {data,error}=await supabaseClient.from("vdc_officer_appointments").select("id,member_id,role_id,custom_position_id,source_vacancy_id,start_date,end_date,appointment_reference,notes,status,appointed_by,appointed_at,approved_by,approved_at,approval_notes,roles(role_name,role_code),vdc_custom_positions(position_name),members(full_name,membership_id),vdc_officer_vacancies(position_title)").eq("vdc_id",currentVdcId).order("appointed_at",{ascending:false});
+ const {data,error}=await supabaseClient.from("vdc_officer_appointments").select("id,member_id,role_id,custom_position_id,source_vacancy_id,start_date,end_date,appointment_reference,notes,status,appointed_by,appointed_at,approved_by,approved_at,approval_notes,record_scope,roles(role_name,role_code),vdc_custom_positions(position_name),members(full_name,membership_id),vdc_officer_vacancies(position_title)").eq("vdc_id",currentVdcId).order("appointed_at",{ascending:false});
  if(error){$("#officerPendingList").innerHTML='<p class="empty-state">Officer appointments could not be loaded: '+escapeHtml(error.message)+'</p>';return;}
  membershipAppointmentRequests=data||[];
  const pending=membershipAppointmentRequests.filter(x=>x.status==="pending"),history=membershipAppointmentRequests.filter(x=>x.status!=="pending");
@@ -879,7 +879,9 @@ async function loadOfficerAssignments(){
   const name=x.members?.full_name||"Member record unavailable";
   const role=x.roles?.role_name||x.vdc_custom_positions?.position_name||"Position unavailable";
   const mayDecide=canApproveMembership&&x.appointed_by!==currentUser?.id;
-  return '<article class="record-card"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(role)+' • '+escapeHtml(x.status.toUpperCase())+'</small><p class="hint">Membership ID: '+escapeHtml(x.members?.membership_id||"Not available")+' • Start: '+escapeHtml(x.start_date||"—")+' • End: '+escapeHtml(x.end_date||"No end date")+'</p>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+(x.status==="pending"&&mayDecide?'<button type="button" class="secondary" data-review-appointment="'+escapeHtml(x.id)+'">Review full appointment</button>':'<button type="button" class="secondary" data-review-appointment="'+escapeHtml(x.id)+'">View appointment record</button>')+'</article>';
+  const scopeLabel=x.record_scope==="official"?"OFFICIAL VDC RECORD":"PREVIEW TEST — NOT OFFICIAL";
+  const statusLabel=x.record_scope==="official"?x.status.toUpperCase():"TEST "+x.status.toUpperCase();
+  return '<article class="record-card"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(role)+' • '+escapeHtml(scopeLabel)+' • '+escapeHtml(statusLabel)+'</small><p class="hint">Membership ID: '+escapeHtml(x.members?.membership_id||"Not available")+' • Start: '+escapeHtml(x.start_date||"—")+' • End: '+escapeHtml(x.end_date||"No end date")+'</p>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+(x.status==="pending"&&mayDecide?'<button type="button" class="secondary" data-review-appointment="'+escapeHtml(x.id)+'">Review full appointment</button>':'<button type="button" class="secondary" data-review-appointment="'+escapeHtml(x.id)+'">View appointment record</button>')+'</article>';
  };
  $("#officerPendingList").innerHTML=pending.length?pending.map(render).join(""):'<p class="empty-state">No officer appointments are awaiting approval.</p>';
  $("#officerHistoryList").innerHTML=history.length?history.map(render).join(""):'<p class="empty-state">No completed appointment history is recorded.</p>';
@@ -887,20 +889,20 @@ async function loadOfficerAssignments(){
 function openOfficerAppointmentReview(id){
  const x=membershipAppointmentRequests.find(row=>row.id===id);if(!x)return;
  const role=x.roles?.role_name||x.vdc_custom_positions?.position_name||"Position unavailable";
- const rows=[["Member",x.members?.full_name],["Membership ID",x.members?.membership_id],["Position",role],["Position type",x.role_id?"Standard system role":"Additional VDC position"],["Linked vacancy",x.vdc_officer_vacancies?.position_title||"Not linked to a published vacancy"],["Start date",x.start_date],["End date",x.end_date||"No end date"],["Appointment reference",x.appointment_reference],["Appointment notes",x.notes],["Submitted",x.appointed_at?new Date(x.appointed_at).toLocaleString():"—"],["Status",x.status],["Decision date",x.approved_at?new Date(x.approved_at).toLocaleString():"—"],["Decision notes",x.approval_notes]];
+ const rows=[["Member",x.members?.full_name],["Membership ID",x.members?.membership_id],["Position",role],["Position type",x.role_id?"Standard system role":"Additional VDC position"],["Linked vacancy",x.vdc_officer_vacancies?.position_title||"Not linked to a published vacancy"],["Start date",x.start_date],["End date",x.end_date||"No end date"],["Appointment reference",x.appointment_reference],["Appointment notes",x.notes],["Record classification",x.record_scope==="official"?"Official VDC appointment":"PREVIEW / TEST — NOT an official VDC appointment"],["Submitted",x.appointed_at?new Date(x.appointed_at).toLocaleString():"—"],["Status",x.record_scope==="official"?x.status:"TEST "+x.status],["Decision date",x.approved_at?new Date(x.approved_at).toLocaleString():"—"],["Decision notes",x.approval_notes]];
  $("#officerAppointmentReviewDetails").innerHTML=rows.map(([k,v])=>'<div><small>'+escapeHtml(k)+'</small><strong>'+escapeHtml(v||"—")+'</strong></div>').join("");
  const mayDecide=x.status==="pending"&&canApproveMembership&&x.appointed_by!==currentUser?.id;
  $("#officerAppointmentReviewComments").value="";
  $("#officerAppointmentReviewComments").hidden=!mayDecide;
  $("#officerAppointmentReviewDecisionActions").hidden=!mayDecide;$("#officerAppointmentReviewDecisionButtons").hidden=!mayDecide;
- $("#officerAppointmentReviewMessage").textContent=x.status==="pending"?(mayDecide?"Check the member, position, dates and supporting reference before making an independent decision.":"This request is pending. Only an authorised officer other than the person who submitted it may decide."):"This is a historical appointment record. No further decision can be made.";
+ $("#officerAppointmentReviewMessage").textContent=x.record_scope!=="official"?(x.status==="pending"?(mayDecide?"PREVIEW TEST ONLY: review this sample request to test the approval workflow. It cannot create an official VDC appointment.":"This preview request is pending; only an authorised officer other than the submitter may test the decision."):"This is a historical PREVIEW / TEST record. Its decision tested the workflow and is not an official VDC appointment."):(x.status==="pending"?(mayDecide?"Check the member, position, dates and supporting reference before making an independent decision.":"This request is pending. Only an authorised officer other than the person who submitted it may decide."):"This is a historical official appointment record. No further decision can be made.");
  $("#officerAppointmentReviewDialog").dataset.appointmentId=id;
  $("#officerAppointmentReviewDialog").showModal();
 }
 
 function getMemberCardPosition(memberId){
  const today=new Date().toISOString().slice(0,10);
- const row=membershipAppointmentRequests.find(x=>x.member_id===memberId&&x.status==="approved"&&(!x.start_date||x.start_date<=today)&&(!x.end_date||x.end_date>=today));
+ const row=membershipAppointmentRequests.find(x=>x.member_id===memberId&&x.record_scope==="official"&&x.status==="approved"&&(!x.start_date||x.start_date<=today)&&(!x.end_date||x.end_date>=today));
  return row?.roles?.role_name||row?.vdc_custom_positions?.position_name||"VDC Member";
 }
 function renderMembershipCardList(){
@@ -1109,7 +1111,7 @@ async function openMembershipProfile(memberId){
  $("#memberProfileResidence").innerHTML=field("Residential status",member.residential_status)+field("Current village / town / city",member.current_residence)+field("District",member.residence_district)+field("Region",member.residence_region)+field("Country",member.residence_country)+field("Connection to Torro Bah",member.village_connection);
  $("#memberProfileMembership").innerHTML=field("Membership number",member.membership_id)+field("Category",String(member.category||"").replace(/_/g," "))+field("Status",member.status)+field("Registration date",member.registration_date);
  const appointments=membershipAppointmentRequests.filter(x=>x.member_id===memberId);
- $("#memberProfilePositions").innerHTML=appointments.length?appointments.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.roles?.role_name||x.vdc_custom_positions?.position_name||"Position unavailable")+'</strong><small>'+escapeHtml(x.status)+' • '+escapeHtml(x.start_date||"Date unavailable")+(x.end_date?" to "+escapeHtml(x.end_date):"")+'</small>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+(x.approval_notes?'<p>'+escapeHtml(x.approval_notes)+'</p>':'')+'</article>').join(""):'<p class="empty-state">No officer appointments are recorded for this member.</p>';
+ $("#memberProfilePositions").innerHTML=appointments.length?appointments.map(x=>'<article class="record-card"><strong>'+escapeHtml(x.roles?.role_name||x.vdc_custom_positions?.position_name||"Position unavailable")+'</strong><small>'+escapeHtml(x.record_scope==="official"?x.status.toUpperCase():"PREVIEW TEST — NOT OFFICIAL • "+x.status.toUpperCase())+' • '+escapeHtml(x.start_date||"Date unavailable")+(x.end_date?" to "+escapeHtml(x.end_date):"")+'</small>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+(x.approval_notes?'<p>'+escapeHtml(x.approval_notes)+'</p>':'')+'</article>').join(""):'<p class="empty-state">No officer appointments are recorded for this member.</p>';
  const groupRows=vdcGroupMemberships.filter(x=>x.member_id===memberId);
  $("#memberProfileGroups").innerHTML=groupRows.length?groupRows.map(x=>{const g=vdcGroups.find(y=>y.id===x.group_id);return '<article class="record-card"><strong>'+escapeHtml(g?.group_name||"Group unavailable")+'</strong><small>'+escapeHtml(x.position||"Member")+' • '+escapeHtml(x.approval_status)+'</small><p class="hint">Start: '+escapeHtml(x.start_date||"—")+' • End: '+escapeHtml(x.end_date||"Not specified")+'</p></article>';}).join(""):'<p class="empty-state">No group affiliations are recorded for this member.</p>';
  if(canManageMembership||canApproveMembership){
@@ -1386,14 +1388,15 @@ async function submitOfficerAppointment(e){
  const roleId=type==="standard"?$("#appointmentRole").value:null;
  const customPositionId=type==="custom"?$("#appointmentCustomPosition").value:null;
  if(!memberId||(!roleId&&!customPositionId)){ $("#membershipMessage").textContent="Select an approved member and a valid position.";return; }
- const member=membershipMembers.find(m=>m.id===memberId), role=type==="standard"?membershipRoles.find(r=>r.id===roleId):membershipCustomPositions.find(p=>p.id===customPositionId); if(!confirmActionReview("Submit officer appointment",[["Member",member?.full_name||"Selected member"],["Position",role?.role_name||role?.position_name||"Selected position"],["Start date",$("#appointmentStartDate").value||today()],["End date",$("#appointmentEndDate").value],["Reference",$("#appointmentReference").value.trim()],["Notes",$("#appointmentNotes").value.trim()],["Next step","Independent approval is required; permissions are not activated before approval"]]))return;
+ const member=membershipMembers.find(m=>m.id===memberId), role=type==="standard"?membershipRoles.find(r=>r.id===roleId):membershipCustomPositions.find(p=>p.id===customPositionId); if(!confirmActionReview("Submit officer appointment",[["Member",member?.full_name||"Selected member"],["Position",role?.role_name||role?.position_name||"Selected position"],["Start date",$("#appointmentStartDate").value||today()],["End date",$("#appointmentEndDate").value],["Reference",$("#appointmentReference").value.trim()],["Notes",$("#appointmentNotes").value.trim()],["Record classification","PREVIEW TEST — NOT an official VDC appointment"],["Next step","Independent approval is required; preview approval will not activate an official role"]]))return;
   const btn=$("#officerAppointmentForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Submitting…"))return;
  try{
   const {error}=await supabaseClient.from("vdc_officer_appointments").insert({
    member_id:memberId,role_id:roleId,custom_position_id:customPositionId,vdc_id:currentVdcId,
    source_vacancy_id:$("#appointmentSourceVacancy").value||null,
    start_date:$("#appointmentStartDate").value||today(),end_date:$("#appointmentEndDate").value||null,
-   appointment_reference:$("#appointmentReference").value.trim()||null,notes:$("#appointmentNotes").value.trim()||null
+   appointment_reference:$("#appointmentReference").value.trim()||null,notes:$("#appointmentNotes").value.trim()||null,
+   record_scope:"preview_test"
   });
   if(error){$("#membershipMessage").textContent="Appointment request not saved: "+error.message;finishAction(btn,"error","Appointment not submitted. "+error.message);return;}
   $("#officerAppointmentForm").reset();$("#appointmentStartDate").value=today();$("#membershipMessage").textContent="Appointment submitted and is awaiting independent approval. No role permissions are activated until approval.";finishAction(btn,"success","Officer appointment submitted for independent approval.");await loadOfficerAssignments();
