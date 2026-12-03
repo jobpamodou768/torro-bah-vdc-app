@@ -418,6 +418,10 @@
         <div class="appointment-section-heading"><span class="step-number">2</span><div><h3>Published vacancies</h3><p>Only open vacancies within their application dates can receive applications.</p></div></div>
         <div id="officerVacanciesList" class="records-list"></div>
       </section>
+      <section class="appointment-workspace">
+        <div class="appointment-section-heading"><span class="step-number">3</span><div><h3>Vacancy notifications</h3><p>In-app notices for vacancies published to approved VDC members.</p></div></div>
+        <div id="officerVacancyNotificationsList" class="records-list"><p class="empty-state">Loading vacancy notifications...</p></div>
+      </section>
       <section id="officerApplicationsReviewSection" class="appointment-workspace" hidden>
         <div class="appointment-section-heading"><span class="step-number">3</span><div><h3>Applications received</h3><p>Review applications independently. Selection does not itself appoint an officer or grant system permissions.</p></div></div>
         <div id="officerPositionApplicationsList" class="records-list"></div>
@@ -922,7 +926,7 @@ window.addEventListener("unhandledrejection", function(event) {
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
 <script src="qrcode-generator.js"></script>
 <script src="qr-canvas-adapter.js"></script>
-<script src="app-v64.js"
+<script src="app-v65.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 
 
