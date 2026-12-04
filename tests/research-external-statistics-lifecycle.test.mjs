@@ -147,7 +147,7 @@ test("statistical comparisons require approved, genuinely comparable observation
 
 const comparisonSqlPath = new URL("../docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql", import.meta.url);
 const comparisonSqlSource = await readFile(comparisonSqlPath, "utf8");
-const comparisonSql = comparisonSqlSource.replace(/--[^\\n]*/g, " ").replace(/\\s+/g, " ").toLowerCase();
+const comparisonSql = comparisonSqlSource.replace(/--[^\n]*/g, " ").replace(/\s+/g, " ").toLowerCase();
 
 test("comparison metadata is submitter-controlled before review and fully audited", () => {
   assert.match(comparisonSql, /canonical_unit_code text/);
