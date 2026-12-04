@@ -172,6 +172,13 @@ test("respondent privacy lifecycle supports withdrawal, scheduled retention and 
   assert.match(withdrawal, /delete from public\.research_responses/);
   assert.match(withdrawal, /delete from public\.research_sensitive_responses/);
   assert.match(withdrawal, /consent_withdrawal/);
+  const createIdentity = sql.slice(
+    sql.indexOf("create or replace function public.research_create_private_respondent"),
+    sql.indexOf("create or replace function public.research_read_private_respondent")
+  );
+  assert.match(createIdentity, /consent_questionnaire_version_id/);
+  assert.match(createIdentity, /consent_text_snapshot/);
+  assert.match(createIdentity, /consent_text_must_match_published_study_questionnaire/);
   const anonymise = sql.slice(
     sql.indexOf("create or replace function public.research_anonymise_expired_respondent"),
     sql.indexOf("-- validate response json")
