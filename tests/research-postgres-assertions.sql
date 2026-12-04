@@ -299,5 +299,5 @@ begin
   if not exists (select 1 from public.research_interviews where id=v_interview_id and status='verified') then
     raise exception 'Interview did not reach verified state';
   end if;
-end $;
+end $$;
 reset role;
