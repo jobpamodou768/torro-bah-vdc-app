@@ -1,0 +1,168 @@
+/* Research, Statistics & Community Intelligence — interface foundation.
+ * This is a non-collecting UI prototype. It deliberately makes no database writes.
+ * The backend RPCs, permissions, consent workflow and encrypted offline store must
+ * be deployed and tested before enabling real fieldwork.
+ */
+(() => {
+  "use strict";
+  if (window.__torroResearchUiLoaded) return;
+  window.__torroResearchUiLoaded = true;
+
+  const catalog = [
+    ["population-demographics","Population / Demographics","Population structure, age ranges and population trends"],
+    ["households-families","Households / Families","Household composition, family size and living arrangements"],
+    ["ethnic-cultural","Ethnic / Cultural Composition","Voluntary, respectful cultural and language information"],
+    ["religion-institutions","Religion / Institutions","Optional information about religious institutions and services"],
+    ["education-literacy","Education / Literacy","School participation, educational attainment and literacy"],
+    ["employment-occupations","Employment / Occupations","Employment, skills, trades and livelihood activities"],
+    ["agriculture-livestock","Agriculture / Livestock","Farming, crops, livestock and agricultural constraints"],
+    ["health-welfare","Health / Welfare","Access to health services and community welfare needs"],
+    ["disability-inclusion","Disability / Inclusion","Accessibility and inclusion barriers; sensitive questions remain voluntary"],
+    ["housing-living","Housing / Living Conditions","Housing materials, facilities and household living conditions"],
+    ["water-sanitation","Water / Sanitation","Water sources, reliability, sanitation and hygiene"],
+    ["infrastructure-facilities","Infrastructure / Facilities","Roads, electricity, communications and public facilities"],
+    ["youth","Youth","Youth participation, skills, education and opportunities"],
+    ["women","Women","Women’s participation, livelihoods and development priorities"],
+    ["business-entrepreneurship","Business / Entrepreneurship","Businesses, services, employment and enterprise constraints"],
+    ["environment-resources","Environment / Natural Resources","Land, forests, natural resources and environmental concerns"],
+    ["community-organisations","Community Organisations","Associations, committees and community institutions"],
+    ["needs-priorities","Needs / Priorities","Community-identified needs and development priorities"],
+    ["village-assets","Village Assets / Resources","Shared assets, facilities, land and productive resources"],
+    ["project-impact","Development Project Impact","Project reach, outcomes, sustainability and community feedback"]
+  ];
+
+  const stylesheet = document.createElement("link");
+  stylesheet.rel = "stylesheet";
+  stylesheet.href = "research-v1.css";
+  document.head.appendChild(stylesheet);
+
+  const nav = document.querySelector(".app-navigation");
+  const shell = document.getElementById("appShell");
+  if (!nav || !shell || document.getElementById("research")) return;
+
+  const group = document.createElement("details");
+  group.className = "nav-group";
+  group.innerHTML = '<summary><span class="nav-group-icon">⌕</span><span><strong>Research & intelligence</strong><small>Surveys and community statistics</small></span><span class="nav-chevron">⌄</span></summary><div class="nav-group-links"><button class="tab" type="button" data-tab="research" id="researchTab">Research, statistics & surveys</button></div>';
+  const supportGroup = nav.querySelector(".nav-group:last-of-type");
+  nav.insertBefore(group, supportGroup || null);
+
+  const panel = document.createElement("section");
+  panel.id = "research";
+  panel.className = "panel research-panel";
+  panel.innerHTML = `
+    <div class="section-heading">
+      <div><p class="eyebrow">COMMUNITY INTELLIGENCE</p><h2>Research, Statistics & Community Intelligence</h2><p class="muted">A structured, ethical and VDC-controlled system for understanding community needs and development.</p></div>
+    </div>
+    <div class="research-safety" role="status">
+      <strong>Development preview — data collection is not enabled</strong>
+      <p>This interface is a design prototype. It does not collect, save, sync or publish community information. Real fieldwork stays locked until the database workflow, permissions, consent controls and encrypted offline storage pass security tests.</p>
+    </div>
+    <nav class="research-subnav" aria-label="Research sections">
+      <button type="button" class="active" data-research-page="overview">Overview</button>
+      <button type="button" data-research-page="catalogue">20 questionnaires</button>
+      <button type="button" data-research-page="fieldwork">Adaptive interview</button>
+      <button type="button" data-research-page="review">Review & approval</button>
+      <button type="button" data-research-page="statistics">Statistics</button>
+    </nav>
+    <section class="research-page" data-research-panel="overview">
+      <div class="research-stat-grid">
+        <article><strong>20</strong><span>Approved questionnaire areas</span></article>
+        <article><strong>5</strong><span>Respondent categories</span></article>
+        <article><strong>Offline</strong><span>Encrypted fieldwork planned</span></article>
+      </div>
+      <h3>How the module will work</h3>
+      <div class="research-flow">
+        <article><span>01</span><strong>Configure a study</strong><p>Choose approved questionnaires, study purpose, locations and field team.</p></article>
+        <article><span>02</span><strong>Conduct adaptive interviews</strong><p>Identify respondent type and relevant roles; show only applicable questions.</p></article>
+        <article><span>03</span><strong>Review and verify</strong><p>Independent review, correction and verification with a permanent event history.</p></article>
+        <article><span>04</span><strong>Approve and publish</strong><p>Approve findings separately from publishing disclosure-safe aggregate statistics.</p></article>
+      </div>
+      <h3>Respondent categories</h3>
+      <div class="research-chip-row"><span>Households</span><span>Individuals</span><span>Institutions</span><span>Businesses</span><span>Community groups</span></div>
+    </section>
+    <section class="research-page" data-research-panel="catalogue" hidden>
+      <div class="research-page-heading"><div><h3>Approved questionnaire catalogue</h3><p class="muted">The original 20 areas are retained. Individual questionnaires will receive version control, conditional logic and their own statistics.</p></div><span class="research-count">20 areas</span></div>
+      <div class="research-catalogue" id="researchCatalogue"></div>
+    </section>
+    <section class="research-page" data-research-panel="fieldwork" hidden>
+      <h3>Adaptive interview — interaction preview</h3>
+      <p class="muted">Try the branching concept with fictional selections only. Nothing entered here is stored or transmitted.</p>
+      <div class="research-preview-form">
+        <div class="field"><label for="researchRespondentType">Who is being interviewed?</label><select id="researchRespondentType"><option value="">Choose respondent category</option><option value="household">Household representative</option><option value="individual">Individual</option><option value="institution">Institution representative</option><option value="business">Business owner / representative</option><option value="community_group">Community group representative</option></select></div>
+        <div class="field"><label for="researchRole">Main occupation or role (fictional preview)</label><select id="researchRole"><option value="">Choose a role</option><option value="mason">Mason / construction worker</option><option value="farmer">Farmer</option><option value="trader">Trader / business owner</option><option value="teacher">Teacher / education worker</option><option value="health">Health worker</option><option value="student">Student / learner</option><option value="other">Other / multiple roles</option></select></div>
+        <div class="field"><label for="researchOtherRoles">Additional roles (optional)</label><input id="researchOtherRoles" maxlength="120" placeholder="e.g. farmer, mason, trader"></div>
+        <div class="research-adaptive-result" id="researchAdaptiveResult" aria-live="polite"><strong>Choose a respondent category to preview the interview path.</strong></div>
+      </div>
+      <p class="research-note">Real interviews will require informed consent before any answers can be submitted. Sensitive questions will be optional, purpose-limited and separately protected.</p>
+    </section>
+    <section class="research-page" data-research-panel="review" hidden>
+      <h3>Independent review and approval</h3>
+      <p class="muted">The live queue will appear after the research backend is installed. This preview shows the required sequence only.</p>
+      <ol class="research-stage-list"><li><strong>Draft</strong><span>Enumerator prepares the interview</span></li><li><strong>Submitted</strong><span>Consent and required-answer checks passed</span></li><li><strong>Under review</strong><span>Reviewer checks completeness and quality</span></li><li><strong>Verified</strong><span>Independent verifier confirms the evidence</span></li><li><strong>Approved</strong><span>Authorised officer approves the finding</span></li><li><strong>Published</strong><span>Separate disclosure review and publication</span></li></ol>
+      <div class="research-lock"><strong>Live approvals are locked</strong><p>No account can approve, verify or publish through this prototype.</p></div>
+    </section>
+    <section class="research-page" data-research-panel="statistics" hidden>
+      <h3>Statistics and community reports</h3>
+      <div class="research-report-grid"><article><strong>Questionnaire reports</strong><p>Coverage, response rates and results for each approved instrument.</p></article><article><strong>Community profile</strong><p>Aggregated demographics, livelihoods, facilities and community resources.</p></article><article><strong>Needs and priorities</strong><p>Ranked community priorities with methodology and limitations.</p></article><article><strong>Project impact</strong><p>Baseline and follow-up indicators, outputs and reported outcomes.</p></article></div>
+      <div class="research-safety research-safety-subtle"><strong>Privacy rule</strong><p>Published reports will suppress small groups and prevent identification by combining categories. No respondent names, contact details or individual answers will appear in public statistics.</p></div>
+    </section>
+  `;
+  const footer = shell.querySelector("footer");
+  shell.insertBefore(panel, footer || null);
+
+  const navButton = group.querySelector("#researchTab");
+  navButton.addEventListener("click", () => {
+    if (typeof switchTab === "function") switchTab("research");
+    group.open = true;
+  });
+
+  const catalogue = panel.querySelector("#researchCatalogue");
+  catalogue.innerHTML = catalog.map((item, index) =>
+    '<article class="research-catalogue-card"><span class="research-catalogue-number">' +
+    String(index + 1).padStart(2, "0") + '</span><div><strong>' + item[1] +
+    '</strong><p>' + item[2] + '</p></div></article>'
+  ).join("");
+
+  panel.querySelectorAll("[data-research-page]").forEach(button => {
+    button.addEventListener("click", () => {
+      const page = button.dataset.researchPage;
+      panel.querySelectorAll("[data-research-page]").forEach(b => b.classList.toggle("active", b === button));
+      panel.querySelectorAll("[data-research-panel]").forEach(section => { section.hidden = section.dataset.researchPanel !== page; });
+    });
+  });
+
+  const roleSelect = panel.querySelector("#researchRole");
+  const typeSelect = panel.querySelector("#researchRespondentType");
+  const otherRoles = panel.querySelector("#researchOtherRoles");
+  const result = panel.querySelector("#researchAdaptiveResult");
+  function renderAdaptivePreview() {
+    const respondent = typeSelect.value;
+    const role = roleSelect.value;
+    const extra = otherRoles.value.trim();
+    if (!respondent) {
+      result.innerHTML = "<strong>Choose a respondent category to preview the interview path.</strong>";
+      return;
+    }
+    const common = ["Respondent context and voluntary consent", "Relevant household / individual / organisation profile", "Needs, priorities and community feedback"];
+    const paths = {
+      mason: ["Construction work and trade skills", "Building materials, tools and work opportunities", "Construction safety and training needs"],
+      farmer: ["Land and farming activities", "Crops, livestock, inputs and seasonal challenges", "Markets, storage and agricultural support"],
+      trader: ["Business type and operating conditions", "Employment, suppliers, customers and market access", "Finance, licensing and enterprise constraints"],
+      teacher: ["Education role and institution context", "School access, learning resources and attendance", "Education quality and community needs"],
+      health: ["Health service role and facility context", "Service availability, staffing and access barriers", "Community health priorities (no patient records)"],
+      student: ["Education level and learning context", "Skills, training and future aspirations", "Youth participation and opportunities"],
+      other: ["Primary activity and relevant experience", "Other livelihood or community roles", "Role-specific follow-up questions"]
+    };
+    const respondentLabels = {household:"Household",individual:"Individual",institution:"Institution",business:"Business",community_group:"Community group"};
+    const roleLabels = {mason:"Mason / construction worker",farmer:"Farmer",trader:"Trader / business owner",teacher:"Teacher / education worker",health:"Health worker",student:"Student / learner",other:"Other / multiple roles"};
+    const steps = common.concat(paths[role] || ["Role-specific questions will be selected after the role is confirmed."]);
+    const safe = value => String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    result.innerHTML = '<strong>Preview interview path</strong><p><b>Respondent:</b> ' + respondentLabels[respondent] +
+      '<br><b>Role:</b> ' + (roleLabels[role] || "Not selected") +
+      (extra ? '<br><b>Additional roles:</b> ' + safe(extra) : '') +
+      '</p><ol>' + steps.map(step => '<li>' + step + '</li>').join("") + '</ol><small>Multiple roles are supported. The live engine will combine applicable sections and avoid asking duplicate questions.</small>';
+  }
+  typeSelect.addEventListener("change", renderAdaptivePreview);
+  roleSelect.addEventListener("change", renderAdaptivePreview);
+  otherRoles.addEventListener("input", renderAdaptivePreview);
+})();
