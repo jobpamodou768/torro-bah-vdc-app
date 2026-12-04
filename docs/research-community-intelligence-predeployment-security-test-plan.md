@@ -116,7 +116,15 @@ order by permission_code;
 
 The catalog queries are inspection aids, not automated pass/fail assertions. Save their output with the test evidence and investigate every unexpected grant or missing RLS policy.
 
-## 6. Release decision
+## 6. Automated source-level regression checks
+
+A Node.js built-in test suite is maintained at `tests/research-sql-static.test.mjs` and runs through `.github/workflows/research-sql-static-checks.yml` on relevant branch pushes and pull requests.
+
+The current suite contains 11 source-level checks. The latest run on commit `3741ce79577dda039f4cf4327c978f488dc257ab` completed successfully: **11 passed, 0 failed**.
+
+These checks guard source structure and selected security invariants. They do not parse or execute PostgreSQL, simulate authenticated VDC users, prove RLS isolation, or establish that RPC workflows work at runtime. A successful static run is not a database security sign-off.
+
+## 7. Release decision
 
 The drafts remain design artefacts until:
 - SQL execution succeeds on a disposable Supabase environment;
