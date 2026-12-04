@@ -368,8 +368,7 @@ as $function$
 declare v_actor uuid:=auth.uid(); v_old text;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('manage_external_statistics',p_vdc_id)
-  and not public.has_vdc_permission('audit_research_history',p_vdc_id) then
+ if not public.has_vdc_permission('manage_external_statistics',p_vdc_id) then
   raise exception using errcode='42501',message='EXTERNAL_STATISTICS_ARCHIVE_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_reason,'')),'') is null then
