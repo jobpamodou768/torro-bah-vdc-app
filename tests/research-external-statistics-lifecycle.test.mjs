@@ -154,6 +154,7 @@ test("comparison metadata is submitter-controlled before review and fully audite
   assert.match(comparisonSql, /unit_scale numeric/);
   assert.match(comparisonSql, /reference_period_type text/);
   assert.match(comparisonSql, /target_population text/);
+  assert.match(comparisonSql, /methodology_code text/);
   assert.match(comparisonSql, /workflow_status<>'submitted'/);
   assert.match(comparisonSql, /only_submitter_can_set_comparison_metadata/);
   assert.match(comparisonSql, /comparison_metadata_set/);
@@ -164,7 +165,8 @@ test("pairwise comparison blocks missing or incompatible geography, units, perio
     "workflow_status<>'approved'", "indicator_definition_mismatch_or_missing",
     "unit_or_scale_mismatch_or_missing", "geography_mismatch_or_unverified",
     "reference_period_mismatch_or_missing", "target_population_mismatch_or_missing",
-    "evidence_basis_mismatch", "comparison blocked"
+    "evidence_basis_mismatch", "methodology_mismatch_or_missing",
+    "local_relevance_mismatch", "comparison blocked"
   ]) assert.ok(comparisonSql.includes(token), "missing comparison guard: " + token);
   assert.match(comparisonSql, /security definer/);
   assert.match(comparisonSql, /set search_path=''/);
