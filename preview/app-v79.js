@@ -316,7 +316,7 @@ function switchTab(tab){
 function setModuleSubpage(module,page){
  const config=module==="membership"
   ? {buttons:"[data-membership-page]",pages:{register:"#membershipRegisterSection",applications:"#membershipApplicationsSection",officers:"#officerAppointmentsSection",groups:"#membershipGroupsSection",cards:"#membershipCardsSection"}}
-  : {buttons:"[data-finance-page]",pages:{payments:"#financePaymentsPage",accounts:"#financeAccountsPage",transactions:"#financeTransactionsPage",currencies:"#financeCurrenciesPage"}};
+  : {buttons:"[data-finance-page]",pages:{payments:"#financePaymentsPage",accounts:"#financeAccountsPage",transactions:"#financeTransactionsPage",currencies:"#financeCurrenciesPage","approval-limits":"#financeApprovalLimitsPage"}};
  Object.entries(config.pages).forEach(([key,selector])=>{
   const node=$(selector);
   if(node) node.hidden=key!==page;
@@ -2931,8 +2931,118 @@ async function initializeFinancePanel() {
   $("#financeMessage").textContent = currentVdcId
     ? "Loading finance records..."
     : "Your VDC could not be identified. Finance access is unavailable.";
-  if (currentVdcId) { await initializeVdcCurrencyAdmin(); await loadFinanceTransactions(); refreshFinanceSubpages(); await loadFinanceRequests(); }
+  if (currentVdcId) { await initializeVdcCurrencyAdmin(); await loadFinanceTransactions(); refreshFinanceSubpages(); await loadFinanceRequests(); await initializePreviewApprovalLimits(); }
 }
+
+
+// CHAIRPERSON-ONLY PREVIEW APPROVAL LIMIT CONFIGURATION
+let canRecordPreviewApprovalLimit = false;
+
+async function initializePreviewApprovalLimits() {
+  const message = $("#approvalLimitsMessage");
+  const form = $("#previewApprovalLimitForm");
+  if (!message || !form || !currentVdcId || !currentUser) {
+    if (message) message.textContent = "Your authenticated VDC account could not be identified.";
+    return;
+  }
+  message.textContent = "Checking Chairperson approval permission...";
+  const { data: allowed, error: permissionError } = await supabaseClient.rpc("has_vdc_financial_permission", {
+    target_vdc_id: currentVdcId,
+    requested_permission: "approve_payments"
+  });
+  canRecordPreviewApprovalLimit = !permissionError && allowed === true;
+  if (!canRecordPreviewApprovalLimit) {
+    form.hidden = true;
+    message.textContent = permissionError
+      ? "Approval-limit permission could not be checked: " + permissionError.message
+      : "Restricted: only an authenticated Chairperson with approve_payments permission may record an approval limit.";
+    await loadPreviewApprovalLimits();
+    return;
+  }
+  const enabled = (vdcEnabledCurrencies || []).map(row => row.currency_code);
+  $("#previewLimitCurrency").innerHTML = enabled.map(code => currencyOption(code, code)).join("");
+  if (enabled.includes("GMD")) $("#previewLimitCurrency").value = "GMD";
+  const date = today();
+  $("#previewLimitResolutionDate").value = date;
+  $("#previewLimitEffectiveFrom").value = date;
+  form.hidden = false;
+  message.textContent = "Chairperson permission confirmed. This form records a test-only configuration and does not create an official VDC resolution.";
+  await loadPreviewApprovalLimits();
+}
+
+async function loadPreviewApprovalLimits() {
+  const list = $("#approvalLimitsList");
+  if (!list || !currentVdcId) return;
+  const { data, error } = await supabaseClient.from("financial_approval_limits")
+    .select("id,maximum_amount,currency,resolution_reference,resolution_date,decision_summary,effective_from,effective_until,created_at")
+    .eq("vdc_id", currentVdcId).order("effective_from", { ascending: false });
+  if (error) {
+    list.innerHTML = '<p class="notice warning">Approval limits could not be loaded: ' + escapeHtml(error.message) + '</p>';
+    return;
+  }
+  list.innerHTML = data?.length ? data.map(row =>
+    '<article class="record-card"><div class="meta"><strong>' + escapeHtml(row.currency) + ' ' + escapeHtml(Number(row.maximum_amount).toLocaleString()) + ' maximum</strong>' +
+    '<small>' + escapeHtml(row.resolution_reference) + ' • Effective ' + escapeHtml(row.effective_from) +
+    (row.effective_until ? ' to ' + escapeHtml(row.effective_until) : ' • No end date') + '</small>' +
+    '<small>' + escapeHtml(row.decision_summary || 'No explanation recorded') + '</small></div><span class="hint">Immutable record</span></article>'
+  ).join("") : '<p class="hint">No approval limits have been recorded for this VDC.</p>';
+}
+
+$("#previewApprovalLimitForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = $("#previewApprovalLimitForm");
+  const button = $("#savePreviewApprovalLimitBtn");
+  const amount = Number($("#previewLimitAmount").value);
+  const currency = $("#previewLimitCurrency").value;
+  const resolutionDate = $("#previewLimitResolutionDate").value;
+  const effectiveFrom = $("#previewLimitEffectiveFrom").value;
+  const effectiveUntil = $("#previewLimitEffectiveUntil").value || null;
+  const reference = $("#previewLimitReference").value.trim();
+  const summary = $("#previewLimitSummary").value.trim();
+  if (!canRecordPreviewApprovalLimit || !currentUser || !currentVdcId) {
+    toast("Only the authenticated Chairperson may record this Preview test limit.", "error");
+    return;
+  }
+  if (!Number.isFinite(amount) || amount <= 0 || !currency || !resolutionDate || !effectiveFrom ||
+      resolutionDate > effectiveFrom || (effectiveUntil && effectiveUntil < effectiveFrom)) {
+    toast("Check the amount, currency and dates. The end date cannot be before the effective date.", "error");
+    return;
+  }
+  if (!confirmActionReview("Record immutable Preview-only approval limit", [
+    ["Maximum", currency + " " + amount],
+    ["Reference", reference],
+    ["Configuration date", resolutionDate],
+    ["Effective from", effectiveFrom],
+    ["Effective until", effectiveUntil || "No end date"],
+    ["Status", "TEST ONLY — not a VDC resolution and not valid for real transactions"],
+    ["Signed-in Chairperson", currentMemberFullName || currentUser.email || currentUser.id],
+    ["Effect", "An immutable approval-limit record will be created. It cannot be edited or deleted."]
+  ])) return;
+  if (!beginAction(button, "Recording...")) return;
+  try {
+    const { error } = await supabaseClient.from("financial_approval_limits").insert({
+      vdc_id: currentVdcId,
+      maximum_amount: amount,
+      currency,
+      resolution_reference: reference,
+      resolution_date: resolutionDate,
+      decision_summary: summary,
+      effective_from: effectiveFrom,
+      effective_until: effectiveUntil,
+      approved_by: currentUser.id,
+      recorded_by: currentUser.id
+    });
+    if (error) throw error;
+    form.reset();
+    $("#previewLimitAmount").value = "10000";
+    $("#previewLimitReference").value = "PREVIEW-TEST-ONLY-2026-001";
+    $("#previewLimitSummary").value = "PREVIEW TEST CONFIGURATION ONLY — authorised for software workflow testing; not a VDC resolution and not valid for real VDC transactions.";
+    await initializePreviewApprovalLimits();
+    finishAction(button, "success", "Preview approval limit recorded. No official VDC resolution was created.");
+  } catch (error) {
+    finishAction(button, "error", "Approval limit was not recorded: " + (error?.message || String(error)));
+  }
+});
 
 async function loadFinanceRequests() {
   const message = $("#financeMessage");
