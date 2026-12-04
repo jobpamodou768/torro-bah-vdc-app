@@ -80,7 +80,7 @@ begin
   exception when insufficient_privilege then
     null;
   end;
-end $;
+end $$;
 reset role;
 
 -- Prepare a synthetic assigned study and published instrument for authorised-path testing.
@@ -216,5 +216,5 @@ begin
   ) then
     raise exception 'Submitted interview state or revision is incorrect';
   end if;
-end $;
+end $$;
 reset role;
