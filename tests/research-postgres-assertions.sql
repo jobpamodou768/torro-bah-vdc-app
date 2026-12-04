@@ -342,7 +342,7 @@ begin
   end;
 
   perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
-  perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history',true);
+  perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history,view_research',true);
   select r.ciphertext_base64 into v_ciphertext
   from public.research_read_sensitive_response(
     v_sensitive_response_id,'Approved synthetic security audit'
@@ -425,7 +425,7 @@ begin
     raise exception 'Consent withdrawal did not erase ordinary raw answers'; end if;
 
   perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
-  perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history',true);
+  perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history,view_research',true);
   begin
     perform * from public.research_read_private_respondent(
       '20000000-0000-4000-8000-000000000002',v_withdraw_key,
@@ -502,7 +502,7 @@ begin
     raise exception 'Retention anonymisation left respondent-linked raw answers'; end if;
 
   perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
-  perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history',true);
+  perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history,view_research',true);
   begin
     perform * from public.research_read_private_respondent(
       '20000000-0000-4000-8000-000000000002',v_old_key,
