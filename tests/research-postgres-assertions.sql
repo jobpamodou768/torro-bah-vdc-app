@@ -9,12 +9,12 @@ begin
       and column_name='expected_revision' and is_nullable='NO') then
     raise exception 'Response batch ledger is missing required expected_revision column';
   end if;
-  if v_count <> 20 then raise exception 'Expected 20 research tables including eligibility ledger, found %', v_count; end if;
+  if v_count <> 21 then raise exception 'Expected 21 research tables including eligibility ledger, found %', v_count; end if;
   select count(*) into v_count from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='public' and c.relkind='r' and c.relname like 'research\_%' escape '\' and c.relrowsecurity;
-  if v_count <> 20 then raise exception 'Expected RLS on all 20 research tables, found %', v_count; end if;
+  if v_count <> 21 then raise exception 'Expected RLS on all 21 research tables, found %', v_count; end if;
   select count(*) into v_count from pg_policies where schemaname='public' and tablename like 'research\_%' escape '\';
-  if v_count <> 32 then raise exception 'Expected 32 research policies, found %', v_count; end if;
+  if v_count <> 33 then raise exception 'Expected 33 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
   if v_count <> 42 then raise exception 'Expected 42 research functions including eligibility capture and calculator, found %', v_count; end if;
