@@ -45,7 +45,12 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 esbuild@0.24.2
 
           mkdir -p www
-          cp index.html styles.css app.js manifest.webmanifest sw.js www/\n\n          # The synthetic-only test page is injected into this debug APK only.\n          cp android-native/research-device-key/test-harness/index.html www/research-keystore-test.html\n          sed -i 's|</body>|<aside style="position:fixed;z-index:99999;bottom:0;left:0;right:0;padding:10px;background:#7a2d00;color:white;text-align:center;font-weight:bold"><a style="color:white" href="./research-keystore-test.html">SYNTHETIC SECURITY TEST — DEBUG BUILD ONLY</a></aside></body>|' www/index.html\n          npx esbuild android-native/research-device-key/test-harness/research-keystore-test.js --bundle --platform=browser --format=iife --outfile=www/research-keystore-test.js
+          cp index.html styles.css app.js manifest.webmanifest sw.js www/
+
+          # The synthetic-only test page is injected into this debug APK only.
+          cp android-native/research-device-key/test-harness/index.html www/research-keystore-test.html
+          sed -i 's|</body>|<aside style="position:fixed;z-index:99999;bottom:0;left:0;right:0;padding:10px;background:#7a2d00;color:white;text-align:center;font-weight:bold"><a style="color:white" href="./research-keystore-test.html">SYNTHETIC SECURITY TEST — DEBUG BUILD ONLY</a></aside></body>|' www/index.html
+          npx esbuild android-native/research-device-key/test-harness/research-keystore-test.js --bundle --platform=browser --format=iife --outfile=www/research-keystore-test.js
 
           cat > capacitor.config.json <<'EOF'
           {
