@@ -49,6 +49,8 @@ select 'research PostgreSQL runtime assertions passed' as result;
 
 -- Exercise permission-denied behaviour under the authenticated role.
 insert into auth.users(id) values ('10000000-0000-4000-8000-000000000001') on conflict do nothing;
+insert into auth.users(id) values ('11000000-0000-4000-8000-000000000011') on conflict do nothing;
+insert into auth.users(id) values ('12000000-0000-4000-8000-000000000012') on conflict do nothing;
 insert into public.vdcs(id) values ('20000000-0000-4000-8000-000000000002') on conflict do nothing;
 insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
 values ('20000000-0000-4000-8000-000000000002','RUNTIME-TEST','Runtime test','Synthetic permission test','10000000-0000-4000-8000-000000000001');
@@ -174,7 +176,7 @@ where id='50000000-0000-4000-8000-000000000005';
 -- Exercise permitted interview creation, response saving, idempotent retry and submission.
 set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
-select set_config('app.test_allow_permissions','on',false);
+select set_config('app.test_allowed_permissions','collect_research',false);
 select set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',false);
 do $$
 declare
@@ -196,6 +198,17 @@ begin
       'Cross-tenant finding','Must be denied',null,null
     );
     raise exception 'Permission stub allowed a cross-VDC research RPC';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    perform public.research_create_finding(
+      '20000000-0000-4000-8000-000000000002',
+      (select id from public.research_studies where study_code='RUNTIME-TEST'),
+      'Collection-only finding','Must be denied',null,null
+    );
+    raise exception 'collect_research permission incorrectly granted manage_research capability';
   exception when insufficient_privilege then
     null;
   end;
@@ -261,5 +274,30 @@ begin
   ) then
     raise exception 'Submitted interview state or revision is incorrect';
   end if;
-end $$;
+
+  perform set_config('request.jwt.claim.sub','11000000-0000-4000-8000-000000000011',true);
+  perform set_config('app.test_allowed_permissions','review_research,verify_research',true);
+  v_status := public.research_start_review(v_interview_id);
+  if v_status<>'under_review' then
+    raise exception 'Independent reviewer could not start review';
+  end if;
+
+  begin
+    perform public.research_verify_interview(v_interview_id);
+    raise exception 'A reviewer was allowed to verify their own review';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  perform set_config('request.jwt.claim.sub','12000000-0000-4000-8000-000000000012',true);
+  perform set_config('app.test_allowed_permissions','verify_research',true);
+  v_status := public.research_verify_interview(v_interview_id);
+  if v_status<>'verified' then
+    raise exception 'Independent verifier could not verify the interview';
+  end if;
+
+  if not exists (select 1 from public.research_interviews where id=v_interview_id and status='verified') then
+    raise exception 'Interview did not reach verified state';
+  end if;
+end $;
 reset role;
