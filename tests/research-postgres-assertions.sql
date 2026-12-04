@@ -1587,7 +1587,13 @@ begin
 
  -- Percentages outside the valid range must be rejected.
  update public.research_aggregate_snapshots
- set aggregate_data=jsonb_set(v_original,'{questions,4,results,0,pct_of_valid}','120'::jsonb,false)
+ set aggregate_data=jsonb_set(
+  jsonb_set(
+   jsonb_set(v_original,'{questions,4,valid_n}','5'::jsonb,false),
+   '{questions,4,results,0,count}','5'::jsonb,false
+  ),
+  '{questions,4,results,0,pct_of_valid}','120'::jsonb,false
+ )
  where id=v_snapshot_id;
  if (select aggregate_data #>> '{questions,4,results,0,pct_of_valid}'
      from public.research_aggregate_snapshots where id=v_snapshot_id) is distinct from '120' then
@@ -1609,7 +1615,7 @@ begin
  where issue_code in ('OPTION_PERCENTAGE_INVALID','SUPPRESSED_OPTION_VALUES_NOT_NULL');
  if v_issue_count=0 then
   raise exception 'Percentage validator emitted no range or suppression issue; all validator issues: %',
-   (select coalesce(jsonb_agg(jsonb_build_object('code',issue_code,'message',message)),'[]'::jsonb)
+   (select coalesce(jsonb_agg(jsonb_build_object('code',issue_code,'detail',detail)),'[]'::jsonb)
     from public.research_validate_aggregate_snapshot(v_snapshot_id));
  end if;
 
