@@ -881,3 +881,48 @@ begin
   end if;
 end $$;
 reset role;
+
+
+-- Study-management RPC security and append-only audit assertions.
+do $$
+declare v_name text; v_oid regprocedure; v_config text[];
+begin
+ if not (select relrowsecurity from pg_class where oid='public.research_study_events'::regclass) then
+  raise exception 'Research study event RLS is not enabled';
+ end if;
+ if has_table_privilege('authenticated','public.research_studies','INSERT')
+  or has_table_privilege('authenticated','public.research_studies','UPDATE')
+  or has_table_privilege('authenticated','public.research_study_instruments','INSERT')
+  or has_table_privilege('authenticated','public.research_study_instruments','UPDATE') then
+  raise exception 'Authenticated users retain direct study configuration write grants';
+ end if;
+ if not has_table_privilege('authenticated','public.research_studies','SELECT')
+  or not has_table_privilege('authenticated','public.research_study_events','SELECT') then
+  raise exception 'Expected read grants are missing';
+ end if;
+ foreach v_name in array array[
+  'public.research_list_studies(uuid)',
+  'public.research_create_study(uuid,text,text,text,text,date,date)',
+  'public.research_update_study(uuid,uuid,text,text,text,date,date)',
+  'public.research_attach_study_instrument(uuid,uuid,uuid,boolean)',
+  'public.research_transition_study(uuid,uuid,text,text)'
+ ] loop
+  v_oid:=v_name::regprocedure;
+  select p.proconfig into v_config from pg_proc p where p.oid=v_oid;
+  if not exists(select 1 from pg_proc p where p.oid=v_oid and p.prosecdef) then
+   raise exception 'Study RPC is not SECURITY DEFINER: %',v_name;
+  end if;
+  if not coalesce(v_config @> array['search_path=""'],false) then
+   raise exception 'Study RPC has no empty search_path: % config=%',v_name,v_config;
+  end if;
+  if not has_function_privilege('authenticated',v_oid,'EXECUTE')
+   or has_function_privilege('anon',v_oid,'EXECUTE')
+   or has_function_privilege('public',v_oid,'EXECUTE') then
+   raise exception 'Study RPC execute grants are incorrect: %',v_name;
+  end if;
+ end loop;
+ if not exists(select 1 from pg_trigger where tgrelid='public.research_study_events'::regclass
+  and tgname='research_study_events_immutable' and not tgisinternal) then
+  raise exception 'Study event immutability trigger is missing';
+ end if;
+end $$;
