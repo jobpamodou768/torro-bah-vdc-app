@@ -4,8 +4,10 @@ import { readFile } from "node:fs/promises";
 
 const schemaPath = new URL("../docs/sql-drafts/research-community-intelligence-schema-draft.sql", import.meta.url);
 const rpcPath = new URL("../docs/sql-drafts/research-community-intelligence-rpc-draft.sql", import.meta.url);
+const eligibilityPath = new URL("../docs/sql-drafts/research-question-eligibility-ledger-patch.sql", import.meta.url);
 const schema = await readFile(schemaPath, "utf8");
 const rpc = await readFile(rpcPath, "utf8");
+const eligibility = await readFile(eligibilityPath, "utf8");
 const compact = (sql) => sql.replace(/--[^\n]*/g, " ").replace(/\s+/g, " ").toLowerCase();
 
 const expectedTables = [
@@ -135,6 +137,31 @@ test("aggregate snapshot RPC accepts supplied cells and does not calculate them 
   const body = sql.slice(start, end);
   assert.match(body, /p_aggregate_data jsonb/);
   assert.doesNotMatch(body, /from public\.research_responses/);
+});
+
+test("question eligibility ledger is tenant-scoped, RLS-protected and excludes sensitive answers", () => {
+  const sql = compact(eligibility);
+  assert.match(sql, /create table public\\.research_question_exposures/);
+  assert.match(sql, /alter table public\\.research_question_exposures enable row level security/);
+  assert.match(sql, /foreign key \\(interview_id, vdc_id\\)/);
+  assert.match(sql, /foreign key \\(question_id, vdc_id, questionnaire_version_id\\)/);
+  assert.match(sql, /not q\\.is_sensitive/);
+  assert.doesNotMatch(sql, /from public\\.research_sensitive_responses/);
+  assert.match(sql, /revoke all on public\\.research_question_exposures from public, anon, authenticated/);
+  assert.match(sql, /revoke execute on function public\\.research_capture_question_eligibility\\(uuid,integer\\) from public, anon, authenticated/);
+  assert.match(sql, /security definer/);
+  assert.match(sql, /set search_path = ''/);
+});
+
+test("interview submission records eligibility for the exact next revision", () => {
+  const sql = compact(rpc);
+  const start = sql.indexOf("create or replace function public.research_submit_interview");
+  const end = sql.indexOf("$function$;", start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const body = sql.slice(start, end);
+  assert.match(body, /research_capture_question_eligibility\\( v_interview\\.id,v_interview\\.revision_number\\+1 \\)/);
+  assert.ok(body.indexOf("research_capture_question_eligibility") < body.indexOf("update public.research_interviews"));
 });
 
 test("offline response batch ledger stores the expected revision used by its RPC", () => {
