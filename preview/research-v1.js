@@ -128,6 +128,22 @@
     <section class="research-page" data-research-panel="studies" hidden>
       <div class="research-page-heading"><div><h3>Study management</h3><p class="muted">Register a research activity, define its purpose and select approved questionnaire versions.</p></div><span class="research-count">Backend locked</span></div>
       <div class="research-study-guidance"><strong>Required study controls</strong><ul><li>Unique study title, purpose and responsible VDC authority</li><li>Approved questionnaire version and respondent categories</li><li>Defined dates, geographic scope and field team</li><li>Consent wording, data classification and retention rules</li><li>Documented approval before fieldwork can begin</li></ul></div>
+      <div class="research-preview-form research-study-preview-form">
+        <strong>Study details — local validation preview</strong>
+        <p class="research-note">This preview only checks field formats. It does not create, save or transmit a study.</p>
+        <form id="researchStudyPreviewForm" novalidate>
+          <div class="field"><label for="researchStudyCode">Study code</label><input id="researchStudyCode" maxlength="40" autocomplete="off" placeholder="e.g. STUDY-001"></div>
+          <div class="field"><label for="researchStudyTitle">Study title</label><input id="researchStudyTitle" maxlength="160" autocomplete="off" placeholder="Enter a proposed study title"></div>
+          <div class="field"><label for="researchStudyPurpose">Purpose</label><textarea id="researchStudyPurpose" rows="3" maxlength="4000" placeholder="Explain what the study is intended to understand"></textarea></div>
+          <div class="field"><label for="researchStudyMethodology">Methodology (optional)</label><textarea id="researchStudyMethodology" rows="2" maxlength="4000" placeholder="Describe the proposed approach"></textarea></div>
+          <div class="research-study-date-grid">
+            <div class="field"><label for="researchStudyStart">Start date (optional)</label><input id="researchStudyStart" type="date"></div>
+            <div class="field"><label for="researchStudyEnd">End date (optional)</label><input id="researchStudyEnd" type="date"></div>
+          </div>
+          <button type="submit" class="research-preview-check">Check draft fields (local preview)</button>
+          <p id="researchStudyPreviewResult" class="research-adaptive-result" role="status" aria-live="polite">No study details have been checked.</p>
+        </form>
+      </div>
       <div class="research-record-empty"><strong>No registered studies are connected.</strong><p>Study creation is not enabled in this preview. When the backend is approved, authorised research managers will create and amend study records under a versioned audit trail.</p></div>
       <div class="research-action-row"><button type="button" disabled aria-disabled="true">Create study</button><button type="button" disabled aria-disabled="true">Select questionnaire versions</button></div>
       <p class="research-note">A study record does not itself authorise data collection. Fieldwork remains separately locked until permissions, consent, questionnaire approval and secure offline handling are verified.</p>
@@ -163,6 +179,27 @@
       panel.querySelectorAll("[data-research-page]").forEach(b => b.classList.toggle("active", b === button));
       panel.querySelectorAll("[data-research-panel]").forEach(section => { section.hidden = section.dataset.researchPanel !== page; });
     });
+  });
+
+  const studyPreviewForm = panel.querySelector("#researchStudyPreviewForm");
+  studyPreviewForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const code = panel.querySelector("#researchStudyCode").value.trim();
+    const title = panel.querySelector("#researchStudyTitle").value.trim();
+    const purpose = panel.querySelector("#researchStudyPurpose").value.trim();
+    const methodology = panel.querySelector("#researchStudyMethodology").value;
+    const start = panel.querySelector("#researchStudyStart").value;
+    const end = panel.querySelector("#researchStudyEnd").value;
+    const errors = [];
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(code)) errors.push("Study code must use 3–40 uppercase letters, numbers, hyphens or underscores.");
+    if (title.length < 3 || title.length > 160) errors.push("Study title must contain 3–160 characters.");
+    if (purpose.length < 10 || purpose.length > 4000) errors.push("Purpose must contain 10–4,000 characters.");
+    if (methodology.length > 4000) errors.push("Methodology must not exceed 4,000 characters.");
+    if (start && end && end < start) errors.push("End date cannot be earlier than start date.");
+    const output = panel.querySelector("#researchStudyPreviewResult");
+    output.textContent = errors.length
+      ? "Preview checks found: " + errors.join(" ")
+      : "Local field checks passed. No study was created, saved or transmitted.";
   });
 
   const roleSelect = panel.querySelector("#researchRole");
