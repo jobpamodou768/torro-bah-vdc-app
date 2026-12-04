@@ -182,12 +182,12 @@ create table public.research_respondents_private (
  id uuid primary key default gen_random_uuid(),
  vdc_id uuid not null,
  study_id uuid not null,
- respondent_key uuid not null default gen_random_uuid(),
+ respondent_key uuid,
  respondent_type text not null check (respondent_type in
   ('household','individual','institution','business','community_group')),
- display_name text,
- contact_details jsonb,
- location_private jsonb,
+ identity_ciphertext bytea,
+ identity_encryption_algorithm text check (identity_encryption_algorithm is null or identity_encryption_algorithm='AES-256-GCM'),
+ identity_key_version text,
  consent_recorded boolean not null default false,
  consent_recorded_at timestamptz,
  consent_method text,
@@ -195,10 +195,15 @@ create table public.research_respondents_private (
  created_by uuid not null references auth.users(id) on delete restrict,
  created_at timestamptz not null default now(),
  unique (id, vdc_id),
+ unique (id, vdc_id, study_id),
  unique (respondent_key, vdc_id, study_id),
  foreign key (study_id, vdc_id)
   references public.research_studies(id, vdc_id) on delete restrict,
- check (not consent_recorded or consent_recorded_at is not null)
+ check (not consent_recorded or consent_recorded_at is not null),
+ check ((identity_ciphertext is null and identity_encryption_algorithm is null and identity_key_version is null)
+  or (identity_ciphertext is not null and identity_encryption_algorithm='AES-256-GCM'
+   and nullif(btrim(coalesce(identity_key_version,'')),'') is not null
+   and octet_length(identity_ciphertext)>=32))
 );
 
 create table public.research_interviews (
@@ -233,8 +238,11 @@ create table public.research_interviews (
   references public.research_questionnaire_versions(id, vdc_id) on delete restrict,
  foreign key (assignment_id, vdc_id)
   references public.research_assignments(id, vdc_id) on delete restrict,
- foreign key (respondent_private_id, vdc_id)
-  references public.research_respondents_private(id, vdc_id) on delete restrict,
+ foreign key (respondent_private_id, vdc_id, study_id)
+  references public.research_respondents_private(id, vdc_id, study_id) on delete restrict,
+ foreign key (respondent_key, vdc_id, study_id)
+  references public.research_respondents_private(respondent_key, vdc_id, study_id) on delete restrict,
+ check ((respondent_private_id is null)=(respondent_key is null)),
  check (not consent_given or consent_at is not null)
 );
 
@@ -825,7 +833,7 @@ grant select on public.research_interviews, public.research_responses,
 -- No direct grants on research_respondents_private.
 
 comment on table public.research_respondents_private is
-'Highly restricted identity/contact data. No direct authenticated table grants; use audited, permission-checked RPCs only.';
+'Highly restricted identity data stored as client-side encrypted ciphertext. No direct authenticated table grants; use audited, permission-checked RPCs only.';
 comment on table public.research_sensitive_responses is
 'Client-side encrypted sensitive answers only. No direct authenticated grants or read policy; audited RPC access is required.';
 comment on table public.research_review_events is
