@@ -81,3 +81,8 @@
 .research-source-card span{display:inline-block;border-radius:999px;background:#edf3ee;color:#355b43;padding:5px 8px;font-size:11px;font-weight:650}
 .research-source-card a{font-size:12px;font-weight:650;color:var(--vdc-primary);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:560px){.research-source-grid{grid-template-columns:1fr}}
+
+.research-preview-form .field select:disabled,.research-preview-form .field input:disabled{opacity:1;background:#f3f5f3;color:#758078;cursor:not-allowed}
+.research-preview-form button:disabled{opacity:.65;cursor:not-allowed}
+.research-study-guidance li{line-height:1.45}
+.research-page [aria-disabled="true"]{cursor:not-allowed}
