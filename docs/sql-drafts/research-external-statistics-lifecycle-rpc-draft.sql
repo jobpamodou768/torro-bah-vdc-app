@@ -175,7 +175,7 @@ begin
   select o.revision_number+1 into v_revision
    from public.research_external_observations o
    where o.id=p_supersedes_observation_id and o.vdc_id=p_vdc_id
-    and o.indicator_code=btrim(p_indicator_code) and o.workflow_status in ('approved','archived');
+    and o.indicator_code=btrim(p_indicator_code) and o.workflow_status in ('approved','archived','returned') for update;
   if v_revision is null then
    raise exception using errcode='22023',message='VALID_PRIOR_APPROVED_REVISION_REQUIRED';
   end if;
