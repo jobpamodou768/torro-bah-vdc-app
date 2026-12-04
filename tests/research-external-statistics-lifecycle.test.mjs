@@ -144,3 +144,31 @@ test("statistical comparisons require approved, genuinely comparable observation
     "no comparison may create a village-level estimate"
   ]) assert.ok(comparisonContract.includes(token), "missing comparison safeguard: " + token);
 });
+
+const comparisonSqlPath = new URL("../docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql", import.meta.url);
+const comparisonSqlSource = await readFile(comparisonSqlPath, "utf8");
+const comparisonSql = comparisonSqlSource.replace(/--[^\\n]*/g, " ").replace(/\\s+/g, " ").toLowerCase();
+
+test("comparison metadata is submitter-controlled before review and fully audited", () => {
+  assert.match(comparisonSql, /canonical_unit_code text/);
+  assert.match(comparisonSql, /unit_scale numeric/);
+  assert.match(comparisonSql, /reference_period_type text/);
+  assert.match(comparisonSql, /target_population text/);
+  assert.match(comparisonSql, /workflow_status<>'submitted'/);
+  assert.match(comparisonSql, /only_submitter_can_set_comparison_metadata/);
+  assert.match(comparisonSql, /comparison_metadata_set/);
+});
+
+test("pairwise comparison blocks missing or incompatible geography, units, periods, methods and approval", () => {
+  for (const token of [
+    "workflow_status<>'approved'", "indicator_definition_mismatch_or_missing",
+    "unit_or_scale_mismatch_or_missing", "geography_mismatch_or_unverified",
+    "reference_period_mismatch_or_missing", "target_population_mismatch_or_missing",
+    "evidence_basis_mismatch", "comparison blocked"
+  ]) assert.ok(comparisonSql.includes(token), "missing comparison guard: " + token);
+  assert.match(comparisonSql, /security definer/);
+  assert.match(comparisonSql, /set search_path=''/);
+  assert.match(comparisonSql, /revoke all on function public\.research_external_check_pairwise_comparability/);
+  assert.match(comparisonSql, /grant execute on function public\.research_external_check_pairwise_comparability[^;]*to authenticated/);
+  assert.doesNotMatch(comparisonSql, /grant execute on function public\.research_external_check_pairwise_comparability[^;]*to anon/);
+});
