@@ -17,6 +17,8 @@ create table if not exists public.permissions (
   permission_name text not null,
   description text
 );
-create or replace function public.has_vdc_permission(text, uuid)
+create or replace function public.has_vdc_permission(p_permission_code text, p_vdc_id uuid)
 returns boolean language sql stable security definer set search_path = ''
-as $function$ select false $function$;
+as $function$
+  select coalesce(current_setting('app.test_allow_permissions', true), 'off') = 'on'
+$function$;
