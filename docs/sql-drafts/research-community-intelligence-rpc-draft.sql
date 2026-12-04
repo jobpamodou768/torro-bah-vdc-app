@@ -63,7 +63,7 @@ begin
  if p_consent_given is distinct from true or nullif(btrim(coalesce(p_consent_method,'')),'') is null then
   raise exception using errcode='22023', message='INFORMED_CONSENT_REQUIRED';
  end if;
- if p_respondent_type not in ('household','individual','institution','business','community_group') then
+ if p_respondent_type is null or p_respondent_type not in ('household','individual','institution','business','community_group') then
   raise exception using errcode='22023', message='INVALID_RESPONDENT_TYPE';
  end if;
 
@@ -194,6 +194,7 @@ begin
   if v_existing.respondent_type<>p_respondent_type
     or v_existing.identity_ciphertext<>v_ciphertext
     or v_existing.identity_key_version<>btrim(p_key_version)
+    or v_existing.consent_method<>btrim(p_consent_method)
     or v_existing.consent_purpose<>btrim(p_consent_purpose)
     or v_existing.consent_scope<>btrim(p_consent_scope) then
    raise exception using errcode='23505',message='IDENTITY_IDEMPOTENCY_KEY_CONFLICT';
@@ -216,7 +217,7 @@ end;
 $function$;
 
 create or replace function public.research_read_private_respondent(
- p_respondent_key uuid,p_access_purpose text
+ p_vdc_id uuid,p_respondent_key uuid,p_access_purpose text
 )
 returns table(
  ciphertext_base64 text,
@@ -240,7 +241,7 @@ begin
  end if;
  select rp.* into v_respondent
  from public.research_respondents_private rp
- where rp.respondent_key=p_respondent_key
+ where rp.respondent_key=p_respondent_key and rp.vdc_id=p_vdc_id
  for share;
  if not found then raise exception using errcode='P0002',message='RESPONDENT_NOT_FOUND'; end if;
  if not public.has_vdc_permission('view_restricted_research',v_respondent.vdc_id) then
@@ -1995,7 +1996,7 @@ grant execute on function public.research_save_sensitive_response(uuid,uuid,text
 grant execute on function public.research_read_sensitive_response(uuid,text) to authenticated;
 
 revoke execute on function public.research_create_private_respondent(uuid,uuid,uuid,text,text,text,text,text) from public, anon;
-revoke execute on function public.research_read_private_respondent(uuid,text) from public, anon;
+revoke execute on function public.research_read_private_respondent(uuid,uuid,text) from public, anon;
 grant execute on function public.research_create_private_respondent(uuid,uuid,text,text,text,text,text,text) to authenticated;
 grant execute on function public.research_read_private_respondent(uuid,text) to authenticated;
 
