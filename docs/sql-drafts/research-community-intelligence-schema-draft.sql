@@ -408,7 +408,7 @@ create table public.research_snapshot_events (
  vdc_id uuid not null,
  snapshot_id uuid not null,
  event_type text not null check (event_type in
-  ('created','disclosure_reviewed','approved','published','returned','withdrawn')),
+  ('created','updated','disclosure_reviewed','approved','published','returned','withdrawn')),
  reason text,
  actor_user_id uuid not null references auth.users(id) on delete restrict,
  created_at timestamptz not null default now(),
