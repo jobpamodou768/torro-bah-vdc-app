@@ -127,7 +127,7 @@ insert into public.member_role_assignments(id,member_id,role_id,vdc_id,is_active
  ('d0000000-0000-4000-8000-000000000009','c0000000-0000-4000-8000-000000000009','b0000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002',true,current_date-10,current_date-1)
 on conflict do nothing;
 
-create or replace function public.has_vdc_permission(requested_permission text,target_vdc_id uuid)
+create or replace function public.has_vdc_permission(p_permission_code text,p_vdc_id uuid)
 returns boolean
 language sql stable security definer
 set search_path to ''
@@ -144,13 +144,13 @@ as $function$
       and ua.account_status='active'
       and m.user_id=ua.id
       and m.status='approved'
-      and m.vdc_id=target_vdc_id
-      and a.vdc_id=target_vdc_id
+      and m.vdc_id=p_vdc_id
+      and a.vdc_id=p_vdc_id
       and a.is_active=true
       and a.start_date<=current_date
       and (a.end_date is null or a.end_date>=current_date)
       and r.is_active=true
-      and p.permission_code=requested_permission
+      and p.permission_code=p_permission_code
   );
 $function$;
 
