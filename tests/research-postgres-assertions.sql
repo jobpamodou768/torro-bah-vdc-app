@@ -373,8 +373,6 @@ declare
   v_retention_key uuid;
   v_withdraw_interview uuid;
   v_retention_interview uuid;
-  v_respondent_id uuid;
-  v_old_client_id uuid;
   v_old_key uuid;
   v_sensitive_withdraw_id uuid;
   v_ciphertext text;
@@ -464,8 +462,6 @@ begin
     'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
     'test-key-v1','written','synthetic test only','retention test scope'
   );
-  select id,client_identity_id into v_respondent_id,v_old_client_id
-  from public.research_respondents_private where respondent_key=v_retention_key;
   v_old_key := v_retention_key;
 
   v_retention_interview := public.research_create_interview(
@@ -519,10 +515,14 @@ begin
 
   if not exists (
     select 1 from public.research_access_events
-    where action='retention_schedule' and target_record_id=v_respondent_id
+    where action='retention_schedule'
+      and actor_user_id='13000000-0000-4000-8000-000000000013'
+      and purpose='Retention review scheduled for '||current_date::text
   ) or not exists (
     select 1 from public.research_access_events
-    where action='identity_anonymisation' and target_record_id=v_respondent_id
+    where action='identity_anonymisation'
+      and actor_user_id='13000000-0000-4000-8000-000000000013'
+      and purpose='Synthetic test retention review completed'
   ) then raise exception 'Retention and anonymisation audit trail is incomplete'; end if;
 end $$;
 reset role;
