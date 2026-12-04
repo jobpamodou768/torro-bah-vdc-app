@@ -139,7 +139,7 @@ $function$;
 
 -- Create an optional respondent identity record. Identity data is encrypted on the client.
 create or replace function public.research_create_private_respondent(
- p_vdc_id uuid,p_study_id uuid,p_respondent_type text,
+ p_vdc_id uuid,p_study_id uuid,p_client_identity_id uuid,p_respondent_type text,
  p_identity_ciphertext_base64 text,p_key_version text,
  p_consent_method text,p_consent_purpose text,p_consent_scope text
 )
@@ -152,12 +152,14 @@ declare
  v_actor uuid := (select auth.uid());
  v_ciphertext bytea;
  v_respondent_key uuid;
+ v_existing public.research_respondents_private%rowtype;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
  if not public.has_vdc_permission('collect_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_COLLECTION_NOT_AUTHORISED';
  end if;
- if p_respondent_type not in ('household','individual','institution','business','community_group')
+ if p_client_identity_id is null or p_respondent_type is null
+   or p_respondent_type not in ('household','individual','institution','business','community_group')
    or nullif(btrim(coalesce(p_key_version,'')),'') is null
    or nullif(btrim(coalesce(p_consent_method,'')),'') is null
    or nullif(btrim(coalesce(p_consent_purpose,'')),'') is null
@@ -184,13 +186,28 @@ begin
   raise exception using errcode='22023',message='ENCRYPTED_IDENTITY_TOO_SHORT';
  end if;
 
+ select rp.* into v_existing
+ from public.research_respondents_private rp
+ where rp.vdc_id=p_vdc_id and rp.study_id=p_study_id
+  and rp.created_by=v_actor and rp.client_identity_id=p_client_identity_id;
+ if found then
+  if v_existing.respondent_type<>p_respondent_type
+    or v_existing.identity_ciphertext<>v_ciphertext
+    or v_existing.identity_key_version<>btrim(p_key_version)
+    or v_existing.consent_purpose<>btrim(p_consent_purpose)
+    or v_existing.consent_scope<>btrim(p_consent_scope) then
+   raise exception using errcode='23505',message='IDENTITY_IDEMPOTENCY_KEY_CONFLICT';
+  end if;
+  return v_existing.respondent_key;
+ end if;
+
  insert into public.research_respondents_private(
-  vdc_id,study_id,respondent_type,identity_ciphertext,
+  vdc_id,study_id,client_identity_id,respondent_type,identity_ciphertext,
   identity_encryption_algorithm,identity_key_version,
   consent_recorded,consent_recorded_at,consent_method,
   consent_purpose,consent_scope,created_by
  ) values (
-  p_vdc_id,p_study_id,p_respondent_type,v_ciphertext,
+  p_vdc_id,p_study_id,p_client_identity_id,p_respondent_type,v_ciphertext,
   'AES-256-GCM',btrim(p_key_version),true,now(),
   btrim(p_consent_method),btrim(p_consent_purpose),btrim(p_consent_scope),v_actor
  ) returning respondent_key into v_respondent_key;
@@ -1977,7 +1994,7 @@ revoke execute on function public.research_read_sensitive_response(uuid,text) fr
 grant execute on function public.research_save_sensitive_response(uuid,uuid,text,text,text,text,boolean) to authenticated;
 grant execute on function public.research_read_sensitive_response(uuid,text) to authenticated;
 
-revoke execute on function public.research_create_private_respondent(uuid,uuid,text,text,text,text,text,text) from public, anon;
+revoke execute on function public.research_create_private_respondent(uuid,uuid,uuid,text,text,text,text,text) from public, anon;
 revoke execute on function public.research_read_private_respondent(uuid,text) from public, anon;
 grant execute on function public.research_create_private_respondent(uuid,uuid,text,text,text,text,text,text) to authenticated;
 grant execute on function public.research_read_private_respondent(uuid,text) to authenticated;
