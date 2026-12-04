@@ -16,7 +16,7 @@ test("lifecycle RPC layer is an explicitly non-deployment transaction", () => {
 test("all lifecycle RPCs use authenticated identity and VDC-scoped capabilities", () => {
   for (const fn of [
     "research_external_register_source", "research_external_transition_source",
-    "research_external_submit_observation", "research_external_begin_review",
+    "research_external_update_source_metadata", "research_external_submit_observation", "research_external_begin_review",
     "research_external_return_observation", "research_external_complete_review",
     "research_external_approve_observation", "research_external_reject_observation",
     "research_external_archive_observation"
@@ -115,4 +115,16 @@ test("audit-only permission cannot archive or otherwise mutate observations", ()
   const archive = sql.slice(sql.indexOf("create or replace function public.research_external_archive_observation"));
   assert.match(archive, /has_vdc_permission\('manage_external_statistics',p_vdc_id\)/);
   assert.doesNotMatch(archive, /has_vdc_permission\('audit_research_history'/);
+});
+
+
+test("source metadata maintenance validates, snapshots and stamps source checks", () => {
+  assert.match(sql, /research_external_update_source_metadata/);
+  assert.match(sql, /external_source_metadata_invalid/);
+  assert.match(sql, /archived_external_source_immutable/);
+  assert.match(sql, /last_checked_at=case when p_mark_checked then now\(\)/);
+  assert.match(sql, /last_checked_by=case when p_mark_checked then v_actor/);
+  assert.match(sql, /'source_metadata_updated'/);
+  assert.match(sql, /'before',[\s\S]*?'after'/);
+  assert.match(sql, /grant execute on function public\.research_external_update_source_metadata\(/);
 });
