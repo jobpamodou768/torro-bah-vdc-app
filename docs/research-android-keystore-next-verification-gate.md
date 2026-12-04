@@ -11,7 +11,8 @@
 - The encrypted envelope is held only in page memory, not local storage. Reloading the page clears the test envelope.
 - The test page is a manual device-test harness. It does not automate biometric prompts in CI.
 - The AndroidX instrumentation harness remains a separate provider-level test. Its temporary test key deliberately has user authentication disabled so CI can exercise AES-GCM on an emulator without interactive biometric setup. It does **not** test the production proof key or biometric prompt.
-- CI runs `connectedDebugAndroidTest` on an API 30 Google APIs x86_64 emulator. At the time of this update, prior emulator jobs had remained in progress without a confirmed pass/fail result; no pass is claimed.
+- CI runs `connectedDebugAndroidTest` on an API 30 Google APIs x86_64 emulator. On 2026-12-04, the first build attempt failed during dependency resolution because Maven Central returned HTTP 429. The workflow was updated to add Google's Maven Central mirror (`6ffabc2a`). Subsequent builds on that commit completed APK compilation and artifact upload, but the emulator instrumentation step remained in progress at the latest check; no instrumentation pass is claimed.
+- The research SQL security workflow on commit `6ffabc2a` completed successfully: disposable local Supabase Auth/RLS integration, PostgreSQL runtime/catalog and grant checks, and static contract checks all passed. These tests use disposable/synthetic infrastructure only and do not imply production deployment or governance approval.
 - The test APK artifact is named `Torro-Bah-VDC-Research-Security-TEST-APK`. It is not a production release and must not be used for VDC operations.
 
 ## Manual physical-device test sequence
