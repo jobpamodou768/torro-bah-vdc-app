@@ -23,7 +23,7 @@
     "jwt_expiry": 3600,
     "enable_signup": true,
     "email": {
-      "enable_signup": true,
+      "enabled": true,
       "double_confirm_changes": true,
       "enable_confirmations": false,
       "secure_password_change": false
