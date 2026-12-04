@@ -1366,7 +1366,7 @@ begin
      jsonb_build_object('option_code','COMMON','count',8,'pct_of_valid',80,'pct_of_eligible',80)
     )
    )
-  )),5
+  )),5::smallint
  );
  v_question:=v_data->'questions'->0;
  if v_question->'counts_suppressed' is distinct from 'false'::jsonb
