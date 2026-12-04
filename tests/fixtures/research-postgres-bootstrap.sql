@@ -20,6 +20,7 @@ create table if not exists public.permissions (
 create or replace function public.has_vdc_permission(p_permission_code text, p_vdc_id uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $function$
-  select coalesce(current_setting('app.test_allow_permissions', true), 'off') = 'on'
-    and p_vdc_id::text = coalesce(current_setting('app.test_allowed_vdc', true), '')
+  select p_vdc_id::text = coalesce(current_setting('app.test_allowed_vdc', true), '')
+    and p_permission_code = any(string_to_array(
+      coalesce(current_setting('app.test_allowed_permissions', true), ''), ','))
 $function$;
