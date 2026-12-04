@@ -1623,11 +1623,19 @@ begin
  update public.research_aggregate_snapshots
  set aggregate_data=jsonb_set(v_original,'{questions,5,results,no_count}','-1'::jsonb,false)
  where id=v_snapshot_id;
+ if (select aggregate_data #>> '{questions,5,results,no_count}'
+     from public.research_aggregate_snapshots where id=v_snapshot_id) is distinct from '-1' then
+  raise exception 'Boolean no_count regression fixture did not modify the intended result';
+ end if;
  select count(*) into v_issue_count
  from public.research_validate_aggregate_snapshot(v_snapshot_id)
  where issue_code='RESULT_COUNT_OUT_OF_RANGE';
  if v_issue_count=0 then
-  raise exception 'Publication validator accepted a negative boolean no_count';
+  raise exception 'Publication validator accepted a negative boolean no_count; question: %, issues: %',
+   (select aggregate_data #> '{questions,5}'
+    from public.research_aggregate_snapshots where id=v_snapshot_id),
+   (select coalesce(jsonb_agg(jsonb_build_object('code',issue_code,'detail',detail)),'[]'::jsonb)
+    from public.research_validate_aggregate_snapshot(v_snapshot_id));
  end if;
 
  update public.research_aggregate_snapshots
