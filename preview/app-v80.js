@@ -541,8 +541,10 @@ async function openUserAccount(user) {
     }
   } catch (error) {
     if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
-    if (opportunityStatus) opportunityStatus.textContent = "Officer opportunities stopped at membership identification: " + (error?.message || String(error));
     console.error("VDC context initialisation failed", error);
+    lockProtectedSession("Your VDC membership could not be verified. Please sign in again or contact the administrator.");
+    void supabaseClient.auth.signOut();
+    return;
   }
   renderSignedInIdentity();
   populateRoles();
@@ -602,6 +604,7 @@ async function initializeUserContext(user) {
     .eq("id", user.id)
     .maybeSingle();
 
+  if (currentUser?.id !== user.id) return;
   if (accountError || !ownAccount?.member_id) {
     const detail = accountError?.message || "No member_id was returned for this login.";
     const message = $("#financeMessage");
@@ -618,6 +621,7 @@ async function initializeUserContext(user) {
     .eq("id", ownAccount.member_id)
     .maybeSingle();
 
+  if (currentUser?.id !== user.id) return;
   if (memberError || !ownMember?.vdc_id) {
     const detail = memberError?.message || "The linked member record did not return a VDC ID.";
     const message = $("#financeMessage");
@@ -635,6 +639,7 @@ async function initializeUserContext(user) {
     "get_my_vdc_role_codes",
     { target_vdc_id: currentVdcId }
   );
+  if (currentUser?.id !== user.id) return;
   currentRoleCodes = new Set(
     !roleError && Array.isArray(roleRows)
       ? roleRows.map(row => row.role_code).filter(Boolean)
