@@ -84,7 +84,10 @@ jobs:
           sed -i '/dependencies {/a\\    implementation "androidx.biometric:biometric:1.1.0"' android/app/build.gradle
 
           # Declare biometric capability; no storage or internet permissions are added here.
-          sed -i '/<application/i\\    <uses-permission android:name="android.permission.USE_BIOMETRIC" />' android/app/src/main/AndroidManifest.xml
+          sed -i '/<application/i\\    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\\n    <uses-permission android:name="android.permission.USE_FINGERPRINT" />' android/app/src/main/AndroidManifest.xml
+
+          # Android Keystore per-operation authentication requires Android 6.0 (API 23) or newer.
+          sed -i 's/minSdkVersion = 22/minSdkVersion = 23/' android/variables.gradle
 
       - name: Build APK
         run: |
