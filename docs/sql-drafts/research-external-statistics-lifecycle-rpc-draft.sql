@@ -226,7 +226,7 @@ begin
  if v_row.created_by=v_actor or v_row.submitted_by=v_actor then
   raise exception using errcode='42501',message='CREATOR_CANNOT_REVIEW_OWN_OBSERVATION';
  end if;
- if v_row.workflow_status not in ('submitted','returned') then
+ if v_row.workflow_status<>'submitted' then
   raise exception using errcode='55000',message='EXTERNAL_OBSERVATION_NOT_READY_FOR_REVIEW';
  end if;
  update public.research_external_observations set workflow_status='under_review',
