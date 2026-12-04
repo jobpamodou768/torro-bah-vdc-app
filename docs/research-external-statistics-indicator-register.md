@@ -170,3 +170,11 @@ The free public data-source catalogue in `research-free-public-data-source-regis
 - No inference of Torro Bah statistics from national or regional data.
 - No ingestion of licensed microdata without permission.
 - No live Supabase changes, live collection, public release, PR merge or deployment as part of this design step.
+
+### Implemented comparison gate (draft SQL; runtime verification pending)
+
+The isolated comparison SQL draft adds four required metadata fields to each observation before review: canonical unit code, positive unit scale, reference-period type and target population. The submitter may set these only while the observation is still in the submitted state; the action is recorded in the append-only event ledger. Review start locks the metadata.
+
+The pairwise eligibility RPC returns an explicit allow/block result and issue codes. It requires both observations to be approved and checks indicator code/definition, exact canonical unit and scale, geographic level and matching geography identity, exact reference-period type and dates, target population, and evidence type. It does not combine or publish values. Missing or mismatched information blocks the comparison.
+
+The initial release intentionally does not perform unit conversion, time-series analysis, geographic roll-up/down, harmonisation, or village-level estimation. Those require separately designed and tested workflows.
