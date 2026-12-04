@@ -1494,3 +1494,53 @@ begin
   raise exception 'Zero-sized status buckets incorrectly triggered suppression';
  end if;
 end $status_denominator_matrix_test$;
+
+-- Publication-validator adversarial checks: reject unknown fields at both
+-- the calculator envelope and individual question levels.
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+select set_config('app.test_allowed_permissions','manage_research',false);
+select set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',false);
+do $calculator_validator_unknown_fields$
+declare
+ v_snapshot_id uuid;
+ v_original jsonb;
+ v_issue_count integer;
+begin
+ select id,aggregate_data into v_snapshot_id,v_original
+ from public.research_aggregate_snapshots
+ where snapshot_code='RUNTIME-CALCULATED-TYPED';
+ if v_snapshot_id is null then
+  raise exception 'Typed calculator fixture snapshot is missing';
+ end if;
+
+ update public.research_aggregate_snapshots
+ set aggregate_data=v_original || jsonb_build_object('unexpected_private_field','must-not-publish')
+ where id=v_snapshot_id;
+ select count(*) into v_issue_count
+ from public.research_validate_aggregate_snapshot(v_snapshot_id)
+ where issue_code='UNSUPPORTED_AGGREGATE_FIELDS';
+ if v_issue_count=0 then
+  raise exception 'Publication validator accepted an unsupported calculator envelope field';
+ end if;
+
+ update public.research_aggregate_snapshots
+ set aggregate_data=v_original
+ where id=v_snapshot_id;
+ update public.research_aggregate_snapshots
+ set aggregate_data=jsonb_set(
+  v_original,'{questions,0}',
+  (v_original->'questions'->0) || jsonb_build_object('unexpected_private_field','must-not-publish'),
+  true
+ )
+ where id=v_snapshot_id;
+ select count(*) into v_issue_count
+ from public.research_validate_aggregate_snapshot(v_snapshot_id)
+ where issue_code='INVALID_QUESTION_AGGREGATE';
+ if v_issue_count=0 then
+  raise exception 'Publication validator accepted an unsupported question aggregate field';
+ end if;
+
+ update public.research_aggregate_snapshots
+ set aggregate_data=v_original
+ where id=v_snapshot_id;
+end $calculator_validator_unknown_fields$;
