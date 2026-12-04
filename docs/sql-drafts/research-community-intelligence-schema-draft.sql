@@ -182,6 +182,7 @@ create table public.research_respondents_private (
  id uuid primary key default gen_random_uuid(),
  vdc_id uuid not null,
  study_id uuid not null,
+ client_identity_id uuid not null,
  respondent_key uuid not null default gen_random_uuid(),
  respondent_type text not null check (respondent_type in
   ('household','individual','institution','business','community_group')),
@@ -200,6 +201,7 @@ create table public.research_respondents_private (
  unique (id, vdc_id, study_id),
  unique (respondent_key, vdc_id, study_id),
  unique (id, respondent_key, vdc_id, study_id),
+ unique (vdc_id, study_id, created_by, client_identity_id),
  foreign key (study_id, vdc_id)
   references public.research_studies(id, vdc_id) on delete restrict,
  check (not consent_recorded or (consent_recorded_at is not null
