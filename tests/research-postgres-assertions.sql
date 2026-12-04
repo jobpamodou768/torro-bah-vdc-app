@@ -21,11 +21,11 @@ begin
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 47 then raise exception 'Expected empty search_path on all 47 research functions, found %', v_count; end if;
+  if v_count <> 49 then raise exception 'Expected empty search_path on all 49 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 45 then raise exception 'Expected 45 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 47 then raise exception 'Expected 47 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if has_table_privilege('authenticated','public.research_respondents_private','SELECT')
      or has_table_privilege('authenticated','public.research_sensitive_responses','SELECT') then
     raise exception 'Authenticated role has direct read access to a private research table';
@@ -999,3 +999,57 @@ begin
   raise exception 'Study event immutability trigger is missing';
  end if;
 end $$;
+
+
+-- Aggregate-only readers can see published snapshots but not drafts or review history.
+set role authenticated;
+select set_config('request.jwt.claim.sub','15000000-0000-4000-8000-000000000015',false);
+select set_config('app.test_allowed_permissions','view_research_aggregates',false);
+select set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',false);
+do $aggregate_reader$
+declare v_count integer; v_status text;
+begin
+ select count(*),min(status) into v_count,v_status
+ from public.research_list_aggregate_snapshots(
+  '20000000-0000-4000-8000-000000000002',null,null,50,0
+ );
+ if v_count<>1 or v_status<>'published' then
+  raise exception 'Aggregate-only reader saw drafts or missed published snapshot: count %, status %',v_count,v_status;
+ end if;
+ begin
+  perform * from public.research_list_snapshot_events(
+   '20000000-0000-4000-8000-000000000002',
+   (select id from public.research_aggregate_snapshots where snapshot_code='RUNTIME-SNAPSHOT')
+  );
+  raise exception 'Aggregate-only reader accessed internal snapshot review events';
+ exception when insufficient_privilege then null;
+ end;
+end $aggregate_reader$;
+reset role;
+
+-- Research managers can see draft history and authorised event history within their VDC.
+set role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+select set_config('app.test_allowed_permissions','manage_research',false);
+select set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',false);
+do $aggregate_manager$
+declare v_count integer; v_event_count integer;
+begin
+ select count(*) into v_count from public.research_list_aggregate_snapshots(
+  '20000000-0000-4000-8000-000000000002',null,null,50,0
+ );
+ if v_count<>2 then raise exception 'Research manager should see both published and draft snapshots, found %',v_count; end if;
+ select count(*) into v_event_count from public.research_list_snapshot_events(
+  '20000000-0000-4000-8000-000000000002',
+  (select id from public.research_aggregate_snapshots where snapshot_code='RUNTIME-SNAPSHOT')
+ );
+ if v_event_count<3 then raise exception 'Snapshot lifecycle history is incomplete'; end if;
+ begin
+  perform * from public.research_list_aggregate_snapshots(
+   '21000000-0000-4000-8000-000000000021',null,null,50,0
+  );
+  raise exception 'Research manager accessed another VDC snapshot list';
+ exception when insufficient_privilege then null;
+ end;
+end $aggregate_manager$;
+reset role;
