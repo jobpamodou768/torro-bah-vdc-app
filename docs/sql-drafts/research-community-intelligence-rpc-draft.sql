@@ -126,6 +126,7 @@ $function$;
 create or replace function public.research_save_response_batch(
  p_interview_id uuid,
  p_expected_revision integer,
+ p_client_batch_id uuid,
  p_responses jsonb
 )
 returns table(saved_count integer,new_revision integer)
@@ -141,12 +142,17 @@ declare
  v_status text;
  v_value jsonb;
  v_saved integer := 0;
+ v_existing_batch public.research_response_batches%rowtype;
 begin
  if v_actor is null then
   raise exception using errcode='28000', message='AUTH_REQUIRED';
  end if;
- if p_responses is null or jsonb_typeof(p_responses) is distinct from 'array' then
-  raise exception using errcode='22023', message='RESPONSES_MUST_BE_ARRAY';
+ if p_client_batch_id is null then
+  raise exception using errcode='22023', message='CLIENT_BATCH_ID_REQUIRED';
+ end if;
+ if p_responses is null or jsonb_typeof(p_responses) is distinct from 'array'
+    or jsonb_array_length(p_responses)=0 then
+  raise exception using errcode='22023', message='NONEMPTY_RESPONSES_ARRAY_REQUIRED';
  end if;
 
  select i.* into v_interview
@@ -164,12 +170,51 @@ begin
  if v_interview.status not in ('draft','returned') then
   raise exception using errcode='55000', message='INTERVIEW_IS_LOCKED';
  end if;
+
+ select b.* into v_existing_batch
+ from public.research_response_batches b
+ where b.interview_id=v_interview.id and b.client_batch_id=p_client_batch_id;
+
+ if found then
+  if v_existing_batch.vdc_id<>v_interview.vdc_id
+     or v_existing_batch.created_by<>v_actor
+     or v_existing_batch.expected_revision<>p_expected_revision then
+   raise exception using errcode='23505', message='BATCH_IDEMPOTENCY_KEY_CONFLICT';
+  end if;
+  return query select v_existing_batch.saved_count,v_existing_batch.new_revision;
+  return;
+ end if;
+
+ if not exists (
+  select 1 from public.research_assignments a
+  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+  where a.id=v_interview.assignment_id and a.vdc_id=v_interview.vdc_id
+   and a.study_id=v_interview.study_id and a.assigned_to=v_actor
+   and a.status='active' and st.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+ ) then
+  raise exception using errcode='42501', message='ACTIVE_ASSIGNMENT_REQUIRED';
+ end if;
+
  if v_interview.revision_number <> p_expected_revision then
   raise exception using errcode='40001', message='REVISION_CONFLICT';
  end if;
 
+ if exists (
+  select 1
+  from jsonb_array_elements(p_responses) e(value)
+  group by e.value->>'question_id'
+  having count(*)>1
+ ) then
+  raise exception using errcode='22023', message='DUPLICATE_QUESTION_IN_BATCH';
+ end if;
+
  for v_item in select value from jsonb_array_elements(p_responses)
  loop
+  if jsonb_typeof(v_item) is distinct from 'object' then
+   raise exception using errcode='22023', message='EACH_RESPONSE_MUST_BE_OBJECT';
+  end if;
   begin
    v_question_id := (v_item->>'question_id')::uuid;
   exception when others then
@@ -221,6 +266,14 @@ begin
  update public.research_interviews
  set revision_number=revision_number+1,updated_at=now()
  where id=v_interview.id and vdc_id=v_interview.vdc_id;
+
+ insert into public.research_response_batches(
+  vdc_id,interview_id,client_batch_id,expected_revision,
+  saved_count,new_revision,created_by
+ ) values (
+  v_interview.vdc_id,v_interview.id,p_client_batch_id,p_expected_revision,
+  v_saved,v_interview.revision_number+1,v_actor
+ );
 
  return query select v_saved,v_interview.revision_number+1;
 end;
@@ -427,14 +480,14 @@ $function$;
 -- Restrict all workflow RPCs to authenticated callers; the functions still perform
 -- explicit permission and ownership checks for every request.
 revoke execute on function public.research_create_interview(uuid,uuid,uuid,uuid,text,text[],uuid,boolean,text) from public, anon;
-revoke execute on function public.research_save_response_batch(uuid,integer,jsonb) from public, anon;
+revoke execute on function public.research_save_response_batch(uuid,integer,uuid,jsonb) from public, anon;
 revoke execute on function public.research_submit_interview(uuid,integer) from public, anon;
 revoke execute on function public.research_start_review(uuid) from public, anon;
 revoke execute on function public.research_return_interview(uuid,text) from public, anon;
 revoke execute on function public.research_verify_interview(uuid) from public, anon;
 
 grant execute on function public.research_create_interview(uuid,uuid,uuid,uuid,text,text[],uuid,boolean,text) to authenticated;
-grant execute on function public.research_save_response_batch(uuid,integer,jsonb) to authenticated;
+grant execute on function public.research_save_response_batch(uuid,integer,uuid,jsonb) to authenticated;
 grant execute on function public.research_submit_interview(uuid,integer) to authenticated;
 grant execute on function public.research_start_review(uuid) to authenticated;
 grant execute on function public.research_return_interview(uuid,text) to authenticated;
