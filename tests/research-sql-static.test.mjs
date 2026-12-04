@@ -157,11 +157,11 @@ test("respondent privacy lifecycle supports withdrawal, scheduled retention and 
     "research_schedule_respondent_retention",
     "research_anonymise_expired_respondent"
   ]) {
-    assert.match(sql, new RegExp("create or replace function public\\\\." + name + "\\\\("),
+    assert.match(sql, new RegExp("create or replace function public\\." + name + "\\\\("),
       `missing privacy lifecycle RPC ${name}`);
-    assert.match(sql, new RegExp("revoke execute on function public\\\\." + name + "\\\\("),
+    assert.match(sql, new RegExp("revoke execute on function public\\." + name + "\\\\("),
       `missing PUBLIC/anon revoke for ${name}`);
-    assert.match(sql, new RegExp("grant execute on function public\\\\." + name + "\\\\("),
+    assert.match(sql, new RegExp("grant execute on function public\\." + name + "\\\\("),
       `missing authenticated grant for ${name}`);
   }
   const withdrawal = sql.slice(
@@ -169,8 +169,8 @@ test("respondent privacy lifecycle supports withdrawal, scheduled retention and 
     sql.indexOf("create or replace function public.research_schedule_respondent_retention")
   );
   assert.match(withdrawal, /consent_withdrawn_at/);
-  assert.match(withdrawal, /delete from public\\.research_responses/);
-  assert.match(withdrawal, /delete from public\\.research_sensitive_responses/);
+  assert.match(withdrawal, /delete from public\.research_responses/);
+  assert.match(withdrawal, /delete from public\.research_sensitive_responses/);
   assert.match(withdrawal, /consent_withdrawal/);
   const anonymise = sql.slice(
     sql.indexOf("create or replace function public.research_anonymise_expired_respondent"),
@@ -178,5 +178,5 @@ test("respondent privacy lifecycle supports withdrawal, scheduled retention and 
   );
   assert.match(anonymise, /retention_review_at/);
   assert.match(anonymise, /identity_anonymisation/);
-  assert.match(anonymise, /gen_random_uuid\\(\\)/);
+  assert.match(anonymise, /gen_random_uuid\(\)/);
 });
