@@ -665,7 +665,8 @@ begin
   if v_saved<>6 or v_revision<>2 then
    raise exception 'Calculator fixture % did not save six typed answers',v_i;
   end if;
-  v_status:=public.research_submit_interview(v_interview_id,3);
+  -- No sensitive-answer write occurs in these fixtures, so submission uses revision 2.
+  v_status:=public.research_submit_interview(v_interview_id,2);
   if v_status<>'submitted' then raise exception 'Calculator fixture % did not submit',v_i; end if;
   perform set_config('request.jwt.claim.sub','11000000-0000-4000-8000-000000000011',true);
   perform set_config('app.test_allowed_permissions','review_research',true);
