@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 
 const researchUiPath = new URL("../preview/research-v1.js", import.meta.url);
 const researchUi = await readFile(researchUiPath, "utf8");
+const serviceWorkerPath = new URL("../preview/sw-v95.js", import.meta.url);
+const serviceWorker = await readFile(serviceWorkerPath, "utf8");
 
 test("research UI remains explicitly non-collecting", () => {
   assert.match(researchUi, /non-collecting UI prototype/i);
@@ -29,4 +31,12 @@ test("research UI has no direct persistence, network or device-storage APIs", ()
   for (const pattern of forbidden) {
     assert.doesNotMatch(researchUi, pattern, `research preview must not use ${pattern}`);
   }
+});
+
+test("active service worker caches only its explicit static asset allowlist", () => {
+  assert.match(serviceWorker, /const STATIC_PATHS = new Set\(FILES\.map/);
+  assert.match(serviceWorker, /if \(!STATIC_PATHS\.has\(url\.pathname\)\) return/);
+  assert.match(serviceWorker, /if \(request\.method !== "GET"\) return/);
+  assert.match(serviceWorker, /if \(url\.origin !== self\.location\.origin\) return/);
+  assert.match(serviceWorker, /const CACHE = CACHE_PREFIX \+ "v107"/);
 });
