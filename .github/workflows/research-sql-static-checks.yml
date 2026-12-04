@@ -147,7 +147,7 @@ jobs:
             sed -E 's/eyJ[A-Za-z0-9._-]+/[REDACTED_JWT]/g; s#postgres(ql)?://[^[:space:]]+#[REDACTED_DB_URL]#g; s/(SERVICE_ROLE_KEY|SECRET_KEY|JWT_SECRET)=([^[:space:]]+)/\\1=[REDACTED_SECRET]/g' /tmp/research-supabase-start.log | tail -n 100
             exit 1
           }
-          supabase status --env --output-format text > /tmp/research-supabase.env
+          supabase status -o env > /tmp/research-supabase.env
           set -a
           . /tmp/research-supabase.env
           set +a
