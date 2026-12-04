@@ -9,23 +9,23 @@ begin
       and column_name='expected_revision' and is_nullable='NO') then
     raise exception 'Response batch ledger is missing required expected_revision column';
   end if;
-  if v_count <> 21 then raise exception 'Expected 21 research tables including eligibility ledger, found %', v_count; end if;
+  if v_count <> 24 then raise exception 'Expected 24 research tables including external statistics register, found %', v_count; end if;
   select count(*) into v_count from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='public' and c.relkind='r' and c.relname like 'research\_%' escape '\' and c.relrowsecurity;
-  if v_count <> 21 then raise exception 'Expected RLS on all 21 research tables, found %', v_count; end if;
+  if v_count <> 24 then raise exception 'Expected RLS on all 24 research tables, found %', v_count; end if;
   select count(*) into v_count from pg_policies where schemaname='public' and tablename like 'research\_%' escape '\';
-  if v_count <> 33 then raise exception 'Expected 33 research policies, found %', v_count; end if;
+  if v_count <> 36 then raise exception 'Expected 36 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 49 then raise exception 'Expected 49 research functions including eligibility capture, calculator, study and statistics review RPCs, found %', v_count; end if;
+  if v_count <> 50 then raise exception 'Expected 50 research functions including external event guard, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 49 then raise exception 'Expected empty search_path on all 49 research functions, found %', v_count; end if;
+  if v_count <> 50 then raise exception 'Expected empty search_path on all 50 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 47 then raise exception 'Expected 47 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 48 then raise exception 'Expected 48 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind='r'
