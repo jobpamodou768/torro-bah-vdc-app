@@ -108,3 +108,10 @@ test("returned observations can be corrected through a linked new revision", () 
   assert.match(sql, /supersedes_observation_id/);
   assert.match(sql, /revision_number/);
 });
+
+
+test("audit-only permission cannot archive or otherwise mutate observations", () => {
+  const archive = sql.slice(sql.indexOf("create or replace function public.research_external_archive_observation"));
+  assert.match(archive, /has_vdc_permission\('manage_external_statistics',p_vdc_id\)/);
+  assert.doesNotMatch(archive, /has_vdc_permission\('audit_research_history'/);
+});
