@@ -149,13 +149,11 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
     where id='a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1';
 
     insert into public.research_questionnaire_versions(
-      id,vdc_id,questionnaire_id,version_number,status,consent_text,
-      immutable_at,published_by,published_at,created_by
+      id,vdc_id,questionnaire_id,version_number,status,consent_text,created_by
     ) values (
       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','${vdcA}',
-      'cccccccc-cccc-4ccc-8ccc-cccccccccccc',1,'published',
-      'I consent to participate in this synthetic study.',
-      now(),'${userA.id}',now(),'${userA.id}'
+      'cccccccc-cccc-4ccc-8ccc-cccccccccccc',1,'draft',
+      'I consent to participate in this synthetic study.','${userA.id}'
     );
 
     insert into public.research_questions(
@@ -320,6 +318,17 @@ test("local GoTrue issues real Auth users and JWTs", async () => {
   assert.notEqual(userA.id, userB.id);
   assert.notEqual(userB.id, userC.id);
   seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, userI, userJ, userK, userL, userM);
+});
+
+
+test("manager publishes the validated synthetic questionnaire version through its RPC", async () => {
+  const response = await rest("rpc/research_publish_questionnaire_version", {
+    token: userA.token,
+    method: "POST",
+    body: { p_version_id: "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1");
 });
 
 test("PostgREST enforces VDC row isolation for authenticated users", async () => {
