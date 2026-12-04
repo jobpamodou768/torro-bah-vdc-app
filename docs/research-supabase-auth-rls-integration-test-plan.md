@@ -45,7 +45,7 @@ The local integration job passes from a clean checkout with no external Supabase
 
 The isolated harness is now implemented under `tests/supabase-local/` and runs in the `supabase-auth-rls-integration` GitHub Actions job. It uses Supabase CLI 3.4.0, a separate project configuration, a disposable local Docker stack, local GoTrue/Auth, and the local PostgREST API. The local SMTP container is excluded because email confirmation is disabled only in this test configuration.
 
-**Verified CI run:** [47391417095](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/47391417095) — all three jobs passed: static security checks, disposable PostgreSQL runtime checks, and real local Supabase Auth/RLS integration.
+**Verified CI run:** [47392087205](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/47392087205) — all three jobs passed: static security checks, disposable PostgreSQL runtime checks, and real local Supabase Auth/RLS integration.
 
 The local integration job successfully:
 - Applied all Research SQL drafts in dependency order to the isolated local Supabase database.
@@ -57,7 +57,7 @@ The local integration job successfully:
 - Rejected cross-VDC RPC calls, calls by a user with no VDC permission, and anonymous RPC calls.
 - Rejected anonymous direct table reads, direct reads of private respondent identity, and direct writes to the study event ledger.
 
-**Result:** 17/17 local Auth/PostgREST integration tests passed; 0 failed.
+**Result:** 27/27 local Auth/PostgREST integration tests passed; 0 failed.
 
 **Important limitation:** the local fixture's `public.has_vdc_permission` function uses synthetic per-user/per-VDC permission rows. It is explicitly a test fixture, not the deployed VDC permission engine. The run proves real Supabase Auth JWT handling, PostgREST role switching, Research RLS, grants, and the tested RPC boundaries against that fixture. It does not yet prove production permission-engine parity, membership lifecycle rules, expired assignments, reviewer/approver separation, or every research RPC. Those remain follow-up tests.
 
