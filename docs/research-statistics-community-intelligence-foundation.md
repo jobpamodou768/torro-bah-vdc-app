@@ -196,3 +196,13 @@ The SQL files remain drafts under `docs/sql-drafts/`. No migration has been run,
 - GitHub Actions run 47363954679: static-security-checks **passed** and PostgreSQL 16 runtime/catalog/grant checks **passed**. The test database is disposable and uses compatibility stubs; this is not validation against live Supabase Auth or production permission configuration.
 
 This remains draft-only. No SQL was deployed, no research role permissions were assigned, and no live data was collected.
+
+
+### Statistics review RPC verification (4 December 2026)
+
+- Added `docs/sql-drafts/research-statistics-review-rpc-draft.sql` with VDC-scoped aggregate snapshot listing and snapshot lifecycle-event history functions.
+- Aggregate-only viewers are restricted to approved/published snapshots and cannot read internal review events. Workflow officers can inspect the records allowed by their explicit permissions.
+- Added runtime checks for aggregate-only visibility, draft exclusion, authorised event-history access and cross-VDC denial.
+- GitHub Actions run 47364537584: static-security-checks **passed** and PostgreSQL 16 runtime/catalog/grant checks **passed**.
+
+The statistics review SQL remains a draft. The UI is still disabled and non-persistent pending real Supabase permission-engine testing and an explicitly authorised migration/deployment process.
