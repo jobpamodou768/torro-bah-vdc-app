@@ -326,19 +326,26 @@ create table public.research_findings (
  methodology_note text,
  evidence_reference text,
  status text not null default 'draft' check (status in
-  ('draft','submitted','under_review','verified','approved','published','returned')),
+  ('draft','submitted','under_review','verified','approved','published','returned','rejected')),
  prepared_by uuid not null references auth.users(id) on delete restrict,
  approved_by uuid references auth.users(id) on delete restrict,
  approved_at timestamptz,
  published_by uuid references auth.users(id) on delete restrict,
  published_at timestamptz,
+ disclosure_reviewed boolean not null default false,
+ disclosure_reviewed_by uuid references auth.users(id) on delete restrict,
+ disclosure_reviewed_at timestamptz,
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
  unique (id, vdc_id),
  foreign key (study_id, vdc_id)
   references public.research_studies(id, vdc_id) on delete restrict,
  check (approved_by is null or approved_by <> prepared_by),
- check (published_at is null or (approved_at is not null and published_by is not null))
+ check (disclosure_reviewed_by is null or disclosure_reviewed_by <> prepared_by),
+ check (disclosure_reviewed_by is null or approved_by is null or disclosure_reviewed_by <> approved_by),
+ check (published_by is null or approved_by is null or published_by <> approved_by),
+ check (not disclosure_reviewed or (disclosure_reviewed_by is not null and disclosure_reviewed_at is not null)),
+ check (status <> 'published' or (approved_at is not null and published_by is not null and disclosure_reviewed))
 );
 
 -- Separate immutable lifecycle history for research findings.
@@ -386,6 +393,21 @@ create table public.research_aggregate_snapshots (
  check (period_end is null or period_start is null or period_end >= period_start),
  check (not disclosure_reviewed or (disclosure_reviewed_by is not null and disclosure_reviewed_at is not null)),
  check (status <> 'published' or (disclosure_reviewed and approved_at is not null and published_at is not null))
+);
+
+-- Immutable lifecycle history for aggregate snapshot disclosure, approval and publication.
+create table public.research_snapshot_events (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ snapshot_id uuid not null,
+ event_type text not null check (event_type in
+  ('created','disclosure_reviewed','approved','published','returned','withdrawn')),
+ reason text,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ foreign key (snapshot_id,vdc_id)
+  references public.research_aggregate_snapshots(id,vdc_id) on delete restrict,
+ check (event_type not in ('returned','withdrawn') or nullif(btrim(coalesce(reason,'')),'') is not null)
 );
 
 -- Append-only audit trail for restricted record reads, exports and access denials.
@@ -492,6 +514,11 @@ create trigger research_finding_events_append_only
  before update or delete on public.research_finding_events
  for each row execute function public.research_reject_event_mutation();
 
+drop trigger if exists research_snapshot_events_append_only on public.research_snapshot_events;
+create trigger research_snapshot_events_append_only
+ before update or delete on public.research_snapshot_events
+ for each row execute function public.research_reject_event_mutation();
+
 drop trigger if exists research_access_events_append_only on public.research_access_events;
 create trigger research_access_events_append_only
  before update or delete on public.research_access_events
@@ -530,6 +557,7 @@ alter table public.research_review_events enable row level security;
 alter table public.research_findings enable row level security;
 alter table public.research_finding_events enable row level security;
 alter table public.research_aggregate_snapshots enable row level security;
+alter table public.research_snapshot_events enable row level security;
 alter table public.research_access_events enable row level security;
 
 -- Management access to configuration tables.
@@ -643,6 +671,13 @@ create policy research_snapshots_manage on public.research_aggregate_snapshots f
  with check (public.has_vdc_permission('manage_research',vdc_id)
   or public.has_vdc_permission('publish_research_statistics',vdc_id));
 
+create policy research_snapshot_events_read on public.research_snapshot_events for select to authenticated
+ using (public.has_vdc_permission('review_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id));
+
 create policy research_access_events_read on public.research_access_events for select to authenticated
  using (public.has_vdc_permission('audit_research_history',vdc_id));
 create policy research_access_events_insert on public.research_access_events for insert to authenticated
@@ -654,7 +689,7 @@ revoke all on public.research_studies, public.research_questionnaires,
  public.research_questions, public.research_question_options, public.research_question_rules,
  public.research_assignments, public.research_respondents_private, public.research_interviews,
  public.research_responses, public.research_response_batches, public.research_sensitive_responses, public.research_review_events, public.research_findings,
- public.research_finding_events, public.research_aggregate_snapshots, public.research_access_events from anon, authenticated;
+ public.research_finding_events, public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events from anon, authenticated;
 
 grant select, insert, update on public.research_studies,
  public.research_questionnaires, public.research_questionnaire_versions,
@@ -665,7 +700,7 @@ grant select, insert, update on public.research_assignments to authenticated;
 -- controlled RPCs must be implemented and tested before enabling writes.
 grant select on public.research_interviews, public.research_responses,
  public.research_review_events, public.research_findings, public.research_finding_events,
- public.research_aggregate_snapshots, public.research_access_events to authenticated;
+ public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events to authenticated;
 -- No direct grants on research_respondents_private.
 
 comment on table public.research_respondents_private is
