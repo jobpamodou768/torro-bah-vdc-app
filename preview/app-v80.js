@@ -2045,12 +2045,16 @@ async function loadFinanceTransactions() {
         result.permission + ": data=" + JSON.stringify(result.data) +
         (result.error ? "; error=" + JSON.stringify(result.error) : "")
       );
-      message.textContent += "\n\nPREVIEW DIAGNOSTIC (temporary)\nApp user ID: " + String(currentUser.id) +
+      const diagnostic = document.createElement("pre");
+      diagnostic.style.whiteSpace = "pre-wrap";
+      diagnostic.style.overflowWrap = "anywhere";
+      diagnostic.textContent = "PREVIEW DIAGNOSTIC (temporary)\nApp user ID: " + String(currentUser.id) +
         "\nSupabase authenticated user ID: " + String(authenticatedUserId) +
         "\nVDC ID: " + String(currentVdcId) +
         "\nRole codes: " + Array.from(currentRoleCodes || []).join(", ") +
         (authLookupError ? "\nAuth lookup error: " + authLookupError : "") +
         "\nPermission RPC results:\n" + permissionLines.join("\n");
+      message.append(diagnostic);
     }
     return;
   }
