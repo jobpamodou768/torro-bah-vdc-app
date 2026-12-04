@@ -475,6 +475,14 @@ begin
     '75000000-0000-4000-8000-000000000075',true,'written',v_retention_key
   );
 
+  perform * from public.research_save_response_batch(
+    v_retention_interview,1,'76000000-0000-4000-8000-000000000076',
+    jsonb_build_array(jsonb_build_object(
+      'question_id','60000000-0000-4000-8000-000000000006',
+      'answer_status','answered','answer_value','synthetic retention-erasure answer'
+    ))
+  );
+
   perform set_config('request.jwt.claim.sub','13000000-0000-4000-8000-000000000013',true);
   perform set_config('app.test_allowed_permissions','manage_research',true);
   if public.research_schedule_respondent_retention(
@@ -491,6 +499,9 @@ begin
     select 1 from public.research_interviews
     where id=v_retention_interview and respondent_private_id is null and respondent_key is null
   ) then raise exception 'Retention anonymisation left an identity link on an interview'; end if;
+
+  if exists (select 1 from public.research_responses where interview_id=v_retention_interview) then
+    raise exception 'Retention anonymisation left respondent-linked raw answers'; end if;
 
   perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
   perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history',true);
