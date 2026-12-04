@@ -197,6 +197,7 @@ create table public.research_respondents_private (
  unique (id, vdc_id),
  unique (id, vdc_id, study_id),
  unique (respondent_key, vdc_id, study_id),
+ unique (id, respondent_key, vdc_id, study_id),
  foreign key (study_id, vdc_id)
   references public.research_studies(id, vdc_id) on delete restrict,
  check (not consent_recorded or consent_recorded_at is not null),
@@ -238,10 +239,8 @@ create table public.research_interviews (
   references public.research_questionnaire_versions(id, vdc_id) on delete restrict,
  foreign key (assignment_id, vdc_id)
   references public.research_assignments(id, vdc_id) on delete restrict,
- foreign key (respondent_private_id, vdc_id, study_id)
-  references public.research_respondents_private(id, vdc_id, study_id) on delete restrict,
- foreign key (respondent_key, vdc_id, study_id)
-  references public.research_respondents_private(respondent_key, vdc_id, study_id) on delete restrict,
+ foreign key (respondent_private_id, respondent_key, vdc_id, study_id)
+  references public.research_respondents_private(id, respondent_key, vdc_id, study_id) on delete restrict,
  check ((respondent_private_id is null)=(respondent_key is null)),
  check (not consent_given or consent_at is not null)
 );
