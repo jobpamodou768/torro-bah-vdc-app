@@ -94,6 +94,10 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH) {
       ('17171717-1717-4171-8171-171717171717','55555555-5555-4555-8555-555555555555','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
       ('18181818-1818-4181-8181-181818181818','66666666-6666-4666-8666-666666666666','88888888-8888-4888-8888-888888888888',current_date,true,'${vdcA}');
 
+    update public.member_role_assignments
+    set end_date = current_date - 1
+    where id = '15151515-1515-4151-8151-151515151515';
+
     insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
     values
       ('${vdcA}','TEST-A','Synthetic Study A','RLS integration fixture','${userA.id}'),
