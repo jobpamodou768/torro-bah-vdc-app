@@ -415,15 +415,6 @@ begin
   );
   if v_status<>'withdrawn' then raise exception 'Consent withdrawal did not complete'; end if;
 
-  if not exists (
-    select 1 from public.research_interviews
-    where id=v_withdraw_interview and status='withdrawn'
-      and respondent_private_id is null and respondent_key is null
-  ) then raise exception 'Consent withdrawal did not withdraw and unlink the interview'; end if;
-
-  if exists (select 1 from public.research_responses where interview_id=v_withdraw_interview) then
-    raise exception 'Consent withdrawal did not erase ordinary raw answers'; end if;
-
   perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
   perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history,view_research',true);
   begin
@@ -443,15 +434,6 @@ begin
   exception when no_data_found then
     null;
   end;
-
-  if not exists (
-    select 1 from public.research_review_events
-    where interview_id=v_withdraw_interview and event_type='withdrawn'
-      and actor_user_id='10000000-0000-4000-8000-000000000001'
-  ) or not exists (
-    select 1 from public.research_access_events
-    where action='consent_withdrawal' and purpose='Synthetic test participant withdrew consent'
-  ) then raise exception 'Consent withdrawal audit trail is incomplete'; end if;
 
   perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
   perform set_config('app.test_allowed_permissions','collect_research',true);
@@ -493,14 +475,6 @@ begin
   );
   if v_status<>'anonymised' then raise exception 'Due respondent identity was not anonymised'; end if;
 
-  if not exists (
-    select 1 from public.research_interviews
-    where id=v_retention_interview and respondent_private_id is null and respondent_key is null
-  ) then raise exception 'Retention anonymisation left an identity link on an interview'; end if;
-
-  if exists (select 1 from public.research_responses where interview_id=v_retention_interview) then
-    raise exception 'Retention anonymisation left respondent-linked raw answers'; end if;
-
   perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
   perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history,view_research',true);
   begin
@@ -513,19 +487,88 @@ begin
     null;
   end;
 
+end $;
+reset role;
+
+-- Owner-level assertions inspect private tables only after the authenticated RPC tests.
+do $
+declare
+  v_withdraw_respondent_id uuid;
+  v_withdraw_interview_id uuid;
+  v_anonymised_respondent_id uuid;
+  v_anonymised_interview_id uuid;
+begin
+  select target_record_id into v_withdraw_respondent_id
+  from public.research_access_events
+  where action='consent_withdrawal'
+    and purpose='Synthetic test participant withdrew consent'
+  order by created_at desc limit 1;
+  select interview_id into v_withdraw_interview_id
+  from public.research_review_events
+  where event_type='withdrawn' and decision='consent_withdrawn'
+    and reason='Synthetic test participant withdrew consent'
+  order by created_at desc limit 1;
+
+  if not exists (
+    select 1 from public.research_respondents_private
+    where id=v_withdraw_respondent_id and consent_recorded=false
+      and identity_ciphertext is null and consent_withdrawn_at is not null
+      and client_identity_id<>'71000000-0000-4000-8000-000000000071'
+  ) then raise exception 'Consent withdrawal did not erase and rotate private identity'; end if;
+  if not exists (
+    select 1 from public.research_interviews
+    where id=v_withdraw_interview_id and status='withdrawn'
+      and respondent_private_id is null and respondent_key is null
+      and respondent_roles='{}'::text[] and consent_given=false
+      and consent_method is null and consent_text_snapshot is null
+  ) then raise exception 'Consent withdrawal did not scrub and unlink the interview'; end if;
+  if exists (select 1 from public.research_responses where interview_id=v_withdraw_interview_id)
+    or exists (select 1 from public.research_sensitive_responses where interview_id=v_withdraw_interview_id)
+    or exists (select 1 from public.research_response_batches where interview_id=v_withdraw_interview_id) then
+    raise exception 'Consent withdrawal left respondent-linked raw response material'; end if;
+  if not exists (
+    select 1 from public.research_review_events
+    where interview_id=v_withdraw_interview_id and event_type='withdrawn'
+      and actor_user_id='10000000-0000-4000-8000-000000000001'
+  ) then raise exception 'Consent withdrawal review event is missing'; end if;
+
+  select target_record_id into v_anonymised_respondent_id
+  from public.research_access_events
+  where action='identity_anonymisation'
+    and purpose='Synthetic test retention review completed'
+  order by created_at desc limit 1;
+  select interview_id into v_anonymised_interview_id
+  from public.research_review_events
+  where event_type='withdrawn' and decision='retention_anonymisation'
+    and reason='Synthetic test retention review completed'
+  order by created_at desc limit 1;
+
+  if not exists (
+    select 1 from public.research_respondents_private
+    where id=v_anonymised_respondent_id and consent_recorded=false
+      and identity_ciphertext is null and identity_encryption_algorithm is null
+      and identity_key_version is null and anonymised_at is not null
+      and respondent_key<>'74000000-0000-4000-8000-000000000074'
+      and client_identity_id<>'74000000-0000-4000-8000-000000000074'
+  ) then raise exception 'Retention anonymisation did not erase and rotate private identity'; end if;
+  if not exists (
+    select 1 from public.research_interviews
+    where id=v_anonymised_interview_id and status='withdrawn'
+      and respondent_private_id is null and respondent_key is null
+      and respondent_roles='{}'::text[] and consent_given=false
+      and consent_method is null and consent_text_snapshot is null
+  ) then raise exception 'Retention anonymisation did not scrub and unlink the interview'; end if;
+  if exists (select 1 from public.research_responses where interview_id=v_anonymised_interview_id)
+    or exists (select 1 from public.research_sensitive_responses where interview_id=v_anonymised_interview_id)
+    or exists (select 1 from public.research_response_batches where interview_id=v_anonymised_interview_id) then
+    raise exception 'Retention anonymisation left respondent-linked raw response material'; end if;
   if not exists (
     select 1 from public.research_access_events
     where action='retention_schedule'
       and actor_user_id='13000000-0000-4000-8000-000000000013'
       and purpose='Retention review scheduled for '||current_date::text
-  ) or not exists (
-    select 1 from public.research_access_events
-    where action='identity_anonymisation'
-      and actor_user_id='13000000-0000-4000-8000-000000000013'
-      and purpose='Synthetic test retention review completed'
-  ) then raise exception 'Retention and anonymisation audit trail is incomplete'; end if;
-end $$;
-reset role;
+  ) then raise exception 'Retention scheduling audit event is missing'; end if;
+end $;
 
 -- Exercise independent preparation, review, verification, approval, disclosure and publication.
 set role authenticated;
