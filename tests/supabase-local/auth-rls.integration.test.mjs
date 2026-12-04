@@ -71,11 +71,14 @@ function seedFixture(userA, userB) {
 
 let userA;
 let userB;
+let userC;
 
 test("local GoTrue issues real Auth users and JWTs", async () => {
   userA = await createUser("tenant-a");
   userB = await createUser("tenant-b");
+  userC = await createUser("no-permission");
   assert.notEqual(userA.id, userB.id);
+  assert.notEqual(userB.id, userC.id);
   seedFixture(userA, userB);
 });
 
@@ -115,6 +118,81 @@ test("a user cannot move an existing Research row into another VDC", async () =>
     body: { vdc_id: vdcB }
   });
   assert.ok(response.status === 401 || response.status === 403, `Expected RLS denial, got ${response.status}`);
+});
+
+
+test("authorised manager can create a study through the authenticated RPC and an audit event is recorded", async () => {
+  const response = await rest("rpc/research_create_study", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_code: "RPC-A",
+      p_title: "RPC-created study",
+      p_purpose: "A synthetic study created through the authenticated RPC",
+      p_methodology: null,
+      p_start_date: null,
+      p_end_date: null
+    }
+  });
+  assert.equal(response.status, 200);
+  const studyId = await response.json();
+  assert.ok(typeof studyId === "string" && studyId.length > 10);
+
+  const events = await rest(`research_study_events?select=event_type&study_id=eq.${studyId}`, { token: userA.token });
+  assert.equal(events.status, 200);
+  const rows = await events.json();
+  assert.ok(rows.some(row => row.event_type === "study_created"));
+});
+
+test("RPC rejects an authenticated user attempting to act in another VDC", async () => {
+  const response = await rest("rpc/research_create_study", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcB,
+      p_study_code: "RPC-CROSS",
+      p_title: "Cross-tenant RPC",
+      p_purpose: "This synthetic request must be rejected",
+      p_methodology: null,
+      p_start_date: null,
+      p_end_date: null
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected permission denial, got ${response.status}`);
+});
+
+test("RPC rejects an authenticated user with no VDC permission", async () => {
+  const response = await rest("rpc/research_create_study", {
+    token: userC.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_code: "RPC-NONE",
+      p_title: "No permission",
+      p_purpose: "This synthetic request must be rejected",
+      p_methodology: null,
+      p_start_date: null,
+      p_end_date: null
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected permission denial, got ${response.status}`);
+});
+
+test("anonymous callers cannot execute a protected Research RPC", async () => {
+  const response = await rest("rpc/research_create_study", {
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_code: "RPC-ANON",
+      p_title: "Anonymous",
+      p_purpose: "This synthetic request must be rejected",
+      p_methodology: null,
+      p_start_date: null,
+      p_end_date: null
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected anonymous denial, got ${response.status}`);
 });
 
 test("anonymous callers cannot read Research tables", async () => {
