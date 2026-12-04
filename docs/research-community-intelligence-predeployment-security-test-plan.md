@@ -72,6 +72,7 @@ Never use actual Torro Bah household or individual records in the test environme
 | PRIV-05 | Respondent withdraws consent | Identity and linked raw answers erased; interview withdrawn and unlinked; immutable audit trail retained |
 | PRIV-06 | Retention anonymisation before due date | Rejected |
 | PRIV-07 | Due retention review with manager permission | Identity and all linked raw answer payloads erased; identity links severed; anonymisation audited |
+| PRIV-08 | Private identity created with wording that differs from the published questionnaire | Rejected; exact consent wording and version must match |
 | FIND-01 | Finding approver is its preparer or prior reviewer | Denied |
 | DISC-01 | Aggregate cell below disclosure floor | Publication rejected/suppressed |
 | DISC-02 | Aggregate snapshot is published without disclosure review and approval | Denied |
