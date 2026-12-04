@@ -2002,10 +2002,10 @@ async function loadFinanceTransactions() {
   const section = $("#financeTransactionsSection");
   if (!message || !list || !currentVdcId) return;
 
-  // The Secretary General verifies payment requests, not the separate
-  // income/expenditure ledger register. Enforce the same boundary in the UI;
-  // database RLS independently enforces it.
-  const transactionViewPermissions = ["manage_finances", "approve_payments", "reject_payments", "audit_records"];
+  // The Secretary General must be able to view and independently verify
+  // income/expenditure transactions. Database RLS and the verification RPC
+  // enforce read-only verification access without granting approval or posting.
+  const transactionViewPermissions = ["manage_finances", "verify_payments", "approve_payments", "reject_payments", "audit_records"];
   const transactionViewChecks = await Promise.all(transactionViewPermissions.map(async permission => {
     const { data, error } = await supabaseClient.rpc("has_vdc_financial_permission", {
       target_vdc_id: currentVdcId,
