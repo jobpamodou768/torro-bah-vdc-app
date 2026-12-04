@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Synthetic Research Device-Key Test</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 20px; background: #101820; color: #f4f7fa; }
+    main { max-width: 620px; margin: auto; }
+    h1 { font-size: 1.35rem; }
+    .warning { padding: 14px; border: 2px solid #f0b44d; border-radius: 10px; background: #332713; }
+    button { display: block; width: 100%; margin: 10px 0; padding: 13px; border: 0; border-radius: 8px; font-size: 1rem; font-weight: 600; }
+    button:disabled { opacity: .45; }
+    #status { min-height: 4em; padding: 12px; background: #1c2933; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    small { color: #b9c6d0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Research Device-Key — Synthetic Test Only</h1>
+  <section class="warning"><strong>NOT FOR VDC DATA.</strong> This hidden test page is bundled only into the dedicated debug/test APK. Use synthetic test data only. Never enter personal, respondent, financial or community information.</section>
+  <p>Each protected operation should display Android's biometric prompt. The fixed synthetic payload is never displayed or logged. Encrypted test material stays in memory on this page.</p>
+  <button id="create">1. Create / inspect protected device key</button>
+  <button id="encrypt">2. Encrypt fixed synthetic payload</button>
+  <button id="decrypt">3. Decrypt and verify fixed payload</button>
+  <button id="wrong-context">4. Confirm wrong context is rejected</button>
+  <button id="tamper">5. Confirm modified ciphertext is rejected</button>
+  <button id="delete">6. Delete proof key</button>
+  <button id="missing-key">7. Confirm deleted key cannot decrypt</button>
+  <p id="status" role="status" aria-live="polite">Ready. Start by creating the test key.</p>
+  <small>Record only pass/fail, Android version, device family and reported key security level. Do not capture biometric information or decrypted content.</small>
+</main>
+<script src="./research-keystore-test.js"></script>
+</body>
+</html>
