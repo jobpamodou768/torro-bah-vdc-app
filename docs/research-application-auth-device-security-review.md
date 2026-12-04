@@ -75,3 +75,18 @@ The active `sw-v95.js` precached a static file list, but its fetch handler also 
 **Research data collection remains disabled.** The active Preview has an account/membership/role foundation and a safely non-collecting research prototype, but no device trust layer or protected offline implementation. Existing Officer Toolkit data has local and cloud persistence paths without a client-side field-encryption layer in the reviewed code; database RLS provides role and tenant restrictions, but it does not replace field encryption.
 
 No production data path, Supabase project, role assignment, paid provider, cloud key or deployment was changed by this review.
+
+## Central authentication-state locking — implementation stage (2026-12-04)
+
+The central session lifecycle remediation has now been implemented in the active `preview/app-v80.js` entry point:
+
+- A synchronous `onAuthStateChange` handler locks the protected workspace on `SIGNED_OUT` and preserves the password-recovery path. It does not await Supabase operations inside the auth callback.
+- Explicit sign-out uses the same lock routine. The lock closes open dialogs, hides the protected workspace, clears the signed-in identity display and clears in-memory membership, finance, report, document, applicant, role and Officer Toolkit record state.
+- The lock does **not** call `localStorage.clear()`, `removeItem()` or delete IndexedDB. Existing per-user Officer Toolkit drafts remain on the device and are reloaded from that user's existing storage key after successful reauthentication. No cloud rows are deleted.
+- Account bootstrap and session restoration use a generation guard so results from an earlier session cannot continue the normal bootstrap after a sign-out event. The linked VDC membership must resolve before the protected workspace remains open; failed or missing account/membership verification locks access.
+- When the app returns to the foreground, it rechecks `user_accounts.account_status`. An inactive or unverifiable account is locked and the Supabase session is signed out. Server-side RLS and RPC authorisation remain the actual security boundary; this client check is a UI/session safeguard, not a replacement.
+- Password recovery now displays its reset form within the visible login shell and restores the ordinary login card after the password update.
+
+The new `tests/research-auth-session-lock.test.mjs` suite covers central lock behaviour, local draft preservation, external and explicit sign-out, stale bootstrap guards, fail-closed account/membership checks, foreground account revalidation, reauthentication and password-recovery visibility. CI results are tracked on this PR; a passing static test does not replace live Supabase integration or device-level testing.
+
+**Limitations retained:** this is not a remote wipe of a lost device; local drafts remain on that device by design. A revoked account can only be detected by the client when an auth event occurs or the app returns to the foreground; protected server operations must continue to enforce account and membership status on every request.
