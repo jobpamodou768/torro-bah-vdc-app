@@ -1,6 +1,6 @@
 # Automatic Statistical Calculation Engine — design and implementation contract
 
-**Status:** Design specification; not deployed and not yet an executable migration.  
+**Status:** Design plus additive SQL drafts and reference tests; not deployed. The eligibility ledger is integrated into the draft interview-submission RPC, and the automatic calculator is a separate draft SQL file. Automated PostgreSQL validation is in progress.  
 **Branch:** `feature/research-community-intelligence-foundation`  
 **Date:** 4 December 2026  
 **Scope:** Calculate reproducible, questionnaire-version-aware statistics from verified VDC research interviews and create draft aggregate snapshots for the existing review, disclosure, approval and publication workflow.
@@ -48,13 +48,13 @@ Counting only rows in `research_responses` would therefore create biased denomin
 Add `research_question_exposures` (name subject to schema review) with one row per interview/question evaluation:
 
 - `id`, `vdc_id`, `interview_id`, `questionnaire_version_id`, `question_id`;
-- `exposure_status`: `eligible`, `hidden_by_rule`, `not_reached`, `not_applicable_by_rule`;
-- `evaluated_revision`, `evaluated_at`, `rule_evaluation_version`;
+- `eligibility_status`: `eligible` or `hidden_by_rule`;
+- `interview_revision_number`, `evaluated_at`, `route_evaluator`;
 - unique key on `(interview_id, question_id, evaluated_revision)` or a current-state key plus immutable evaluation history, to be decided during migration design.
 
-The server-side rule evaluator must record exposure for each question when a response batch is accepted and again when an interview is resubmitted. Submission must confirm the final exposure state is complete for all questions in the pinned questionnaire version. The calculation engine uses the final verified revision only.
+The current draft captures one eligibility row for every non-sensitive question at interview submission, using the server-side conditional-rule evaluator. The capture and submission revision update occur in the same transaction. Resubmission creates a new revision-specific ledger rather than overwriting prior evidence. The calculator joins only the exposure row matching the verified interview's current revision.
 
-If the implementation chooses a different storage design, it must still preserve equivalent auditable eligibility evidence. Do not infer eligibility from a missing response row.
+**Important limitation:** this ledger proves that the conditional rules allowed a question at submission; it does not prove that an enumerator physically displayed or read an optional question. It deliberately does not invent `not_reached` or `not_applicable_by_rule` states. If the product later needs those distinctions, the collection UI must record actual question-display and skip events through a trusted server-side workflow.
 
 ## 4. Calculation catalogue
 
@@ -121,7 +121,7 @@ The values above are a format example only, not Torro Bah research results. The 
 
 ## 6. Snapshot generation contract
 
-Introduce a narrow server-side operation, provisionally `research_calculate_aggregate_snapshot`, which:
+Use the draft server-side operation `research_calculate_aggregate_snapshot`, which:
 - derives the actor from `auth.uid()`;
 - requires `manage_research` for the target VDC;
 - validates that the study and questionnaire version belong to that VDC and are published/attached to the study;
@@ -213,6 +213,13 @@ Use synthetic fixtures in an isolated PostgreSQL/Supabase test branch. Never tes
 18. Public output cannot drill down to interview-level records.
 19. A new source revision creates a new snapshot and does not mutate a prior approved/published snapshot.
 20. Audit history records calculation actor, time, inputs, source watermark and algorithm version.
+
+### Current draft implementation files
+
+- `docs/sql-drafts/research-question-eligibility-ledger-patch.sql` — additive ledger table and restricted capture helper.
+- `docs/sql-drafts/research-community-intelligence-rpc-draft.sql` — submission RPC captures eligibility before committing the new interview revision.
+- `docs/sql-drafts/research-community-intelligence-automatic-calculator.sql` — verified-only calculator that creates a draft aggregate snapshot.
+- `tests/research-statistics-reference.test.mjs` and `tests/research-postgres-assertions.sql` — synthetic reference and database assertions.
 
 ### Acceptance gate
 
