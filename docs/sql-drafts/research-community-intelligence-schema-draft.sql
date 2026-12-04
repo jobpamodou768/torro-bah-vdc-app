@@ -194,6 +194,8 @@ create table public.research_respondents_private (
  consent_method text,
  consent_purpose text,
  consent_scope text,
+ consent_questionnaire_version_id uuid,
+ consent_text_snapshot text,
  consent_withdrawn_at timestamptz,
  consent_withdrawal_reason text,
  consent_withdrawn_by uuid references auth.users(id) on delete restrict,
@@ -210,10 +212,15 @@ create table public.research_respondents_private (
  unique (vdc_id, study_id, created_by, client_identity_id),
  foreign key (study_id, vdc_id)
   references public.research_studies(id, vdc_id) on delete restrict,
+ foreign key (consent_questionnaire_version_id, vdc_id)
+  references public.research_questionnaire_versions(id, vdc_id) on delete restrict,
  check (not consent_recorded or (consent_recorded_at is not null
   and nullif(btrim(coalesce(consent_method,'')),'') is not null
   and nullif(btrim(coalesce(consent_purpose,'')),'') is not null
-  and nullif(btrim(coalesce(consent_scope,'')),'') is not null)),
+  and nullif(btrim(coalesce(consent_scope,'')),'') is not null
+  and consent_questionnaire_version_id is not null
+  and nullif(btrim(coalesce(consent_text_snapshot,'')),'') is not null)),
+ check ((consent_questionnaire_version_id is null)=(consent_text_snapshot is null)),
  check ((consent_withdrawn_at is null and consent_withdrawal_reason is null and consent_withdrawn_by is null)
   or (consent_withdrawn_at is not null and nullif(btrim(coalesce(consent_withdrawal_reason,'')),'') is not null
    and consent_withdrawn_by is not null and consent_recorded=false)),
