@@ -1997,8 +1997,8 @@ grant execute on function public.research_read_sensitive_response(uuid,text) to 
 
 revoke execute on function public.research_create_private_respondent(uuid,uuid,uuid,text,text,text,text,text) from public, anon;
 revoke execute on function public.research_read_private_respondent(uuid,uuid,text) from public, anon;
-grant execute on function public.research_create_private_respondent(uuid,uuid,text,text,text,text,text,text) to authenticated;
-grant execute on function public.research_read_private_respondent(uuid,text) to authenticated;
+grant execute on function public.research_create_private_respondent(uuid,uuid,uuid,text,text,text,text,text,text) to authenticated;
+grant execute on function public.research_read_private_respondent(uuid,uuid,text) to authenticated;
 
 -- Restrict all workflow RPCs to authenticated callers; the functions still perform
 -- explicit permission and ownership checks for every request.
