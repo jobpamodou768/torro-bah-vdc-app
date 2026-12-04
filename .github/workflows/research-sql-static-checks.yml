@@ -98,6 +98,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql
+      - name: Execute external statistics comparison RPC draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql
       - name: Verify PostgreSQL catalog and grants
         env:
           PGPASSWORD: postgres
