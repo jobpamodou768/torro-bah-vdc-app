@@ -1,0 +1,110 @@
+# Research conditional logic and sensitive-data security
+
+Status: implementation design and acceptance criteria. This is not a deployed feature or a production migration.
+
+## 1. Interview routing model
+
+The 20 approved questionnaire categories remain the canonical catalogue. Adaptive routing changes which questions are shown; it does not silently remove a category or change its approved wording.
+
+At the start of an interview, the enumerator records respondent type and one or more roles/circumstances. Role selection supports multiple values. A respondent may be, for example, a mason and farmer. The routing engine evaluates each role and the current answers; it must not assume that one occupation is the person's only role.
+
+Question rules are version-bound. A published questionnaire version and its question tree are immutable. A change to wording, validation, branching or options creates a new version.
+
+## 2. Rule semantics
+
+Supported rule types:
+
+- `show`: show the target when the source condition matches.
+- `hide`: hide the target when the source condition matches.
+- `require`: mark the target required when the source condition matches.
+- `follow_up`: show a follow-up question when the source condition matches.
+- `skip_to`: set the next navigation target when the source condition matches; it does not erase answers.
+
+Supported operators:
+
+- `equals`, `not_equals`
+- `contains`, `not_contains`
+- `greater_than`, `less_than`
+- `answered`, `not_answered`
+
+Evaluation is deterministic and server-authoritative:
+
+1. Load only rules belonging to the interview's pinned questionnaire version.
+2. Evaluate source answers using typed JSON values; do not coerce arbitrary strings into numbers.
+3. If a target has one or more active `show`/`follow_up` rules, it is visible when at least one matches.
+4. A matching `hide` rule takes precedence over visibility.
+5. A matching `require` rule makes a visible target required.
+6. `skip_to` affects navigation only; hidden answers remain retained in revision history and are excluded from applicable calculations unless explicitly defined.
+7. Unanswered source questions do not match answer-dependent operators. The `answered` and `not_answered` operators are evaluated from response status.
+8. Conflicting rules, invalid types, missing targets, references across versions, or cycles block questionnaire publication.
+
+The client may evaluate rules for a fast offline display, but the server re-evaluates them before submission and verification. Client evaluation is never an authority for requiredness, eligibility or statistics.
+
+## 3. Publication-time rule validation
+
+Before a questionnaire version can be published, validation must confirm:
+
+- Every source and target belongs to the same questionnaire version.
+- Rule operators are compatible with the source question's response type.
+- Comparison values are valid for the selected operator and response type.
+- No question routes to itself.
+- The directed question-routing graph contains no cycles.
+- Every `skip_to` target is a valid later navigation point under the version's defined ordering.
+- Required questions have a permitted response path, including an explicit prefer-not-to-answer option where appropriate.
+- No rule makes a question both unconditionally hidden and unconditionally required.
+- Role/circumstance routing supports multiple roles without duplicate questions or contradictory instructions.
+
+The validation result must list errors by question code and rule ID. A version with any blocking error cannot be published.
+
+## 4. Submission completeness
+
+Submission must use the server-side visibility and requiredness evaluator. It must not demand answers to questions that are hidden by the active branch. It must require every visible required question to have a permitted answer status.
+
+Permitted statuses are `answered`, `not_applicable`, `dont_know`, and `prefer_not_to_answer`. `skipped` is not accepted as a substitute for a required answer unless the server evaluator confirms that the question is not applicable/visible under the active route.
+
+The current RPC draft intentionally has a conservative completeness check and does not yet implement this evaluator. It must not be promoted to live data collection until this section is implemented and tested.
+
+## 5. Sensitive questions
+
+Sensitive questions are opt-in, never required by default, and must include a plain-language reason and purpose. A respondent can decline without losing access to the rest of the interview.
+
+Sensitive answers are stored separately from ordinary responses. The database draft stores only client-side encrypted ciphertext, algorithm metadata and key version; it does not store the plaintext answer. The proposed AES-256-GCM payload format must include a fresh unique nonce and authentication tag with every encrypted value. Nonce reuse with the same key is prohibited.
+
+The encryption key must not be stored in the research tables, localStorage, URLs, analytics, logs or error messages. A key-management and recovery design must be approved before collecting any sensitive answer. If a device cannot safely obtain and retain the necessary key, sensitive questions must be unavailable on that device.
+
+Restricted reads require the `view_restricted_research` permission and a non-empty purpose. Every successful read creates an immutable access event in the same transaction. Ordinary enumerators cannot read restricted answers merely because they collected the interview.
+
+## 6. Offline and synchronisation safeguards
+
+- Ordinary interview drafts may be stored in encrypted IndexedDB only after the device key lifecycle is implemented.
+- Sensitive answers and respondent identity must never be written to plaintext localStorage or unencrypted IndexedDB.
+- Offline batches require unique client batch IDs and a server idempotency ledger.
+- A repeated batch ID from the same actor returns the original result; reuse by another actor or with a different expected revision is rejected.
+- Every write pins the questionnaire version and expected interview revision.
+- A stale revision is a conflict, not an automatic overwrite. The user must review the conflicting changes.
+- Sync must not change the respondent's consent or questionnaire version.
+- Device logout, account revocation and key rotation must invalidate local access according to the approved key lifecycle.
+
+## 7. Required automated security and behaviour tests
+
+| Area | Required test |
+|---|---|
+| Tenant isolation | A user in VDC A cannot read, write, link or infer a record in VDC B |
+| Permission checks | Every RPC rejects a user lacking its specific permission |
+| Assignment | A revoked, paused, expired or unrelated assignment cannot collect or submit |
+| Consent | Missing general consent or sensitive-answer opt-in blocks the relevant action |
+| Conditional routing | Hidden questions are not required; visible required questions are required |
+| Rule safety | Invalid operators, type mismatches and routing cycles block publication |
+| Version pinning | An interview cannot change its questionnaire version mid-session |
+| Immutability | Published questions, options, rules and version metadata cannot be edited |
+| Sensitive data | No plaintext is persisted; no ordinary response query returns sensitive data |
+| Restricted access | Missing purpose or permission blocks reads; successful reads are audited |
+| Separation of duties | Enumerator cannot review/verify own interview; reviewer cannot verify same interview |
+| Offline retry | Same batch ID and actor returns original result without a second revision increment |
+| Conflict handling | A different batch with a stale revision is rejected without overwriting |
+| Audit integrity | Lifecycle and access events cannot be updated or deleted by authenticated users |
+| Disclosure | Small-cell suppression and denominator/methodology checks block unsafe publication |
+
+## 8. Release gates
+
+This design is not ready for real community data until the evaluator, key-management workflow, retention/withdrawal controls, finding approval and publication RPCs, encrypted offline client, and two-VDC adversarial tests are complete. No role permission should be assigned without the VDC's separate approval.
