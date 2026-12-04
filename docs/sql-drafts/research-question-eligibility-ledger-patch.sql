@@ -115,33 +115,31 @@ revoke all on public.research_question_exposures from public, anon, authenticate
 revoke execute on function public.research_capture_question_eligibility(uuid,integer)
  from public, anon, authenticated;
 
--- Required integration point inside public.research_submit_interview:
--- after all current consent, assignment, questionnaire and required-question
--- validations pass, but BEFORE the UPDATE that increments revision_number:
---
---   perform public.research_capture_question_eligibility(
---     v_interview.id, v_interview.revision_number + 1
---   );
---
--- Keep the exposure insert and interview status/revision update in the same
--- transaction. If submission fails, both must roll back. Add this call to the
--- submit RPC definition itself before promoting this patch.
+-- Integration status:
+-- The current public.research_submit_interview definition in
+-- research-community-intelligence-rpc-draft.sql already calls
+-- research_capture_question_eligibility(v_interview.id,
+-- v_interview.revision_number+1) after consent, assignment, questionnaire and
+-- required-question validation, immediately before the interview UPDATE.
+-- Keep that call in place and in the same transaction. The local Supabase
+-- integration suite verifies conditional eligibility, revision capture,
+-- returned-interview resubmission, duplicate-submit rejection and rollback
+-- when capture fails.
 --
 -- Do not infer an exposure row for a question from a missing research_responses
 -- row. For statistics, use the exposure ledger as the eligibility denominator
 -- and the response row only to classify the answer/disposition.
 --
 -- Remaining release gates:
--- 1. Integrate the call into submit_interview and test rollback/idempotency.
--- 2. Add explicit revision history if returned interviews can change answers
---    after a prior submission; each submission revision must retain its own
---    exposure ledger.
--- 3. Test conditional show/hide/follow_up/skip_to and required-rule combinations.
--- 4. Confirm table ownership, RLS posture, grants and SECURITY DEFINER ownership
---    against the actual Supabase project before deployment.
--- 5. Implement the aggregate calculator using only verified interviews and
---    matching exposure revision; exclude sensitive questions and responses.
--- 6. Keep aggregate creation separate from disclosure review, approval and
+-- 1. Expand route tests to cover hide, follow_up, skip_to, answered/not_answered,
+--    multiple rules and invalid/contradictory rule combinations.
+-- 2. Keep testing that every returned/resubmitted interview adds a new immutable
+--    submission revision without changing prior exposure rows.
+-- 3. Confirm table ownership, RLS posture, grants and SECURITY DEFINER ownership
+--    against the actual target Supabase project before deployment.
+-- 4. Verify aggregate outputs use only verified interviews and the matching
+--    exposure revision; exclude sensitive questions and responses.
+-- 5. Keep aggregate creation separate from disclosure review, approval and
 --    publication. This patch does not publish or approve any statistics.
 
 commit;
