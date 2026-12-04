@@ -6,10 +6,12 @@ const schemaPath = new URL("../docs/sql-drafts/research-community-intelligence-s
 const rpcPath = new URL("../docs/sql-drafts/research-community-intelligence-rpc-draft.sql", import.meta.url);
 const eligibilityPath = new URL("../docs/sql-drafts/research-question-eligibility-ledger-patch.sql", import.meta.url);
 const calculatorPath = new URL("../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql", import.meta.url);
+const studyManagementPath = new URL("../docs/sql-drafts/research-study-management-rpc-draft.sql", import.meta.url);
 const schema = await readFile(schemaPath, "utf8");
 const rpc = await readFile(rpcPath, "utf8");
 const eligibility = await readFile(eligibilityPath, "utf8");
 const calculator = await readFile(calculatorPath, "utf8");
+const studyManagement = await readFile(studyManagementPath, "utf8");
 const compact = (sql) => sql.replace(/--[^\n]*/g, " ").replace(/\s+/g, " ").toLowerCase();
 
 const expectedTables = [
@@ -234,4 +236,30 @@ test("respondent privacy lifecycle supports withdrawal, scheduled retention and 
   assert.match(anonymise, /retention_review_at/);
   assert.match(anonymise, /identity_anonymisation/);
   assert.match(anonymise, /gen_random_uuid\(\)/);
+});
+
+
+test("study management uses permission-gated RPCs, published instruments and append-only history", () => {
+  const sql = compact(studyManagement);
+  for (const name of [
+    "research_list_studies",
+    "research_create_study",
+    "research_update_study",
+    "research_attach_study_instrument",
+    "research_transition_study"
+  ]) {
+    assert.ok(sql.includes("create or replace function public." + name + "("), `missing study RPC ${name}`);
+    assert.ok(sql.includes("revoke all on function public." + name + "("), `missing revoke for ${name}`);
+    assert.ok(sql.includes("grant execute on function public." + name + "("), `missing authenticated grant for ${name}`);
+  }
+  assert.match(sql, /security definer/);
+  assert.match(sql, /set search_path = ''/);
+  assert.match(sql, /has_vdc_permission\('manage_research'/);
+  assert.match(sql, /qv\.status='published'/);
+  assert.match(sql, /study_requires_published_instrument/);
+  assert.match(sql, /study_must_be_draft_or_paused_to_edit/);
+  assert.match(sql, /research_study_events_immutable/);
+  assert.match(sql, /revoke insert,update,delete on public\.research_studies from authenticated/);
+  assert.match(sql, /revoke insert,update,delete on public\.research_study_instruments from authenticated/);
+  assert.match(sql, /research_study_events/);
 });
