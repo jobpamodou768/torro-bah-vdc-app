@@ -1194,20 +1194,22 @@ begin
     )
     or (
      c.value->'suppressed'='false'::jsonb
-     and (
-      jsonb_typeof(c.value->'count') is distinct from 'number'
-      or (c.value->>'count')::numeric < v_snapshot.minimum_cell_size
-      or (c.value->>'count')::numeric > v_snapshot.denominator
-     )
+     and case
+      when jsonb_typeof(c.value->'count')='number' then
+       (c.value->>'count')::numeric < v_snapshot.minimum_cell_size
+       or (c.value->>'count')::numeric > v_snapshot.denominator
+      else true
+     end
     )
     or (
      c.value ? 'percentage'
      and c.value->'suppressed'='false'::jsonb
-     and (
-      jsonb_typeof(c.value->'percentage') is distinct from 'number'
-      or (c.value->>'percentage')::numeric<0
-      or (c.value->>'percentage')::numeric>100
-     )
+     and case
+      when jsonb_typeof(c.value->'percentage')='number' then
+       (c.value->>'percentage')::numeric<0
+       or (c.value->>'percentage')::numeric>100
+      else true
+     end
     )
  ) then
   return query select 'SMALL_CELL_OR_INVALID_CELL'::text,
