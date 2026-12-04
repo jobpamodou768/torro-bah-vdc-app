@@ -87,11 +87,11 @@ jobs:
       - name: Execute automatic aggregate calculator draft
         env:
           PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-community-intelligence-automatic-calculator.sql
       - name: Execute calculator disclosure compatibility patch
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-aggregate-calculator-disclosure-compatibility-patch.sql
-        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-community-intelligence-automatic-calculator.sql
       - name: Execute statistics review RPC draft
         env:
           PGPASSWORD: postgres
