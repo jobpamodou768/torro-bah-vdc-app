@@ -94,3 +94,17 @@ test("all RPC execute grants are explicitly revoked then granted only to authent
   }
   assert.doesNotMatch(sql, /grant execute on function public\.research_external_[^;]+ to public/);
 });
+
+
+test("source lifecycle and review notes are captured as audit events, not overwritten data", () => {
+  assert.match(sql, /values\(p_vdc_id,v_id,'source_registered','draft',v_actor/);
+  assert.match(sql, /values\(p_vdc_id,p_source_id,[\s\S]*?source_activated/);
+  assert.match(sql, /values\(p_vdc_id,p_observation_id,'reviewed','under_review','pending_approval',btrim\(p_review_notes\),v_actor\)/);
+  assert.doesNotMatch(sql, /quality_notes=concat_ws/);
+});
+
+test("returned observations can be corrected through a linked new revision", () => {
+  assert.match(sql, /workflow_status in \('approved','archived','returned'\) for update/);
+  assert.match(sql, /supersedes_observation_id/);
+  assert.match(sql, /revision_number/);
+});
