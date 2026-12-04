@@ -375,6 +375,22 @@ begin
       v_all_suppressed := true;
       for v_item in select value from jsonb_array_elements(v_question->'results') x(value)
       loop
+        if jsonb_typeof(v_item) is distinct from 'object'
+          or (
+            v_question_def.response_type='single_choice'
+            and (v_item-'option_code'-'option_label'-'count'-'pct_of_valid'
+              -'pct_of_eligible'-'suppressed'<>'{}'::jsonb)
+          )
+          or (
+            v_question_def.response_type='multiple_choice'
+            and (v_item-'option_code'-'option_label'-'selection_count'
+              -'respondent_count'-'pct_of_valid_respondents'
+              -'pct_of_eligible'-'suppressed'<>'{}'::jsonb)
+          ) then
+          return query select 'INVALID_RESULT_AGGREGATE'::text,
+            'Option results contain unsupported fields or an invalid structure'::text;
+          exit;
+        end if;
         if jsonb_typeof(v_item->'suppressed') is distinct from 'boolean' then
           return query select 'RESULT_SUPPRESSION_FLAG_REQUIRED'::text,
             'Every option result requires a suppression flag'::text;
@@ -419,7 +435,19 @@ begin
 
     elsif jsonb_typeof(v_question->'results')='object'
       and v_question_def.response_type in ('boolean','integer','decimal','date') then
-      if jsonb_typeof(v_question->'results'->'suppressed') is distinct from 'boolean' then
+      if (
+        (v_question_def.response_type='boolean'
+          and (v_question->'results'-'yes_count'-'no_count'-'suppressed'<>'{}'::jsonb))
+        or (v_question_def.response_type in ('integer','decimal')
+          and (v_question->'results'-'mean'-'median'-'min'-'max'-'q1'-'q3'
+            -'valid_numeric_n'-'suppressed'<>'{}'::jsonb))
+        or (v_question_def.response_type='date'
+          and (v_question->'results'-'date_min'-'date_max'-'valid_date_n'
+            -'suppressed'<>'{}'::jsonb))
+      ) then
+        return query select 'INVALID_RESULT_AGGREGATE'::text,
+          'Typed result object contains unsupported fields'::text;
+      elsif jsonb_typeof(v_question->'results'->'suppressed') is distinct from 'boolean' then
         return query select 'RESULT_SUPPRESSION_FLAG_REQUIRED'::text,
           'The result object requires a suppression flag'::text;
       else
