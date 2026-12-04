@@ -801,6 +801,338 @@ begin
 end;
 $function$;
 
+-- Findings workflow: preparation, independent review, verification, approval,
+-- disclosure review and publication are separate permission-checked stages.
+create or replace function public.research_create_finding(
+ p_vdc_id uuid,p_study_id uuid,p_title text,p_summary text,
+ p_methodology_note text,p_evidence_reference text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_id uuid;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ if not public.has_vdc_permission('manage_research',p_vdc_id) then
+  raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
+ end if;
+ if nullif(btrim(coalesce(p_title,'')),'') is null
+   or nullif(btrim(coalesce(p_summary,'')),'') is null then
+  raise exception using errcode='22023',message='FINDING_TITLE_AND_SUMMARY_REQUIRED';
+ end if;
+ if not exists(select 1 from public.research_studies st
+  where st.id=p_study_id and st.vdc_id=p_vdc_id) then
+  raise exception using errcode='23503',message='STUDY_NOT_IN_VDC';
+ end if;
+ insert into public.research_findings(
+  vdc_id,study_id,title,finding_summary,methodology_note,evidence_reference,prepared_by
+ ) values (
+  p_vdc_id,p_study_id,btrim(p_title),btrim(p_summary),
+  nullif(btrim(coalesce(p_methodology_note,'')),''),
+  nullif(btrim(coalesce(p_evidence_reference,'')),''),
+  v_actor
+ ) returning id into v_id;
+ return v_id;
+end;
+$function$;
+
+create or replace function public.research_update_finding(
+ p_finding_id uuid,p_title text,p_summary text,
+ p_methodology_note text,p_evidence_reference text
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_finding public.research_findings%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select f.* into v_finding from public.research_findings f
+ where f.id=p_finding_id for update;
+ if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
+ if v_finding.prepared_by<>v_actor
+   or not public.has_vdc_permission('manage_research',v_finding.vdc_id) then
+  raise exception using errcode='42501',message='FINDING_EDIT_NOT_AUTHORISED';
+ end if;
+ if v_finding.status not in ('draft','returned') then
+  raise exception using errcode='55000',message='FINDING_IS_LOCKED';
+ end if;
+ if nullif(btrim(coalesce(p_title,'')),'') is null
+   or nullif(btrim(coalesce(p_summary,'')),'') is null then
+  raise exception using errcode='22023',message='FINDING_TITLE_AND_SUMMARY_REQUIRED';
+ end if;
+ update public.research_findings set
+  title=btrim(p_title),finding_summary=btrim(p_summary),
+  methodology_note=nullif(btrim(coalesce(p_methodology_note,'')),''),
+  evidence_reference=nullif(btrim(coalesce(p_evidence_reference,'')),''),
+  updated_at=now()
+ where id=v_finding.id and vdc_id=v_finding.vdc_id;
+ return 'updated';
+end;
+$function$;
+
+create or replace function public.research_submit_finding(p_finding_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_finding public.research_findings%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select f.* into v_finding from public.research_findings f
+ where f.id=p_finding_id for update;
+ if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
+ if v_finding.prepared_by<>v_actor
+   or not public.has_vdc_permission('manage_research',v_finding.vdc_id) then
+  raise exception using errcode='42501',message='FINDING_SUBMISSION_NOT_AUTHORISED';
+ end if;
+ if v_finding.status not in ('draft','returned') then
+  raise exception using errcode='55000',message='INVALID_FINDING_TRANSITION';
+ end if;
+ update public.research_findings set status='submitted',updated_at=now()
+ where id=v_finding.id and vdc_id=v_finding.vdc_id;
+ insert into public.research_finding_events(vdc_id,finding_id,event_type,actor_user_id)
+ values(v_finding.vdc_id,v_finding.id,'submitted',v_actor);
+ return 'submitted';
+end;
+$function$;
+
+create or replace function public.research_start_finding_review(p_finding_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_finding public.research_findings%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select f.* into v_finding from public.research_findings f
+ where f.id=p_finding_id for update;
+ if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('review_research',v_finding.vdc_id) then
+  raise exception using errcode='42501',message='FINDING_REVIEW_NOT_AUTHORISED';
+ end if;
+ if v_finding.prepared_by=v_actor then
+  raise exception using errcode='42501',message='SELF_REVIEW_PROHIBITED';
+ end if;
+ if v_finding.status<>'submitted' then
+  raise exception using errcode='55000',message='INVALID_FINDING_TRANSITION';
+ end if;
+ update public.research_findings set status='under_review',updated_at=now()
+ where id=v_finding.id and vdc_id=v_finding.vdc_id;
+ insert into public.research_finding_events(vdc_id,finding_id,event_type,actor_user_id)
+ values(v_finding.vdc_id,v_finding.id,'review_started',v_actor);
+ return 'under_review';
+end;
+$function$;
+
+create or replace function public.research_return_finding(p_finding_id uuid,p_reason text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_finding public.research_findings%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ if nullif(btrim(coalesce(p_reason,'')),'') is null then
+  raise exception using errcode='22023',message='RETURN_REASON_REQUIRED';
+ end if;
+ select f.* into v_finding from public.research_findings f
+ where f.id=p_finding_id for update;
+ if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('review_research',v_finding.vdc_id)
+   or v_finding.prepared_by=v_actor then
+  raise exception using errcode='42501',message='FINDING_REVIEW_NOT_AUTHORISED';
+ end if;
+ if v_finding.status<>'under_review' then
+  raise exception using errcode='55000',message='INVALID_FINDING_TRANSITION';
+ end if;
+ update public.research_findings set status='returned',updated_at=now()
+ where id=v_finding.id and vdc_id=v_finding.vdc_id;
+ insert into public.research_finding_events(vdc_id,finding_id,event_type,reason,actor_user_id)
+ values(v_finding.vdc_id,v_finding.id,'returned',btrim(p_reason),v_actor);
+ return 'returned';
+end;
+$function$;
+
+create or replace function public.research_verify_finding(p_finding_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_finding public.research_findings%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select f.* into v_finding from public.research_findings f
+ where f.id=p_finding_id for update;
+ if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('verify_research',v_finding.vdc_id) then
+  raise exception using errcode='42501',message='FINDING_VERIFICATION_NOT_AUTHORISED';
+ end if;
+ if v_finding.prepared_by=v_actor then
+  raise exception using errcode='42501',message='SELF_VERIFICATION_PROHIBITED';
+ end if;
+ if v_finding.status<>'under_review' then
+  raise exception using errcode='55000',message='INVALID_FINDING_TRANSITION';
+ end if;
+ if exists(select 1 from public.research_finding_events e
+  where e.vdc_id=v_finding.vdc_id and e.finding_id=v_finding.id
+   and e.actor_user_id=v_actor and e.event_type='review_started') then
+  raise exception using errcode='42501',message='VERIFIER_MUST_BE_INDEPENDENT_OF_REVIEWER';
+ end if;
+ update public.research_findings set status='verified',updated_at=now()
+ where id=v_finding.id and vdc_id=v_finding.vdc_id;
+ insert into public.research_finding_events(vdc_id,finding_id,event_type,actor_user_id)
+ values(v_finding.vdc_id,v_finding.id,'verified',v_actor);
+ return 'verified';
+end;
+$function$;
+
+create or replace function public.research_approve_finding(p_finding_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_finding public.research_findings%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select f.* into v_finding from public.research_findings f
+ where f.id=p_finding_id for update;
+ if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('approve_research_findings',v_finding.vdc_id) then
+  raise exception using errcode='42501',message='FINDING_APPROVAL_NOT_AUTHORISED';
+ end if;
+ if v_finding.status<>'verified' or v_finding.prepared_by=v_actor then
+  raise exception using errcode='55000',message='INVALID_FINDING_APPROVAL';
+ end if;
+ if exists(select 1 from public.research_finding_events e
+  where e.vdc_id=v_finding.vdc_id and e.finding_id=v_finding.id
+   and e.actor_user_id=v_actor and e.event_type in ('review_started','verified')) then
+  raise exception using errcode='42501',message='APPROVER_MUST_BE_INDEPENDENT';
+ end if;
+ update public.research_findings set status='approved',approved_by=v_actor,
+  approved_at=now(),updated_at=now()
+ where id=v_finding.id and vdc_id=v_finding.vdc_id;
+ insert into public.research_finding_events(vdc_id,finding_id,event_type,actor_user_id)
+ values(v_finding.vdc_id,v_finding.id,'approved',v_actor);
+ return 'approved';
+end;
+$function$;
+
+create or replace function public.research_review_finding_disclosure(p_finding_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_finding public.research_findings%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select f.* into v_finding from public.research_findings f
+ where f.id=p_finding_id for update;
+ if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('verify_research',v_finding.vdc_id)
+   or v_finding.status<>'approved'
+   or v_actor in (v_finding.prepared_by,v_finding.approved_by) then
+  raise exception using errcode='42501',message='FINDING_DISCLOSURE_REVIEW_NOT_AUTHORISED';
+ end if;
+ update public.research_findings set disclosure_reviewed=true,
+  disclosure_reviewed_by=v_actor,disclosure_reviewed_at=now(),updated_at=now()
+ where id=v_finding.id and vdc_id=v_finding.vdc_id;
+ insert into public.research_finding_events(vdc_id,finding_id,event_type,actor_user_id)
+ values(v_finding.vdc_id,v_finding.id,'disclosure_reviewed',v_actor);
+ return 'disclosure_reviewed';
+end;
+$function$;
+
+create or replace function public.research_publish_finding(p_finding_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_finding public.research_findings%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select f.* into v_finding from public.research_findings f
+ where f.id=p_finding_id for update;
+ if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('publish_research_statistics',v_finding.vdc_id) then
+  raise exception using errcode='42501',message='FINDING_PUBLICATION_NOT_AUTHORISED';
+ end if;
+ if v_finding.status<>'approved' or not v_finding.disclosure_reviewed
+   or v_actor in (v_finding.prepared_by,v_finding.approved_by,v_finding.disclosure_reviewed_by) then
+  raise exception using errcode='55000',message='FINDING_NOT_READY_FOR_PUBLICATION';
+ end if;
+ update public.research_findings set status='published',published_by=v_actor,
+  published_at=now(),updated_at=now()
+ where id=v_finding.id and vdc_id=v_finding.vdc_id;
+ insert into public.research_finding_events(vdc_id,finding_id,event_type,actor_user_id)
+ values(v_finding.vdc_id,v_finding.id,'published',v_actor);
+ return 'published';
+end;
+$function$;
+
+create or replace function public.research_reject_finding(p_finding_id uuid,p_reason text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_finding public.research_findings%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ if nullif(btrim(coalesce(p_reason,'')),'') is null then
+  raise exception using errcode='22023',message='REJECTION_REASON_REQUIRED';
+ end if;
+ select f.* into v_finding from public.research_findings f
+ where f.id=p_finding_id for update;
+ if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('approve_research_findings',v_finding.vdc_id)
+   or v_finding.status<>'verified'
+   or v_actor=v_finding.prepared_by then
+  raise exception using errcode='42501',message='FINDING_REJECTION_NOT_AUTHORISED';
+ end if;
+ if exists(select 1 from public.research_finding_events e
+  where e.vdc_id=v_finding.vdc_id and e.finding_id=v_finding.id
+   and e.actor_user_id=v_actor and e.event_type in ('review_started','verified')) then
+  raise exception using errcode='42501',message='REJECTOR_MUST_BE_INDEPENDENT';
+ end if;
+ update public.research_findings set status='rejected',updated_at=now()
+ where id=v_finding.id and vdc_id=v_finding.vdc_id;
+ insert into public.research_finding_events(vdc_id,finding_id,event_type,reason,actor_user_id)
+ values(v_finding.vdc_id,v_finding.id,'rejected',btrim(p_reason),v_actor);
+ return 'rejected';
+end;
+$function$;
+
 -- Store sensitive answers as client-side encrypted ciphertext only.
 -- The encryption key is never stored in this database.
 create or replace function public.research_save_sensitive_response(
@@ -1004,6 +1336,27 @@ revoke execute on function public.research_validate_questionnaire_version(uuid) 
 revoke execute on function public.research_publish_questionnaire_version(uuid) from public, anon;
 grant execute on function public.research_validate_questionnaire_version(uuid) to authenticated;
 grant execute on function public.research_publish_questionnaire_version(uuid) to authenticated;
+
+revoke execute on function public.research_create_finding(uuid,text,text,text,text) from public, anon;
+grant execute on function public.research_create_finding(uuid,text,text,text,text) to authenticated;
+revoke execute on function public.research_update_finding(uuid,text,text,text,text) from public, anon;
+grant execute on function public.research_update_finding(uuid,text,text,text,text) to authenticated;
+revoke execute on function public.research_submit_finding(uuid) from public, anon;
+grant execute on function public.research_submit_finding(uuid) to authenticated;
+revoke execute on function public.research_start_finding_review(uuid) from public, anon;
+grant execute on function public.research_start_finding_review(uuid) to authenticated;
+revoke execute on function public.research_return_finding(uuid,text) from public, anon;
+grant execute on function public.research_return_finding(uuid,text) to authenticated;
+revoke execute on function public.research_verify_finding(uuid) from public, anon;
+grant execute on function public.research_verify_finding(uuid) to authenticated;
+revoke execute on function public.research_approve_finding(uuid) from public, anon;
+grant execute on function public.research_approve_finding(uuid) to authenticated;
+revoke execute on function public.research_review_finding_disclosure(uuid) from public, anon;
+grant execute on function public.research_review_finding_disclosure(uuid) to authenticated;
+revoke execute on function public.research_publish_finding(uuid) from public, anon;
+grant execute on function public.research_publish_finding(uuid) to authenticated;
+revoke execute on function public.research_reject_finding(uuid,text) from public, anon;
+grant execute on function public.research_reject_finding(uuid,text) to authenticated;
 
 -- Restrict all workflow RPCs to authenticated callers; the functions still perform
 -- explicit permission and ownership checks for every request.
