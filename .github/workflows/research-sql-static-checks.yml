@@ -1,4 +1,4 @@
-name: Research SQL static security checks
+name: Research SQL security checks
 
 on:
   push:
@@ -7,14 +7,18 @@ on:
       - main
     paths:
       - "docs/sql-drafts/research-community-intelligence-*.sql"
-      - "tests/research-sql-static.test.mjs"
+      - "tests/research-*.test.mjs"
+      - "tests/research-postgres-*.sql"
+      - "tests/fixtures/research-postgres-bootstrap.sql"
       - ".github/workflows/research-sql-static-checks.yml"
   pull_request:
     branches:
       - main
     paths:
       - "docs/sql-drafts/research-community-intelligence-*.sql"
-      - "tests/research-sql-static.test.mjs"
+      - "tests/research-*.test.mjs"
+      - "tests/research-postgres-*.sql"
+      - "tests/fixtures/research-postgres-bootstrap.sql"
       - ".github/workflows/research-sql-static-checks.yml"
   workflow_dispatch:
 
@@ -34,3 +38,43 @@ jobs:
           node-version: "20"
       - name: Run research SQL static tests
         run: node --test tests/research-sql-static.test.mjs
+
+  postgres-runtime-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: research_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d research_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Create disposable Supabase compatibility stubs
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-postgres-bootstrap.sql
+      - name: Execute research schema draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-community-intelligence-schema-draft.sql
+      - name: Execute research RPC draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-community-intelligence-rpc-draft.sql
+      - name: Verify PostgreSQL catalog and grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-assertions.sql
