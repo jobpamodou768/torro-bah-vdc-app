@@ -1143,20 +1143,23 @@ begin
   -- Five eligible records meet the provisional floor: numeric summaries, choice
   -- distributions, multi-response respondent percentages, booleans and date range
   -- must all be calculated from the verified synthetic records.
-  if (v_calculated_data->'questions'->3->>'question_code')<>'TEST-MULTI'
-    or (v_calculated_data->'questions'->3->>'eligible_n')::integer<>5
-    or (v_calculated_data->'questions'->3->>'valid_n')::integer<>5
-    or (v_calculated_data->'questions'->3->'results'->0->>'respondent_count')::integer<>5
-    or (v_calculated_data->'questions'->3->'results'->0->>'pct_of_valid_respondents')::numeric<>100
-    or (v_calculated_data->'questions'->4->>'question_code')<>'TEST-CHOICE'
-    or (v_calculated_data->'questions'->4->'results'->0->>'count')::integer<>5
-    or (v_calculated_data->'questions'->5->'results'->>'yes_count')::integer<>5
-    or (v_calculated_data->'questions'->5->'results'->>'no_count')::integer<>0
-    or (v_calculated_data->'questions'->6->'results'->>'valid_date_n')::integer<>5
-    or (v_calculated_data->'questions'->6->'results'->>'date_min')<>'2026-01-02'
-    or (v_calculated_data->'questions'->6->'results'->>'date_max')<>'2026-01-06'
-    or (v_calculated_data->'questions'->0->'results'->>'mean')::numeric<>37.5
-    or (v_calculated_data->'questions'->0->'results'->>'median')::numeric<>37.5 then
+  if (v_typed_data->'questions'->3->>'question_code')<>'TEST-MULTI'
+    or (v_typed_data->'questions'->3->>'eligible_n')::integer<>5
+    or (v_typed_data->'questions'->3->>'valid_n')::integer<>5
+    or (v_typed_data->'questions'->3->'results'->0->>'respondent_count')::integer<>5
+    or (v_typed_data->'questions'->3->'results'->0->>'pct_of_valid_respondents')::numeric<>100
+    or (v_typed_data->'questions'->3->'results'->1->>'respondent_count')::integer<>5
+    or (select sum((item->>'pct_of_valid_respondents')::numeric)
+        from jsonb_array_elements(v_typed_data->'questions'->3->'results') item)<>200
+    or (v_typed_data->'questions'->4->>'question_code')<>'TEST-CHOICE'
+    or (v_typed_data->'questions'->4->'results'->0->>'count')::integer<>5
+    or (v_typed_data->'questions'->5->'results'->>'yes_count')::integer<>5
+    or (v_typed_data->'questions'->5->'results'->>'no_count')::integer<>0
+    or (v_typed_data->'questions'->6->'results'->>'valid_date_n')::integer<>5
+    or (v_typed_data->'questions'->6->'results'->>'date_min')<>'2026-01-02'
+    or (v_typed_data->'questions'->6->'results'->>'date_max')<>'2026-01-06'
+    or (v_typed_data->'questions'->0->'results'->>'mean')::numeric<>37.5
+    or (v_typed_data->'questions'->0->'results'->>'median')::numeric<>37.5 then
     raise exception 'Calculator typed aggregate outputs or denominators are incorrect';
   end if;
  select count(*) into v_issue_count
