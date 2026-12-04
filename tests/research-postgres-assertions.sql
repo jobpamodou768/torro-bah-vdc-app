@@ -153,7 +153,7 @@ begin
   update public.research_external_statistics_events
   set reason='tampered' where observation_id=v_observation;
   raise exception 'External statistics event history allowed UPDATE';
- exception when raise_exception then
+ exception when sqlstate '55000' then
   if sqlerrm <> 'EXTERNAL_STATISTICS_EVENT_IMMUTABLE' then raise; end if;
  end;
 end $;
