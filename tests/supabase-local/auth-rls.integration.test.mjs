@@ -582,6 +582,7 @@ test("interview submission captures conditional eligibility at the committed rev
   assert.ok(rows.includes("f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1|d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2|2|eligible"));
   assert.ok(rows.includes("f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1|d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3|2|hidden_by_rule"));
   assert.ok(rows.includes("f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2|d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3|2|eligible"));
+  assert.equal(querySql("select count(*) from public.research_question_exposures where question_id='d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4'"), "0");
 });
 
 test("duplicate interview submission is rejected without duplicating eligibility rows", async () => {
@@ -654,6 +655,21 @@ test("returned interview resubmission records a new eligibility revision without
     order by interview_revision_number
   `).split(/\r?\n/);
   assert.deepEqual(rows, ["2|hidden_by_rule", "4|eligible"]);
+});
+
+
+test("eligibility ledger is inaccessible through direct authenticated table reads", async () => {
+  const response = await rest("research_question_exposures?select=id", { token: userA.token });
+  assert.ok(response.status === 401 || response.status === 403, `Expected private-ledger denial, got ${response.status}`);
+});
+
+test("enumerator cannot call the private eligibility-capture helper directly", async () => {
+  const response = await rest("rpc/research_capture_question_eligibility", {
+    token: userA.token,
+    method: "POST",
+    body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1", p_submission_revision: 99 }
+  });
+  assert.equal(response.ok, false);
 });
 
 test("anonymous callers cannot execute a protected Research RPC", async () => {
