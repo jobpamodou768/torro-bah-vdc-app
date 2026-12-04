@@ -359,3 +359,76 @@ begin
   end if;
 end $$;
 reset role;
+
+-- Exercise aggregate disclosure suppression, independent approval and publication.
+set role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+select set_config('app.test_allowed_permissions','manage_research',false);
+do $$
+declare
+  v_snapshot_id uuid;
+  v_small_snapshot_id uuid;
+  v_status text;
+  v_issue_count integer;
+begin
+  v_snapshot_id := public.research_create_aggregate_snapshot(
+    '20000000-0000-4000-8000-000000000002',
+    (select id from public.research_studies where study_code='RUNTIME-TEST'),
+    '50000000-0000-4000-8000-000000000005',
+    'RUNTIME-SNAPSHOT',date '2026-01-01',date '2026-12-31',
+    'Synthetic test methodology',10,
+    jsonb_build_object('cells',jsonb_build_array(jsonb_build_object(
+      'label','Synthetic category','count',10,'percentage',100,'suppressed',false
+    )))
+  );
+
+  v_small_snapshot_id := public.research_create_aggregate_snapshot(
+    '20000000-0000-4000-8000-000000000002',
+    (select id from public.research_studies where study_code='RUNTIME-TEST'),
+    '50000000-0000-4000-8000-000000000005',
+    'RUNTIME-SNAPSHOT-SMALL',date '2026-01-01',date '2026-12-31',
+    'Synthetic test methodology',10,
+    jsonb_build_object('cells',jsonb_build_array(jsonb_build_object(
+      'label','Small synthetic category','count',4,'percentage',40,'suppressed',false
+    )))
+  );
+
+  perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
+  perform set_config('app.test_allowed_permissions','verify_research',true);
+  select count(*) into v_issue_count
+  from public.research_validate_aggregate_snapshot(v_small_snapshot_id)
+  where issue_code='SMALL_CELL_OR_INVALID_CELL';
+  if v_issue_count=0 then
+    raise exception 'Aggregate disclosure validator failed to detect an unsuppressed small cell';
+  end if;
+
+  v_status := public.research_review_snapshot_disclosure(v_snapshot_id);
+  if v_status<>'disclosure_reviewed' then
+    raise exception 'Aggregate disclosure review failed';
+  end if;
+
+  perform set_config('request.jwt.claim.sub','13000000-0000-4000-8000-000000000013',true);
+  perform set_config('app.test_allowed_permissions','approve_research_findings',true);
+  v_status := public.research_approve_aggregate_snapshot(v_snapshot_id);
+  if v_status<>'approved' then
+    raise exception 'Aggregate snapshot approval failed';
+  end if;
+
+  perform set_config('request.jwt.claim.sub','15000000-0000-4000-8000-000000000015',true);
+  perform set_config('app.test_allowed_permissions','publish_research_statistics',true);
+  v_status := public.research_publish_aggregate_snapshot(v_snapshot_id);
+  if v_status<>'published' then
+    raise exception 'Aggregate snapshot publication failed';
+  end if;
+
+  if not exists (
+    select 1 from public.research_aggregate_snapshots
+    where id=v_snapshot_id and status='published'
+      and disclosure_reviewed_by='14000000-0000-4000-8000-000000000014'
+      and approved_by='13000000-0000-4000-8000-000000000013'
+      and published_by='15000000-0000-4000-8000-000000000015'
+  ) then
+    raise exception 'Aggregate publication actor separation is incorrect';
+  end if;
+end $$;
+reset role;
