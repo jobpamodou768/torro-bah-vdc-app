@@ -107,4 +107,4 @@ Restricted reads require the `view_restricted_research` permission and a non-emp
 
 ## 8. Release gates
 
-This design is not ready for real community data until the evaluator, key-management workflow, retention/withdrawal controls, finding approval and publication RPCs, encrypted offline client, and two-VDC adversarial tests are complete. No role permission should be assigned without the VDC's separate approval.
+This design is not ready for real community data until the evaluator and publication gates are executed and tested, the key-management workflow and retention/withdrawal controls are complete, aggregate statistics are calculated from verified responses, the encrypted offline client is integrated, and two-VDC adversarial tests pass. No role permission should be assigned without the VDC's separate approval.
