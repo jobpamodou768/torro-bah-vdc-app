@@ -51,3 +51,57 @@ test("external statistics event history is append-only", () => {
   assert.match(sql, /external_statistics_event_immutable/);
   assert.match(sql, /revoke all on function public\.research_external_reject_event_mutation\(\) from public,anon,authenticated/);
 });
+
+
+test("source metadata distinguishes public, licensed and restricted access classes", () => {
+  for (const classification of [
+    "public_report_table", "public_dashboard_api", "registration_required",
+    "request_or_licence_required", "restricted_non_public", "unknown"
+  ]) assert.ok(sql.includes("'" + classification + "'"), "missing access class " + classification);
+  assert.match(sql, /source_type text not null check/);
+  assert.match(sql, /access_classification text not null check/);
+  assert.match(sql, /check\(source_url ~ '\^https\?:\/\/'\)/);
+  assert.match(sql, /check\(terms_url is null or terms_url ~ '\^https\?:\/\/'\)/);
+});
+
+test("observation values reject invalid numerator, denominator and period combinations", () => {
+  assert.match(sql, /check\(denominator is null or denominator>0\)/);
+  assert.match(sql, /check\(numerator is null or numerator>=0\)/);
+  assert.match(sql, /check\(numerator is null or denominator is not null\)/);
+  assert.match(sql, /check\(numerator is null or numerator<=denominator\)/);
+  assert.match(sql, /reference_period_end>=reference_period_start/);
+  assert.match(sql, /check\(original_value is not null or numeric_value is not null\)/);
+});
+
+test("submitted and approved observations require workflow timestamps and actors", () => {
+  assert.match(sql, /submitted_at is not null/);
+  assert.match(sql, /approved_at is not null and approved_by is not null and reviewed_at is not null and reviewed_by is not null/);
+  assert.match(sql, /workflow_status in \('draft','submitted','under_review','returned','approved','rejected','archived'\)/);
+});
+
+test("source, observation and event records are tenant-linked by composite keys", () => {
+  assert.match(sql, /unique\(id,vdc_id\)/);
+  assert.match(sql, /unique\(vdc_id,source_code\)/);
+  assert.match(sql, /foreign key\(source_id,vdc_id\)\s*references public\.research_external_sources\(id,vdc_id\)/);
+  assert.match(sql, /foreign key\(supersedes_observation_id,vdc_id\)\s*references public\.research_external_observations\(id,vdc_id\)/);
+  assert.match(sql, /foreign key\(observation_id,vdc_id\)\s*references public\.research_external_observations\(id,vdc_id\)/);
+});
+
+test("external statistics permissions are capabilities, not automatic role assignments", () => {
+  for (const permission of [
+    "manage_external_statistics", "review_external_statistics",
+    "approve_external_statistics", "view_external_statistics"
+  ]) assert.ok(sql.includes("'" + permission + "'"), "missing permission " + permission);
+  assert.match(sql, /on conflict\(permission_code\) do nothing/);
+  assert.doesNotMatch(sql, /insert\s+into\s+public\.role_permissions/);
+});
+
+test("external observation read policy keeps non-approved records behind workflow permissions", () => {
+  const policy = sql.match(/create policy research_external_observations_read[\s\S]*?\);/);
+  assert.ok(policy, "observation read policy missing");
+  assert.match(policy[0], /workflow_status='approved'/);
+  assert.match(policy[0], /has_vdc_permission\('view_external_statistics',vdc_id\)/);
+  assert.match(policy[0], /has_vdc_permission\('manage_external_statistics',vdc_id\)/);
+  assert.match(policy[0], /has_vdc_permission\('review_external_statistics',vdc_id\)/);
+  assert.match(policy[0], /has_vdc_permission\('approve_external_statistics',vdc_id\)/);
+});
