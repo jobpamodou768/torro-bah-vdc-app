@@ -191,6 +191,9 @@ begin
  where rp.vdc_id=p_vdc_id and rp.study_id=p_study_id
   and rp.created_by=v_actor and rp.client_identity_id=p_client_identity_id;
  if found then
+  if v_existing.consent_recorded is not true then
+   raise exception using errcode='55000',message='RESPONDENT_IDENTITY_CONSENT_WITHDRAWN';
+  end if;
   if v_existing.respondent_type<>p_respondent_type
     or v_existing.identity_ciphertext<>v_ciphertext
     or v_existing.identity_key_version<>btrim(p_key_version)
