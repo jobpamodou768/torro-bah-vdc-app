@@ -354,7 +354,7 @@ create table public.research_finding_events (
  vdc_id uuid not null,
  finding_id uuid not null,
  event_type text not null check (event_type in
-  ('submitted','review_started','returned','verified','approved','rejected','published','withdrawn')),
+  ('submitted','review_started','returned','verified','approved','rejected','disclosure_reviewed','published','withdrawn')),
  reason text,
  actor_user_id uuid not null references auth.users(id) on delete restrict,
  revision_number integer not null default 1 check (revision_number > 0),
