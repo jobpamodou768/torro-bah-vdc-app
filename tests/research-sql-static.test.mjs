@@ -157,11 +157,11 @@ test("respondent privacy lifecycle supports withdrawal, scheduled retention and 
     "research_schedule_respondent_retention",
     "research_anonymise_expired_respondent"
   ]) {
-    assert.match(sql, new RegExp("create or replace function public\\." + name + "\\\\("),
+    assert.ok(sql.includes("create or replace function public." + name + "("),
       `missing privacy lifecycle RPC ${name}`);
-    assert.match(sql, new RegExp("revoke execute on function public\\." + name + "\\\\("),
+    assert.ok(sql.includes("revoke execute on function public." + name + "("),
       `missing PUBLIC/anon revoke for ${name}`);
-    assert.match(sql, new RegExp("grant execute on function public\\." + name + "\\\\("),
+    assert.ok(sql.includes("grant execute on function public." + name + "("),
       `missing authenticated grant for ${name}`);
   }
   const withdrawal = sql.slice(
