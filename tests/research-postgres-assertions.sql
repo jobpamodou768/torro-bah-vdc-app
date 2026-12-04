@@ -171,6 +171,15 @@ insert into public.research_questions(
 insert into public.research_questions(
   id,vdc_id,questionnaire_version_id,question_code,question_text,response_type,is_required
 ) values (
+  '63000000-0000-4000-8000-000000000036',
+  '20000000-0000-4000-8000-000000000002',
+  '50000000-0000-4000-8000-000000000005',
+  'TEST-AGE','Synthetic numeric age','integer',false
+);
+
+insert into public.research_questions(
+  id,vdc_id,questionnaire_version_id,question_code,question_text,response_type,is_required
+) values (
   '62000000-0000-4000-8000-000000000026',
   '20000000-0000-4000-8000-000000000002',
   '50000000-0000-4000-8000-000000000005',
@@ -280,27 +289,39 @@ begin
   select b.saved_count,b.new_revision into v_saved,v_revision
   from public.research_save_response_batch(
     v_interview_id,1,'80000000-0000-4000-8000-000000000008',
-    jsonb_build_array(jsonb_build_object(
-      'question_id','60000000-0000-4000-8000-000000000006',
-      'answer_status','answered','answer_value','synthetic response'
-    ))
+    jsonb_build_array(
+      jsonb_build_object(
+        'question_id','60000000-0000-4000-8000-000000000006',
+        'answer_status','answered','answer_value','synthetic response'
+      ),
+      jsonb_build_object(
+        'question_id','63000000-0000-4000-8000-000000000036',
+        'answer_status','answered','answer_value',35
+      )
+    )
   ) b;
 
-  if v_saved<>1 or v_revision<>2 then
-    raise exception 'Response batch did not save exactly one answer at revision 2';
+  if v_saved<>2 or v_revision<>2 then
+    raise exception 'Response batch did not save exactly two answers at revision 2';
   end if;
 
   select b.saved_count,b.new_revision into v_retry_saved,v_retry_revision
   from public.research_save_response_batch(
     v_interview_id,1,'80000000-0000-4000-8000-000000000008',
-    jsonb_build_array(jsonb_build_object(
-      'question_id','60000000-0000-4000-8000-000000000006',
-      'answer_status','answered','answer_value','synthetic response'
-    ))
+    jsonb_build_array(
+      jsonb_build_object(
+        'question_id','60000000-0000-4000-8000-000000000006',
+        'answer_status','answered','answer_value','synthetic response'
+      ),
+      jsonb_build_object(
+        'question_id','63000000-0000-4000-8000-000000000036',
+        'answer_status','answered','answer_value',35
+      )
+    )
   ) b;
 
-  if v_retry_saved<>1 or v_retry_revision<>2 then
-    raise exception 'Idempotent retry changed the original batch result';
+  if v_retry_saved<>2 or v_retry_revision<>2 then
+    raise exception 'Idempotent retry changed the original two-answer batch result';
   end if;
 
   begin
@@ -414,8 +435,8 @@ begin
     and e.interview_revision_number=i.revision_number
     and e.eligibility_status='eligible'
     and not q.is_sensitive;
-  if v_count<>1 then
-    raise exception 'Expected one eligible non-sensitive exposure at verified revision, found %',v_count;
+  if v_count<>2 then
+    raise exception 'Expected two eligible non-sensitive exposures at verified revision, found %',v_count;
   end if;
   if not exists (
     select 1 from public.research_question_exposures e
@@ -778,14 +799,19 @@ begin
     or (v_calculated_data->>'source_interview_count')::integer<>1 then
     raise exception 'Calculator did not restrict its source to the one verified synthetic interview';
   end if;
-  if jsonb_array_length(v_calculated_data->'questions')<>2
-    or v_calculated_data->'questions'->0->>'question_code'<>'TEST-ANSWER'
+  if jsonb_array_length(v_calculated_data->'questions')<>3
+    or v_calculated_data->'questions'->0->>'question_code'<>'TEST-AGE'
     or (v_calculated_data->'questions'->0->>'eligible_n')::integer<>1
     or (v_calculated_data->'questions'->0->>'valid_n')::integer<>1
-    or (v_calculated_data->'questions'->0->>'missing_n')::integer<>0
-    or v_calculated_data->'questions'->1->>'question_code'<>'TEST-HIDDEN'
-    or (v_calculated_data->'questions'->1->>'eligible_n')::integer<>0 then
-    raise exception 'Calculator did not exclude the conditionally hidden question from its denominator';
+    or (v_calculated_data->'questions'->0->'results'->>'mean')::numeric<>35
+    or (v_calculated_data->'questions'->0->'results'->>'median')::numeric<>35
+    or v_calculated_data->'questions'->1->>'question_code'<>'TEST-ANSWER'
+    or (v_calculated_data->'questions'->1->>'eligible_n')::integer<>1
+    or (v_calculated_data->'questions'->1->>'valid_n')::integer<>1
+    or (v_calculated_data->'questions'->1->>'missing_n')::integer<>0
+    or v_calculated_data->'questions'->2->>'question_code'<>'TEST-HIDDEN'
+    or (v_calculated_data->'questions'->2->>'eligible_n')::integer<>0 then
+    raise exception 'Calculator numeric statistics or conditional denominator are incorrect';
   end if;
   if v_calculated_data::text like '%sensitive%' then
     raise exception 'Calculator output unexpectedly includes sensitive question material';
