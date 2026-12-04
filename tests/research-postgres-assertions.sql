@@ -1379,3 +1379,60 @@ begin
   raise exception 'Complementary suppression did not hide the complete option distribution';
  end if;
 end $complementary_suppression_test$;
+
+
+-- Adversarial denominator and typed-summary suppression regression.
+do $typed_suppression_matrix_test$
+declare
+ v_data jsonb;
+ v_questions jsonb;
+begin
+ v_data:=public.research_suppress_calculated_aggregate_data(
+  jsonb_build_object('questions',jsonb_build_array(
+   jsonb_build_object(
+    'question_code','TEST-MISSING-SMALL','response_type','single_choice',
+    'eligible_n',10,'valid_n',8,'missing_n',2,'not_applicable_n',0,
+    'dont_know_n',0,'prefer_not_to_answer_n',0,
+    'results',jsonb_build_array(jsonb_build_object('count',8,'pct_of_valid',100))
+   ),
+   jsonb_build_object(
+    'question_code','TEST-BOOLEAN-SMALL','response_type','boolean',
+    'eligible_n',10,'valid_n',10,'missing_n',0,'not_applicable_n',0,
+    'dont_know_n',0,'prefer_not_to_answer_n',0,
+    'results',jsonb_build_object('yes_count',2,'no_count',8)
+   ),
+   jsonb_build_object(
+    'question_code','TEST-NUMERIC-SMALL','response_type','decimal',
+    'eligible_n',10,'valid_n',10,'missing_n',0,'not_applicable_n',0,
+    'dont_know_n',0,'prefer_not_to_answer_n',0,
+    'results',jsonb_build_object(
+     'valid_numeric_n',2,'mean',4.5,'median',4.5,'min',1,'max',8,'q1',2,'q3',7
+    )
+   ),
+   jsonb_build_object(
+    'question_code','TEST-DATE-SMALL','response_type','date',
+    'eligible_n',10,'valid_n',10,'missing_n',0,'not_applicable_n',0,
+    'dont_know_n',0,'prefer_not_to_answer_n',0,
+    'results',jsonb_build_object(
+     'valid_date_n',2,'date_min','2026-01-01','date_max','2026-01-02'
+    )
+   )
+  )),5::smallint
+ );
+ v_questions:=v_data->'questions';
+ if v_questions->0->'counts_suppressed' is distinct from 'true'::jsonb
+   or v_questions->0->'missing_n' is distinct from 'null'::jsonb
+   or v_questions->0->'eligible_n' is distinct from 'null'::jsonb
+   or v_questions->0->'results'->0->'count' is distinct from 'null'::jsonb
+   or v_questions->1->'results'->'suppressed' is distinct from 'true'::jsonb
+   or v_questions->1->'results'->'yes_count' is distinct from 'null'::jsonb
+   or v_questions->1->'results'->'no_count' is distinct from 'null'::jsonb
+   or v_questions->2->'results'->'suppressed' is distinct from 'true'::jsonb
+   or v_questions->2->'results'->'mean' is distinct from 'null'::jsonb
+   or v_questions->2->'results'->'valid_numeric_n' is distinct from 'null'::jsonb
+   or v_questions->3->'results'->'suppressed' is distinct from 'true'::jsonb
+   or v_questions->3->'results'->'date_min' is distinct from 'null'::jsonb
+   or v_questions->3->'results'->'valid_date_n' is distinct from 'null'::jsonb then
+  raise exception 'Small denominator or typed statistic was not fully suppressed';
+ end if;
+end $typed_suppression_matrix_test$;
