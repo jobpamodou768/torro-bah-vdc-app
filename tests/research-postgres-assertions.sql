@@ -9,23 +9,23 @@ begin
       and column_name='expected_revision' and is_nullable='NO') then
     raise exception 'Response batch ledger is missing required expected_revision column';
   end if;
-  if v_count <> 19 then raise exception 'Expected 19 research tables, found %', v_count; end if;
+  if v_count <> 20 then raise exception 'Expected 20 research tables including eligibility ledger, found %', v_count; end if;
   select count(*) into v_count from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='public' and c.relkind='r' and c.relname like 'research\_%' escape '\' and c.relrowsecurity;
-  if v_count <> 19 then raise exception 'Expected RLS on all 19 research tables, found %', v_count; end if;
+  if v_count <> 20 then raise exception 'Expected RLS on all 20 research tables, found %', v_count; end if;
   select count(*) into v_count from pg_policies where schemaname='public' and tablename like 'research\_%' escape '\';
   if v_count <> 32 then raise exception 'Expected 32 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 40 then raise exception 'Expected 40 research functions, found %', v_count; end if;
+  if v_count <> 41 then raise exception 'Expected 41 research functions including eligibility capture, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 40 then raise exception 'Expected empty search_path on all 40 research functions, found %', v_count; end if;
+  if v_count <> 41 then raise exception 'Expected empty search_path on all 41 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 38 then raise exception 'Expected 38 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 39 then raise exception 'Expected 39 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if has_table_privilege('authenticated','public.research_respondents_private','SELECT')
      or has_table_privilege('authenticated','public.research_sensitive_responses','SELECT') then
     raise exception 'Authenticated role has direct read access to a private research table';
@@ -42,6 +42,17 @@ begin
   end if;
   if not exists (select 1 from public.permissions where permission_code='manage_research') then
     raise exception 'Research permission catalogue was not populated';
+  end if;
+  if has_table_privilege('authenticated','public.research_question_exposures','SELECT')
+     or has_table_privilege('authenticated','public.research_question_exposures','INSERT')
+     or has_table_privilege('anon','public.research_question_exposures','SELECT') then
+    raise exception 'Direct access to the question eligibility ledger was granted';
+  end if;
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public' and p.proname='research_capture_question_eligibility'
+      and (has_function_privilege('authenticated',p.oid,'EXECUTE')
+        or has_function_privilege('anon',p.oid,'EXECUTE'))) then
+    raise exception 'Eligibility capture helper is directly executable by client roles';
   end if;
 end $$;
 select 'research PostgreSQL runtime assertions passed' as result;
@@ -359,8 +370,35 @@ begin
   ) then
     raise exception 'Restricted sensitive-response read was not audited';
   end if;
-end $$;
+end $;
 reset role;
+
+-- Verify that submission captured exactly one eligible non-sensitive question
+-- at the committed revision and did not create an exposure for the sensitive item.
+do $
+declare v_count integer;
+begin
+  select count(*) into v_count
+  from public.research_question_exposures e
+  join public.research_interviews i on i.id=e.interview_id and i.vdc_id=e.vdc_id
+  join public.research_questions q on q.id=e.question_id and q.vdc_id=e.vdc_id
+  where i.enumerator_user_id='10000000-0000-4000-8000-000000000001'
+    and i.study_id=(select id from public.research_studies where study_code='RUNTIME-TEST')
+    and i.status='verified'
+    and e.interview_revision_number=i.revision_number
+    and e.eligibility_status='eligible'
+    and not q.is_sensitive;
+  if v_count<>1 then
+    raise exception 'Expected one eligible non-sensitive exposure at verified revision, found %',v_count;
+  end if;
+  if exists (
+    select 1 from public.research_question_exposures e
+    join public.research_questions q on q.id=e.question_id and q.vdc_id=e.vdc_id
+    where q.is_sensitive
+  ) then
+    raise exception 'Sensitive question was captured in the general eligibility ledger';
+  end if;
+end $;
 
 -- Exercise consent withdrawal, scheduled retention and irreversible identity anonymisation.
 set role authenticated;
