@@ -5,40 +5,39 @@
 ## Current confirmed state
 
 - The native `ResearchDeviceKeyPlugin` source is injected into the generated Capacitor Android project and registered natively.
-- The configured Android APK build previously passed.
-- An AndroidX instrumentation harness now exists at `android-native/research-device-key/src/androidTest/java/com/torrobah/vdc/ResearchKeystorePrimitiveTest.java`.
-- The harness tests AES-GCM provider-level round-trip, authenticated-context mismatch rejection, and ciphertext tamper rejection. It deletes its temporary test key during teardown.
-- The temporary test key deliberately has user authentication disabled so the emulator can test the cryptographic primitive without interactive biometric setup.
-- **The harness does not invoke `ResearchDeviceKeyPlugin`, test biometric prompts, test the authentication-bound proof key, or establish hardware-backed security.**
-- CI runs `connectedDebugAndroidTest` on an API 30 Google APIs x86_64 emulator. At the time of this update, the latest push and pull-request emulator jobs are still running; no pass result is claimed yet.
-- Do not install an APK expecting a biometric test screen. No test-only JavaScript bridge or test screen currently exists. Do not use the plugin with real VDC or respondent data.
+- A test-only JavaScript page and bundled bridge are maintained under `android-native/research-device-key/test-harness/`.
+- The build workflow injects that page into the generated **debug/test APK only** and adds a conspicuous `SYNTHETIC SECURITY TEST — DEBUG BUILD ONLY` link. The normal repository web/PWA files are not modified by this injection.
+- The test page calls the actual native plugin methods: create/status, encrypt, decrypt, changed-context rejection, ciphertext-tamper rejection, and key deletion / missing-key rejection. It uses fixed synthetic identifiers and a fixed synthetic payload; it never displays or logs decrypted plaintext or key material.
+- The encrypted envelope is held only in page memory, not local storage. Reloading the page clears the test envelope.
+- The test page is a manual device-test harness. It does not automate biometric prompts in CI.
+- The AndroidX instrumentation harness remains a separate provider-level test. Its temporary test key deliberately has user authentication disabled so CI can exercise AES-GCM on an emulator without interactive biometric setup. It does **not** test the production proof key or biometric prompt.
+- CI runs `connectedDebugAndroidTest` on an API 30 Google APIs x86_64 emulator. At the time of this update, prior emulator jobs had remained in progress without a confirmed pass/fail result; no pass is claimed.
+- The test APK artifact is named `Torro-Bah-VDC-Research-Security-TEST-APK`. It is not a production release and must not be used for VDC operations.
 
-## Remaining engineering work before phone testing
+## Manual physical-device test sequence
 
-1. Complete and verify the current primitive instrumentation CI run.
-2. Design a separate, explicitly test-only invocation path for the actual plugin. It must not be exposed in production builds or normal VDC workflows.
-3. Add safe tests for authentication-required key creation, per-operation biometric prompt, encrypt/decrypt, context mismatch, tamper rejection, deletion, cancellation and fail-closed behavior.
-4. Keep test payloads synthetic and fixed; never log plaintext, key material, biometric data or sensitive context.
-5. Verify biometric-enrolment invalidation on a supported physical device; emulator success cannot establish hardware-backed security.
-6. Record only Android version, device model family, reported key security level and pass/fail outcomes.
+1. Install only the explicitly named research security TEST APK when its build has completed successfully.
+2. Open the prominent **SYNTHETIC SECURITY TEST — DEBUG BUILD ONLY** link.
+3. Create/inspect the key. Record the reported security level, but do not treat the report alone as independent proof of hardware backing.
+4. Encrypt the fixed synthetic payload and confirm Android displays its biometric prompt.
+5. Decrypt and verify the fixed payload; the page reports only pass/fail and never displays the payload.
+6. Test changed-context rejection and ciphertext tamper rejection. Complete the biometric prompt before interpreting the result; cancellation is inconclusive, not a pass.
+7. Delete the proof key and confirm the retained in-memory test envelope can no longer be decrypted.
+8. Record only Android version, device model family, reported key security level and pass/fail outcomes.
 
-## Physical-device test protocol (only after a suitable test harness exists)
-
-- Use a test build explicitly labelled **SYNTHETIC SECURITY TEST — NOT FOR VDC DATA**.
-- Use only the fixed synthetic payload supplied by the test harness.
-- Confirm the Android biometric prompt appears for every protected operation.
-- Confirm an authenticated encrypt/decrypt round trip succeeds.
-- Confirm a changed VDC/study/record/purpose context is rejected.
-- Confirm modified ciphertext or authentication tag is rejected.
-- Confirm cancellation or failed authentication does not return plaintext.
-- Confirm key deletion makes the test ciphertext undecryptable.
-- If supported, enrol a new biometric only in a dedicated test profile and confirm invalidation is handled safely. Do not alter the user's everyday biometric setup solely for this test.
-- Record pass/fail only. Never capture biometric images, fingerprints, personal identifiers, real community records or decrypted payloads.
+Do not alter everyday biometric enrollment solely for this test. If enrollment-invalidation testing is later approved, use a dedicated test profile/device and an explicit test plan.
 
 ## Stop conditions
 
 Stop and report a failure if the app falls back to browser storage, logs plaintext/key material, accepts a wrong context, decrypts tampered ciphertext, bypasses biometric authentication, or reports hardware-backed protection without reliable platform evidence.
 
+## Known proof-of-concept limitations
+
+- One device-held AES key is used directly. This is not the final per-record random DEK + device-key envelope encryption design.
+- The plugin is registered in the test APK but is not exposed through ordinary VDC screens.
+- No device enrolment approval, dual-custodian recovery, rotation/revocation, lost-device process, offline leases, retention/consent governance or independent security review is implemented.
+- The delete method is destructive and is present only for synthetic proof testing. This is not an approved production key-management workflow.
+
 ## Production gate
 
-Passing build or emulator tests does not authorise production use. Production remains blocked until the final per-record DEK envelope design, approved device enrolment, dual-custodian recovery, rotation/revocation, lost-device and offline policies, governance approvals, and independent security review are complete.
+Passing build, emulator or manual device tests does not authorise production use. Production remains blocked until the final per-record DEK envelope design, approved device enrolment, dual-custodian recovery, rotation/revocation, lost-device and offline policies, governance approvals, and independent security review are complete.
