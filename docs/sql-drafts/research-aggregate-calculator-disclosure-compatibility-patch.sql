@@ -437,12 +437,12 @@ begin
       and v_question_def.response_type in ('boolean','integer','decimal','date') then
       if (
         (v_question_def.response_type='boolean'
-          and (v_question->'results' - 'yes_count'::text - 'no_count'::text - 'suppressed'::text<>'{}'::jsonb))
+          and ((v_question->'results') - 'yes_count'::text - 'no_count'::text - 'suppressed'::text<>'{}'::jsonb))
         or (v_question_def.response_type in ('integer','decimal')
-          and (v_question->'results' - 'mean'::text - 'median'::text - 'min'::text - 'max'::text - 'q1'::text - 'q3'::text
+          and ((v_question->'results') - 'mean'::text - 'median'::text - 'min'::text - 'max'::text - 'q1'::text - 'q3'::text
             - 'valid_numeric_n'::text - 'suppressed'::text<>'{}'::jsonb))
         or (v_question_def.response_type='date'
-          and (v_question->'results' - 'date_min'::text - 'date_max'::text - 'valid_date_n'::text
+          and ((v_question->'results') - 'date_min'::text - 'date_max'::text - 'valid_date_n'::text
             - 'suppressed'::text <> '{}'::jsonb))
       ) then
         return query select 'INVALID_RESULT_AGGREGATE'::text,
