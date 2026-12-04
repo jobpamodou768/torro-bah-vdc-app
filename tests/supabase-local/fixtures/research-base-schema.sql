@@ -7,7 +7,7 @@ begin;
 
 create table public.vdcs (
   id uuid primary key,
-  name text not null
+  name text
 );
 
 create table public.permissions (
