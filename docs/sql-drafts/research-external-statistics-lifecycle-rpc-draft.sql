@@ -87,6 +87,10 @@ begin
   end if;
   return v_id;
  end if;
+ insert into public.research_external_statistics_events(
+  vdc_id,source_id,event_type,to_status,actor_user_id,event_data
+ ) values(p_vdc_id,v_id,'source_registered','draft',v_actor,
+  jsonb_build_object('source_code',btrim(p_source_code),'publisher',btrim(p_publisher)));
  return v_id;
 end;
 $function$;
@@ -114,6 +118,11 @@ begin
  end if;
  update public.research_external_sources set status=p_new_status,updated_at=now()
   where id=p_source_id and vdc_id=p_vdc_id;
+ insert into public.research_external_statistics_events(
+  vdc_id,source_id,event_type,from_status,to_status,reason,actor_user_id
+ ) values(p_vdc_id,p_source_id,
+  case p_new_status when 'active' then 'source_activated' else 'source_archived' end,
+  v_old,p_new_status,btrim(p_reason),v_actor);
 end;
 $function$;
 
