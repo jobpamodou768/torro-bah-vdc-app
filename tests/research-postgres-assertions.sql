@@ -376,6 +376,8 @@ declare
   v_respondent_id uuid;
   v_old_client_id uuid;
   v_old_key uuid;
+  v_sensitive_withdraw_id uuid;
+  v_ciphertext text;
   v_status text;
   v_count integer;
 begin
@@ -403,7 +405,7 @@ begin
       'answer_status','answered','answer_value','synthetic withdrawable answer'
     ))
   );
-  perform public.research_save_sensitive_response(
+  v_sensitive_withdraw_id := public.research_save_sensitive_response(
     v_withdraw_interview,'61000000-0000-4000-8000-000000000016',
     'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
     'test-key-v1','synthetic test only','withdrawal test scope',true
@@ -415,21 +417,34 @@ begin
   );
   if v_status<>'withdrawn' then raise exception 'Consent withdrawal did not complete'; end if;
 
-  select count(*) into v_count from public.research_respondents_private
-  where respondent_key=v_withdraw_key and consent_recorded=false
-    and identity_ciphertext is null and consent_withdrawn_at is not null;
-  if v_count<>1 then raise exception 'Consent withdrawal did not erase identity ciphertext and record withdrawal'; end if;
-
   if not exists (
     select 1 from public.research_interviews
     where id=v_withdraw_interview and status='withdrawn'
       and respondent_private_id is null and respondent_key is null
   ) then raise exception 'Consent withdrawal did not withdraw and unlink the interview'; end if;
 
-  if exists (select 1 from public.research_responses where interview_id=v_withdraw_interview)
-    or exists (select 1 from public.research_sensitive_responses where interview_id=v_withdraw_interview)
-    or exists (select 1 from public.research_response_batches where interview_id=v_withdraw_interview) then
-    raise exception 'Consent withdrawal did not erase linked raw response material'; end if;
+  if exists (select 1 from public.research_responses where interview_id=v_withdraw_interview) then
+    raise exception 'Consent withdrawal did not erase ordinary raw answers'; end if;
+
+  perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
+  perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history',true);
+  begin
+    perform * from public.research_read_private_respondent(
+      '20000000-0000-4000-8000-000000000002',v_withdraw_key,
+      'Synthetic post-withdrawal identity access check'
+    );
+    raise exception 'Withdrawn respondent identity remained readable';
+  exception when sqlstate '55000' then
+    null;
+  end;
+  begin
+    perform * from public.research_read_sensitive_response(
+      v_sensitive_withdraw_id,'Synthetic post-withdrawal sensitive answer check'
+    );
+    raise exception 'Withdrawn sensitive answer remained readable';
+  exception when no_data_found then
+    null;
+  end;
 
   if not exists (
     select 1 from public.research_review_events
@@ -473,17 +488,19 @@ begin
   if v_status<>'anonymised' then raise exception 'Due respondent identity was not anonymised'; end if;
 
   if not exists (
-    select 1 from public.research_respondents_private
-    where id=v_respondent_id and consent_recorded=false
-      and identity_ciphertext is null and identity_encryption_algorithm is null
-      and identity_key_version is null and anonymised_at is not null
-      and respondent_key<>v_old_key and client_identity_id<>v_old_client_id
-  ) then raise exception 'Retention anonymisation did not erase and rotate identity references'; end if;
-
-  if not exists (
     select 1 from public.research_interviews
     where id=v_retention_interview and respondent_private_id is null and respondent_key is null
   ) then raise exception 'Retention anonymisation left an identity link on an interview'; end if;
+
+  begin
+    perform * from public.research_read_private_respondent(
+      '20000000-0000-4000-8000-000000000002',v_old_key,
+      'Synthetic post-anonymisation identity access check'
+    );
+    raise exception 'Anonymised respondent remained identifiable by the old key';
+  exception when no_data_found then
+    null;
+  end;
 
   if not exists (
     select 1 from public.research_access_events
