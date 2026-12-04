@@ -297,6 +297,22 @@ create table public.research_findings (
  check (published_at is null or (approved_at is not null and published_by is not null))
 );
 
+-- Separate immutable lifecycle history for research findings.
+create table public.research_finding_events (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ finding_id uuid not null,
+ event_type text not null check (event_type in
+  ('submitted','review_started','returned','verified','approved','rejected','published','withdrawn')),
+ reason text,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ revision_number integer not null default 1 check (revision_number > 0),
+ created_at timestamptz not null default now(),
+ foreign key (finding_id, vdc_id)
+  references public.research_findings(id, vdc_id) on delete restrict,
+ check (event_type not in ('returned','rejected') or nullif(btrim(coalesce(reason,'')),'') is not null)
+);
+
 create table public.research_aggregate_snapshots (
  id uuid primary key default gen_random_uuid(),
  vdc_id uuid not null,
@@ -353,7 +369,7 @@ create index research_interviews_enumerator_time_idx on public.research_intervie
 create index research_responses_interview_idx on public.research_responses(vdc_id,interview_id);
 create index research_review_events_interview_time_idx on public.research_review_events(vdc_id,interview_id,created_at);
 create index research_findings_study_status_idx on public.research_findings(vdc_id,study_id,status);
-create index research_snapshots_study_status_idx on public.research_aggregate_snapshots(vdc_id,study_id,status);
+create index research_finding_events_finding_time_idx on public.research_finding_events(vdc_id,finding_id,created_at);\ncreate index research_snapshots_study_status_idx on public.research_aggregate_snapshots(vdc_id,study_id,status);
 create index research_access_events_actor_time_idx on public.research_access_events(vdc_id,actor_user_id,created_at desc);
 
 -- Enable RLS on every tenant table before any authenticated grants.
@@ -369,7 +385,7 @@ alter table public.research_respondents_private enable row level security;
 alter table public.research_interviews enable row level security;
 alter table public.research_responses enable row level security;
 alter table public.research_review_events enable row level security;
-alter table public.research_findings enable row level security;
+alter table public.research_findings enable row level security;\nalter table public.research_finding_events enable row level security;
 alter table public.research_aggregate_snapshots enable row level security;
 alter table public.research_access_events enable row level security;
 
@@ -468,6 +484,12 @@ create policy research_findings_manage on public.research_findings for all to au
  using (public.has_vdc_permission('manage_research',vdc_id))
  with check (public.has_vdc_permission('manage_research',vdc_id));
 
+create policy research_finding_events_read on public.research_finding_events for select to authenticated
+ using (public.has_vdc_permission('review_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id));
+
 create policy research_snapshots_read on public.research_aggregate_snapshots for select to authenticated
  using ((status in ('approved','published') and public.has_vdc_permission('view_research_aggregates',vdc_id))
   or public.has_vdc_permission('manage_research',vdc_id)
@@ -508,7 +530,7 @@ comment on table public.research_respondents_private is
 'Highly restricted identity/contact data. No direct authenticated table grants; use audited, permission-checked RPCs only.';
 comment on table public.research_review_events is
 'Append-only lifecycle history. Authenticated users receive SELECT and INSERT only.';
-comment on table public.research_access_events is
+comment on table public.research_finding_events is\n'Append-only findings lifecycle history. Authenticated users receive SELECT only; controlled RPCs append events.';\ncomment on table public.research_access_events is
 'Append-only access audit trail. Authenticated users receive SELECT and INSERT only.';
 
 commit;
@@ -517,7 +539,7 @@ commit;
 -- 1. Add security-definer RPCs with fixed search_path for respondent create/link,
 --    interview submission, review, verification, approval and publication.
 -- 2. Enforce stage transitions and no-self-review/no-self-approval in those RPCs.
--- 3. Add triggers preventing UPDATE/DELETE on review/access events and preventing
+-- 3. Add triggers preventing UPDATE/DELETE on review/finding/access events and preventing
 --    edits to questionnaire versions after publication or first interview use.
 -- 4. Add a consent/withdrawal/retention workflow and field-level sensitive-data
 --    controls. Sensitive responses must not be exposed through broad response reads.
