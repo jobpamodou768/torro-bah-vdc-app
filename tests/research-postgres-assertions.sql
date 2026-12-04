@@ -1133,3 +1133,76 @@ begin
  end;
 end $aggregate_manager$;
 reset role;
+
+-- Tenant-isolation and append-only ACL hardening checks.
+do $research_rls_acl$
+declare
+  v_table text;
+  v_role record;
+begin
+  -- Supabase API roles must never bypass row-level security.
+  for v_role in
+    select rolname, rolsuper, rolbypassrls
+    from pg_roles
+    where rolname in ('anon','authenticated')
+  loop
+    if v_role.rolsuper or v_role.rolbypassrls then
+      raise exception 'API role % can bypass RLS',v_role.rolname;
+    end if;
+  end loop;
+
+  -- Every research table must keep RLS enabled, including later-added tables.
+  for v_table in
+    select c.relname
+    from pg_class c
+    join pg_namespace n on n.oid=c.relnamespace
+    where n.nspname='public' and c.relkind='r'
+      and c.relname like 'research\\_%' escape '\\'
+  loop
+    if not (select c.relrowsecurity from pg_class c
+      join pg_namespace n on n.oid=c.relnamespace
+      where n.nspname='public' and c.relname=v_table) then
+      raise exception 'RLS is disabled on research table %',v_table;
+    end if;
+    if has_table_privilege('anon',format('public.%I',v_table),'SELECT')
+      or has_table_privilege('anon',format('public.%I',v_table),'INSERT')
+      or has_table_privilege('anon',format('public.%I',v_table),'UPDATE')
+      or has_table_privilege('anon',format('public.%I',v_table),'DELETE') then
+      raise exception 'Anonymous direct table privilege found on %',v_table;
+    end if;
+    if has_table_privilege('authenticated',format('public.%I',v_table),'DELETE') then
+      raise exception 'Authenticated direct DELETE privilege found on %',v_table;
+    end if;
+  end loop;
+
+  -- Identity, encrypted answers and offline batch ledger are RPC-only.
+  foreach v_table in array array[
+    'research_respondents_private',
+    'research_sensitive_responses',
+    'research_response_batches'
+  ] loop
+    if has_table_privilege('authenticated',format('public.%I',v_table),'SELECT')
+      or has_table_privilege('authenticated',format('public.%I',v_table),'INSERT')
+      or has_table_privilege('authenticated',format('public.%I',v_table),'UPDATE')
+      or has_table_privilege('authenticated',format('public.%I',v_table),'DELETE') then
+      raise exception 'Authenticated direct access found on protected RPC-only table %',v_table;
+    end if;
+  end loop;
+
+  -- Lifecycle and access-audit event ledgers cannot be directly appended or rewritten.
+  foreach v_table in array array[
+    'research_review_events',
+    'research_finding_events',
+    'research_study_events',
+    'research_snapshot_events',
+    'research_access_events',
+    'research_external_statistics_events'
+  ] loop
+    if has_table_privilege('authenticated',format('public.%I',v_table),'INSERT')
+      or has_table_privilege('authenticated',format('public.%I',v_table),'UPDATE')
+      or has_table_privilege('authenticated',format('public.%I',v_table),'DELETE') then
+      raise exception 'Authenticated direct mutation privilege found on event ledger %',v_table;
+    end if;
+  end loop;
+end
+$research_rls_acl$;
