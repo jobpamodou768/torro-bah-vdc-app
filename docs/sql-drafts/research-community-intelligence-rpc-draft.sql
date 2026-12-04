@@ -145,7 +145,7 @@ begin
  if v_actor is null then
   raise exception using errcode='28000', message='AUTH_REQUIRED';
  end if;
- if jsonb_typeof(p_responses) <> 'array' then
+ if p_responses is null or jsonb_typeof(p_responses) is distinct from 'array' then
   raise exception using errcode='22023', message='RESPONSES_MUST_BE_ARRAY';
  end if;
 
