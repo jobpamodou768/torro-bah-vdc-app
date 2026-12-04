@@ -17,15 +17,15 @@ begin
   if v_count <> 32 then raise exception 'Expected 32 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 41 then raise exception 'Expected 41 research functions including eligibility capture, found %', v_count; end if;
+  if v_count <> 42 then raise exception 'Expected 42 research functions including eligibility capture and calculator, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 41 then raise exception 'Expected empty search_path on all 41 research functions, found %', v_count; end if;
+  if v_count <> 42 then raise exception 'Expected empty search_path on all 42 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 39 then raise exception 'Expected 39 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 40 then raise exception 'Expected 40 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if has_table_privilege('authenticated','public.research_respondents_private','SELECT')
      or has_table_privilege('authenticated','public.research_sensitive_responses','SELECT') then
     raise exception 'Authenticated role has direct read access to a private research table';
@@ -53,6 +53,12 @@ begin
       and (has_function_privilege('authenticated',p.oid,'EXECUTE')
         or has_function_privilege('anon',p.oid,'EXECUTE'))) then
     raise exception 'Eligibility capture helper is directly executable by client roles';
+  end if;
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public' and p.proname='research_calculate_aggregate_snapshot'
+      and has_function_privilege('authenticated',p.oid,'EXECUTE')
+      and not has_function_privilege('anon',p.oid,'EXECUTE')) then
+    raise exception 'Calculator execute grants are not restricted to authenticated users';
   end if;
 end $$;
 select 'research PostgreSQL runtime assertions passed' as result;
@@ -725,9 +731,34 @@ do $$
 declare
   v_snapshot_id uuid;
   v_small_snapshot_id uuid;
+  v_calculated_snapshot_id uuid;
+  v_calculated_data jsonb;
   v_status text;
   v_issue_count integer;
 begin
+  v_calculated_snapshot_id := public.research_calculate_aggregate_snapshot(
+    '20000000-0000-4000-8000-000000000002',
+    (select id from public.research_studies where study_code='RUNTIME-TEST'),
+    '50000000-0000-4000-8000-000000000005',
+    'RUNTIME-CALCULATED',null,null
+  );
+  select aggregate_data into v_calculated_data
+  from public.research_aggregate_snapshots where id=v_calculated_snapshot_id;
+  if v_calculated_data->>'source_status'<>'verified_interviews'
+    or (v_calculated_data->>'source_interview_count')::integer<>1 then
+    raise exception 'Calculator did not restrict its source to the one verified synthetic interview';
+  end if;
+  if jsonb_array_length(v_calculated_data->'questions')<>1
+    or v_calculated_data->'questions'->0->>'question_code'<>'TEST-ANSWER'
+    or (v_calculated_data->'questions'->0->>'eligible_n')::integer<>1
+    or (v_calculated_data->'questions'->0->>'valid_n')::integer<>1
+    or (v_calculated_data->'questions'->0->>'missing_n')::integer<>0 then
+    raise exception 'Calculator question eligibility, validity or missing counts are incorrect';
+  end if;
+  if v_calculated_data::text like '%sensitive%' then
+    raise exception 'Calculator output unexpectedly includes sensitive question material';
+  end if;
+
   v_snapshot_id := public.research_create_aggregate_snapshot(
     '20000000-0000-4000-8000-000000000002',
     (select id from public.research_studies where study_code='RUNTIME-TEST'),
