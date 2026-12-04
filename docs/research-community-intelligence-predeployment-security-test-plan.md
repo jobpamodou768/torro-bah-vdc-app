@@ -73,6 +73,8 @@ Never use actual Torro Bah household or individual records in the test environme
 | PRIV-06 | Retention anonymisation before due date | Rejected |
 | PRIV-07 | Due retention review with manager permission | Identity and all linked raw answer payloads erased; identity links severed; anonymisation audited |
 | PRIV-08 | Private identity created with wording that differs from the published questionnaire | Rejected; exact consent wording and version must match |
+| PRIV-09 | Repeat consent withdrawal request | Idempotent response; no data is recreated |
+| PRIV-10 | Enumerator attempts retention scheduling or anonymisation before due date | Denied; only research manager may schedule, and anonymisation requires a due review date |
 | FIND-01 | Finding approver is its preparer or prior reviewer | Denied |
 | DISC-01 | Aggregate cell below disclosure floor | Publication rejected/suppressed |
 | DISC-02 | Aggregate snapshot is published without disclosure review and approval | Denied |
