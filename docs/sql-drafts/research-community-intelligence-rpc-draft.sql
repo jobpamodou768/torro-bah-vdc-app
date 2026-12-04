@@ -696,6 +696,48 @@ begin
   );
 
  return query
+ select 'INVALID_QUESTION_VALIDATION_RULES'::text,q.question_code,null::uuid,
+  'validation_rules must be an object with valid min/max or min_length/max_length values'::text
+ from public.research_questions q
+ where q.questionnaire_version_id=p_version_id
+  and (
+   jsonb_typeof(q.validation_rules) is distinct from 'object'
+   or (q.validation_rules ? 'min' and jsonb_typeof(q.validation_rules->'min')<>'number')
+   or (q.validation_rules ? 'max' and jsonb_typeof(q.validation_rules->'max')<>'number')
+   or (q.validation_rules ? 'min_length' and jsonb_typeof(q.validation_rules->'min_length')<>'number')
+   or (q.validation_rules ? 'max_length' and jsonb_typeof(q.validation_rules->'max_length')<>'number')
+   or (
+    jsonb_typeof(q.validation_rules->'min')='number'
+    and jsonb_typeof(q.validation_rules->'max')='number'
+    and (q.validation_rules->>'min')::numeric>(q.validation_rules->>'max')::numeric
+   )
+   or (
+    jsonb_typeof(q.validation_rules->'min_length')='number'
+    and jsonb_typeof(q.validation_rules->'max_length')='number'
+    and (q.validation_rules->>'min_length')::numeric>(q.validation_rules->>'max_length')::numeric
+   )
+  );
+
+ return query
+ select 'CHOICE_OPTIONS_REQUIRED'::text,q.question_code,null::uuid,
+  'Single-choice and multiple-choice questions require at least one active option'::text
+ from public.research_questions q
+ where q.questionnaire_version_id=p_version_id
+  and q.response_type in ('single_choice','multiple_choice')
+  and not exists (
+   select 1 from public.research_question_options o
+   where o.question_id=q.id and o.vdc_id=q.vdc_id
+    and o.questionnaire_version_id=q.questionnaire_version_id and o.is_active
+  );
+
+ return query
+ select 'REQUIRED_NON_RESPONSE_QUESTION'::text,q.question_code,null::uuid,
+  'A section/instruction-only question cannot be required'::text
+ from public.research_questions q
+ where q.questionnaire_version_id=p_version_id
+  and q.response_type='none' and q.is_required;
+
+ return query
  select 'SKIP_TARGET_NOT_LATER'::text,source.question_code,r.id,
   'A skip_to destination must appear after its source question'
  from public.research_question_rules r
