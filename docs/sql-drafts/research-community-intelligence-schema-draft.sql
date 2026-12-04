@@ -305,7 +305,1121 @@ create table public.research_response_batches (
  vdc_id uuid not null,
  interview_id uuid not null,
  client_batch_id uuid not null,
- payload_fingerprint text not null check (payload_fingerprint ~ '^[a-f0-9]{32} integer not null check (saved_count >= 0),
+ payload_fingerprint text not null check (payload_fingerprint ~ '^[a-f0-9]{32}
+ new_revision integer not null check (new_revision > 0),
+ created_by uuid not null references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ unique (interview_id, client_batch_id),
+ foreign key (interview_id, vdc_id)
+  references public.research_interviews(id, vdc_id) on delete restrict
+);
+
+create table public.research_review_events (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ interview_id uuid not null,
+ event_type text not null check (event_type in
+  ('submitted','review_started','returned','resubmitted','verified','rejected','approved','published','withdrawn')),
+ decision text,
+ reason text,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ unique (id, vdc_id),
+ foreign key (interview_id, vdc_id)
+  references public.research_interviews(id, vdc_id) on delete restrict,
+ check (event_type not in ('returned','rejected') or nullif(btrim(coalesce(reason,'')),'') is not null)
+);
+
+create table public.research_findings (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ study_id uuid not null,
+ title text not null,
+ finding_summary text not null,
+ methodology_note text,
+ evidence_reference text,
+ status text not null default 'draft' check (status in
+  ('draft','submitted','under_review','verified','approved','published','returned','rejected')),
+ prepared_by uuid not null references auth.users(id) on delete restrict,
+ approved_by uuid references auth.users(id) on delete restrict,
+ approved_at timestamptz,
+ published_by uuid references auth.users(id) on delete restrict,
+ published_at timestamptz,
+ disclosure_reviewed boolean not null default false,
+ disclosure_reviewed_by uuid references auth.users(id) on delete restrict,
+ disclosure_reviewed_at timestamptz,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ unique (id, vdc_id),
+ foreign key (study_id, vdc_id)
+  references public.research_studies(id, vdc_id) on delete restrict,
+ check ((approved_by is null)=(approved_at is null)),
+ check ((published_by is null)=(published_at is null)),
+ check (status not in ('approved','published') or (approved_by is not null and approved_at is not null)),
+ check (approved_by is null or approved_by <> prepared_by),
+ check (disclosure_reviewed_by is null or disclosure_reviewed_by <> prepared_by),
+ check (disclosure_reviewed_by is null or approved_by is null or disclosure_reviewed_by <> approved_by),
+ check (published_by is null or approved_by is null or published_by <> approved_by),
+ check (not disclosure_reviewed or (disclosure_reviewed_by is not null and disclosure_reviewed_at is not null)),
+ check (status <> 'published' or (approved_at is not null and published_by is not null and disclosure_reviewed))
+);
+
+-- Separate immutable lifecycle history for research findings.
+create table public.research_finding_events (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ finding_id uuid not null,
+ event_type text not null check (event_type in
+  ('submitted','review_started','returned','verified','approved','rejected','disclosure_reviewed','published','withdrawn')),
+ reason text,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ revision_number integer not null default 1 check (revision_number > 0),
+ created_at timestamptz not null default now(),
+ foreign key (finding_id, vdc_id)
+  references public.research_findings(id, vdc_id) on delete restrict,
+ check (event_type not in ('returned','rejected') or nullif(btrim(coalesce(reason,'')),'') is not null)
+);
+
+create table public.research_aggregate_snapshots (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ study_id uuid not null,
+ questionnaire_version_id uuid not null,
+ snapshot_code text not null,
+ period_start date,
+ period_end date,
+ methodology text not null,
+ denominator integer not null check (denominator >= 0),
+ aggregate_data jsonb not null check (jsonb_typeof(aggregate_data)='object'),
+ minimum_cell_size smallint not null default 5 check (minimum_cell_size >= 5),
+ created_by uuid not null references auth.users(id) on delete restrict,
+ disclosure_reviewed boolean not null default false,
+ disclosure_reviewed_by uuid references auth.users(id) on delete restrict,
+ disclosure_reviewed_at timestamptz,
+ status text not null default 'draft' check (status in ('draft','returned','approved','published','withdrawn','rejected')),
+ approved_by uuid references auth.users(id) on delete restrict,
+ approved_at timestamptz,
+ published_by uuid references auth.users(id) on delete restrict,
+ published_at timestamptz,
+ created_at timestamptz not null default now(),
+ unique (vdc_id, snapshot_code),
+ unique (id, vdc_id),
+ foreign key (study_id, vdc_id)
+  references public.research_studies(id, vdc_id) on delete restrict,
+ foreign key (questionnaire_version_id, vdc_id)
+  references public.research_questionnaire_versions(id, vdc_id) on delete restrict,
+ check (period_end is null or period_start is null or period_end >= period_start),
+ check ((approved_by is null)=(approved_at is null)),
+ check ((published_by is null)=(published_at is null)),
+ check (not disclosure_reviewed or (disclosure_reviewed_by is not null and disclosure_reviewed_at is not null)),
+ check (disclosure_reviewed_by is null or disclosure_reviewed_by <> created_by),
+ check (approved_by is null or approved_by <> created_by),
+ check (approved_by is null or disclosure_reviewed_by is null or approved_by <> disclosure_reviewed_by),
+ check (published_by is null or approved_by is null or published_by <> approved_by),
+ check (status not in ('approved','published') or (approved_by is not null and approved_at is not null)),
+ check (status <> 'published' or (disclosure_reviewed and published_by is not null and published_at is not null))
+);
+
+-- Immutable lifecycle history for aggregate snapshot disclosure, approval and publication.
+create table public.research_snapshot_events (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ snapshot_id uuid not null,
+ event_type text not null check (event_type in
+  ('created','updated','disclosure_reviewed','approved','published','returned','withdrawn')),
+ reason text,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ foreign key (snapshot_id,vdc_id)
+  references public.research_aggregate_snapshots(id,vdc_id) on delete restrict,
+ check (event_type not in ('returned','withdrawn') or nullif(btrim(coalesce(reason,'')),'') is not null)
+);
+
+-- Append-only audit trail for restricted record reads, exports and access denials.
+create table public.research_access_events (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ action text not null check (action in ('view_identity','view_interview','view_sensitive_response','export','denied')),
+ target_table text not null,
+ target_record_id uuid,
+ purpose text,
+ created_at timestamptz not null default now(),
+ foreign key (vdc_id) references public.vdcs(id) on delete restrict
+);
+
+-- Indexes for tenant, workflow, assignment and reporting access patterns.
+-- Published questionnaire versions and their question trees are immutable.
+create or replace function public.research_guard_published_version()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+declare
+ v_old_version_id uuid;
+ v_new_version_id uuid;
+begin
+ if tg_table_name='research_questionnaire_versions' then
+  if tg_op='INSERT' then
+   if new.status='published' then
+    raise exception using errcode='55000', message='PUBLISH_QUESTIONNAIRE_THROUGH_APPROVED_WORKFLOW';
+   end if;
+   return new;
+  end if;
+  if old.status='published' or old.immutable_at is not null then
+   raise exception using errcode='55000', message='PUBLISHED_QUESTIONNAIRE_VERSION_IMMUTABLE';
+  end if;
+  if new.status='published'
+    and current_setting('app.research_publish_authorized',true) is distinct from 'on' then
+   raise exception using errcode='42501', message='PUBLISH_THROUGH_VALIDATED_WORKFLOW_ONLY';
+  end if;
+ else
+  if tg_op='UPDATE' or tg_op='DELETE' then
+   v_old_version_id := (to_jsonb(old)->>'questionnaire_version_id')::uuid;
+  end if;
+  if tg_op='INSERT' or tg_op='UPDATE' then
+   v_new_version_id := (to_jsonb(new)->>'questionnaire_version_id')::uuid;
+  end if;
+  -- Lock the parent version so publication cannot race a child insert/update.
+  perform 1
+  from public.research_questionnaire_versions qv
+  where qv.id in (v_old_version_id,v_new_version_id)
+  order by qv.id
+  for share;
+  if exists (
+   select 1 from public.research_questionnaire_versions qv
+   where qv.status='published'
+    and qv.id in (v_old_version_id,v_new_version_id)
+  ) then
+   raise exception using errcode='55000', message='PUBLISHED_QUESTIONNAIRE_CONTENT_IMMUTABLE';
+  end if;
+ end if;
+ if tg_op='DELETE' then return old; end if;
+ return new;
+end;
+$function$;
+
+drop trigger if exists research_versions_immutable on public.research_questionnaire_versions;
+create trigger research_versions_immutable
+ before insert or update or delete on public.research_questionnaire_versions
+ for each row execute function public.research_guard_published_version();
+
+drop trigger if exists research_questions_version_guard on public.research_questions;
+create trigger research_questions_version_guard
+ before insert or update or delete on public.research_questions
+ for each row execute function public.research_guard_published_version();
+
+drop trigger if exists research_options_version_guard on public.research_question_options;
+create trigger research_options_version_guard
+ before insert or update or delete on public.research_question_options
+ for each row execute function public.research_guard_published_version();
+
+drop trigger if exists research_rules_version_guard on public.research_question_rules;
+create trigger research_rules_version_guard
+ before insert or update or delete on public.research_question_rules
+ for each row execute function public.research_guard_published_version();
+
+create or replace function public.research_reject_event_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+ raise exception using errcode='55000', message='RESEARCH_EVENT_LOG_IS_APPEND_ONLY';
+end;
+$function$;
+
+drop trigger if exists research_review_events_append_only on public.research_review_events;
+create trigger research_review_events_append_only
+ before update or delete on public.research_review_events
+ for each row execute function public.research_reject_event_mutation();
+
+drop trigger if exists research_finding_events_append_only on public.research_finding_events;
+create trigger research_finding_events_append_only
+ before update or delete on public.research_finding_events
+ for each row execute function public.research_reject_event_mutation();
+
+drop trigger if exists research_snapshot_events_append_only on public.research_snapshot_events;
+create trigger research_snapshot_events_append_only
+ before update or delete on public.research_snapshot_events
+ for each row execute function public.research_reject_event_mutation();
+
+drop trigger if exists research_access_events_append_only on public.research_access_events;
+create trigger research_access_events_append_only
+ before update or delete on public.research_access_events
+ for each row execute function public.research_reject_event_mutation();
+
+create index research_studies_vdc_status_idx on public.research_studies(vdc_id,status);
+create index research_questionnaires_vdc_active_idx on public.research_questionnaires(vdc_id,is_active);
+create index research_versions_questionnaire_status_idx on public.research_questionnaire_versions(vdc_id,questionnaire_id,status);
+create index research_questions_version_order_idx on public.research_questions(vdc_id,questionnaire_version_id,display_order);
+create index research_assignments_assignee_status_idx on public.research_assignments(vdc_id,assigned_to,status);
+create index research_respondents_study_idx on public.research_respondents_private(vdc_id,study_id);
+create index research_interviews_assignment_status_idx on public.research_interviews(vdc_id,assignment_id,status);
+create index research_interviews_enumerator_time_idx on public.research_interviews(vdc_id,enumerator_user_id,created_at desc);
+create index research_responses_interview_idx on public.research_responses(vdc_id,interview_id);
+create index research_review_events_interview_time_idx on public.research_review_events(vdc_id,interview_id,created_at);
+create index research_findings_study_status_idx on public.research_findings(vdc_id,study_id,status);
+create index research_finding_events_finding_time_idx on public.research_finding_events(vdc_id,finding_id,created_at);
+create index research_snapshots_study_status_idx on public.research_aggregate_snapshots(vdc_id,study_id,status);
+create index research_access_events_actor_time_idx on public.research_access_events(vdc_id,actor_user_id,created_at desc);
+
+-- Enable RLS on every tenant table before any authenticated grants.
+alter table public.research_studies enable row level security;
+alter table public.research_questionnaires enable row level security;
+alter table public.research_questionnaire_versions enable row level security;
+alter table public.research_study_instruments enable row level security;
+alter table public.research_questions enable row level security;
+alter table public.research_question_options enable row level security;
+alter table public.research_question_rules enable row level security;
+alter table public.research_assignments enable row level security;
+alter table public.research_respondents_private enable row level security;
+alter table public.research_interviews enable row level security;
+alter table public.research_responses enable row level security;
+alter table public.research_response_batches enable row level security;
+alter table public.research_sensitive_responses enable row level security;
+alter table public.research_review_events enable row level security;
+alter table public.research_findings enable row level security;
+alter table public.research_finding_events enable row level security;
+alter table public.research_aggregate_snapshots enable row level security;
+alter table public.research_snapshot_events enable row level security;
+alter table public.research_access_events enable row level security;
+
+-- Management access to configuration tables.
+create policy research_studies_manage on public.research_studies for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+create policy research_questionnaires_manage on public.research_questionnaires for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+create policy research_versions_manage on public.research_questionnaire_versions for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+create policy research_study_instruments_manage on public.research_study_instruments for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+create policy research_questions_manage on public.research_questions for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+create policy research_options_manage on public.research_question_options for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+create policy research_rules_manage on public.research_question_rules for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+
+-- Security-definer helper avoids recursive RLS joins between instrument/version tables.
+create or replace function public.research_has_active_assignment_for_version(
+ p_vdc_id uuid,p_study_id uuid,p_questionnaire_version_id uuid
+)
+returns boolean
+language sql
+security definer
+stable
+set search_path = ''
+as $function$
+ select exists (
+  select 1
+  from public.research_assignments a
+  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+  join public.research_study_instruments si on si.study_id=st.id and si.vdc_id=st.vdc_id
+  join public.research_questionnaire_versions qv
+   on qv.id=si.questionnaire_version_id and qv.vdc_id=si.vdc_id
+  where a.vdc_id=p_vdc_id and a.study_id=p_study_id
+   and si.questionnaire_version_id=p_questionnaire_version_id
+   and a.assigned_to=(select auth.uid()) and a.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+   and st.status='active' and qv.status='published'
+   and public.has_vdc_permission('collect_research',p_vdc_id)
+ );
+$function$;
+
+revoke execute on function public.research_has_active_assignment_for_version(uuid,uuid,uuid) from public, anon;
+grant execute on function public.research_has_active_assignment_for_version(uuid,uuid,uuid) to authenticated;
+
+-- Enumerators can read only published instruments attached to their active assignments.
+create policy research_studies_assigned_read on public.research_studies for select to authenticated
+ using (exists (
+  select 1 from public.research_assignments a
+  where a.study_id=research_studies.id and a.vdc_id=research_studies.vdc_id
+   and a.assigned_to=(select auth.uid()) and a.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+   and public.has_vdc_permission('collect_research',a.vdc_id)
+ ));
+
+create policy research_questionnaires_assigned_read on public.research_questionnaires for select to authenticated
+ using (exists (
+  select 1 from public.research_study_instruments si
+  where si.questionnaire_id=research_questionnaires.id
+   and si.vdc_id=research_questionnaires.vdc_id
+   and public.research_has_active_assignment_for_version(
+    si.vdc_id,si.study_id,si.questionnaire_version_id)
+ ));
+
+create policy research_versions_assigned_read on public.research_questionnaire_versions for select to authenticated
+ using (status='published' and exists (
+  select 1 from public.research_study_instruments si
+  where si.questionnaire_version_id=research_questionnaire_versions.id
+   and si.vdc_id=research_questionnaire_versions.vdc_id
+   and public.research_has_active_assignment_for_version(
+    si.vdc_id,si.study_id,si.questionnaire_version_id)
+ ));
+
+create policy research_instruments_assigned_read on public.research_study_instruments for select to authenticated
+ using (public.research_has_active_assignment_for_version(
+  vdc_id,study_id,questionnaire_version_id));
+
+create policy research_questions_assigned_read on public.research_questions for select to authenticated
+ using (exists (
+  select 1 from public.research_study_instruments si
+  where si.questionnaire_version_id=research_questions.questionnaire_version_id
+   and si.vdc_id=research_questions.vdc_id
+   and public.research_has_active_assignment_for_version(
+    si.vdc_id,si.study_id,si.questionnaire_version_id)
+ ));
+
+create policy research_options_assigned_read on public.research_question_options for select to authenticated
+ using (exists (
+  select 1 from public.research_study_instruments si
+  where si.questionnaire_version_id=research_question_options.questionnaire_version_id
+   and si.vdc_id=research_question_options.vdc_id
+   and public.research_has_active_assignment_for_version(
+    si.vdc_id,si.study_id,si.questionnaire_version_id)
+ ));
+
+create policy research_rules_assigned_read on public.research_question_rules for select to authenticated
+ using (exists (
+  select 1 from public.research_study_instruments si
+  where si.questionnaire_version_id=research_question_rules.questionnaire_version_id
+   and si.vdc_id=research_question_rules.vdc_id
+   and public.research_has_active_assignment_for_version(
+    si.vdc_id,si.study_id,si.questionnaire_version_id)
+ ));
+
+-- Assignment managers and the named assignee may see their own assignment.
+create policy research_assignments_read on public.research_assignments for select to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id)
+  or (assigned_to=(select auth.uid()) and public.has_vdc_permission('collect_research',vdc_id)));
+create policy research_assignments_manage on public.research_assignments for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+
+-- Identity table: no direct INSERT/UPDATE/DELETE grants; controlled RPCs are required.
+create policy research_respondents_private_restricted_read on public.research_respondents_private for select to authenticated
+ using (public.has_vdc_permission('view_restricted_research',vdc_id));
+
+-- Assigned enumerators see only interviews assigned to them; reviewers/verification roles see VDC submissions.
+create policy research_interviews_read on public.research_interviews for select to authenticated
+ using (
+  (enumerator_user_id=(select auth.uid()) and public.has_vdc_permission('collect_research',vdc_id))
+  or public.has_vdc_permission('review_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+ );
+create policy research_interviews_collect on public.research_interviews for insert to authenticated
+ with check (enumerator_user_id=(select auth.uid()) and public.has_vdc_permission('collect_research',vdc_id));
+create policy research_interviews_update on public.research_interviews for update to authenticated
+ using (enumerator_user_id=(select auth.uid()) and status in ('draft','returned')
+  and public.has_vdc_permission('collect_research',vdc_id))
+ with check (enumerator_user_id=(select auth.uid()) and status in ('draft','returned')
+  and public.has_vdc_permission('collect_research',vdc_id));
+
+create policy research_responses_read on public.research_responses for select to authenticated
+ using (exists (select 1 from public.research_interviews i
+  where i.id=interview_id and i.vdc_id=research_responses.vdc_id
+   and ((i.enumerator_user_id=(select auth.uid()) and public.has_vdc_permission('collect_research',i.vdc_id))
+    or public.has_vdc_permission('review_research',i.vdc_id)
+    or public.has_vdc_permission('verify_research',i.vdc_id)
+    or public.has_vdc_permission('audit_research_history',i.vdc_id))));
+create policy research_responses_collect on public.research_responses for all to authenticated
+ using (exists (select 1 from public.research_interviews i
+  where i.id=interview_id and i.vdc_id=research_responses.vdc_id
+   and i.enumerator_user_id=(select auth.uid()) and i.status in ('draft','returned')
+   and public.has_vdc_permission('collect_research',i.vdc_id)))
+ with check (exists (select 1 from public.research_interviews i
+  where i.id=interview_id and i.vdc_id=research_responses.vdc_id
+   and i.enumerator_user_id=(select auth.uid()) and i.status in ('draft','returned')
+   and public.has_vdc_permission('collect_research',i.vdc_id)));
+
+create policy research_review_events_read on public.research_review_events for select to authenticated
+ using (
+  public.has_vdc_permission('review_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+  or exists (
+   select 1 from public.research_interviews i
+   where i.id=research_review_events.interview_id and i.vdc_id=research_review_events.vdc_id
+    and i.enumerator_user_id=(select auth.uid())
+    and public.has_vdc_permission('collect_research',i.vdc_id)
+  )
+ );
+create policy research_review_events_insert on public.research_review_events for insert to authenticated
+ with check (
+  actor_user_id=(select auth.uid()) and (
+   (event_type in ('review_started','returned') and public.has_vdc_permission('review_research',vdc_id))
+   or (event_type='verified' and public.has_vdc_permission('verify_research',vdc_id))
+   or (event_type='approved' and public.has_vdc_permission('approve_research_findings',vdc_id))
+   or (event_type='published' and public.has_vdc_permission('publish_research_statistics',vdc_id))
+   or (event_type in ('submitted','resubmitted','withdrawn') and public.has_vdc_permission('collect_research',vdc_id))
+  )
+ );
+
+create policy research_findings_read on public.research_findings for select to authenticated
+ using (
+  (status in ('approved','published') and public.has_vdc_permission('view_research_aggregates',vdc_id))
+  or public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('review_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+ );
+create policy research_findings_manage on public.research_findings for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+
+create policy research_finding_events_read on public.research_finding_events for select to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('review_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id));
+
+create policy research_snapshots_read on public.research_aggregate_snapshots for select to authenticated
+ using ((status in ('approved','published') and public.has_vdc_permission('view_research_aggregates',vdc_id))
+  or public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id));
+create policy research_snapshots_manage on public.research_aggregate_snapshots for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id));
+
+create policy research_snapshot_events_read on public.research_snapshot_events for select to authenticated
+ using (public.has_vdc_permission('review_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id));
+
+create policy research_access_events_read on public.research_access_events for select to authenticated
+ using (public.has_vdc_permission('audit_research_history',vdc_id));
+create policy research_access_events_insert on public.research_access_events for insert to authenticated
+ with check (actor_user_id=(select auth.uid()) and public.has_vdc_permission('audit_research_history',vdc_id));
+
+-- Explicit grants: no blanket ALL grant and no direct grants on private identity.
+revoke all on public.research_studies, public.research_questionnaires,
+ public.research_questionnaire_versions, public.research_study_instruments,
+ public.research_questions, public.research_question_options, public.research_question_rules,
+ public.research_assignments, public.research_respondents_private, public.research_interviews,
+ public.research_responses, public.research_response_batches, public.research_sensitive_responses, public.research_review_events, public.research_findings,
+ public.research_finding_events, public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events from anon, authenticated;
+
+grant select, insert, update on public.research_studies,
+ public.research_questionnaires, public.research_questionnaire_versions,
+ public.research_study_instruments, public.research_questions,
+ public.research_question_options, public.research_question_rules to authenticated;
+grant select, insert, update on public.research_assignments to authenticated;
+-- Workflow writes are RPC-only. Direct authenticated access is read-only;
+-- controlled RPCs must be implemented and tested before enabling writes.
+grant select on public.research_interviews, public.research_responses,
+ public.research_review_events, public.research_findings, public.research_finding_events,
+ public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events to authenticated;
+-- No direct grants on research_respondents_private.
+
+comment on column public.research_aggregate_snapshots.minimum_cell_size is
+'Provisional disclosure floor of five records per published cell. A VDC may adopt a higher threshold under its approved disclosure policy; this schema does not permit a lower value.';
+comment on table public.research_respondents_private is
+'Highly restricted identity data stored as client-side encrypted ciphertext. No direct authenticated table grants; use audited, permission-checked RPCs only.';
+comment on table public.research_sensitive_responses is
+'Client-side encrypted sensitive answers only. No direct authenticated grants or read policy; audited RPC access is required.';
+comment on table public.research_review_events is
+'Append-only lifecycle history. Authenticated users receive SELECT and INSERT only.';
+comment on table public.research_finding_events is
+'Append-only findings lifecycle history. Authenticated users receive SELECT only; controlled RPCs append events.';
+comment on table public.research_access_events is
+'Append-only access audit trail. Authenticated users receive SELECT and INSERT only.';
+
+commit;
+
+-- REMAINING RELEASE GATES BEFORE THIS CAN BECOME A MIGRATION:
+-- 1. Execute and test the complete schema/RPC set on a disposable Supabase branch.
+-- 2. Implement respondent identity create/link, consent withdrawal, retention and anonymisation RPCs.
+-- 3. Complete client-side key management, recovery, rotation and encrypted IndexedDB integration.
+-- 4. Calculate aggregate statistics from verified response data; snapshot RPCs currently validate supplied cells only.
+-- 5. Add adversarial tests for cross-VDC isolation, permissions, workflow transitions, idempotency,
+--    conditional rules, sensitive-data access, disclosure controls and separation of duties.
+-- 6. Review Data API grants, function ownership, RLS bypass behaviour and key lifecycle before production.
+-- 7. Do not assign any new research permission to a role without separate VDC approval.
+),
+ saved_count integer not null check (saved_count >= 0),
+ new_revision integer not null check (new_revision > 0),
+ created_by uuid not null references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ unique (interview_id, client_batch_id),
+ foreign key (interview_id, vdc_id)
+  references public.research_interviews(id, vdc_id) on delete restrict
+);
+
+create table public.research_review_events (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ interview_id uuid not null,
+ event_type text not null check (event_type in
+  ('submitted','review_started','returned','resubmitted','verified','rejected','approved','published','withdrawn')),
+ decision text,
+ reason text,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ unique (id, vdc_id),
+ foreign key (interview_id, vdc_id)
+  references public.research_interviews(id, vdc_id) on delete restrict,
+ check (event_type not in ('returned','rejected') or nullif(btrim(coalesce(reason,'')),'') is not null)
+);
+
+create table public.research_findings (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ study_id uuid not null,
+ title text not null,
+ finding_summary text not null,
+ methodology_note text,
+ evidence_reference text,
+ status text not null default 'draft' check (status in
+  ('draft','submitted','under_review','verified','approved','published','returned','rejected')),
+ prepared_by uuid not null references auth.users(id) on delete restrict,
+ approved_by uuid references auth.users(id) on delete restrict,
+ approved_at timestamptz,
+ published_by uuid references auth.users(id) on delete restrict,
+ published_at timestamptz,
+ disclosure_reviewed boolean not null default false,
+ disclosure_reviewed_by uuid references auth.users(id) on delete restrict,
+ disclosure_reviewed_at timestamptz,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ unique (id, vdc_id),
+ foreign key (study_id, vdc_id)
+  references public.research_studies(id, vdc_id) on delete restrict,
+ check ((approved_by is null)=(approved_at is null)),
+ check ((published_by is null)=(published_at is null)),
+ check (status not in ('approved','published') or (approved_by is not null and approved_at is not null)),
+ check (approved_by is null or approved_by <> prepared_by),
+ check (disclosure_reviewed_by is null or disclosure_reviewed_by <> prepared_by),
+ check (disclosure_reviewed_by is null or approved_by is null or disclosure_reviewed_by <> approved_by),
+ check (published_by is null or approved_by is null or published_by <> approved_by),
+ check (not disclosure_reviewed or (disclosure_reviewed_by is not null and disclosure_reviewed_at is not null)),
+ check (status <> 'published' or (approved_at is not null and published_by is not null and disclosure_reviewed))
+);
+
+-- Separate immutable lifecycle history for research findings.
+create table public.research_finding_events (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ finding_id uuid not null,
+ event_type text not null check (event_type in
+  ('submitted','review_started','returned','verified','approved','rejected','disclosure_reviewed','published','withdrawn')),
+ reason text,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ revision_number integer not null default 1 check (revision_number > 0),
+ created_at timestamptz not null default now(),
+ foreign key (finding_id, vdc_id)
+  references public.research_findings(id, vdc_id) on delete restrict,
+ check (event_type not in ('returned','rejected') or nullif(btrim(coalesce(reason,'')),'') is not null)
+);
+
+create table public.research_aggregate_snapshots (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ study_id uuid not null,
+ questionnaire_version_id uuid not null,
+ snapshot_code text not null,
+ period_start date,
+ period_end date,
+ methodology text not null,
+ denominator integer not null check (denominator >= 0),
+ aggregate_data jsonb not null check (jsonb_typeof(aggregate_data)='object'),
+ minimum_cell_size smallint not null default 5 check (minimum_cell_size >= 5),
+ created_by uuid not null references auth.users(id) on delete restrict,
+ disclosure_reviewed boolean not null default false,
+ disclosure_reviewed_by uuid references auth.users(id) on delete restrict,
+ disclosure_reviewed_at timestamptz,
+ status text not null default 'draft' check (status in ('draft','returned','approved','published','withdrawn','rejected')),
+ approved_by uuid references auth.users(id) on delete restrict,
+ approved_at timestamptz,
+ published_by uuid references auth.users(id) on delete restrict,
+ published_at timestamptz,
+ created_at timestamptz not null default now(),
+ unique (vdc_id, snapshot_code),
+ unique (id, vdc_id),
+ foreign key (study_id, vdc_id)
+  references public.research_studies(id, vdc_id) on delete restrict,
+ foreign key (questionnaire_version_id, vdc_id)
+  references public.research_questionnaire_versions(id, vdc_id) on delete restrict,
+ check (period_end is null or period_start is null or period_end >= period_start),
+ check ((approved_by is null)=(approved_at is null)),
+ check ((published_by is null)=(published_at is null)),
+ check (not disclosure_reviewed or (disclosure_reviewed_by is not null and disclosure_reviewed_at is not null)),
+ check (disclosure_reviewed_by is null or disclosure_reviewed_by <> created_by),
+ check (approved_by is null or approved_by <> created_by),
+ check (approved_by is null or disclosure_reviewed_by is null or approved_by <> disclosure_reviewed_by),
+ check (published_by is null or approved_by is null or published_by <> approved_by),
+ check (status not in ('approved','published') or (approved_by is not null and approved_at is not null)),
+ check (status <> 'published' or (disclosure_reviewed and published_by is not null and published_at is not null))
+);
+
+-- Immutable lifecycle history for aggregate snapshot disclosure, approval and publication.
+create table public.research_snapshot_events (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ snapshot_id uuid not null,
+ event_type text not null check (event_type in
+  ('created','updated','disclosure_reviewed','approved','published','returned','withdrawn')),
+ reason text,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ foreign key (snapshot_id,vdc_id)
+  references public.research_aggregate_snapshots(id,vdc_id) on delete restrict,
+ check (event_type not in ('returned','withdrawn') or nullif(btrim(coalesce(reason,'')),'') is not null)
+);
+
+-- Append-only audit trail for restricted record reads, exports and access denials.
+create table public.research_access_events (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ action text not null check (action in ('view_identity','view_interview','view_sensitive_response','export','denied')),
+ target_table text not null,
+ target_record_id uuid,
+ purpose text,
+ created_at timestamptz not null default now(),
+ foreign key (vdc_id) references public.vdcs(id) on delete restrict
+);
+
+-- Indexes for tenant, workflow, assignment and reporting access patterns.
+-- Published questionnaire versions and their question trees are immutable.
+create or replace function public.research_guard_published_version()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+declare
+ v_old_version_id uuid;
+ v_new_version_id uuid;
+begin
+ if tg_table_name='research_questionnaire_versions' then
+  if tg_op='INSERT' then
+   if new.status='published' then
+    raise exception using errcode='55000', message='PUBLISH_QUESTIONNAIRE_THROUGH_APPROVED_WORKFLOW';
+   end if;
+   return new;
+  end if;
+  if old.status='published' or old.immutable_at is not null then
+   raise exception using errcode='55000', message='PUBLISHED_QUESTIONNAIRE_VERSION_IMMUTABLE';
+  end if;
+  if new.status='published'
+    and current_setting('app.research_publish_authorized',true) is distinct from 'on' then
+   raise exception using errcode='42501', message='PUBLISH_THROUGH_VALIDATED_WORKFLOW_ONLY';
+  end if;
+ else
+  if tg_op='UPDATE' or tg_op='DELETE' then
+   v_old_version_id := (to_jsonb(old)->>'questionnaire_version_id')::uuid;
+  end if;
+  if tg_op='INSERT' or tg_op='UPDATE' then
+   v_new_version_id := (to_jsonb(new)->>'questionnaire_version_id')::uuid;
+  end if;
+  -- Lock the parent version so publication cannot race a child insert/update.
+  perform 1
+  from public.research_questionnaire_versions qv
+  where qv.id in (v_old_version_id,v_new_version_id)
+  order by qv.id
+  for share;
+  if exists (
+   select 1 from public.research_questionnaire_versions qv
+   where qv.status='published'
+    and qv.id in (v_old_version_id,v_new_version_id)
+  ) then
+   raise exception using errcode='55000', message='PUBLISHED_QUESTIONNAIRE_CONTENT_IMMUTABLE';
+  end if;
+ end if;
+ if tg_op='DELETE' then return old; end if;
+ return new;
+end;
+$function$;
+
+drop trigger if exists research_versions_immutable on public.research_questionnaire_versions;
+create trigger research_versions_immutable
+ before insert or update or delete on public.research_questionnaire_versions
+ for each row execute function public.research_guard_published_version();
+
+drop trigger if exists research_questions_version_guard on public.research_questions;
+create trigger research_questions_version_guard
+ before insert or update or delete on public.research_questions
+ for each row execute function public.research_guard_published_version();
+
+drop trigger if exists research_options_version_guard on public.research_question_options;
+create trigger research_options_version_guard
+ before insert or update or delete on public.research_question_options
+ for each row execute function public.research_guard_published_version();
+
+drop trigger if exists research_rules_version_guard on public.research_question_rules;
+create trigger research_rules_version_guard
+ before insert or update or delete on public.research_question_rules
+ for each row execute function public.research_guard_published_version();
+
+create or replace function public.research_reject_event_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+ raise exception using errcode='55000', message='RESEARCH_EVENT_LOG_IS_APPEND_ONLY';
+end;
+$function$;
+
+drop trigger if exists research_review_events_append_only on public.research_review_events;
+create trigger research_review_events_append_only
+ before update or delete on public.research_review_events
+ for each row execute function public.research_reject_event_mutation();
+
+drop trigger if exists research_finding_events_append_only on public.research_finding_events;
+create trigger research_finding_events_append_only
+ before update or delete on public.research_finding_events
+ for each row execute function public.research_reject_event_mutation();
+
+drop trigger if exists research_snapshot_events_append_only on public.research_snapshot_events;
+create trigger research_snapshot_events_append_only
+ before update or delete on public.research_snapshot_events
+ for each row execute function public.research_reject_event_mutation();
+
+drop trigger if exists research_access_events_append_only on public.research_access_events;
+create trigger research_access_events_append_only
+ before update or delete on public.research_access_events
+ for each row execute function public.research_reject_event_mutation();
+
+create index research_studies_vdc_status_idx on public.research_studies(vdc_id,status);
+create index research_questionnaires_vdc_active_idx on public.research_questionnaires(vdc_id,is_active);
+create index research_versions_questionnaire_status_idx on public.research_questionnaire_versions(vdc_id,questionnaire_id,status);
+create index research_questions_version_order_idx on public.research_questions(vdc_id,questionnaire_version_id,display_order);
+create index research_assignments_assignee_status_idx on public.research_assignments(vdc_id,assigned_to,status);
+create index research_respondents_study_idx on public.research_respondents_private(vdc_id,study_id);
+create index research_interviews_assignment_status_idx on public.research_interviews(vdc_id,assignment_id,status);
+create index research_interviews_enumerator_time_idx on public.research_interviews(vdc_id,enumerator_user_id,created_at desc);
+create index research_responses_interview_idx on public.research_responses(vdc_id,interview_id);
+create index research_review_events_interview_time_idx on public.research_review_events(vdc_id,interview_id,created_at);
+create index research_findings_study_status_idx on public.research_findings(vdc_id,study_id,status);
+create index research_finding_events_finding_time_idx on public.research_finding_events(vdc_id,finding_id,created_at);
+create index research_snapshots_study_status_idx on public.research_aggregate_snapshots(vdc_id,study_id,status);
+create index research_access_events_actor_time_idx on public.research_access_events(vdc_id,actor_user_id,created_at desc);
+
+-- Enable RLS on every tenant table before any authenticated grants.
+alter table public.research_studies enable row level security;
+alter table public.research_questionnaires enable row level security;
+alter table public.research_questionnaire_versions enable row level security;
+alter table public.research_study_instruments enable row level security;
+alter table public.research_questions enable row level security;
+alter table public.research_question_options enable row level security;
+alter table public.research_question_rules enable row level security;
+alter table public.research_assignments enable row level security;
+alter table public.research_respondents_private enable row level security;
+alter table public.research_interviews enable row level security;
+alter table public.research_responses enable row level security;
+alter table public.research_response_batches enable row level security;
+alter table public.research_sensitive_responses enable row level security;
+alter table public.research_review_events enable row level security;
+alter table public.research_findings enable row level security;
+alter table public.research_finding_events enable row level security;
+alter table public.research_aggregate_snapshots enable row level security;
+alter table public.research_snapshot_events enable row level security;
+alter table public.research_access_events enable row level security;
+
+-- Management access to configuration tables.
+create policy research_studies_manage on public.research_studies for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+create policy research_questionnaires_manage on public.research_questionnaires for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+create policy research_versions_manage on public.research_questionnaire_versions for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+create policy research_study_instruments_manage on public.research_study_instruments for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+create policy research_questions_manage on public.research_questions for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+create policy research_options_manage on public.research_question_options for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+create policy research_rules_manage on public.research_question_rules for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+
+-- Security-definer helper avoids recursive RLS joins between instrument/version tables.
+create or replace function public.research_has_active_assignment_for_version(
+ p_vdc_id uuid,p_study_id uuid,p_questionnaire_version_id uuid
+)
+returns boolean
+language sql
+security definer
+stable
+set search_path = ''
+as $function$
+ select exists (
+  select 1
+  from public.research_assignments a
+  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+  join public.research_study_instruments si on si.study_id=st.id and si.vdc_id=st.vdc_id
+  join public.research_questionnaire_versions qv
+   on qv.id=si.questionnaire_version_id and qv.vdc_id=si.vdc_id
+  where a.vdc_id=p_vdc_id and a.study_id=p_study_id
+   and si.questionnaire_version_id=p_questionnaire_version_id
+   and a.assigned_to=(select auth.uid()) and a.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+   and st.status='active' and qv.status='published'
+   and public.has_vdc_permission('collect_research',p_vdc_id)
+ );
+$function$;
+
+revoke execute on function public.research_has_active_assignment_for_version(uuid,uuid,uuid) from public, anon;
+grant execute on function public.research_has_active_assignment_for_version(uuid,uuid,uuid) to authenticated;
+
+-- Enumerators can read only published instruments attached to their active assignments.
+create policy research_studies_assigned_read on public.research_studies for select to authenticated
+ using (exists (
+  select 1 from public.research_assignments a
+  where a.study_id=research_studies.id and a.vdc_id=research_studies.vdc_id
+   and a.assigned_to=(select auth.uid()) and a.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+   and public.has_vdc_permission('collect_research',a.vdc_id)
+ ));
+
+create policy research_questionnaires_assigned_read on public.research_questionnaires for select to authenticated
+ using (exists (
+  select 1 from public.research_study_instruments si
+  where si.questionnaire_id=research_questionnaires.id
+   and si.vdc_id=research_questionnaires.vdc_id
+   and public.research_has_active_assignment_for_version(
+    si.vdc_id,si.study_id,si.questionnaire_version_id)
+ ));
+
+create policy research_versions_assigned_read on public.research_questionnaire_versions for select to authenticated
+ using (status='published' and exists (
+  select 1 from public.research_study_instruments si
+  where si.questionnaire_version_id=research_questionnaire_versions.id
+   and si.vdc_id=research_questionnaire_versions.vdc_id
+   and public.research_has_active_assignment_for_version(
+    si.vdc_id,si.study_id,si.questionnaire_version_id)
+ ));
+
+create policy research_instruments_assigned_read on public.research_study_instruments for select to authenticated
+ using (public.research_has_active_assignment_for_version(
+  vdc_id,study_id,questionnaire_version_id));
+
+create policy research_questions_assigned_read on public.research_questions for select to authenticated
+ using (exists (
+  select 1 from public.research_study_instruments si
+  where si.questionnaire_version_id=research_questions.questionnaire_version_id
+   and si.vdc_id=research_questions.vdc_id
+   and public.research_has_active_assignment_for_version(
+    si.vdc_id,si.study_id,si.questionnaire_version_id)
+ ));
+
+create policy research_options_assigned_read on public.research_question_options for select to authenticated
+ using (exists (
+  select 1 from public.research_study_instruments si
+  where si.questionnaire_version_id=research_question_options.questionnaire_version_id
+   and si.vdc_id=research_question_options.vdc_id
+   and public.research_has_active_assignment_for_version(
+    si.vdc_id,si.study_id,si.questionnaire_version_id)
+ ));
+
+create policy research_rules_assigned_read on public.research_question_rules for select to authenticated
+ using (exists (
+  select 1 from public.research_study_instruments si
+  where si.questionnaire_version_id=research_question_rules.questionnaire_version_id
+   and si.vdc_id=research_question_rules.vdc_id
+   and public.research_has_active_assignment_for_version(
+    si.vdc_id,si.study_id,si.questionnaire_version_id)
+ ));
+
+-- Assignment managers and the named assignee may see their own assignment.
+create policy research_assignments_read on public.research_assignments for select to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id)
+  or (assigned_to=(select auth.uid()) and public.has_vdc_permission('collect_research',vdc_id)));
+create policy research_assignments_manage on public.research_assignments for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+
+-- Identity table: no direct INSERT/UPDATE/DELETE grants; controlled RPCs are required.
+create policy research_respondents_private_restricted_read on public.research_respondents_private for select to authenticated
+ using (public.has_vdc_permission('view_restricted_research',vdc_id));
+
+-- Assigned enumerators see only interviews assigned to them; reviewers/verification roles see VDC submissions.
+create policy research_interviews_read on public.research_interviews for select to authenticated
+ using (
+  (enumerator_user_id=(select auth.uid()) and public.has_vdc_permission('collect_research',vdc_id))
+  or public.has_vdc_permission('review_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+ );
+create policy research_interviews_collect on public.research_interviews for insert to authenticated
+ with check (enumerator_user_id=(select auth.uid()) and public.has_vdc_permission('collect_research',vdc_id));
+create policy research_interviews_update on public.research_interviews for update to authenticated
+ using (enumerator_user_id=(select auth.uid()) and status in ('draft','returned')
+  and public.has_vdc_permission('collect_research',vdc_id))
+ with check (enumerator_user_id=(select auth.uid()) and status in ('draft','returned')
+  and public.has_vdc_permission('collect_research',vdc_id));
+
+create policy research_responses_read on public.research_responses for select to authenticated
+ using (exists (select 1 from public.research_interviews i
+  where i.id=interview_id and i.vdc_id=research_responses.vdc_id
+   and ((i.enumerator_user_id=(select auth.uid()) and public.has_vdc_permission('collect_research',i.vdc_id))
+    or public.has_vdc_permission('review_research',i.vdc_id)
+    or public.has_vdc_permission('verify_research',i.vdc_id)
+    or public.has_vdc_permission('audit_research_history',i.vdc_id))));
+create policy research_responses_collect on public.research_responses for all to authenticated
+ using (exists (select 1 from public.research_interviews i
+  where i.id=interview_id and i.vdc_id=research_responses.vdc_id
+   and i.enumerator_user_id=(select auth.uid()) and i.status in ('draft','returned')
+   and public.has_vdc_permission('collect_research',i.vdc_id)))
+ with check (exists (select 1 from public.research_interviews i
+  where i.id=interview_id and i.vdc_id=research_responses.vdc_id
+   and i.enumerator_user_id=(select auth.uid()) and i.status in ('draft','returned')
+   and public.has_vdc_permission('collect_research',i.vdc_id)));
+
+create policy research_review_events_read on public.research_review_events for select to authenticated
+ using (
+  public.has_vdc_permission('review_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+  or exists (
+   select 1 from public.research_interviews i
+   where i.id=research_review_events.interview_id and i.vdc_id=research_review_events.vdc_id
+    and i.enumerator_user_id=(select auth.uid())
+    and public.has_vdc_permission('collect_research',i.vdc_id)
+  )
+ );
+create policy research_review_events_insert on public.research_review_events for insert to authenticated
+ with check (
+  actor_user_id=(select auth.uid()) and (
+   (event_type in ('review_started','returned') and public.has_vdc_permission('review_research',vdc_id))
+   or (event_type='verified' and public.has_vdc_permission('verify_research',vdc_id))
+   or (event_type='approved' and public.has_vdc_permission('approve_research_findings',vdc_id))
+   or (event_type='published' and public.has_vdc_permission('publish_research_statistics',vdc_id))
+   or (event_type in ('submitted','resubmitted','withdrawn') and public.has_vdc_permission('collect_research',vdc_id))
+  )
+ );
+
+create policy research_findings_read on public.research_findings for select to authenticated
+ using (
+  (status in ('approved','published') and public.has_vdc_permission('view_research_aggregates',vdc_id))
+  or public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('review_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+ );
+create policy research_findings_manage on public.research_findings for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id));
+
+create policy research_finding_events_read on public.research_finding_events for select to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('review_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id));
+
+create policy research_snapshots_read on public.research_aggregate_snapshots for select to authenticated
+ using ((status in ('approved','published') and public.has_vdc_permission('view_research_aggregates',vdc_id))
+  or public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id));
+create policy research_snapshots_manage on public.research_aggregate_snapshots for all to authenticated
+ using (public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id))
+ with check (public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id));
+
+create policy research_snapshot_events_read on public.research_snapshot_events for select to authenticated
+ using (public.has_vdc_permission('review_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id));
+
+create policy research_access_events_read on public.research_access_events for select to authenticated
+ using (public.has_vdc_permission('audit_research_history',vdc_id));
+create policy research_access_events_insert on public.research_access_events for insert to authenticated
+ with check (actor_user_id=(select auth.uid()) and public.has_vdc_permission('audit_research_history',vdc_id));
+
+-- Explicit grants: no blanket ALL grant and no direct grants on private identity.
+revoke all on public.research_studies, public.research_questionnaires,
+ public.research_questionnaire_versions, public.research_study_instruments,
+ public.research_questions, public.research_question_options, public.research_question_rules,
+ public.research_assignments, public.research_respondents_private, public.research_interviews,
+ public.research_responses, public.research_response_batches, public.research_sensitive_responses, public.research_review_events, public.research_findings,
+ public.research_finding_events, public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events from anon, authenticated;
+
+grant select, insert, update on public.research_studies,
+ public.research_questionnaires, public.research_questionnaire_versions,
+ public.research_study_instruments, public.research_questions,
+ public.research_question_options, public.research_question_rules to authenticated;
+grant select, insert, update on public.research_assignments to authenticated;
+-- Workflow writes are RPC-only. Direct authenticated access is read-only;
+-- controlled RPCs must be implemented and tested before enabling writes.
+grant select on public.research_interviews, public.research_responses,
+ public.research_review_events, public.research_findings, public.research_finding_events,
+ public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events to authenticated;
+-- No direct grants on research_respondents_private.
+
+comment on column public.research_aggregate_snapshots.minimum_cell_size is
+'Provisional disclosure floor of five records per published cell. A VDC may adopt a higher threshold under its approved disclosure policy; this schema does not permit a lower value.';
+comment on table public.research_respondents_private is
+'Highly restricted identity data stored as client-side encrypted ciphertext. No direct authenticated table grants; use audited, permission-checked RPCs only.';
+comment on table public.research_sensitive_responses is
+'Client-side encrypted sensitive answers only. No direct authenticated grants or read policy; audited RPC access is required.';
+comment on table public.research_review_events is
+'Append-only lifecycle history. Authenticated users receive SELECT and INSERT only.';
+comment on table public.research_finding_events is
+'Append-only findings lifecycle history. Authenticated users receive SELECT only; controlled RPCs append events.';
+comment on table public.research_access_events is
+'Append-only access audit trail. Authenticated users receive SELECT and INSERT only.';
+
+commit;
+
+-- REMAINING RELEASE GATES BEFORE THIS CAN BECOME A MIGRATION:
+-- 1. Execute and test the complete schema/RPC set on a disposable Supabase branch.
+-- 2. Implement respondent identity create/link, consent withdrawal, retention and anonymisation RPCs.
+-- 3. Complete client-side key management, recovery, rotation and encrypted IndexedDB integration.
+-- 4. Calculate aggregate statistics from verified response data; snapshot RPCs currently validate supplied cells only.
+-- 5. Add adversarial tests for cross-VDC isolation, permissions, workflow transitions, idempotency,
+--    conditional rules, sensitive-data access, disclosure controls and separation of duties.
+-- 6. Review Data API grants, function ownership, RLS bypass behaviour and key lifecycle before production.
+-- 7. Do not assign any new research permission to a role without separate VDC approval.
+),
+ saved_count integer not null check (saved_count >= 0),
  new_revision integer not null check (new_revision > 0),
  created_by uuid not null references auth.users(id) on delete restrict,
  created_at timestamptz not null default now(),
