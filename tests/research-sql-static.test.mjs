@@ -137,6 +137,12 @@ test("aggregate snapshot RPC accepts supplied cells and does not calculate them 
   assert.doesNotMatch(body, /from public\.research_responses/);
 });
 
+test("offline response batch ledger stores the expected revision used by its RPC", () => {
+  const sql = compact(schema);
+  assert.match(sql, /create table public\\.research_response_batches\\s*\\([\\s\\S]*?expected_revision integer not null check \\(expected_revision >= 0\\)/);
+  assert.match(compact(rpc), /expected_revision/);
+});
+
 test("offline response batch fingerprint constraint validates a 32-character hexadecimal MD5", () => {
   const sql = compact(schema);
   const expected = "payload_fingerprint text not null check (" +
