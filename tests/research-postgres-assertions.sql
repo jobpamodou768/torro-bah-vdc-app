@@ -203,7 +203,7 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
 select set_config('app.test_allowed_permissions','collect_research',false);
 select set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',false);
-do $$
+do $interview_workflow$
 declare
   v_interview_id uuid;
   v_saved integer;
@@ -370,12 +370,12 @@ begin
   ) then
     raise exception 'Restricted sensitive-response read was not audited';
   end if;
-end $;
+end $interview_workflow$;
 reset role;
 
 -- Verify that submission captured exactly one eligible non-sensitive question
 -- at the committed revision and did not create an exposure for the sensitive item.
-do $
+do $eligibility_check$
 declare v_count integer;
 begin
   select count(*) into v_count
@@ -398,7 +398,7 @@ begin
   ) then
     raise exception 'Sensitive question was captured in the general eligibility ledger';
   end if;
-end $;
+end $eligibility_check$;
 
 -- Exercise consent withdrawal, scheduled retention and irreversible identity anonymisation.
 set role authenticated;
