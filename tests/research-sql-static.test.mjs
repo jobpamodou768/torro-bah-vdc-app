@@ -7,11 +7,13 @@ const rpcPath = new URL("../docs/sql-drafts/research-community-intelligence-rpc-
 const eligibilityPath = new URL("../docs/sql-drafts/research-question-eligibility-ledger-patch.sql", import.meta.url);
 const calculatorPath = new URL("../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql", import.meta.url);
 const studyManagementPath = new URL("../docs/sql-drafts/research-study-management-rpc-draft.sql", import.meta.url);
+const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-review-rpc-draft.sql", import.meta.url);
 const schema = await readFile(schemaPath, "utf8");
 const rpc = await readFile(rpcPath, "utf8");
 const eligibility = await readFile(eligibilityPath, "utf8");
 const calculator = await readFile(calculatorPath, "utf8");
 const studyManagement = await readFile(studyManagementPath, "utf8");
+const statisticsReview = await readFile(statisticsReviewPath, "utf8");
 const compact = (sql) => sql.replace(/--[^\n]*/g, " ").replace(/\s+/g, " ").toLowerCase();
 
 const expectedTables = [
@@ -262,4 +264,22 @@ test("study management uses permission-gated RPCs, published instruments and app
   assert.match(sql, /revoke insert,update,delete on public\.research_studies from authenticated/);
   assert.match(sql, /revoke insert,update,delete on public\.research_study_instruments from authenticated/);
   assert.match(sql, /research_study_events/);
+});
+
+
+test("statistics review RPCs enforce VDC scope and hide drafts from aggregate-only viewers", () => {
+  const sql = compact(statisticsReview);
+  for (const name of ["research_list_aggregate_snapshots","research_list_snapshot_events"]) {
+    assert.ok(sql.includes("create or replace function public." + name + "("), `missing statistics review RPC ${name}`);
+    assert.ok(sql.includes("revoke all on function public." + name + "("), `missing revoke for ${name}`);
+    assert.ok(sql.includes("grant execute on function public." + name + "("), `missing authenticated grant for ${name}`);
+  }
+  assert.match(sql, /security definer/);
+  assert.match(sql, /set search_path = ''/);
+  assert.match(sql, /has_vdc_permission\('view_research_aggregates'/);
+  assert.match(sql, /s\.status in \('approved','published'\)/);
+  assert.match(sql, /s\.vdc_id=p_vdc_id/);
+  assert.match(sql, /aggregate_snapshot_read_not_authorised/);
+  assert.match(sql, /snapshot_event_read_not_authorised/);
+  assert.match(sql, /p_limit>100/);
 });
