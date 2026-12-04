@@ -27,7 +27,8 @@ function declarations(sql, pattern) {
 }
 
 test("schema defines exactly the approved 19 research tables", () => {
-  const names = declarations(schema, /create\s+table\s+public\.([a-z0-9_]+)/gi);
+  const sql = compact(schema);
+  const names = declarations(sql, /create\s+table\s+public\.([a-z0-9_]+)/gi);
   assert.equal(names.length, expectedTables.length, "unexpected table count");
   assert.deepEqual([...names].sort(), [...expectedTables].sort());
   assert.equal(new Set(names).size, names.length, "duplicate table declaration");
@@ -65,7 +66,8 @@ test("interview and response lifecycle tables are read-only by direct authentica
 });
 
 test("schema and RPC drafts each have one balanced transaction", () => {
-  for (const [name, sql] of [["schema", schema], ["RPC", rpc]]) {
+  for (const [name, source] of [["schema", schema], ["RPC", rpc]]) {
+    const sql = compact(source);
     assert.equal((sql.match(/\bbegin\s*;/gi) || []).length, 1, `${name} BEGIN count`);
     assert.equal((sql.match(/\bcommit\s*;/gi) || []).length, 1, `${name} COMMIT count`);
   }
