@@ -48,7 +48,7 @@ begin
   );
 
   perform public.research_external_set_comparison_metadata(
-    v_vdc,v_observation,'persons',1,'annual','All usual residents of Lower Baddib District'
+    v_vdc,v_observation,'persons',1,'annual','All usual residents of Lower Baddib District','census_de_jure_household_v1'
   );
 
   -- The creator cannot review their own submission.
