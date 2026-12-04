@@ -1543,4 +1543,38 @@ begin
  update public.research_aggregate_snapshots
  set aggregate_data=v_original
  where id=v_snapshot_id;
+
+ -- Option-result objects must not carry arbitrary nested fields.
+ update public.research_aggregate_snapshots
+ set aggregate_data=jsonb_set(
+  v_original,'{questions,3,results,0}',
+  (v_original->'questions'->3->'results'->0)
+    || jsonb_build_object('private_notes','must-not-publish'),true
+ )
+ where id=v_snapshot_id;
+ select count(*) into v_issue_count
+ from public.research_validate_aggregate_snapshot(v_snapshot_id)
+ where issue_code='INVALID_RESULT_AGGREGATE';
+ if v_issue_count=0 then
+  raise exception 'Publication validator accepted an unsupported option-result field';
+ end if;
+
+ -- Numeric summary objects must reject unexpected nested fields too.
+ update public.research_aggregate_snapshots
+ set aggregate_data=jsonb_set(
+  v_original,'{questions,0,results}',
+  (v_original->'questions'->0->'results')
+    || jsonb_build_object('private_notes','must-not-publish'),true
+ )
+ where id=v_snapshot_id;
+ select count(*) into v_issue_count
+ from public.research_validate_aggregate_snapshot(v_snapshot_id)
+ where issue_code='INVALID_RESULT_AGGREGATE';
+ if v_issue_count=0 then
+  raise exception 'Publication validator accepted an unsupported typed-result field';
+ end if;
+
+ update public.research_aggregate_snapshots
+ set aggregate_data=v_original
+ where id=v_snapshot_id;
 end $calculator_validator_unknown_fields$;
