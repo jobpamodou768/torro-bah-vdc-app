@@ -35,9 +35,9 @@ test("external Supabase sign-out centrally locks the app without awaiting inside
   assert.match(listener, /lockProtectedSession\(/);
   assert.doesNotMatch(listener, /onAuthStateChange\s*\(\s*async/);
   assert.match(listener, /event === "PASSWORD_RECOVERY"/);
-  assert.match(listener, /const standardLoginCard = \$("#loginScreen > \.login-card"\)/);
-  assert.match(listener, /standardLoginCard\.hidden = true/);
-  assert.match(listener, /\$("#loginScreen"\)\.hidden = false/);
+  assert.ok(listener.includes('const standardLoginCard = $("#loginScreen > .login-card");'));
+  assert.ok(listener.includes("standardLoginCard.hidden = true"));
+  assert.ok(listener.includes('$("#loginScreen").hidden = false'));
 });
 
 test("explicit sign-out uses the same central lock path", () => {
