@@ -62,7 +62,7 @@ Submission must use the server-side visibility and requiredness evaluator. It mu
 
 Permitted statuses are `answered`, `not_applicable`, `dont_know`, and `prefer_not_to_answer`. `skipped` is not accepted as a substitute for a required answer unless the server evaluator confirms that the question is not applicable/visible under the active route.
 
-The current RPC draft intentionally has a conservative completeness check and does not yet implement this evaluator. It must not be promoted to live data collection until this section is implemented and tested.
+The RPC draft now contains a server-side rule evaluator, a question-state endpoint, and a structural validator that reports type mismatches, sensitive-source/required rules, invalid skip destinations, duplicate skip targets and routing cycles. The submit RPC uses the evaluator for required-question completeness. These functions remain unexecuted drafts and have not been tested against a live PostgreSQL instance. Publication must be wired to the validator before a questionnaire version can be published.
 
 ## 5. Sensitive questions
 
@@ -72,13 +72,13 @@ Sensitive answers are stored separately from ordinary responses. The database dr
 
 The encryption key must not be stored in the research tables, localStorage, URLs, analytics, logs or error messages. A key-management and recovery design must be approved before collecting any sensitive answer. If a device cannot safely obtain and retain the necessary key, sensitive questions must be unavailable on that device.
 
-Restricted reads require the `view_restricted_research` permission and a non-empty purpose. Every successful read creates an immutable access event in the same transaction. Ordinary enumerators cannot read restricted answers merely because they collected the interview.
+Restricted reads require the `view_restricted_research` permission and a non-empty purpose. The RPC draft returns ciphertext only and creates an immutable access event in the same transaction. Ordinary enumerators cannot read restricted answers merely because they collected the interview. The draft storage RPC requires explicit per-answer consent and accepts only encrypted payloads; a production key-management and recovery design is still outstanding.
 
 ## 6. Offline and synchronisation safeguards
 
 - Ordinary interview drafts may be stored in encrypted IndexedDB only after the device key lifecycle is implemented.
 - Sensitive answers and respondent identity must never be written to plaintext localStorage or unencrypted IndexedDB.
-- Offline batches require unique client batch IDs and a server idempotency ledger.
+- Ordinary response batches require unique client batch IDs and use a server idempotency ledger in the current RPC draft.
 - A repeated batch ID from the same actor returns the original result; reuse by another actor or with a different expected revision is rejected.
 - Every write pins the questionnaire version and expected interview revision.
 - A stale revision is a conflict, not an automatic overwrite. The user must review the conflicting changes.
