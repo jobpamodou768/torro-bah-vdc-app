@@ -168,6 +168,12 @@ Implemented as reviewable drafts on this feature branch:
 - Append-only event protections and immutable published questionnaire content
 - Static mobile interface prototype; no data collection or Supabase calls
 
+Additional study-management foundation added on 4 December 2026:
+- Permission-gated study list/create/update, published-questionnaire attachment and controlled study-state transition RPC draft.
+- Study configuration writes are revoked from direct authenticated table access; changes are routed through SECURITY DEFINER functions with empty search_path.
+- Study lifecycle events are recorded in a separate append-only event table. A study cannot become active without at least one published instrument; active studies must be paused before configuration edits.
+- Disposable PostgreSQL and static tests now include study RPC security, grant and audit-history assertions.
+
 Not yet completed or verified:
 
 - SQL execution and automated PostgreSQL tests on an isolated Supabase branch
