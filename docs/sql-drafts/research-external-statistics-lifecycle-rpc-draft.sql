@@ -290,7 +290,7 @@ begin
   raise exception using errcode='42501',message='CREATOR_CANNOT_REVIEW_OWN_OBSERVATION';
  end if;
  update public.research_external_observations set workflow_status='pending_approval',
-  reviewed_at=now(),quality_notes=concat_ws(E'\n',quality_notes,'Review: '||btrim(p_review_notes))
+  reviewed_at=now()
   where id=p_observation_id and vdc_id=p_vdc_id;
  insert into public.research_external_statistics_events(
   vdc_id,observation_id,event_type,from_status,to_status,reason,actor_user_id
