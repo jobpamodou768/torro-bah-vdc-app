@@ -278,6 +278,7 @@ declare
  v_saved integer := 0;
  v_row_count integer := 0;
  v_existing_batch public.research_response_batches%rowtype;
+ v_payload_fingerprint text;
 begin
  if v_actor is null then
   raise exception using errcode='28000', message='AUTH_REQUIRED';
@@ -285,6 +286,7 @@ begin
  if p_client_batch_id is null then
   raise exception using errcode='22023', message='CLIENT_BATCH_ID_REQUIRED';
  end if;
+ v_payload_fingerprint := md5(p_responses::text);
  if p_responses is null or jsonb_typeof(p_responses) is distinct from 'array' then
   raise exception using errcode='22023', message='RESPONSES_MUST_BE_ARRAY';
  end if;
@@ -311,7 +313,8 @@ begin
  if found then
   if v_existing_batch.vdc_id<>v_interview.vdc_id
      or v_existing_batch.created_by<>v_actor
-     or v_existing_batch.expected_revision<>p_expected_revision then
+     or v_existing_batch.expected_revision<>p_expected_revision
+     or v_existing_batch.payload_fingerprint<>v_payload_fingerprint then
    raise exception using errcode='23505', message='BATCH_IDEMPOTENCY_KEY_CONFLICT';
   end if;
   return query select v_existing_batch.saved_count,v_existing_batch.new_revision;
@@ -411,10 +414,10 @@ begin
  where id=v_interview.id and vdc_id=v_interview.vdc_id;
 
  insert into public.research_response_batches(
-  vdc_id,interview_id,client_batch_id,expected_revision,
+  vdc_id,interview_id,client_batch_id,payload_fingerprint,expected_revision,
   saved_count,new_revision,created_by
  ) values (
-  v_interview.vdc_id,v_interview.id,p_client_batch_id,p_expected_revision,
+  v_interview.vdc_id,v_interview.id,p_client_batch_id,v_payload_fingerprint,p_expected_revision,
   v_saved,v_interview.revision_number+1,v_actor
  );
 
