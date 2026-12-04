@@ -17,7 +17,7 @@ begin
   if v_count <> 33 then raise exception 'Expected 33 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 47 then raise exception 'Expected 42 research functions including eligibility capture and calculator, found %', v_count; end if;
+  if v_count <> 49 then raise exception 'Expected 49 research functions including eligibility capture, calculator, study and statistics review RPCs, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
