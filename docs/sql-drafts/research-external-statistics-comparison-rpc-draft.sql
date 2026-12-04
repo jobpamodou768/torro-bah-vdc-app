@@ -9,7 +9,8 @@ alter table public.research_external_observations
  add column canonical_unit_code text,
  add column unit_scale numeric,
  add column reference_period_type text,
- add column target_population text;
+ add column target_population text,
+ add column methodology_code text;
 
 alter table public.research_external_observations
  add constraint research_external_comparison_metadata_check
@@ -19,6 +20,7 @@ alter table public.research_external_observations
   and (reference_period_type is null or reference_period_type in
    ('point_in_time','interval','annual','survey_round','other'))
   and (target_population is null or (btrim(target_population)<>'' and length(target_population)<=500))
+  and (methodology_code is null or (btrim(methodology_code)<>'' and length(methodology_code)<=120))
  );
 
 alter table public.research_external_statistics_events
@@ -32,7 +34,7 @@ alter table public.research_external_statistics_events
 
 create or replace function public.research_external_set_comparison_metadata(
  p_vdc_id uuid,p_observation_id uuid,p_canonical_unit_code text,p_unit_scale numeric,
- p_reference_period_type text,p_target_population text
+ p_reference_period_type text,p_target_population text,p_methodology_code text
 )
 returns void language plpgsql security definer set search_path=''
 as $function$
@@ -47,7 +49,9 @@ begin
   or p_unit_scale is null or p_unit_scale<=0
   or p_reference_period_type is null or p_reference_period_type not in ('point_in_time','interval','annual','survey_round','other')
   or nullif(btrim(coalesce(p_target_population,'')),'') is null
-  or length(btrim(p_target_population))>500 then
+  or length(btrim(p_target_population))>500
+  or nullif(btrim(coalesce(p_methodology_code,'')),'') is null
+  or length(btrim(p_methodology_code))>120 then
   raise exception using errcode='22023',message='EXTERNAL_COMPARISON_METADATA_INVALID';
  end if;
  select o.* into v_old from public.research_external_observations o
@@ -61,7 +65,8 @@ begin
  end if;
  update public.research_external_observations set
   canonical_unit_code=btrim(p_canonical_unit_code),unit_scale=p_unit_scale,
-  reference_period_type=p_reference_period_type,target_population=btrim(p_target_population)
+  reference_period_type=p_reference_period_type,target_population=btrim(p_target_population),
+  methodology_code=btrim(p_methodology_code)
  where id=p_observation_id and vdc_id=p_vdc_id;
  insert into public.research_external_statistics_events(
   vdc_id,observation_id,event_type,reason,actor_user_id,event_data
@@ -69,7 +74,7 @@ begin
   'Comparison metadata supplied before review',v_actor,
   jsonb_build_object('canonical_unit_code',btrim(p_canonical_unit_code),
    'unit_scale',p_unit_scale,'reference_period_type',p_reference_period_type,
-   'target_population',btrim(p_target_population)));
+   'target_population',btrim(p_target_population),'methodology_code',btrim(p_methodology_code)));
 end;
 $function$;
 
@@ -144,6 +149,13 @@ begin
   if v_left.evidence_type is distinct from v_right.evidence_type then
    v_issues:=array_append(v_issues,'EVIDENCE_BASIS_MISMATCH');
   end if;
+  if v_left.methodology_code is null or v_right.methodology_code is null
+   or v_left.methodology_code is distinct from v_right.methodology_code then
+   v_issues:=array_append(v_issues,'METHODOLOGY_MISMATCH_OR_MISSING');
+  end if;
+  if v_left.local_relevance is distinct from v_right.local_relevance then
+   v_issues:=array_append(v_issues,'LOCAL_RELEVANCE_MISMATCH');
+  end if;
  end if;
  return query select cardinality(v_issues)=0,v_issues,
   case when cardinality(v_issues)=0
@@ -152,9 +164,9 @@ begin
 end;
 $function$;
 
-revoke all on function public.research_external_set_comparison_metadata(uuid,uuid,text,numeric,text,text) from public,anon,authenticated;
+revoke all on function public.research_external_set_comparison_metadata(uuid,uuid,text,numeric,text,text,text) from public,anon,authenticated;
 revoke all on function public.research_external_check_pairwise_comparability(uuid,uuid,uuid) from public,anon,authenticated;
-grant execute on function public.research_external_set_comparison_metadata(uuid,uuid,text,numeric,text,text) to authenticated;
+grant execute on function public.research_external_set_comparison_metadata(uuid,uuid,text,numeric,text,text,text) to authenticated;
 grant execute on function public.research_external_check_pairwise_comparability(uuid,uuid,uuid) to authenticated;
 
 commit;
