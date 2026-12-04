@@ -412,18 +412,20 @@ declare
  v_new_version_id uuid;
 begin
  if tg_table_name='research_questionnaire_versions' then
-  if tg_op in ('UPDATE','DELETE') and
-     (old.status='published' or old.immutable_at is not null) then
+  if tg_op='INSERT' then
+   if new.status='published' then
+    raise exception using errcode='55000', message='PUBLISH_QUESTIONNAIRE_THROUGH_APPROVED_WORKFLOW';
+   end if;
+   return new;
+  end if;
+  if old.status='published' or old.immutable_at is not null then
    raise exception using errcode='55000', message='PUBLISHED_QUESTIONNAIRE_VERSION_IMMUTABLE';
   end if;
-  if tg_op='INSERT' and new.status='published' then
-   raise exception using errcode='55000', message='PUBLISH_QUESTIONNAIRE_THROUGH_APPROVED_WORKFLOW';
-  end if;
  else
-  if tg_op in ('UPDATE','DELETE') then
+  if tg_op='UPDATE' or tg_op='DELETE' then
    v_old_version_id := (to_jsonb(old)->>'questionnaire_version_id')::uuid;
   end if;
-  if tg_op in ('INSERT','UPDATE') then
+  if tg_op='INSERT' or tg_op='UPDATE' then
    v_new_version_id := (to_jsonb(new)->>'questionnaire_version_id')::uuid;
   end if;
   if exists (
