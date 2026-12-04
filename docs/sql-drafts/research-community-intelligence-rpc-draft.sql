@@ -150,8 +150,10 @@ begin
  if p_client_batch_id is null then
   raise exception using errcode='22023', message='CLIENT_BATCH_ID_REQUIRED';
  end if;
- if p_responses is null or jsonb_typeof(p_responses) is distinct from 'array'
-    or jsonb_array_length(p_responses)=0 then
+ if p_responses is null or jsonb_typeof(p_responses) is distinct from 'array' then
+  raise exception using errcode='22023', message='RESPONSES_MUST_BE_ARRAY';
+ end if;
+ if jsonb_array_length(p_responses)=0 then
   raise exception using errcode='22023', message='NONEMPTY_RESPONSES_ARRAY_REQUIRED';
  end if;
 
@@ -167,10 +169,6 @@ begin
    or not public.has_vdc_permission('collect_research',v_interview.vdc_id) then
   raise exception using errcode='42501', message='INTERVIEW_NOT_ASSIGNED_TO_ACTOR';
  end if;
- if v_interview.status not in ('draft','returned') then
-  raise exception using errcode='55000', message='INTERVIEW_IS_LOCKED';
- end if;
-
  select b.* into v_existing_batch
  from public.research_response_batches b
  where b.interview_id=v_interview.id and b.client_batch_id=p_client_batch_id;
@@ -183,6 +181,10 @@ begin
   end if;
   return query select v_existing_batch.saved_count,v_existing_batch.new_revision;
   return;
+ end if;
+
+ if v_interview.status not in ('draft','returned') then
+  raise exception using errcode='55000', message='INTERVIEW_IS_LOCKED';
  end if;
 
  if not exists (
