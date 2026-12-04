@@ -388,10 +388,85 @@ begin
 end;
 $function$;
 
+-- Update source metadata through a permission-checked, auditable RPC.
+-- Archived sources remain immutable; optional verification stamps the checker.
+alter table public.research_external_statistics_events
+ drop constraint if exists research_external_statistics_events_event_type_check;
+alter table public.research_external_statistics_events
+ add constraint research_external_statistics_events_event_type_check
+ check(event_type in
+  ('created','submitted','review_started','returned','reviewed','approved','rejected',
+   'revision_created','archived','source_linked','source_registered','source_activated',
+   'source_archived','source_metadata_updated'));
+
+create or replace function public.research_external_update_source_metadata(
+ p_vdc_id uuid,p_source_id uuid,p_publisher text,p_title text,p_source_type text,
+ p_access_classification text,p_source_url text,p_metadata_url text,
+ p_terms_summary text,p_terms_url text,p_update_frequency text,
+ p_coverage_notes text,p_limitations text,p_mark_checked boolean default false
+)
+returns void language plpgsql security definer set search_path=''
+as $function$
+declare v_actor uuid:=auth.uid(); v_old public.research_external_sources%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ if not public.has_vdc_permission('manage_external_statistics',p_vdc_id) then
+  raise exception using errcode='42501',message='EXTERNAL_STATISTICS_MANAGE_NOT_AUTHORISED';
+ end if;
+ if nullif(btrim(coalesce(p_publisher,'')),'') is null
+  or nullif(btrim(coalesce(p_title,'')),'') is null
+  or p_source_type not in ('official_statistical_agency','government_department',
+    'international_organisation','academic_research','humanitarian_development','other')
+  or p_access_classification not in ('public_report_table','public_dashboard_api',
+    'registration_required','request_or_licence_required','restricted_non_public','unknown')
+  or p_source_url !~ '^https?://'
+  or (p_metadata_url is not null and p_metadata_url !~ '^https?://')
+  or (p_terms_url is not null and p_terms_url !~ '^https?://') then
+  raise exception using errcode='22023',message='EXTERNAL_SOURCE_METADATA_INVALID';
+ end if;
+ select s.* into v_old from public.research_external_sources s
+  where s.id=p_source_id and s.vdc_id=p_vdc_id for update;
+ if not found then raise exception using errcode='P0002',message='EXTERNAL_SOURCE_NOT_FOUND'; end if;
+ if v_old.status='archived' then
+  raise exception using errcode='55000',message='ARCHIVED_EXTERNAL_SOURCE_IMMUTABLE';
+ end if;
+ update public.research_external_sources set
+  publisher=btrim(p_publisher),title=btrim(p_title),source_type=p_source_type,
+  access_classification=p_access_classification,source_url=btrim(p_source_url),
+  metadata_url=nullif(btrim(p_metadata_url),''),terms_summary=nullif(btrim(p_terms_summary),''),
+  terms_url=nullif(btrim(p_terms_url),''),update_frequency=nullif(btrim(p_update_frequency),''),
+  coverage_notes=nullif(btrim(p_coverage_notes),''),limitations=nullif(btrim(p_limitations),''),
+  last_checked_at=case when p_mark_checked then now() else last_checked_at end,
+  last_checked_by=case when p_mark_checked then v_actor else last_checked_by end,
+  updated_at=now()
+ where id=p_source_id and vdc_id=p_vdc_id;
+ insert into public.research_external_statistics_events(
+  vdc_id,source_id,event_type,reason,actor_user_id,event_data
+ ) values(p_vdc_id,p_source_id,'source_metadata_updated',
+  case when p_mark_checked then 'Source metadata updated and source checked'
+       else 'Source metadata updated' end,v_actor,
+  jsonb_build_object(
+   'before',jsonb_build_object('publisher',v_old.publisher,'title',v_old.title,
+    'source_type',v_old.source_type,'access_classification',v_old.access_classification,
+    'source_url',v_old.source_url,'metadata_url',v_old.metadata_url,
+    'terms_summary',v_old.terms_summary,'terms_url',v_old.terms_url,
+    'update_frequency',v_old.update_frequency,'coverage_notes',v_old.coverage_notes,
+    'limitations',v_old.limitations),
+   'after',jsonb_build_object('publisher',btrim(p_publisher),'title',btrim(p_title),
+    'source_type',p_source_type,'access_classification',p_access_classification,
+    'source_url',btrim(p_source_url),'metadata_url',nullif(btrim(p_metadata_url),''),
+    'terms_summary',nullif(btrim(p_terms_summary),''),'terms_url',nullif(btrim(p_terms_url),''),
+    'update_frequency',nullif(btrim(p_update_frequency),''),
+    'coverage_notes',nullif(btrim(p_coverage_notes),''),'limitations',nullif(btrim(p_limitations),'')),
+   'marked_checked',p_mark_checked));
+end;
+$function$;
+
 -- Every lifecycle entry point is executable only by authenticated callers;
 -- permissions are checked inside each SECURITY DEFINER function.
 revoke all on function public.research_external_register_source(uuid,text,text,text,text,text,text,text,text,text,text,text,text) from public,anon,authenticated;
 revoke all on function public.research_external_transition_source(uuid,uuid,text,text) from public,anon,authenticated;
+revoke all on function public.research_external_update_source_metadata(uuid,uuid,text,text,text,text,text,text,text,text,text,text,text,boolean) from public,anon,authenticated;
 revoke all on function public.research_external_submit_observation(uuid,uuid,text,text,text,text,numeric,text,numeric,numeric,text,text,text,text,date,date,text,date,text,text,text,text,text,text,text,text,uuid) from public,anon,authenticated;
 revoke all on function public.research_external_begin_review(uuid,uuid) from public,anon,authenticated;
 revoke all on function public.research_external_return_observation(uuid,uuid,text) from public,anon,authenticated;
@@ -402,6 +477,7 @@ revoke all on function public.research_external_archive_observation(uuid,uuid,te
 
 grant execute on function public.research_external_register_source(uuid,text,text,text,text,text,text,text,text,text,text,text,text) to authenticated;
 grant execute on function public.research_external_transition_source(uuid,uuid,text,text) to authenticated;
+grant execute on function public.research_external_update_source_metadata(uuid,uuid,text,text,text,text,text,text,text,text,text,text,text,boolean) to authenticated;
 grant execute on function public.research_external_submit_observation(uuid,uuid,text,text,text,text,numeric,text,numeric,numeric,text,text,text,text,date,date,text,date,text,text,text,text,text,text,text,text,uuid) to authenticated;
 grant execute on function public.research_external_begin_review(uuid,uuid) to authenticated;
 grant execute on function public.research_external_return_observation(uuid,uuid,text) to authenticated;
