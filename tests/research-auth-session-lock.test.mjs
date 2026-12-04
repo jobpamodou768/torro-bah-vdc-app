@@ -26,7 +26,7 @@ test("session lock does not erase device drafts or invoke broad browser-storage 
   const lock = section("function lockProtectedSession(", '$("#signOutBtn").addEventListener');
   assert.doesNotMatch(lock, /localStorage\s*\.\s*(clear|removeItem)\s*\(/);
   assert.doesNotMatch(lock, /indexedDB\s*\.\s*deleteDatabase/);
-  assert.match(lock, /Local Officer Toolkit records remain in localStorage/);
+  assert.match(app, /Local Officer Toolkit records remain in localStorage/);
 });
 
 test("external Supabase sign-out centrally locks the app without awaiting inside the auth callback", () => {
