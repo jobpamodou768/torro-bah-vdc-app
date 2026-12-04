@@ -1,0 +1,121 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+
+const apiUrl = process.env.SUPABASE_URL;
+const anonKey = process.env.SUPABASE_ANON_KEY;
+const dbUrl = process.env.SUPABASE_DB_URL;
+
+assert.ok(apiUrl && anonKey && dbUrl, "Local Supabase URL, anon key and DB URL are required");
+
+const vdcA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const vdcB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const password = "LocalResearchTest!2026";
+const stamp = Date.now();
+const headers = (token = anonKey) => ({
+  apikey: anonKey,
+  Authorization: `Bearer ${token}`,
+  "Content-Type": "application/json"
+});
+
+async function createUser(label) {
+  const email = `research-${label}-${stamp}@example.test`;
+  const response = await fetch(`${apiUrl}/auth/v1/signup`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ email, password, data: { test_fixture: true } })
+  });
+  const body = await response.json();
+  assert.equal(response.ok, true, `Local Auth signup failed for ${label}: ${response.status}`);
+  assert.ok(body.user?.id, "GoTrue must return a real local Auth user");
+  assert.ok(body.access_token, "Local Auth must issue an access token");
+  return { id: body.user.id, token: body.access_token };
+}
+
+async function rest(path, { token, method = "GET", body } = {}) {
+  return fetch(`${apiUrl}/rest/v1/${path}`, {
+    method,
+    headers: {
+      ...headers(token ?? anonKey),
+      ...(body === undefined ? {} : { Prefer: "return=representation" })
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  });
+}
+
+function seedFixture(userA, userB) {
+  const sql = `
+    insert into public.vdcs(id,name) values
+      ('${vdcA}','Synthetic VDC A'), ('${vdcB}','Synthetic VDC B');
+
+    insert into public.research_test_user_permissions(user_id,vdc_id,permission_code)
+    values
+      ('${userA.id}','${vdcA}','manage_research'),
+      ('${userB.id}','${vdcB}','manage_research');
+
+    insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
+    values
+      ('${vdcA}','TEST-A','Synthetic Study A','RLS integration fixture','${userA.id}'),
+      ('${vdcB}','TEST-B','Synthetic Study B','RLS integration fixture','${userB.id}');
+  `;
+  execFileSync("psql", [dbUrl, "-X", "-v", "ON_ERROR_STOP=1", "-c", sql], {
+    stdio: "pipe",
+    env: { ...process.env, PGCONNECT_TIMEOUT: "10" }
+  });
+}
+
+let userA;
+let userB;
+
+test("local GoTrue issues real Auth users and JWTs", async () => {
+  userA = await createUser("tenant-a");
+  userB = await createUser("tenant-b");
+  assert.notEqual(userA.id, userB.id);
+  seedFixture(userA, userB);
+});
+
+test("PostgREST enforces VDC row isolation for authenticated users", async () => {
+  const response = await rest("research_studies?select=study_code&order=study_code", { token: userA.token });
+  assert.equal(response.status, 200);
+  const rows = await response.json();
+  assert.deepEqual(rows.map(row => row.study_code), ["TEST-A"]);
+});
+
+test("a user cannot insert a Research row into another VDC", async () => {
+  const response = await rest("research_studies", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      vdc_id: vdcB,
+      study_code: "CROSS-TENANT",
+      title: "Must be rejected",
+      purpose: "Negative RLS test",
+      created_by: userA.id
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected denial, got ${response.status}`);
+});
+
+test("anonymous callers cannot read Research tables", async () => {
+  const response = await rest("research_studies?select=id");
+  assert.ok(response.status === 401 || response.status === 403, `Expected denial, got ${response.status}`);
+});
+
+test("private respondent identity remains inaccessible through direct table API", async () => {
+  const response = await rest("research_respondents_private?select=id", { token: userA.token });
+  assert.ok(response.status === 401 || response.status === 403, `Expected denial, got ${response.status}`);
+});
+
+test("event ledger writes remain RPC-only for authenticated API callers", async () => {
+  const response = await rest("research_study_events", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      vdc_id: vdcA,
+      study_id: "00000000-0000-4000-8000-000000000001",
+      event_type: "created",
+      actor_user_id: userA.id
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected denial, got ${response.status}`);
+});
