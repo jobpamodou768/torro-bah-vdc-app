@@ -1,6 +1,6 @@
 # Android Keystore proof-of-concept status
 
-**Status:** native source added; CI build and security checks running. Not approved for production.
+**Status:** native source added; final configured APK build and PR security checks passed. Physical-device verification and independent review remain outstanding. Not approved for production.
 **Branch:** `feature/research-device-held-encryption-adr`
 **Related plan:** `docs/research-android-keystore-poc-plan.md`
 
@@ -24,11 +24,19 @@
 - Hardware-backed status is reported from Android KeyInfo where available. An emulator or software-backed device result is not proof of hardware-backed protection.
 - Android Keystore security properties vary by Android version and device. Physical-device verification and independent review remain mandatory.
 
-## Required test evidence
+## Verification completed
 
-1. CI APK build succeeds from a clean checkout.
-2. Android emulator test confirms plugin loads and creates a key; biometric success/failure paths are exercised where emulator support permits.
-3. Physical-device test confirms strong biometric prompt, successful synthetic encrypt/decrypt, wrong-context rejection, tamper rejection and biometric-enrolment invalidation behavior.
+- Final configured GitHub Actions APK build passed on commit `735ce3e9736bebba23dc1f87e14353f5485268f7` (run `47445261603`). This run includes the API 23 minimum-SDK and biometric permission configuration.
+- The matching pull-request run `47445268517` also passed.
+- APK artifact: `Torro-Bah-VDC-Android-APK`; artifact ID `15898574238`; expires 4 March 2027.
+- Research SQL security checks also passed in PR run `47445268507`.
+- These are build/CI results only. The workflow currently compiles the plugin but does not yet run Android instrumentation tests or expose a test-only phone interface. Therefore no claim is made that biometric operations have been exercised.
+
+## Required next test evidence
+
+1. Add Android instrumentation tests or an isolated test harness that can invoke the native plugin without enabling it in normal VDC workflows.
+2. Run emulator tests for plugin registration, key creation, authenticated encrypt/decrypt, wrong-context rejection, tamper rejection, key deletion and fail-closed behavior. Clearly label emulator results as software/emulator evidence only.
+3. Physical-device test confirms strong biometric prompt, synthetic encrypt/decrypt, wrong-context rejection, tamper rejection and biometric-enrolment invalidation behavior.
 4. Device report records only Android version, device model family, reported security level and pass/fail outcomes. Do not collect personal identifiers or real VDC/respondent data.
 5. Independent security review signs off before any production integration.
 
