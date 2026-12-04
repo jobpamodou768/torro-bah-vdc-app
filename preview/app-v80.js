@@ -2017,17 +2017,41 @@ async function loadFinanceTransactions() {
   // income/expenditure transactions. Database RLS and the verification RPC
   // enforce read-only verification access without granting approval or posting.
   const transactionViewPermissions = ["manage_finances", "view_finances", "post_financial_transactions", "verify_payments", "approve_payments", "reject_payments", "audit_records"];
-  const transactionViewChecks = await Promise.all(transactionViewPermissions.map(async permission => {
+  const transactionViewResults = await Promise.all(transactionViewPermissions.map(async permission => {
     const { data, error } = await supabaseClient.rpc("has_vdc_financial_permission", {
       target_vdc_id: currentVdcId,
       requested_permission: permission
     });
-    return !error && data === true;
+    return { permission, data, error: error ? { message: error.message, code: error.code, details: error.details, hint: error.hint } : null };
   }));
+  const transactionViewChecks = transactionViewResults.map(result => !result.error && result.data === true);
   if (!transactionViewChecks.some(Boolean)) {
     if (section) section.hidden = false;
     list.innerHTML = "";
     message.textContent = "Restricted area: the income and expenditure register is available to authorised finance officers, final approvers and the Auditor. Your payment-request verification duties remain available under Payment requests.";
+    // Temporary diagnostic is restricted to the designated Preview test account.
+    // It reports identifiers and RPC outcomes only; never expose access/refresh tokens.
+    if (currentUser?.id === "c6ee8aae-49a0-40e4-962e-e3bd7bc2f8fc") {
+      let authenticatedUserId = "unavailable";
+      let authLookupError = null;
+      try {
+        const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+        authenticatedUserId = authData?.user?.id || "no authenticated user returned";
+        authLookupError = authError?.message || null;
+      } catch (diagnosticError) {
+        authLookupError = diagnosticError?.message || String(diagnosticError);
+      }
+      const permissionLines = transactionViewResults.map(result =>
+        result.permission + ": data=" + JSON.stringify(result.data) +
+        (result.error ? "; error=" + JSON.stringify(result.error) : "")
+      );
+      message.textContent += "\n\nPREVIEW DIAGNOSTIC (temporary)\nApp user ID: " + String(currentUser.id) +
+        "\nSupabase authenticated user ID: " + String(authenticatedUserId) +
+        "\nVDC ID: " + String(currentVdcId) +
+        "\nRole codes: " + Array.from(currentRoleCodes || []).join(", ") +
+        (authLookupError ? "\nAuth lookup error: " + authLookupError : "") +
+        "\nPermission RPC results:\n" + permissionLines.join("\n");
+    }
     return;
   }
   if (section) section.hidden = false;
