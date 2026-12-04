@@ -45,7 +45,7 @@ begin
  if nullif(btrim(coalesce(p_canonical_unit_code,'')),'') is null
   or length(btrim(p_canonical_unit_code))>80
   or p_unit_scale is null or p_unit_scale<=0
-  or p_reference_period_type not in ('point_in_time','interval','annual','survey_round','other')
+  or p_reference_period_type is null or p_reference_period_type not in ('point_in_time','interval','annual','survey_round','other')
   or nullif(btrim(coalesce(p_target_population,'')),'') is null
   or length(btrim(p_target_population))>500 then
   raise exception using errcode='22023',message='EXTERNAL_COMPARISON_METADATA_INVALID';
