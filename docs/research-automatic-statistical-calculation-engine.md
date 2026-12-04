@@ -1,6 +1,6 @@
 # Automatic Statistical Calculation Engine — design and implementation contract
 
-**Status:** Design plus additive SQL drafts and reference tests; not deployed. The eligibility ledger is integrated into the draft interview-submission RPC, and the automatic calculator is a separate draft SQL file. Automated PostgreSQL validation is in progress.  
+**Status:** Additive SQL drafts plus reference tests. As of 4 December 2026, the automatic calculator passed PostgreSQL 17 disposable runtime regression checks and the separate local Supabase Auth/RLS CI workflow. It is not deployed, and no live VDC database has been changed. The eligibility ledger is integrated into the draft interview-submission RPC, and the automatic calculator remains a separate draft SQL file.  
 **Branch:** `feature/research-community-intelligence-foundation`  
 **Date:** 4 December 2026  
 **Scope:** Calculate reproducible, questionnaire-version-aware statistics from verified VDC research interviews and create draft aggregate snapshots for the existing review, disclosure, approval and publication workflow.
@@ -149,6 +149,16 @@ The snapshot must preserve:
 - methodology and known limitations.
 
 If a source interview is later corrected through a formal review process, create a new snapshot. Do not silently rewrite a previously calculated or published snapshot.
+
+## 6A. Verification record — 4 December 2026
+
+The disposable PostgreSQL runtime suite now exercises two distinct calculator paths:
+
+- **Small-sample privacy case:** one verified synthetic interview. Small question counts and numeric summaries are suppressed before snapshot storage; the disclosure validator blocks the snapshot from review/publication.
+- **Typed-statistics case:** six verified synthetic interviews. Five additional records are created through the interview, response-batch, submission, independent review and verification RPCs. Tests check numeric mean/median, single-choice counts, multiple-choice respondent counts and percentages, the fact that multiple-response percentages can total 200%, boolean counts, date minimum/maximum, conditional hidden-question denominators, and sensitive-question omission.
+- The statistics tests execute only in disposable CI databases. The PR's separate local Supabase Auth/RLS workflow also passed for the current tested head; it uses synthetic users and VDCs.
+
+These results validate the draft calculation path and selected safeguards. They do not validate production data quality, all adversarial disclosure scenarios, real device encryption, or deployment readiness. The calculator is not yet wired into the live Preview interface or hosted Supabase project.
 
 ## 7. Disclosure control
 
