@@ -29,7 +29,7 @@ begin
   if exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind='r'
-      and c.relname like 'research\\_%' escape '\\'
+      and c.relname like 'research\_%' escape '\'
       and (has_table_privilege('anon',c.oid,'SELECT')
         or has_table_privilege('anon',c.oid,'INSERT')
         or has_table_privilege('anon',c.oid,'UPDATE')
