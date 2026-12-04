@@ -6,6 +6,10 @@ on:
   push:
     branches:
       - main
+      - feature/research-device-held-encryption-adr
+  pull_request:
+    branches:
+      - feature/research-community-intelligence-foundation
 
 permissions:
   contents: read
@@ -56,6 +60,31 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+
+          # Inject reviewed, repository-owned native proof source into the generated Capacitor shell.
+          mkdir -p android/app/src/main/java/com/torrobah/vdc
+          cp android-native/research-device-key/src/main/java/com/torrobah/vdc/ResearchDeviceKeyPlugin.java android/app/src/main/java/com/torrobah/vdc/
+
+          cat > android/app/src/main/java/com/torrobah/vdc/MainActivity.java <<'EOF'
+          package com.torrobah.vdc;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(ResearchDeviceKeyPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
+
+          # BiometricPrompt is used with an authentication-bound Android Keystore cipher.
+          sed -i '/dependencies {/a\\    implementation "androidx.biometric:biometric:1.1.0"' android/app/build.gradle
+
+          # Declare biometric capability; no storage or internet permissions are added here.
+          sed -i '/<application/i\\    <uses-permission android:name="android.permission.USE_BIOMETRIC" />' android/app/src/main/AndroidManifest.xml
 
       - name: Build APK
         run: |
