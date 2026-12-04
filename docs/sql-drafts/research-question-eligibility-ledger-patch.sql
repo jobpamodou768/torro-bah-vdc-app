@@ -40,6 +40,8 @@ create index research_question_exposures_study_lookup
  on public.research_question_exposures
  (vdc_id, questionnaire_version_id, interview_revision_number, eligibility_status);
 
+alter table public.research_question_exposures enable row level security;
+
 comment on table public.research_question_exposures is
  'Append-only server-evaluated question eligibility ledger. Does not store answers or respondent identity.';
 
