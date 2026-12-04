@@ -16,7 +16,7 @@ create table public.permissions (
   description text
 );
 
-create table public.research_test_user_permissions (
+create table public.test_user_permissions (
   user_id uuid not null references auth.users(id) on delete cascade,
   vdc_id uuid not null references public.vdcs(id) on delete cascade,
   permission_code text not null references public.permissions(permission_code) on delete cascade,
@@ -25,8 +25,8 @@ create table public.research_test_user_permissions (
   primary key (user_id, vdc_id, permission_code)
 );
 
-revoke all on public.research_test_user_permissions from public, anon, authenticated;
-alter table public.research_test_user_permissions enable row level security;
+revoke all on public.test_user_permissions from public, anon, authenticated;
+alter table public.test_user_permissions enable row level security;
 
 create or replace function public.has_vdc_permission(p_permission_code text, p_vdc_id uuid)
 returns boolean
@@ -37,7 +37,7 @@ set search_path = ''
 as $function$
   select exists (
     select 1
-    from public.research_test_user_permissions p
+    from public.test_user_permissions p
     where p.user_id = (select auth.uid())
       and p.vdc_id = p_vdc_id
       and p.permission_code = p_permission_code
