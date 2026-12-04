@@ -5,9 +5,11 @@ import { readFile } from "node:fs/promises";
 const schemaPath = new URL("../docs/sql-drafts/research-community-intelligence-schema-draft.sql", import.meta.url);
 const rpcPath = new URL("../docs/sql-drafts/research-community-intelligence-rpc-draft.sql", import.meta.url);
 const eligibilityPath = new URL("../docs/sql-drafts/research-question-eligibility-ledger-patch.sql", import.meta.url);
+const calculatorPath = new URL("../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql", import.meta.url);
 const schema = await readFile(schemaPath, "utf8");
 const rpc = await readFile(rpcPath, "utf8");
 const eligibility = await readFile(eligibilityPath, "utf8");
+const calculator = await readFile(calculatorPath, "utf8");
 const compact = (sql) => sql.replace(/--[^\n]*/g, " ").replace(/\s+/g, " ").toLowerCase();
 
 const expectedTables = [
@@ -162,6 +164,23 @@ test("interview submission records eligibility for the exact next revision", () 
   const body = sql.slice(start, end);
   assert.match(body, /research_capture_question_eligibility\( v_interview\.id,v_interview\.revision_number\+1 \)/);
   assert.ok(body.indexOf("research_capture_question_eligibility") < body.indexOf("update public.research_interviews"));
+});
+
+test("automatic calculator is verified-only, version-scoped and excludes sensitive/free-text values", () => {
+  const sql = compact(calculator);
+  assert.match(sql, /create or replace function public\\.research_calculate_aggregate_snapshot/);
+  assert.match(sql, /security definer/);
+  assert.match(sql, /set search_path = ''/);
+  assert.match(sql, /has_vdc_permission\\('manage_research'/);
+  assert.match(sql, /i\\.status='verified'/);
+  assert.match(sql, /e\\.interview_revision_number=i\\.revision_number/);
+  assert.match(sql, /e\\.eligibility_status='eligible'/);
+  assert.match(sql, /not q\\.is_sensitive/);
+  assert.doesNotMatch(sql, /research_sensitive_responses/);
+  assert.match(sql, /research_create_aggregate_snapshot/);
+  assert.match(sql, /revoke execute on function public\\.research_calculate_aggregate_snapshot/);
+  assert.match(sql, /grant execute on function public\\.research_calculate_aggregate_snapshot[^;]*to authenticated/);
+  assert.doesNotMatch(sql, /grant execute on function public\\.research_calculate_aggregate_snapshot[^;]*to anon/);
 });
 
 test("offline response batch ledger stores the expected revision used by its RPC", () => {
