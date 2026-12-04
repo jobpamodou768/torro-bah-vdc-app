@@ -143,7 +143,8 @@ jobs:
         working-directory: tests/supabase-local
         run: |
           supabase start -x studio,imgproxy,logflare,vector,edge-runtime,supavisor > /tmp/research-supabase-start.log 2>&1 || {
-            echo "Local Supabase failed to start. Detailed output is intentionally not printed because it may contain local credentials."
+            echo "Local Supabase failed to start. Sanitized diagnostics follow:"
+            sed -E 's/eyJ[A-Za-z0-9._-]+/[REDACTED_JWT]/g; s#postgres(ql)?://[^[:space:]]+#[REDACTED_DB_URL]#g; s/(SERVICE_ROLE_KEY|SECRET_KEY|JWT_SECRET)=([^[:space:]]+)/\\1=[REDACTED_SECRET]/g' /tmp/research-supabase-start.log | tail -n 100
             exit 1
           }
           supabase status --env --output-format text > /tmp/research-supabase.env
