@@ -221,7 +221,6 @@ public final class ResearchDeviceKeyPlugin extends Plugin {
             result.put("hardwareBacked", hardware);
             result.put("securityLevel", hardware ? "HARDWARE_BACKED_REPORTED" : "SOFTWARE_BACKED_REPORTED");
         } else {
-            result.put("hardwareBacked", JSONObjectNull.VALUE);
             result.put("securityLevel", "NOT_CREATED");
         }
         result.put("productionReady", false);
@@ -256,8 +255,4 @@ public final class ResearchDeviceKeyPlugin extends Plugin {
         return Base64.encodeToString(digest, Base64.NO_WRAP);
     }
 
-    // JSObject has no JSON-null constant; null is represented by a missing value.
-    private static final class JSONObjectNull {
-        static final String VALUE = "not_available";
-    }
 }
