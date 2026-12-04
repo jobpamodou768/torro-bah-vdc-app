@@ -917,7 +917,10 @@ begin
   end if;
   if not has_function_privilege('authenticated',v_oid,'EXECUTE')
    or has_function_privilege('anon',v_oid,'EXECUTE')
-   or has_function_privilege('public',v_oid,'EXECUTE') then
+   or exists(
+    select 1 from pg_proc fp, lateral aclexplode(coalesce(fp.proacl,acldefault('f',fp.proowner))) acl
+    where fp.oid=v_oid and acl.grantee=0 and acl.privilege_type='EXECUTE'
+   ) then
    raise exception 'Study RPC execute grants are incorrect: %',v_name;
   end if;
  end loop;
