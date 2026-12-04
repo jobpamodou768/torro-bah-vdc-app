@@ -265,6 +265,22 @@ insert into public.research_questions(
   '50000000-0000-4000-8000-000000000005',
   'TEST-HIDDEN','Synthetic conditionally hidden question','short_text',false
 );
+insert into public.research_questions(
+ id,vdc_id,questionnaire_version_id,question_code,question_text,response_type,is_required,display_order
+) values
+ ('64000000-0000-4000-8000-000000000046','20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','TEST-MULTI','Synthetic multiple-choice test','multiple_choice',false,40),
+ ('65000000-0000-4000-8000-000000000056','20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','TEST-CHOICE','Synthetic single-choice test','single_choice',false,50),
+ ('66000000-0000-4000-8000-000000000066','20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','TEST-BOOL','Synthetic boolean test','boolean',false,60),
+ ('67000000-0000-4000-8000-000000000076','20000000-0000-4000-8000-000000000005','50000000-0000-4000-8000-000000000005','TEST-DATE','Synthetic date test','date',false,70);
+insert into public.research_question_options(
+ vdc_id,questionnaire_version_id,question_id,option_code,option_label,display_order
+) values
+ ('20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','64000000-0000-4000-8000-000000000046','BOREHOLE','Borehole',1),
+ ('20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','64000000-0000-4000-8000-000000000046','WELL','Well',2),
+ ('20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','64000000-0000-4000-8000-000000000046','PIPE','Pipe',3),
+ ('20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','65000000-0000-4000-8000-000000000056','A','Option A',1),
+ ('20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','65000000-0000-4000-8000-000000000056','B','Option B',2);
+
 
 insert into public.research_question_rules(
   vdc_id,questionnaire_version_id,source_question_id,target_question_id,
@@ -605,7 +621,64 @@ begin
   ) then
     raise exception 'Sensitive question was captured in the general eligibility ledger';
   end if;
+
 end $eligibility_check$;
+
+-- Add five synthetic verified interviews to exercise every supported aggregate type.
+-- The first existing verified interview remains the sixth numeric observation.
+set role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+select set_config('app.test_allowed_permissions','collect_research',false);
+select set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',false);
+do $calculator_fixtures$
+declare
+ v_i integer;
+ v_interview_id uuid;
+ v_status text;
+ v_saved integer;
+ v_revision integer;
+begin
+ for v_i in 1..5 loop
+  v_interview_id:=public.research_create_interview(
+   '20000000-0000-4000-8000-000000000002',
+   (select id from public.research_studies where study_code='RUNTIME-TEST'),
+   '50000000-0000-4000-8000-000000000005',
+   (select id from public.research_assignments
+     where study_id=(select id from public.research_studies where study_code='RUNTIME-TEST')
+     limit 1),
+   'individual',array['farmer']::text[],
+   gen_random_uuid(),true,'verbal'
+  );
+  select b.saved_count,b.new_revision into v_saved,v_revision
+  from public.research_save_response_batch(
+   v_interview_id,1,gen_random_uuid(),
+   jsonb_build_array(
+    jsonb_build_object('question_id','60000000-0000-4000-8000-000000000006','answer_status','answered','answer_value','synthetic response'),
+    jsonb_build_object('question_id','63000000-0000-4000-8000-000000000036','answer_status','answered','answer_value',35+v_i),
+    jsonb_build_object('question_id','64000000-0000-4000-8000-000000000046','answer_status','answered','answer_value',case when v_i%2=0 then jsonb_build_array('BOREHOLE','WELL') else jsonb_build_array('PIPE') end),
+    jsonb_build_object('question_id','65000000-0000-4000-8000-000000000056','answer_status','answered','answer_value',case when v_i%2=0 then 'A' else 'B' end),
+    jsonb_build_object('question_id','66000000-0000-4000-8000-000000000066','answer_status','answered','answer_value',(v_i%2=0)),
+    jsonb_build_object('question_id','67000000-0000-4000-8000-000000000076','answer_status','answered','answer_value',to_jsonb(date '2026-01-01'+v_i))
+   )
+  ) b;
+  if v_saved<>6 or v_revision<>2 then
+   raise exception 'Calculator fixture % did not save six typed answers',v_i;
+  end if;
+  v_status:=public.research_submit_interview(v_interview_id,3);
+  if v_status<>'submitted' then raise exception 'Calculator fixture % did not submit',v_i; end if;
+  perform set_config('request.jwt.claim.sub','11000000-0000-4000-8000-000000000011',true);
+  perform set_config('app.test_allowed_permissions','review_research',true);
+  v_status:=public.research_start_review(v_interview_id);
+  if v_status<>'under_review' then raise exception 'Calculator fixture % review failed',v_i; end if;
+  perform set_config('request.jwt.claim.sub','12000000-0000-4000-8000-000000000012',true);
+  perform set_config('app.test_allowed_permissions','verify_research',true);
+  v_status:=public.research_verify_interview(v_interview_id);
+  if v_status<>'verified' then raise exception 'Calculator fixture % verification failed',v_i; end if;
+  perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+  perform set_config('app.test_allowed_permissions','collect_research',true);
+ end loop;
+end $calculator_fixtures$;
+reset role;
 
 -- Exercise consent withdrawal, scheduled retention and irreversible identity anonymisation.
 set role authenticated;
@@ -946,7 +1019,7 @@ begin
   select aggregate_data into v_calculated_data
   from public.research_aggregate_snapshots where id=v_calculated_snapshot_id;
   if v_calculated_data->>'source_status'<>'verified_interviews'
-    or (v_calculated_data->>'source_interview_count')::integer<>1 then
+    or (v_calculated_data->>'source_interview_count')::integer<>6 then
     raise exception 'Calculator did not restrict its source to the one verified synthetic interview';
   end if;
   if length(coalesce(v_calculated_data->>'source_data_fingerprint',''))<>32 then
@@ -954,7 +1027,7 @@ begin
   end if;
   -- One verified interview is below the mandatory disclosure floor of five.
   -- The trigger must suppress all small counts and numeric summaries before storage.
-  if jsonb_array_length(v_calculated_data->'questions')<>3
+  if jsonb_array_length(v_calculated_data->'questions')<>7
     or v_calculated_data->'questions'->0->>'question_code'<>'TEST-AGE'
     or v_calculated_data->'questions'->0->'counts_suppressed' is distinct from 'true'::jsonb
     or v_calculated_data->'questions'->0->'eligible_n' is distinct from 'null'::jsonb
@@ -969,6 +1042,25 @@ begin
     or (v_calculated_data->'questions'->2->>'eligible_n')::integer<>0
     or v_calculated_data->'questions'->2->'counts_suppressed' is distinct from 'false'::jsonb then
     raise exception 'Calculator small-cell suppression or conditional denominator is incorrect';
+  end if;
+  -- Five eligible records meet the provisional floor: numeric summaries, choice
+  -- distributions, multi-response respondent percentages, booleans and date range
+  -- must all be calculated from the verified synthetic records.
+  if (v_calculated_data->'questions'->3->>'question_code')<>'TEST-MULTI'
+    or (v_calculated_data->'questions'->3->>'eligible_n')::integer<>5
+    or (v_calculated_data->'questions'->3->>'valid_n')::integer<>5
+    or (v_calculated_data->'questions'->3->'results'->0->>'respondent_count')::integer<>3
+    or (v_calculated_data->'questions'->3->'results'->0->>'pct_of_valid_respondents')::numeric<>60
+    or (v_calculated_data->'questions'->4->>'question_code')<>'TEST-CHOICE'
+    or (v_calculated_data->'questions'->4->'results'->0->>'count')::integer<>2
+    or (v_calculated_data->'questions'->5->'results'->>'yes_count')::integer<>2
+    or (v_calculated_data->'questions'->5->'results'->>'no_count')::integer<>3
+    or (v_calculated_data->'questions'->6->'results'->>'valid_date_n')::integer<>5
+    or (v_calculated_data->'questions'->6->'results'->>'date_min')<>'2026-01-02'
+    or (v_calculated_data->'questions'->6->'results'->>'date_max')<>'2026-01-06'
+    or (v_calculated_data->'questions'->0->'results'->>'mean')::numeric<>37.5
+    or (v_calculated_data->'questions'->0->'results'->>'median')::numeric<>37.5 then
+    raise exception 'Calculator typed aggregate outputs or denominators are incorrect';
   end if;
   if v_calculated_data::text like '%sensitive%' then
     raise exception 'Calculator output unexpectedly includes sensitive question material';
