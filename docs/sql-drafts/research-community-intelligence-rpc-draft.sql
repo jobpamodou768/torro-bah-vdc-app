@@ -210,7 +210,10 @@ begin
     raise exception using errcode='22023',message='INVALID_SINGLE_CHOICE';
    end if;
   when 'multiple_choice' then
-   if jsonb_typeof(p_value)<>'array' or jsonb_array_length(p_value)=0 then
+   if jsonb_typeof(p_value)<>'array' then
+    raise exception using errcode='22023',message='CHOICE_ARRAY_REQUIRED';
+   end if;
+   if jsonb_array_length(p_value)=0 then
     raise exception using errcode='22023',message='NONEMPTY_CHOICE_ARRAY_REQUIRED';
    end if;
    if exists (
