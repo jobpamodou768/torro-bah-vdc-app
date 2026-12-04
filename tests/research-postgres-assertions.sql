@@ -367,7 +367,7 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
 select set_config('app.test_allowed_permissions','collect_research',false);
 select set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',false);
-do $
+do $$
 declare
   v_withdraw_key uuid;
   v_retention_key uuid;
