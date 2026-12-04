@@ -656,7 +656,7 @@ test("independent reviewer and verifier can verify an interview for statistics",
   assert.equal(querySql(`select status from public.research_interviews where id='${interviewId}'`), "verified");
 });
 
-test("automatic calculator uses verified nonsensitive source but current disclosure validator rejects its output shape", async () => {
+test("automatic calculator emits compatible, suppressed data and disclosure validator blocks a small denominator", async () => {
   const calculated = await rest("rpc/research_calculate_aggregate_snapshot", {
     token: userA.token,
     method: "POST",
@@ -678,6 +678,17 @@ test("automatic calculator uses verified nonsensitive source but current disclos
   assert.ok(Array.isArray(aggregate.questions));
   assert.ok(aggregate.questions.some(question => question.question_code === "HAS_COWS"));
   assert.ok(!aggregate.questions.some(question => question.question_code === "SENSITIVE_NOTE"));
+  const booleanQuestion = aggregate.questions.find(question => question.question_code === "HAS_COWS");
+  assert.equal(booleanQuestion.counts_suppressed, true);
+  assert.equal(booleanQuestion.eligible_n, null);
+  assert.equal(booleanQuestion.results.suppressed, true);
+  assert.equal(booleanQuestion.results.yes_count, null);
+  assert.equal(booleanQuestion.results.no_count, null);
+  const numericQuestion = aggregate.questions.find(question => question.question_code === "COW_COUNT");
+  assert.equal(numericQuestion.counts_suppressed, true);
+  assert.equal(numericQuestion.results.suppressed, true);
+  assert.equal(numericQuestion.results.valid_numeric_n, null);
+  assert.equal(numericQuestion.results.mean, null);
 
   const validation = await rest("rpc/research_validate_aggregate_snapshot", {
     token: userA.token,
@@ -686,7 +697,8 @@ test("automatic calculator uses verified nonsensitive source but current disclos
   });
   assert.equal(validation.status, 200);
   const issues = await validation.json();
-  assert.ok(issues.some(issue => issue.issue_code === "CELLS_ARRAY_REQUIRED"));
+  assert.ok(issues.some(issue => issue.issue_code === "DENOMINATOR_BELOW_MINIMUM"));
+  assert.ok(!issues.some(issue => issue.issue_code === "CELLS_ARRAY_REQUIRED"));
 });
 
 test("duplicate interview submission is rejected without duplicating eligibility rows", async () => {
