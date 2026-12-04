@@ -133,6 +133,7 @@ begin
  foreach v_name in array array[
   'public.research_external_register_source(uuid,text,text,text,text,text,text,text,text,text,text,text,text)',
   'public.research_external_transition_source(uuid,uuid,text,text)',
+  'public.research_external_submit_observation(uuid,uuid,text,text,text,text,numeric,text,numeric,numeric,text,text,text,text,date,date,text,date,text,text,text,text,text,text,text,text,uuid)',
   'public.research_external_begin_review(uuid,uuid)',
   'public.research_external_return_observation(uuid,uuid,text)',
   'public.research_external_complete_review(uuid,uuid,text)',
