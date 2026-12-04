@@ -41,7 +41,7 @@ begin
   v_observation := public.research_external_submit_observation(
     v_vdc,v_source,'EXT-POP-TEST','Synthetic population indicator',
     'Synthetic definition','12',12,'persons',null,null,
-    'district','Lower Baddib District',null,null,
+    'district','Lower Baddib District','Lower Baddib District',null,
     date '2025-01-01',date '2025-12-31','2025',date '2026-02-01',
     'official_census','Synthetic methodology',null,null,
     'Table 1','Synthetic caveat',null,'context_only',null
