@@ -130,9 +130,15 @@ async function createStudyRpc(user, vdcId, studyCode) {
     }
   });
 }
-\nlet userA;
+
+let userA;
 let userB;
-let userC;\nlet userD;\nlet userE;\nlet userF;\nlet userG;\nlet userH;
+let userC;
+let userD;
+let userE;
+let userF;
+let userG;
+let userH;
 
 test("local GoTrue issues real Auth users and JWTs", async () => {
   userA = await createUser("tenant-a");
@@ -270,7 +276,8 @@ test("RPC rejects inactive roles", async () => {
   const response = await createStudyRpc(userH, vdcA, "RPC-INACTIVE-ROLE");
   assert.ok(response.status === 401 || response.status === 403, `Expected inactive-role denial, got ${response.status}`);
 });
-\ntest("anonymous callers cannot execute a protected Research RPC", async () => {
+
+test("anonymous callers cannot execute a protected Research RPC", async () => {
   const response = await rest("rpc/research_create_study", {
     method: "POST",
     body: {
