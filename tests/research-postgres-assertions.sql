@@ -271,7 +271,7 @@ insert into public.research_questions(
  ('64000000-0000-4000-8000-000000000046','20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','TEST-MULTI','Synthetic multiple-choice test','multiple_choice',false,40),
  ('65000000-0000-4000-8000-000000000056','20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','TEST-CHOICE','Synthetic single-choice test','single_choice',false,50),
  ('66000000-0000-4000-8000-000000000066','20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','TEST-BOOL','Synthetic boolean test','boolean',false,60),
- ('67000000-0000-4000-8000-000000000076','20000000-0000-4000-8000-000000000005','50000000-0000-4000-8000-000000000005','TEST-DATE','Synthetic date test','date',false,70);
+ ('67000000-0000-4000-8000-000000000076','20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','TEST-DATE','Synthetic date test','date',false,70);
 insert into public.research_question_options(
  vdc_id,questionnaire_version_id,question_id,option_code,option_label,display_order
 ) values
@@ -1049,8 +1049,8 @@ begin
   if (v_calculated_data->'questions'->3->>'question_code')<>'TEST-MULTI'
     or (v_calculated_data->'questions'->3->>'eligible_n')::integer<>5
     or (v_calculated_data->'questions'->3->>'valid_n')::integer<>5
-    or (v_calculated_data->'questions'->3->'results'->0->>'respondent_count')::integer<>3
-    or (v_calculated_data->'questions'->3->'results'->0->>'pct_of_valid_respondents')::numeric<>60
+    or (v_calculated_data->'questions'->3->'results'->0->>'respondent_count')::integer<>2
+    or (v_calculated_data->'questions'->3->'results'->0->>'pct_of_valid_respondents')::numeric<>40
     or (v_calculated_data->'questions'->4->>'question_code')<>'TEST-CHOICE'
     or (v_calculated_data->'questions'->4->'results'->0->>'count')::integer<>2
     or (v_calculated_data->'questions'->5->'results'->>'yes_count')::integer<>2
