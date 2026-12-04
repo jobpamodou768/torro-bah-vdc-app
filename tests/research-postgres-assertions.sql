@@ -492,7 +492,7 @@ begin
     select 1 from public.research_access_events
     where action='identity_anonymisation' and target_record_id=v_respondent_id
   ) then raise exception 'Retention and anonymisation audit trail is incomplete'; end if;
-end $;
+end $$;
 reset role;
 
 -- Exercise independent preparation, review, verification, approval, disclosure and publication.
