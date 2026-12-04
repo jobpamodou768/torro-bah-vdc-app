@@ -847,7 +847,7 @@ revoke all on public.research_studies, public.research_questionnaires,
  public.research_questions, public.research_question_options, public.research_question_rules,
  public.research_assignments, public.research_respondents_private, public.research_interviews,
  public.research_responses, public.research_response_batches, public.research_sensitive_responses, public.research_review_events, public.research_findings,
- public.research_finding_events, public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events from anon, authenticated;
+ public.research_finding_events, public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events from public, anon, authenticated;
 
 grant select, insert, update on public.research_studies,
  public.research_questionnaires, public.research_questionnaire_versions,
