@@ -40,3 +40,40 @@ begin
   end if;
 end $$;
 select 'research PostgreSQL runtime assertions passed' as result;
+
+
+-- Exercise permission-denied behaviour under the authenticated role.
+insert into auth.users(id) values ('10000000-0000-4000-8000-000000000001') on conflict do nothing;
+insert into public.vdcs(id) values ('20000000-0000-4000-8000-000000000002') on conflict do nothing;
+insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
+values ('20000000-0000-4000-8000-000000000002','RUNTIME-TEST','Runtime test','Synthetic permission test','10000000-0000-4000-8000-000000000001');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+do $$
+declare v_count integer;
+begin
+  select count(*) into v_count from public.research_studies
+  where study_code='RUNTIME-TEST';
+  if v_count <> 0 then raise exception 'RLS exposed a study to an unauthorised authenticated user'; end if;
+
+  begin
+    insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
+    values ('20000000-0000-4000-8000-000000000002','RUNTIME-DENIED','Denied test','Should fail','10000000-0000-4000-8000-000000000001');
+    raise exception 'RLS allowed an unauthorised authenticated user to create a study';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    perform public.research_create_finding(
+      '20000000-0000-4000-8000-000000000002',
+      '30000000-0000-4000-8000-000000000003',
+      'Denied finding','Must not be created',null,null
+    );
+    raise exception 'Research RPC allowed a user without manage_research permission';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+reset role;
