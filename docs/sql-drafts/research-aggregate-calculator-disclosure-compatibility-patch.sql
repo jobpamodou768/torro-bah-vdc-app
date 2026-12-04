@@ -428,28 +428,23 @@ begin
               'A small option cell must suppress all option counts and percentages'::text;
             exit;
           end if;
-          if exists (
-            select 1
-            from jsonb_each(v_item) as percentage(key,value)
-            where percentage.key = any(
-              case when v_question_def.response_type='single_choice'
-                then array['pct_of_valid','pct_of_eligible']
-                else array['pct_of_valid_respondents','pct_of_eligible']
-              end
-            )
-            and percentage.value is distinct from 'null'::jsonb
-            and (
-              jsonb_typeof(percentage.value) is distinct from 'number'
-              or case when jsonb_typeof(percentage.value)='number' then
-                (percentage.value::text)::numeric<0
-                or (percentage.value::text)::numeric>100
-              else false end
-            )
-          ) then
-            return query select 'OPTION_PERCENTAGE_INVALID'::text,
-              'Option percentages must be numeric values between zero and one hundred'::text;
-            exit;
-          end if;
+          foreach v_key in array array[
+            'pct_of_valid','pct_of_valid_respondents','pct_of_eligible'
+          ] loop
+            if v_item ? v_key and v_item->v_key is distinct from 'null'::jsonb then
+              if jsonb_typeof(v_item->v_key) is distinct from 'number' then
+                return query select 'OPTION_PERCENTAGE_INVALID'::text,
+                  'Option percentages must be numeric values between zero and one hundred'::text;
+                exit;
+              end if;
+              v_count := (v_item->>v_key)::numeric;
+              if v_count<0 or v_count>100 then
+                return query select 'OPTION_PERCENTAGE_INVALID'::text,
+                  'Option percentages must be numeric values between zero and one hundred'::text;
+                exit;
+              end if;
+            end if;
+          end loop;
         end if;
       end loop;
       if v_any_suppressed and not v_all_suppressed then
