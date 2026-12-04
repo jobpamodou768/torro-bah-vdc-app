@@ -226,3 +226,15 @@ The statistics review SQL remains a draft. The UI is still disabled and non-pers
 - The public data-source UI tests are being run on the latest commits. All external links are read-only links; the preview still has no data-collection, persistence, network-fetch or Supabase integration.
 
 No paid Supabase branch was created. No research SQL was deployed and no real community information was collected.
+
+
+### External statistics and indicator register (4 December 2026)
+
+- Added `docs/research-external-statistics-indicator-register.md` defining source provenance, access/licence classification, evidence type, geographic resolution, reference periods, methodology, quality review and official-report restrictions.
+- Added `docs/sql-drafts/research-external-statistics-register-draft.sql` with VDC-scoped source, observation and append-only event tables; composite tenant foreign keys; explicit RLS; direct-write revocation; and minimum authenticated SELECT grants guarded by VDC permissions.
+- The observation model preserves the source's own geographic label, source locator, reference period, evidence type, numeric/original value, units, numerator/denominator, caveats and revision lineage. A village-specific label is constrained to settlement-level geography with an explicit normalized geography name.
+- Added four proposed permission catalogue entries. No role permissions were assigned.
+- Added static tests and PostgreSQL 17 CI execution/catalog assertions. GitHub Actions run 47369308675: the external register SQL executed successfully and all runtime catalog/grant assertions passed; the static suite exposed one case-normalisation assertion issue, which was corrected.
+- Latest run 47369401930: static-security-checks **passed (44/44 tests)**. PostgreSQL 17 runtime job was still running at the time of this update.
+
+The register remains a draft. No live Supabase objects, real external values or role assignments were created. RPC lifecycle commands, actor separation, revision submission and review/approval workflow, report integration and a non-collecting preview page remain future work.
