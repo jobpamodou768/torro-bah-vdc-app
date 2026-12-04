@@ -146,7 +146,7 @@ where id='50000000-0000-4000-8000-000000000005';
 set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
 select set_config('app.test_allow_permissions','on',false);
-do $
+do $$
 declare
   v_interview_id uuid;
   v_saved integer;
