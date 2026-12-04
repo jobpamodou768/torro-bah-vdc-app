@@ -284,6 +284,22 @@ create table public.research_sensitive_responses (
  check (octet_length(ciphertext) >= 32)
 );
 
+-- Idempotency ledger for offline response batches. No direct client table access.
+create table public.research_response_batches (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ interview_id uuid not null,
+ client_batch_id uuid not null,
+ expected_revision integer not null check (expected_revision > 0),
+ saved_count integer not null check (saved_count >= 0),
+ new_revision integer not null check (new_revision > 0),
+ created_by uuid not null references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ unique (interview_id, client_batch_id),
+ foreign key (interview_id, vdc_id)
+  references public.research_interviews(id, vdc_id) on delete restrict
+);
+
 create table public.research_review_events (
  id uuid primary key default gen_random_uuid(),
  vdc_id uuid not null,
@@ -495,6 +511,7 @@ alter table public.research_assignments enable row level security;
 alter table public.research_respondents_private enable row level security;
 alter table public.research_interviews enable row level security;
 alter table public.research_responses enable row level security;
+alter table public.research_response_batches enable row level security;
 alter table public.research_sensitive_responses enable row level security;
 alter table public.research_review_events enable row level security;
 alter table public.research_findings enable row level security;
@@ -623,7 +640,7 @@ revoke all on public.research_studies, public.research_questionnaires,
  public.research_questionnaire_versions, public.research_study_instruments,
  public.research_questions, public.research_question_options, public.research_question_rules,
  public.research_assignments, public.research_respondents_private, public.research_interviews,
- public.research_responses, public.research_sensitive_responses, public.research_review_events, public.research_findings,
+ public.research_responses, public.research_response_batches, public.research_sensitive_responses, public.research_review_events, public.research_findings,
  public.research_finding_events, public.research_aggregate_snapshots, public.research_access_events from anon, authenticated;
 
 grant select, insert, update on public.research_studies,
