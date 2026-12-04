@@ -151,6 +151,17 @@ insert into public.research_questions(
   'TEST-ANSWER','Synthetic answer','short_text',false
 );
 
+insert into public.research_questions(
+  id,vdc_id,questionnaire_version_id,question_code,question_text,
+  response_type,is_required,is_sensitive,sensitivity_reason
+) values (
+  '61000000-0000-4000-8000-000000000016',
+  '20000000-0000-4000-8000-000000000002',
+  '50000000-0000-4000-8000-000000000005',
+  'TEST-SENSITIVE','Optional synthetic sensitive answer',
+  'short_text',false,true,'Optional sensitive-data access test'
+);
+
 insert into public.research_study_instruments(
   vdc_id,study_id,questionnaire_id,questionnaire_version_id
 ) values (
@@ -188,6 +199,8 @@ declare
   v_revision integer;
   v_retry_saved integer;
   v_retry_revision integer;
+  v_sensitive_response_id uuid;
+  v_ciphertext text;
   v_status text;
 begin
   if exists (select 1 from public.research_studies where study_code='RUNTIME-OTHER-VDC') then
@@ -266,14 +279,28 @@ begin
     null;
   end;
 
-  v_status := public.research_submit_interview(v_interview_id,2);
+  v_sensitive_response_id := public.research_save_sensitive_response(
+    v_interview_id,'61000000-0000-4000-8000-000000000016',
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+    'test-key-v1','Synthetic sensitive-data test purpose',
+    'Synthetic optional test scope',true
+  );
+
+  begin
+    perform count(*) from public.research_sensitive_responses;
+    raise exception 'Enumerator received direct access to sensitive response table';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  v_status := public.research_submit_interview(v_interview_id,3);
   if v_status<>'submitted' then
     raise exception 'Interview submission did not reach submitted state';
   end if;
 
   if not exists (
     select 1 from public.research_interviews
-    where id=v_interview_id and status='submitted' and revision_number=3
+    where id=v_interview_id and status='submitted' and revision_number=4
   ) then
     raise exception 'Submitted interview state or revision is incorrect';
   end if;
@@ -302,7 +329,37 @@ begin
   if not exists (select 1 from public.research_interviews where id=v_interview_id and status='verified') then
     raise exception 'Interview did not reach verified state';
   end if;
-end $$;
+
+  perform set_config('request.jwt.claim.sub','11000000-0000-4000-8000-000000000011',true);
+  perform set_config('app.test_allowed_permissions','review_research',true);
+  begin
+    perform * from public.research_read_sensitive_response(
+      v_sensitive_response_id,'Unauthorised synthetic read attempt'
+    );
+    raise exception 'Reviewer without restricted-data permission read sensitive response';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
+  perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history',true);
+  select r.ciphertext_base64 into v_ciphertext
+  from public.research_read_sensitive_response(
+    v_sensitive_response_id,'Approved synthetic security audit'
+  ) r;
+  if v_ciphertext is distinct from 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' then
+    raise exception 'Restricted read did not return the original encrypted payload';
+  end if;
+  if not exists (
+    select 1 from public.research_access_events
+    where actor_user_id='14000000-0000-4000-8000-000000000014'
+      and action='view_sensitive_response'
+      and target_record_id=v_sensitive_response_id
+      and purpose='Approved synthetic security audit'
+  ) then
+    raise exception 'Restricted sensitive-response read was not audited';
+  end if;
+end $;
 reset role;
 
 -- Exercise independent preparation, review, verification, approval, disclosure and publication.
