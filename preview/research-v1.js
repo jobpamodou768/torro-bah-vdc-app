@@ -65,6 +65,8 @@
       <button type="button" data-research-page="statistics">Statistics</button>
       <button type="button" data-research-page="studies">Study management</button>
       <button type="button" data-research-page="calculation-review">Calculation review</button>
+      <button type="button" data-research-page="external-register">External statistics</button>
+      <button type="button" data-research-page="comparisons">Comparisons</button>
       <button type="button" data-research-page="data-sources">Free data sources</button>
     </nav>
     <section class="research-page" data-research-panel="overview">
@@ -156,6 +158,34 @@
       <div class="research-review-controls"><label for="researchSnapshotSearch">Find a calculation snapshot</label><input id="researchSnapshotSearch" type="search" placeholder="Search by study or snapshot reference" disabled><label for="researchDisclosureDecision">Disclosure review decision</label><select id="researchDisclosureDecision" disabled><option>Awaiting connected records</option></select><label for="researchDisclosureReason">Review notes and suppression rationale</label><textarea id="researchDisclosureReason" rows="3" maxlength="2000" disabled placeholder="Enabled after authorised backend integration"></textarea></div>
       <div class="research-action-row"><button type="button" disabled aria-disabled="true">Save disclosure review</button><button type="button" disabled aria-disabled="true">Approve finding</button><button type="button" disabled aria-disabled="true">Publish report</button></div>
       <div class="research-lock"><strong>Separate decisions are enforced by design</strong><p>Generating a calculation cannot approve a finding. Approving a finding cannot publish it. Publication requires its own disclosure review and authorised decision.</p></div>
+    </section>
+    <section class="research-page" data-research-panel="external-register" hidden>
+      <div class="research-page-heading"><div><h3>External statistics register</h3><p class="muted">Record published evidence from GBoS and other credible publishers without confusing wider-area figures with Torro Bah data.</p></div><span class="research-count">Backend locked</span></div>
+      <div class="research-safety research-safety-subtle"><strong>Evidence register — no live records connected</strong><p>This screen is a structured interface preview. It does not register sources, import statistics or save observations. Only approved observations may be used in official VDC comparisons or reports.</p></div>
+      <div class="research-review-steps">
+        <article><span>1</span><div><strong>Register source</strong><p>Publisher, dataset title, official URL, access class, terms and update frequency.</p></div></article>
+        <article><span>2</span><div><strong>Record observation</strong><p>Indicator definition, original value, unit, geography, reference period and release date.</p></div></article>
+        <article><span>3</span><div><strong>Independent quality review</strong><p>Check source, method, denominator, geographic coverage, caveats and licence.</p></div></article>
+        <article><span>4</span><div><strong>Separate approval</strong><p>A different authorised officer approves the observation for official VDC use.</p></div></article>
+      </div>
+      <div class="research-study-guidance"><strong>Required observation fields</strong><ul><li>Stable indicator code and definition</li><li>Original value and canonical unit/scale, with numerator and denominator where supplied</li><li>Geographic level, exact source label and verified geography identity</li><li>Reference-period type, exact start/end dates and publication date</li><li>Evidence type, methodology code, target population and limitations</li><li>Local relevance: context only or explicitly verified village geography</li><li>Source locator, revision link and access/terms classification</li></ul></div>
+      <div class="research-record-empty"><strong>No external sources or observations are connected.</strong><p>When authorised backend integration is approved, this area will show registered sources, their last verification dates, observation revisions and workflow status. No sample figures are shown here.</p></div>
+      <div class="research-action-row"><button type="button" disabled aria-disabled="true">Register source</button><button type="button" disabled aria-disabled="true">Add observation</button><button type="button" disabled aria-disabled="true">Review queue</button></div>
+      <p class="research-note">Source registration does not verify an observation. A public source link does not establish that every underlying dataset is freely reusable.</p>
+    </section>
+    <section class="research-page" data-research-panel="comparisons" hidden>
+      <div class="research-page-heading"><div><h3>Statistical comparison workspace</h3><p class="muted">Strict same-period pairwise eligibility checks. This workspace does not combine or publish values.</p></div><span class="research-count">Preview only</span></div>
+      <div class="research-safety"><strong>Comparisons are locked until authorised database integration</strong><p>Both observations must be approved. Geography, indicator definition, canonical unit and scale, period, target population, evidence type, methodology and local-relevance classification must match.</p></div>
+      <div class="research-study-guidance"><strong>Comparison eligibility checklist</strong><ul><li>Both observations have approved status</li><li>Indicator code and definition match exactly</li><li>Canonical unit and scale match exactly</li><li>Geographic level and verified identity match</li><li>Reference-period type and exact dates match</li><li>Target population, evidence basis and methodology match</li><li>Local-relevance classifications are consistent</li></ul></div>
+      <div class="research-preview-form">
+        <strong>Pairwise comparison request — interface only</strong>
+        <p class="research-note">The selectors below are disabled because no approved observation records are connected. No comparison is run from this preview.</p>
+        <div class="field"><label for="researchCompareLeft">First approved observation</label><select id="researchCompareLeft" disabled><option>No approved observations available</option></select></div>
+        <div class="field"><label for="researchCompareRight">Second approved observation</label><select id="researchCompareRight" disabled><option>No approved observations available</option></select></div>
+        <button type="button" class="research-preview-check" disabled aria-disabled="true">Check comparability</button>
+      </div>
+      <div class="research-record-empty"><strong>No comparison has been requested.</strong><p>When enabled, the system will return an explicit allowed/blocked result and issue codes for every mismatch. It will never silently omit an observation or infer a village value from a district, regional or national total.</p></div>
+      <div class="research-lock"><strong>Not included in the first release</strong><p>Trend analysis, unit conversion, geographic roll-up/down, indicator harmonisation and village-level estimation remain disabled until separately designed and tested.</p></div>
     </section>
     <section class="research-page" data-research-panel="data-sources" hidden>
       <div class="research-page-heading"><div><h3>Free public statistics and research sources</h3><p class="muted">Use credible national and international evidence to guide study design and provide wider context.</p></div><span class="research-count">No-cost sources</span></div>
