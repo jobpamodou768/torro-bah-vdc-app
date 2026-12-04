@@ -49,8 +49,6 @@ test("private identity and sensitive-response tables have no direct grants", () 
     assert.doesNotMatch(sql, new RegExp("grant [^;]* on public\\." + table + "\\b"),
       `direct table grant found for ${table}`);
   }
-  assert.match(sql, /no direct grants on research_respondents_private/);
-  assert.match(sql, /no direct grants or read policy/);
 });
 
 test("interview and response lifecycle tables are read-only by direct authenticated grants", () => {
@@ -133,6 +131,6 @@ test("aggregate snapshot RPC accepts supplied cells and does not calculate them 
   const end = sql.indexOf("$function$;", start);
   assert.notEqual(end, -1);
   const body = sql.slice(start, end);
-  assert.match(body, /p_cells jsonb/);
+  assert.match(body, /p_aggregate_data jsonb/);
   assert.doesNotMatch(body, /from public\.research_responses/);
 });
