@@ -179,7 +179,7 @@ test("automatic calculator is verified-only, version-scoped and excludes sensiti
   assert.doesNotMatch(sql, /research_sensitive_responses/);
   assert.match(sql, /research_create_aggregate_snapshot/);
   assert.match(sql, /source_data_fingerprint/);
-  assert.match(sql, /md5\\(coalesce\\(string_agg/);
+  assert.match(sql, /md5\(coalesce\(string_agg/);
   assert.match(sql, /revoke execute on function public\.research_calculate_aggregate_snapshot/);
   assert.match(sql, /grant execute on function public\.research_calculate_aggregate_snapshot[^;]*to authenticated/);
   assert.doesNotMatch(sql, /grant execute on function public\.research_calculate_aggregate_snapshot[^;]*to anon/);
