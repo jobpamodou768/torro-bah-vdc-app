@@ -1,0 +1,36 @@
+name: Research SQL static security checks
+
+on:
+  push:
+    branches:
+      - feature/research-community-intelligence-foundation
+      - main
+    paths:
+      - "docs/sql-drafts/research-community-intelligence-*.sql"
+      - "tests/research-sql-static.test.mjs"
+      - ".github/workflows/research-sql-static-checks.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "docs/sql-drafts/research-community-intelligence-*.sql"
+      - "tests/research-sql-static.test.mjs"
+      - ".github/workflows/research-sql-static-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-security-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run research SQL static tests
+        run: node --test tests/research-sql-static.test.mjs
