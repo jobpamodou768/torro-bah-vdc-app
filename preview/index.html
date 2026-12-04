@@ -479,6 +479,7 @@
         <button type="button" class="module-subtab" data-finance-page="accounts" aria-selected="false">Bank & cashbooks</button>
         <button type="button" class="module-subtab" data-finance-page="transactions" aria-selected="false">Income & expenditure</button>
         <button type="button" class="module-subtab" data-finance-page="currencies" aria-selected="false">Currencies & rates</button>
+        <button type="button" class="module-subtab" data-finance-page="approval-limits" aria-selected="false">Approval limits</button>
       </nav>
 
 
@@ -666,6 +667,27 @@
         <h4>Exchange-rate history</h4>
         <div id="exchangeRatesList" class="records-list"></div>
       </section>
+
+      <section id="financeApprovalLimitsPage" class="module-subpage" hidden>
+        <h3>Chairperson approval limits</h3>
+        <div class="notice warning"><strong>PREVIEW TEST ONLY:</strong> This entry is a software-testing configuration, not an approved VDC resolution. It must never be relied on for real VDC transactions. Approval-limit records are immutable after submission.</div>
+        <p id="approvalLimitsMessage" class="notice" role="status">Checking Chairperson approval permission...</p>
+        <form id="previewApprovalLimitForm" class="record-form" hidden>
+          <h4>Record Preview approval limit</h4>
+          <div class="form-grid">
+            <div class="field"><label for="previewLimitAmount">Maximum amount *</label><input id="previewLimitAmount" type="number" min="0.01" step="0.01" value="10000" required></div>
+            <div class="field"><label for="previewLimitCurrency">Currency *</label><select id="previewLimitCurrency" required></select></div>
+            <div class="field"><label for="previewLimitReference">Preview reference</label><input id="previewLimitReference" value="PREVIEW-TEST-ONLY-2026-001" readonly></div>
+            <div class="field"><label for="previewLimitResolutionDate">Configuration date *</label><input id="previewLimitResolutionDate" type="date" required></div>
+            <div class="field"><label for="previewLimitEffectiveFrom">Effective from *</label><input id="previewLimitEffectiveFrom" type="date" required></div>
+            <div class="field"><label for="previewLimitEffectiveUntil">Effective until (optional)</label><input id="previewLimitEffectiveUntil" type="date"></div>
+          </div>
+          <div class="field"><label for="previewLimitSummary">Mandatory test-only explanation</label><textarea id="previewLimitSummary" rows="3" readonly>PREVIEW TEST CONFIGURATION ONLY — authorised for software workflow testing; not a VDC resolution and not valid for real VDC transactions.</textarea></div>
+          <p class="hint">The signed-in Chairperson will be recorded as both the approving officer and the officer recording this Preview configuration. The database independently checks the Chairperson's active role and approval permission.</p>
+          <div class="form-actions"><button type="submit" id="savePreviewApprovalLimitBtn" class="primary">Review and record test limit</button></div>
+        </form>
+        <h4>Recorded approval limits</h4>
+        <div id="approvalLimitsList" class="records-list"></div>
       </section>
     </section>
 
