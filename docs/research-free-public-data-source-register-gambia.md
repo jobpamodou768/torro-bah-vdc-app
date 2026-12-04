@@ -1,0 +1,81 @@
+# Free and public data-source register — The Gambia
+
+**Status:** Research register for the Research, Statistics & Community Intelligence workstream.  
+**Prepared:** 4 December 2026.  
+**Purpose:** Identify credible no-cost public statistical sources that can inform VDC planning, provide national/district context, and help design local questionnaires. This register does not assert that any source contains Torro Bah-specific records.
+
+## Access and evidence labels
+
+- **Public report:** A report or statistical table can be viewed/downloaded without paying.
+- **Request/licence:** Microdata may require registration, a research request, approval, or licence conditions.
+- **Context only:** National or broad-area figures are not a substitute for a village census or household survey.
+- **Local verification required:** A VDC must collect and verify its own village-level baseline before presenting it as a Torro Bah statistic.
+
+## Recommended sources
+
+| Source | Topics useful to VDCs | Access | Correct use and limitations |
+|---|---|---|---|
+| Gambia Bureau of Statistics (GBoS), 2024 Population and Housing Census | Population, age/sex structure, households, housing and social/economic characteristics | Public preliminary report/download | The strongest recent national census reference. Check the detailed tables and geographic disaggregation in the actual release before using any district, ward or settlement figure. Do not infer Torro Bah counts from national totals. |
+| GBoS Statistical Downloads | Census, DHS, MICS, labour force, integrated household surveys, food security, SDG surveys, disability, environment, statistical abstracts and sector reports | Many public reports; individual microdata access varies | The central official source directory. Record the publication year and whether a file is a report, table, questionnaire, or microdata file. |
+| GBoS Microdata Catalog | Survey metadata, questionnaires, sampling, coverage and access conditions | Catalogue is public; some data files are licensed/request-only | Use metadata to assess whether a dataset covers a topic and whether its sample supports the intended analysis. A national sample survey usually cannot produce reliable village-level estimates. |
+| 2019/20 Gambia Demographic and Health Survey (GDHS) | Household composition, water, sanitation, electricity, education, maternal/child health, nutrition and other health indicators | Public reports; microdata requires registration and project access approval | Excellent national/rural/urban context and questionnaire-design reference. It is a sample survey, not a census of Torro Bah. Cite the survey year and denominator. |
+| Gambia Multiple Indicator Cluster Survey (MICS) | Child and maternal wellbeing, education, water, sanitation, protection and household conditions | GBoS lists reports and MICS6 microdata; check file-specific access terms | Use the actual survey round and metadata. Do not treat older MICS rounds as current village conditions. |
+| GBoS Labour Force Survey / Labour Force Survey 2025 and 2026 listings | Employment, occupation, labour-force participation and related indicators | Public reports/catalogue; file-level access may vary | Useful for national labour context and designing employment questions. Do not assign national rates to individual households or villages. |
+| GBoS Integrated Household Survey (IHS), including 2020 | Household expenditure, poverty, livelihoods and living conditions | Reports/catalogue; microdata terms vary | Useful for poverty and household-economy methodology. Check survey design, year, price basis and geographic representativeness. |
+| United Nations SDG Country Profile — The Gambia | SDG indicators across poverty, water, sanitation, health, education, food security and other themes | Public dashboard | Useful for national trend context and mapping VDC priorities to SDGs. Indicators may use modelled or internationally harmonised estimates; preserve source and year. |
+| WHO data — The Gambia country profile | Water, sanitation, hygiene, health services, immunisation and health indicators | Public dashboard/data downloads | Use for national health/WASH context and indicator definitions. Always display the reference year; do not interpret national estimates as local measurements. |
+| UNFPA page for the 2024 Census preliminary report | Census background and preliminary findings | Public publication page | Useful supplementary access point for the GBoS preliminary report; GBoS remains the primary statistical producer. |
+
+## Initial source links
+
+1. GBoS 2024 Population and Housing Census: https://www.gbosdata.org/downloads/157-2024-population-and-housing-census
+2. GBoS statistical downloads: https://www.gbosdata.org/downloads
+3. GBoS integrated household survey and survey downloads: https://www.gbosdata.org/downloads/integrated-household-surv
+4. GBoS Microdata Catalog: https://microdata.gbosdata.org/index.php/catalog
+5. World Bank Microdata Library — 2019/20 GDHS record: https://microdata.worldbank.org/index.php/catalog/3980
+6. GBoS 2019/20 GDHS reports and fact sheets: https://www.gbosdata.org/downloads/76-reports-fact-sheets
+7. UN Statistics Division SDG Country Profile — The Gambia: https://unstats.un.org/sdgs/dataportal/countryprofiles/gmb
+8. WHO country data — The Gambia: https://data.who.int/countries/270
+9. UNFPA publication page — 2024 Census preliminary report: https://gambia.unfpa.org/en/publications/preliminary-report-2024-census-gambia
+
+## How the app should use external statistics
+
+1. Store each imported or manually cited external indicator as a **source record**, not as a local household/respondent record.
+2. Capture publisher, indicator name/code, value, unit, geography, reference period, publication date, source URL, access date, methodology/metadata URL, licence/access terms, and any caveat.
+3. Mark geography explicitly: national, rural/urban, region, district, local government area, ward, or village. Never silently downscale a broader statistic.
+4. Mark evidence type: official census, sample survey, administrative statistic, modelled estimate, VDC-verified field result, or unverified community claim.
+5. Keep historical observations; do not overwrite an old value when a newer release appears.
+6. Show external context separately from Torro Bah's own verified baseline. Reports must identify which values were collected locally and which came from external sources.
+7. Do not ingest respondent-level microdata into the VDC app unless the data owner permits it, the intended purpose is lawful, and privacy/licence conditions are satisfied.
+8. For a national sample survey, inspect the sampling frame, strata, clusters, weights, sample size and geographic domains before calculating or displaying estimates. If the sample was not designed for Torro Bah, display it as context only.
+
+## Immediate local baseline priorities
+
+External sources cannot replace a current, village-level baseline. The first Torro Bah baseline should establish a complete household listing and clearly defined reference date, then collect only necessary information for the approved study purpose. At minimum, the system should record coverage and non-response so that percentages are not presented without a denominator.
+
+Suggested initial local indicators include:
+- households listed, contacted, completed, vacant and not reached;
+- usual residents by age band and sex, with unknown/not stated retained;
+- school attendance/enrolment by age band, without publishing identifiable child records;
+- main drinking-water source, collection time, seasonal reliability and reported service interruptions;
+- sanitation facility categories using a documented definition;
+- main livelihood categories and seasonal livelihood changes;
+- access to electricity, roads, transport and essential services;
+- priority needs ranked by respondents, with the method and response count shown.
+
+These are proposed measurement areas, not established findings about Torro Bah. Questionnaire wording, consent, eligibility, field definitions, and VDC approval must be completed before collection.
+
+## Statistical reporting rules
+
+- Every percentage must show numerator, denominator, missing/unknown count, reference period and geography.
+- Distinguish household-level percentages from person-level percentages.
+- Do not mix households and individuals in one denominator.
+- For multiple-response questions, state that totals may exceed 100%.
+- For small populations, use suppression and complementary suppression where a hidden value could be reconstructed.
+- Publish only approved, verified and disclosure-reviewed aggregates.
+- Include uncertainty or sampling limitations for sample-survey estimates; do not report false precision.
+- Never fabricate a village value by applying a national percentage to an estimated village population.
+
+## Review note
+
+This register is a starting catalogue of free public sources, not a claim that every underlying microdata file is freely downloadable. Before integration, verify the current download, licence, geographic granularity and data dictionary on the publisher's site. The GBoS 2024 census preliminary report and GBoS downloads portal should be checked first for any detailed tables or updated releases suitable for Lower Baddib District or smaller geographies.
