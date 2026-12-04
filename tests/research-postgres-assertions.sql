@@ -1574,6 +1574,39 @@ begin
   raise exception 'Publication validator accepted an unsupported typed-result field';
  end if;
 
+ -- A negative option count must not pass publication validation.
+ update public.research_aggregate_snapshots
+ set aggregate_data=jsonb_set(v_original,'{questions,4,results,0,count}','-1'::jsonb,false)
+ where id=v_snapshot_id;
+ select count(*) into v_issue_count
+ from public.research_validate_aggregate_snapshot(v_snapshot_id)
+ where issue_code='OPTION_COUNT_OUT_OF_RANGE';
+ if v_issue_count=0 then
+  raise exception 'Publication validator accepted a negative option count';
+ end if;
+
+ -- Percentages outside the valid range must be rejected.
+ update public.research_aggregate_snapshots
+ set aggregate_data=jsonb_set(v_original,'{questions,4,results,0,pct_of_valid}','120'::jsonb,false)
+ where id=v_snapshot_id;
+ select count(*) into v_issue_count
+ from public.research_validate_aggregate_snapshot(v_snapshot_id)
+ where issue_code='OPTION_PERCENTAGE_INVALID';
+ if v_issue_count=0 then
+  raise exception 'Publication validator accepted an option percentage above 100';
+ end if;
+
+ -- Both boolean categories are independently checked, not only yes_count.
+ update public.research_aggregate_snapshots
+ set aggregate_data=jsonb_set(v_original,'{questions,5,results,no_count}','-1'::jsonb,false)
+ where id=v_snapshot_id;
+ select count(*) into v_issue_count
+ from public.research_validate_aggregate_snapshot(v_snapshot_id)
+ where issue_code='RESULT_COUNT_OUT_OF_RANGE';
+ if v_issue_count=0 then
+  raise exception 'Publication validator accepted a negative boolean no_count';
+ end if;
+
  update public.research_aggregate_snapshots
  set aggregate_data=v_original
  where id=v_snapshot_id;
