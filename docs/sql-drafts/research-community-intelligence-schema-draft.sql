@@ -374,11 +374,13 @@ create table public.research_aggregate_snapshots (
  period_end date,
  methodology text not null,
  denominator integer not null check (denominator >= 0),
- aggregate_data jsonb not null,
+ aggregate_data jsonb not null check (jsonb_typeof(aggregate_data)='object'),
+ minimum_cell_size smallint not null default 5 check (minimum_cell_size >= 5),
+ created_by uuid not null references auth.users(id) on delete restrict,
  disclosure_reviewed boolean not null default false,
  disclosure_reviewed_by uuid references auth.users(id) on delete restrict,
  disclosure_reviewed_at timestamptz,
- status text not null default 'draft' check (status in ('draft','approved','published','withdrawn')),
+ status text not null default 'draft' check (status in ('draft','returned','approved','published','withdrawn','rejected')),
  approved_by uuid references auth.users(id) on delete restrict,
  approved_at timestamptz,
  published_by uuid references auth.users(id) on delete restrict,
@@ -392,7 +394,12 @@ create table public.research_aggregate_snapshots (
   references public.research_questionnaire_versions(id, vdc_id) on delete restrict,
  check (period_end is null or period_start is null or period_end >= period_start),
  check (not disclosure_reviewed or (disclosure_reviewed_by is not null and disclosure_reviewed_at is not null)),
- check (status <> 'published' or (disclosure_reviewed and approved_at is not null and published_at is not null))
+ check (disclosure_reviewed_by is null or disclosure_reviewed_by <> created_by),
+ check (approved_by is null or approved_by <> created_by),
+ check (approved_by is null or disclosure_reviewed_by is null or approved_by <> disclosure_reviewed_by),
+ check (published_by is null or approved_by is null or published_by <> approved_by),
+ check (status not in ('approved','published') or (approved_by is not null and approved_at is not null)),
+ check (status <> 'published' or (disclosure_reviewed and published_by is not null and published_at is not null))
 );
 
 -- Immutable lifecycle history for aggregate snapshot disclosure, approval and publication.
