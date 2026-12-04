@@ -656,6 +656,40 @@ test("independent reviewer and verifier can verify an interview for statistics",
   assert.equal(querySql(`select status from public.research_interviews where id='${interviewId}'`), "verified");
 });
 
+test("automatic calculator denies users without manager permission", async () => {
+  const response = await rest("rpc/research_calculate_aggregate_snapshot", {
+    token: userC.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_id: "a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1",
+      p_questionnaire_version_id: "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1",
+      p_snapshot_code: "AUTO-UNAUTHORISED-MANAGER",
+      p_period_start: null,
+      p_period_end: null
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected manager permission denial, got ${response.status}`);
+  assert.equal(querySql("select count(*) from public.research_aggregate_snapshots where snapshot_code='AUTO-UNAUTHORISED-MANAGER'"), "0");
+});
+
+test("automatic calculator denies a manager from another VDC", async () => {
+  const response = await rest("rpc/research_calculate_aggregate_snapshot", {
+    token: userB.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_id: "a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1",
+      p_questionnaire_version_id: "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1",
+      p_snapshot_code: "AUTO-CROSS-TENANT",
+      p_period_start: null,
+      p_period_end: null
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected cross-VDC denial, got ${response.status}`);
+  assert.equal(querySql("select count(*) from public.research_aggregate_snapshots where snapshot_code='AUTO-CROSS-TENANT'"), "0");
+});
+
 test("automatic calculator emits compatible, suppressed data and disclosure validator blocks a small denominator", async () => {
   const calculated = await rest("rpc/research_calculate_aggregate_snapshot", {
     token: userA.token,
