@@ -82,6 +82,16 @@ begin
  end if;
 
  if not exists (
+  select 1 from public.research_study_instruments si
+  join public.research_questionnaire_versions qv
+   on qv.id=si.questionnaire_version_id and qv.vdc_id=si.vdc_id
+  where si.vdc_id=p_vdc_id and si.study_id=p_study_id
+   and si.questionnaire_version_id=p_questionnaire_version_id
+   and qv.status='published' and qv.consent_text=btrim(p_consent_text_snapshot)
+ ) then
+  raise exception using errcode='22023',message='CONSENT_TEXT_MUST_MATCH_PUBLISHED_STUDY_QUESTIONNAIRE';
+ end if;
+ if not exists (
   select 1 from public.research_assignments a
   join public.research_studies s on s.id=a.study_id and s.vdc_id=a.vdc_id
   where a.id=p_assignment_id and a.vdc_id=p_vdc_id
@@ -139,9 +149,11 @@ $function$;
 
 -- Create an optional respondent identity record. Identity data is encrypted on the client.
 create or replace function public.research_create_private_respondent(
- p_vdc_id uuid,p_study_id uuid,p_client_identity_id uuid,p_respondent_type text,
+ p_vdc_id uuid,p_study_id uuid,p_questionnaire_version_id uuid,
+ p_client_identity_id uuid,p_respondent_type text,
  p_identity_ciphertext_base64 text,p_key_version text,
- p_consent_method text,p_consent_purpose text,p_consent_scope text
+ p_consent_method text,p_consent_purpose text,p_consent_scope text,
+ p_consent_text_snapshot text
 )
 returns uuid
 language plpgsql
@@ -164,6 +176,8 @@ begin
    or nullif(btrim(coalesce(p_consent_method,'')),'') is null
    or nullif(btrim(coalesce(p_consent_purpose,'')),'') is null
    or nullif(btrim(coalesce(p_consent_scope,'')),'') is null
+   or nullif(btrim(coalesce(p_consent_text_snapshot,'')),'') is null
+   or p_questionnaire_version_id is null
    or p_identity_ciphertext_base64 is null then
   raise exception using errcode='22023',message='RESPONDENT_IDENTITY_CONSENT_AND_ENCRYPTION_REQUIRED';
  end if;
@@ -199,7 +213,9 @@ begin
     or v_existing.identity_key_version<>btrim(p_key_version)
     or v_existing.consent_method<>btrim(p_consent_method)
     or v_existing.consent_purpose<>btrim(p_consent_purpose)
-    or v_existing.consent_scope<>btrim(p_consent_scope) then
+    or v_existing.consent_scope<>btrim(p_consent_scope)
+    or v_existing.consent_questionnaire_version_id<>p_questionnaire_version_id
+    or v_existing.consent_text_snapshot<>btrim(p_consent_text_snapshot) then
    raise exception using errcode='23505',message='IDENTITY_IDEMPOTENCY_KEY_CONFLICT';
   end if;
   return v_existing.respondent_key;
@@ -209,11 +225,13 @@ begin
   vdc_id,study_id,client_identity_id,respondent_type,identity_ciphertext,
   identity_encryption_algorithm,identity_key_version,
   consent_recorded,consent_recorded_at,consent_method,
-  consent_purpose,consent_scope,created_by
+  consent_purpose,consent_scope,consent_questionnaire_version_id,
+  consent_text_snapshot,created_by
  ) values (
   p_vdc_id,p_study_id,p_client_identity_id,p_respondent_type,v_ciphertext,
   'AES-256-GCM',btrim(p_key_version),true,now(),
-  btrim(p_consent_method),btrim(p_consent_purpose),btrim(p_consent_scope),v_actor
+  btrim(p_consent_method),btrim(p_consent_purpose),btrim(p_consent_scope),
+  p_questionnaire_version_id,btrim(p_consent_text_snapshot),v_actor
  ) returning respondent_key into v_respondent_key;
  return v_respondent_key;
 end;
@@ -340,7 +358,8 @@ begin
   consent_withdrawal_reason=btrim(p_reason),consent_withdrawn_by=v_actor,
   identity_ciphertext=null,identity_encryption_algorithm=null,identity_key_version=null,
   client_identity_id=gen_random_uuid(),respondent_type='individual',
-  consent_method=null,consent_purpose=null,consent_scope=null,retention_review_at=null
+  consent_method=null,consent_purpose=null,consent_scope=null,
+  consent_questionnaire_version_id=null,consent_text_snapshot=null,retention_review_at=null
  where id=v_respondent.id and vdc_id=v_respondent.vdc_id;
 
  insert into public.research_access_events(
@@ -475,6 +494,7 @@ begin
   client_identity_id=gen_random_uuid(),respondent_key=gen_random_uuid(),
   respondent_type='individual',consent_recorded_at=null,
   consent_method=null,consent_purpose=null,consent_scope=null,
+  consent_questionnaire_version_id=null,consent_text_snapshot=null,
   retention_review_at=null,anonymised_at=now(),
   anonymisation_reason=btrim(p_reason),anonymised_by=v_actor
  where id=v_respondent.id and vdc_id=v_respondent.vdc_id;
@@ -2229,9 +2249,9 @@ grant execute on function public.research_schedule_respondent_retention(uuid,uui
 revoke execute on function public.research_anonymise_expired_respondent(uuid,uuid,text) from public, anon;
 grant execute on function public.research_anonymise_expired_respondent(uuid,uuid,text) to authenticated;
 
-revoke execute on function public.research_create_private_respondent(uuid,uuid,uuid,text,text,text,text,text,text) from public, anon;
+revoke execute on function public.research_create_private_respondent(uuid,uuid,uuid,uuid,text,text,text,text,text,text,text) from public, anon;
 revoke execute on function public.research_read_private_respondent(uuid,uuid,text) from public, anon;
-grant execute on function public.research_create_private_respondent(uuid,uuid,uuid,text,text,text,text,text,text) to authenticated;
+grant execute on function public.research_create_private_respondent(uuid,uuid,uuid,uuid,text,text,text,text,text,text,text) to authenticated;
 grant execute on function public.research_read_private_respondent(uuid,uuid,text) to authenticated;
 
 -- Restrict all workflow RPCs to authenticated callers; the functions still perform
