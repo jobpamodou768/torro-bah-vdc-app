@@ -330,6 +330,8 @@ begin
   );
  update public.research_interviews
  set status='withdrawn',respondent_private_id=null,respondent_key=null,
+  respondent_roles='{}'::text[],consent_given=false,consent_at=null,
+  consent_method=null,consent_text_snapshot=null,
   revision_number=revision_number+1,updated_at=now()
  where respondent_private_id=v_respondent.id and vdc_id=v_respondent.vdc_id;
 
@@ -337,7 +339,7 @@ begin
  set consent_recorded=false,consent_withdrawn_at=now(),
   consent_withdrawal_reason=btrim(p_reason),consent_withdrawn_by=v_actor,
   identity_ciphertext=null,identity_encryption_algorithm=null,identity_key_version=null,
-  retention_review_at=null
+  consent_method=null,consent_purpose=null,consent_scope=null,retention_review_at=null
  where id=v_respondent.id and vdc_id=v_respondent.vdc_id;
 
  insert into public.research_access_events(
@@ -427,20 +429,49 @@ begin
   raise exception using errcode='55000',message='RESPONDENT_ALREADY_ANONYMISED_OR_UNAVAILABLE';
  end if;
 
+ for v_interview in
+  select i.id from public.research_interviews i
+  where i.respondent_private_id=v_respondent.id and i.vdc_id=v_respondent.vdc_id
+  for update
+ loop
+  insert into public.research_review_events(
+   vdc_id,interview_id,event_type,decision,reason,actor_user_id
+  ) values (
+   v_respondent.vdc_id,v_interview.id,'withdrawn','retention_anonymisation',
+   btrim(p_reason),v_actor
+  );
+ end loop;
+
  delete from public.research_sensitive_responses sr
  where sr.vdc_id=v_respondent.vdc_id
   and sr.interview_id in (
    select i.id from public.research_interviews i
    where i.respondent_private_id=v_respondent.id and i.vdc_id=v_respondent.vdc_id
   );
+ delete from public.research_responses rr
+ where rr.vdc_id=v_respondent.vdc_id
+  and rr.interview_id in (
+   select i.id from public.research_interviews i
+   where i.respondent_private_id=v_respondent.id and i.vdc_id=v_respondent.vdc_id
+  );
+ delete from public.research_response_batches rb
+ where rb.vdc_id=v_respondent.vdc_id
+  and rb.interview_id in (
+   select i.id from public.research_interviews i
+   where i.respondent_private_id=v_respondent.id and i.vdc_id=v_respondent.vdc_id
+  );
  update public.research_interviews
- set respondent_private_id=null,respondent_key=null,updated_at=now()
+ set status='withdrawn',respondent_private_id=null,respondent_key=null,
+  respondent_type='individual',respondent_roles='{}'::text[],
+  consent_given=false,consent_at=null,consent_method=null,
+  consent_text_snapshot=null,revision_number=revision_number+1,updated_at=now()
  where respondent_private_id=v_respondent.id and vdc_id=v_respondent.vdc_id;
 
  update public.research_respondents_private
  set consent_recorded=false,identity_ciphertext=null,
   identity_encryption_algorithm=null,identity_key_version=null,
   client_identity_id=gen_random_uuid(),respondent_key=gen_random_uuid(),
+  respondent_type='individual',consent_recorded_at=null,
   consent_method=null,consent_purpose=null,consent_scope=null,
   retention_review_at=null,anonymised_at=now(),
   anonymisation_reason=btrim(p_reason),anonymised_by=v_actor
