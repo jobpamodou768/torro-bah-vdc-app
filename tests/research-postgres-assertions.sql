@@ -1589,6 +1589,10 @@ begin
  update public.research_aggregate_snapshots
  set aggregate_data=jsonb_set(v_original,'{questions,4,results,0,pct_of_valid}','120'::jsonb,false)
  where id=v_snapshot_id;
+ if (select aggregate_data #>> '{questions,4,results,0,pct_of_valid}'
+     from public.research_aggregate_snapshots where id=v_snapshot_id) is distinct from '120' then
+  raise exception 'Percentage regression fixture did not modify the intended option result';
+ end if;
  select count(*) into v_issue_count
  from public.research_validate_aggregate_snapshot(v_snapshot_id)
  where issue_code='OPTION_PERCENTAGE_INVALID';
