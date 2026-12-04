@@ -173,8 +173,8 @@ Not yet completed or verified:
 - SQL execution and automated PostgreSQL tests on an isolated Supabase branch
 - Key management, recovery, rotation and secure device-bound offline encryption
 - Consent withdrawal, retention/anonymisation and respondent identity management RPCs
-- Findings lifecycle, independent approval and separate aggregate publication RPCs
-- Small-cell suppression and statistical disclosure enforcement
+- Automated calculation of aggregate statistics from verified raw responses
+- End-to-end PostgreSQL execution, security and disclosure test suites
 - End-to-end Android integration and adversarial cross-VDC/permission testing
 
 The SQL files remain drafts under `docs/sql-drafts/`. No migration has been run, no role permissions have been assigned, and no live deployment has occurred. Do not collect real community data with this prototype.
