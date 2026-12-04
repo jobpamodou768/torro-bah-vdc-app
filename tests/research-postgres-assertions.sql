@@ -169,6 +169,26 @@ insert into public.research_questions(
 );
 
 insert into public.research_questions(
+  id,vdc_id,questionnaire_version_id,question_code,question_text,response_type,is_required
+) values (
+  '62000000-0000-4000-8000-000000000026',
+  '20000000-0000-4000-8000-000000000002',
+  '50000000-0000-4000-8000-000000000005',
+  'TEST-HIDDEN','Synthetic conditionally hidden question','short_text',false
+);
+
+insert into public.research_question_rules(
+  vdc_id,questionnaire_version_id,source_question_id,target_question_id,
+  rule_type,operator,comparison_value
+) values (
+  '20000000-0000-4000-8000-000000000002',
+  '50000000-0000-4000-8000-000000000005',
+  '60000000-0000-4000-8000-000000000006',
+  '62000000-0000-4000-8000-000000000026',
+  'hide','equals',to_jsonb('synthetic response'::text)
+);
+
+insert into public.research_questions(
   id,vdc_id,questionnaire_version_id,question_code,question_text,
   response_type,is_required,is_sensitive,sensitivity_reason
 ) values (
@@ -396,6 +416,16 @@ begin
     and not q.is_sensitive;
   if v_count<>1 then
     raise exception 'Expected one eligible non-sensitive exposure at verified revision, found %',v_count;
+  end if;
+  if not exists (
+    select 1 from public.research_question_exposures e
+    join public.research_questions q on q.id=e.question_id and q.vdc_id=e.vdc_id
+    join public.research_interviews i on i.id=e.interview_id and i.vdc_id=e.vdc_id
+    where i.enumerator_user_id='10000000-0000-4000-8000-000000000001'
+      and i.status='verified' and e.interview_revision_number=i.revision_number
+      and q.question_code='TEST-HIDDEN' and e.eligibility_status='hidden_by_rule'
+  ) then
+    raise exception 'Conditional hide rule was not captured in the eligibility ledger';
   end if;
   if exists (
     select 1 from public.research_question_exposures e
@@ -748,12 +778,14 @@ begin
     or (v_calculated_data->>'source_interview_count')::integer<>1 then
     raise exception 'Calculator did not restrict its source to the one verified synthetic interview';
   end if;
-  if jsonb_array_length(v_calculated_data->'questions')<>1
+  if jsonb_array_length(v_calculated_data->'questions')<>2
     or v_calculated_data->'questions'->0->>'question_code'<>'TEST-ANSWER'
     or (v_calculated_data->'questions'->0->>'eligible_n')::integer<>1
     or (v_calculated_data->'questions'->0->>'valid_n')::integer<>1
-    or (v_calculated_data->'questions'->0->>'missing_n')::integer<>0 then
-    raise exception 'Calculator question eligibility, validity or missing counts are incorrect';
+    or (v_calculated_data->'questions'->0->>'missing_n')::integer<>0
+    or v_calculated_data->'questions'->1->>'question_code'<>'TEST-HIDDEN'
+    or (v_calculated_data->'questions'->1->>'eligible_n')::integer<>0 then
+    raise exception 'Calculator did not exclude the conditionally hidden question from its denominator';
   end if;
   if v_calculated_data::text like '%sensitive%' then
     raise exception 'Calculator output unexpectedly includes sensitive question material';
