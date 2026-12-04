@@ -26,7 +26,7 @@ begin
   'Table 1 second row','Synthetic caveat',null,'context_only',null
  );
  perform public.research_external_set_comparison_metadata(
-  v_vdc,v_second,'persons',1,'annual','All usual residents of Lower Baddib District'
+  v_vdc,v_second,'persons',1,'annual','All usual residents of Lower Baddib District','census_de_jure_household_v1'
  );
 
  perform set_config('request.jwt.claim.sub','11000000-0000-4000-8000-000000000011',true);
@@ -68,7 +68,7 @@ do $comparison_rpc_security$
 declare v_name text; v_oid regprocedure; v_config text[];
 begin
  foreach v_name in array array[
-  'public.research_external_set_comparison_metadata(uuid,uuid,text,numeric,text,text)',
+  'public.research_external_set_comparison_metadata(uuid,uuid,text,numeric,text,text,text)',
   'public.research_external_check_pairwise_comparability(uuid,uuid,uuid)'
  ] loop
   v_oid:=v_name::regprocedure;
