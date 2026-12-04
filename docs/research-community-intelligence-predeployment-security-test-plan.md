@@ -15,7 +15,7 @@ This is a source-level inspection only. It is not evidence that PostgreSQL accep
 
 ### P0 — Required release gates
 
-1. **No live PostgreSQL execution evidence.** Execute the schema and RPC drafts in a disposable Supabase project/branch using the same schema, helper functions and grants as the target app. Capture all errors and resulting catalog state.
+1. **Runtime SQL validation.** The PR now includes an ephemeral PostgreSQL 16 GitHub Actions service with minimal Supabase-compatibility stubs. It executes the schema and RPC drafts and checks catalog counts, RLS activation, function search paths, and critical grants. This validates PostgreSQL parsing and selected catalog invariants only; it does not emulate Supabase Auth, the real VDC permission engine, storage, Data API behaviour or adversarial tenant access. Full Supabase integration must still be tested in a separate disposable Supabase environment before deployment.
 2. **Permission catalogue is not role assignment.** The schema draft inserts permission definitions only. It deliberately does not assign any research permissions to Chairperson, Secretary General, Treasurer, Auditor, Project Officer, Mobilisation Officer, enumerators or any other role. Obtain explicit VDC approval for a role-to-permission matrix before assigning anything.
 3. **Encryption key lifecycle is incomplete.** The private respondent and sensitive-answer RPCs store/return encrypted ciphertext, but the application-side key creation, device storage, backup/recovery, rotation, revocation and lost-device process are not implemented. Do not collect sensitive data until those controls have been independently reviewed.
 4. **Consent withdrawal, retention and anonymisation are incomplete.** Define withdrawal handling, data retention periods, legal/operational holds, deletion or irreversible anonymisation, and what happens to already-published aggregate results.
@@ -127,7 +127,7 @@ These checks guard source structure and selected security invariants. They do no
 ## 7. Release decision
 
 The drafts remain design artefacts until:
-- SQL execution succeeds on a disposable Supabase environment;
+- SQL execution succeeds in the ephemeral PostgreSQL compatibility harness, followed by full Supabase-specific integration tests on a separate disposable Supabase environment;
 - all P0 and P1 tests pass with evidence;
 - the VDC approves role/permission assignments and data-governance rules;
 - encryption and consent lifecycle controls are implemented;
