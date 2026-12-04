@@ -432,6 +432,13 @@ begin
   );
   if v_status<>'withdrawn' then raise exception 'Consent withdrawal did not complete'; end if;
 
+  if public.research_withdraw_respondent_consent(
+    '20000000-0000-4000-8000-000000000002',v_withdraw_key,
+    'Repeated synthetic withdrawal request'
+  )<>'already_withdrawn_or_unavailable' then
+    raise exception 'Repeated consent withdrawal was not idempotent';
+  end if;
+
   perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
   perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history,view_research',true);
   begin
@@ -482,8 +489,40 @@ begin
     ))
   );
 
+  begin
+    perform public.research_schedule_respondent_retention(
+      '20000000-0000-4000-8000-000000000002',v_retention_key,current_date
+    );
+    raise exception 'Enumerator without manage_research scheduled identity retention';
+  exception when insufficient_privilege then
+    null;
+  end;
+
   perform set_config('request.jwt.claim.sub','13000000-0000-4000-8000-000000000013',true);
   perform set_config('app.test_allowed_permissions','manage_research',true);
+  begin
+    perform public.research_schedule_respondent_retention(
+      '20000000-0000-4000-8000-000000000002',v_retention_key,current_date-1
+    );
+    raise exception 'Past retention review date was accepted';
+  exception when invalid_parameter_value then
+    null;
+  end;
+  perform public.research_schedule_respondent_retention(
+    '20000000-0000-4000-8000-000000000002',v_retention_key,current_date+1
+  );
+  begin
+    perform public.research_anonymise_expired_respondent(
+      '20000000-0000-4000-8000-000000000002',v_retention_key,
+      'Premature synthetic retention attempt'
+    );
+    raise exception 'Anonymisation was allowed before the scheduled review date';
+  exception when sqlstate '55000' then
+    null;
+  end;
+  perform public.research_schedule_respondent_retention(
+    '20000000-0000-4000-8000-000000000002',v_retention_key,current_date
+  );
   if public.research_schedule_respondent_retention(
     '20000000-0000-4000-8000-000000000002',v_retention_key,current_date
   )<>current_date then raise exception 'Retention review date was not saved'; end if;
