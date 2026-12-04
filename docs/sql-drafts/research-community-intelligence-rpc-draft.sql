@@ -1639,6 +1639,17 @@ begin
   raise exception using errcode='42501',message='ACTIVE_ASSIGNMENT_REQUIRED';
  end if;
 
+ -- A network retry of the same encrypted payload returns the original row without
+ -- creating a second interview revision.
+ select sr.id into v_response_id
+ from public.research_sensitive_responses sr
+ where sr.interview_id=v_interview.id and sr.question_id=p_question_id
+  and sr.captured_by=v_actor and sr.ciphertext=v_ciphertext
+  and sr.key_version=btrim(p_key_version)
+  and sr.consent_purpose=btrim(p_consent_purpose)
+  and sr.consent_scope=btrim(p_consent_scope);
+ if found then return v_response_id; end if;
+
  insert into public.research_sensitive_responses(
   vdc_id,interview_id,questionnaire_version_id,question_id,
   ciphertext,encryption_algorithm,key_version,consent_purpose,
