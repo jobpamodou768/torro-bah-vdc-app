@@ -1038,7 +1038,7 @@ begin
  select count(*) into v_count from public.research_list_aggregate_snapshots(
   '20000000-0000-4000-8000-000000000002',null,null,50,0
  );
- if v_count<>2 then raise exception 'Research manager should see both published and draft snapshots, found %',v_count; end if;
+ if v_count<>3 then raise exception 'Research manager should see published and all draft snapshots, found %',v_count; end if;
  select count(*) into v_event_count from public.research_list_snapshot_events(
   '20000000-0000-4000-8000-000000000002',
   (select id from public.research_aggregate_snapshots where snapshot_code='RUNTIME-SNAPSHOT')
