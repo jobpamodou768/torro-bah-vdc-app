@@ -595,7 +595,8 @@ begin
   from public.research_question_exposures e
   join public.research_interviews i on i.id=e.interview_id and i.vdc_id=e.vdc_id
   join public.research_questions q on q.id=e.question_id and q.vdc_id=e.vdc_id
-  where i.enumerator_user_id='10000000-0000-4000-8000-000000000001'
+  where i.client_submission_id='70000000-0000-4000-8000-000000000007'
+    and i.enumerator_user_id='10000000-0000-4000-8000-000000000001'
     and i.study_id=(select id from public.research_studies where study_code='RUNTIME-TEST')
     and i.status='verified'
     and e.interview_revision_number=i.revision_number
