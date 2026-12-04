@@ -440,8 +440,10 @@ begin
             and percentage.value is distinct from 'null'::jsonb
             and (
               jsonb_typeof(percentage.value) is distinct from 'number'
-              or (percentage.value #>> '{}')::numeric<0
-              or (percentage.value #>> '{}')::numeric>100
+              or case when jsonb_typeof(percentage.value)='number' then
+                (percentage.value::text)::numeric<0
+                or (percentage.value::text)::numeric>100
+              else false end
             )
           ) then
             return query select 'OPTION_PERCENTAGE_INVALID'::text,
