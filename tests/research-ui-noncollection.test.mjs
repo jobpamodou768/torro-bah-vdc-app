@@ -17,6 +17,14 @@ test("research UI remains explicitly non-collecting", () => {
   assert.match(researchUi, /Calculate draft statistics/i);
   assert.match(researchUi, /researchStatsStudy[\s\S]*disabled/i);
   assert.match(researchUi, /Sensitive questions, free-text answers and exact location values are excluded/i);
+  assert.match(researchUi, /data-research-page="studies"/);
+  assert.match(researchUi, /data-research-panel="studies"/);
+  assert.match(researchUi, /No registered studies are connected/i);
+  assert.match(researchUi, /data-research-page="calculation-review"/);
+  assert.match(researchUi, /No calculation snapshots are available/i);
+  assert.match(researchUi, /Generating a calculation cannot approve a finding/i);
+  assert.match(researchUi, /Publication requires its own disclosure review/i);
+  assert.match(researchUi, /disabled aria-disabled="true"/);
 });
 
 test("research UI has no direct persistence, network or device-storage APIs", () => {
