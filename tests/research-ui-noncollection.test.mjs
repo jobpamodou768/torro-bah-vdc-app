@@ -13,6 +13,10 @@ test("research UI remains explicitly non-collecting", () => {
   assert.match(researchUi, /does not collect, save, sync or publish/i);
   assert.match(researchUi, /Nothing entered here is stored or transmitted/i);
   assert.match(researchUi, /Live approvals are locked/i);
+  assert.match(researchUi, /No calculated statistics are available in this preview/i);
+  assert.match(researchUi, /Calculate draft statistics/i);
+  assert.match(researchUi, /researchStatsStudy[\s\S]*disabled/i);
+  assert.match(researchUi, /Sensitive questions, free-text answers and exact location values are excluded/i);
 });
 
 test("research UI has no direct persistence, network or device-storage APIs", () => {
