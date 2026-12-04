@@ -213,3 +213,16 @@ The statistics review SQL remains a draft. The UI is still disabled and non-pers
 - Added a local-only Study Management form preview for study code, title, purpose, methodology and optional dates.
 - The preview mirrors server-side format/length/date checks and reports validation results in memory only. It does not create a study, persist inputs, call Supabase or transmit data.
 - Static UI regression tests and the disposable PostgreSQL runtime/catalog/grant job both passed in GitHub Actions run 47364861447.
+
+
+### Free-source catalogue and PostgreSQL 17 security checks (4 December 2026)
+
+- Added a dedicated **Free public data sources** page to the non-collecting Research preview. It links to GBoS census/statistical downloads and microdata catalogue, GDHS reports, MICS access, UN SDG country profile, WHO country data and UNFPA census publication.
+- The page clearly distinguishes public reports/catalogues from microdata that may require registration, approval or licence conditions. It warns that national and regional statistics must not be presented as Torro Bah village figures.
+- Updated the disposable GitHub Actions PostgreSQL service from version 16 to **version 17**, matching both connected Supabase projects (PostgreSQL 17.12).
+- Read-only inspection of Main and Finance Preview confirmed there are still **zero live `research_*` tables**. No schema or permission changes were made to either project.
+- The inspection also confirmed that existing public-schema default ACLs grant broad table/function/sequence privileges to client roles for objects created by the database owner roles. The research schema draft now explicitly revokes table access from `PUBLIC`, `anon` and `authenticated` before granting only the intended minimum access. The runtime assertion now fails if any research table has direct anonymous read/write privileges.
+- GitHub Actions run 47367968880 on commit `b1ef7b9a18bf80feff09bd821e81e51c73c3b312`: static-security-checks **passed** and PostgreSQL 17 runtime/catalog/grant checks **passed**.
+- The public data-source UI tests are being run on the latest commits. All external links are read-only links; the preview still has no data-collection, persistence, network-fetch or Supabase integration.
+
+No paid Supabase branch was created. No research SQL was deployed and no real community information was collected.
