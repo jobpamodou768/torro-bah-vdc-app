@@ -10,6 +10,7 @@ on:
       - "tests/research-*.test.mjs"
       - "tests/research-postgres-*.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
+      - "tests/supabase-local/**"
       - ".github/workflows/research-sql-static-checks.yml"
   pull_request:
     branches:
@@ -118,3 +119,67 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-real-permission-engine.sql
+
+  supabase-auth-rls-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Start the isolated local Supabase stack
+        working-directory: tests/supabase-local
+        run: |
+          supabase start > /tmp/research-supabase-start.log 2>&1 || {
+            echo "Local Supabase failed to start. Detailed output is intentionally not printed because it may contain local credentials."
+            exit 1
+          }
+          supabase status -o env > /tmp/research-supabase.env
+          set -a
+          . /tmp/research-supabase.env
+          set +a
+          test -n "$API_URL"
+          test -n "$ANON_KEY"
+          test -n "$DB_URL"
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_DB_URL=$DB_URL"
+          } >> "$GITHUB_ENV"
+      - name: Install synthetic VDC and permission fixture
+        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/supabase-local/fixtures/research-base-schema.sql
+      - name: Apply Research schema and RPC drafts to local Supabase only
+        run: |
+          set -euo pipefail
+          for file in \
+            docs/sql-drafts/research-community-intelligence-schema-draft.sql \
+            docs/sql-drafts/research-question-eligibility-ledger-patch.sql \
+            docs/sql-drafts/research-community-intelligence-rpc-draft.sql \
+            docs/sql-drafts/research-study-management-rpc-draft.sql \
+            docs/sql-drafts/research-community-intelligence-automatic-calculator.sql \
+            docs/sql-drafts/research-statistics-review-rpc-draft.sql \
+            docs/sql-drafts/research-external-statistics-register-draft.sql \
+            docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql \
+            docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql
+          do
+            psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f "$file"
+          done
+      - name: Verify Research RLS and grants in the real local Supabase catalog
+        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/research-postgres-assertions.sql
+      - name: Exercise real local Auth JWTs and PostgREST tenant isolation
+        run: node --test tests/supabase-local/auth-rls.integration.test.mjs
+      - name: Stop disposable local Supabase stack
+        if: always()
+        working-directory: tests/supabase-local
+        run: supabase stop --no-backup
