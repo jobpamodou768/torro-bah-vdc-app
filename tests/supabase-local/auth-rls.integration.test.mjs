@@ -264,6 +264,15 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
 }
 
 
+
+function querySql(sql) {
+  return execFileSync("psql", [dbUrl, "-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", sql], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, PGCONNECT_TIMEOUT: "10" }
+  }).trim();
+}
+
 async function createStudyRpc(user, vdcId, studyCode) {
   return rest("rpc/research_create_study", {
     token: user.token,
@@ -530,6 +539,109 @@ test("independent publisher can publish the approved, disclosure-cleared finding
   });
   assert.equal(response.status, 200);
   assert.equal(await response.json(), "published");
+});
+
+
+test("interview submission captures conditional eligibility at the committed revision", async () => {
+  for (const interviewId of [
+    "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1",
+    "f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2"
+  ]) {
+    const response = await rest("rpc/research_submit_interview", {
+      token: userA.token,
+      method: "POST",
+      body: { p_interview_id: interviewId, p_expected_revision: 1 }
+    });
+    assert.equal(response.status, 200);
+    assert.equal(await response.json(), "submitted");
+  }
+
+  const rows = querySql(`
+    select interview_id::text || '|' || question_id::text || '|' ||
+      interview_revision_number::text || '|' || eligibility_status
+    from public.research_question_exposures
+    where interview_id in (
+      'f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1',
+      'f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2'
+    )
+    order by interview_id,question_id
+  `).split(/\r?\n/);
+
+  assert.ok(rows.includes("f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1|d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2|2|eligible"));
+  assert.ok(rows.includes("f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1|d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3|2|hidden_by_rule"));
+  assert.ok(rows.includes("f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2|d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3|2|eligible"));
+});
+
+test("duplicate interview submission is rejected without duplicating eligibility rows", async () => {
+  const response = await rest("rpc/research_submit_interview", {
+    token: userA.token,
+    method: "POST",
+    body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1", p_expected_revision: 1 }
+  });
+  assert.equal(response.ok, false);
+  assert.equal(querySql("select count(*) from public.research_question_exposures where interview_id='f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1'"), "2");
+});
+
+test("eligibility capture failure rolls back interview submission and ledger writes", async () => {
+  const response = await rest("rpc/research_submit_interview", {
+    token: userA.token,
+    method: "POST",
+    body: { p_interview_id: "f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3", p_expected_revision: 1 }
+  });
+  assert.equal(response.ok, false);
+  assert.equal(querySql("select status || ':' || revision_number from public.research_interviews where id='f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3'"), "draft:1");
+  assert.equal(querySql("select count(*) from public.research_question_exposures where interview_id='f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3'"), "0");
+});
+
+test("returned interview resubmission records a new eligibility revision without overwriting history", async () => {
+  const interviewId = "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1";
+  const start = await rest("rpc/research_start_review", {
+    token: userI.token,
+    method: "POST",
+    body: { p_interview_id: interviewId }
+  });
+  assert.equal(start.status, 200);
+  assert.equal(await start.json(), "under_review");
+
+  const returned = await rest("rpc/research_return_interview", {
+    token: userI.token,
+    method: "POST",
+    body: { p_interview_id: interviewId, p_reason: "Synthetic correction cycle" }
+  });
+  assert.equal(returned.status, 200);
+  assert.equal(await returned.json(), "returned");
+
+  const saved = await rest("rpc/research_save_response_batch", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_interview_id: interviewId,
+      p_expected_revision: 2,
+      p_client_batch_id: "f4f4f4f4-f4f4-44f4-84f4-f4f4f4f4f404",
+      p_responses: [
+        { question_id: "d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2", answer_status: "answered", answer_value: true },
+        { question_id: "d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3", answer_status: "answered", answer_value: 5 }
+      ]
+    }
+  });
+  assert.equal(saved.status, 200);
+
+  const resubmitted = await rest("rpc/research_submit_interview", {
+    token: userA.token,
+    method: "POST",
+    body: { p_interview_id: interviewId, p_expected_revision: 3 }
+  });
+  assert.equal(resubmitted.status, 200);
+  assert.equal(await resubmitted.json(), "submitted");
+
+  const rows = querySql(`
+    select interview_revision_number::text || '|' || eligibility_status
+    from public.research_question_exposures
+    where interview_id='${interviewId}'
+      and question_id='d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3'
+    order by interview_revision_number
+  `).split(/\r?\n/);
+  assert.deepEqual(rows, ["2|hidden_by_rule", "4|eligible"]);
 });
 
 test("anonymous callers cannot execute a protected Research RPC", async () => {
