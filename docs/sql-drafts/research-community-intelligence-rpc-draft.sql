@@ -286,6 +286,45 @@ begin
 end;
 $function$;
 
+-- Publish only after the server-side questionnaire rule validator returns no issues.
+create or replace function public.research_publish_questionnaire_version(p_version_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_vdc_id uuid;
+ v_status text;
+ v_result uuid;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select qv.vdc_id,qv.status into v_vdc_id,v_status
+ from public.research_questionnaire_versions qv
+ where qv.id=p_version_id
+ for update;
+ if not found then raise exception using errcode='P0002',message='QUESTIONNAIRE_VERSION_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('manage_research',v_vdc_id) then
+  raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
+ end if;
+ if v_status not in ('draft','field_test') then
+  raise exception using errcode='55000',message='QUESTIONNAIRE_VERSION_NOT_PUBLISHABLE';
+ end if;
+ if exists (
+  select 1 from public.research_validate_questionnaire_version(p_version_id)
+ ) then
+  raise exception using errcode='22023',message='QUESTIONNAIRE_RULE_VALIDATION_FAILED';
+ end if;
+ perform set_config('app.research_publish_authorized','on',true);
+ update public.research_questionnaire_versions
+ set status='published',immutable_at=now(),published_by=v_actor,published_at=now()
+ where id=p_version_id and vdc_id=v_vdc_id
+ returning id into v_result;
+ return v_result;
+end;
+$function$;
+
 -- Server-authoritative conditional rule evaluator.
 create or replace function public.research_rule_matches(
  p_interview_id uuid, p_source_question_id uuid, p_operator text, p_comparison_value jsonb
@@ -962,7 +1001,9 @@ revoke execute on function public.research_get_question_states(uuid) from public
 grant execute on function public.research_get_question_states(uuid) to authenticated;
 
 revoke execute on function public.research_validate_questionnaire_version(uuid) from public, anon;
+revoke execute on function public.research_publish_questionnaire_version(uuid) from public, anon;
 grant execute on function public.research_validate_questionnaire_version(uuid) to authenticated;
+grant execute on function public.research_publish_questionnaire_version(uuid) to authenticated;
 
 -- Restrict all workflow RPCs to authenticated callers; the functions still perform
 -- explicit permission and ownership checks for every request.
