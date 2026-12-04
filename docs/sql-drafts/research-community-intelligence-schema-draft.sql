@@ -27,8 +27,7 @@ values
  ('view_research_aggregates','View Research Aggregates','View approved aggregate statistics.'),
  ('view_restricted_research','View Restricted Research','Access restricted respondent identity and respondent-level records.'),
  ('audit_research_history','Audit Research History','Inspect research lifecycle and restricted-data access history.')
-on conflict (permission_code) do update
-set permission_name=excluded.permission_name, description=excluded.description;
+on conflict (permission_code) do nothing;
 
 create table public.research_studies (
  id uuid primary key default gen_random_uuid(),
@@ -257,6 +256,34 @@ create table public.research_responses (
  check ((answer_status <> 'answered') or answer_value is not null)
 );
 
+-- Sensitive answers are stored only as client-side encrypted ciphertext.
+-- The encryption key must be managed outside this database; plaintext is never stored here.
+create table public.research_sensitive_responses (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ interview_id uuid not null,
+ questionnaire_version_id uuid not null,
+ question_id uuid not null,
+ ciphertext bytea not null,
+ encryption_algorithm text not null check (encryption_algorithm in ('AES-256-GCM')),
+ key_version text not null,
+ consent_purpose text not null,
+ consent_scope text not null,
+ consent_confirmed boolean not null default false,
+ consent_confirmed_at timestamptz,
+ captured_by uuid not null references auth.users(id) on delete restrict,
+ captured_at timestamptz not null default now(),
+ unique (interview_id, question_id),
+ foreign key (interview_id, vdc_id)
+  references public.research_interviews(id, vdc_id) on delete restrict,
+ foreign key (question_id, vdc_id, questionnaire_version_id)
+  references public.research_questions(id, vdc_id, questionnaire_version_id) on delete restrict,
+ check (consent_confirmed and consent_confirmed_at is not null),
+ check (nullif(btrim(consent_purpose),'') is not null),
+ check (nullif(btrim(consent_scope),'') is not null),
+ check (octet_length(ciphertext) >= 32)
+);
+
 create table public.research_review_events (
  id uuid primary key default gen_random_uuid(),
  vdc_id uuid not null,
@@ -349,7 +376,7 @@ create table public.research_access_events (
  id uuid primary key default gen_random_uuid(),
  vdc_id uuid not null,
  actor_user_id uuid not null references auth.users(id) on delete restrict,
- action text not null check (action in ('view_identity','view_interview','export','denied')),
+ action text not null check (action in ('view_identity','view_interview','view_sensitive_response','export','denied')),
  target_table text not null,
  target_record_id uuid,
  purpose text,
@@ -358,6 +385,81 @@ create table public.research_access_events (
 );
 
 -- Indexes for tenant, workflow, assignment and reporting access patterns.
+-- Published questionnaire versions and their question trees are immutable.
+create or replace function public.research_guard_published_version()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+declare
+ v_version_id uuid;
+ v_status text;
+begin
+ if tg_table_name='research_questionnaire_versions' then
+  if tg_op in ('UPDATE','DELETE') and
+     (old.status='published' or old.immutable_at is not null) then
+   raise exception using errcode='55000', message='PUBLISHED_QUESTIONNAIRE_VERSION_IMMUTABLE';
+  end if;
+ else
+  v_version_id := (to_jsonb(old)->>'questionnaire_version_id')::uuid;
+  select status into v_status
+   from public.research_questionnaire_versions
+   where id=v_version_id;
+  if v_status='published' then
+   raise exception using errcode='55000', message='PUBLISHED_QUESTIONNAIRE_CONTENT_IMMUTABLE';
+  end if;
+ end if;
+ if tg_op='DELETE' then return old; end if;
+ return new;
+end;
+$function$;
+
+drop trigger if exists research_versions_immutable on public.research_questionnaire_versions;
+create trigger research_versions_immutable
+ before update or delete on public.research_questionnaire_versions
+ for each row execute function public.research_guard_published_version();
+
+drop trigger if exists research_questions_version_guard on public.research_questions;
+create trigger research_questions_version_guard
+ before update or delete on public.research_questions
+ for each row execute function public.research_guard_published_version();
+
+drop trigger if exists research_options_version_guard on public.research_question_options;
+create trigger research_options_version_guard
+ before update or delete on public.research_question_options
+ for each row execute function public.research_guard_published_version();
+
+drop trigger if exists research_rules_version_guard on public.research_question_rules;
+create trigger research_rules_version_guard
+ before update or delete on public.research_question_rules
+ for each row execute function public.research_guard_published_version();
+
+-- Lifecycle and access events are append-only.
+create or replace function public.research_reject_event_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+ raise exception using errcode='55000', message='RESEARCH_EVENT_LOG_IS_APPEND_ONLY';
+end;
+$function$;
+
+drop trigger if exists research_review_events_append_only on public.research_review_events;
+create trigger research_review_events_append_only
+ before update or delete on public.research_review_events
+ for each row execute function public.research_reject_event_mutation();
+
+drop trigger if exists research_finding_events_append_only on public.research_finding_events;
+create trigger research_finding_events_append_only
+ before update or delete on public.research_finding_events
+ for each row execute function public.research_reject_event_mutation();
+
+drop trigger if exists research_access_events_append_only on public.research_access_events;
+create trigger research_access_events_append_only
+ before update or delete on public.research_access_events
+ for each row execute function public.research_reject_event_mutation();
+
 create index research_studies_vdc_status_idx on public.research_studies(vdc_id,status);
 create index research_questionnaires_vdc_active_idx on public.research_questionnaires(vdc_id,is_active);
 create index research_versions_questionnaire_status_idx on public.research_questionnaire_versions(vdc_id,questionnaire_id,status);
@@ -369,7 +471,8 @@ create index research_interviews_enumerator_time_idx on public.research_intervie
 create index research_responses_interview_idx on public.research_responses(vdc_id,interview_id);
 create index research_review_events_interview_time_idx on public.research_review_events(vdc_id,interview_id,created_at);
 create index research_findings_study_status_idx on public.research_findings(vdc_id,study_id,status);
-create index research_finding_events_finding_time_idx on public.research_finding_events(vdc_id,finding_id,created_at);\ncreate index research_snapshots_study_status_idx on public.research_aggregate_snapshots(vdc_id,study_id,status);
+create index research_finding_events_finding_time_idx on public.research_finding_events(vdc_id,finding_id,created_at);
+create index research_snapshots_study_status_idx on public.research_aggregate_snapshots(vdc_id,study_id,status);
 create index research_access_events_actor_time_idx on public.research_access_events(vdc_id,actor_user_id,created_at desc);
 
 -- Enable RLS on every tenant table before any authenticated grants.
@@ -384,8 +487,10 @@ alter table public.research_assignments enable row level security;
 alter table public.research_respondents_private enable row level security;
 alter table public.research_interviews enable row level security;
 alter table public.research_responses enable row level security;
+alter table public.research_sensitive_responses enable row level security;
 alter table public.research_review_events enable row level security;
-alter table public.research_findings enable row level security;\nalter table public.research_finding_events enable row level security;
+alter table public.research_findings enable row level security;
+alter table public.research_finding_events enable row level security;
 alter table public.research_aggregate_snapshots enable row level security;
 alter table public.research_access_events enable row level security;
 
@@ -510,7 +615,7 @@ revoke all on public.research_studies, public.research_questionnaires,
  public.research_questionnaire_versions, public.research_study_instruments,
  public.research_questions, public.research_question_options, public.research_question_rules,
  public.research_assignments, public.research_respondents_private, public.research_interviews,
- public.research_responses, public.research_review_events, public.research_findings,
+ public.research_responses, public.research_sensitive_responses, public.research_review_events, public.research_findings,
  public.research_finding_events, public.research_aggregate_snapshots, public.research_access_events from anon, authenticated;
 
 grant select, insert, update on public.research_studies,
@@ -527,9 +632,11 @@ grant select on public.research_interviews, public.research_responses,
 
 comment on table public.research_respondents_private is
 'Highly restricted identity/contact data. No direct authenticated table grants; use audited, permission-checked RPCs only.';
+comment on table public.research_sensitive_responses is
+'Client-side encrypted sensitive answers only. No direct authenticated grants or read policy; audited RPC access is required.';
 comment on table public.research_review_events is
 'Append-only lifecycle history. Authenticated users receive SELECT and INSERT only.';
-comment on table public.research_finding_events is\n'Append-only findings lifecycle history. Authenticated users receive SELECT only; controlled RPCs append events.';\ncomment on table public.research_finding_events is
+comment on table public.research_finding_events is
 'Append-only findings lifecycle history. Authenticated users receive SELECT only; controlled RPCs append events.';
 comment on table public.research_access_events is
 'Append-only access audit trail. Authenticated users receive SELECT and INSERT only.';
