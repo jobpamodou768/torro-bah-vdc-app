@@ -141,14 +141,14 @@ test("aggregate snapshot RPC accepts supplied cells and does not calculate them 
 
 test("question eligibility ledger is tenant-scoped, RLS-protected and excludes sensitive answers", () => {
   const sql = compact(eligibility);
-  assert.match(sql, /create table public\\.research_question_exposures/);
-  assert.match(sql, /alter table public\\.research_question_exposures enable row level security/);
-  assert.match(sql, /foreign key \\(interview_id, vdc_id\\)/);
-  assert.match(sql, /foreign key \\(question_id, vdc_id, questionnaire_version_id\\)/);
-  assert.match(sql, /not q\\.is_sensitive/);
-  assert.doesNotMatch(sql, /from public\\.research_sensitive_responses/);
-  assert.match(sql, /revoke all on public\\.research_question_exposures from public, anon, authenticated/);
-  assert.match(sql, /revoke execute on function public\\.research_capture_question_eligibility\\(uuid,integer\\) from public, anon, authenticated/);
+  assert.match(sql, /create table public\.research_question_exposures/);
+  assert.match(sql, /alter table public\.research_question_exposures enable row level security/);
+  assert.match(sql, /foreign key \(interview_id, vdc_id\)/);
+  assert.match(sql, /foreign key \(question_id, vdc_id, questionnaire_version_id\)/);
+  assert.match(sql, /not q\.is_sensitive/);
+  assert.doesNotMatch(sql, /from public\.research_sensitive_responses/);
+  assert.match(sql, /revoke all on public\.research_question_exposures from public, anon, authenticated/);
+  assert.match(sql, /revoke execute on function public\.research_capture_question_eligibility\(uuid,integer\) from public, anon, authenticated/);
   assert.match(sql, /security definer/);
   assert.match(sql, /set search_path = ''/);
 });
@@ -160,7 +160,7 @@ test("interview submission records eligibility for the exact next revision", () 
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const body = sql.slice(start, end);
-  assert.match(body, /research_capture_question_eligibility\\( v_interview\\.id,v_interview\\.revision_number\\+1 \\)/);
+  assert.match(body, /research_capture_question_eligibility\( v_interview\.id,v_interview\.revision_number\+1 \)/);
   assert.ok(body.indexOf("research_capture_question_eligibility") < body.indexOf("update public.research_interviews"));
 });
 
