@@ -1030,3 +1030,9 @@ button{white-space:normal;overflow-wrap:anywhere}
 .signed-in-member-copy .signed-in-name{display:block;overflow-wrap:anywhere}
 .signed-in-member-copy .signed-in-role-line{margin-top:5px}
 @media(max-width:560px){.signed-in-member-summary{gap:12px}.signed-in-photo-wrap{width:64px;height:64px;flex-basis:64px}}
+
+
+/* Finance navigation: large, fully visible tap targets on phones. */
+#finance .module-subnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;overflow:visible;padding:8px 0 14px;touch-action:pan-y}
+#finance .module-subtab{width:100%;min-width:0;min-height:48px;white-space:normal;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:10px 8px;position:relative;z-index:2;pointer-events:auto;cursor:pointer}
+@media(min-width:700px){#finance .module-subnav{grid-template-columns:repeat(3,minmax(0,1fr))}}
