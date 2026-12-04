@@ -94,6 +94,7 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
     select rp.role_id,p.id
     from (values
       ('99999999-9999-4999-8999-999999999999'::uuid,'manage_research'),
+      ('99999999-9999-4999-8999-999999999999'::uuid,'collect_research'),
       ('88888888-8888-4888-8888-888888888888'::uuid,'manage_research'),
       ('77777777-7777-4777-8777-777777777777'::uuid,'review_research'),
       ('77777777-7777-4777-8777-777777777777'::uuid,'verify_research'),
@@ -142,6 +143,119 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
     values
       ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','${vdcA}','FORM-A','Synthetic Form A','community','${userA.id}'),
       ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','${vdcB}','FORM-B','Synthetic Form B','community','${userB.id}');
+
+    update public.research_studies
+    set status='active'
+    where id='a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1';
+
+    insert into public.research_questionnaire_versions(
+      id,vdc_id,questionnaire_id,version_number,status,consent_text,
+      immutable_at,published_by,published_at,created_by
+    ) values (
+      'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','${vdcA}',
+      'cccccccc-cccc-4ccc-8ccc-cccccccccccc',1,'published',
+      'I consent to participate in this synthetic study.',
+      now(),'${userA.id}',now(),'${userA.id}'
+    );
+
+    insert into public.research_questions(
+      id,vdc_id,questionnaire_version_id,question_code,question_text,
+      response_type,is_required,is_sensitive,display_order
+    ) values
+      ('d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','${vdcA}',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','HAS_COWS',
+       'Does this synthetic household own cattle?','boolean',true,false,1),
+      ('d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3','${vdcA}',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','COW_COUNT',
+       'How many cattle does this synthetic household own?','integer',false,false,2);
+
+    insert into public.research_question_rules(
+      vdc_id,questionnaire_version_id,source_question_id,target_question_id,
+      rule_type,operator,comparison_value
+    ) values
+      ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3',
+       'show','equals','true'::jsonb),
+      ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3',
+       'require','equals','true'::jsonb);
+
+    insert into public.research_study_instruments(
+      vdc_id,study_id,questionnaire_id,questionnaire_version_id,is_required
+    ) values (
+      '${vdcA}','a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+      'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',true
+    );
+
+    insert into public.research_assignments(
+      id,vdc_id,study_id,assigned_to,assigned_by,status
+    ) values (
+      'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1','${vdcA}',
+      'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1','${userA.id}','${userA.id}','active'
+    );
+
+    insert into public.research_interviews(
+      id,vdc_id,study_id,questionnaire_version_id,assignment_id,
+      respondent_type,consent_given,consent_at,consent_method,
+      consent_text_snapshot,status,enumerator_user_id,client_submission_id,revision_number
+    ) values
+      ('f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1','${vdcA}',
+       'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1',
+       'household',true,now(),'verbal',
+       'I consent to participate in this synthetic study.','draft','${userA.id}',
+       'f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f101',1),
+      ('f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2','${vdcA}',
+       'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1',
+       'household',true,now(),'verbal',
+       'I consent to participate in this synthetic study.','draft','${userA.id}',
+       'f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f202',1),
+      ('f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3','${vdcA}',
+       'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1',
+       'household',true,now(),'verbal',
+       'I consent to participate in this synthetic study.','draft','${userA.id}',
+       'f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f303',1);
+
+    insert into public.research_responses(
+      vdc_id,interview_id,questionnaire_version_id,question_id,
+      answer_value,answer_status,answered_by
+    ) values
+      ('${vdcA}','f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','false'::jsonb,'answered','${userA.id}'),
+      ('${vdcA}','f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','true'::jsonb,'answered','${userA.id}'),
+      ('${vdcA}','f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3','3'::jsonb,'answered','${userA.id}'),
+      ('${vdcA}','f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','true'::jsonb,'answered','${userA.id}'),
+      ('${vdcA}','f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3','4'::jsonb,'answered','${userA.id}');
+
+    create or replace function public.test_fail_research_exposure_capture()
+    returns trigger language plpgsql
+    as $test$
+    begin
+      if new.interview_id='f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3'::uuid then
+        raise exception 'TEST_ELIGIBILITY_CAPTURE_FAILURE';
+      end if;
+      return new;
+    end;
+    $test$;
+
+    create trigger test_fail_research_exposure_capture
+    before insert on public.research_question_exposures
+    for each row execute function public.test_fail_research_exposure_capture();
   `;
   execFileSync("psql", [dbUrl, "-X", "-v", "ON_ERROR_STOP=1", "-c", sql], {
     stdio: "pipe",
