@@ -973,6 +973,12 @@ begin
   if v_calculated_data::text like '%sensitive%' then
     raise exception 'Calculator output unexpectedly includes sensitive question material';
   end if;
+  select count(*) into v_issue_count
+  from public.research_validate_aggregate_snapshot(v_calculated_snapshot_id)
+  where issue_code='DENOMINATOR_BELOW_MINIMUM';
+  if v_issue_count=0 then
+    raise exception 'Calculator snapshot below the disclosure minimum was not blocked from review/publication';
+  end if;
 
   v_snapshot_id := public.research_create_aggregate_snapshot(
     '20000000-0000-4000-8000-000000000002',
