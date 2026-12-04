@@ -86,7 +86,7 @@ The SQL draft now provides three explicit lifecycle RPCs:
 
 The anonymisation RPC performs conservative identity-and-response erasure; it is not a substitute for a VDC-approved retention schedule. The private respondent record also pins consent to the exact text and published questionnaire version; identity creation is rejected if the supplied wording differs from that version. Withdrawal and anonymisation clear the stored consent wording and version link. It does not automatically decide legal holds, retention periods, or whether a study's remaining ordinary responses may continue to be used. Those rules must be approved before field use. Previously published aggregate reports cannot be recalled by this database operation; any withdrawal notice or correction to published outputs requires a separate governance process. A successful synthetic PostgreSQL test does not prove key destruction from device backups, exports, backups or other copies.
 
-## 6. Offline and synchronisation safeguards
+## 7. Offline and synchronisation safeguards
 
 - Ordinary interview drafts may be stored in encrypted IndexedDB only after the device key lifecycle is implemented.
 - Sensitive answers and respondent identity must never be written to plaintext localStorage or unencrypted IndexedDB.
