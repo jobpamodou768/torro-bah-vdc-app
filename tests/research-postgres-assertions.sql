@@ -799,6 +799,9 @@ begin
     or (v_calculated_data->>'source_interview_count')::integer<>1 then
     raise exception 'Calculator did not restrict its source to the one verified synthetic interview';
   end if;
+  if length(coalesce(v_calculated_data->>'source_data_fingerprint',''))<>32 then
+    raise exception 'Calculator source fingerprint is missing or malformed';
+  end if;
   if jsonb_array_length(v_calculated_data->'questions')<>3
     or v_calculated_data->'questions'->0->>'question_code'<>'TEST-AGE'
     or (v_calculated_data->'questions'->0->>'eligible_n')::integer<>1
