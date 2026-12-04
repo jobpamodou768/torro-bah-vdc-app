@@ -831,6 +831,8 @@ grant select on public.research_interviews, public.research_responses,
  public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events to authenticated;
 -- No direct grants on research_respondents_private.
 
+comment on column public.research_aggregate_snapshots.minimum_cell_size is
+'Provisional disclosure floor of five records per published cell. A VDC may adopt a higher threshold under its approved disclosure policy; this schema does not permit a lower value.';
 comment on table public.research_respondents_private is
 'Highly restricted identity data stored as client-side encrypted ciphertext. No direct authenticated table grants; use audited, permission-checked RPCs only.';
 comment on table public.research_sensitive_responses is
