@@ -392,20 +392,29 @@ language plpgsql
 set search_path = ''
 as $function$
 declare
- v_version_id uuid;
- v_status text;
+ v_old_version_id uuid;
+ v_new_version_id uuid;
 begin
  if tg_table_name='research_questionnaire_versions' then
   if tg_op in ('UPDATE','DELETE') and
      (old.status='published' or old.immutable_at is not null) then
    raise exception using errcode='55000', message='PUBLISHED_QUESTIONNAIRE_VERSION_IMMUTABLE';
   end if;
+  if tg_op='INSERT' and new.status='published' then
+   raise exception using errcode='55000', message='PUBLISH_QUESTIONNAIRE_THROUGH_APPROVED_WORKFLOW';
+  end if;
  else
-  v_version_id := (to_jsonb(old)->>'questionnaire_version_id')::uuid;
-  select status into v_status
-   from public.research_questionnaire_versions
-   where id=v_version_id;
-  if v_status='published' then
+  if tg_op in ('UPDATE','DELETE') then
+   v_old_version_id := (to_jsonb(old)->>'questionnaire_version_id')::uuid;
+  end if;
+  if tg_op in ('INSERT','UPDATE') then
+   v_new_version_id := (to_jsonb(new)->>'questionnaire_version_id')::uuid;
+  end if;
+  if exists (
+   select 1 from public.research_questionnaire_versions qv
+   where qv.status='published'
+    and qv.id in (v_old_version_id,v_new_version_id)
+  ) then
    raise exception using errcode='55000', message='PUBLISHED_QUESTIONNAIRE_CONTENT_IMMUTABLE';
   end if;
  end if;
@@ -416,25 +425,24 @@ $function$;
 
 drop trigger if exists research_versions_immutable on public.research_questionnaire_versions;
 create trigger research_versions_immutable
- before update or delete on public.research_questionnaire_versions
+ before insert or update or delete on public.research_questionnaire_versions
  for each row execute function public.research_guard_published_version();
 
 drop trigger if exists research_questions_version_guard on public.research_questions;
 create trigger research_questions_version_guard
- before update or delete on public.research_questions
+ before insert or update or delete on public.research_questions
  for each row execute function public.research_guard_published_version();
 
 drop trigger if exists research_options_version_guard on public.research_question_options;
 create trigger research_options_version_guard
- before update or delete on public.research_question_options
+ before insert or update or delete on public.research_question_options
  for each row execute function public.research_guard_published_version();
 
 drop trigger if exists research_rules_version_guard on public.research_question_rules;
 create trigger research_rules_version_guard
- before update or delete on public.research_question_rules
+ before insert or update or delete on public.research_question_rules
  for each row execute function public.research_guard_published_version();
 
--- Lifecycle and access events are append-only.
 create or replace function public.research_reject_event_mutation()
 returns trigger
 language plpgsql
