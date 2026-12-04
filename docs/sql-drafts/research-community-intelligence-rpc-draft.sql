@@ -604,6 +604,17 @@ begin
    or public.has_vdc_permission('review_research',v_interview.vdc_id)) then
   raise exception using errcode='42501',message='QUESTION_ROUTE_NOT_AUTHORISED';
  end if;
+ if v_interview.enumerator_user_id=v_actor and not exists (
+  select 1 from public.research_assignments a
+  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+  where a.id=v_interview.assignment_id and a.vdc_id=v_interview.vdc_id
+   and a.study_id=v_interview.study_id and a.assigned_to=v_actor
+   and a.status='active' and st.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+ ) then
+  raise exception using errcode='42501',message='ACTIVE_ASSIGNMENT_REQUIRED';
+ end if;
  return query
  select q.id,
   public.research_question_is_visible(v_interview.id,q.id),
@@ -1207,7 +1218,7 @@ begin
  end if;
  if exists(select 1 from public.research_finding_events e
   where e.vdc_id=v_finding.vdc_id and e.finding_id=v_finding.id
-   and e.actor_user_id=v_actor and e.event_type in ('review_started','verified')) then
+   and e.actor_user_id=v_actor and e.event_type in ('review_started','returned','verified')) then
   raise exception using errcode='42501',message='APPROVER_MUST_BE_INDEPENDENT';
  end if;
  update public.research_findings set status='approved',approved_by=v_actor,
@@ -1238,6 +1249,11 @@ begin
    or v_actor in (v_finding.prepared_by,v_finding.approved_by) then
   raise exception using errcode='42501',message='FINDING_DISCLOSURE_REVIEW_NOT_AUTHORISED';
  end if;
+ if exists(select 1 from public.research_finding_events e
+  where e.vdc_id=v_finding.vdc_id and e.finding_id=v_finding.id
+   and e.actor_user_id=v_actor and e.event_type in ('review_started','returned','verified')) then
+  raise exception using errcode='42501',message='DISCLOSURE_REVIEWER_MUST_BE_INDEPENDENT';
+ end if;
  update public.research_findings set disclosure_reviewed=true,
   disclosure_reviewed_by=v_actor,disclosure_reviewed_at=now(),updated_at=now()
  where id=v_finding.id and vdc_id=v_finding.vdc_id;
@@ -1267,6 +1283,11 @@ begin
  if v_finding.status<>'approved' or not v_finding.disclosure_reviewed
    or v_actor in (v_finding.prepared_by,v_finding.approved_by,v_finding.disclosure_reviewed_by) then
   raise exception using errcode='55000',message='FINDING_NOT_READY_FOR_PUBLICATION';
+ end if;
+ if exists(select 1 from public.research_finding_events e
+  where e.vdc_id=v_finding.vdc_id and e.finding_id=v_finding.id
+   and e.actor_user_id=v_actor and e.event_type in ('review_started','returned','verified')) then
+  raise exception using errcode='42501',message='PUBLISHER_MUST_BE_INDEPENDENT_OF_REVIEW_AND_VERIFICATION';
  end if;
  update public.research_findings set status='published',published_by=v_actor,
   published_at=now(),updated_at=now()
@@ -1301,7 +1322,7 @@ begin
  end if;
  if exists(select 1 from public.research_finding_events e
   where e.vdc_id=v_finding.vdc_id and e.finding_id=v_finding.id
-   and e.actor_user_id=v_actor and e.event_type in ('review_started','verified')) then
+   and e.actor_user_id=v_actor and e.event_type in ('review_started','returned','verified')) then
   raise exception using errcode='42501',message='REJECTOR_MUST_BE_INDEPENDENT';
  end if;
  update public.research_findings set status='rejected',updated_at=now()
