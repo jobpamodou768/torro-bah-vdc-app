@@ -379,13 +379,13 @@ begin
           or (
             v_question_def.response_type='single_choice'
             and (v_item-'option_code'-'option_label'-'count'-'pct_of_valid'
-              -'pct_of_eligible'-'suppressed'<>'{}'::jsonb)
+              -'pct_of_eligible'- 'suppressed'::text <> '{}'::jsonb)
           )
           or (
             v_question_def.response_type='multiple_choice'
             and (v_item-'option_code'-'option_label'-'selection_count'
               -'respondent_count'-'pct_of_valid_respondents'
-              -'pct_of_eligible'-'suppressed'<>'{}'::jsonb)
+              -'pct_of_eligible'- 'suppressed'::text <> '{}'::jsonb)
           ) then
           return query select 'INVALID_RESULT_AGGREGATE'::text,
             'Option results contain unsupported fields or an invalid structure'::text;
@@ -437,13 +437,13 @@ begin
       and v_question_def.response_type in ('boolean','integer','decimal','date') then
       if (
         (v_question_def.response_type='boolean'
-          and (v_question->'results'-'yes_count'-'no_count'-'suppressed'<>'{}'::jsonb))
+          and (v_question->'results' - 'yes_count'::text - 'no_count'::text - 'suppressed'::text<>'{}'::jsonb))
         or (v_question_def.response_type in ('integer','decimal')
-          and (v_question->'results'-'mean'-'median'-'min'-'max'-'q1'-'q3'
-            -'valid_numeric_n'-'suppressed'<>'{}'::jsonb))
+          and (v_question->'results' - 'mean'::text - 'median'::text - 'min'::text - 'max'::text - 'q1'::text - 'q3'::text
+            - 'valid_numeric_n'::text - 'suppressed'::text<>'{}'::jsonb))
         or (v_question_def.response_type='date'
-          and (v_question->'results'-'date_min'-'date_max'-'valid_date_n'
-            -'suppressed'<>'{}'::jsonb))
+          and (v_question->'results' - 'date_min'::text - 'date_max'::text - 'valid_date_n'::text
+            - 'suppressed'::text <> '{}'::jsonb))
       ) then
         return query select 'INVALID_RESULT_AGGREGATE'::text,
           'Typed result object contains unsupported fields'::text;
