@@ -154,7 +154,18 @@ as $function$
   );
 $function$;
 
+revoke all on function public.has_vdc_permission(text,uuid) from public,anon;
 grant execute on function public.has_vdc_permission(text,uuid) to authenticated;
+do $permission_acl$
+begin
+ if has_function_privilege('anon','public.has_vdc_permission(text,uuid)','EXECUTE') then
+  raise exception 'Anonymous role can execute permission SECURITY DEFINER function';
+ end if;
+ if not has_function_privilege('authenticated','public.has_vdc_permission(text,uuid)','EXECUTE') then
+  raise exception 'Authenticated role cannot execute permission function';
+ end if;
+end
+$permission_acl$;
 
 do $permission_engine$
 declare v_ok boolean;
