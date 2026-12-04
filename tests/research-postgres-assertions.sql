@@ -455,6 +455,8 @@ begin
     where action='consent_withdrawal' and purpose='Synthetic test participant withdrew consent'
   ) then raise exception 'Consent withdrawal audit trail is incomplete'; end if;
 
+  perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+  perform set_config('app.test_allowed_permissions','collect_research',true);
   v_retention_key := public.research_create_private_respondent(
     '20000000-0000-4000-8000-000000000002',
     (select id from public.research_studies where study_code='RUNTIME-TEST'),
