@@ -1998,7 +1998,7 @@ revoke execute on function public.research_read_sensitive_response(uuid,text) fr
 grant execute on function public.research_save_sensitive_response(uuid,uuid,text,text,text,text,boolean) to authenticated;
 grant execute on function public.research_read_sensitive_response(uuid,text) to authenticated;
 
-revoke execute on function public.research_create_private_respondent(uuid,uuid,uuid,text,text,text,text,text) from public, anon;
+revoke execute on function public.research_create_private_respondent(uuid,uuid,uuid,text,text,text,text,text,text) from public, anon;
 revoke execute on function public.research_read_private_respondent(uuid,uuid,text) from public, anon;
 grant execute on function public.research_create_private_respondent(uuid,uuid,uuid,text,text,text,text,text,text) to authenticated;
 grant execute on function public.research_read_private_respondent(uuid,uuid,text) to authenticated;
