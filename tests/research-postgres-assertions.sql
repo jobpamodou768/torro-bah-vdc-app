@@ -359,7 +359,7 @@ begin
   ) then
     raise exception 'Restricted sensitive-response read was not audited';
   end if;
-end $;
+end $$;
 reset role;
 
 -- Exercise independent preparation, review, verification, approval, disclosure and publication.
