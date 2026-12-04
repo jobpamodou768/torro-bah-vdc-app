@@ -135,8 +135,7 @@ declare
  v_question public.research_questions%rowtype;
  v_text text;
  v_numeric numeric;
- v_lat numeric;
- v_lon numeric;
+ v_date date;
 begin
  select q.* into v_question
  from public.research_questions q
@@ -149,10 +148,17 @@ begin
  end if;
 
  case v_question.response_type
-  when 'short_text' then
-   if jsonb_typeof(p_value)<>'string' then raise exception using errcode='22023',message='SHORT_TEXT_REQUIRED'; end if;
+  when 'short_text','long_text' then
+   if jsonb_typeof(p_value)<>'string' then
+    raise exception using errcode='22023',message='TEXT_ANSWER_REQUIRED';
+   end if;
    v_text := p_value #>> '{}';
-   if length(v_text)>2000 then raise exception using errcode='22023',message='SHORT_TEXT_TOO_LONG'; end if;
+   if v_question.response_type='short_text' and length(v_text)>2000 then
+    raise exception using errcode='22023',message='SHORT_TEXT_TOO_LONG';
+   end if;
+   if v_question.response_type='long_text' and length(v_text)>20000 then
+    raise exception using errcode='22023',message='LONG_TEXT_TOO_LONG';
+   end if;
    if v_question.validation_rules ? 'min_length'
      and length(v_text)<(v_question.validation_rules->>'min_length')::integer then
     raise exception using errcode='22023',message='TEXT_BELOW_MINIMUM_LENGTH';
@@ -161,12 +167,10 @@ begin
      and length(v_text)>(v_question.validation_rules->>'max_length')::integer then
     raise exception using errcode='22023',message='TEXT_ABOVE_MAXIMUM_LENGTH';
    end if;
-  when 'long_text' then
-   if jsonb_typeof(p_value)<>'string' then raise exception using errcode='22023',message='LONG_TEXT_REQUIRED'; end if;
-   v_text := p_value #>> '{}';
-   if length(v_text)>20000 then raise exception using errcode='22023',message='LONG_TEXT_TOO_LONG'; end if;
   when 'integer','decimal' then
-   if jsonb_typeof(p_value)<>'number' then raise exception using errcode='22023',message='NUMERIC_ANSWER_REQUIRED'; end if;
+   if jsonb_typeof(p_value)<>'number' then
+    raise exception using errcode='22023',message='NUMERIC_ANSWER_REQUIRED';
+   end if;
    v_numeric := (p_value #>> '{}')::numeric;
    if v_question.response_type='integer' and trunc(v_numeric)<>v_numeric then
     raise exception using errcode='22023',message='INTEGER_ANSWER_REQUIRED';
@@ -180,9 +184,75 @@ begin
     raise exception using errcode='22023',message='ANSWER_ABOVE_MAXIMUM';
    end if;
   when 'date' then
-   if jsonb_typeof(p_value)<>'string' then raise exception using errcode='22023',message='DATE_ANSWER_REQUIRED'; end if;
+   if jsonb_typeof(p_value)<>'string' then
+    raise exception using errcode='22023',message='DATE_ANSWER_REQUIRED';
+   end if;
    v_text := p_value #>> '{}';
-   if v_text !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}
+   begin
+    v_date := v_text::date;
+   exception when others then
+    raise exception using errcode='22023',message='INVALID_CALENDAR_DATE';
+   end;
+   if to_char(v_date,'YYYY-MM-DD')<>v_text then
+    raise exception using errcode='22023',message='DATE_MUST_BE_ISO_FORMAT';
+   end if;
+  when 'boolean' then
+   if jsonb_typeof(p_value)<>'boolean' then
+    raise exception using errcode='22023',message='BOOLEAN_ANSWER_REQUIRED';
+   end if;
+  when 'single_choice' then
+   if jsonb_typeof(p_value)<>'string' or not exists (
+    select 1 from public.research_question_options o
+    where o.question_id=v_question.id and o.vdc_id=v_question.vdc_id
+     and o.questionnaire_version_id=v_question.questionnaire_version_id
+     and o.option_code=p_value #>> '{}' and o.is_active
+   ) then
+    raise exception using errcode='22023',message='INVALID_SINGLE_CHOICE';
+   end if;
+  when 'multiple_choice' then
+   if jsonb_typeof(p_value)<>'array' or jsonb_array_length(p_value)=0 then
+    raise exception using errcode='22023',message='NONEMPTY_CHOICE_ARRAY_REQUIRED';
+   end if;
+   if exists (
+    select 1 from jsonb_array_elements(p_value) e(value)
+    where jsonb_typeof(e.value)<>'string'
+     or not exists (
+      select 1 from public.research_question_options o
+      where o.question_id=v_question.id and o.vdc_id=v_question.vdc_id
+       and o.questionnaire_version_id=v_question.questionnaire_version_id
+       and o.option_code=e.value #>> '{}' and o.is_active
+     )
+   ) then
+    raise exception using errcode='22023',message='INVALID_MULTIPLE_CHOICE';
+   end if;
+   if (select count(*) from jsonb_array_elements(p_value))<>
+      (select count(distinct value) from jsonb_array_elements_text(p_value)) then
+    raise exception using errcode='22023',message='DUPLICATE_CHOICE_VALUES';
+   end if;
+  when 'location' then
+   if jsonb_typeof(p_value)<>'object' then
+    raise exception using errcode='22023',message='LOCATION_OBJECT_REQUIRED';
+   end if;
+   if (p_value ? 'lat')<>(p_value ? 'long') then
+    raise exception using errcode='22023',message='LOCATION_COORDINATES_MUST_BE_PAIRED';
+   end if;
+   if p_value ? 'lat' then
+    if jsonb_typeof(p_value->'lat')<>'number' or jsonb_typeof(p_value->'long')<>'number' then
+     raise exception using errcode='22023',message='LOCATION_COORDINATES_MUST_BE_NUMERIC';
+    end if;
+    if (p_value->>'lat')::numeric < -90 or (p_value->>'lat')::numeric > 90
+      or (p_value->>'long')::numeric < -180 or (p_value->>'long')::numeric > 180 then
+     raise exception using errcode='22023',message='LOCATION_COORDINATES_OUT_OF_RANGE';
+    end if;
+   end if;
+  when 'none' then
+   raise exception using errcode='22023',message='NON_RESPONSE_QUESTION_CANNOT_BE_ANSWERED';
+  else
+   raise exception using errcode='22023',message='UNSUPPORTED_RESPONSE_TYPE';
+ end case;
+end;
+$function$;
+
 -- Sensitive questions are rejected here and require a separately protected workflow.
 create or replace function public.research_save_response_batch(
  p_interview_id uuid,
@@ -1516,48 +1586,14 @@ begin
    or nullif(btrim(coalesce(p_consent_scope,'')),'') is null then
   raise exception using errcode='22023',message='SPECIFIC_SENSITIVE_DATA_CONSENT_REQUIRED';
  end if;
- if nullif(btrim(coalesce(p_key_version,'')),'') is null
-   or p_ciphertext_base64 is null
-   or p_ciphertext_base64 !~ '^[A-Za-z0-9+/]+={0,2} the functions still perform
--- explicit permission and ownership checks for every request.
-revoke execute on function public.research_create_interview(uuid,uuid,uuid,uuid,text,text[],uuid,boolean,text) from public, anon;
-revoke execute on function public.research_save_response_batch(uuid,integer,uuid,jsonb) from public, anon;
-revoke execute on function public.research_submit_interview(uuid,integer) from public, anon;
-revoke execute on function public.research_start_review(uuid) from public, anon;
-revoke execute on function public.research_return_interview(uuid,text) from public, anon;
-revoke execute on function public.research_verify_interview(uuid) from public, anon;
-revoke execute on function public.research_save_sensitive_response(uuid,uuid,text,text,text,text,boolean) from public, anon;
-revoke execute on function public.research_read_sensitive_response(uuid,text) from public, anon;
-
-grant execute on function public.research_create_interview(uuid,uuid,uuid,uuid,text,text[],uuid,boolean,text) to authenticated;
-grant execute on function public.research_save_response_batch(uuid,integer,uuid,jsonb) to authenticated;
-grant execute on function public.research_submit_interview(uuid,integer) to authenticated;
-grant execute on function public.research_start_review(uuid) to authenticated;
-grant execute on function public.research_return_interview(uuid,text) to authenticated;
-grant execute on function public.research_verify_interview(uuid) to authenticated;
-grant execute on function public.research_save_sensitive_response(uuid,uuid,text,text,text,text,boolean) to authenticated;
-grant execute on function public.research_read_sensitive_response(uuid,text) to authenticated;
-
-commit;
-
--- REQUIRED HARDENING / TEST GATES BEFORE THIS CAN BECOME A MIGRATION:
--- 1. Evaluate conditional question rules server-side; the submission check above
---    intentionally does not yet implement the full branching evaluator.
--- 2. Add a protected sensitive-response table and dedicated consent-aware RPCs.
---    This general response RPC explicitly rejects sensitive questions.
--- 3. Add study withdrawal, consent withdrawal and retention/anonymisation RPCs.
--- 4. Add finding creation/review/verification/approval and snapshot approval/publish RPCs.
--- 5. Add append-only triggers and immutable questionnaire-version triggers.
--- 6. Add response-batch idempotency keys and conflict-safe sync semantics.
--- 7. Test self-review, self-verification, cross-VDC IDs, inactive assignments,
---    stale revisions, duplicate submission IDs, and all permission-denial paths.
--- 8. Verify actual table/column grants, sequence privileges, function owner,
---    RLS behaviour and Data API exposure in an isolated test branch.
--- 9. Do not assign any of the new permission codes to roles without separate approval.
- then
+ if nullif(btrim(coalesce(p_key_version,'')),'') is null or p_ciphertext_base64 is null then
   raise exception using errcode='22023',message='INVALID_ENCRYPTED_PAYLOAD';
  end if;
- v_ciphertext := decode(p_ciphertext_base64,'base64');
+ begin
+  v_ciphertext := decode(p_ciphertext_base64,'base64');
+ exception when others then
+  raise exception using errcode='22023',message='INVALID_ENCRYPTED_PAYLOAD';
+ end;
  if octet_length(v_ciphertext)<32 then
   raise exception using errcode='22023',message='ENCRYPTED_PAYLOAD_TOO_SHORT';
  end if;
