@@ -1133,6 +1133,276 @@ begin
 end;
 $function$;
 
+-- Aggregate snapshot validation: cells below the configured minimum are suppressed,
+-- with both count and percentage withheld. Raw identifiers are prohibited.
+create or replace function public.research_validate_aggregate_snapshot(p_snapshot_id uuid)
+returns table(issue_code text,detail text)
+language plpgsql
+security definer
+stable
+set search_path = ''
+as $function$
+declare
+ v_snapshot public.research_aggregate_snapshots%rowtype;
+begin
+ select s.* into v_snapshot from public.research_aggregate_snapshots s
+ where s.id=p_snapshot_id;
+ if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
+ if not (
+  public.has_vdc_permission('manage_research',v_snapshot.vdc_id)
+  or public.has_vdc_permission('verify_research',v_snapshot.vdc_id)
+  or public.has_vdc_permission('approve_research_findings',v_snapshot.vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',v_snapshot.vdc_id)
+  or public.has_vdc_permission('audit_research_history',v_snapshot.vdc_id)
+ ) then
+  raise exception using errcode='42501',message='AGGREGATE_VALIDATION_NOT_AUTHORISED';
+ end if;
+ if jsonb_typeof(v_snapshot.aggregate_data->'cells') is distinct from 'array' then
+  return query select 'CELLS_ARRAY_REQUIRED'::text,'aggregate_data.cells must be an array'::text;
+  return;
+ end if;
+ if jsonb_array_length(v_snapshot.aggregate_data->'cells')=0 then
+  return query select 'CELLS_REQUIRED'::text,'At least one aggregate cell is required'::text;
+ end if;
+ if v_snapshot.aggregate_data::text ~* '"(respondent_id|household_id|full_name|phone|email|exact_address)"[[:space:]]*:' then
+  return query select 'IDENTIFIER_FIELD_PROHIBITED'::text,'Aggregate output must not contain direct respondent identifiers'::text;
+ end if;
+ if exists (
+  select 1 from jsonb_array_elements(v_snapshot.aggregate_data->'cells') c(value)
+  where jsonb_typeof(c.value) is distinct from 'object'
+    or jsonb_typeof(c.value->'label') is distinct from 'string'
+    or jsonb_typeof(c.value->'suppressed') is distinct from 'boolean'
+    or not (c.value ? 'count')
+    or (
+     c.value->'suppressed'='true'::jsonb
+     and c.value->'count' is distinct from 'null'::jsonb
+    )
+    or (
+     c.value->'suppressed'='true'::jsonb
+     and c.value ? 'percentage'
+     and c.value->'percentage' is distinct from 'null'::jsonb
+    )
+    or (
+     c.value->'suppressed'='false'::jsonb
+     and (
+      jsonb_typeof(c.value->'count') is distinct from 'number'
+      or (c.value->>'count')::numeric < v_snapshot.minimum_cell_size
+     )
+    )
+ ) then
+  return query select 'SMALL_CELL_OR_INVALID_CELL'::text,
+   'Every cell must include a label, count and suppression flag; counts below the minimum must hide both count and percentage'::text;
+ end if;
+end;
+$function$;
+
+create or replace function public.research_create_aggregate_snapshot(
+ p_vdc_id uuid,p_study_id uuid,p_questionnaire_version_id uuid,
+ p_snapshot_code text,p_period_start date,p_period_end date,
+ p_methodology text,p_denominator integer,p_aggregate_data jsonb
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_id uuid;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ if not public.has_vdc_permission('manage_research',p_vdc_id) then
+  raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
+ end if;
+ if nullif(btrim(coalesce(p_snapshot_code,'')),'') is null
+   or nullif(btrim(coalesce(p_methodology,'')),'') is null
+   or p_denominator<0 or p_aggregate_data is null
+   or jsonb_typeof(p_aggregate_data) is distinct from 'object' then
+  raise exception using errcode='22023',message='INVALID_AGGREGATE_SNAPSHOT_INPUT';
+ end if;
+ if not exists (
+  select 1 from public.research_studies st
+  join public.research_questionnaire_versions qv on qv.vdc_id=st.vdc_id
+  where st.id=p_study_id and st.vdc_id=p_vdc_id
+   and st.status in ('active','completed')
+   and qv.id=p_questionnaire_version_id and qv.status='published'
+ ) then
+  raise exception using errcode='23503',message='PUBLISHED_STUDY_INSTRUMENT_REQUIRED';
+ end if;
+ insert into public.research_aggregate_snapshots(
+  vdc_id,study_id,questionnaire_version_id,snapshot_code,period_start,period_end,
+  methodology,denominator,aggregate_data,created_by
+ ) values (
+  p_vdc_id,p_study_id,p_questionnaire_version_id,btrim(p_snapshot_code),
+  p_period_start,p_period_end,btrim(p_methodology),p_denominator,p_aggregate_data,v_actor
+ ) returning id into v_id;
+ insert into public.research_snapshot_events(vdc_id,snapshot_id,event_type,actor_user_id)
+ values(p_vdc_id,v_id,'created',v_actor);
+ return v_id;
+end;
+$function$;
+
+create or replace function public.research_update_aggregate_snapshot(
+ p_snapshot_id uuid,p_methodology text,p_denominator integer,p_aggregate_data jsonb
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_snapshot public.research_aggregate_snapshots%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select s.* into v_snapshot from public.research_aggregate_snapshots s
+ where s.id=p_snapshot_id for update;
+ if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
+ if v_snapshot.created_by<>v_actor
+   or not public.has_vdc_permission('manage_research',v_snapshot.vdc_id) then
+  raise exception using errcode='42501',message='AGGREGATE_EDIT_NOT_AUTHORISED';
+ end if;
+ if v_snapshot.status not in ('draft','returned') then
+  raise exception using errcode='55000',message='AGGREGATE_SNAPSHOT_LOCKED';
+ end if;
+ if nullif(btrim(coalesce(p_methodology,'')),'') is null
+   or p_denominator<0 or p_aggregate_data is null
+   or jsonb_typeof(p_aggregate_data) is distinct from 'object' then
+  raise exception using errcode='22023',message='INVALID_AGGREGATE_SNAPSHOT_INPUT';
+ end if;
+ update public.research_aggregate_snapshots set
+  methodology=btrim(p_methodology),denominator=p_denominator,aggregate_data=p_aggregate_data,
+  status='draft',disclosure_reviewed=false,disclosure_reviewed_by=null,disclosure_reviewed_at=null,
+  approved_by=null,approved_at=null,published_by=null,published_at=null
+ where id=v_snapshot.id and vdc_id=v_snapshot.vdc_id;
+ insert into public.research_snapshot_events(vdc_id,snapshot_id,event_type,actor_user_id)
+ values(v_snapshot.vdc_id,v_snapshot.id,'updated',v_actor);
+ return 'updated';
+end;
+$function$;
+
+create or replace function public.research_review_snapshot_disclosure(p_snapshot_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_snapshot public.research_aggregate_snapshots%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select s.* into v_snapshot from public.research_aggregate_snapshots s
+ where s.id=p_snapshot_id for update;
+ if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('verify_research',v_snapshot.vdc_id)
+   or v_snapshot.status not in ('draft','returned')
+   or v_actor=v_snapshot.created_by then
+  raise exception using errcode='42501',message='DISCLOSURE_REVIEW_NOT_AUTHORISED';
+ end if;
+ if exists(select 1 from public.research_validate_aggregate_snapshot(v_snapshot.id)) then
+  raise exception using errcode='22023',message='AGGREGATE_DISCLOSURE_VALIDATION_FAILED';
+ end if;
+ update public.research_aggregate_snapshots set disclosure_reviewed=true,
+  disclosure_reviewed_by=v_actor,disclosure_reviewed_at=now()
+ where id=v_snapshot.id and vdc_id=v_snapshot.vdc_id;
+ insert into public.research_snapshot_events(vdc_id,snapshot_id,event_type,actor_user_id)
+ values(v_snapshot.vdc_id,v_snapshot.id,'disclosure_reviewed',v_actor);
+ return 'disclosure_reviewed';
+end;
+$function$;
+
+create or replace function public.research_approve_aggregate_snapshot(p_snapshot_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_snapshot public.research_aggregate_snapshots%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select s.* into v_snapshot from public.research_aggregate_snapshots s
+ where s.id=p_snapshot_id for update;
+ if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('approve_research_findings',v_snapshot.vdc_id)
+   or v_snapshot.status not in ('draft','returned')
+   or not v_snapshot.disclosure_reviewed
+   or v_actor in (v_snapshot.created_by,v_snapshot.disclosure_reviewed_by) then
+  raise exception using errcode='42501',message='AGGREGATE_APPROVAL_NOT_AUTHORISED';
+ end if;
+ update public.research_aggregate_snapshots set status='approved',
+  approved_by=v_actor,approved_at=now()
+ where id=v_snapshot.id and vdc_id=v_snapshot.vdc_id;
+ insert into public.research_snapshot_events(vdc_id,snapshot_id,event_type,actor_user_id)
+ values(v_snapshot.vdc_id,v_snapshot.id,'approved',v_actor);
+ return 'approved';
+end;
+$function$;
+
+create or replace function public.research_publish_aggregate_snapshot(p_snapshot_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_snapshot public.research_aggregate_snapshots%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select s.* into v_snapshot from public.research_aggregate_snapshots s
+ where s.id=p_snapshot_id for update;
+ if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('publish_research_statistics',v_snapshot.vdc_id)
+   or v_snapshot.status<>'approved' or not v_snapshot.disclosure_reviewed
+   or v_actor in (v_snapshot.created_by,v_snapshot.disclosure_reviewed_by,v_snapshot.approved_by) then
+  raise exception using errcode='42501',message='AGGREGATE_PUBLICATION_NOT_AUTHORISED';
+ end if;
+ if exists(select 1 from public.research_validate_aggregate_snapshot(v_snapshot.id)) then
+  raise exception using errcode='22023',message='AGGREGATE_DISCLOSURE_VALIDATION_FAILED';
+ end if;
+ update public.research_aggregate_snapshots set status='published',
+  published_by=v_actor,published_at=now()
+ where id=v_snapshot.id and vdc_id=v_snapshot.vdc_id;
+ insert into public.research_snapshot_events(vdc_id,snapshot_id,event_type,actor_user_id)
+ values(v_snapshot.vdc_id,v_snapshot.id,'published',v_actor);
+ return 'published';
+end;
+$function$;
+
+create or replace function public.research_return_aggregate_snapshot(p_snapshot_id uuid,p_reason text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_snapshot public.research_aggregate_snapshots%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ if nullif(btrim(coalesce(p_reason,'')),'') is null then
+  raise exception using errcode='22023',message='RETURN_REASON_REQUIRED';
+ end if;
+ select s.* into v_snapshot from public.research_aggregate_snapshots s
+ where s.id=p_snapshot_id for update;
+ if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('verify_research',v_snapshot.vdc_id)
+   or v_snapshot.status not in ('draft','returned')
+   or v_snapshot.created_by=v_actor then
+  raise exception using errcode='42501',message='AGGREGATE_RETURN_NOT_AUTHORISED';
+ end if;
+ update public.research_aggregate_snapshots set status='returned',
+  disclosure_reviewed=false,disclosure_reviewed_by=null,disclosure_reviewed_at=null
+ where id=v_snapshot.id and vdc_id=v_snapshot.vdc_id;
+ insert into public.research_snapshot_events(vdc_id,snapshot_id,event_type,reason,actor_user_id)
+ values(v_snapshot.vdc_id,v_snapshot.id,'returned',btrim(p_reason),v_actor);
+ return 'returned';
+end;
+$function$;
+
 -- Store sensitive answers as client-side encrypted ciphertext only.
 -- The encryption key is never stored in this database.
 create or replace function public.research_save_sensitive_response(
@@ -1357,6 +1627,21 @@ revoke execute on function public.research_publish_finding(uuid) from public, an
 grant execute on function public.research_publish_finding(uuid) to authenticated;
 revoke execute on function public.research_reject_finding(uuid,text) from public, anon;
 grant execute on function public.research_reject_finding(uuid,text) to authenticated;
+
+revoke execute on function public.research_validate_aggregate_snapshot(uuid) from public, anon;
+grant execute on function public.research_validate_aggregate_snapshot(uuid) to authenticated;
+revoke execute on function public.research_create_aggregate_snapshot(uuid,uuid,uuid,text,date,date,text,integer,jsonb) from public, anon;
+grant execute on function public.research_create_aggregate_snapshot(uuid,uuid,uuid,text,date,date,text,integer,jsonb) to authenticated;
+revoke execute on function public.research_update_aggregate_snapshot(uuid,text,integer,jsonb) from public, anon;
+grant execute on function public.research_update_aggregate_snapshot(uuid,text,integer,jsonb) to authenticated;
+revoke execute on function public.research_review_snapshot_disclosure(uuid) from public, anon;
+grant execute on function public.research_review_snapshot_disclosure(uuid) to authenticated;
+revoke execute on function public.research_approve_aggregate_snapshot(uuid) from public, anon;
+grant execute on function public.research_approve_aggregate_snapshot(uuid) to authenticated;
+revoke execute on function public.research_publish_aggregate_snapshot(uuid) from public, anon;
+grant execute on function public.research_publish_aggregate_snapshot(uuid) to authenticated;
+revoke execute on function public.research_return_aggregate_snapshot(uuid,text) from public, anon;
+grant execute on function public.research_return_aggregate_snapshot(uuid,text) to authenticated;
 
 -- Restrict all workflow RPCs to authenticated callers; the functions still perform
 -- explicit permission and ownership checks for every request.
