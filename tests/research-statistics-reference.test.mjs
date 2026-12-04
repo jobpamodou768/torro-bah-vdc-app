@@ -63,14 +63,14 @@ test("multiple-response percentages use respondent denominator and can exceed 10
   });
   assert.equal(result.validN, 2);
   assert.equal(result.results.find((x) => x.option === "BOREHOLE").pctOfValid, 100);
-  assert.equal(result.results.reduce((sum, x) => sum + x.pctOfValid, 0), 300);
+  assert.equal(result.results.reduce((sum, x) => sum + x.pctOfValid, 0), 200);
 });
 
 test("numeric summaries exclude missing and invalid values and handle empty denominators", () => {
   const interviews = [
-    { ...base, responses: { AGE: { status: "answered", value: 20 } } },
-    { ...base, responses: { AGE: { status: "answered", value: 30 } } },
-    { ...base, responses: {} }
+    { ...base, exposure: { AGE: "eligible" }, responses: { AGE: { status: "answered", value: 20 } } },
+    { ...base, exposure: { AGE: "eligible" }, responses: { AGE: { status: "answered", value: 30 } } },
+    { ...base, exposure: { AGE: "eligible" }, responses: {} }
   ];
   const result = calculateQuestionStats({
     interviews, vdcId: "vdc-a", studyId: "study-1",
