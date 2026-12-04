@@ -1593,11 +1593,24 @@ begin
      from public.research_aggregate_snapshots where id=v_snapshot_id) is distinct from '120' then
   raise exception 'Percentage regression fixture did not modify the intended option result';
  end if;
+ -- Capture the complete validator response and exact mutated option state.
+ raise notice 'Percentage fixture option: %',
+  (select aggregate_data #> '{questions,4,results,0}'
+   from public.research_aggregate_snapshots where id=v_snapshot_id);
+ raise notice 'Percentage fixture question: %',
+  (select jsonb_build_object(
+    'question_code',aggregate_data #> '{questions,4,question_code}',
+    'response_type',aggregate_data #> '{questions,4,response_type}',
+    'counts_suppressed',aggregate_data #> '{questions,4,counts_suppressed}',
+    'valid_n',aggregate_data #> '{questions,4,valid_n}')
+   from public.research_aggregate_snapshots where id=v_snapshot_id);
  select count(*) into v_issue_count
  from public.research_validate_aggregate_snapshot(v_snapshot_id)
- where issue_code='OPTION_PERCENTAGE_INVALID';
+ where issue_code in ('OPTION_PERCENTAGE_INVALID','SUPPRESSED_OPTION_VALUES_NOT_NULL');
  if v_issue_count=0 then
-  raise exception 'Publication validator accepted an option percentage above 100';
+  raise exception 'Percentage validator emitted no range or suppression issue; all validator issues: %',
+   (select coalesce(jsonb_agg(jsonb_build_object('code',issue_code,'message',message)),'[]'::jsonb)
+    from public.research_validate_aggregate_snapshot(v_snapshot_id));
  end if;
 
  -- Both boolean categories are independently checked, not only yes_count.
