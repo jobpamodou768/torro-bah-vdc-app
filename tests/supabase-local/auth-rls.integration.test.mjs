@@ -507,6 +507,60 @@ test("RPC rejects inactive roles", async () => {
 });
 
 
+
+test("independent reviewer and verifier can verify an interview for statistics", async () => {
+  const interviewId = "f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2";
+  const started = await rest("rpc/research_start_review", {
+    token: userI.token,
+    method: "POST",
+    body: { p_interview_id: interviewId }
+  });
+  assert.equal(started.status, 200);
+  assert.equal(await started.json(), "under_review");
+
+  const verified = await rest("rpc/research_verify_interview", {
+    token: userJ.token,
+    method: "POST",
+    body: { p_interview_id: interviewId }
+  });
+  assert.equal(verified.status, 200);
+  assert.equal(await verified.json(), "verified");
+  assert.equal(querySql(`select status from public.research_interviews where id='${interviewId}'`), "verified");
+});
+
+test("automatic calculator uses verified nonsensitive source but current disclosure validator rejects its output shape", async () => {
+  const calculated = await rest("rpc/research_calculate_aggregate_snapshot", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_id: "a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1",
+      p_questionnaire_version_id: "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1",
+      p_snapshot_code: "AUTO-COMPATIBILITY-TEST",
+      p_period_start: null,
+      p_period_end: null
+    }
+  });
+  assert.equal(calculated.status, 200);
+  const snapshotId = await calculated.json();
+  assert.ok(typeof snapshotId === "string");
+
+  const aggregate = JSON.parse(querySql(`select aggregate_data::text from public.research_aggregate_snapshots where id='${snapshotId}'`));
+  assert.equal(aggregate.source_interview_count, 1);
+  assert.ok(Array.isArray(aggregate.questions));
+  assert.ok(aggregate.questions.some(question => question.question_code === "HAS_COWS"));
+  assert.ok(!aggregate.questions.some(question => question.question_code === "SENSITIVE_NOTE"));
+
+  const validation = await rest("rpc/research_validate_aggregate_snapshot", {
+    token: userA.token,
+    method: "POST",
+    body: { p_snapshot_id: snapshotId }
+  });
+  assert.equal(validation.status, 200);
+  const issues = await validation.json();
+  assert.ok(issues.some(issue => issue.issue_code === "CELLS_ARRAY_REQUIRED"));
+});
+
 test("finding preparer cannot review their own submission", async () => {
   const response = await rest("rpc/research_start_finding_review", {
     token: userA.token,
