@@ -706,16 +706,18 @@ begin
    or (q.validation_rules ? 'max' and jsonb_typeof(q.validation_rules->'max')<>'number')
    or (q.validation_rules ? 'min_length' and jsonb_typeof(q.validation_rules->'min_length')<>'number')
    or (q.validation_rules ? 'max_length' and jsonb_typeof(q.validation_rules->'max_length')<>'number')
-   or (
-    jsonb_typeof(q.validation_rules->'min')='number'
-    and jsonb_typeof(q.validation_rules->'max')='number'
-    and (q.validation_rules->>'min')::numeric>(q.validation_rules->>'max')::numeric
-   )
-   or (
-    jsonb_typeof(q.validation_rules->'min_length')='number'
-    and jsonb_typeof(q.validation_rules->'max_length')='number'
-    and (q.validation_rules->>'min_length')::numeric>(q.validation_rules->>'max_length')::numeric
-   )
+   or case
+    when jsonb_typeof(q.validation_rules->'min')='number'
+     and jsonb_typeof(q.validation_rules->'max')='number'
+    then (q.validation_rules->>'min')::numeric>(q.validation_rules->>'max')::numeric
+    else false
+   end
+   or case
+    when jsonb_typeof(q.validation_rules->'min_length')='number'
+     and jsonb_typeof(q.validation_rules->'max_length')='number'
+    then (q.validation_rules->>'min_length')::numeric>(q.validation_rules->>'max_length')::numeric
+    else false
+   end
   );
 
  return query
