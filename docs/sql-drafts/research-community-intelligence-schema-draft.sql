@@ -305,6 +305,7 @@ create table public.research_response_batches (
  vdc_id uuid not null,
  interview_id uuid not null,
  client_batch_id uuid not null,
+ expected_revision integer not null check (expected_revision >= 0),
  payload_fingerprint text not null check (length(payload_fingerprint)=32 and payload_fingerprint !~ '[^a-f0-9]'),
  saved_count integer not null check (saved_count >= 0),
  new_revision integer not null check (new_revision > 0),
