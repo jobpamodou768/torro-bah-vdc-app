@@ -6,7 +6,7 @@ on:
       - feature/research-community-intelligence-foundation
       - main
     paths:
-      - "docs/sql-drafts/research-community-intelligence-*.sql"
+      - "docs/sql-drafts/research-*.sql"
       - "tests/research-*.test.mjs"
       - "tests/research-postgres-*.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
@@ -70,6 +70,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-community-intelligence-schema-draft.sql
+      - name: Execute question eligibility ledger patch
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-question-eligibility-ledger-patch.sql
       - name: Execute research RPC draft
         env:
           PGPASSWORD: postgres
