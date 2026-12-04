@@ -20,6 +20,7 @@ on:
       - "tests/research-*.test.mjs"
       - "tests/research-postgres-*.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
+      - "tests/supabase-local/**"
       - ".github/workflows/research-sql-static-checks.yml"
   workflow_dispatch:
 
@@ -131,7 +132,7 @@ jobs:
         with:
           node-version: "20"
       - name: Set up Supabase CLI
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
           version: 3.4.0
       - name: Install PostgreSQL client
@@ -141,11 +142,11 @@ jobs:
       - name: Start the isolated local Supabase stack
         working-directory: tests/supabase-local
         run: |
-          supabase start > /tmp/research-supabase-start.log 2>&1 || {
+          supabase start -x studio,imgproxy,logflare,vector,edge-runtime,supavisor > /tmp/research-supabase-start.log 2>&1 || {
             echo "Local Supabase failed to start. Detailed output is intentionally not printed because it may contain local credentials."
             exit 1
           }
-          supabase status -o env > /tmp/research-supabase.env
+          supabase status --env --output-format text > /tmp/research-supabase.env
           set -a
           . /tmp/research-supabase.env
           set +a
