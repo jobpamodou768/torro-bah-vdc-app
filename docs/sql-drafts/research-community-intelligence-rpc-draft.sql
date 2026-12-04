@@ -240,6 +240,9 @@ begin
   ) then
    raise exception using errcode='42501', message='QUESTION_NOT_AVAILABLE_FOR_GENERAL_RESPONSE';
   end if;
+  if not public.research_question_is_visible(v_interview.id,v_question_id) then
+   raise exception using errcode='22023',message='QUESTION_NOT_VISIBLE_IN_ACTIVE_ROUTE';
+  end if;
 
   if v_status='answered' and (v_value is null or v_value='null'::jsonb) then
    raise exception using errcode='22023', message='ANSWER_VALUE_REQUIRED';
@@ -383,8 +386,8 @@ begin
 end;
 $function$;
 
-create or replace function public.research_question_is_required_visible(
- p_interview_id uuid, p_question_id uuid
+create or replace function public.research_question_is_visible(
+ p_interview_id uuid,p_question_id uuid
 )
 returns boolean
 language sql
@@ -397,7 +400,6 @@ as $function$
   join public.research_questions q
    on q.vdc_id=i.vdc_id and q.questionnaire_version_id=i.questionnaire_version_id
   where i.id=p_interview_id and q.id=p_question_id
-   and not q.is_sensitive
    and not exists (
     select 1 from public.research_question_rules rule
     where rule.vdc_id=i.vdc_id and rule.questionnaire_version_id=i.questionnaire_version_id
@@ -417,6 +419,25 @@ as $function$
       and public.research_rule_matches(i.id,rule.source_question_id,rule.operator,rule.comparison_value)
     )
    )
+ );
+$function$;
+
+create or replace function public.research_question_is_required_visible(
+ p_interview_id uuid,p_question_id uuid
+)
+returns boolean
+language sql
+security definer
+stable
+set search_path = ''
+as $function$
+ select exists (
+  select 1 from public.research_interviews i
+  join public.research_questions q
+   on q.vdc_id=i.vdc_id and q.questionnaire_version_id=i.questionnaire_version_id
+  where i.id=p_interview_id and q.id=p_question_id
+   and not q.is_sensitive
+   and public.research_question_is_visible(i.id,q.id)
    and (
     q.is_required
     or exists (
@@ -449,28 +470,8 @@ begin
  end if;
  return query
  select q.id,
-  (
-   not exists (
-    select 1 from public.research_question_rules rule
-    where rule.vdc_id=q.vdc_id and rule.questionnaire_version_id=q.questionnaire_version_id
-     and rule.target_question_id=q.id and rule.rule_type='hide'
-     and public.research_rule_matches(v_interview.id,rule.source_question_id,rule.operator,rule.comparison_value)
-   )
-   and (
-    not exists (
-     select 1 from public.research_question_rules rule
-     where rule.vdc_id=q.vdc_id and rule.questionnaire_version_id=q.questionnaire_version_id
-      and rule.target_question_id=q.id and rule.rule_type in ('show','follow_up')
-    )
-    or exists (
-     select 1 from public.research_question_rules rule
-     where rule.vdc_id=q.vdc_id and rule.questionnaire_version_id=q.questionnaire_version_id
-      and rule.target_question_id=q.id and rule.rule_type in ('show','follow_up')
-      and public.research_rule_matches(v_interview.id,rule.source_question_id,rule.operator,rule.comparison_value)
-    )
-   )
-  ) as is_visible,
-  public.research_question_is_required_visible(v_interview.id,q.id) as is_required,
+  public.research_question_is_visible(v_interview.id,q.id),
+  public.research_question_is_required_visible(v_interview.id,q.id),
   (
    select rule.target_question_id
    from public.research_question_rules rule
@@ -481,7 +482,7 @@ begin
     and rule.source_question_id=q.id and rule.rule_type='skip_to'
     and public.research_rule_matches(v_interview.id,rule.source_question_id,rule.operator,rule.comparison_value)
    order by target.display_order,target.id limit 1
-  ) as skip_to_question_id
+  )
  from public.research_questions q
  where q.vdc_id=v_interview.vdc_id
   and q.questionnaire_version_id=v_interview.questionnaire_version_id
@@ -489,8 +490,6 @@ begin
 end;
 $function$;
 
--- Validate a draft questionnaire version before publication.
--- Returns zero rows when the version passes these structural rule checks.
 create or replace function public.research_validate_questionnaire_version(p_version_id uuid)
 returns table(issue_code text,question_code text,rule_id uuid,detail text)
 language plpgsql
@@ -1523,6 +1522,9 @@ commit;
  ) then
   raise exception using errcode='22023',message='SENSITIVE_QUESTION_REQUIRED';
  end if;
+ if not public.research_question_is_visible(v_interview.id,p_question_id) then
+  raise exception using errcode='22023',message='SENSITIVE_QUESTION_NOT_VISIBLE_IN_ACTIVE_ROUTE';
+ end if;
  if not exists (
   select 1 from public.research_assignments a
   join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
@@ -1624,6 +1626,7 @@ end;
 $function$;
 
 revoke execute on function public.research_rule_matches(uuid,uuid,text,jsonb) from public, anon;
+revoke execute on function public.research_question_is_visible(uuid,uuid) from public, anon;
 revoke execute on function public.research_question_is_required_visible(uuid,uuid) from public, anon;
 revoke execute on function public.research_get_question_states(uuid) from public, anon;
 grant execute on function public.research_get_question_states(uuid) to authenticated;
