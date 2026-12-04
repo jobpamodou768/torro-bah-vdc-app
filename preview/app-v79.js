@@ -339,6 +339,13 @@ document.querySelectorAll("[data-membership-page]").forEach(button=>
  button.addEventListener("click",()=>{const page=button.dataset.membershipPage;setModuleSubpage("membership",page);if(page==="cards"&&canIssueMembershipCards)renderMembershipCardList();}));
 document.querySelectorAll("[data-finance-page]").forEach(button=>
  button.addEventListener("click",()=>setModuleSubpage("finance",button.dataset.financePage)));
+// Capture Finance navigation at the panel level as a resilient fallback for mobile taps.
+document.addEventListener("click",event=>{
+ const button=event.target.closest("#finance [data-finance-page]");
+ if(!button)return;
+ event.preventDefault();
+ setModuleSubpage("finance",button.dataset.financePage);
+},true);
 
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>document.querySelector(`.tab[data-tab="${b.dataset.go}"]`)?.click()));
 $("#roleSelect").addEventListener("change",populateTemplates);
