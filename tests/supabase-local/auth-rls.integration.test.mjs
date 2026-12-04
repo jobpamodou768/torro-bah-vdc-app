@@ -43,34 +43,56 @@ async function rest(path, { token, method = "GET", body } = {}) {
   });
 }
 
-function seedFixture(userA, userB, userC) {
+function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH) {
   const sql = `
     insert into public.vdcs(id,name) values
       ('${vdcA}','Synthetic VDC A'), ('${vdcB}','Synthetic VDC B');
 
     insert into public.roles(id,role_code,role_name,is_active)
-    values ('99999999-9999-4999-8999-999999999999','test_research_manager','Synthetic Research Manager',true);
+    values
+      ('99999999-9999-4999-8999-999999999999','test_research_manager','Synthetic Research Manager',true),
+      ('88888888-8888-4888-8888-888888888888','test_inactive_research_manager','Inactive Synthetic Research Manager',false);
 
     insert into public.members(id,full_name,status,user_id,vdc_id)
     values
       ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','Synthetic User A','approved','${userA.id}','${vdcA}'),
       ('ffffffff-ffff-4fff-8fff-ffffffffffff','Synthetic User B','approved','${userB.id}','${vdcB}'),
-      ('11111111-1111-4111-8111-111111111111','Synthetic User C','approved','${userC.id}','${vdcA}');
+      ('11111111-1111-4111-8111-111111111111','Synthetic User C','approved','${userC.id}','${vdcA}'),
+      ('22222222-2222-4222-8222-222222222222','Synthetic User D','approved','${userD.id}','${vdcA}'),
+      ('33333333-3333-4333-8333-333333333333','Synthetic User E','approved','${userE.id}','${vdcA}'),
+      ('44444444-4444-4444-8444-444444444444','Synthetic User F','pending','${userF.id}','${vdcA}'),
+      ('55555555-5555-4555-8555-555555555555','Synthetic User G','approved','${userG.id}','${vdcA}'),
+      ('66666666-6666-4666-8666-666666666666','Synthetic User H','approved','${userH.id}','${vdcA}');
 
     insert into public.user_accounts(id,member_id,account_status)
     values
       ('${userA.id}','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','active'),
       ('${userB.id}','ffffffff-ffff-4fff-8fff-ffffffffffff','active'),
-      ('${userC.id}','11111111-1111-4111-8111-111111111111','active');
+      ('${userC.id}','11111111-1111-4111-8111-111111111111','active'),
+      ('${userD.id}','22222222-2222-4222-8222-222222222222','active'),
+      ('${userE.id}','33333333-3333-4333-8333-333333333333','active'),
+      ('${userF.id}','44444444-4444-4444-8444-444444444444','active'),
+      ('${userG.id}','55555555-5555-4555-8555-555555555555','pending'),
+      ('${userH.id}','66666666-6666-4666-8666-666666666666','active');
 
     insert into public.role_permissions(role_id,permission_id)
-    select '99999999-9999-4999-8999-999999999999',id
-    from public.permissions where permission_code='manage_research';
+    select role_id,id
+    from public.permissions
+    cross join (values
+      ('99999999-9999-4999-8999-999999999999'::uuid),
+      ('88888888-8888-4888-8888-888888888888'::uuid)
+    ) roles(role_id)
+    where permission_code='manage_research';
 
     insert into public.member_role_assignments(id,member_id,role_id,start_date,is_active,vdc_id)
     values
       ('12121212-1212-4121-8121-121212121212','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
-      ('13131313-1313-4131-8131-131313131313','ffffffff-ffff-4fff-8fff-ffffffffffff','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcB}');
+      ('13131313-1313-4131-8131-131313131313','ffffffff-ffff-4fff-8fff-ffffffffffff','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcB}'),
+      ('14141414-1414-4141-8141-141414141414','22222222-2222-4222-8222-222222222222','99999999-9999-4999-8999-999999999999',current_date,false,'${vdcA}'),
+      ('15151515-1515-4151-8151-151515151515','33333333-3333-4333-8333-333333333333','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
+      ('16161616-1616-4161-8161-161616161616','44444444-4444-4444-8444-444444444444','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
+      ('17171717-1717-4171-8171-171717171717','55555555-5555-4555-8555-555555555555','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
+      ('18181818-1818-4181-8181-181818181818','66666666-6666-4666-8666-666666666666','88888888-8888-4888-8888-888888888888',current_date,true,'${vdcA}');
 
     insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
     values
@@ -88,17 +110,38 @@ function seedFixture(userA, userB, userC) {
   });
 }
 
-let userA;
+
+async function createStudyRpc(user, vdcId, studyCode) {
+  return rest("rpc/research_create_study", {
+    token: user.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcId,
+      p_study_code: studyCode,
+      p_title: "Synthetic denied study",
+      p_purpose: "This synthetic request should be rejected by the permission engine",
+      p_methodology: null,
+      p_start_date: null,
+      p_end_date: null
+    }
+  });
+}
+\nlet userA;
 let userB;
-let userC;
+let userC;\nlet userD;\nlet userE;\nlet userF;\nlet userG;\nlet userH;
 
 test("local GoTrue issues real Auth users and JWTs", async () => {
   userA = await createUser("tenant-a");
   userB = await createUser("tenant-b");
   userC = await createUser("no-permission");
+  userD = await createUser("inactive-assignment");
+  userE = await createUser("expired-assignment");
+  userF = await createUser("pending-member");
+  userG = await createUser("pending-account");
+  userH = await createUser("inactive-role");
   assert.notEqual(userA.id, userB.id);
   assert.notEqual(userB.id, userC.id);
-  seedFixture(userA, userB, userC);
+  seedFixture(userA, userB, userC, userD, userE, userF, userG, userH);
 });
 
 test("PostgREST enforces VDC row isolation for authenticated users", async () => {
@@ -198,7 +241,32 @@ test("RPC rejects an authenticated user with no VDC permission", async () => {
   assert.ok(response.status === 401 || response.status === 403, `Expected permission denial, got ${response.status}`);
 });
 
-test("anonymous callers cannot execute a protected Research RPC", async () => {
+
+test("RPC rejects inactive role assignments", async () => {
+  const response = await createStudyRpc(userD, vdcA, "RPC-INACTIVE");
+  assert.ok(response.status === 401 || response.status === 403, `Expected inactive-assignment denial, got ${response.status}`);
+});
+
+test("RPC rejects expired role assignments", async () => {
+  const response = await createStudyRpc(userE, vdcA, "RPC-EXPIRED");
+  assert.ok(response.status === 401 || response.status === 403, `Expected expired-assignment denial, got ${response.status}`);
+});
+
+test("RPC rejects pending memberships", async () => {
+  const response = await createStudyRpc(userF, vdcA, "RPC-PENDING-MEMBER");
+  assert.ok(response.status === 401 || response.status === 403, `Expected pending-member denial, got ${response.status}`);
+});
+
+test("RPC rejects pending user accounts", async () => {
+  const response = await createStudyRpc(userG, vdcA, "RPC-PENDING-ACCOUNT");
+  assert.ok(response.status === 401 || response.status === 403, `Expected pending-account denial, got ${response.status}`);
+});
+
+test("RPC rejects inactive roles", async () => {
+  const response = await createStudyRpc(userH, vdcA, "RPC-INACTIVE-ROLE");
+  assert.ok(response.status === 401 || response.status === 403, `Expected inactive-role denial, got ${response.status}`);
+});
+\ntest("anonymous callers cannot execute a protected Research RPC", async () => {
   const response = await rest("rpc/research_create_study", {
     method: "POST",
     body: {
