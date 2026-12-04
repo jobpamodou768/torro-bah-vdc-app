@@ -1257,6 +1257,12 @@ begin
   raise exception using errcode='22023', message='REQUIRED_QUESTIONS_INCOMPLETE';
  end if;
 
+ -- Capture conditional eligibility against the exact revision being submitted.
+ -- The helper is private and runs in this transaction; failures roll back submission.
+ perform public.research_capture_question_eligibility(
+  v_interview.id,v_interview.revision_number+1
+ );
+
  update public.research_interviews
  set status='submitted',submitted_at=now(),updated_at=now(),
      revision_number=revision_number+1
