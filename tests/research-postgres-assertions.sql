@@ -80,5 +80,141 @@ begin
   exception when insufficient_privilege then
     null;
   end;
-end $$;
+end $;
+reset role;
+
+-- Prepare a synthetic assigned study and published instrument for authorised-path testing.
+update public.research_studies
+set status='active'
+where study_code='RUNTIME-TEST'
+  and vdc_id='20000000-0000-4000-8000-000000000002';
+
+insert into public.research_questionnaires(
+  id,vdc_id,questionnaire_code,title,category,created_by
+) values (
+  '40000000-0000-4000-8000-000000000004',
+  '20000000-0000-4000-8000-000000000002',
+  'RUNTIME-Q','Runtime questionnaire','population',
+  '10000000-0000-4000-8000-000000000001'
+);
+
+insert into public.research_questionnaire_versions(
+  id,vdc_id,questionnaire_id,version_number,status,consent_text,created_by
+) values (
+  '50000000-0000-4000-8000-000000000005',
+  '20000000-0000-4000-8000-000000000002',
+  '40000000-0000-4000-8000-000000000004',
+  1,'draft','Synthetic test consent text',
+  '10000000-0000-4000-8000-000000000001'
+);
+
+insert into public.research_questions(
+  id,vdc_id,questionnaire_version_id,question_code,question_text,response_type,is_required
+) values (
+  '60000000-0000-4000-8000-000000000006',
+  '20000000-0000-4000-8000-000000000002',
+  '50000000-0000-4000-8000-000000000005',
+  'TEST-ANSWER','Synthetic answer','short_text',false
+);
+
+insert into public.research_study_instruments(
+  vdc_id,study_id,questionnaire_id,questionnaire_version_id
+) values (
+  '20000000-0000-4000-8000-000000000002',
+  (select id from public.research_studies where study_code='RUNTIME-TEST'),
+  '40000000-0000-4000-8000-000000000004',
+  '50000000-0000-4000-8000-000000000005'
+);
+
+insert into public.research_assignments(
+  vdc_id,study_id,assigned_to,assigned_by,status,starts_at,ends_at
+) values (
+  '20000000-0000-4000-8000-000000000002',
+  (select id from public.research_studies where study_code='RUNTIME-TEST'),
+  '10000000-0000-4000-8000-000000000001',
+  '10000000-0000-4000-8000-000000000001',
+  'active',now()-interval '1 minute',now()+interval '1 hour'
+);
+
+select set_config('app.research_publish_authorized','on',false);
+update public.research_questionnaire_versions
+set status='published',immutable_at=now(),
+    published_by='10000000-0000-4000-8000-000000000001',published_at=now()
+where id='50000000-0000-4000-8000-000000000005';
+
+-- Exercise permitted interview creation, response saving, idempotent retry and submission.
+set role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+select set_config('app.test_allow_permissions','on',false);
+do $
+declare
+  v_interview_id uuid;
+  v_saved integer;
+  v_revision integer;
+  v_retry_saved integer;
+  v_retry_revision integer;
+  v_status text;
+begin
+  v_interview_id := public.research_create_interview(
+    '20000000-0000-4000-8000-000000000002',
+    (select id from public.research_studies where study_code='RUNTIME-TEST'),
+    '50000000-0000-4000-8000-000000000005',
+    (select id from public.research_assignments
+      where study_id=(select id from public.research_studies where study_code='RUNTIME-TEST')
+      limit 1),
+    'individual',array['farmer']::text[],
+    '70000000-0000-4000-8000-000000000007',true,'verbal'
+  );
+
+  select b.saved_count,b.new_revision into v_saved,v_revision
+  from public.research_save_response_batch(
+    v_interview_id,1,'80000000-0000-4000-8000-000000000008',
+    jsonb_build_array(jsonb_build_object(
+      'question_id','60000000-0000-4000-8000-000000000006',
+      'answer_status','answered','answer_value','synthetic response'
+    ))
+  ) b;
+
+  if v_saved<>1 or v_revision<>2 then
+    raise exception 'Response batch did not save exactly one answer at revision 2';
+  end if;
+
+  select b.saved_count,b.new_revision into v_retry_saved,v_retry_revision
+  from public.research_save_response_batch(
+    v_interview_id,1,'80000000-0000-4000-8000-000000000008',
+    jsonb_build_array(jsonb_build_object(
+      'question_id','60000000-0000-4000-8000-000000000006',
+      'answer_status','answered','answer_value','synthetic response'
+    ))
+  ) b;
+
+  if v_retry_saved<>1 or v_retry_revision<>2 then
+    raise exception 'Idempotent retry changed the original batch result';
+  end if;
+
+  begin
+    perform * from public.research_save_response_batch(
+      v_interview_id,1,'90000000-0000-4000-8000-000000000009',
+      jsonb_build_array(jsonb_build_object(
+        'question_id','60000000-0000-4000-8000-000000000006',
+        'answer_status','answered','answer_value','stale response'
+      ))
+    );
+    raise exception 'Stale response revision was not rejected';
+  exception when serialization_failure then
+    null;
+  end;
+
+  v_status := public.research_submit_interview(v_interview_id,2);
+  if v_status<>'submitted' then
+    raise exception 'Interview submission did not reach submitted state';
+  end if;
+
+  if not exists (
+    select 1 from public.research_interviews
+    where id=v_interview_id and status='submitted' and revision_number=3
+  ) then
+    raise exception 'Submitted interview state or revision is incorrect';
+  end if;
+end $;
 reset role;
