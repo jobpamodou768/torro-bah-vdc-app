@@ -17,15 +17,15 @@ begin
   if v_count <> 36 then raise exception 'Expected 36 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 50 then raise exception 'Expected 50 research functions including external event guard, found %', v_count; end if;
+  if v_count <> 59 then raise exception 'Expected 59 research functions including external statistics lifecycle RPCs, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 50 then raise exception 'Expected empty search_path on all 50 research functions, found %', v_count; end if;
+  if v_count <> 59 then raise exception 'Expected empty search_path on all 59 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 48 then raise exception 'Expected 48 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 57 then raise exception 'Expected 57 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind='r'
