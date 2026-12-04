@@ -142,6 +142,7 @@ declare
  v_status text;
  v_value jsonb;
  v_saved integer := 0;
+ v_row_count integer := 0;
  v_existing_batch public.research_response_batches%rowtype;
 begin
  if v_actor is null then
@@ -262,6 +263,10 @@ begin
        answered_at=excluded.answered_at
    where public.research_responses.vdc_id=excluded.vdc_id;
 
+  get diagnostics v_row_count = row_count;
+  if v_row_count<>1 then
+   raise exception using errcode='23505', message='RESPONSE_ROW_CONFLICT';
+  end if;
   v_saved := v_saved+1;
  end loop;
 
