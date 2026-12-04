@@ -128,3 +128,19 @@ test("source metadata maintenance validates, snapshots and stamps source checks"
   assert.match(sql, /'before',[\s\S]*?'after'/);
   assert.match(sql, /grant execute on function public\.research_external_update_source_metadata\(/);
 });
+
+const comparisonContractPath = new URL("../docs/research-external-statistics-indicator-register.md", import.meta.url);
+const comparisonContract = await readFile(comparisonContractPath, "utf8").toLowerCase();
+
+test("statistical comparisons require approved, genuinely comparable observations", () => {
+  for (const token of [
+    "statistical comparison safeguards", "both are approved",
+    "exact canonical unit and scale", "geographic level and geographic identity",
+    "reference-period type and exact start/end dates",
+    "compatible evidence basis and target population",
+    "comparison is blocked", "machine-readable reason",
+    "context_only", "village_geography_verified",
+    "strict same-period pairwise comparison only",
+    "no comparison may create a village-level estimate"
+  ]) assert.ok(comparisonContract.includes(token), "missing comparison safeguard: " + token);
+});
