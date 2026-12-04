@@ -82,16 +82,6 @@ begin
  end if;
 
  if not exists (
-  select 1 from public.research_study_instruments si
-  join public.research_questionnaire_versions qv
-   on qv.id=si.questionnaire_version_id and qv.vdc_id=si.vdc_id
-  where si.vdc_id=p_vdc_id and si.study_id=p_study_id
-   and si.questionnaire_version_id=p_questionnaire_version_id
-   and qv.status='published' and qv.consent_text=btrim(p_consent_text_snapshot)
- ) then
-  raise exception using errcode='22023',message='CONSENT_TEXT_MUST_MATCH_PUBLISHED_STUDY_QUESTIONNAIRE';
- end if;
- if not exists (
   select 1 from public.research_assignments a
   join public.research_studies s on s.id=a.study_id and s.vdc_id=a.vdc_id
   where a.id=p_assignment_id and a.vdc_id=p_vdc_id
@@ -180,6 +170,16 @@ begin
    or p_questionnaire_version_id is null
    or p_identity_ciphertext_base64 is null then
   raise exception using errcode='22023',message='RESPONDENT_IDENTITY_CONSENT_AND_ENCRYPTION_REQUIRED';
+ end if;
+ if not exists (
+  select 1 from public.research_study_instruments si
+  join public.research_questionnaire_versions qv
+   on qv.id=si.questionnaire_version_id and qv.vdc_id=si.vdc_id
+  where si.vdc_id=p_vdc_id and si.study_id=p_study_id
+   and si.questionnaire_version_id=p_questionnaire_version_id
+   and qv.status='published' and qv.consent_text=btrim(p_consent_text_snapshot)
+ ) then
+  raise exception using errcode='22023',message='CONSENT_TEXT_MUST_MATCH_PUBLISHED_STUDY_QUESTIONNAIRE';
  end if;
  if not exists (
   select 1 from public.research_assignments a
