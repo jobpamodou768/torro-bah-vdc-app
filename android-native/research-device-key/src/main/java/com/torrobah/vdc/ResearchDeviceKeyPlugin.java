@@ -55,8 +55,10 @@ public final class ResearchDeviceKeyPlugin extends Plugin {
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                     .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                     .setRandomizedEncryptionRequired(true)
-                    .setUserAuthenticationRequired(true)
-                    .setInvalidatedByBiometricEnrollment(true);
+                    .setUserAuthenticationRequired(true);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    spec.setInvalidatedByBiometricEnrollment(true);
+                }
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     spec.setUserAuthenticationParameters(
