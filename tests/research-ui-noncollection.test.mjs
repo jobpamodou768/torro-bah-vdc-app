@@ -64,5 +64,22 @@ test("active service worker caches only its explicit static asset allowlist", ()
   assert.match(serviceWorker, /if \(!STATIC_PATHS\.has\(url\.pathname\)\) return/);
   assert.match(serviceWorker, /if \(request\.method !== "GET"\) return/);
   assert.match(serviceWorker, /if \(url\.origin !== self\.location\.origin\) return/);
-  assert.match(serviceWorker, /const CACHE = CACHE_PREFIX \+ "v107"/);
+  assert.match(serviceWorker, /const CACHE = CACHE_PREFIX \+ "v108"/);
+});
+
+test("external statistics and pairwise comparison workspaces are present but safely locked", () => {
+  assert.match(researchUi, /data-research-page="external-register"/);
+  assert.match(researchUi, /data-research-panel="external-register"/);
+  assert.match(researchUi, /data-research-page="comparisons"/);
+  assert.match(researchUi, /data-research-panel="comparisons"/);
+  assert.match(researchUi, /External statistics register/);
+  assert.match(researchUi, /Statistical comparison workspace/);
+  assert.match(researchUi, /No external sources or observations are connected/);
+  assert.match(researchUi, /No comparison has been requested/);
+  assert.match(researchUi, /researchCompareLeft[^>]*disabled/);
+  assert.match(researchUi, /researchCompareRight[^>]*disabled/);
+  assert.match(researchUi, /Check comparability[^<]*<\\/button>/);
+  assert.match(researchUi, /Both observations must be approved/);
+  assert.match(researchUi, /Trend analysis, unit conversion, geographic roll-up\/down/);
+  assert.match(researchUi, /data collection is not enabled/i);
 });
