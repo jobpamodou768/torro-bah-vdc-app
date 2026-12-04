@@ -16,6 +16,7 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -92,15 +93,6 @@ jobs:
           mkdir -p android/app/src/androidTest/java/com/torrobah/vdc
           cp android-native/research-device-key/src/androidTest/java/com/torrobah/vdc/ResearchKeystorePrimitiveTest.java android/app/src/androidTest/java/com/torrobah/vdc/
 
-      - name: Run Android Keystore primitive instrumentation tests
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          script: cd android && ./gradlew connectedDebugAndroidTest
-
       - name: Build APK
         run: |
           cd android
@@ -112,3 +104,14 @@ jobs:
         with:
           name: Torro-Bah-VDC-Research-Security-TEST-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Run Android Keystore primitive instrumentation tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 300000
+          script: cd android && ./gradlew connectedDebugAndroidTest
+
