@@ -1157,7 +1157,7 @@ begin
     from pg_class c
     join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind='r'
-      and c.relname like 'research\\_%' escape '\\'
+      and left(c.relname,9)='research_'
   loop
     if not (select c.relrowsecurity from pg_class c
       join pg_namespace n on n.oid=c.relnamespace
