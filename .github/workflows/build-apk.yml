@@ -42,10 +42,10 @@ jobs:
           }
           EOF
 
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 esbuild@0.24.2
 
           mkdir -p www
-          cp index.html styles.css app.js manifest.webmanifest sw.js www/
+          cp index.html styles.css app.js manifest.webmanifest sw.js www/\n\n          # The synthetic-only test page is injected into this debug APK only.\n          cp android-native/research-device-key/test-harness/index.html www/research-keystore-test.html\n          npx esbuild android-native/research-device-key/test-harness/research-keystore-test.js --bundle --platform=browser --format=iife --outfile=www/research-keystore-test.js
 
           cat > capacitor.config.json <<'EOF'
           {
