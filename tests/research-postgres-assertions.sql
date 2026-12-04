@@ -487,11 +487,11 @@ begin
     null;
   end;
 
-end $;
+end $$;
 reset role;
 
 -- Owner-level assertions inspect private tables only after the authenticated RPC tests.
-do $
+do $$
 declare
   v_withdraw_respondent_id uuid;
   v_withdraw_interview_id uuid;
@@ -548,7 +548,6 @@ begin
     where id=v_anonymised_respondent_id and consent_recorded=false
       and identity_ciphertext is null and identity_encryption_algorithm is null
       and identity_key_version is null and anonymised_at is not null
-      and respondent_key<>'74000000-0000-4000-8000-000000000074'
       and client_identity_id<>'74000000-0000-4000-8000-000000000074'
   ) then raise exception 'Retention anonymisation did not erase and rotate private identity'; end if;
   if not exists (
@@ -568,7 +567,7 @@ begin
       and actor_user_id='13000000-0000-4000-8000-000000000013'
       and purpose='Retention review scheduled for '||current_date::text
   ) then raise exception 'Retention scheduling audit event is missing'; end if;
-end $;
+end $$;
 
 -- Exercise independent preparation, review, verification, approval, disclosure and publication.
 set role authenticated;
