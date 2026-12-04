@@ -1538,7 +1538,97 @@ grant execute on function public.research_verify_interview(uuid) to authenticate
 grant execute on function public.research_save_sensitive_response(uuid,uuid,text,text,text,text,boolean) to authenticated;
 grant execute on function public.research_read_sensitive_response(uuid,text) to authenticated;
 
+commit;
 
+-- REQUIRED HARDENING / TEST GATES BEFORE THIS CAN BECOME A MIGRATION:
+-- 1. Evaluate conditional question rules server-side; the submission check above
+--    intentionally does not yet implement the full branching evaluator.
+-- 2. Add a protected sensitive-response table and dedicated consent-aware RPCs.
+--    This general response RPC explicitly rejects sensitive questions.
+-- 3. Add study withdrawal, consent withdrawal and retention/anonymisation RPCs.
+-- 4. Add finding creation/review/verification/approval and snapshot approval/publish RPCs.
+-- 5. Add append-only triggers and immutable questionnaire-version triggers.
+-- 6. Add response-batch idempotency keys and conflict-safe sync semantics.
+-- 7. Test self-review, self-verification, cross-VDC IDs, inactive assignments,
+--    stale revisions, duplicate submission IDs, and all permission-denial paths.
+-- 8. Verify actual table/column grants, sequence privileges, function owner,
+--    RLS behaviour and Data API exposure in an isolated test branch.
+-- 9. Do not assign any of the new permission codes to roles without separate approval.
+ then
+  raise exception using errcode='22023',message='INVALID_ENCRYPTED_PAYLOAD';
+ end if;
+ v_ciphertext := decode(p_ciphertext_base64,'base64');
+ if octet_length(v_ciphertext)<32 then
+  raise exception using errcode='22023',message='ENCRYPTED_PAYLOAD_TOO_SHORT';
+ end if;
+
+ select i.* into v_interview
+ from public.research_interviews i
+ where i.id=p_interview_id
+ for update;
+ if not found then raise exception using errcode='P0002',message='INTERVIEW_NOT_FOUND'; end if;
+ if v_interview.enumerator_user_id<>v_actor
+   or not public.has_vdc_permission('collect_research',v_interview.vdc_id) then
+  raise exception using errcode='42501',message='INTERVIEW_NOT_ASSIGNED_TO_ACTOR';
+ end if;
+ if v_interview.status not in ('draft','returned') then
+  raise exception using errcode='55000',message='INTERVIEW_IS_LOCKED';
+ end if;
+ if not exists (
+  select 1 from public.research_questions q
+  where q.id=p_question_id and q.vdc_id=v_interview.vdc_id
+   and q.questionnaire_version_id=v_interview.questionnaire_version_id
+   and q.is_sensitive=true
+ ) then
+  raise exception using errcode='22023',message='SENSITIVE_QUESTION_REQUIRED';
+ end if;
+ if not public.research_question_is_visible(v_interview.id,p_question_id) then
+  raise exception using errcode='22023',message='SENSITIVE_QUESTION_NOT_VISIBLE_IN_ACTIVE_ROUTE';
+ end if;
+ if not exists (
+  select 1 from public.research_assignments a
+  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+  where a.id=v_interview.assignment_id and a.vdc_id=v_interview.vdc_id
+   and a.study_id=v_interview.study_id and a.assigned_to=v_actor
+   and a.status='active' and st.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+ ) then
+  raise exception using errcode='42501',message='ACTIVE_ASSIGNMENT_REQUIRED';
+ end if;
+
+ insert into public.research_sensitive_responses(
+  vdc_id,interview_id,questionnaire_version_id,question_id,
+  ciphertext,encryption_algorithm,key_version,consent_purpose,
+  consent_scope,consent_confirmed,consent_confirmed_at,captured_by,captured_at
+ ) values (
+  v_interview.vdc_id,v_interview.id,v_interview.questionnaire_version_id,p_question_id,
+  v_ciphertext,'AES-256-GCM',btrim(p_key_version),btrim(p_consent_purpose),
+  btrim(p_consent_scope),true,now(),v_actor,now()
+ )
+ on conflict (interview_id,question_id) do update
+ set ciphertext=excluded.ciphertext,
+     encryption_algorithm=excluded.encryption_algorithm,
+     key_version=excluded.key_version,
+     consent_purpose=excluded.consent_purpose,
+     consent_scope=excluded.consent_scope,
+     consent_confirmed=true,
+     consent_confirmed_at=now(),
+     captured_by=v_actor,
+     captured_at=now()
+ where public.research_sensitive_responses.captured_by=v_actor
+ returning id into v_response_id;
+
+ if v_response_id is null then
+  raise exception using errcode='42501',message='SENSITIVE_RESPONSE_UPDATE_NOT_AUTHORISED';
+ end if;
+
+ update public.research_interviews
+ set revision_number=revision_number+1,updated_at=now()
+ where id=v_interview.id and vdc_id=v_interview.vdc_id;
+ return v_response_id;
+end;
+$function$;
 
 create or replace function public.research_read_sensitive_response(
  p_sensitive_response_id uuid,
