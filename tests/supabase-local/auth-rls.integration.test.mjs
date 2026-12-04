@@ -48,7 +48,7 @@ function seedFixture(userA, userB) {
     insert into public.vdcs(id,name) values
       ('${vdcA}','Synthetic VDC A'), ('${vdcB}','Synthetic VDC B');
 
-    insert into public.research_test_user_permissions(user_id,vdc_id,permission_code)
+    insert into public.test_user_permissions(user_id,vdc_id,permission_code)
     values
       ('${userA.id}','${vdcA}','manage_research'),
       ('${userB.id}','${vdcB}','manage_research');
