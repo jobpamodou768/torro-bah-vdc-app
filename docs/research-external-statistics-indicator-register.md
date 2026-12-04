@@ -117,7 +117,39 @@ with `returned`, `rejected`, and `archived` side/final states as appropriate. Th
 
 A failed or unresolved item should result in a return for clarification or a context-only restriction, not an invented correction.
 
-## 7. Initial source candidates
+## 7. Statistical comparison safeguards
+
+Comparisons are a separate, controlled operation; matching indicator names alone is never enough.
+
+### Direct (same-period) comparisons
+
+An observation may be compared with another observation only when both are approved and all of the following match:
+- Stable indicator code and materially identical indicator definition. If definitions differ, a documented harmonisation decision is required before comparison.
+- Exact canonical unit and scale. Textual near-matches (for example, persons versus households, or percent versus proportion) are not interchangeable.
+- Geographic level and geographic identity. Compare a verified geographic code where available; otherwise require an exact normalized geography identity. A country total must never be compared as if it were a district or village value.
+- Reference-period type and exact start/end dates. A period label by itself is not enough.
+- Compatible evidence basis and target population. Census counts, administrative counts, probability-sample estimates and modelled estimates must not be silently treated as equivalent.
+
+If any field is missing or ambiguous, the comparison is blocked and the missing/incompatible field is recorded as the exclusion reason. The interface must not silently drop a record.
+
+### Time-series comparisons
+
+A trend is permitted only for a consistent indicator definition, canonical unit, geographic identity/level and target population. Each point retains its own reference-period start/end and evidence basis. Periods must be ordered and clearly shown; gaps, overlaps, changed methods, revised series and breaks in comparability must be flagged. A point-in-time stock, annual flow and multi-year survey estimate are not interchangeable merely because their dates overlap.
+
+### Local relevance and approval
+
+- Only approved observations may enter an official comparison.
+- `context_only` observations remain context and must never be relabelled as Torro Bah measurements.
+- `village_geography_verified` requires verified settlement-level identity; it does not make a different unit, period or method comparable.
+- Every excluded candidate receives a machine-readable reason and a human-readable explanation.
+- Comparison output preserves source references, revision identifiers, caveats and methodology notes.
+- A comparison is an analytical draft until separately reviewed and approved for the intended VDC report or proposal.
+
+### Conservative initial rule
+
+The first implementation should support strict same-period pairwise comparison only. Trend analysis, unit conversion, geographic roll-up/down and indicator harmonisation should remain disabled until separately specified, versioned and tested. Exact unit equality is safer than guessed conversions. No comparison may create a village-level estimate by allocating a district, regional or national total.
+
+## 8. Initial source candidates
 
 The free public data-source catalogue in `research-free-public-data-source-register-gambia.md` is the initial discovery list. Candidate sources include GBoS census and statistical releases, the GBoS Microdata Catalog, GDHS/MICS reports, UN SDG country profile, WHO country data and UNFPA publication pages. Each individual observation still requires its own exact source locator, release date, geography, methodology and access check.
 
