@@ -1436,3 +1436,61 @@ begin
   raise exception 'Small denominator or typed statistic was not fully suppressed';
  end if;
 end $typed_suppression_matrix_test$;
+
+-- Adversarial status-denominator matrix: each small status bucket must suppress
+-- the full denominator, and a zero-sized bucket must not trigger suppression.
+do $status_denominator_matrix_test$
+declare
+ v_key text;
+ v_data jsonb;
+ v_question jsonb;
+ v_keys text[] := array[
+  'not_applicable_n','dont_know_n','prefer_not_to_answer_n'
+ ];
+begin
+ foreach v_key in array v_keys loop
+  v_data:=public.research_suppress_calculated_aggregate_data(
+   jsonb_build_object('questions',jsonb_build_array(
+    jsonb_build_object(
+     'question_code','TEST-STATUS-SMALL','response_type','single_choice',
+     'eligible_n',10,'valid_n',8,'missing_n',0,
+     'not_applicable_n',0,'dont_know_n',0,'prefer_not_to_answer_n',0,
+     'results',jsonb_build_array(jsonb_build_object('count',8,'pct_of_valid',100))
+    )
+   )),5::smallint
+  );
+  v_data:=jsonb_set(v_data,'{questions,0}',jsonb_set(
+   v_data->'questions'->0,array[v_key],'2'::jsonb,true
+  ),true);
+  v_data:=public.research_suppress_calculated_aggregate_data(v_data,5::smallint);
+  v_question:=v_data->'questions'->0;
+  if v_question->'counts_suppressed' is distinct from 'true'::jsonb
+   or v_question->'eligible_n' is distinct from 'null'::jsonb
+   or v_question->'valid_n' is distinct from 'null'::jsonb
+   or v_question->'missing_n' is distinct from 'null'::jsonb
+   or v_question->'not_applicable_n' is distinct from 'null'::jsonb
+   or v_question->'dont_know_n' is distinct from 'null'::jsonb
+   or v_question->'prefer_not_to_answer_n' is distinct from 'null'::jsonb
+   or v_question->'results'->0->'count' is distinct from 'null'::jsonb then
+   raise exception 'Small status denominator % did not suppress all related counts',v_key;
+  end if;
+ end loop;
+
+ v_data:=public.research_suppress_calculated_aggregate_data(
+  jsonb_build_object('questions',jsonb_build_array(
+   jsonb_build_object(
+    'question_code','TEST-ZERO-STATUS','response_type','single_choice',
+    'eligible_n',10,'valid_n',10,'missing_n',0,
+    'not_applicable_n',0,'dont_know_n',0,'prefer_not_to_answer_n',0,
+    'results',jsonb_build_array(jsonb_build_object('count',10,'pct_of_valid',100))
+   )
+  )),5::smallint
+ );
+ v_question:=v_data->'questions'->0;
+ if v_question->'counts_suppressed' is distinct from 'false'::jsonb
+  or v_question->'eligible_n' is distinct from '10'::jsonb
+  or v_question->'valid_n' is distinct from '10'::jsonb
+  or v_question->'results'->0->'count' is distinct from '10'::jsonb then
+  raise exception 'Zero-sized status buckets incorrectly triggered suppression';
+ end if;
+end $status_denominator_matrix_test$;
