@@ -17,15 +17,15 @@ begin
   if v_count <> 32 then raise exception 'Expected 32 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 37 then raise exception 'Expected 37 research functions, found %', v_count; end if;
+  if v_count <> 40 then raise exception 'Expected 40 research functions, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 37 then raise exception 'Expected empty search_path on all 37 research functions, found %', v_count; end if;
+  if v_count <> 40 then raise exception 'Expected empty search_path on all 40 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 35 then raise exception 'Expected 35 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 38 then raise exception 'Expected 38 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if has_table_privilege('authenticated','public.research_respondents_private','SELECT')
      or has_table_privilege('authenticated','public.research_sensitive_responses','SELECT') then
     raise exception 'Authenticated role has direct read access to a private research table';
