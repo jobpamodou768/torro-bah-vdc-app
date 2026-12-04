@@ -433,6 +433,12 @@ begin
   if tg_op='INSERT' or tg_op='UPDATE' then
    v_new_version_id := (to_jsonb(new)->>'questionnaire_version_id')::uuid;
   end if;
+  -- Lock the parent version so publication cannot race a child insert/update.
+  perform 1
+  from public.research_questionnaire_versions qv
+  where qv.id in (v_old_version_id,v_new_version_id)
+  order by qv.id
+  for share;
   if exists (
    select 1 from public.research_questionnaire_versions qv
    where qv.status='published'
