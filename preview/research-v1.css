@@ -72,3 +72,12 @@
 .research-study-date-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .research-preview-check{width:100%;min-height:42px;border:0;border-radius:9px;background:var(--vdc-primary);color:#fff;font:inherit;font-weight:650;padding:9px}
 #researchStudyPreviewResult{white-space:normal}
+
+
+.research-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.research-source-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+.research-source-card strong{font-size:13px;line-height:1.4}
+.research-source-card p{font-size:12px;line-height:1.5;color:var(--muted);margin:0;flex:1}
+.research-source-card span{display:inline-block;border-radius:999px;background:#edf3ee;color:#355b43;padding:5px 8px;font-size:11px;font-weight:650}
+.research-source-card a{font-size:12px;font-weight:650;color:var(--vdc-primary);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){.research-source-grid{grid-template-columns:1fr}}
