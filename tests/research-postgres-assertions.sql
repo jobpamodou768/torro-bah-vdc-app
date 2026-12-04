@@ -120,7 +120,7 @@ insert into public.research_questionnaires(
   '10000000-0000-4000-8000-000000000001'
 );
 
-do $
+do $$
 begin
   begin
     insert into public.research_study_instruments(
@@ -135,7 +135,7 @@ begin
   exception when foreign_key_violation then
     null;
   end;
-end $;
+end $$;
 
 insert into public.research_questions(
   id,vdc_id,questionnaire_version_id,question_code,question_text,response_type,is_required
@@ -176,7 +176,7 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
 select set_config('app.test_allow_permissions','on',false);
 select set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',false);
-do $
+do $$
 declare
   v_interview_id uuid;
   v_saved integer;
