@@ -9,6 +9,8 @@ returns uuid language sql stable
 as $function$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $function$;
+grant usage on schema auth to anon, authenticated;
+grant execute on function auth.uid() to anon, authenticated;
 create table if not exists public.vdcs (id uuid primary key);
 create table if not exists public.permissions (
   permission_code text primary key,
