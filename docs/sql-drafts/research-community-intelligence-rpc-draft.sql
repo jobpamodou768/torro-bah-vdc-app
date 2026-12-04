@@ -281,6 +281,170 @@ begin
 end;
 $function$;
 
+-- Server-authoritative conditional rule evaluator.
+create or replace function public.research_rule_matches(
+ p_interview_id uuid, p_source_question_id uuid, p_operator text, p_comparison_value jsonb
+)
+returns boolean
+language plpgsql
+security definer
+stable
+set search_path = ''
+as $function$
+declare
+ v_status text;
+ v_answer jsonb;
+ v_text text;
+ v_comparison_text text;
+begin
+ select r.answer_status,r.answer_value into v_status,v_answer
+ from public.research_responses r
+ where r.interview_id=p_interview_id and r.question_id=p_source_question_id;
+ if p_operator='answered' then
+  return v_status='answered' and v_answer is not null;
+ elsif p_operator='not_answered' then
+  return v_status is distinct from 'answered' or v_answer is null;
+ elsif v_status is distinct from 'answered' or v_answer is null then
+  return false;
+ end if;
+ case p_operator
+  when 'equals' then return v_answer=p_comparison_value;
+  when 'not_equals' then return v_answer<>p_comparison_value;
+  when 'contains' then
+   if jsonb_typeof(v_answer)='array' then return v_answer @> jsonb_build_array(p_comparison_value); end if;
+   if jsonb_typeof(v_answer)='string' and jsonb_typeof(p_comparison_value)='string' then
+    v_text := v_answer #>> '{}'; v_comparison_text := p_comparison_value #>> '{}';
+    return strpos(v_text,v_comparison_text)>0;
+   end if;
+   return false;
+  when 'not_contains' then
+   if jsonb_typeof(v_answer)='array' then return not (v_answer @> jsonb_build_array(p_comparison_value)); end if;
+   if jsonb_typeof(v_answer)='string' and jsonb_typeof(p_comparison_value)='string' then
+    v_text := v_answer #>> '{}'; v_comparison_text := p_comparison_value #>> '{}';
+    return strpos(v_text,v_comparison_text)=0;
+   end if;
+   return false;
+  when 'greater_than' then
+   if jsonb_typeof(v_answer)='number' and jsonb_typeof(p_comparison_value)='number' then
+    return (v_answer #>> '{}')::numeric > (p_comparison_value #>> '{}')::numeric;
+   end if;
+   return false;
+  when 'less_than' then
+   if jsonb_typeof(v_answer)='number' and jsonb_typeof(p_comparison_value)='number' then
+    return (v_answer #>> '{}')::numeric < (p_comparison_value #>> '{}')::numeric;
+   end if;
+   return false;
+  else return false;
+ end case;
+end;
+$function$;
+
+create or replace function public.research_question_is_required_visible(
+ p_interview_id uuid, p_question_id uuid
+)
+returns boolean
+language sql
+security definer
+stable
+set search_path = ''
+as $function$
+ select exists (
+  select 1 from public.research_interviews i
+  join public.research_questions q
+   on q.vdc_id=i.vdc_id and q.questionnaire_version_id=i.questionnaire_version_id
+  where i.id=p_interview_id and q.id=p_question_id
+   and not q.is_sensitive
+   and not exists (
+    select 1 from public.research_question_rules rule
+    where rule.vdc_id=i.vdc_id and rule.questionnaire_version_id=i.questionnaire_version_id
+     and rule.target_question_id=q.id and rule.rule_type='hide'
+     and public.research_rule_matches(i.id,rule.source_question_id,rule.operator,rule.comparison_value)
+   )
+   and (
+    not exists (
+     select 1 from public.research_question_rules rule
+     where rule.vdc_id=i.vdc_id and rule.questionnaire_version_id=i.questionnaire_version_id
+      and rule.target_question_id=q.id and rule.rule_type in ('show','follow_up')
+    )
+    or exists (
+     select 1 from public.research_question_rules rule
+     where rule.vdc_id=i.vdc_id and rule.questionnaire_version_id=i.questionnaire_version_id
+      and rule.target_question_id=q.id and rule.rule_type in ('show','follow_up')
+      and public.research_rule_matches(i.id,rule.source_question_id,rule.operator,rule.comparison_value)
+    )
+   )
+   and (
+    q.is_required
+    or exists (
+     select 1 from public.research_question_rules rule
+     where rule.vdc_id=i.vdc_id and rule.questionnaire_version_id=i.questionnaire_version_id
+      and rule.target_question_id=q.id and rule.rule_type='require'
+      and public.research_rule_matches(i.id,rule.source_question_id,rule.operator,rule.comparison_value)
+    )
+   )
+ );
+$function$;
+
+create or replace function public.research_get_question_states(p_interview_id uuid)
+returns table(question_id uuid,is_visible boolean,is_required boolean,skip_to_question_id uuid)
+language plpgsql
+security definer
+stable
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_interview public.research_interviews%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select i.* into v_interview from public.research_interviews i where i.id=p_interview_id;
+ if not found then raise exception using errcode='P0002',message='INTERVIEW_NOT_FOUND'; end if;
+ if not ((v_interview.enumerator_user_id=v_actor and public.has_vdc_permission('collect_research',v_interview.vdc_id))
+   or public.has_vdc_permission('review_research',v_interview.vdc_id)) then
+  raise exception using errcode='42501',message='QUESTION_ROUTE_NOT_AUTHORISED';
+ end if;
+ return query
+ select q.id,
+  (
+   not exists (
+    select 1 from public.research_question_rules rule
+    where rule.vdc_id=q.vdc_id and rule.questionnaire_version_id=q.questionnaire_version_id
+     and rule.target_question_id=q.id and rule.rule_type='hide'
+     and public.research_rule_matches(v_interview.id,rule.source_question_id,rule.operator,rule.comparison_value)
+   )
+   and (
+    not exists (
+     select 1 from public.research_question_rules rule
+     where rule.vdc_id=q.vdc_id and rule.questionnaire_version_id=q.questionnaire_version_id
+      and rule.target_question_id=q.id and rule.rule_type in ('show','follow_up')
+    )
+    or exists (
+     select 1 from public.research_question_rules rule
+     where rule.vdc_id=q.vdc_id and rule.questionnaire_version_id=q.questionnaire_version_id
+      and rule.target_question_id=q.id and rule.rule_type in ('show','follow_up')
+      and public.research_rule_matches(v_interview.id,rule.source_question_id,rule.operator,rule.comparison_value)
+    )
+   )
+  ) as is_visible,
+  public.research_question_is_required_visible(v_interview.id,q.id) as is_required,
+  (
+   select rule.target_question_id
+   from public.research_question_rules rule
+   join public.research_questions target
+    on target.id=rule.target_question_id and target.vdc_id=rule.vdc_id
+     and target.questionnaire_version_id=rule.questionnaire_version_id
+   where rule.vdc_id=q.vdc_id and rule.questionnaire_version_id=q.questionnaire_version_id
+    and rule.source_question_id=q.id and rule.rule_type='skip_to'
+    and public.research_rule_matches(v_interview.id,rule.source_question_id,rule.operator,rule.comparison_value)
+   order by target.display_order,target.id limit 1
+  ) as skip_to_question_id
+ from public.research_questions q
+ where q.vdc_id=v_interview.vdc_id
+  and q.questionnaire_version_id=v_interview.questionnaire_version_id
+ order by q.display_order,q.id;
+end;
+$function$;
+
 -- Submit a complete interview. Conditional-rule evaluation is a required follow-up;
 -- this initial draft conservatively checks every required question in the version.
 create or replace function public.research_submit_interview(
@@ -346,7 +510,7 @@ begin
   select 1 from public.research_questions q
   where q.vdc_id=v_interview.vdc_id
    and q.questionnaire_version_id=v_interview.questionnaire_version_id
-   and q.is_required=true and q.is_sensitive=false
+   and public.research_question_is_required_visible(v_interview.id,q.id)
    and not exists (
     select 1 from public.research_responses r
     where r.interview_id=v_interview.id and r.vdc_id=v_interview.vdc_id
@@ -672,6 +836,11 @@ begin
   v_response.consent_purpose,v_response.consent_scope;
 end;
 $function$;
+
+revoke execute on function public.research_rule_matches(uuid,uuid,text,jsonb) from public, anon;
+revoke execute on function public.research_question_is_required_visible(uuid,uuid) from public, anon;
+revoke execute on function public.research_get_question_states(uuid) from public, anon;
+grant execute on function public.research_get_question_states(uuid) to authenticated;
 
 -- Restrict all workflow RPCs to authenticated callers; the functions still perform
 -- explicit permission and ownership checks for every request.
