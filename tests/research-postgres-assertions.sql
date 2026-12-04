@@ -952,19 +952,23 @@ begin
   if length(coalesce(v_calculated_data->>'source_data_fingerprint',''))<>32 then
     raise exception 'Calculator source fingerprint is missing or malformed';
   end if;
+  -- One verified interview is below the mandatory disclosure floor of five.
+  -- The trigger must suppress all small counts and numeric summaries before storage.
   if jsonb_array_length(v_calculated_data->'questions')<>3
     or v_calculated_data->'questions'->0->>'question_code'<>'TEST-AGE'
-    or (v_calculated_data->'questions'->0->>'eligible_n')::integer<>1
-    or (v_calculated_data->'questions'->0->>'valid_n')::integer<>1
-    or (v_calculated_data->'questions'->0->'results'->>'mean')::numeric<>35
-    or (v_calculated_data->'questions'->0->'results'->>'median')::numeric<>35
+    or v_calculated_data->'questions'->0->'counts_suppressed' is distinct from 'true'::jsonb
+    or v_calculated_data->'questions'->0->'eligible_n' is distinct from 'null'::jsonb
+    or v_calculated_data->'questions'->0->'valid_n' is distinct from 'null'::jsonb
+    or v_calculated_data->'questions'->0->'results'->'suppressed' is distinct from 'true'::jsonb
+    or v_calculated_data->'questions'->0->'results'->'mean' is distinct from 'null'::jsonb
+    or v_calculated_data->'questions'->0->'results'->'median' is distinct from 'null'::jsonb
     or v_calculated_data->'questions'->1->>'question_code'<>'TEST-ANSWER'
-    or (v_calculated_data->'questions'->1->>'eligible_n')::integer<>1
-    or (v_calculated_data->'questions'->1->>'valid_n')::integer<>1
-    or (v_calculated_data->'questions'->1->>'missing_n')::integer<>0
+    or v_calculated_data->'questions'->1->'counts_suppressed' is distinct from 'true'::jsonb
+    or v_calculated_data->'questions'->1->'eligible_n' is distinct from 'null'::jsonb
     or v_calculated_data->'questions'->2->>'question_code'<>'TEST-HIDDEN'
-    or (v_calculated_data->'questions'->2->>'eligible_n')::integer<>0 then
-    raise exception 'Calculator numeric statistics or conditional denominator are incorrect';
+    or (v_calculated_data->'questions'->2->>'eligible_n')::integer<>0
+    or v_calculated_data->'questions'->2->'counts_suppressed' is distinct from 'false'::jsonb then
+    raise exception 'Calculator small-cell suppression or conditional denominator is incorrect';
   end if;
   if v_calculated_data::text like '%sensitive%' then
     raise exception 'Calculator output unexpectedly includes sensitive question material';
