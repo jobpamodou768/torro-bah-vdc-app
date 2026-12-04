@@ -422,6 +422,10 @@ begin
   if old.status='published' or old.immutable_at is not null then
    raise exception using errcode='55000', message='PUBLISHED_QUESTIONNAIRE_VERSION_IMMUTABLE';
   end if;
+  if new.status='published'
+    and current_setting('app.research_publish_authorized',true) is distinct from 'on' then
+   raise exception using errcode='42501', message='PUBLISH_THROUGH_VALIDATED_WORKFLOW_ONLY';
+  end if;
  else
   if tg_op='UPDATE' or tg_op='DELETE' then
    v_old_version_id := (to_jsonb(old)->>'questionnaire_version_id')::uuid;
