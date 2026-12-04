@@ -194,7 +194,13 @@ create table public.research_respondents_private (
  consent_method text,
  consent_purpose text,
  consent_scope text,
+ consent_withdrawn_at timestamptz,
+ consent_withdrawal_reason text,
+ consent_withdrawn_by uuid references auth.users(id) on delete restrict,
  retention_review_at date,
+ anonymised_at timestamptz,
+ anonymisation_reason text,
+ anonymised_by uuid references auth.users(id) on delete restrict,
  created_by uuid not null references auth.users(id) on delete restrict,
  created_at timestamptz not null default now(),
  unique (id, vdc_id),
@@ -208,6 +214,12 @@ create table public.research_respondents_private (
   and nullif(btrim(coalesce(consent_method,'')),'') is not null
   and nullif(btrim(coalesce(consent_purpose,'')),'') is not null
   and nullif(btrim(coalesce(consent_scope,'')),'') is not null)),
+ check ((consent_withdrawn_at is null and consent_withdrawal_reason is null and consent_withdrawn_by is null)
+  or (consent_withdrawn_at is not null and nullif(btrim(coalesce(consent_withdrawal_reason,'')),'') is not null
+   and consent_withdrawn_by is not null and consent_recorded=false)),
+ check ((anonymised_at is null and anonymisation_reason is null and anonymised_by is null)
+  or (anonymised_at is not null and nullif(btrim(coalesce(anonymisation_reason,'')),'') is not null
+   and anonymised_by is not null and consent_recorded=false and identity_ciphertext is null)),
  check ((identity_ciphertext is null and identity_encryption_algorithm is null and identity_key_version is null)
   or (identity_ciphertext is not null and identity_encryption_algorithm='AES-256-GCM'
    and nullif(btrim(coalesce(identity_key_version,'')),'') is not null
@@ -442,7 +454,10 @@ create table public.research_access_events (
  id uuid primary key default gen_random_uuid(),
  vdc_id uuid not null,
  actor_user_id uuid not null references auth.users(id) on delete restrict,
- action text not null check (action in ('view_identity','view_interview','view_sensitive_response','export','denied')),
+ action text not null check (action in (
+  'view_identity','view_interview','view_sensitive_response','export','denied',
+  'consent_withdrawal','retention_schedule','identity_anonymisation'
+  )),
  target_table text not null,
  target_record_id uuid,
  purpose text,
