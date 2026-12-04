@@ -43,15 +43,34 @@ async function rest(path, { token, method = "GET", body } = {}) {
   });
 }
 
-function seedFixture(userA, userB) {
+function seedFixture(userA, userB, userC) {
   const sql = `
     insert into public.vdcs(id,name) values
       ('${vdcA}','Synthetic VDC A'), ('${vdcB}','Synthetic VDC B');
 
-    insert into public.test_user_permissions(user_id,vdc_id,permission_code)
+    insert into public.roles(id,role_code,role_name,is_active)
+    values ('99999999-9999-4999-8999-999999999999','test_research_manager','Synthetic Research Manager',true);
+
+    insert into public.members(id,full_name,status,user_id,vdc_id)
     values
-      ('${userA.id}','${vdcA}','manage_research'),
-      ('${userB.id}','${vdcB}','manage_research');
+      ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','Synthetic User A','approved','${userA.id}','${vdcA}'),
+      ('ffffffff-ffff-4fff-8fff-ffffffffffff','Synthetic User B','approved','${userB.id}','${vdcB}'),
+      ('11111111-1111-4111-8111-111111111111','Synthetic User C','approved','${userC.id}','${vdcA}');
+
+    insert into public.user_accounts(id,member_id,account_status)
+    values
+      ('${userA.id}','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','active'),
+      ('${userB.id}','ffffffff-ffff-4fff-8fff-ffffffffffff','active'),
+      ('${userC.id}','11111111-1111-4111-8111-111111111111','active');
+
+    insert into public.role_permissions(role_id,permission_id)
+    select '99999999-9999-4999-8999-999999999999',id
+    from public.permissions where permission_code='manage_research';
+
+    insert into public.member_role_assignments(id,member_id,role_id,start_date,is_active,vdc_id)
+    values
+      ('12121212-1212-4121-8121-121212121212','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
+      ('13131313-1313-4131-8131-131313131313','ffffffff-ffff-4fff-8fff-ffffffffffff','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcB}');
 
     insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
     values
@@ -79,7 +98,7 @@ test("local GoTrue issues real Auth users and JWTs", async () => {
   userC = await createUser("no-permission");
   assert.notEqual(userA.id, userB.id);
   assert.notEqual(userB.id, userC.id);
-  seedFixture(userA, userB);
+  seedFixture(userA, userB, userC);
 });
 
 test("PostgREST enforces VDC row isolation for authenticated users", async () => {
