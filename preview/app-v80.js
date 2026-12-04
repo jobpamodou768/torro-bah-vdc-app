@@ -2029,7 +2029,7 @@ async function loadFinanceTransactions() {
     if (section) section.hidden = false;
     list.innerHTML = "";
     message.textContent = "Restricted area: the income and expenditure register is available to authorised finance officers, final approvers and the Auditor. Your payment-request verification duties remain available under Payment requests.";
-    // Temporary diagnostic is restricted to the designated Preview test account.
+    // Temporary diagnostic is available to signed-in Preview test accounts.
     // It reports identifiers and RPC outcomes only; never expose access/refresh tokens.
     if (currentUser?.id) {
       let authenticatedUserId = "unavailable";
