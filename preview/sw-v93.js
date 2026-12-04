@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "torro-bah-vdc-preview-";
-const CACHE = CACHE_PREFIX + "v99";
+const CACHE = CACHE_PREFIX + "v100";
 const FILES = ["./", "./index.html", "./styles-v60.css", "./app-v79.js", "./config-v51.js", "./qrcode-generator.js", "./qr-canvas-adapter.js", "./manifest.webmanifest", "./assets/torro-bah-vdc-icon.svg"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
