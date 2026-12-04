@@ -408,6 +408,7 @@ as $function$
 declare
  v_actor uuid := (select auth.uid());
  v_respondent public.research_respondents_private%rowtype;
+ v_interview record;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
  if nullif(btrim(coalesce(p_reason,'')),'') is null then
