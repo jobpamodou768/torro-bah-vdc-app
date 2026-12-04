@@ -1,0 +1,20 @@
+-- Disposable PostgreSQL compatibility harness only.
+-- Not a replacement for Supabase Auth, RLS or production permission integration.
+do $$ begin create role anon nologin; exception when duplicate_object then null; end $$;
+do $$ begin create role authenticated nologin; exception when duplicate_object then null; end $$;
+create schema if not exists auth;
+create table if not exists auth.users (id uuid primary key);
+create or replace function auth.uid()
+returns uuid language sql stable
+as $function$
+  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+$function$;
+create table if not exists public.vdcs (id uuid primary key);
+create table if not exists public.permissions (
+  permission_code text primary key,
+  permission_name text not null,
+  description text
+);
+create or replace function public.has_vdc_permission(text, uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $function$ select false $function$;
