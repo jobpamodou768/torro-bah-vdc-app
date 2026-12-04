@@ -168,7 +168,16 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
        'How many cattle does this synthetic household own?','integer',false,false,null,2),
       ('d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4','${vdcA}',
        'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','SENSITIVE_NOTE',
-       'Synthetic sensitive note excluded from statistics','short_text',false,true,'Synthetic privacy exclusion test',3);
+       'Synthetic sensitive note excluded from statistics','short_text',false,true,'Synthetic privacy exclusion test',3),
+      ('d5d5d5d5-d5d5-45d5-85d5-d5d5d5d5d5d5','${vdcA}',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','FOLLOW_UP',
+       'Synthetic follow-up question','short_text',false,false,null,4),
+      ('d6d6d6d6-d6d6-46d6-86d6-d6d6d6d6d6d6','${vdcA}',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','HIDE_RULE',
+       'Synthetic hide-rule question','short_text',false,false,null,5),
+      ('d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7','${vdcA}',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','SKIP_TARGET',
+       'Synthetic skip destination question','short_text',false,false,null,6);
 
     insert into public.research_question_rules(
       vdc_id,questionnaire_version_id,source_question_id,target_question_id,
@@ -179,7 +188,16 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
        'show','equals','true'::jsonb),
       ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
        'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3',
-       'require','equals','true'::jsonb);
+       'require','equals','true'::jsonb),
+      ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d5d5d5d5-d5d5-45d5-85d5-d5d5d5d5d5d5',
+       'follow_up','equals','true'::jsonb),
+      ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d6d6d6d6-d6d6-46d6-86d6-d6d6d6d6d6d6',
+       'hide','equals','false'::jsonb),
+      ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7',
+       'skip_to','equals','true'::jsonb);
 
     insert into public.research_study_instruments(
       vdc_id,study_id,questionnaire_id,questionnaire_version_id,is_required
@@ -332,6 +350,37 @@ test("manager publishes the validated synthetic questionnaire version through it
   });
   assert.equal(response.status, 200);
   assert.equal(await response.json(), "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1");
+});
+
+
+test("show, follow_up, hide and skip_to rules produce correct route states", async () => {
+  const hiddenResponse = await rest("rpc/research_get_question_states", {
+    token: userA.token,
+    method: "POST",
+    body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1" }
+  });
+  assert.equal(hiddenResponse.status, 200);
+  const hiddenStates = await hiddenResponse.json();
+  const hiddenById = Object.fromEntries(hiddenStates.map(row => [row.question_id, row]));
+  assert.equal(hiddenById["d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3"].is_visible, false);
+  assert.equal(hiddenById["d5d5d5d5-d5d5-45d5-85d5-d5d5d5d5d5d5"].is_visible, false);
+  assert.equal(hiddenById["d6d6d6d6-d6d6-46d6-86d6-d6d6d6d6d6d6"].is_visible, false);
+  assert.equal(hiddenById["d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7"].is_visible, true);
+  assert.equal(hiddenById["d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2"].skip_to_question_id, null);
+
+  const visibleResponse = await rest("rpc/research_get_question_states", {
+    token: userA.token,
+    method: "POST",
+    body: { p_interview_id: "f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2" }
+  });
+  assert.equal(visibleResponse.status, 200);
+  const visibleStates = await visibleResponse.json();
+  const visibleById = Object.fromEntries(visibleStates.map(row => [row.question_id, row]));
+  assert.equal(visibleById["d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3"].is_visible, true);
+  assert.equal(visibleById["d5d5d5d5-d5d5-45d5-85d5-d5d5d5d5d5d5"].is_visible, true);
+  assert.equal(visibleById["d6d6d6d6-d6d6-46d6-86d6-d6d6d6d6d6d6"].is_visible, true);
+  assert.equal(visibleById["d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7"].is_visible, true);
+  assert.equal(visibleById["d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2"].skip_to_question_id, "d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7");
 });
 
 test("PostgREST enforces VDC row isolation for authenticated users", async () => {
@@ -592,7 +641,7 @@ test("duplicate interview submission is rejected without duplicating eligibility
     body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1", p_expected_revision: 1 }
   });
   assert.equal(response.ok, false);
-  assert.equal(querySql("select count(*) from public.research_question_exposures where interview_id='f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1'"), "2");
+  assert.equal(querySql("select count(*) from public.research_question_exposures where interview_id='f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1'"), "5");
 });
 
 test("eligibility capture failure rolls back interview submission and ledger writes", async () => {
