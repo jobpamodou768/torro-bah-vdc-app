@@ -1,0 +1,129 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const schemaPath = new URL("../docs/sql-drafts/research-community-intelligence-schema-draft.sql", import.meta.url);
+const rpcPath = new URL("../docs/sql-drafts/research-community-intelligence-rpc-draft.sql", import.meta.url);
+const schema = await readFile(schemaPath, "utf8");
+const rpc = await readFile(rpcPath, "utf8");
+const compact = (sql) => sql.replace(/--[^\n]*/g, " ").replace(/\s+/g, " ").toLowerCase();
+
+const expectedTables = [
+  "research_studies", "research_questionnaires", "research_questionnaire_versions",
+  "research_study_instruments", "research_questions", "research_question_options",
+  "research_question_rules", "research_assignments", "research_respondents_private",
+  "research_interviews", "research_responses", "research_sensitive_responses",
+  "research_response_batches", "research_review_events", "research_findings",
+  "research_finding_events", "research_aggregate_snapshots", "research_snapshot_events",
+  "research_access_events"
+];
+const internalHelpers = new Set([
+  "research_rule_matches", "research_question_is_visible",
+  "research_question_is_required_visible", "research_validate_response_value"
+]);
+
+function declarations(sql, pattern) {
+  return [...sql.matchAll(pattern)].map((match) => match[1]);
+}
+
+test("schema defines exactly the approved 19 research tables", () => {
+  const names = declarations(schema, /create\s+table\s+public\.([a-z0-9_]+)/gi);
+  assert.equal(names.length, expectedTables.length, "unexpected table count");
+  assert.deepEqual([...names].sort(), [...expectedTables].sort());
+  assert.equal(new Set(names).size, names.length, "duplicate table declaration");
+});
+
+test("row-level security is enabled for every research table", () => {
+  const sql = compact(schema);
+  for (const table of expectedTables) {
+    assert.match(sql, new RegExp("alter table public\\." + table + "\\s+enable row level security"),
+      `RLS is not enabled on ${table}`);
+  }
+  assert.equal((sql.match(/create policy /g) || []).length, 32,
+    "policy count changed; inspect the policy coverage before updating this guard");
+});
+
+test("private identity and sensitive-response tables have no direct grants", () => {
+  const sql = compact(schema);
+  for (const table of ["research_respondents_private", "research_sensitive_responses"]) {
+    assert.doesNotMatch(sql, new RegExp("grant [^;]* on public\\." + table + "\\b"),
+      `direct table grant found for ${table}`);
+  }
+  assert.match(sql, /no direct grants on research_respondents_private/);
+  assert.match(sql, /no direct grants or read policy/);
+});
+
+test("interview and response lifecycle tables are read-only by direct authenticated grants", () => {
+  const sql = compact(schema);
+  for (const table of ["research_interviews", "research_responses"]) {
+    const grants = [...sql.matchAll(new RegExp("grant ([^;]+?) on public\\." + table + "(?=,| to authenticated)", "g"))]
+      .map((m) => m[1].trim());
+    assert.ok(grants.length > 0, `missing explicit read grant for ${table}`);
+    assert.ok(grants.every((privilege) => privilege === "select"),
+      `unexpected direct write privilege on ${table}: ${grants.join(", ")}`);
+  }
+});
+
+test("schema and RPC drafts each have one balanced transaction", () => {
+  for (const [name, sql] of [["schema", schema], ["RPC", rpc]]) {
+    assert.equal((sql.match(/\bbegin\s*;/gi) || []).length, 1, `${name} BEGIN count`);
+    assert.equal((sql.match(/\bcommit\s*;/gi) || []).length, 1, `${name} COMMIT count`);
+  }
+});
+
+test("all 34 RPC functions are SECURITY DEFINER with an empty search_path", () => {
+  const starts = [...rpc.matchAll(/create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)/gi)];
+  assert.equal(starts.length, 34, "RPC function count changed");
+  for (const start of starts) {
+    const end = rpc.indexOf("as $function$", start.index);
+    assert.notEqual(end, -1, `function body marker missing for ${start[1]}`);
+    const header = rpc.slice(start.index, end).toLowerCase();
+    assert.match(header, /security\s+definer/, `${start[1]} is not SECURITY DEFINER`);
+    assert.match(header, /set\s+search_path\s*=\s*''/, `${start[1]} lacks empty search_path`);
+  }
+});
+
+test("every RPC is revoked from PUBLIC and anon", () => {
+  const sql = compact(rpc);
+  const names = declarations(rpc, /create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)/gi);
+  for (const name of names) {
+    assert.match(sql, new RegExp("revoke execute on function public\\." + name + "\\("),
+      `missing EXECUTE revoke for ${name}`);
+  }
+});
+
+test("only intended public RPCs are executable by authenticated; helper RPCs stay private", () => {
+  const sql = compact(rpc);
+  const names = declarations(rpc, /create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)/gi);
+  const granted = new Set([...sql.matchAll(/grant execute on function public\.([a-z0-9_]+)\(/g)].map((m) => m[1]));
+  for (const name of names) {
+    if (internalHelpers.has(name)) {
+      assert.equal(granted.has(name), false, `internal helper ${name} must not be granted to authenticated`);
+    } else {
+      assert.equal(granted.has(name), true, `authenticated EXECUTE grant missing for ${name}`);
+    }
+  }
+  assert.equal(granted.size, names.length - internalHelpers.size,
+    "unexpected authenticated RPC grant or duplicate function name");
+});
+
+test("research SQL does not assign new permissions to VDC roles", () => {
+  assert.doesNotMatch(compact(schema), /insert\s+into\s+public\.role_permissions/);
+  assert.doesNotMatch(compact(rpc), /insert\s+into\s+public\.role_permissions/);
+});
+
+test("sensitive reads require a purpose and append an access event", () => {
+  const sql = compact(rpc);
+  const start = sql.indexOf("create or replace function public.research_read_sensitive_response");
+  assert.notEqual(start, -1);
+  const end = sql.indexOf("as $function$", start);
+  const next = sql.indexOf("$function$;", end);
+  const body = sql.slice(end, next);
+  assert.match(body, /access_purpose_required/);
+  assert.match(body, /insert into public\.research_access_events/);
+  assert.match(body, /view_restricted_research/);
+});
+
+test("draft explicitly documents that aggregate cells are validated, not calculated from raw responses", () => {
+  assert.match(compact(rpc), /current snapshot rpc?s? validate supplied cells only/);
+});
