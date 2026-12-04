@@ -379,12 +379,29 @@ declare
   v_status text;
   v_count integer;
 begin
+  begin
+    perform public.research_create_private_respondent(
+      '20000000-0000-4000-8000-000000000002',
+      (select id from public.research_studies where study_code='RUNTIME-TEST'),
+      '50000000-0000-4000-8000-000000000005',
+      '71000000-0000-4000-8000-000000000071','individual',
+      'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      'test-key-v1','verbal','synthetic test only','withdrawal test scope',
+      'Altered wording must not be accepted'
+    );
+    raise exception 'Private respondent accepted consent wording different from the published version';
+  exception when invalid_parameter_value then
+    null;
+  end;
+
   v_withdraw_key := public.research_create_private_respondent(
     '20000000-0000-4000-8000-000000000002',
     (select id from public.research_studies where study_code='RUNTIME-TEST'),
+    '50000000-0000-4000-8000-000000000005',
     '71000000-0000-4000-8000-000000000071','individual',
     'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-    'test-key-v1','verbal','synthetic test only','withdrawal test scope'
+    'test-key-v1','verbal','synthetic test only','withdrawal test scope',
+    'Synthetic test consent text'
   );
 
   v_withdraw_interview := public.research_create_interview(
@@ -440,9 +457,11 @@ begin
   v_retention_key := public.research_create_private_respondent(
     '20000000-0000-4000-8000-000000000002',
     (select id from public.research_studies where study_code='RUNTIME-TEST'),
+    '50000000-0000-4000-8000-000000000005',
     '74000000-0000-4000-8000-000000000074','household',
     'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
-    'test-key-v1','written','synthetic test only','retention test scope'
+    'test-key-v1','written','synthetic test only','retention test scope',
+    'Synthetic test consent text'
   );
   v_old_key := v_retention_key;
 
