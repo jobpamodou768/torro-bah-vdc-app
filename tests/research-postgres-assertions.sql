@@ -362,6 +362,139 @@ begin
 end $$;
 reset role;
 
+-- Exercise consent withdrawal, scheduled retention and irreversible identity anonymisation.
+set role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+select set_config('app.test_allowed_permissions','collect_research',false);
+select set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',false);
+do $
+declare
+  v_withdraw_key uuid;
+  v_retention_key uuid;
+  v_withdraw_interview uuid;
+  v_retention_interview uuid;
+  v_respondent_id uuid;
+  v_old_client_id uuid;
+  v_old_key uuid;
+  v_status text;
+  v_count integer;
+begin
+  v_withdraw_key := public.research_create_private_respondent(
+    '20000000-0000-4000-8000-000000000002',
+    (select id from public.research_studies where study_code='RUNTIME-TEST'),
+    '71000000-0000-4000-8000-000000000071','individual',
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+    'test-key-v1','verbal','synthetic test only','withdrawal test scope'
+  );
+
+  v_withdraw_interview := public.research_create_interview(
+    '20000000-0000-4000-8000-000000000002',
+    (select id from public.research_studies where study_code='RUNTIME-TEST'),
+    '50000000-0000-4000-8000-000000000005',
+    (select id from public.research_assignments where assigned_to='10000000-0000-4000-8000-000000000001' limit 1),
+    'individual',array['test']::text[],
+    '72000000-0000-4000-8000-000000000072',true,'verbal',v_withdraw_key
+  );
+
+  perform * from public.research_save_response_batch(
+    v_withdraw_interview,1,'73000000-0000-4000-8000-000000000073',
+    jsonb_build_array(jsonb_build_object(
+      'question_id','60000000-0000-4000-8000-000000000006',
+      'answer_status','answered','answer_value','synthetic withdrawable answer'
+    ))
+  );
+  perform public.research_save_sensitive_response(
+    v_withdraw_interview,'61000000-0000-4000-8000-000000000016',
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+    'test-key-v1','synthetic test only','withdrawal test scope',true
+  );
+
+  v_status := public.research_withdraw_respondent_consent(
+    '20000000-0000-4000-8000-000000000002',v_withdraw_key,
+    'Synthetic test participant withdrew consent'
+  );
+  if v_status<>'withdrawn' then raise exception 'Consent withdrawal did not complete'; end if;
+
+  select count(*) into v_count from public.research_respondents_private
+  where respondent_key=v_withdraw_key and consent_recorded=false
+    and identity_ciphertext is null and consent_withdrawn_at is not null;
+  if v_count<>1 then raise exception 'Consent withdrawal did not erase identity ciphertext and record withdrawal'; end if;
+
+  if not exists (
+    select 1 from public.research_interviews
+    where id=v_withdraw_interview and status='withdrawn'
+      and respondent_private_id is null and respondent_key is null
+  ) then raise exception 'Consent withdrawal did not withdraw and unlink the interview'; end if;
+
+  if exists (select 1 from public.research_responses where interview_id=v_withdraw_interview)
+    or exists (select 1 from public.research_sensitive_responses where interview_id=v_withdraw_interview)
+    or exists (select 1 from public.research_response_batches where interview_id=v_withdraw_interview) then
+    raise exception 'Consent withdrawal did not erase linked raw response material'; end if;
+
+  if not exists (
+    select 1 from public.research_review_events
+    where interview_id=v_withdraw_interview and event_type='withdrawn'
+      and actor_user_id='10000000-0000-4000-8000-000000000001'
+  ) or not exists (
+    select 1 from public.research_access_events
+    where action='consent_withdrawal' and purpose='Synthetic test participant withdrew consent'
+  ) then raise exception 'Consent withdrawal audit trail is incomplete'; end if;
+
+  v_retention_key := public.research_create_private_respondent(
+    '20000000-0000-4000-8000-000000000002',
+    (select id from public.research_studies where study_code='RUNTIME-TEST'),
+    '74000000-0000-4000-8000-000000000074','household',
+    'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+    'test-key-v1','written','synthetic test only','retention test scope'
+  );
+  select id,client_identity_id into v_respondent_id,v_old_client_id
+  from public.research_respondents_private where respondent_key=v_retention_key;
+  v_old_key := v_retention_key;
+
+  v_retention_interview := public.research_create_interview(
+    '20000000-0000-4000-8000-000000000002',
+    (select id from public.research_studies where study_code='RUNTIME-TEST'),
+    '50000000-0000-4000-8000-000000000005',
+    (select id from public.research_assignments where assigned_to='10000000-0000-4000-8000-000000000001' limit 1),
+    'household',array['test']::text[],
+    '75000000-0000-4000-8000-000000000075',true,'written',v_retention_key
+  );
+
+  perform set_config('request.jwt.claim.sub','13000000-0000-4000-8000-000000000013',true);
+  perform set_config('app.test_allowed_permissions','manage_research',true);
+  if public.research_schedule_respondent_retention(
+    '20000000-0000-4000-8000-000000000002',v_retention_key,current_date
+  )<>current_date then raise exception 'Retention review date was not saved'; end if;
+
+  v_status := public.research_anonymise_expired_respondent(
+    '20000000-0000-4000-8000-000000000002',v_retention_key,
+    'Synthetic test retention review completed'
+  );
+  if v_status<>'anonymised' then raise exception 'Due respondent identity was not anonymised'; end if;
+
+  if not exists (
+    select 1 from public.research_respondents_private
+    where id=v_respondent_id and consent_recorded=false
+      and identity_ciphertext is null and identity_encryption_algorithm is null
+      and identity_key_version is null and anonymised_at is not null
+      and respondent_key<>v_old_key and client_identity_id<>v_old_client_id
+  ) then raise exception 'Retention anonymisation did not erase and rotate identity references'; end if;
+
+  if not exists (
+    select 1 from public.research_interviews
+    where id=v_retention_interview and respondent_private_id is null and respondent_key is null
+  ) then raise exception 'Retention anonymisation left an identity link on an interview'; end if;
+
+  if not exists (
+    select 1 from public.research_access_events
+    where action='retention_schedule' and target_record_id=v_respondent_id
+  ) or not exists (
+    select 1 from public.research_access_events
+    where action='identity_anonymisation' and target_record_id=v_respondent_id
+  ) then raise exception 'Retention and anonymisation audit trail is incomplete'; end if;
+end $;
+reset role;
+
 -- Exercise independent preparation, review, verification, approval, disclosure and publication.
 set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
