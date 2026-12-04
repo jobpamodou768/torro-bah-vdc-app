@@ -233,6 +233,76 @@ set status='published',immutable_at=now(),
     published_by='10000000-0000-4000-8000-000000000001',published_at=now()
 where id='50000000-0000-4000-8000-000000000005';
 
+-- Exercise study creation, instrument attachment, state transitions and audit events.
+set role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+select set_config('app.test_allowed_permissions','manage_research',false);
+select set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',false);
+do $study_management$
+declare v_study_id uuid; v_empty_study_id uuid; v_instrument_id uuid; v_event_count integer;
+begin
+ v_study_id:=public.research_create_study(
+  '20000000-0000-4000-8000-000000000002','STUDY-RPC-TEST',
+  'Study RPC synthetic test','Synthetic purpose used only to exercise study management.',
+  'Synthetic runtime methodology',date '2026-01-01',date '2026-12-31'
+ );
+ v_empty_study_id:=public.research_create_study(
+  '20000000-0000-4000-8000-000000000002','STUDY-NO-INSTRUMENT',
+  'Study without instrument','Synthetic purpose to test activation prerequisites.',
+  null,null,null
+ );
+ begin
+  perform public.research_transition_study(
+   '20000000-0000-4000-8000-000000000002',v_empty_study_id,'active','must be blocked'
+  );
+  raise exception 'Study activated without a published questionnaire instrument';
+ exception when object_not_in_prerequisite_state then null;
+ end;
+ v_instrument_id:=public.research_attach_study_instrument(
+  '20000000-0000-4000-8000-000000000002',v_study_id,
+  '50000000-0000-4000-8000-000000000005',true
+ );
+ if v_instrument_id is null then raise exception 'Published questionnaire attachment failed'; end if;
+ perform public.research_transition_study(
+  '20000000-0000-4000-8000-000000000002',v_study_id,'active',null
+ );
+ begin
+  perform public.research_update_study(
+   '20000000-0000-4000-8000-000000000002',v_study_id,
+   'Invalid active edit','This update must be rejected because the study is active.',null,null,null
+  );
+  raise exception 'Active study configuration was editable without pausing';
+ exception when object_not_in_prerequisite_state then null;
+ end;
+ perform public.research_transition_study(
+  '20000000-0000-4000-8000-000000000002',v_study_id,'paused','Synthetic pause'
+ );
+ perform public.research_update_study(
+  '20000000-0000-4000-8000-000000000002',v_study_id,
+  'Study RPC synthetic test revised','Updated synthetic purpose used only in runtime tests.',
+  'Revised synthetic methodology',date '2026-01-01',date '2026-12-31'
+ );
+ perform public.research_transition_study(
+  '20000000-0000-4000-8000-000000000002',v_study_id,'active',null
+ );
+ perform public.research_transition_study(
+  '20000000-0000-4000-8000-000000000002',v_study_id,'completed',null
+ );
+ perform public.research_transition_study(
+  '20000000-0000-4000-8000-000000000002',v_study_id,'archived',null
+ );
+ select count(*) into v_event_count from public.research_study_events
+ where study_id=v_study_id and vdc_id='20000000-0000-4000-8000-000000000002';
+ if v_event_count<>8 then
+  raise exception 'Study lifecycle audit trail expected 8 events, found %',v_event_count;
+ end if;
+ if not exists(select 1 from public.research_studies where id=v_study_id
+  and status='archived' and title='Study RPC synthetic test revised') then
+  raise exception 'Study lifecycle final state or metadata update is incorrect';
+ end if;
+end $study_management$;
+reset role;
+
 -- Exercise permitted interview creation, response saving, idempotent retry and submission.
 set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
