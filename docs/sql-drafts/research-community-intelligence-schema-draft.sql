@@ -766,9 +766,11 @@ create policy research_findings_manage on public.research_findings for all to au
  with check (public.has_vdc_permission('manage_research',vdc_id));
 
 create policy research_finding_events_read on public.research_finding_events for select to authenticated
- using (public.has_vdc_permission('review_research',vdc_id)
+ using (public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('review_research',vdc_id)
   or public.has_vdc_permission('verify_research',vdc_id)
   or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
   or public.has_vdc_permission('audit_research_history',vdc_id));
 
 create policy research_snapshots_read on public.research_aggregate_snapshots for select to authenticated
