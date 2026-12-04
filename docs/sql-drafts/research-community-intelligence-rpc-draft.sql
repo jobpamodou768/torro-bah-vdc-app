@@ -265,6 +265,197 @@ begin
 end;
 $function$;
 
+-- Withdraw respondent consent. Identity ciphertext and linked raw answers are erased;
+-- immutable review/access events retain only the fact, actor, time and stated reason.
+create or replace function public.research_withdraw_respondent_consent(
+ p_vdc_id uuid,p_respondent_key uuid,p_reason text
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_respondent public.research_respondents_private%rowtype;
+ v_interview record;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ if nullif(btrim(coalesce(p_reason,'')),'') is null then
+  raise exception using errcode='22023',message='WITHDRAWAL_REASON_REQUIRED';
+ end if;
+ select rp.* into v_respondent
+ from public.research_respondents_private rp
+ where rp.vdc_id=p_vdc_id and rp.respondent_key=p_respondent_key
+ for update;
+ if not found then raise exception using errcode='P0002',message='RESPONDENT_NOT_FOUND'; end if;
+ if v_respondent.consent_recorded is not true then
+  return 'already_withdrawn_or_unavailable';
+ end if;
+ if v_respondent.created_by<>v_actor
+   and not public.has_vdc_permission('manage_research',v_respondent.vdc_id) then
+  raise exception using errcode='42501',message='CONSENT_WITHDRAWAL_NOT_AUTHORISED';
+ end if;
+
+ for v_interview in
+  select i.id from public.research_interviews i
+  where i.respondent_private_id=v_respondent.id and i.vdc_id=v_respondent.vdc_id
+  for update
+ loop
+  insert into public.research_review_events(
+   vdc_id,interview_id,event_type,decision,reason,actor_user_id
+  ) values (
+   v_respondent.vdc_id,v_interview.id,'withdrawn','consent_withdrawn',
+   btrim(p_reason),v_actor
+  );
+ end loop;
+
+ delete from public.research_sensitive_responses sr
+ where sr.vdc_id=v_respondent.vdc_id
+  and sr.interview_id in (
+   select i.id from public.research_interviews i
+   where i.respondent_private_id=v_respondent.id and i.vdc_id=v_respondent.vdc_id
+  );
+ delete from public.research_responses rr
+ where rr.vdc_id=v_respondent.vdc_id
+  and rr.interview_id in (
+   select i.id from public.research_interviews i
+   where i.respondent_private_id=v_respondent.id and i.vdc_id=v_respondent.vdc_id
+  );
+ delete from public.research_response_batches rb
+ where rb.vdc_id=v_respondent.vdc_id
+  and rb.interview_id in (
+   select i.id from public.research_interviews i
+   where i.respondent_private_id=v_respondent.id and i.vdc_id=v_respondent.vdc_id
+  );
+ update public.research_interviews
+ set status='withdrawn',respondent_private_id=null,respondent_key=null,
+  revision_number=revision_number+1,updated_at=now()
+ where respondent_private_id=v_respondent.id and vdc_id=v_respondent.vdc_id;
+
+ update public.research_respondents_private
+ set consent_recorded=false,consent_withdrawn_at=now(),
+  consent_withdrawal_reason=btrim(p_reason),consent_withdrawn_by=v_actor,
+  identity_ciphertext=null,identity_encryption_algorithm=null,identity_key_version=null,
+  retention_review_at=null
+ where id=v_respondent.id and vdc_id=v_respondent.vdc_id;
+
+ insert into public.research_access_events(
+  vdc_id,actor_user_id,action,target_table,target_record_id,purpose
+ ) values (
+  v_respondent.vdc_id,v_actor,'consent_withdrawal',
+  'research_respondents_private',v_respondent.id,btrim(p_reason)
+ );
+ return 'withdrawn';
+end;
+$function$;
+
+-- Set an explicit retention review date; this is never inferred from a default period.
+create or replace function public.research_schedule_respondent_retention(
+ p_vdc_id uuid,p_respondent_key uuid,p_review_at date
+)
+returns date
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_respondent public.research_respondents_private%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ if p_review_at is null or p_review_at<current_date then
+  raise exception using errcode='22023',message='RETENTION_REVIEW_DATE_MUST_NOT_BE_IN_PAST';
+ end if;
+ select rp.* into v_respondent
+ from public.research_respondents_private rp
+ where rp.vdc_id=p_vdc_id and rp.respondent_key=p_respondent_key
+ for update;
+ if not found then raise exception using errcode='P0002',message='RESPONDENT_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('manage_research',v_respondent.vdc_id) then
+  raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
+ end if;
+ if v_respondent.consent_recorded is not true or v_respondent.identity_ciphertext is null
+   or v_respondent.anonymised_at is not null then
+  raise exception using errcode='55000',message='RESPONDENT_IDENTITY_NOT_ELIGIBLE_FOR_RETENTION_SCHEDULE';
+ end if;
+ update public.research_respondents_private
+ set retention_review_at=p_review_at
+ where id=v_respondent.id and vdc_id=v_respondent.vdc_id;
+ insert into public.research_access_events(
+  vdc_id,actor_user_id,action,target_table,target_record_id,purpose
+ ) values (
+  v_respondent.vdc_id,v_actor,'retention_schedule',
+  'research_respondents_private',v_respondent.id,
+  'Retention review scheduled for '||p_review_at::text
+ );
+ return p_review_at;
+end;
+$function$;
+
+-- Anonymise identity after the explicitly scheduled review date. Response rows remain
+-- de-identified; restricted encrypted answers and identity linkage are erased.
+create or replace function public.research_anonymise_expired_respondent(
+ p_vdc_id uuid,p_respondent_key uuid,p_reason text
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_respondent public.research_respondents_private%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ if nullif(btrim(coalesce(p_reason,'')),'') is null then
+  raise exception using errcode='22023',message='ANONYMISATION_REASON_REQUIRED';
+ end if;
+ select rp.* into v_respondent
+ from public.research_respondents_private rp
+ where rp.vdc_id=p_vdc_id and rp.respondent_key=p_respondent_key
+ for update;
+ if not found then raise exception using errcode='P0002',message='RESPONDENT_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('manage_research',v_respondent.vdc_id) then
+  raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
+ end if;
+ if v_respondent.retention_review_at is null
+   or v_respondent.retention_review_at>current_date then
+  raise exception using errcode='55000',message='RETENTION_REVIEW_NOT_DUE';
+ end if;
+ if v_respondent.anonymised_at is not null or v_respondent.identity_ciphertext is null then
+  raise exception using errcode='55000',message='RESPONDENT_ALREADY_ANONYMISED_OR_UNAVAILABLE';
+ end if;
+
+ delete from public.research_sensitive_responses sr
+ where sr.vdc_id=v_respondent.vdc_id
+  and sr.interview_id in (
+   select i.id from public.research_interviews i
+   where i.respondent_private_id=v_respondent.id and i.vdc_id=v_respondent.vdc_id
+  );
+ update public.research_interviews
+ set respondent_private_id=null,respondent_key=null,updated_at=now()
+ where respondent_private_id=v_respondent.id and vdc_id=v_respondent.vdc_id;
+
+ update public.research_respondents_private
+ set consent_recorded=false,identity_ciphertext=null,
+  identity_encryption_algorithm=null,identity_key_version=null,
+  client_identity_id=gen_random_uuid(),respondent_key=gen_random_uuid(),
+  consent_method=null,consent_purpose=null,consent_scope=null,
+  retention_review_at=null,anonymised_at=now(),
+  anonymisation_reason=btrim(p_reason),anonymised_by=v_actor
+ where id=v_respondent.id and vdc_id=v_respondent.vdc_id;
+
+ insert into public.research_access_events(
+  vdc_id,actor_user_id,action,target_table,target_record_id,purpose
+ ) values (
+  v_respondent.vdc_id,v_actor,'identity_anonymisation',
+  'research_respondents_private',v_respondent.id,btrim(p_reason)
+ );
+ return 'anonymised';
+end;
+$function$;
+
 -- Validate response JSON against the pinned question type and published option set.
 create or replace function public.research_validate_response_value(
  p_interview_id uuid,p_question_id uuid,p_value jsonb
@@ -1998,6 +2189,13 @@ revoke execute on function public.research_read_sensitive_response(uuid,text) fr
 grant execute on function public.research_save_sensitive_response(uuid,uuid,text,text,text,text,boolean) to authenticated;
 grant execute on function public.research_read_sensitive_response(uuid,text) to authenticated;
 
+revoke execute on function public.research_withdraw_respondent_consent(uuid,uuid,text) from public, anon;
+grant execute on function public.research_withdraw_respondent_consent(uuid,uuid,text) to authenticated;
+revoke execute on function public.research_schedule_respondent_retention(uuid,uuid,date) from public, anon;
+grant execute on function public.research_schedule_respondent_retention(uuid,uuid,date) to authenticated;
+revoke execute on function public.research_anonymise_expired_respondent(uuid,uuid,text) from public, anon;
+grant execute on function public.research_anonymise_expired_respondent(uuid,uuid,text) to authenticated;
+
 revoke execute on function public.research_create_private_respondent(uuid,uuid,uuid,text,text,text,text,text,text) from public, anon;
 revoke execute on function public.research_read_private_respondent(uuid,uuid,text) from public, anon;
 grant execute on function public.research_create_private_respondent(uuid,uuid,uuid,text,text,text,text,text,text) to authenticated;
@@ -2025,7 +2223,7 @@ commit;
 
 -- REMAINING RELEASE GATES BEFORE THIS CAN BECOME A MIGRATION:
 -- 1. Execute and test the complete schema/RPC set on a disposable Supabase branch.
--- 2. Implement respondent identity create/link, consent withdrawal, retention and anonymisation RPCs.
+-- 2. Test consent withdrawal, retention scheduling and anonymisation against the live permission engine.
 -- 3. Complete client-side key management, recovery, rotation and encrypted IndexedDB integration.
 -- 4. Calculate aggregate statistics from verified response data; current snapshot RPCs validate supplied cells only.
 -- 5. Add adversarial tests for RLS tenant isolation, permissions, status transitions, idempotency,
