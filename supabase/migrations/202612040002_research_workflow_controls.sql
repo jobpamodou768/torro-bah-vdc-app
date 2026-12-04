@@ -177,14 +177,14 @@ begin
 
   select count(*),count(distinct q->>'key')
     into v_count,v_unique_count
-  from jsonb_array_elements(v_questions) q;
+  from jsonb_array_elements(v_questions) as item(question);
   if v_count<>v_unique_count then raise exception 'Every question must have a unique stable key'; end if;
 
   if exists (
-    select 1 from jsonb_array_elements(v_questions) q
-    where coalesce(length(btrim(q->>'key')),0)=0
-       or coalesce(length(btrim(q->>'label')),0)=0
-       or coalesce(q->>'type','') not in (
+    select 1 from jsonb_array_elements(v_questions) as item(question)
+    where coalesce(length(btrim(question->>'key')),0)=0
+       or coalesce(length(btrim(question->>'label')),0)=0
+       or coalesce(question->>'type','') not in (
          'short_text','long_text','integer','decimal','date','single_choice',
          'multiple_choice','yes_no','rating_1_to_5','ranked_choice','count_band',
          'location_band','consent'
