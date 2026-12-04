@@ -52,6 +52,9 @@ insert into auth.users(id) values ('10000000-0000-4000-8000-000000000001') on co
 insert into public.vdcs(id) values ('20000000-0000-4000-8000-000000000002') on conflict do nothing;
 insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
 values ('20000000-0000-4000-8000-000000000002','RUNTIME-TEST','Runtime test','Synthetic permission test','10000000-0000-4000-8000-000000000001');
+insert into public.vdcs(id) values ('21000000-0000-4000-8000-000000000021') on conflict do nothing;
+insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
+values ('21000000-0000-4000-8000-000000000021','RUNTIME-OTHER-VDC','Other VDC study','Tenant isolation test','10000000-0000-4000-8000-000000000001');
 
 set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
@@ -108,6 +111,32 @@ insert into public.research_questionnaire_versions(
   '10000000-0000-4000-8000-000000000001'
 );
 
+insert into public.research_questionnaires(
+  id,vdc_id,questionnaire_code,title,category,created_by
+) values (
+  '41000000-0000-4000-8000-000000000041',
+  '21000000-0000-4000-8000-000000000021',
+  'RUNTIME-Q-B','Other VDC questionnaire','population',
+  '10000000-0000-4000-8000-000000000001'
+);
+
+do $
+begin
+  begin
+    insert into public.research_study_instruments(
+      vdc_id,study_id,questionnaire_id,questionnaire_version_id
+    ) values (
+      '20000000-0000-4000-8000-000000000002',
+      (select id from public.research_studies where study_code='RUNTIME-TEST'),
+      '41000000-0000-4000-8000-000000000041',
+      '50000000-0000-4000-8000-000000000005'
+    );
+    raise exception 'Composite foreign key allowed a cross-VDC questionnaire link';
+  exception when foreign_key_violation then
+    null;
+  end;
+end $;
+
 insert into public.research_questions(
   id,vdc_id,questionnaire_version_id,question_code,question_text,response_type,is_required
 ) values (
@@ -146,7 +175,8 @@ where id='50000000-0000-4000-8000-000000000005';
 set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
 select set_config('app.test_allow_permissions','on',false);
-do $$
+select set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',false);
+do $
 declare
   v_interview_id uuid;
   v_saved integer;
@@ -155,6 +185,21 @@ declare
   v_retry_revision integer;
   v_status text;
 begin
+  if exists (select 1 from public.research_studies where study_code='RUNTIME-OTHER-VDC') then
+    raise exception 'RLS exposed another VDC study to this authenticated user';
+  end if;
+
+  begin
+    perform public.research_create_finding(
+      '21000000-0000-4000-8000-000000000021',
+      (select id from public.research_studies where study_code='RUNTIME-OTHER-VDC'),
+      'Cross-tenant finding','Must be denied',null,null
+    );
+    raise exception 'Permission stub allowed a cross-VDC research RPC';
+  exception when insufficient_privilege then
+    null;
+  end;
+
   v_interview_id := public.research_create_interview(
     '20000000-0000-4000-8000-000000000002',
     (select id from public.research_studies where study_code='RUNTIME-TEST'),
