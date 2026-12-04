@@ -1,4 +1,3 @@
-
 name: Build Torro Bah VDC Android APK
 
 on:
@@ -15,7 +14,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
 
     steps:
@@ -56,12 +55,11 @@ jobs:
           }
           EOF
 
-      - name: Generate Android project
+      - name: Generate Android project and inject isolated test harness
         run: |
           npx cap add android
           npx cap sync android
 
-          # Inject reviewed, repository-owned native proof source into the generated Capacitor shell.
           mkdir -p android/app/src/main/java/com/torrobah/vdc
           cp android-native/research-device-key/src/main/java/com/torrobah/vdc/ResearchDeviceKeyPlugin.java android/app/src/main/java/com/torrobah/vdc/
 
@@ -80,14 +78,23 @@ jobs:
           }
           EOF
 
-          # BiometricPrompt is used with an authentication-bound Android Keystore cipher.
-          sed -i '/dependencies {/a\\    implementation "androidx.biometric:biometric:1.1.0"' android/app/build.gradle
+          sed -i '/dependencies {/a\    implementation "androidx.biometric:biometric:1.1.0"\n    androidTestImplementation "androidx.test:runner:1.6.2"\n    androidTestImplementation "androidx.test.ext:junit:1.2.1"' android/app/build.gradle
+          sed -i '/defaultConfig {/a\        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"' android/app/build.gradle
 
-          # Declare biometric capability; no storage or internet permissions are added here.
-          sed -i '/<application/i\\    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\\n    <uses-permission android:name="android.permission.USE_FINGERPRINT" />' android/app/src/main/AndroidManifest.xml
-
-          # Android Keystore per-operation authentication requires Android 6.0 (API 23) or newer.
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.USE_FINGERPRINT" />' android/app/src/main/AndroidManifest.xml
           sed -i 's/minSdkVersion = 22/minSdkVersion = 23/' android/variables.gradle
+
+          mkdir -p android/app/src/androidTest/java/com/torrobah/vdc
+          cp android-native/research-device-key/src/androidTest/java/com/torrobah/vdc/ResearchKeystorePrimitiveTest.java android/app/src/androidTest/java/com/torrobah/vdc/
+
+      - name: Run Android Keystore primitive instrumentation tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: cd android && ./gradlew connectedDebugAndroidTest
 
       - name: Build APK
         run: |
