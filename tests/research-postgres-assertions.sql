@@ -1029,6 +1029,7 @@ begin
   end if;
   -- One verified interview is below the mandatory disclosure floor of five.
   -- The trigger must suppress all small counts and numeric summaries before storage.
+  raise notice 'SYNTHETIC_CALCULATED_QUESTIONS=%',v_calculated_data->'questions';
   if jsonb_array_length(v_calculated_data->'questions')<>7
     or v_calculated_data->'questions'->0->>'question_code'<>'TEST-AGE'
     or v_calculated_data->'questions'->0->'counts_suppressed' is distinct from 'true'::jsonb
