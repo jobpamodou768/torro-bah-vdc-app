@@ -1620,8 +1620,16 @@ begin
  end if;
 
  -- Both boolean categories are independently checked, not only yes_count.
+ -- Start with valid unsuppressed Boolean counts so the negative no_count is
+ -- the only malformed result value under test.
  update public.research_aggregate_snapshots
- set aggregate_data=jsonb_set(v_original,'{questions,5,results,no_count}','-1'::jsonb,false)
+ set aggregate_data=jsonb_set(
+  jsonb_set(
+   jsonb_set(v_original,'{questions,5,valid_n}','10'::jsonb,false),
+   '{questions,5,results,yes_count}','5'::jsonb,false
+  ),
+  '{questions,5,results,no_count}','-1'::jsonb,false
+ )
  where id=v_snapshot_id;
  if (select aggregate_data #>> '{questions,5,results,no_count}'
      from public.research_aggregate_snapshots where id=v_snapshot_id) is distinct from '-1' then
