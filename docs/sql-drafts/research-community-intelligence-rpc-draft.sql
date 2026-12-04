@@ -1957,8 +1957,8 @@ revoke execute on function public.research_publish_questionnaire_version(uuid) f
 grant execute on function public.research_validate_questionnaire_version(uuid) to authenticated;
 grant execute on function public.research_publish_questionnaire_version(uuid) to authenticated;
 
-revoke execute on function public.research_create_finding(uuid,text,text,text,text) from public, anon;
-grant execute on function public.research_create_finding(uuid,text,text,text,text) to authenticated;
+revoke execute on function public.research_create_finding(uuid,uuid,text,text,text,text) from public, anon;
+grant execute on function public.research_create_finding(uuid,uuid,text,text,text,text) to authenticated;
 revoke execute on function public.research_update_finding(uuid,text,text,text,text) from public, anon;
 grant execute on function public.research_update_finding(uuid,text,text,text,text) to authenticated;
 revoke execute on function public.research_submit_finding(uuid) from public, anon;
