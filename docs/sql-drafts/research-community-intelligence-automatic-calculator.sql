@@ -24,6 +24,7 @@ declare
  v_snapshot_id uuid;
  v_interview_count integer := 0;
  v_revision_watermark integer := 0;
+ v_source_fingerprint text;
  v_questions jsonb := '[]'::jsonb;
  v_results jsonb;
  v_eligible_n integer;
@@ -70,8 +71,9 @@ begin
   raise exception using errcode='23503',message='PUBLISHED_STUDY_INSTRUMENT_REQUIRED';
  end if;
 
- select count(*),coalesce(max(i.revision_number),0)
- into v_interview_count,v_revision_watermark
+ select count(*),coalesce(max(i.revision_number),0),
+  md5(coalesce(string_agg(i.id::text || ':' || i.revision_number::text,'|' order by i.id),''))
+ into v_interview_count,v_revision_watermark,v_source_fingerprint
  from public.research_interviews i
  where i.vdc_id=p_vdc_id and i.study_id=p_study_id
   and i.questionnaire_version_id=p_questionnaire_version_id
@@ -276,6 +278,7 @@ begin
    'source_status','verified_interviews',
    'source_interview_count',v_interview_count,
    'source_revision_watermark',v_revision_watermark,
+   'source_data_fingerprint',v_source_fingerprint,
    'calculation_version','1.0',
    'period',jsonb_build_object('start',p_period_start,'end',p_period_end),
    'questions',v_questions
