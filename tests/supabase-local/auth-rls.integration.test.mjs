@@ -57,6 +57,11 @@ function seedFixture(userA, userB) {
     values
       ('${vdcA}','TEST-A','Synthetic Study A','RLS integration fixture','${userA.id}'),
       ('${vdcB}','TEST-B','Synthetic Study B','RLS integration fixture','${userB.id}');
+
+    insert into public.research_questionnaires(id,vdc_id,questionnaire_code,title,category,created_by)
+    values
+      ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','${vdcA}','FORM-A','Synthetic Form A','community','${userA.id}'),
+      ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','${vdcB}','FORM-B','Synthetic Form B','community','${userB.id}');
   `;
   execFileSync("psql", [dbUrl, "-X", "-v", "ON_ERROR_STOP=1", "-c", sql], {
     stdio: "pipe",
@@ -81,19 +86,35 @@ test("PostgREST enforces VDC row isolation for authenticated users", async () =>
   assert.deepEqual(rows.map(row => row.study_code), ["TEST-A"]);
 });
 
-test("a user cannot insert a Research row into another VDC", async () => {
-  const response = await rest("research_studies", {
+test("VDC B user sees only VDC B studies", async () => {
+  const response = await rest("research_studies?select=study_code&order=study_code", { token: userB.token });
+  assert.equal(response.status, 200);
+  const rows = await response.json();
+  assert.deepEqual(rows.map(row => row.study_code), ["TEST-B"]);
+});
+
+test("a user cannot insert a directly writable Research row into another VDC", async () => {
+  const response = await rest("research_questionnaires", {
     token: userA.token,
     method: "POST",
     body: {
       vdc_id: vdcB,
-      study_code: "CROSS-TENANT",
+      questionnaire_code: "CROSS-TENANT",
       title: "Must be rejected",
-      purpose: "Negative RLS test",
+      category: "community",
       created_by: userA.id
     }
   });
-  assert.ok(response.status === 401 || response.status === 403, `Expected denial, got ${response.status}`);
+  assert.ok(response.status === 401 || response.status === 403, `Expected RLS denial, got ${response.status}`);
+});
+
+test("a user cannot move an existing Research row into another VDC", async () => {
+  const response = await rest("research_questionnaires?id=eq.cccccccc-cccc-4ccc-8ccc-cccccccccccc", {
+    token: userA.token,
+    method: "PATCH",
+    body: { vdc_id: vdcB }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected RLS denial, got ${response.status}`);
 });
 
 test("anonymous callers cannot read Research tables", async () => {
