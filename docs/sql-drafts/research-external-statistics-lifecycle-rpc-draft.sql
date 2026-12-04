@@ -16,12 +16,24 @@ alter table public.research_external_observations
   ('draft','submitted','under_review','returned','pending_approval','approved','rejected','archived'));
 
 alter table public.research_external_statistics_events
+ alter column observation_id drop not null;
+alter table public.research_external_statistics_events
+ add column if not exists source_id uuid;
+alter table public.research_external_statistics_events
+ add constraint research_external_events_source_fk
+ foreign key(source_id,vdc_id) references public.research_external_sources(id,vdc_id) on delete restrict;
+alter table public.research_external_statistics_events
+ add constraint research_external_events_target_check
+ check ((observation_id is not null and source_id is null)
+     or (observation_id is null and source_id is not null));
+
+alter table public.research_external_statistics_events
  drop constraint if exists research_external_statistics_events_event_type_check;
 alter table public.research_external_statistics_events
  add constraint research_external_statistics_events_event_type_check
  check(event_type in
   ('created','submitted','review_started','returned','reviewed','approved','rejected',
-   'revision_created','archived','source_linked'));
+   'revision_created','archived','source_linked','source_registered','source_activated','source_archived'));
 
 -- Register a source as draft. A stable code makes retries safe within one VDC.
 create or replace function public.research_external_register_source(
