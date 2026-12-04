@@ -445,6 +445,120 @@ begin
 end;
 $function$;
 
+-- Validate a draft questionnaire version before publication.
+-- Returns zero rows when the version passes these structural rule checks.
+create or replace function public.research_validate_questionnaire_version(p_version_id uuid)
+returns table(issue_code text,question_code text,rule_id uuid,detail text)
+language plpgsql
+security definer
+stable
+set search_path = ''
+as $function$
+declare
+ v_vdc_id uuid;
+begin
+ select qv.vdc_id into v_vdc_id
+ from public.research_questionnaire_versions qv
+ where qv.id=p_version_id;
+ if not found then raise exception using errcode='P0002',message='QUESTIONNAIRE_VERSION_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('manage_research',v_vdc_id) then
+  raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
+ end if;
+
+ return query
+ select 'SENSITIVE_SOURCE_NOT_ALLOWED'::text,source.question_code,r.id,
+  'Sensitive answers cannot drive conditional routing in this release'
+ from public.research_question_rules r
+ join public.research_questions source on source.id=r.source_question_id
+  and source.vdc_id=r.vdc_id and source.questionnaire_version_id=r.questionnaire_version_id
+ where r.questionnaire_version_id=p_version_id and source.is_sensitive;
+
+ return query
+ select 'SENSITIVE_QUESTION_CANNOT_BE_REQUIRED'::text,target.question_code,r.id,
+  'Sensitive questions must remain optional'
+ from public.research_question_rules r
+ join public.research_questions target on target.id=r.target_question_id
+  and target.vdc_id=r.vdc_id and target.questionnaire_version_id=r.questionnaire_version_id
+ where r.questionnaire_version_id=p_version_id and r.rule_type='require'
+  and target.is_sensitive;
+
+ return query
+ select 'INVALID_OPERATOR_FOR_QUESTION_TYPE'::text,source.question_code,r.id,
+  'The rule operator is incompatible with the source question response type'
+ from public.research_question_rules r
+ join public.research_questions source on source.id=r.source_question_id
+  and source.vdc_id=r.vdc_id and source.questionnaire_version_id=r.questionnaire_version_id
+ where r.questionnaire_version_id=p_version_id
+  and (
+   (r.operator in ('greater_than','less_than') and source.response_type not in ('integer','decimal'))
+   or (r.operator in ('contains','not_contains') and source.response_type not in ('short_text','long_text','multiple_choice'))
+   or (source.response_type='none' and r.operator not in ('answered','not_answered'))
+  );
+
+ return query
+ select 'INVALID_COMPARISON_VALUE'::text,source.question_code,r.id,
+  'Comparison value is missing or has the wrong JSON type'
+ from public.research_question_rules r
+ join public.research_questions source on source.id=r.source_question_id
+  and source.vdc_id=r.vdc_id and source.questionnaire_version_id=r.questionnaire_version_id
+ where r.questionnaire_version_id=p_version_id
+  and (
+   (r.operator in ('answered','not_answered') and r.comparison_value is not null)
+   or (r.operator not in ('answered','not_answered') and r.comparison_value is null)
+   or (source.response_type in ('integer','decimal') and r.operator not in ('answered','not_answered')
+       and jsonb_typeof(r.comparison_value)<>'number')
+   or (source.response_type='boolean' and r.operator not in ('answered','not_answered')
+       and jsonb_typeof(r.comparison_value)<>'boolean')
+   or (source.response_type in ('short_text','long_text','date','single_choice','multiple_choice')
+       and r.operator not in ('answered','not_answered')
+       and jsonb_typeof(r.comparison_value)<>'string')
+   or (source.response_type='location' and r.operator not in ('answered','not_answered')
+       and jsonb_typeof(r.comparison_value)<>'object')
+  );
+
+ return query
+ select 'SKIP_TARGET_NOT_LATER'::text,source.question_code,r.id,
+  'A skip_to destination must appear after its source question'
+ from public.research_question_rules r
+ join public.research_questions source on source.id=r.source_question_id
+ join public.research_questions target on target.id=r.target_question_id
+ where r.questionnaire_version_id=p_version_id and r.rule_type='skip_to'
+  and target.display_order<=source.display_order;
+
+ return query
+ select 'MULTIPLE_SKIP_TARGETS'::text,source.question_code,null::uuid,
+  'Only one skip_to destination may be configured for a source question'
+ from public.research_question_rules r
+ join public.research_questions source on source.id=r.source_question_id
+ where r.questionnaire_version_id=p_version_id and r.rule_type='skip_to'
+ group by source.question_code,source.id
+ having count(*)>1;
+
+ return query
+ with recursive walk(start_id,node_id,path,cycle) as (
+  select r.source_question_id,r.target_question_id,
+   array[r.source_question_id,r.target_question_id]::uuid[],
+   r.target_question_id=r.source_question_id
+  from public.research_question_rules r
+  where r.questionnaire_version_id=p_version_id
+  union all
+  select w.start_id,r.target_question_id,w.path||r.target_question_id,
+   r.target_question_id=any(w.path)
+  from walk w
+  join public.research_question_rules r
+   on r.source_question_id=w.node_id
+   and r.questionnaire_version_id=p_version_id
+  where not w.cycle
+ )
+ select 'ROUTING_CYCLE'::text,q.question_code,null::uuid,
+  'The question routing graph contains a cycle'
+ from walk w
+ join public.research_questions q on q.id=w.start_id
+ where w.cycle
+ group by q.question_code,q.id;
+end;
+$function$;
+
 -- Submit a complete interview. Conditional-rule evaluation is a required follow-up;
 -- this initial draft conservatively checks every required question in the version.
 create or replace function public.research_submit_interview(
@@ -841,6 +955,9 @@ revoke execute on function public.research_rule_matches(uuid,uuid,text,jsonb) fr
 revoke execute on function public.research_question_is_required_visible(uuid,uuid) from public, anon;
 revoke execute on function public.research_get_question_states(uuid) from public, anon;
 grant execute on function public.research_get_question_states(uuid) to authenticated;
+
+revoke execute on function public.research_validate_questionnaire_version(uuid) from public, anon;
+grant execute on function public.research_validate_questionnaire_version(uuid) to authenticated;
 
 -- Restrict all workflow RPCs to authenticated callers; the functions still perform
 -- explicit permission and ownership checks for every request.
