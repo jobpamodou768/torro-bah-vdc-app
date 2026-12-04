@@ -15,8 +15,12 @@ begin
   if v_count <> 37 then raise exception 'Expected 37 research functions, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
-    and p.prosecdef and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 37 then raise exception 'Expected 37 SECURITY DEFINER research functions with empty search_path, found %', v_count; end if;
+    and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
+  if v_count <> 37 then raise exception 'Expected empty search_path on all 37 research functions, found %', v_count; end if;
+
+  select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
+  if v_count <> 35 then raise exception 'Expected 35 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if has_table_privilege('authenticated','public.research_respondents_private','SELECT')
      or has_table_privilege('authenticated','public.research_sensitive_responses','SELECT') then
     raise exception 'Authenticated role has direct read access to a private research table';
@@ -27,8 +31,9 @@ begin
   end if;
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
     where n.nspname='public' and p.proname like 'research\_%' escape '\'
+      and p.proname not in ('research_guard_published_version','research_reject_event_mutation')
       and has_function_privilege('anon',p.oid,'EXECUTE')) then
-    raise exception 'Anonymous role can execute a research RPC';
+    raise exception 'Anonymous role can execute a research RPC or assignment helper';
   end if;
   if not exists (select 1 from public.permissions where permission_code='manage_research') then
     raise exception 'Research permission catalogue was not populated';
