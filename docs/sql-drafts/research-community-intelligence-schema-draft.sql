@@ -123,7 +123,8 @@ create table public.research_questions (
  unique (id, vdc_id, questionnaire_version_id),
  foreign key (questionnaire_version_id, vdc_id)
   references public.research_questionnaire_versions(id, vdc_id) on delete restrict,
- check (not is_sensitive or nullif(btrim(coalesce(sensitivity_reason,'')),'') is not null)
+ check (not is_sensitive or nullif(btrim(coalesce(sensitivity_reason,'')),'') is not null),
+ check (not is_sensitive or not is_required)
 );
 
 create table public.research_question_options (
