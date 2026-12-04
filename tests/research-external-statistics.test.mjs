@@ -48,6 +48,6 @@ test("direct writes are revoked and reads remain permission-gated by RLS", () =>
 
 test("external statistics event history is append-only", () => {
   assert.match(sql, /create trigger research_external_statistics_events_immutable[\s\S]*?before update or delete/);
-  assert.match(sql, /EXTERNAL_STATISTICS_EVENT_IMMUTABLE/);
+  assert.match(sql, /external_statistics_event_immutable/);
   assert.match(sql, /revoke all on function public\.research_external_reject_event_mutation\(\) from public,anon,authenticated/);
 });
