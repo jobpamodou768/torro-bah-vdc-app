@@ -602,8 +602,8 @@ begin
     and e.interview_revision_number=i.revision_number
     and e.eligibility_status='eligible'
     and not q.is_sensitive;
-  if v_count<>2 then
-    raise exception 'Expected two eligible non-sensitive exposures at verified revision, found %',v_count;
+  if v_count<>6 then
+    raise exception 'Expected six eligible non-sensitive exposures at verified revision, found %',v_count;
   end if;
   if not exists (
     select 1 from public.research_question_exposures e
