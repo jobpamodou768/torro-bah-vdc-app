@@ -523,8 +523,9 @@ test("independent reviewer and verifier can verify an interview for statistics",
     method: "POST",
     body: { p_interview_id: interviewId }
   });
-  assert.equal(verified.status, 200);
-  assert.equal(await verified.json(), "verified");
+  const verifiedBody = await verified.text();
+  assert.equal(verified.status, 200, verifiedBody);
+  assert.equal(JSON.parse(verifiedBody), "verified");
   assert.equal(querySql(`select status from public.research_interviews where id='${interviewId}'`), "verified");
 });
 
