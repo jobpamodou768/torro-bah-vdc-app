@@ -26,6 +26,17 @@ begin
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
   if v_count <> 47 then raise exception 'Expected 47 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if exists (
+    select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
+    where n.nspname='public' and c.relkind='r'
+      and c.relname like 'research\\_%' escape '\\'
+      and (has_table_privilege('anon',c.oid,'SELECT')
+        or has_table_privilege('anon',c.oid,'INSERT')
+        or has_table_privilege('anon',c.oid,'UPDATE')
+        or has_table_privilege('anon',c.oid,'DELETE'))
+  ) then
+    raise exception 'Anonymous role has direct privileges on a research table';
+  end if;
   if has_table_privilege('authenticated','public.research_respondents_private','SELECT')
      or has_table_privilege('authenticated','public.research_sensitive_responses','SELECT') then
     raise exception 'Authenticated role has direct read access to a private research table';
