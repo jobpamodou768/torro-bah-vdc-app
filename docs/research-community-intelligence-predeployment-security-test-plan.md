@@ -7,7 +7,7 @@
 
 ## 1. Current design inventory
 
-The schema draft defines 19 tenant-scoped tables. Row-level security is enabled on all 19. The RPC draft contains 34 `SECURITY DEFINER` functions, each with an empty search path. Direct table grants are deliberately limited: respondent identity, sensitive answers and offline batch idempotency records have no direct authenticated grants; interview/response lifecycle changes are intended to use controlled RPCs.
+The schema draft defines 19 tenant-scoped tables. Row-level security is enabled on all 19. The RPC draft contains 37 `SECURITY DEFINER` functions, each with an empty search path; together with three schema helper functions, the disposable runtime catalog currently expects 40 research functions. Direct table grants are deliberately limited: respondent identity, sensitive answers and offline batch idempotency records have no direct authenticated grants; interview/response lifecycle changes are intended to use controlled RPCs.
 
 This is a source-level inspection only. It is not evidence that PostgreSQL accepted the SQL or that the policies behave correctly at runtime.
 
@@ -18,7 +18,7 @@ This is a source-level inspection only. It is not evidence that PostgreSQL accep
 1. **Runtime SQL validation.** The PR now includes an ephemeral PostgreSQL 16 GitHub Actions service with minimal Supabase-compatibility stubs. It executes the schema and RPC drafts and checks catalog counts, RLS activation, function search paths, and critical grants. This validates PostgreSQL parsing and selected catalog invariants only; it does not emulate Supabase Auth, the real VDC permission engine, storage, Data API behaviour or adversarial tenant access. Full Supabase integration must still be tested in a separate disposable Supabase environment before deployment.
 2. **Permission catalogue is not role assignment.** The schema draft inserts permission definitions only. It deliberately does not assign any research permissions to Chairperson, Secretary General, Treasurer, Auditor, Project Officer, Mobilisation Officer, enumerators or any other role. Obtain explicit VDC approval for a role-to-permission matrix before assigning anything.
 3. **Encryption key lifecycle is incomplete.** The private respondent and sensitive-answer RPCs store/return encrypted ciphertext, but the application-side key creation, device storage, backup/recovery, rotation, revocation and lost-device process are not implemented. Do not collect sensitive data until those controls have been independently reviewed.
-4. **Consent withdrawal, retention and anonymisation are incomplete.** Define withdrawal handling, data retention periods, legal/operational holds, deletion or irreversible anonymisation, and what happens to already-published aggregate results.
+4. **Consent withdrawal and identity retention RPCs are now drafted and have disposable-runtime tests in progress.** The draft supports withdrawal with raw-answer deletion, explicit retention scheduling, and due-date identity anonymisation. VDC-approved retention periods, legal/operational holds, downstream copies/backups, and the governance process for already-published aggregate results remain open.
 5. **Statistics are not yet calculated from verified records.** Aggregate snapshot creation currently accepts supplied cells and validates the snapshot; it is not yet a server-side statistical calculation pipeline. Do not label these snapshots as automatically calculated or publish them as official statistics.
 6. **No adversarial tenant-isolation tests.** Test two VDCs with separate users, including guessed UUIDs, cross-VDC foreign-key combinations, RPC calls, offline replay and restricted identity access.
 
@@ -30,7 +30,7 @@ This is a source-level inspection only. It is not evidence that PostgreSQL accep
 10. Confirm reviewer, verifier, finding approver, disclosure reviewer and publisher are independent actors where the workflow requires separation. Test attempted self-review and role overlap.
 11. Verify event tables are append-only for authenticated users and every restricted identity/sensitive-data access creates an audit event with a non-empty purpose.
 12. Validate small-cell disclosure controls, complementary suppression, rare-category combinations, location granularity and differencing attacks. A threshold of five alone does not guarantee anonymity.
-13. Test consent decline, withdrawal, interrupted interviews, offline devices, expired assignments, study pause/completion, and questionnaire version retirement.
+13. Test consent decline, withdrawal, repeated withdrawal, retention date enforcement, identity anonymisation, interrupted interviews, offline devices, expired assignments, study pause/completion, and questionnaire version retirement.
 14. Review every `SECURITY DEFINER` function owner, execute grant, search path, object qualification and explicit tenant/permission check. Confirm no function is accidentally executable by `anon` or `PUBLIC`.
 15. Review database backups, logs, exports, analytics, error messages and client caches for accidental exposure of respondent identifiers or plaintext sensitive answers.
 
@@ -68,7 +68,7 @@ Never use actual Torro Bah household or individual records in the test environme
 | PRIV-01 | Enumerator directly selects private respondent table | No access |
 | PRIV-02 | Restricted-data read without purpose | Rejected |
 | PRIV-03 | Restricted-data read with permission and purpose | Allowed and audit event created |
-| PRIV-04 | Sensitive response without confirmed consent | Rejected |
+| PRIV-04 | Sensitive response without confirmed consent | Rejected |\n| PRIV-05 | Respondent withdraws consent | Identity and linked raw answers erased; interview withdrawn and unlinked; immutable audit trail retained |\n| PRIV-06 | Retention anonymisation before due date | Rejected |\n| PRIV-07 | Due retention review with manager permission | Identity and sensitive payload erased; identity links severed; anonymisation audited |
 | FIND-01 | Finding approver is its preparer or prior reviewer | Denied |
 | DISC-01 | Aggregate cell below disclosure floor | Publication rejected/suppressed |
 | DISC-02 | Aggregate snapshot is published without disclosure review and approval | Denied |
@@ -120,7 +120,7 @@ The catalog queries are inspection aids, not automated pass/fail assertions. Sav
 
 A Node.js built-in test suite is maintained at `tests/research-sql-static.test.mjs` and runs through `.github/workflows/research-sql-static-checks.yml` on relevant branch pushes and pull requests.
 
-The current suite contains 11 source-level checks. The latest run on commit `3741ce79577dda039f4cf4327c978f488dc257ab` completed successfully: **11 passed, 0 failed**.
+The suite contains source-level guards for table/RLS/grants, function security configuration, permission mapping, offline revision handling, and respondent privacy lifecycle RPC structure. The current branch also runs the disposable PostgreSQL runtime assertions; check the latest GitHub Actions run for the result of the current change set.
 
 These checks guard source structure and selected security invariants. They do not parse or execute PostgreSQL, simulate authenticated VDC users, prove RLS isolation, or establish that RPC workflows work at runtime. A successful static run is not a database security sign-off.
 
@@ -130,7 +130,7 @@ The drafts remain design artefacts until:
 - SQL execution succeeds in the ephemeral PostgreSQL compatibility harness, followed by full Supabase-specific integration tests on a separate disposable Supabase environment;
 - all P0 and P1 tests pass with evidence;
 - the VDC approves role/permission assignments and data-governance rules;
-- encryption and consent lifecycle controls are implemented;
+- encryption key lifecycle, approved retention rules and downstream erasure procedures are implemented;
 - aggregate statistics are calculated from verified source records;
 - the migration is reviewed independently and only then proposed for production approval.
 
