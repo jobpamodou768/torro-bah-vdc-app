@@ -102,9 +102,26 @@
       <div class="research-lock"><strong>Live approvals are locked</strong><p>No account can approve, verify or publish through this prototype.</p></div>
     </section>
     <section class="research-page" data-research-panel="statistics" hidden>
-      <h3>Statistics and community reports</h3>
+      <div class="research-page-heading"><div><h3>Statistics and community reports</h3><p class="muted">Automatic calculations from verified, eligible, non-sensitive research responses.</p></div><span class="research-count">Preview only</span></div>
+      <div class="research-stat-controls" aria-label="Statistics filters">
+        <div class="field"><label for="researchStatsStudy">Study</label><select id="researchStatsStudy" disabled><option>No connected studies</option></select></div>
+        <div class="field"><label for="researchStatsQuestionnaire">Questionnaire version</label><select id="researchStatsQuestionnaire" disabled><option>Not available yet</option></select></div>
+        <div class="field"><label for="researchStatsFrom">Period from</label><input id="researchStatsFrom" type="date" disabled></div>
+        <div class="field"><label for="researchStatsTo">Period to</label><input id="researchStatsTo" type="date" disabled></div>
+        <button type="button" disabled>Calculate draft statistics</button>
+      </div>
+      <div class="research-stat-grid research-stat-grid-four">
+        <article><strong>—</strong><span>Verified interviews</span></article>
+        <article><strong>—</strong><span>Eligible responses</span></article>
+        <article><strong>—</strong><span>Calculated indicators</span></article>
+        <article><strong>—</strong><span>Published reports</span></article>
+      </div>
+      <div class="research-stat-empty">
+        <strong>No calculated statistics are available in this preview.</strong>
+        <p>After the database calculation workflow is reviewed and deployed, authorised research managers can generate draft snapshots from verified interviews. The figures will appear here only after the approved data connection is implemented.</p>
+      </div>
       <div class="research-report-grid"><article><strong>Questionnaire reports</strong><p>Coverage, response rates and results for each approved instrument.</p></article><article><strong>Community profile</strong><p>Aggregated demographics, livelihoods, facilities and community resources.</p></article><article><strong>Needs and priorities</strong><p>Ranked community priorities with methodology and limitations.</p></article><article><strong>Project impact</strong><p>Baseline and follow-up indicators, outputs and reported outcomes.</p></article></div>
-      <div class="research-safety research-safety-subtle"><strong>Privacy rule</strong><p>Published reports will suppress small groups and prevent identification by combining categories. No respondent names, contact details or individual answers will appear in public statistics.</p></div>
+      <div class="research-safety research-safety-subtle"><strong>Privacy and calculation rules</strong><p>Only verified interviews and matching eligibility records enter calculations. Sensitive questions, free-text answers and exact location values are excluded. Small or reconstructable groups must be suppressed before publication.</p></div>
     </section>
   `;
   const footer = shell.querySelector("footer");
