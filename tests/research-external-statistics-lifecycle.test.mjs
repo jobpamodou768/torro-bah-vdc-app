@@ -54,6 +54,7 @@ test("observation submission validates provenance, geography, periods and numeri
 
 test("review handoff requires reviewer distinct from creator and submitter", () => {
   assert.match(sql, /creator_cannot_review_own_observation/);
+  assert.match(sql, /if v_row\.workflow_status<>'submitted' then/);
   assert.match(sql, /v_row\.created_by=v_actor or v_row\.submitted_by=v_actor/);
   assert.match(sql, /only_assigned_reviewer_can_return_observation/);
   assert.match(sql, /only_assigned_reviewer_can_complete_review/);
