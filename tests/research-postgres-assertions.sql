@@ -1344,3 +1344,38 @@ begin
   end loop;
 end
 $research_rls_acl$;
+
+
+-- Adversarial disclosure regression: a small option cell must trigger
+-- complementary suppression across the entire option distribution.
+do $complementary_suppression_test$
+declare
+ v_data jsonb;
+ v_question jsonb;
+begin
+ v_data:=public.research_suppress_calculated_aggregate_data(
+  jsonb_build_object('source_status','verified_interviews','questions',jsonb_build_array(
+   jsonb_build_object(
+    'question_code','TEST-COMPLEMENTARY',
+    'response_type','single_choice',
+    'eligible_n',10,'valid_n',10,'missing_n',0,
+    'not_applicable_n',0,'dont_know_n',0,'prefer_not_to_answer_n',0,
+    'multiple_response',false,
+    'results',jsonb_build_array(
+     jsonb_build_object('option_code','RARE','count',2,'pct_of_valid',20,'pct_of_eligible',20),
+     jsonb_build_object('option_code','COMMON','count',8,'pct_of_valid',80,'pct_of_eligible',80)
+    )
+   )
+  )),5
+ );
+ v_question:=v_data->'questions'->0;
+ if v_question->'counts_suppressed' is distinct from 'false'::jsonb
+   or v_question->'results'->0->'suppressed' is distinct from 'true'::jsonb
+   or v_question->'results'->1->'suppressed' is distinct from 'true'::jsonb
+   or v_question->'results'->0->'count' is distinct from 'null'::jsonb
+   or v_question->'results'->1->'count' is distinct from 'null'::jsonb
+   or v_question->'results'->0->'pct_of_valid' is distinct from 'null'::jsonb
+   or v_question->'results'->1->'pct_of_valid' is distinct from 'null'::jsonb then
+  raise exception 'Complementary suppression did not hide the complete option distribution';
+ end if;
+end $complementary_suppression_test$;
