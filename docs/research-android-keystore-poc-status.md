@@ -1,6 +1,6 @@
 # Android Keystore proof-of-concept status
 
-**Status:** native source added; final configured APK build and PR security checks passed. Physical-device verification and independent review remain outstanding. Not approved for production.
+**Status:** native source and isolated Android Keystore primitive instrumentation harness added. Emulator CI is running; physical-device verification and independent review remain outstanding. Not approved for production.
 **Branch:** `feature/research-device-held-encryption-adr`
 **Related plan:** `docs/research-android-keystore-poc-plan.md`
 
@@ -30,7 +30,7 @@
 - The matching pull-request run `47445268517` also passed.
 - APK artifact: `Torro-Bah-VDC-Android-APK`; artifact ID `15898574238`; expires 4 March 2027.
 - Research SQL security checks also passed in PR run `47445268507`.
-- These are build/CI results only. The workflow currently compiles the plugin but does not yet run Android instrumentation tests or expose a test-only phone interface. Therefore no claim is made that biometric operations have been exercised.
+- These earlier runs were build/CI results only. A separate emulator instrumentation workflow has since been added for Android Keystore AES-GCM primitives. It deliberately uses a temporary test-only key without biometric authentication; it does not exercise the production proof plugin's biometric prompt or prove hardware-backed security.
 
 ## Required next test evidence
 
