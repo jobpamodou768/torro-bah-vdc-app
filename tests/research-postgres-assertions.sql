@@ -89,6 +89,75 @@ insert into public.vdcs(id) values ('21000000-0000-4000-8000-000000000021') on c
 insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
 values ('21000000-0000-4000-8000-000000000021','RUNTIME-OTHER-VDC','Other VDC study','Tenant isolation test','10000000-0000-4000-8000-000000000001');
 
+-- External statistics register: synthetic tenant, geography and append-only checks.
+insert into public.research_external_sources(
+ vdc_id,source_code,publisher,title,source_type,access_classification,source_url,created_by
+) values (
+ '20000000-0000-4000-8000-000000000002','EXT-RUNTIME','Synthetic publisher',
+ 'Synthetic source','official_statistical_agency','public_report_table',
+ 'https://example.invalid/source','10000000-0000-4000-8000-000000000001'
+);
+
+do $
+declare v_source uuid; v_observation uuid;
+begin
+ select id into v_source from public.research_external_sources
+ where vdc_id='20000000-0000-4000-8000-000000000002' and source_code='EXT-RUNTIME';
+
+ begin
+  insert into public.research_external_observations(
+   vdc_id,source_id,indicator_code,indicator_name,original_value,unit,
+   geography_level,source_geography_label,reference_period_label,evidence_type,created_by
+  ) values (
+   '21000000-0000-4000-8000-000000000021',v_source,'CROSS-VDC','Cross tenant',
+   '1','count','country','Gambia','2026','official_census',
+   '10000000-0000-4000-8000-000000000001'
+  );
+  raise exception 'External observation accepted a source from another VDC';
+ exception when foreign_key_violation then
+  null;
+ end;
+
+ begin
+  insert into public.research_external_observations(
+   vdc_id,source_id,indicator_code,indicator_name,numeric_value,unit,
+   geography_level,source_geography_label,reference_period_label,evidence_type,
+   local_relevance,created_by
+  ) values (
+   '20000000-0000-4000-8000-000000000002',v_source,'FALSE-LOCAL','False local',
+   5,'persons','country','Gambia','2026','official_census',
+   'village_geography_verified','10000000-0000-4000-8000-000000000001'
+  );
+  raise exception 'Non-settlement geography was labelled village-specific';
+ exception when check_violation then
+  null;
+ end;
+
+ insert into public.research_external_observations(
+  vdc_id,source_id,indicator_code,indicator_name,numeric_value,unit,
+  geography_level,source_geography_label,reference_period_label,evidence_type,created_by
+ ) values (
+  '20000000-0000-4000-8000-000000000002',v_source,'EXT-TEST','Synthetic external indicator',
+  12,'households','district','Lower Baddib','2026','official_census',
+  '10000000-0000-4000-8000-000000000001'
+ ) returning id into v_observation;
+
+ insert into public.research_external_statistics_events(
+  vdc_id,observation_id,event_type,actor_user_id
+ ) values (
+  '20000000-0000-4000-8000-000000000002',v_observation,'created',
+  '10000000-0000-4000-8000-000000000001'
+ );
+
+ begin
+  update public.research_external_statistics_events
+  set reason='tampered' where observation_id=v_observation;
+  raise exception 'External statistics event history allowed UPDATE';
+ exception when raise_exception then
+  if sqlerrm <> 'EXTERNAL_STATISTICS_EVENT_IMMUTABLE' then raise; end if;
+ end;
+end $;
+
 set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
 do $$
