@@ -1,0 +1,458 @@
+-- DESIGN DRAFT ONLY — DO NOT EXECUTE.
+-- Core interview lifecycle RPCs for Research, Statistics & Community Intelligence.
+-- Requires the schema in research-community-intelligence-schema-draft.sql.
+-- These functions are a reviewable implementation draft, not production-ready.
+--
+-- Security model:
+-- * SECURITY DEFINER functions use an empty search_path and fully qualified names.
+-- * Actor identity always comes from auth.uid(); no actor ID is accepted from clients.
+-- * Each operation checks the existing VDC permission engine.
+-- * Interview and response writes are RPC-only; direct authenticated grants are read-only.
+-- * Events and state changes are written in the same transaction.
+--
+-- Before execution, test on a disposable Supabase branch and complete the TODO gates
+-- at the bottom. Never run against Main or Preview as part of this draft.
+
+begin;
+
+-- Add immutable consent wording snapshot to each interview.
+alter table public.research_interviews
+ add column if not exists consent_text_snapshot text;
+
+-- Keep interview lifecycle separate from finding publication lifecycle.
+alter table public.research_interviews
+ drop constraint if exists research_interviews_status_check;
+alter table public.research_interviews
+ add constraint research_interviews_status_check
+ check (status in ('draft','submitted','under_review','returned','verified','withdrawn'));
+
+-- Create a new interview for the authenticated enumerator's active assignment.
+create or replace function public.research_create_interview(
+ p_vdc_id uuid,
+ p_study_id uuid,
+ p_questionnaire_version_id uuid,
+ p_assignment_id uuid,
+ p_respondent_type text,
+ p_respondent_roles text[],
+ p_client_submission_id uuid,
+ p_consent_given boolean,
+ p_consent_method text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_existing public.research_interviews%rowtype;
+ v_version_consent text;
+ v_new_id uuid;
+begin
+ if v_actor is null then
+  raise exception using errcode='28000', message='AUTH_REQUIRED';
+ end if;
+ if not public.has_vdc_permission('collect_research',p_vdc_id) then
+  raise exception using errcode='42501', message='RESEARCH_COLLECTION_NOT_AUTHORISED';
+ end if;
+ if p_client_submission_id is null then
+  raise exception using errcode='22023', message='CLIENT_SUBMISSION_ID_REQUIRED';
+ end if;
+ if p_consent_given is distinct from true or nullif(btrim(coalesce(p_consent_method,'')),'') is null then
+  raise exception using errcode='22023', message='INFORMED_CONSENT_REQUIRED';
+ end if;
+ if p_respondent_type not in ('household','individual','institution','business','community_group') then
+  raise exception using errcode='22023', message='INVALID_RESPONDENT_TYPE';
+ end if;
+
+ select i.* into v_existing
+ from public.research_interviews i
+ where i.vdc_id=p_vdc_id and i.client_submission_id=p_client_submission_id;
+
+ if found then
+  if v_existing.enumerator_user_id <> v_actor
+     or v_existing.study_id <> p_study_id
+     or v_existing.questionnaire_version_id <> p_questionnaire_version_id then
+   raise exception using errcode='23505', message='IDEMPOTENCY_KEY_CONFLICT';
+  end if;
+  return v_existing.id;
+ end if;
+
+ if not exists (
+  select 1 from public.research_assignments a
+  join public.research_studies s on s.id=a.study_id and s.vdc_id=a.vdc_id
+  where a.id=p_assignment_id and a.vdc_id=p_vdc_id
+   and a.study_id=p_study_id and a.assigned_to=v_actor
+   and a.status='active'
+   and (a.starts_at is null or a.starts_at <= now())
+   and (a.ends_at is null or a.ends_at >= now())
+   and s.status='active'
+ ) then
+  raise exception using errcode='42501', message='ACTIVE_ASSIGNED_STUDY_REQUIRED';
+ end if;
+
+ select qv.consent_text into v_version_consent
+ from public.research_questionnaire_versions qv
+ join public.research_study_instruments si
+  on si.questionnaire_version_id=qv.id and si.vdc_id=qv.vdc_id
+ where qv.id=p_questionnaire_version_id
+  and qv.vdc_id=p_vdc_id
+  and qv.status='published'
+  and si.study_id=p_study_id;
+
+ if v_version_consent is null then
+  raise exception using errcode='22023', message='PUBLISHED_STUDY_QUESTIONNAIRE_REQUIRED';
+ end if;
+
+ insert into public.research_interviews(
+  vdc_id,study_id,questionnaire_version_id,assignment_id,
+  respondent_type,respondent_roles,consent_given,consent_at,
+  consent_method,consent_text_snapshot,status,enumerator_user_id,
+  client_submission_id
+ )
+ values(
+  p_vdc_id,p_study_id,p_questionnaire_version_id,p_assignment_id,
+  p_respondent_type,coalesce(p_respondent_roles,'{}'::text[]),true,now(),
+  p_consent_method,v_version_consent,'draft',v_actor,p_client_submission_id
+ )
+ returning id into v_new_id;
+
+ return v_new_id;
+end;
+$function$;
+
+-- Save ordinary, non-sensitive responses for an owned draft/returned interview.
+-- Sensitive questions are rejected here and require a separately protected workflow.
+create or replace function public.research_save_response_batch(
+ p_interview_id uuid,
+ p_expected_revision integer,
+ p_responses jsonb
+)
+returns table(saved_count integer,new_revision integer)
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_interview public.research_interviews%rowtype;
+ v_item jsonb;
+ v_question_id uuid;
+ v_status text;
+ v_value jsonb;
+ v_saved integer := 0;
+begin
+ if v_actor is null then
+  raise exception using errcode='28000', message='AUTH_REQUIRED';
+ end if;
+ if jsonb_typeof(p_responses) <> 'array' then
+  raise exception using errcode='22023', message='RESPONSES_MUST_BE_ARRAY';
+ end if;
+
+ select i.* into v_interview
+ from public.research_interviews i
+ where i.id=p_interview_id
+ for update;
+
+ if not found then
+  raise exception using errcode='P0002', message='INTERVIEW_NOT_FOUND';
+ end if;
+ if v_interview.enumerator_user_id <> v_actor
+   or not public.has_vdc_permission('collect_research',v_interview.vdc_id) then
+  raise exception using errcode='42501', message='INTERVIEW_NOT_ASSIGNED_TO_ACTOR';
+ end if;
+ if v_interview.status not in ('draft','returned') then
+  raise exception using errcode='55000', message='INTERVIEW_IS_LOCKED';
+ end if;
+ if v_interview.revision_number <> p_expected_revision then
+  raise exception using errcode='40001', message='REVISION_CONFLICT';
+ end if;
+
+ for v_item in select value from jsonb_array_elements(p_responses)
+ loop
+  begin
+   v_question_id := (v_item->>'question_id')::uuid;
+  exception when others then
+   raise exception using errcode='22023', message='INVALID_QUESTION_ID';
+  end;
+
+  v_status := coalesce(v_item->>'answer_status','answered');
+  v_value := v_item->'answer_value';
+
+  if v_status not in ('answered','not_applicable','dont_know','prefer_not_to_answer','skipped') then
+   raise exception using errcode='22023', message='INVALID_ANSWER_STATUS';
+  end if;
+
+  if not exists (
+   select 1 from public.research_questions q
+   where q.id=v_question_id
+    and q.vdc_id=v_interview.vdc_id
+    and q.questionnaire_version_id=v_interview.questionnaire_version_id
+    and q.is_sensitive=false
+  ) then
+   raise exception using errcode='42501', message='QUESTION_NOT_AVAILABLE_FOR_GENERAL_RESPONSE';
+  end if;
+
+  if v_status='answered' and (v_value is null or v_value='null'::jsonb) then
+   raise exception using errcode='22023', message='ANSWER_VALUE_REQUIRED';
+  end if;
+  if v_status<>'answered' then
+   v_value := null;
+  end if;
+
+  insert into public.research_responses(
+   vdc_id,interview_id,questionnaire_version_id,question_id,
+   answer_value,answer_status,answered_by,answered_at
+  )
+  values(
+   v_interview.vdc_id,v_interview.id,v_interview.questionnaire_version_id,
+   v_question_id,v_value,v_status,v_actor,now()
+  )
+  on conflict (interview_id,question_id) do update
+   set answer_value=excluded.answer_value,
+       answer_status=excluded.answer_status,
+       answered_by=excluded.answered_by,
+       answered_at=excluded.answered_at
+   where public.research_responses.vdc_id=excluded.vdc_id;
+
+  v_saved := v_saved+1;
+ end loop;
+
+ update public.research_interviews
+ set revision_number=revision_number+1,updated_at=now()
+ where id=v_interview.id and vdc_id=v_interview.vdc_id;
+
+ return query select v_saved,v_interview.revision_number+1;
+end;
+$function$;
+
+-- Submit a complete interview. Conditional-rule evaluation is a required follow-up;
+-- this initial draft conservatively checks every required question in the version.
+create or replace function public.research_submit_interview(
+ p_interview_id uuid,
+ p_expected_revision integer
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_interview public.research_interviews%rowtype;
+begin
+ if v_actor is null then
+  raise exception using errcode='28000', message='AUTH_REQUIRED';
+ end if;
+
+ select i.* into v_interview
+ from public.research_interviews i
+ where i.id=p_interview_id
+ for update;
+
+ if not found then
+  raise exception using errcode='P0002', message='INTERVIEW_NOT_FOUND';
+ end if;
+ if v_interview.enumerator_user_id <> v_actor
+   or not public.has_vdc_permission('collect_research',v_interview.vdc_id) then
+  raise exception using errcode='42501', message='INTERVIEW_NOT_ASSIGNED_TO_ACTOR';
+ end if;
+ if v_interview.status not in ('draft','returned') then
+  raise exception using errcode='55000', message='INVALID_INTERVIEW_TRANSITION';
+ end if;
+ if v_interview.revision_number <> p_expected_revision then
+  raise exception using errcode='40001', message='REVISION_CONFLICT';
+ end if;
+ if v_interview.consent_given is not true
+   or v_interview.consent_at is null
+   or nullif(btrim(coalesce(v_interview.consent_method,'')),'') is null
+   or nullif(btrim(coalesce(v_interview.consent_text_snapshot,'')),'') is null then
+  raise exception using errcode='22023', message='INFORMED_CONSENT_REQUIRED';
+ end if;
+ if not exists (
+  select 1 from public.research_assignments a
+  join public.research_studies s on s.id=a.study_id and s.vdc_id=a.vdc_id
+  where a.id=v_interview.assignment_id and a.vdc_id=v_interview.vdc_id
+   and a.study_id=v_interview.study_id and a.assigned_to=v_actor
+   and a.status='active' and s.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+ ) then
+  raise exception using errcode='42501', message='ACTIVE_ASSIGNMENT_REQUIRED';
+ end if;
+ if not exists (
+  select 1 from public.research_questionnaire_versions qv
+  where qv.id=v_interview.questionnaire_version_id
+   and qv.vdc_id=v_interview.vdc_id and qv.status='published'
+ ) then
+  raise exception using errcode='55000', message='QUESTIONNAIRE_VERSION_NOT_PUBLISHED';
+ end if;
+ if exists (
+  select 1 from public.research_questions q
+  where q.vdc_id=v_interview.vdc_id
+   and q.questionnaire_version_id=v_interview.questionnaire_version_id
+   and q.is_required=true and q.is_sensitive=false
+   and not exists (
+    select 1 from public.research_responses r
+    where r.interview_id=v_interview.id and r.vdc_id=v_interview.vdc_id
+     and r.question_id=q.id
+     and r.answer_status in ('answered','not_applicable','dont_know','prefer_not_to_answer')
+   )
+ ) then
+  raise exception using errcode='22023', message='REQUIRED_QUESTIONS_INCOMPLETE';
+ end if;
+
+ update public.research_interviews
+ set status='submitted',submitted_at=now(),updated_at=now(),
+     revision_number=revision_number+1
+ where id=v_interview.id and vdc_id=v_interview.vdc_id;
+
+ insert into public.research_review_events(vdc_id,interview_id,event_type,actor_user_id)
+ values(v_interview.vdc_id,v_interview.id,
+  case when v_interview.status='returned' then 'resubmitted' else 'submitted' end,v_actor);
+
+ return 'submitted';
+end;
+$function$;
+
+-- Reviewer starts a review. Reviewers cannot review their own field interview.
+create or replace function public.research_start_review(p_interview_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_interview public.research_interviews%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select i.* into v_interview from public.research_interviews i
+ where i.id=p_interview_id for update;
+ if not found then raise exception using errcode='P0002',message='INTERVIEW_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('review_research',v_interview.vdc_id) then
+  raise exception using errcode='42501',message='REVIEW_NOT_AUTHORISED';
+ end if;
+ if v_interview.enumerator_user_id=v_actor then
+  raise exception using errcode='42501',message='SELF_REVIEW_PROHIBITED';
+ end if;
+ if v_interview.status<>'submitted' then
+  raise exception using errcode='55000',message='INVALID_INTERVIEW_TRANSITION';
+ end if;
+ update public.research_interviews set status='under_review',updated_at=now()
+ where id=v_interview.id and vdc_id=v_interview.vdc_id;
+ insert into public.research_review_events(vdc_id,interview_id,event_type,actor_user_id)
+ values(v_interview.vdc_id,v_interview.id,'review_started',v_actor);
+ return 'under_review';
+end;
+$function$;
+
+-- Return an interview to the enumerator. A written correction reason is mandatory.
+create or replace function public.research_return_interview(
+ p_interview_id uuid,p_reason text
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_interview public.research_interviews%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ if nullif(btrim(coalesce(p_reason,'')),'') is null then
+  raise exception using errcode='22023',message='RETURN_REASON_REQUIRED';
+ end if;
+ select i.* into v_interview from public.research_interviews i
+ where i.id=p_interview_id for update;
+ if not found then raise exception using errcode='P0002',message='INTERVIEW_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('review_research',v_interview.vdc_id) then
+  raise exception using errcode='42501',message='REVIEW_NOT_AUTHORISED';
+ end if;
+ if v_interview.enumerator_user_id=v_actor then
+  raise exception using errcode='42501',message='SELF_REVIEW_PROHIBITED';
+ end if;
+ if v_interview.status<>'under_review' then
+  raise exception using errcode='55000',message='INVALID_INTERVIEW_TRANSITION';
+ end if;
+ update public.research_interviews set status='returned',updated_at=now()
+ where id=v_interview.id and vdc_id=v_interview.vdc_id;
+ insert into public.research_review_events(vdc_id,interview_id,event_type,reason,actor_user_id)
+ values(v_interview.vdc_id,v_interview.id,'returned',btrim(p_reason),v_actor);
+ return 'returned';
+end;
+$function$;
+
+-- Independent verification. The verifier cannot be the enumerator or any reviewer.
+create or replace function public.research_verify_interview(p_interview_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_interview public.research_interviews%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select i.* into v_interview from public.research_interviews i
+ where i.id=p_interview_id for update;
+ if not found then raise exception using errcode='P0002',message='INTERVIEW_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('verify_research',v_interview.vdc_id) then
+  raise exception using errcode='42501',message='VERIFICATION_NOT_AUTHORISED';
+ end if;
+ if v_interview.enumerator_user_id=v_actor then
+  raise exception using errcode='42501',message='SELF_VERIFICATION_PROHIBITED';
+ end if;
+ if v_interview.status<>'under_review' then
+  raise exception using errcode='55000',message='INVALID_INTERVIEW_TRANSITION';
+ end if;
+ if exists (
+  select 1 from public.research_review_events e
+  where e.vdc_id=v_interview.vdc_id and e.interview_id=v_interview.id
+   and e.actor_user_id=v_actor
+   and e.event_type in ('review_started','returned')
+ ) then
+  raise exception using errcode='42501',message='VERIFIER_MUST_BE_INDEPENDENT_OF_REVIEWER';
+ end if;
+ update public.research_interviews set status='verified',updated_at=now()
+ where id=v_interview.id and vdc_id=v_interview.vdc_id;
+ insert into public.research_review_events(vdc_id,interview_id,event_type,actor_user_id)
+ values(v_interview.vdc_id,v_interview.id,'verified',v_actor);
+ return 'verified';
+end;
+$function$;
+
+-- Restrict all workflow RPCs to authenticated callers; the functions still perform
+-- explicit permission and ownership checks for every request.
+revoke execute on function public.research_create_interview(uuid,uuid,uuid,uuid,text,text[],uuid,boolean,text) from public, anon;
+revoke execute on function public.research_save_response_batch(uuid,integer,jsonb) from public, anon;
+revoke execute on function public.research_submit_interview(uuid,integer) from public, anon;
+revoke execute on function public.research_start_review(uuid) from public, anon;
+revoke execute on function public.research_return_interview(uuid,text) from public, anon;
+revoke execute on function public.research_verify_interview(uuid) from public, anon;
+
+grant execute on function public.research_create_interview(uuid,uuid,uuid,uuid,text,text[],uuid,boolean,text) to authenticated;
+grant execute on function public.research_save_response_batch(uuid,integer,jsonb) to authenticated;
+grant execute on function public.research_submit_interview(uuid,integer) to authenticated;
+grant execute on function public.research_start_review(uuid) to authenticated;
+grant execute on function public.research_return_interview(uuid,text) to authenticated;
+grant execute on function public.research_verify_interview(uuid) to authenticated;
+
+commit;
+
+-- REQUIRED HARDENING / TEST GATES BEFORE THIS CAN BECOME A MIGRATION:
+-- 1. Evaluate conditional question rules server-side; the submission check above
+--    intentionally does not yet implement the full branching evaluator.
+-- 2. Add a protected sensitive-response table and dedicated consent-aware RPCs.
+--    This general response RPC explicitly rejects sensitive questions.
+-- 3. Add study withdrawal, consent withdrawal and retention/anonymisation RPCs.
+-- 4. Add finding creation/review/verification/approval and snapshot approval/publish RPCs.
+-- 5. Add append-only triggers and immutable questionnaire-version triggers.
+-- 6. Add response-batch idempotency keys and conflict-safe sync semantics.
+-- 7. Test self-review, self-verification, cross-VDC IDs, inactive assignments,
+--    stale revisions, duplicate submission IDs, and all permission-denial paths.
+-- 8. Verify actual table/column grants, sequence privileges, function owner,
+--    RLS behaviour and Data API exposure in an isolated test branch.
+-- 9. Do not assign any of the new permission codes to roles without separate approval.
