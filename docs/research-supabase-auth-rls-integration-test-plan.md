@@ -45,7 +45,7 @@ The local integration job passes from a clean checkout with no external Supabase
 
 The isolated harness is now implemented under `tests/supabase-local/` and runs in the `supabase-auth-rls-integration` GitHub Actions job. It uses Supabase CLI 3.4.0, a separate project configuration, a disposable local Docker stack, local GoTrue/Auth, and the local PostgREST API. The local SMTP container is excluded because email confirmation is disabled only in this test configuration.
 
-**Verified CI run:** [47393884879](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/47393884879) — all three jobs passed: static security checks, disposable PostgreSQL runtime checks, and real local Supabase Auth/RLS integration.
+**Verified CI run:** [47394337250](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/47394337250) — all three jobs passed: static security checks, disposable PostgreSQL runtime checks, and real local Supabase Auth/RLS integration.
 
 The local integration job successfully:
 - Applied all Research SQL drafts in dependency order to the isolated local Supabase database.
@@ -61,8 +61,9 @@ The local integration job successfully:
 - Rejected duplicate submissions without duplicating exposure rows; forced an eligibility-capture failure and verified that interview status, revision and exposure rows all rolled back.
 - Returned an interview, changed its conditional answers through the response-batch RPC, and resubmitted it; the prior exposure revision remained unchanged and a new revision recorded the updated eligibility.
 - Confirmed sensitive questions are omitted from the eligibility ledger, the ledger cannot be read directly through PostgREST, and the private capture helper cannot be invoked directly by an enumerator.
+- Tested conditional `show`, `hide`, `follow_up` and `skip_to` routing using real authenticated route-state RPC calls.
 
-**Result:** 34/34 local Auth/PostgREST integration tests passed; 0 failed.
+**Result:** 35/35 local Auth/PostgREST integration tests passed; 0 failed.
 
 **Important limitation:** the local fixture mirrors the exact `public.has_vdc_permission(text,uuid)` function body inspected from Finance Preview and the relevant authorization-table column shapes, but it is still a copied function running against synthetic local tables and users. It is not a direct runtime invocation of the hosted function and does not prove every production schema constraint, trigger, RLS policy, hosted setting or secret-management control. The tests now cover active/inactive/expired assignments, pending membership/account, inactive role, tenant isolation, independent finding preparer/reviewer/verifier/approver/disclosure-reviewer/publisher actions, conditional eligibility, rollback, idempotency and returned-interview resubmission. Remaining work includes more route combinations (`hide`, `follow_up`, `skip_to`, multiple/contradictory rules), full RPC adversarial coverage, target-project schema/ownership review and independent security review.
 
