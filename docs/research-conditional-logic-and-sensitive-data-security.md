@@ -108,3 +108,6 @@ Restricted reads require the `view_restricted_research` permission and a non-emp
 ## 8. Release gates
 
 This design is not ready for real community data until the evaluator and publication gates are executed and tested, the key-management workflow and retention/withdrawal controls are complete, aggregate statistics are calculated from verified responses, the encrypted offline client is integrated, and two-VDC adversarial tests pass. No role permission should be assigned without the VDC's separate approval.
+
+
+The aggregate snapshot schema currently uses a **provisional minimum-cell floor of five**. A VDC may set a higher threshold through an approved disclosure policy; the draft does not permit lowering it below five. This is a technical privacy default, not an adopted Torro Bah VDC resolution.
