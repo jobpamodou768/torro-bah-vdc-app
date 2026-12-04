@@ -25,6 +25,10 @@ test("research UI remains explicitly non-collecting", () => {
   assert.match(researchUi, /Generating a calculation cannot approve a finding/i);
   assert.match(researchUi, /Publication requires its own disclosure review/i);
   assert.match(researchUi, /disabled aria-disabled="true"/);
+  assert.match(researchUi, /researchStudyPreviewForm/);
+  assert.match(researchUi, /This preview only checks field formats/i);
+  assert.match(researchUi, /No study was created, saved or transmitted/i);
+  assert.match(researchUi, /researchStudyPreviewResult/);
 });
 
 test("research UI has no direct persistence, network or device-storage APIs", () => {
