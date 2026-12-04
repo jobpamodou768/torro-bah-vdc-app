@@ -501,7 +501,6 @@ async function openUserAccount(user) {
   if (error) {
     lockProtectedSession("Could not verify your account. Please sign in again.");
     void supabaseClient.auth.signOut();
-    $("#signOutBtn").hidden = false;
     return;
   }
 
@@ -553,7 +552,9 @@ async function openUserAccount(user) {
       initializeOfficerOpportunities(),
       new Promise((_, reject) => setTimeout(() => reject(new Error("Officer opportunity loading timed out. Please check your connection.")), 15000))
     ]);
+    if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
   } catch (error) {
+    if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
     if (opportunityStatus) opportunityStatus.textContent = "Officer opportunities stopped during access/data loading: " + (error?.message || String(error));
     console.error("Officer opportunities initialisation failed", error);
   }
@@ -565,7 +566,9 @@ async function openUserAccount(user) {
       syncOfficerToolkitRecords(true),
       new Promise((_, reject) => setTimeout(() => reject(new Error("Officer toolkit sync timed out.")), 15000))
     ]);
+    if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
   } catch (error) {
+    if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
     console.error("Officer toolkit sync failed", error);
   }
   await initializeMembershipPanel();
@@ -3821,6 +3824,40 @@ async function restoreLoginSession() {
     $("#resetPasswordScreen").hidden = false;
   }
 });
+
+// Re-check account status when a backgrounded app returns to the foreground.
+// A revoked VDC account is locked even if the Supabase access token has not expired.
+async function revalidateActiveAccount() {
+  if (!currentUser || accountRevalidationInProgress) return;
+  const user = currentUser;
+  const generation = authLifecycleGeneration;
+  accountRevalidationInProgress = true;
+  try {
+    const { data: account, error } = await supabaseClient
+      .from("user_accounts")
+      .select("account_status")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
+    if (error || account?.account_status !== "active") {
+      lockProtectedSession(error
+        ? "Your account status could not be verified. Access has been locked; please sign in again."
+        : "Your VDC account is no longer active. Please contact the administrator.");
+      void supabaseClient.auth.signOut();
+    }
+  } catch {
+    if (generation === authLifecycleGeneration && currentUser?.id === user.id) {
+      lockProtectedSession("Your account status could not be verified. Access has been locked; please sign in again.");
+      void supabaseClient.auth.signOut();
+    }
+  } finally {
+    accountRevalidationInProgress = false;
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") void revalidateActiveAccount();
+});
+window.addEventListener("focus", () => void revalidateActiveAccount());
 
 const publicVerificationToken=new URLSearchParams(window.location.search).get("verify-card");
 if(publicVerificationToken){verifyPublicMembershipCard(publicVerificationToken);}else{restoreLoginSession();}
