@@ -520,9 +520,6 @@ begin
   exception when sqlstate '55000' then
     null;
   end;
-  perform public.research_schedule_respondent_retention(
-    '20000000-0000-4000-8000-000000000002',v_retention_key,current_date
-  );
   if public.research_schedule_respondent_retention(
     '20000000-0000-4000-8000-000000000002',v_retention_key,current_date
   )<>current_date then raise exception 'Retention review date was not saved'; end if;
