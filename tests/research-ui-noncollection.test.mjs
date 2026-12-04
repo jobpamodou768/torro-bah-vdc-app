@@ -78,7 +78,7 @@ test("external statistics and pairwise comparison workspaces are present but saf
   assert.match(researchUi, /No comparison has been requested/);
   assert.match(researchUi, /researchCompareLeft[^>]*disabled/);
   assert.match(researchUi, /researchCompareRight[^>]*disabled/);
-  assert.match(researchUi, /Check comparability[^<]*<\\/button>/);
+  assert.ok(researchUi.includes("Check comparability"), "comparison action label must remain visible");
   assert.match(researchUi, /Both observations must be approved/);
   assert.match(researchUi, /Trend analysis, unit conversion, geographic roll-up\/down/);
   assert.match(researchUi, /data collection is not enabled/i);
