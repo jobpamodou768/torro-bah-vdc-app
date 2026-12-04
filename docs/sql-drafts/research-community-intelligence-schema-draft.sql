@@ -191,6 +191,8 @@ create table public.research_respondents_private (
  consent_recorded boolean not null default false,
  consent_recorded_at timestamptz,
  consent_method text,
+ consent_purpose text,
+ consent_scope text,
  retention_review_at date,
  created_by uuid not null references auth.users(id) on delete restrict,
  created_at timestamptz not null default now(),
@@ -200,7 +202,10 @@ create table public.research_respondents_private (
  unique (id, respondent_key, vdc_id, study_id),
  foreign key (study_id, vdc_id)
   references public.research_studies(id, vdc_id) on delete restrict,
- check (not consent_recorded or consent_recorded_at is not null),
+ check (not consent_recorded or (consent_recorded_at is not null
+  and nullif(btrim(coalesce(consent_method,'')),'') is not null
+  and nullif(btrim(coalesce(consent_purpose,'')),'') is not null
+  and nullif(btrim(coalesce(consent_scope,'')),'') is not null)),
  check ((identity_ciphertext is null and identity_encryption_algorithm is null and identity_key_version is null)
   or (identity_ciphertext is not null and identity_encryption_algorithm='AES-256-GCM'
    and nullif(btrim(coalesce(identity_key_version,'')),'') is not null
