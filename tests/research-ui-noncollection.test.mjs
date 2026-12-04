@@ -21,6 +21,16 @@ test("research UI remains explicitly non-collecting", () => {
   assert.match(researchUi, /data-research-panel="studies"/);
   assert.match(researchUi, /No registered studies are connected/i);
   assert.match(researchUi, /data-research-page="calculation-review"/);
+  assert.match(researchUi, /data-research-page="data-sources"/);
+  assert.match(researchUi, /data-research-panel="data-sources"/);
+  assert.match(researchUi, /Free public statistics and research sources/);
+  assert.match(researchUi, /external context is not village data/i);
+  assert.match(researchUi, /gbosdata\.org/);
+  assert.match(researchUi, /microdata\.gbosdata\.org/);
+  assert.match(researchUi, /unstats\.un\.org/);
+  assert.match(researchUi, /data\.who\.int/);
+  assert.match(researchUi, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(researchUi, /A public catalogue does not mean every underlying microdata file is freely downloadable/);
   assert.match(researchUi, /No calculation snapshots are available/i);
   assert.match(researchUi, /Generating a calculation cannot approve a finding/i);
   assert.match(researchUi, /Publication requires its own disclosure review/i);
