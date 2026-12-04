@@ -41,6 +41,30 @@ The harness must never run `supabase link`, `supabase db push --remote`, `supaba
 
 The local integration job passes from a clean checkout with no external Supabase account, no hosted credentials, and no manual dashboard setup. It proves actual local Auth-issued JWTs are accepted by PostgREST and that the Research tables/RPCs enforce tenant and permission boundaries. It does **not** prove hosted-project configuration, production key management, device encryption, or independent security review.
 
+## Implementation status — local integration passed (4 December 2026)
+
+The isolated harness is now implemented under `tests/supabase-local/` and runs in the `supabase-auth-rls-integration` GitHub Actions job. It uses Supabase CLI 3.4.0, a separate project configuration, a disposable local Docker stack, local GoTrue/Auth, and the local PostgREST API. The local SMTP container is excluded because email confirmation is disabled only in this test configuration.
+
+**Verified CI run:** [47390189259](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/47390189259) — all three jobs passed: static security checks, disposable PostgreSQL runtime checks, and real local Supabase Auth/RLS integration.
+
+The local integration job successfully:
+- Applied all Research SQL drafts in dependency order to the isolated local Supabase database.
+- Passed the catalog/grant/RLS assertions against the actual local Supabase Postgres catalog.
+- Created three synthetic users through local GoTrue and used real Auth-issued JWTs with PostgREST.
+- Confirmed two VDC users each see only their own VDC's studies.
+- Rejected direct cross-VDC questionnaire inserts and attempts to change an existing row's `vdc_id`.
+- Allowed a permitted user to create a study through the authenticated RPC and verified that the RPC wrote a `study_created` audit event.
+- Rejected cross-VDC RPC calls, calls by a user with no VDC permission, and anonymous RPC calls.
+- Rejected anonymous direct table reads, direct reads of private respondent identity, and direct writes to the study event ledger.
+
+**Result:** 12/12 local Auth/PostgREST integration tests passed; 0 failed.
+
+**Important limitation:** the local fixture's `public.has_vdc_permission` function uses synthetic per-user/per-VDC permission rows. It is explicitly a test fixture, not the deployed VDC permission engine. The run proves real Supabase Auth JWT handling, PostgREST role switching, Research RLS, grants, and the tested RPC boundaries against that fixture. It does not yet prove production permission-engine parity, membership lifecycle rules, expired assignments, reviewer/approver separation, or every research RPC. Those remain follow-up tests.
+
+The original `tests/research-postgres-assertions.sql` includes compatibility-harness functional scenarios that deliberately set session-scoped test permissions. The local Supabase job therefore uses a separate catalog-only assertion file and then runs the Auth/PostgREST tests; it does not falsely reuse the compatibility-only session fixture.
+
+The stack is created and destroyed inside GitHub Actions. No hosted project credentials are supplied; no `supabase link`, remote database command, migration promotion, merge or deployment is performed. PR #14 remains draft and unmerged.
+
 ## Current boundary
 
 This plan itself changes documentation only. No Research SQL has been promoted into `supabase/migrations/`; no live Supabase database, Finance Preview, membership, roles, deployment or data has been changed. Do not collect real community data with the Research prototype.
