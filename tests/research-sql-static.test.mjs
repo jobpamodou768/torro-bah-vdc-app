@@ -139,7 +139,7 @@ test("aggregate snapshot RPC accepts supplied cells and does not calculate them 
 
 test("offline response batch ledger stores the expected revision used by its RPC", () => {
   const sql = compact(schema);
-  assert.match(sql, /create table public\\.research_response_batches\\s*\\([\\s\\S]*?expected_revision integer not null check \\(expected_revision >= 0\\)/);
+  assert.match(sql, /create table public\.research_response_batches\s*\([\s\S]*?expected_revision integer not null check \(expected_revision >= 0\)/);
   assert.match(compact(rpc), /expected_revision/);
 });
 
