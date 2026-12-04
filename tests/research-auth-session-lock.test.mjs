@@ -16,7 +16,7 @@ test("central session lock clears protected in-memory state and hides the worksp
   const lock = section("function lockProtectedSession(", '$("#signOutBtn").addEventListener');
   for (const token of [
     "currentUser = null", "currentVdcId = null", "currentRoleCodes = new Set()",
-    "records = []", "localRecords = []", "membershipMembers = []",
+    "records = []", "localRecords = []", "selectedProfileMemberId = null", "authenticatedUserId = \"unavailable\"", "membershipMembers = [],
     "financeTransactionCache = new Map()", "reportRows = []", "vdcDocuments = []",
     '$("#appShell").hidden = true', '$("#loginScreen").hidden = false'
   ]) assert.ok(lock.includes(token), `session lock is missing: ${token}`);
