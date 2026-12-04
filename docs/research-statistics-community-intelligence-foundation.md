@@ -154,3 +154,27 @@ Approved aggregate snapshots may feed the VDC community profile, officer reports
 ## 10. Acceptance criteria
 
 The foundation is ready to move into implementation only when the schema supports multiple VDCs without cross-tenant leakage; questionnaire versions are immutable once used; consent and sensitive-question controls are enforceable; respondent identity is separated from answers; review/approval history is append-only; offline sync is idempotent; and only approved, disclosure-safe aggregates can feed official outputs.
+
+
+## 10. Current engineering state (4 December 2026)
+
+Implemented as reviewable drafts on this feature branch:
+
+- VDC-scoped schema with composite tenant relationships and RLS/grant scaffolding
+- Conditional rule evaluator, question-state RPC and structural questionnaire validator
+- Questionnaire publication RPC that calls the validator and blocks post-publication edits
+- Sensitive-answer storage for ciphertext only, per-answer consent metadata and audited restricted-read RPC
+- Response batch idempotency ledger, assignment checks and stale-revision handling
+- Append-only event protections and immutable published questionnaire content
+- Static mobile interface prototype; no data collection or Supabase calls
+
+Not yet completed or verified:
+
+- SQL execution and automated PostgreSQL tests on an isolated Supabase branch
+- Key management, recovery, rotation and secure device-bound offline encryption
+- Consent withdrawal, retention/anonymisation and respondent identity management RPCs
+- Findings lifecycle, independent approval and separate aggregate publication RPCs
+- Small-cell suppression and statistical disclosure enforcement
+- End-to-end Android integration and adversarial cross-VDC/permission testing
+
+The SQL files remain drafts under `docs/sql-drafts/`. No migration has been run, no role permissions have been assigned, and no live deployment has occurred. Do not collect real community data with this prototype.
