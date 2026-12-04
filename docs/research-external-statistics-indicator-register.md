@@ -86,8 +86,8 @@ Proposed independent permissions (not assigned to roles by this design):
 The creator must not review or approve their own observation. Reviewer and approver must be distinct. Approval must not imply publication; report inclusion remains controlled by the relevant report/proposal workflow.
 
 Suggested lifecycle:
-`draft → submitted → under_review → approved`
-with `returned`, `rejected`, and `archived` terminal/side states as appropriate. Every transition records actor, timestamp, reason and prior/new state in an append-only event ledger. Corrections create a new observation revision; they do not silently overwrite an approved value.
+`draft → submitted → under_review → pending_approval → approved`
+with `returned`, `rejected`, and `archived` side/final states as appropriate. The reviewer records a review note and hands the item to a different approver; the creator/submitter cannot review or approve, and the reviewer cannot approve their own review. Every transition records actor, timestamp, reason and prior/new state in an append-only event ledger. Corrections create a new observation revision linked to the earlier record; returned observations may also be superseded by a new revision. They do not silently overwrite an earlier value.
 
 ## 5. Official-report rules
 
@@ -125,7 +125,7 @@ The free public data-source catalogue in `research-free-public-data-source-regis
 
 1. Add VDC-scoped source, observation and append-only event tables as documentation-only SQL drafts.
 2. Add composite tenant foreign keys, RLS, explicit grants and no direct client write access to lifecycle-controlled records.
-3. Add permission-gated RPCs for source registration, observation submission, review, return, approval, archival and bounded listing.
+3. Add permission-gated RPCs for source registration/activation/archive, observation submission, independent review, return, approval/rejection and archival.
 4. Add independent actor checks and immutable revision/provenance snapshots.
 5. Add synthetic PostgreSQL 17 tests for tenant isolation, grants, RLS, workflow transitions, actor separation, geography labelling and historical preservation.
 6. Add a non-collecting preview interface with no real values or Supabase calls.
