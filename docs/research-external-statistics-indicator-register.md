@@ -125,7 +125,7 @@ The free public data-source catalogue in `research-free-public-data-source-regis
 
 1. Add VDC-scoped source, observation and append-only event tables as documentation-only SQL drafts.
 2. Add composite tenant foreign keys, RLS, explicit grants and no direct client write access to lifecycle-controlled records.
-3. Add permission-gated RPCs for source registration/activation/archive, observation submission, independent review, return, approval/rejection and archival.
+3. Add permission-gated RPCs for source registration, metadata maintenance/verification stamps, activation/archive, observation submission, independent review, return, approval/rejection and archival.
 4. Add independent actor checks and immutable revision/provenance snapshots.
 5. Add synthetic PostgreSQL 17 tests for tenant isolation, grants, RLS, workflow transitions, actor separation, geography labelling and historical preservation.
 6. Add a non-collecting preview interface with no real values or Supabase calls.
