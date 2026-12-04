@@ -492,6 +492,8 @@ begin
     where id=v_retention_interview and respondent_private_id is null and respondent_key is null
   ) then raise exception 'Retention anonymisation left an identity link on an interview'; end if;
 
+  perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
+  perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history',true);
   begin
     perform * from public.research_read_private_respondent(
       '20000000-0000-4000-8000-000000000002',v_old_key,
