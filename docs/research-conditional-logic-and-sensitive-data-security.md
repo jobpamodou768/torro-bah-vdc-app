@@ -74,6 +74,18 @@ The encryption key must not be stored in the research tables, localStorage, URLs
 
 Restricted reads of sensitive answers and respondent identity require the `view_restricted_research` permission and a non-empty purpose. The RPC draft returns ciphertext only and creates an immutable access event in the same transaction. Ordinary enumerators cannot read restricted answers merely because they collected the interview. The draft storage RPC requires explicit per-answer consent and accepts only encrypted payloads; a production key-management and recovery design is still outstanding.
 
+
+
+## 6. Consent withdrawal and identity retention lifecycle
+
+The SQL draft now provides three explicit lifecycle RPCs:
+
+- `research_withdraw_respondent_consent`: requires a non-empty reason and either the identity creator or a VDC research manager. It marks consent withdrawn, clears identity ciphertext and key metadata, unlinks interviews, marks linked interviews withdrawn, deletes linked ordinary and sensitive raw answers plus response-batch payload metadata, and writes immutable review/access events. Repeated withdrawal returns an already-withdrawn result without recreating data.
+- `research_schedule_respondent_retention`: requires `manage_research` and an explicit review date that is not in the past. No default retention period is invented by the software.
+- `research_anonymise_expired_respondent`: requires `manage_research`, a due scheduled review date and a reason. It erases respondent identity ciphertext and sensitive-answer ciphertext, severs identity links from interviews, rotates the internal respondent and client identity keys, and records an immutable audit event. Ordinary answers remain de-identified for approved analysis.
+
+The anonymisation RPC is an identity-and-sensitive-payload lifecycle control, not a substitute for a VDC-approved retention schedule. It does not automatically decide legal holds, retention periods, or whether a study's remaining ordinary responses may continue to be used. Those rules must be approved before field use. Previously published aggregate reports cannot be recalled by this database operation; any withdrawal notice or correction to published outputs requires a separate governance process. A successful synthetic PostgreSQL test does not prove key destruction from device backups, exports, backups or other copies.
+
 ## 6. Offline and synchronisation safeguards
 
 - Ordinary interview drafts may be stored in encrypted IndexedDB only after the device key lifecycle is implemented.
@@ -85,7 +97,7 @@ Restricted reads of sensitive answers and respondent identity require the `view_
 - Sync must not change the respondent's consent or questionnaire version.
 - Device logout, account revocation and key rotation must invalidate local access according to the approved key lifecycle.
 
-## 7. Required automated security and behaviour tests
+## 8. Required automated security and behaviour tests
 
 | Area | Required test |
 |---|---|
@@ -105,7 +117,7 @@ Restricted reads of sensitive answers and respondent identity require the `view_
 | Audit integrity | Lifecycle and access events cannot be updated or deleted by authenticated users |
 | Disclosure | Small-cell suppression and denominator/methodology checks block unsafe publication |
 
-## 8. Release gates
+## 9. Release gates
 
 This design is not ready for real community data until the evaluator and publication gates are executed and tested, the key-management workflow and retention/withdrawal controls are complete, aggregate statistics are calculated from verified responses, the encrypted offline client is integrated, and two-VDC adversarial tests pass. No role permission should be assigned without the VDC's separate approval.
 
