@@ -511,26 +511,27 @@ revoke all on public.research_studies, public.research_questionnaires,
  public.research_questions, public.research_question_options, public.research_question_rules,
  public.research_assignments, public.research_respondents_private, public.research_interviews,
  public.research_responses, public.research_review_events, public.research_findings,
- public.research_aggregate_snapshots, public.research_access_events from anon, authenticated;
+ public.research_finding_events, public.research_aggregate_snapshots, public.research_access_events from anon, authenticated;
 
 grant select, insert, update on public.research_studies,
  public.research_questionnaires, public.research_questionnaire_versions,
  public.research_study_instruments, public.research_questions,
  public.research_question_options, public.research_question_rules to authenticated;
 grant select, insert, update on public.research_assignments to authenticated;
-grant select, insert, update on public.research_interviews to authenticated;
-grant select, insert, update on public.research_responses to authenticated;
-grant select, insert on public.research_review_events to authenticated;
-grant select, insert, update on public.research_findings to authenticated;
-grant select, insert, update on public.research_aggregate_snapshots to authenticated;
-grant select, insert on public.research_access_events to authenticated;
+-- Workflow writes are RPC-only. Direct authenticated access is read-only;
+-- controlled RPCs must be implemented and tested before enabling writes.
+grant select on public.research_interviews, public.research_responses,
+ public.research_review_events, public.research_findings, public.research_finding_events,
+ public.research_aggregate_snapshots, public.research_access_events to authenticated;
 -- No direct grants on research_respondents_private.
 
 comment on table public.research_respondents_private is
 'Highly restricted identity/contact data. No direct authenticated table grants; use audited, permission-checked RPCs only.';
 comment on table public.research_review_events is
 'Append-only lifecycle history. Authenticated users receive SELECT and INSERT only.';
-comment on table public.research_finding_events is\n'Append-only findings lifecycle history. Authenticated users receive SELECT only; controlled RPCs append events.';\ncomment on table public.research_access_events is
+comment on table public.research_finding_events is\n'Append-only findings lifecycle history. Authenticated users receive SELECT only; controlled RPCs append events.';\ncomment on table public.research_finding_events is
+'Append-only findings lifecycle history. Authenticated users receive SELECT only; controlled RPCs append events.';
+comment on table public.research_access_events is
 'Append-only access audit trail. Authenticated users receive SELECT and INSERT only.';
 
 commit;
