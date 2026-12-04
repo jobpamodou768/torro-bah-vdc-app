@@ -47,6 +47,10 @@ begin
     'Table 1','Synthetic caveat',null,'context_only',null
   );
 
+  perform public.research_external_set_comparison_metadata(
+    v_vdc,v_observation,'persons',1,'annual','All usual residents of Lower Baddib District'
+  );
+
   -- The creator cannot review their own submission.
   begin
     perform public.research_external_begin_review(v_vdc,v_observation);
