@@ -134,3 +134,8 @@ test("aggregate snapshot RPC accepts supplied cells and does not calculate them 
   assert.match(body, /p_aggregate_data jsonb/);
   assert.doesNotMatch(body, /from public\.research_responses/);
 });
+
+test("offline response batch fingerprint constraint is a complete 32-character MD5 check", () => {
+  const sql = compact(schema);
+  assert.match(sql, /payload_fingerprint text not null check \\(payload_fingerprint ~ '\^\[a-f0-9\]\{32\}\$'\\)/);
+});
