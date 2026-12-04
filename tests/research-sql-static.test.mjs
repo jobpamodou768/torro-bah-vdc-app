@@ -55,12 +55,14 @@ test("private identity and sensitive-response tables have no direct grants", () 
 
 test("interview and response lifecycle tables are read-only by direct authenticated grants", () => {
   const sql = compact(schema);
+  const grants = [...sql.matchAll(/grant\\s+([^;]+?)\\s+on\\s+([\\s\\S]*?)\\s+to authenticated;/g)];
   for (const table of ["research_interviews", "research_responses"]) {
-    const grants = [...sql.matchAll(new RegExp("grant ([^;]+?) on public\\." + table + "(?=,| to authenticated)", "g"))]
-      .map((m) => m[1].trim());
-    assert.ok(grants.length > 0, `missing explicit read grant for ${table}`);
-    assert.ok(grants.every((privilege) => privilege === "select"),
-      `unexpected direct write privilege on ${table}: ${grants.join(", ")}`);
+    const matching = grants.filter((match) =>
+      match[2].split(",").some((item) => item.trim() === "public." + table)
+    );
+    assert.ok(matching.length > 0, `missing explicit grant for ${table}`);
+    assert.ok(matching.every((match) => match[1].trim() === "select"),
+      `unexpected direct write privilege on ${table}`);
   }
 });
 
@@ -124,6 +126,13 @@ test("sensitive reads require a purpose and append an access event", () => {
   assert.match(body, /view_restricted_research/);
 });
 
-test("draft explicitly documents that aggregate cells are validated, not calculated from raw responses", () => {
-  assert.match(compact(rpc), /current snapshot rpc?s? validate supplied cells only/);
+test("aggregate snapshot RPC accepts supplied cells and does not calculate them from raw responses", () => {
+  const sql = compact(rpc);
+  const start = sql.indexOf("create or replace function public.research_create_aggregate_snapshot");
+  assert.notEqual(start, -1);
+  const end = sql.indexOf("$function$;", start);
+  assert.notEqual(end, -1);
+  const body = sql.slice(start, end);
+  assert.match(body, /p_cells jsonb/);
+  assert.doesNotMatch(body, /from public\\.research_responses/);
 });
