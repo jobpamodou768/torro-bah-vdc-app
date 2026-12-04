@@ -55,7 +55,7 @@ test("private identity and sensitive-response tables have no direct grants", () 
 
 test("interview and response lifecycle tables are read-only by direct authenticated grants", () => {
   const sql = compact(schema);
-  const grants = [...sql.matchAll(/grant\\s+([^;]+?)\\s+on\\s+([\\s\\S]*?)\\s+to authenticated;/g)];
+  const grants = [...sql.matchAll(/grant\s+([^;]+?)\s+on\s+([\s\S]*?)\s+to authenticated;/g)];
   for (const table of ["research_interviews", "research_responses"]) {
     const matching = grants.filter((match) =>
       match[2].split(",").some((item) => item.trim() === "public." + table)
@@ -134,5 +134,5 @@ test("aggregate snapshot RPC accepts supplied cells and does not calculate them 
   assert.notEqual(end, -1);
   const body = sql.slice(start, end);
   assert.match(body, /p_cells jsonb/);
-  assert.doesNotMatch(body, /from public\\.research_responses/);
+  assert.doesNotMatch(body, /from public\.research_responses/);
 });
