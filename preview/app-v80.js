@@ -3783,6 +3783,8 @@ function lockProtectedSession(message = "Your session has ended. Please sign in 
   $("#appShell").hidden = true;
   $("#loginScreen").hidden = false;
   $("#resetPasswordScreen").hidden = true;
+  const standardLoginCard = $("#loginScreen > .login-card");
+  if (standardLoginCard) standardLoginCard.hidden = false;
   $("#signOutBtn").hidden = true;
   $("#loginForm").reset();
   if (message) showLoginMessage(message);
@@ -3824,8 +3826,10 @@ async function restoreLoginSession() {
   }
   if (event === "PASSWORD_RECOVERY") {
     lockProtectedSession("Set a new password to continue.");
-    $("#loginScreen").hidden = true;
+    $("#loginScreen").hidden = false;
     $("#appShell").hidden = true;
+    const standardLoginCard = $("#loginScreen > .login-card");
+    if (standardLoginCard) standardLoginCard.hidden = true;
     $("#resetPasswordScreen").hidden = false;
   }
 });
@@ -3921,6 +3925,8 @@ $("#resetPasswordForm").addEventListener("submit", async event => {
 
   $("#resetPasswordScreen").hidden = true;
   $("#loginScreen").hidden = false;
+  const standardLoginCard = $("#loginScreen > .login-card");
+  if (standardLoginCard) standardLoginCard.hidden = false;
 });
 
 
