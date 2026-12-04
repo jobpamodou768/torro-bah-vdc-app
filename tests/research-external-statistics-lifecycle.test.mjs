@@ -130,7 +130,7 @@ test("source metadata maintenance validates, snapshots and stamps source checks"
 });
 
 const comparisonContractPath = new URL("../docs/research-external-statistics-indicator-register.md", import.meta.url);
-const comparisonContract = await readFile(comparisonContractPath, "utf8").toLowerCase();
+const comparisonContract = (await readFile(comparisonContractPath, "utf8")).toLowerCase();
 
 test("statistical comparisons require approved, genuinely comparable observations", () => {
   for (const token of [
