@@ -340,6 +340,9 @@ create table public.research_findings (
  unique (id, vdc_id),
  foreign key (study_id, vdc_id)
   references public.research_studies(id, vdc_id) on delete restrict,
+ check ((approved_by is null)=(approved_at is null)),
+ check ((published_by is null)=(published_at is null)),
+ check (status not in ('approved','published') or (approved_by is not null and approved_at is not null)),
  check (approved_by is null or approved_by <> prepared_by),
  check (disclosure_reviewed_by is null or disclosure_reviewed_by <> prepared_by),
  check (disclosure_reviewed_by is null or approved_by is null or disclosure_reviewed_by <> approved_by),
@@ -393,6 +396,8 @@ create table public.research_aggregate_snapshots (
  foreign key (questionnaire_version_id, vdc_id)
   references public.research_questionnaire_versions(id, vdc_id) on delete restrict,
  check (period_end is null or period_start is null or period_end >= period_start),
+ check ((approved_by is null)=(approved_at is null)),
+ check ((published_by is null)=(published_at is null)),
  check (not disclosure_reviewed or (disclosure_reviewed_by is not null and disclosure_reviewed_at is not null)),
  check (disclosure_reviewed_by is null or disclosure_reviewed_by <> created_by),
  check (approved_by is null or approved_by <> created_by),
