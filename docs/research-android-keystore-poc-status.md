@@ -1,0 +1,37 @@
+# Android Keystore proof-of-concept status
+
+**Status:** native source added; CI build and security checks running. Not approved for production.
+**Branch:** `feature/research-device-held-encryption-adr`
+**Related plan:** `docs/research-android-keystore-poc-plan.md`
+
+## Implemented in this proof
+
+- Repository-owned Capacitor Android plugin source: `android-native/research-device-key/src/main/java/com/torrobah/vdc/ResearchDeviceKeyPlugin.java`.
+- Android Keystore AES-256 key creation with GCM mode and non-exportable key material.
+- Authentication-bound key use through AndroidX BiometricPrompt with strong-biometric authentication required for each operation.
+- AES-256-GCM encryption/decryption with a 96-bit IV and 128-bit authentication tag.
+- Additional authenticated data binds VDC ID, study ID, record ID, purpose and format version.
+- Key status reports whether Android reports the key as hardware-backed; unknown/not-created is not represented as a positive hardware claim.
+- Key deletion is explicit and warns that ciphertext becomes unrecoverable.
+- APK workflow injects the maintained native plugin into the generated Capacitor shell and registers it in MainActivity.
+
+## Deliberate limitations
+
+- The plugin is registered natively but is not exposed through a JavaScript wrapper, UI, or normal app workflow. It is an isolated engineering proof.
+- The proof encrypts directly with one device-held AES key. It does **not** yet implement the ADR's final per-record random DEK envelope-encryption and device-key wrapping design.
+- Strong biometric authentication is required. There is no PIN/device-credential fallback in this proof. Unsupported devices or unavailable strong biometrics fail closed.
+- The proof does not implement device enrolment approval, key recovery, dual-custodian recovery, device replacement, remote revocation, offline leases, retention/deletion governance or production data handling.
+- Hardware-backed status is reported from Android KeyInfo where available. An emulator or software-backed device result is not proof of hardware-backed protection.
+- Android Keystore security properties vary by Android version and device. Physical-device verification and independent review remain mandatory.
+
+## Required test evidence
+
+1. CI APK build succeeds from a clean checkout.
+2. Android emulator test confirms plugin loads and creates a key; biometric success/failure paths are exercised where emulator support permits.
+3. Physical-device test confirms strong biometric prompt, successful synthetic encrypt/decrypt, wrong-context rejection, tamper rejection and biometric-enrolment invalidation behavior.
+4. Device report records only Android version, device model family, reported security level and pass/fail outcomes. Do not collect personal identifiers or real VDC/respondent data.
+5. Independent security review signs off before any production integration.
+
+## Safety boundary
+
+No live Supabase schema, policy, key, credential or data has been changed. No real VDC or respondent data may be passed to this proof. The plugin must remain disconnected from production app workflows until the remaining architecture, recovery and governance gates are completed.
