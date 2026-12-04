@@ -1784,6 +1784,11 @@ grant execute on function public.research_publish_aggregate_snapshot(uuid) to au
 revoke execute on function public.research_return_aggregate_snapshot(uuid,text) from public, anon;
 grant execute on function public.research_return_aggregate_snapshot(uuid,text) to authenticated;
 
+revoke execute on function public.research_save_sensitive_response(uuid,uuid,text,text,text,text,boolean) from public, anon;
+revoke execute on function public.research_read_sensitive_response(uuid,text) from public, anon;
+grant execute on function public.research_save_sensitive_response(uuid,uuid,text,text,text,text,boolean) to authenticated;
+grant execute on function public.research_read_sensitive_response(uuid,text) to authenticated;
+
 -- Restrict all workflow RPCs to authenticated callers; the functions still perform
 -- explicit permission and ownership checks for every request.
 revoke execute on function public.research_create_interview(uuid,uuid,uuid,uuid,text,text[],uuid,boolean,text) from public, anon;
