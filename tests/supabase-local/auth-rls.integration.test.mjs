@@ -165,7 +165,10 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
        'Does this synthetic household own cattle?','boolean',true,false,1),
       ('d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3','${vdcA}',
        'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','COW_COUNT',
-       'How many cattle does this synthetic household own?','integer',false,false,2);
+       'How many cattle does this synthetic household own?','integer',false,false,2),
+      ('d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4','${vdcA}',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','SENSITIVE_NOTE',
+       'Synthetic sensitive note excluded from statistics','short_text',false,true,3,'Synthetic privacy exclusion test');
 
     insert into public.research_question_rules(
       vdc_id,questionnaire_version_id,source_question_id,target_question_id,
