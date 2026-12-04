@@ -417,11 +417,31 @@ begin
             exit;
           end if;
           v_count := (v_item->>v_key)::numeric;
+          if v_count<0 or v_count>v_snapshot.denominator
+            or v_count>coalesce((v_question->>'valid_n')::numeric,0) then
+            return query select 'OPTION_COUNT_OUT_OF_RANGE'::text,
+              'Option respondent counts cannot be negative or exceed the question denominator'::text;
+            exit;
+          end if;
           if v_count>0 and v_count<v_snapshot.minimum_cell_size then
             return query select 'SMALL_OPTION_CELL_UNSUPPRESSED'::text,
               'A small option cell must suppress all option counts and percentages'::text;
             exit;
           end if;
+          foreach v_key in array case
+            when v_question_def.response_type='single_choice'
+              then array['pct_of_valid','pct_of_eligible']
+            else array['pct_of_valid_respondents','pct_of_eligible']
+          end loop
+            if v_item ? v_key and v_item->v_key is distinct from 'null'::jsonb
+              and (jsonb_typeof(v_item->v_key) is distinct from 'number'
+                or (v_item->>v_key)::numeric<0
+                or (v_item->>v_key)::numeric>100) then
+              return query select 'OPTION_PERCENTAGE_INVALID'::text,
+                'Option percentages must be numeric values between zero and one hundred'::text;
+              exit;
+            end if;
+          end loop;
         end if;
       end loop;
       if v_any_suppressed and not v_all_suppressed then
@@ -466,19 +486,49 @@ begin
             end if;
           end loop;
         else
-          v_key := case
-            when v_question_def.response_type='boolean' then 'yes_count'
-            when v_question_def.response_type in ('integer','decimal') then 'valid_numeric_n'
-            else 'valid_date_n'
-          end;
-          if jsonb_typeof(v_question->'results'->v_key) is distinct from 'number' then
-            return query select 'RESULT_COUNT_INVALID'::text,
-              'Unsuppressed result count must be numeric'::text;
+          if v_question_def.response_type='boolean' then
+            foreach v_key in array array['yes_count','no_count'] loop
+              if jsonb_typeof(v_question->'results'->v_key) is distinct from 'number' then
+                return query select 'RESULT_COUNT_INVALID'::text,
+                  'Both unsuppressed boolean counts must be numeric'::text;
+                exit;
+              end if;
+              v_count := (v_question->'results'->>v_key)::numeric;
+              if v_count<0 or v_count>v_snapshot.denominator
+                or v_count>coalesce((v_question->>'valid_n')::numeric,0) then
+                return query select 'RESULT_COUNT_OUT_OF_RANGE'::text,
+                  'Boolean counts cannot be negative or exceed the question denominator'::text;
+                exit;
+              end if;
+              if v_count>0 and v_count<v_snapshot.minimum_cell_size then
+                return query select 'SMALL_RESULT_CELL_UNSUPPRESSED'::text,
+                  'A small boolean category must suppress the full result summary'::text;
+                exit;
+              end if;
+            end loop;
+            if (v_question->'results'->>'yes_count')::numeric
+              + (v_question->'results'->>'no_count')::numeric
+              <> coalesce((v_question->>'valid_n')::numeric,0) then
+              return query select 'BOOLEAN_COUNTS_INCONSISTENT'::text,
+                'Boolean yes and no counts must sum to the valid response count'::text;
+            end if;
           else
-            v_count := (v_question->'results'->>v_key)::numeric;
-            if v_count>0 and v_count<v_snapshot.minimum_cell_size then
-              return query select 'SMALL_RESULT_CELL_UNSUPPRESSED'::text,
-                'A small result count must suppress the full result summary'::text;
+            v_key := case when v_question_def.response_type in ('integer','decimal')
+              then 'valid_numeric_n' else 'valid_date_n' end;
+            if jsonb_typeof(v_question->'results'->v_key) is distinct from 'number' then
+              return query select 'RESULT_COUNT_INVALID'::text,
+                'Unsuppressed result count must be numeric'::text;
+            else
+              v_count := (v_question->'results'->>v_key)::numeric;
+              if v_count<0 or v_count>v_snapshot.denominator
+                or v_count>coalesce((v_question->>'valid_n')::numeric,0) then
+                return query select 'RESULT_COUNT_OUT_OF_RANGE'::text,
+                  'Typed result counts cannot be negative or exceed the question denominator'::text;
+              end if;
+              if v_count>0 and v_count<v_snapshot.minimum_cell_size then
+                return query select 'SMALL_RESULT_CELL_UNSUPPRESSED'::text,
+                  'A small result count must suppress the full result summary'::text;
+              end if;
             end if;
           end if;
         end if;
