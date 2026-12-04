@@ -43,7 +43,7 @@ async function rest(path, { token, method = "GET", body } = {}) {
   });
 }
 
-function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH) {
+function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, userI, userJ, userK, userL, userM) {
   const sql = `
     insert into public.vdcs(id,name) values
       ('${vdcA}','Synthetic VDC A'), ('${vdcB}','Synthetic VDC B');
@@ -51,7 +51,12 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH) {
     insert into public.roles(id,role_code,role_name,is_active)
     values
       ('99999999-9999-4999-8999-999999999999','test_research_manager','Synthetic Research Manager',true),
-      ('88888888-8888-4888-8888-888888888888','test_inactive_research_manager','Inactive Synthetic Research Manager',false);
+      ('88888888-8888-4888-8888-888888888888','test_inactive_research_manager','Inactive Synthetic Research Manager',false),
+      ('77777777-7777-4777-8777-777777777777','test_reviewer_verifier','Synthetic Reviewer Verifier',true),
+      ('66666666-6666-4666-8666-666666666666','test_verifier_approver','Synthetic Verifier Approver',true),
+      ('55555555-5555-4555-8555-555555555555','test_approver','Synthetic Approver',true),
+      ('44444444-4444-4444-8444-444444444444','test_disclosure_reviewer','Synthetic Disclosure Reviewer',true),
+      ('33333333-3333-4333-8333-333333333333','test_publisher','Synthetic Publisher',true);
 
     insert into public.members(id,full_name,status,user_id,vdc_id)
     values
@@ -62,7 +67,12 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH) {
       ('33333333-3333-4333-8333-333333333333','Synthetic User E','approved','${userE.id}','${vdcA}'),
       ('44444444-4444-4444-8444-444444444444','Synthetic User F','pending','${userF.id}','${vdcA}'),
       ('55555555-5555-4555-8555-555555555555','Synthetic User G','approved','${userG.id}','${vdcA}'),
-      ('66666666-6666-4666-8666-666666666666','Synthetic User H','approved','${userH.id}','${vdcA}');
+      ('66666666-6666-4666-8666-666666666666','Synthetic User H','approved','${userH.id}','${vdcA}'),
+      ('77777777-7777-4777-8777-777777777777','Synthetic User I','approved','${userI.id}','${vdcA}'),
+      ('88888888-8888-4888-8888-888888888888','Synthetic User J','approved','${userJ.id}','${vdcA}'),
+      ('99999999-9999-4999-8999-999999999998','Synthetic User K','approved','${userK.id}','${vdcA}'),
+      ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab','Synthetic User L','approved','${userL.id}','${vdcA}'),
+      ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc','Synthetic User M','approved','${userM.id}','${vdcA}');
 
     insert into public.user_accounts(id,member_id,account_status)
     values
@@ -73,16 +83,27 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH) {
       ('${userE.id}','33333333-3333-4333-8333-333333333333','active'),
       ('${userF.id}','44444444-4444-4444-8444-444444444444','active'),
       ('${userG.id}','55555555-5555-4555-8555-555555555555','pending'),
-      ('${userH.id}','66666666-6666-4666-8666-666666666666','active');
+      ('${userH.id}','66666666-6666-4666-8666-666666666666','active'),
+      ('${userI.id}','77777777-7777-4777-8777-777777777777','active'),
+      ('${userJ.id}','88888888-8888-4888-8888-888888888888','active'),
+      ('${userK.id}','99999999-9999-4999-8999-999999999998','active'),
+      ('${userL.id}','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab','active'),
+      ('${userM.id}','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc','active');
 
     insert into public.role_permissions(role_id,permission_id)
-    select role_id,id
-    from public.permissions
-    cross join (values
-      ('99999999-9999-4999-8999-999999999999'::uuid),
-      ('88888888-8888-4888-8888-888888888888'::uuid)
-    ) roles(role_id)
-    where permission_code='manage_research';
+    select rp.role_id,p.id
+    from (values
+      ('99999999-9999-4999-8999-999999999999'::uuid,'manage_research'),
+      ('88888888-8888-4888-8888-888888888888'::uuid,'manage_research'),
+      ('77777777-7777-4777-8777-777777777777'::uuid,'review_research'),
+      ('77777777-7777-4777-8777-777777777777'::uuid,'verify_research'),
+      ('66666666-6666-4666-8666-666666666666'::uuid,'verify_research'),
+      ('66666666-6666-4666-8666-666666666666'::uuid,'approve_research_findings'),
+      ('55555555-5555-4555-8555-555555555555'::uuid,'approve_research_findings'),
+      ('44444444-4444-4444-8444-444444444444'::uuid,'verify_research'),
+      ('33333333-3333-4333-8333-333333333333'::uuid,'publish_research_statistics')
+    ) rp(role_id,permission_code)
+    join public.permissions p on p.permission_code=rp.permission_code;
 
     insert into public.member_role_assignments(id,member_id,role_id,start_date,is_active,vdc_id)
     values
@@ -92,16 +113,30 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH) {
       ('15151515-1515-4151-8151-151515151515','33333333-3333-4333-8333-333333333333','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
       ('16161616-1616-4161-8161-161616161616','44444444-4444-4444-8444-444444444444','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
       ('17171717-1717-4171-8171-171717171717','55555555-5555-4555-8555-555555555555','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
-      ('18181818-1818-4181-8181-181818181818','66666666-6666-4666-8666-666666666666','88888888-8888-4888-8888-888888888888',current_date,true,'${vdcA}');
+      ('18181818-1818-4181-8181-181818181818','66666666-6666-4666-8666-666666666666','88888888-8888-4888-8888-888888888888',current_date,true,'${vdcA}'),
+      ('19191919-1919-4191-8191-191919191919','77777777-7777-4777-8777-777777777777','77777777-7777-4777-8777-777777777777',current_date,true,'${vdcA}'),
+      ('20202020-2020-4020-8020-202020202020','88888888-8888-4888-8888-888888888888','66666666-6666-4666-8666-666666666666',current_date,true,'${vdcA}'),
+      ('21212121-2121-4121-8121-212121212121','99999999-9999-4999-8999-999999999998','55555555-5555-4555-8555-555555555555',current_date,true,'${vdcA}'),
+      ('22222223-2222-4222-8222-222222222222','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab','44444444-4444-4444-8444-444444444444',current_date,true,'${vdcA}'),
+      ('23232323-2323-4323-8323-232323232323','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc','33333333-3333-4333-8333-333333333333',current_date,true,'${vdcA}');
 
     update public.member_role_assignments
     set end_date = current_date - 1
     where id = '15151515-1515-4151-8151-151515151515';
 
-    insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
+    insert into public.research_studies(id,vdc_id,study_code,title,purpose,created_by)
     values
-      ('${vdcA}','TEST-A','Synthetic Study A','RLS integration fixture','${userA.id}'),
-      ('${vdcB}','TEST-B','Synthetic Study B','RLS integration fixture','${userB.id}');
+      ('a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1','${vdcA}','TEST-A','Synthetic Study A','RLS integration fixture','${userA.id}'),
+      ('b2b2b2b2-b2b2-42b2-82b2-b2b2b2b2b2b2','${vdcB}','TEST-B','Synthetic Study B','RLS integration fixture','${userB.id}');
+
+    insert into public.research_findings(id,vdc_id,study_id,title,finding_summary,status,prepared_by)
+    values ('c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3','${vdcA}',
+      'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1','Synthetic finding',
+      'A synthetic finding used to test independent review and approval transitions',
+      'submitted','${userA.id}');
+
+    insert into public.research_finding_events(vdc_id,finding_id,event_type,actor_user_id)
+    values ('${vdcA}','c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3','submitted','${userA.id}');
 
     insert into public.research_questionnaires(id,vdc_id,questionnaire_code,title,category,created_by)
     values
@@ -139,6 +174,11 @@ let userE;
 let userF;
 let userG;
 let userH;
+let userI;
+let userJ;
+let userK;
+let userL;
+let userM;
 
 test("local GoTrue issues real Auth users and JWTs", async () => {
   userA = await createUser("tenant-a");
@@ -149,9 +189,14 @@ test("local GoTrue issues real Auth users and JWTs", async () => {
   userF = await createUser("pending-member");
   userG = await createUser("pending-account");
   userH = await createUser("inactive-role");
+  userI = await createUser("reviewer");
+  userJ = await createUser("verifier-approver");
+  userK = await createUser("independent-approver");
+  userL = await createUser("disclosure-reviewer");
+  userM = await createUser("publisher");
   assert.notEqual(userA.id, userB.id);
   assert.notEqual(userB.id, userC.id);
-  seedFixture(userA, userB, userC, userD, userE, userF, userG, userH);
+  seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, userI, userJ, userK, userL, userM);
 });
 
 test("PostgREST enforces VDC row isolation for authenticated users", async () => {
@@ -275,6 +320,102 @@ test("RPC rejects pending user accounts", async () => {
 test("RPC rejects inactive roles", async () => {
   const response = await createStudyRpc(userH, vdcA, "RPC-INACTIVE-ROLE");
   assert.ok(response.status === 401 || response.status === 403, `Expected inactive-role denial, got ${response.status}`);
+});
+
+
+test("finding preparer cannot review their own submission", async () => {
+  const response = await rest("rpc/research_start_finding_review", {
+    token: userA.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected self-review denial, got ${response.status}`);
+});
+
+test("independent reviewer can start finding review", async () => {
+  const response = await rest("rpc/research_start_finding_review", {
+    token: userI.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), "under_review");
+});
+
+test("reviewer cannot verify the same finding they reviewed", async () => {
+  const response = await rest("rpc/research_verify_finding", {
+    token: userI.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected reviewer/verifier separation, got ${response.status}`);
+});
+
+test("independent verifier can verify the finding", async () => {
+  const response = await rest("rpc/research_verify_finding", {
+    token: userJ.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), "verified");
+});
+
+test("verifier cannot approve the same finding they verified", async () => {
+  const response = await rest("rpc/research_approve_finding", {
+    token: userJ.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected verifier/approver separation, got ${response.status}`);
+});
+
+test("independent approver can approve the verified finding", async () => {
+  const response = await rest("rpc/research_approve_finding", {
+    token: userK.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), "approved");
+});
+
+test("approver cannot perform disclosure review of the same finding", async () => {
+  const response = await rest("rpc/research_review_finding_disclosure", {
+    token: userK.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected disclosure-review separation, got ${response.status}`);
+});
+
+test("independent disclosure reviewer can clear the finding", async () => {
+  const response = await rest("rpc/research_review_finding_disclosure", {
+    token: userL.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), "disclosure_reviewed");
+});
+
+test("disclosure reviewer cannot publish the same finding", async () => {
+  const response = await rest("rpc/research_publish_finding", {
+    token: userL.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected publication separation, got ${response.status}`);
+});
+
+test("independent publisher can publish the approved, disclosure-cleared finding", async () => {
+  const response = await rest("rpc/research_publish_finding", {
+    token: userM.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), "published");
 });
 
 test("anonymous callers cannot execute a protected Research RPC", async () => {
