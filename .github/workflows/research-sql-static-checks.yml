@@ -178,7 +178,7 @@ jobs:
             psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f "$file"
           done
       - name: Verify Research RLS and grants in the real local Supabase catalog
-        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/research-postgres-assertions.sql
+        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/supabase-local/research-auth-rls-catalog-assertions.sql
       - name: Exercise real local Auth JWTs and PostgREST tenant isolation
         run: node --test tests/supabase-local/auth-rls.integration.test.mjs
       - name: Stop disposable local Supabase stack
