@@ -2,11 +2,14 @@
 
 ## Review scope and status
 
-Reviewed the feature-branch application snapshot at commit `1aeaab7852ccca5cefbdd3485693a5284db53574`, including:
-- `preview/app.js` authentication, account, role, sign-out and local record handling;
+Reviewed the active Preview entry points at commit `e2c6d3169cad9a04fc58ddae7266b3609d401983`:
+- `preview/index.html` loads `preview/app-v80.js`, `preview/config-v51.js`, `preview/research-v1.js`, and registers `preview/sw-v95.js`;
+- `preview/app-v80.js` authentication, account, role, sign-out, Officer Toolkit local/cloud record handling;
 - `preview/research-v1.js` research interface behaviour;
-- `preview/sw.js` service-worker caching behaviour;
+- `preview/sw-v95.js` service-worker caching behaviour;
 - the existing VDC permission matrix and selected membership/officer workflow migrations.
+
+Earlier source review initially inspected `preview/app.js` and `preview/sw.js`, which are not the active files referenced by the current Preview HTML. This document corrects that scope and records findings from the actual loaded versions.
 
 This is a source review, not a live penetration test. No live Supabase project, user account, device or respondent data was accessed or changed.
 
@@ -16,51 +19,56 @@ This is a source review, not a live penetration test. No live Supabase project, 
 
 The research UI labels itself as a development preview and states that collection is disabled. Its fieldwork example uses fictional selections. The current `preview/research-v1.js` has no references to Supabase, fetch/XHR, localStorage/sessionStorage, IndexedDB, Cache Storage, WebSocket, sendBeacon or service-worker APIs. It does not submit or persist the preview selections.
 
-**Assessment:** The current UI is a display-only prototype. Keep this invariant until the backend, consent, authorisation, encryption and device controls are production-ready.
+**Assessment:** The current research UI is a display-only prototype. Keep this invariant until the backend, consent, authorisation, encryption and device controls are production-ready.
 
 ### 2. Sign-in checks account status and membership — useful foundation, incomplete device assurance
 
-The app signs in through Supabase Auth, then checks `user_accounts.account_status` before showing the dashboard. It resolves the linked member and VDC, and requests active VDC role codes through the existing RPC. Several modules separately call `get_my_vdc_permissions` and use those results to control visible actions.
+The active app signs in through Supabase Auth, checks `user_accounts.account_status` before showing the dashboard, resolves the linked member and VDC, and requests active VDC role codes through the existing RPC. Several modules separately call the VDC permission RPC to control visible actions.
 
 **Boundary:** Client-side hiding and role loading are not security boundaries. Every research read/write RPC and table policy must independently check the authenticated actor, active account, approved membership, VDC scope, role permission, assignment, purpose and workflow state. A user must not gain access by changing browser JavaScript or calling an RPC directly.
 
 ### 3. No device-enrolment or device-revocation workflow was found
 
-In the reviewed application files and migrations, there is no implemented research device registry, device-bound key, device approval/revocation flow, device risk state, or server-side rule requiring an enrolled device for protected offline work.
+The reviewed active app files and migrations do not show an implemented research device registry, device-bound key, device approval/revocation flow, device risk state, or server-side rule requiring an enrolled device for protected offline work.
 
-**Assessment:** A signed-in session is not proof that a device is trusted. Do not enable protected offline research until device identity, enrolment, revocation, lost-device response and key release checks are implemented and tested.
+**Assessment:** A signed-in session is not proof that a device is trusted. Do not enable protected offline research until device identity, enrolment, revocation, lost-device response and key-release checks are implemented and tested.
 
-### 4. Existing Officer Toolkit records are stored as plaintext in browser localStorage
+### 4. Officer Toolkit records use plaintext local storage and a cloud JSON record path
 
-The general Officer Toolkit saves records in a user-specific localStorage key and offers JSON export/import. The app's own notice says those records are local to the device and do not sync. The records are not encrypted by the reviewed application code, and the local copy remains in the browser profile after sign-out. The key is scoped by user ID, not by VDC or device trust.
+The active `app-v80.js` stores local Officer Toolkit copies in a user-specific localStorage key. It also syncs pending records to `vdc_officer_toolkit_records.record_data` in Supabase and loads shared records back from that table. JSON export/import functions are present. No client-side encryption layer was found around this record payload in the reviewed code.
 
-**Risk:** Anyone who can access the unlocked browser profile or its local storage may be able to read or export those records. This is separate from the research module, which currently does not store data. Do not silently migrate, clear or rewrite existing local records in this security stage; doing so could destroy user work. Track this as a separate remediation with backup, migration and recovery tests.
+**Risk:** Local browser-profile access may expose locally saved records, and the cloud JSON record path must rely on database access controls and platform encryption at rest unless a separate field-encryption layer is added. This finding concerns the general Officer Toolkit, not the research UI, which currently does not store data. Do not silently clear, migrate or rewrite existing records in this security stage; doing so could destroy user work. Track remediation separately with a backwards-compatible migration, verified export/recovery and access-policy review.
 
-### 5. Sign-out UI cleanup is not a complete session/device lifecycle
+### 5. Sign-out UI cleanup is not a complete auth-state lifecycle
 
-The explicit sign-out button calls Supabase sign-out and clears the in-memory records array and dashboard visibility. The auth-state listener currently handles password recovery, but does not centrally handle a `SIGNED_OUT` event or a session revoked/expired state by locking the application and clearing all module state.
+The explicit sign-out button calls Supabase sign-out, hides the dashboard and clears the in-memory `records` array. The auth-state listener currently handles password recovery but does not centrally handle a `SIGNED_OUT` event or a session revoked/expired state by locking the app and clearing all module state. Local Officer Toolkit records are intentionally retained in browser storage.
 
-**Risk:** An auth event caused outside the sign-out button may leave already-rendered content visible until another operation fails or the page reloads. This should be fixed centrally before protected research access is enabled. The fix must not delete locally saved Officer Toolkit records without a separately approved migration policy.
+**Risk:** An auth event caused outside the sign-out button may leave already-rendered content visible until another operation fails or the page reloads. This should be fixed centrally before protected research access is enabled. The fix must not delete locally saved Officer Toolkit records.
 
-### 6. Service worker currently caches same-origin GET responses broadly
+### 6. Active service worker caches arbitrary same-origin GET responses
 
-The current service worker caches same-origin GET responses, in addition to a static asset precache. It does not cache cross-origin Supabase API requests in the current architecture. However, broad same-origin caching is an unsafe default if authenticated same-origin endpoints or private responses are introduced later.
+The active `sw-v95.js` precaches a static file list, but its fetch handler also caches any successful same-origin GET response not already cached. Cross-origin Supabase API requests are not intercepted by that same-origin check in the current configuration. Broad same-origin caching is nevertheless an unsafe default if authenticated same-origin endpoints or private responses are introduced later.
 
-**Requirement:** Before protected research endpoints are served from the app origin, change caching to a strict static-asset allowlist and explicitly bypass all authenticated, private, API, export and respondent-data routes. Add tests proving those routes are never cached.
+**Requirement:** Restrict runtime caching to an explicit static-asset allowlist. All other requests—including authenticated, private, API, export and respondent-data routes—must bypass Cache Storage.
+
+## Changes made in this review stage
+
+- Added a regression test ensuring the research preview does not acquire direct persistence or network APIs.
+- Restricted the active service worker's runtime cache to the existing static asset allowlist. Other same-origin GET requests are fetched normally and are not written to Cache Storage.
+- No change was made to local Officer Toolkit record storage, cloud sync, authentication, permissions or live databases.
 
 ## Required implementation order
 
 1. Preserve the non-collecting research UI and its regression tests.
-2. Implement central auth-state locking for sign-out, expiry and revocation, clearing in-memory protected views without deleting existing local drafts.
-3. Design device enrolment and revocation as a server-authoritative workflow. Include device ID, owner, VDC scope, public-key/device-key metadata, status, enrolled/revoked timestamps, last-seen time and audit events. Never treat a client-supplied device label as proof of device identity.
-4. Require active enrolled-device status in the server-side key-release and protected research RPC path. A revoked or unknown device must fail closed.
-5. Restrict service-worker caching to an explicit static allowlist before any authenticated same-origin API is added.
-6. Address existing local Officer Toolkit plaintext storage in a separate, backwards-compatible migration plan. Preserve user data and provide verified export/recovery before any transformation.
-7. Run adversarial tests for expired/revoked sessions, stale UI, guessed IDs, cross-VDC access, device revocation while online/offline, replayed sync, cache inspection, backup/export and interrupted sign-out.
-8. Only after the chosen encryption trust model, device recovery and the above tests are approved may the research collection lock be reconsidered.
+2. Complete central auth-state locking for sign-out, expiry and revocation, clearing in-memory protected views without deleting existing local drafts.
+3. Design device enrolment and revocation as a server-authoritative workflow. Include device identity/public-key proof, owner, VDC scope, key metadata, status, enrolled/revoked timestamps, last-seen time and audit events. A client-supplied device label is not proof of device identity.
+4. Require active enrolled-device status in the server-side key-release and protected research RPC path. An unknown or revoked device must fail closed.
+5. Review the RLS and grants on the Officer Toolkit cloud-record table, and plan a backwards-compatible encryption/remediation path for local and cloud record payloads.
+6. Run adversarial tests for expired/revoked sessions, stale UI, guessed IDs, cross-VDC access, device revocation while online/offline, replayed sync, cache inspection, backup/export and interrupted sign-out.
+7. Only after the chosen encryption trust model, device recovery and the above tests are approved may the research collection lock be reconsidered.
 
 ## Release decision
 
-**Research data collection remains disabled.** The source review found a useful authentication and permission foundation and a safely non-collecting research preview, but no device trust layer or protected offline implementation. The existing plaintext local Officer Toolkit storage and auth-state cleanup gaps require separate remediation and must not be confused with a completed research encryption system.
+**Research data collection remains disabled.** The active Preview has an account/membership/role foundation and a safely non-collecting research prototype, but no device trust layer or protected offline implementation. Existing Officer Toolkit data has local and cloud persistence paths without a client-side field-encryption layer in the reviewed code; that is a separate remediation track.
 
-No production code path, Supabase project, role assignment, paid provider, cloud key or deployment was changed by this review.
+No production data path, Supabase project, role assignment, paid provider, cloud key or deployment was changed by this review.
