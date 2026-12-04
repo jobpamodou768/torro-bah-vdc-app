@@ -68,11 +68,11 @@ The RPC draft now contains a server-side rule evaluator, a question-state endpoi
 
 Sensitive questions are opt-in, never required by default, and must include a plain-language reason and purpose. A respondent can decline without losing access to the rest of the interview.
 
-Sensitive answers are stored separately from ordinary responses. The database draft stores only client-side encrypted ciphertext, algorithm metadata and key version; it does not store the plaintext answer. The proposed AES-256-GCM payload format must include a fresh unique nonce and authentication tag with every encrypted value. Nonce reuse with the same key is prohibited.
+Sensitive answers and respondent identity are stored separately from ordinary responses. The database draft stores only client-side encrypted ciphertext, algorithm metadata and key version; it does not store plaintext answers, names, contact details or precise identity fields. The proposed AES-256-GCM payload format must include a fresh unique nonce and authentication tag with every encrypted value. Nonce reuse with the same key is prohibited.
 
 The encryption key must not be stored in the research tables, localStorage, URLs, analytics, logs or error messages. A key-management and recovery design must be approved before collecting any sensitive answer. If a device cannot safely obtain and retain the necessary key, sensitive questions must be unavailable on that device.
 
-Restricted reads require the `view_restricted_research` permission and a non-empty purpose. The RPC draft returns ciphertext only and creates an immutable access event in the same transaction. Ordinary enumerators cannot read restricted answers merely because they collected the interview. The draft storage RPC requires explicit per-answer consent and accepts only encrypted payloads; a production key-management and recovery design is still outstanding.
+Restricted reads of sensitive answers and respondent identity require the `view_restricted_research` permission and a non-empty purpose. The RPC draft returns ciphertext only and creates an immutable access event in the same transaction. Ordinary enumerators cannot read restricted answers merely because they collected the interview. The draft storage RPC requires explicit per-answer consent and accepts only encrypted payloads; a production key-management and recovery design is still outstanding.
 
 ## 6. Offline and synchronisation safeguards
 
