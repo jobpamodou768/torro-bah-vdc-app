@@ -4,6 +4,11 @@ declare v_count integer;
 begin
   select count(*) into v_count from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='public' and c.relkind='r' and c.relname like 'research\_%' escape '\';
+  if not exists (select 1 from information_schema.columns
+    where table_schema='public' and table_name='research_response_batches'
+      and column_name='expected_revision' and is_nullable='NO') then
+    raise exception 'Response batch ledger is missing required expected_revision column';
+  end if;
   if v_count <> 19 then raise exception 'Expected 19 research tables, found %', v_count; end if;
   select count(*) into v_count from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='public' and c.relkind='r' and c.relname like 'research\_%' escape '\' and c.relrowsecurity;
