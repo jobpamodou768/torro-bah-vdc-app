@@ -114,3 +114,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-external-statistics-comparison.sql
+      - name: Verify actual VDC permission-engine semantics against synthetic fixtures
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-real-permission-engine.sql
