@@ -54,7 +54,7 @@ export function calculateQuestionStats({
   };
 
   const validValues = [];
-  const optionCounts = new Map(options.map((option) => [option, 0]));
+  const optionCounts = new Map((responseType === "boolean" ? ["yes", "no"] : options).map((option) => [option, 0]));
 
   for (const interview of eligibleInterviews) {
     const response = interview.responses?.[questionCode];
