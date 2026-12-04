@@ -106,11 +106,11 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-assertions.sql
-      - name: Exercise strict external statistics comparison safeguards
-        env:
-          PGPASSWORD: postgres
-        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-external-statistics-comparison.sql
       - name: Exercise external statistics lifecycle permissions and revisions
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-external-statistics-lifecycle.sql
+      - name: Exercise strict external statistics comparison safeguards
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-external-statistics-comparison.sql
