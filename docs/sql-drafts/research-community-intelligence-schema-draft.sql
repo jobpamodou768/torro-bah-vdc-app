@@ -590,6 +590,107 @@ create policy research_rules_manage on public.research_question_rules for all to
  using (public.has_vdc_permission('manage_research',vdc_id))
  with check (public.has_vdc_permission('manage_research',vdc_id));
 
+-- Enumerators can read only published instruments attached to their active assignments.
+create policy research_studies_assigned_read on public.research_studies for select to authenticated
+ using (exists (
+  select 1 from public.research_assignments a
+  where a.study_id=research_studies.id and a.vdc_id=research_studies.vdc_id
+   and a.assigned_to=(select auth.uid()) and a.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+   and public.has_vdc_permission('collect_research',a.vdc_id)
+ ));
+
+create policy research_questionnaires_assigned_read on public.research_questionnaires for select to authenticated
+ using (exists (
+  select 1 from public.research_study_instruments si
+  join public.research_assignments a on a.study_id=si.study_id and a.vdc_id=si.vdc_id
+  join public.research_studies st on st.id=si.study_id and st.vdc_id=si.vdc_id
+  join public.research_questionnaire_versions qv
+   on qv.id=si.questionnaire_version_id and qv.vdc_id=si.vdc_id
+  where si.questionnaire_id=research_questionnaires.id
+   and si.vdc_id=research_questionnaires.vdc_id
+   and qv.status='published' and st.status='active'
+   and a.assigned_to=(select auth.uid()) and a.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+   and public.has_vdc_permission('collect_research',a.vdc_id)
+ ));
+
+create policy research_versions_assigned_read on public.research_questionnaire_versions for select to authenticated
+ using (status='published' and exists (
+  select 1 from public.research_study_instruments si
+  join public.research_assignments a on a.study_id=si.study_id and a.vdc_id=si.vdc_id
+  join public.research_studies st on st.id=si.study_id and st.vdc_id=si.vdc_id
+  where si.questionnaire_version_id=research_questionnaire_versions.id
+   and si.vdc_id=research_questionnaire_versions.vdc_id and st.status='active'
+   and a.assigned_to=(select auth.uid()) and a.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+   and public.has_vdc_permission('collect_research',a.vdc_id)
+ ));
+
+create policy research_instruments_assigned_read on public.research_study_instruments for select to authenticated
+ using (exists (
+  select 1 from public.research_assignments a
+  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+  join public.research_questionnaire_versions qv
+   on qv.id=research_study_instruments.questionnaire_version_id
+    and qv.vdc_id=research_study_instruments.vdc_id
+  where a.study_id=research_study_instruments.study_id
+   and a.vdc_id=research_study_instruments.vdc_id
+   and qv.status='published' and st.status='active'
+   and a.assigned_to=(select auth.uid()) and a.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+   and public.has_vdc_permission('collect_research',a.vdc_id)
+ ));
+
+create policy research_questions_assigned_read on public.research_questions for select to authenticated
+ using (exists (
+  select 1 from public.research_study_instruments si
+  join public.research_assignments a on a.study_id=si.study_id and a.vdc_id=si.vdc_id
+  join public.research_studies st on st.id=si.study_id and st.vdc_id=si.vdc_id
+  join public.research_questionnaire_versions qv
+   on qv.id=si.questionnaire_version_id and qv.vdc_id=si.vdc_id
+  where si.questionnaire_version_id=research_questions.questionnaire_version_id
+   and si.vdc_id=research_questions.vdc_id and qv.status='published' and st.status='active'
+   and a.assigned_to=(select auth.uid()) and a.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+   and public.has_vdc_permission('collect_research',a.vdc_id)
+ ));
+
+create policy research_options_assigned_read on public.research_question_options for select to authenticated
+ using (exists (
+  select 1 from public.research_study_instruments si
+  join public.research_assignments a on a.study_id=si.study_id and a.vdc_id=si.vdc_id
+  join public.research_studies st on st.id=si.study_id and st.vdc_id=si.vdc_id
+  join public.research_questionnaire_versions qv
+   on qv.id=si.questionnaire_version_id and qv.vdc_id=si.vdc_id
+  where si.questionnaire_version_id=research_question_options.questionnaire_version_id
+   and si.vdc_id=research_question_options.vdc_id and qv.status='published' and st.status='active'
+   and a.assigned_to=(select auth.uid()) and a.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+   and public.has_vdc_permission('collect_research',a.vdc_id)
+ ));
+
+create policy research_rules_assigned_read on public.research_question_rules for select to authenticated
+ using (exists (
+  select 1 from public.research_study_instruments si
+  join public.research_assignments a on a.study_id=si.study_id and a.vdc_id=si.vdc_id
+  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+  join public.research_questionnaire_versions qv
+   on qv.id=si.questionnaire_version_id and qv.vdc_id=si.vdc_id
+  where si.questionnaire_version_id=research_question_rules.questionnaire_version_id
+   and si.vdc_id=research_question_rules.vdc_id and qv.status='published' and st.status='active'
+   and a.assigned_to=(select auth.uid()) and a.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+   and public.has_vdc_permission('collect_research',a.vdc_id)
+ ));
+
 -- Assignment managers and the named assignee may see their own assignment.
 create policy research_assignments_read on public.research_assignments for select to authenticated
  using (public.has_vdc_permission('manage_research',vdc_id)
@@ -637,10 +738,19 @@ create policy research_responses_collect on public.research_responses for all to
    and public.has_vdc_permission('collect_research',i.vdc_id)));
 
 create policy research_review_events_read on public.research_review_events for select to authenticated
- using (public.has_vdc_permission('review_research',vdc_id)
+ using (
+  public.has_vdc_permission('review_research',vdc_id)
   or public.has_vdc_permission('verify_research',vdc_id)
   or public.has_vdc_permission('approve_research_findings',vdc_id)
-  or public.has_vdc_permission('audit_research_history',vdc_id));
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+  or exists (
+   select 1 from public.research_interviews i
+   where i.id=research_review_events.interview_id and i.vdc_id=research_review_events.vdc_id
+    and i.enumerator_user_id=(select auth.uid())
+    and public.has_vdc_permission('collect_research',i.vdc_id)
+  )
+ );
 create policy research_review_events_insert on public.research_review_events for insert to authenticated
  with check (
   actor_user_id=(select auth.uid()) and (
@@ -653,11 +763,15 @@ create policy research_review_events_insert on public.research_review_events for
  );
 
 create policy research_findings_read on public.research_findings for select to authenticated
- using (public.has_vdc_permission('view_research_aggregates',vdc_id)
+ using (
+  (status in ('approved','published') and public.has_vdc_permission('view_research_aggregates',vdc_id))
+  or public.has_vdc_permission('manage_research',vdc_id)
   or public.has_vdc_permission('review_research',vdc_id)
   or public.has_vdc_permission('verify_research',vdc_id)
   or public.has_vdc_permission('approve_research_findings',vdc_id)
-  or public.has_vdc_permission('audit_research_history',vdc_id));
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+ );
 create policy research_findings_manage on public.research_findings for all to authenticated
  using (public.has_vdc_permission('manage_research',vdc_id))
  with check (public.has_vdc_permission('manage_research',vdc_id));
@@ -671,6 +785,9 @@ create policy research_finding_events_read on public.research_finding_events for
 create policy research_snapshots_read on public.research_aggregate_snapshots for select to authenticated
  using ((status in ('approved','published') and public.has_vdc_permission('view_research_aggregates',vdc_id))
   or public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('verify_research',vdc_id)
+  or public.has_vdc_permission('approve_research_findings',vdc_id)
+  or public.has_vdc_permission('publish_research_statistics',vdc_id)
   or public.has_vdc_permission('audit_research_history',vdc_id));
 create policy research_snapshots_manage on public.research_aggregate_snapshots for all to authenticated
  using (public.has_vdc_permission('manage_research',vdc_id)
@@ -683,6 +800,7 @@ create policy research_snapshot_events_read on public.research_snapshot_events f
   or public.has_vdc_permission('verify_research',vdc_id)
   or public.has_vdc_permission('approve_research_findings',vdc_id)
   or public.has_vdc_permission('publish_research_statistics',vdc_id)
+  or public.has_vdc_permission('manage_research',vdc_id)
   or public.has_vdc_permission('audit_research_history',vdc_id));
 
 create policy research_access_events_read on public.research_access_events for select to authenticated
