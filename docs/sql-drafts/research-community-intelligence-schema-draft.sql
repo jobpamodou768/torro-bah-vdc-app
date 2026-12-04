@@ -182,7 +182,7 @@ create table public.research_respondents_private (
  id uuid primary key default gen_random_uuid(),
  vdc_id uuid not null,
  study_id uuid not null,
- respondent_key uuid,
+ respondent_key uuid not null default gen_random_uuid(),
  respondent_type text not null check (respondent_type in
   ('household','individual','institution','business','community_group')),
  identity_ciphertext bytea,
@@ -219,7 +219,7 @@ create table public.research_interviews (
  questionnaire_version_id uuid not null,
  assignment_id uuid,
  respondent_private_id uuid,
- respondent_key uuid not null default gen_random_uuid(),
+ respondent_key uuid,
  respondent_type text not null check (respondent_type in
   ('household','individual','institution','business','community_group')),
  respondent_roles text[] not null default '{}',
