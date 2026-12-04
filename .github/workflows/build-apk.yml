@@ -11,7 +11,7 @@ on:
       - feature/research-community-intelligence-foundation
 
 concurrency:
-  group: research-android-${{ github.event.pull_request.head.ref || github.ref }}
+  group: research-android-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
