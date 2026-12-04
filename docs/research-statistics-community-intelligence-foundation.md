@@ -206,3 +206,10 @@ This remains draft-only. No SQL was deployed, no research role permissions were 
 - GitHub Actions run 47364537584: static-security-checks **passed** and PostgreSQL 16 runtime/catalog/grant checks **passed**.
 
 The statistics review SQL remains a draft. The UI is still disabled and non-persistent pending real Supabase permission-engine testing and an explicitly authorised migration/deployment process.
+
+
+### Study form preview validation (4 December 2026)
+
+- Added a local-only Study Management form preview for study code, title, purpose, methodology and optional dates.
+- The preview mirrors server-side format/length/date checks and reports validation results in memory only. It does not create a study, persist inputs, call Supabase or transmit data.
+- Static UI regression tests and the disposable PostgreSQL runtime/catalog/grant job both passed in GitHub Actions run 47364861447.
