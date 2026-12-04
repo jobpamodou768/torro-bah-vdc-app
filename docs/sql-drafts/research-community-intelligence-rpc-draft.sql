@@ -339,6 +339,7 @@ begin
  set consent_recorded=false,consent_withdrawn_at=now(),
   consent_withdrawal_reason=btrim(p_reason),consent_withdrawn_by=v_actor,
   identity_ciphertext=null,identity_encryption_algorithm=null,identity_key_version=null,
+  client_identity_id=gen_random_uuid(),respondent_type='individual',
   consent_method=null,consent_purpose=null,consent_scope=null,retention_review_at=null
  where id=v_respondent.id and vdc_id=v_respondent.vdc_id;
 
