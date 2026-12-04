@@ -333,7 +333,7 @@ function refreshFinanceSubpages(){
  // Keep every Finance area discoverable. Restricted areas display an access
  // notice instead of disappearing; database permissions still protect data.
  document.querySelectorAll("[data-finance-page]").forEach(button=>{button.hidden=false;});
- setModuleSubpage("finance","payments");
+ setModuleSubpage("finance","approval-limits");
 }
 document.querySelectorAll("[data-membership-page]").forEach(button=>
  button.addEventListener("click",()=>{const page=button.dataset.membershipPage;setModuleSubpage("membership",page);if(page==="cards"&&canIssueMembershipCards)renderMembershipCardList();}));
