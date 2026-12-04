@@ -22,6 +22,18 @@ begin
     'annual','Synthetic national coverage','Synthetic test only'
   );
 
+  perform public.research_external_update_source_metadata(
+    v_vdc,v_source,'Synthetic statistical publisher','Synthetic lifecycle source',
+    'official_statistical_agency','public_report_table',
+    'https://example.invalid/lifecycle-source',null,'Synthetic test terms',null,
+    'annual','Synthetic national coverage','Synthetic test only',true
+  );
+  if not exists (
+    select 1 from public.research_external_sources
+    where id=v_source and last_checked_by='10000000-0000-4000-8000-000000000001'
+      and last_checked_at is not null
+  ) then raise exception 'Source verification stamp was not recorded'; end if;
+
   perform public.research_external_transition_source(
     v_vdc,v_source,'active','Synthetic source activation for runtime test'
   );
@@ -166,6 +178,7 @@ begin
  foreach v_name in array array[
   'public.research_external_register_source(uuid,text,text,text,text,text,text,text,text,text,text,text,text)',
   'public.research_external_transition_source(uuid,uuid,text,text)',
+  'public.research_external_update_source_metadata(uuid,uuid,text,text,text,text,text,text,text,text,text,text,text,boolean)',
   'public.research_external_submit_observation(uuid,uuid,text,text,text,text,numeric,text,numeric,numeric,text,text,text,text,date,date,text,date,text,text,text,text,text,text,text,text,uuid)',
   'public.research_external_begin_review(uuid,uuid)',
   'public.research_external_return_observation(uuid,uuid,text)',
