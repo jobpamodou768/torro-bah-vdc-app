@@ -184,3 +184,15 @@ Not yet completed or verified:
 - End-to-end Android integration and adversarial cross-VDC/permission testing
 
 The SQL files remain drafts under `docs/sql-drafts/`. No migration has been run, no role permissions have been assigned, and no live deployment has occurred. Do not collect real community data with this prototype.
+
+
+### Study management RPC runtime verification (4 December 2026)
+
+- Added `docs/sql-drafts/research-study-management-rpc-draft.sql` with permission-gated list/create/update, published-questionnaire attachment and controlled study-state transition functions.
+- Added `research_study_events` as an append-only, VDC-scoped audit ledger.
+- Revoked direct authenticated INSERT/UPDATE/DELETE grants on study and study-instrument configuration tables; authorised changes use SECURITY DEFINER RPCs with an empty search path.
+- Study activation requires at least one published questionnaire version. Configuration edits are allowed only while a study is draft or paused. Study state transitions are explicitly constrained.
+- Runtime tests cover denied activation without a published instrument, successful published instrument attachment, prevention of edits while active, pause/edit/reactivate/complete/archive, and the expected append-only lifecycle event count.
+- GitHub Actions run 47363954679: static-security-checks **passed** and PostgreSQL 16 runtime/catalog/grant checks **passed**. The test database is disposable and uses compatibility stubs; this is not validation against live Supabase Auth or production permission configuration.
+
+This remains draft-only. No SQL was deployed, no research role permissions were assigned, and no live data was collected.
