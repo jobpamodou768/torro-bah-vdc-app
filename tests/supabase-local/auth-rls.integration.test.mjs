@@ -158,17 +158,17 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
 
     insert into public.research_questions(
       id,vdc_id,questionnaire_version_id,question_code,question_text,
-      response_type,is_required,is_sensitive,display_order
+      response_type,is_required,is_sensitive,sensitivity_reason,display_order
     ) values
       ('d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','${vdcA}',
        'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','HAS_COWS',
-       'Does this synthetic household own cattle?','boolean',true,false,1),
+       'Does this synthetic household own cattle?','boolean',true,false,null,1),
       ('d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3','${vdcA}',
        'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','COW_COUNT',
-       'How many cattle does this synthetic household own?','integer',false,false,2),
+       'How many cattle does this synthetic household own?','integer',false,false,null,2),
       ('d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4','${vdcA}',
        'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','SENSITIVE_NOTE',
-       'Synthetic sensitive note excluded from statistics','short_text',false,true,3,'Synthetic privacy exclusion test');
+       'Synthetic sensitive note excluded from statistics','short_text',false,true,'Synthetic privacy exclusion test',3);
 
     insert into public.research_question_rules(
       vdc_id,questionnaire_version_id,source_question_id,target_question_id,
