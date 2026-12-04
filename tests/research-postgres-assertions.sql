@@ -51,6 +51,9 @@ select 'research PostgreSQL runtime assertions passed' as result;
 insert into auth.users(id) values ('10000000-0000-4000-8000-000000000001') on conflict do nothing;
 insert into auth.users(id) values ('11000000-0000-4000-8000-000000000011') on conflict do nothing;
 insert into auth.users(id) values ('12000000-0000-4000-8000-000000000012') on conflict do nothing;
+insert into auth.users(id) values ('13000000-0000-4000-8000-000000000013') on conflict do nothing;
+insert into auth.users(id) values ('14000000-0000-4000-8000-000000000014') on conflict do nothing;
+insert into auth.users(id) values ('15000000-0000-4000-8000-000000000015') on conflict do nothing;
 insert into public.vdcs(id) values ('20000000-0000-4000-8000-000000000002') on conflict do nothing;
 insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
 values ('20000000-0000-4000-8000-000000000002','RUNTIME-TEST','Runtime test','Synthetic permission test','10000000-0000-4000-8000-000000000001');
@@ -298,6 +301,61 @@ begin
 
   if not exists (select 1 from public.research_interviews where id=v_interview_id and status='verified') then
     raise exception 'Interview did not reach verified state';
+  end if;
+end $$;
+reset role;
+
+-- Exercise independent preparation, review, verification, approval, disclosure and publication.
+set role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+select set_config('app.test_allowed_permissions','manage_research',false);
+do $$
+declare
+  v_finding_id uuid;
+  v_status text;
+begin
+  v_finding_id := public.research_create_finding(
+    '20000000-0000-4000-8000-000000000002',
+    (select id from public.research_studies where study_code='RUNTIME-TEST'),
+    'Synthetic finding','A test-only finding summary','Synthetic method','Synthetic evidence reference'
+  );
+  v_status := public.research_submit_finding(v_finding_id);
+  if v_status<>'submitted' then raise exception 'Finding submission failed'; end if;
+
+  perform set_config('request.jwt.claim.sub','11000000-0000-4000-8000-000000000011',true);
+  perform set_config('app.test_allowed_permissions','review_research',true);
+  v_status := public.research_start_finding_review(v_finding_id);
+  if v_status<>'under_review' then raise exception 'Finding review could not start'; end if;
+
+  perform set_config('request.jwt.claim.sub','12000000-0000-4000-8000-000000000012',true);
+  perform set_config('app.test_allowed_permissions','verify_research',true);
+  v_status := public.research_verify_finding(v_finding_id);
+  if v_status<>'verified' then raise exception 'Independent finding verification failed'; end if;
+
+  perform set_config('request.jwt.claim.sub','13000000-0000-4000-8000-000000000013',true);
+  perform set_config('app.test_allowed_permissions','approve_research_findings',true);
+  v_status := public.research_approve_finding(v_finding_id);
+  if v_status<>'approved' then raise exception 'Independent finding approval failed'; end if;
+
+  perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
+  perform set_config('app.test_allowed_permissions','verify_research',true);
+  v_status := public.research_review_finding_disclosure(v_finding_id);
+  if v_status<>'disclosure_reviewed' then raise exception 'Independent disclosure review failed'; end if;
+
+  perform set_config('request.jwt.claim.sub','15000000-0000-4000-8000-000000000015',true);
+  perform set_config('app.test_allowed_permissions','publish_research_statistics',true);
+  v_status := public.research_publish_finding(v_finding_id);
+  if v_status<>'published' then raise exception 'Independent finding publication failed'; end if;
+
+  if not exists (
+    select 1 from public.research_findings
+    where id=v_finding_id and status='published'
+      and prepared_by='10000000-0000-4000-8000-000000000001'
+      and approved_by='13000000-0000-4000-8000-000000000013'
+      and disclosure_reviewed_by='14000000-0000-4000-8000-000000000014'
+      and published_by='15000000-0000-4000-8000-000000000015'
+  ) then
+    raise exception 'Finding publication separation-of-duties record is incorrect';
   end if;
 end $$;
 reset role;
