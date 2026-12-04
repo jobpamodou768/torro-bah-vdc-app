@@ -125,6 +125,39 @@ end
 $external_lifecycle$;
 reset role;
 
+-- Unprivileged members cannot see unapproved external observations. Auditors may
+-- inspect the register and event history but cannot mutate/archive observations.
+set role authenticated;
+select set_config('request.jwt.claim.sub','15000000-0000-4000-8000-000000000015',false);
+select set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',false);
+select set_config('app.test_allowed_permissions','',false);
+do $external_visibility$
+declare v_count integer;
+begin
+ select count(*) into v_count from public.research_external_observations
+ where vdc_id='20000000-0000-4000-8000-000000000002';
+ if v_count<>0 then raise exception 'Unauthorised member can see external observations'; end if;
+
+ perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
+ perform set_config('app.test_allowed_permissions','audit_research_history',true);
+ select count(*) into v_count from public.research_external_statistics_events
+ where vdc_id='20000000-0000-4000-8000-000000000002';
+ if v_count<10 then raise exception 'Auditor cannot inspect external statistics event history'; end if;
+
+ begin
+  perform public.research_external_archive_observation(
+   '20000000-0000-4000-8000-000000000002',
+   (select id from public.research_external_observations
+    where indicator_code='EXT-POP-TEST' and vdc_id='20000000-0000-4000-8000-000000000002'),
+   'Auditor-only archive attempt'
+  );
+  raise exception 'Audit-only user was allowed to archive an observation';
+ exception when insufficient_privilege then null;
+ end;
+end
+$external_visibility$;
+reset role;
+
 -- Owner-level checks confirm lifecycle RPCs have no anonymous execution and
 -- authenticated-only grants, SECURITY DEFINER and an empty search_path.
 do $external_rpc_security$
