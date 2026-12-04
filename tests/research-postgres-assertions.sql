@@ -98,7 +98,7 @@ insert into public.research_external_sources(
  'https://example.invalid/source','10000000-0000-4000-8000-000000000001'
 );
 
-do $
+do $external_register_test$
 declare v_source uuid; v_observation uuid;
 begin
  select id into v_source from public.research_external_sources
@@ -156,7 +156,7 @@ begin
  exception when sqlstate '55000' then
   if sqlerrm <> 'EXTERNAL_STATISTICS_EVENT_IMMUTABLE' then raise; end if;
  end;
-end $;
+end $external_register_test$;
 
 set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
