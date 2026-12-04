@@ -36,7 +36,8 @@ create or replace function public.research_create_interview(
  p_respondent_roles text[],
  p_client_submission_id uuid,
  p_consent_given boolean,
- p_consent_method text
+ p_consent_method text,
+ p_respondent_key uuid default null
 )
 returns uuid
 language plpgsql
@@ -47,6 +48,7 @@ declare
  v_actor uuid := (select auth.uid());
  v_existing public.research_interviews%rowtype;
  v_version_consent text;
+ v_respondent_private_id uuid;
  v_new_id uuid;
 begin
  if v_actor is null then
@@ -72,7 +74,8 @@ begin
  if found then
   if v_existing.enumerator_user_id <> v_actor
      or v_existing.study_id <> p_study_id
-     or v_existing.questionnaire_version_id <> p_questionnaire_version_id then
+     or v_existing.questionnaire_version_id <> p_questionnaire_version_id
+     or v_existing.respondent_key is distinct from p_respondent_key then
    raise exception using errcode='23505', message='IDEMPOTENCY_KEY_CONFLICT';
   end if;
   return v_existing.id;
@@ -104,20 +107,140 @@ begin
   raise exception using errcode='22023', message='PUBLISHED_STUDY_QUESTIONNAIRE_REQUIRED';
  end if;
 
+ if p_respondent_key is not null then
+  select rp.id into v_respondent_private_id
+  from public.research_respondents_private rp
+  where rp.respondent_key=p_respondent_key and rp.vdc_id=p_vdc_id
+   and rp.study_id=p_study_id and rp.respondent_type=p_respondent_type
+   and rp.consent_recorded=true and rp.identity_ciphertext is not null;
+  if not found then
+   raise exception using errcode='22023',message='CONSENTED_PRIVATE_RESPONDENT_REQUIRED';
+  end if;
+ end if;
+
  insert into public.research_interviews(
   vdc_id,study_id,questionnaire_version_id,assignment_id,
+  respondent_private_id,respondent_key,
   respondent_type,respondent_roles,consent_given,consent_at,
   consent_method,consent_text_snapshot,status,enumerator_user_id,
   client_submission_id
  )
  values(
   p_vdc_id,p_study_id,p_questionnaire_version_id,p_assignment_id,
+  v_respondent_private_id,p_respondent_key,
   p_respondent_type,coalesce(p_respondent_roles,'{}'::text[]),true,now(),
   p_consent_method,v_version_consent,'draft',v_actor,p_client_submission_id
  )
  returning id into v_new_id;
 
  return v_new_id;
+end;
+$function$;
+
+-- Create an optional respondent identity record. Identity data is encrypted on the client.
+create or replace function public.research_create_private_respondent(
+ p_vdc_id uuid,p_study_id uuid,p_respondent_type text,
+ p_identity_ciphertext_base64 text,p_key_version text,
+ p_consent_method text,p_consent_purpose text,p_consent_scope text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_ciphertext bytea;
+ v_respondent_key uuid;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ if not public.has_vdc_permission('collect_research',p_vdc_id) then
+  raise exception using errcode='42501',message='RESEARCH_COLLECTION_NOT_AUTHORISED';
+ end if;
+ if p_respondent_type not in ('household','individual','institution','business','community_group')
+   or nullif(btrim(coalesce(p_key_version,'')),'') is null
+   or nullif(btrim(coalesce(p_consent_method,'')),'') is null
+   or nullif(btrim(coalesce(p_consent_purpose,'')),'') is null
+   or nullif(btrim(coalesce(p_consent_scope,'')),'') is null
+   or p_identity_ciphertext_base64 is null then
+  raise exception using errcode='22023',message='RESPONDENT_IDENTITY_CONSENT_AND_ENCRYPTION_REQUIRED';
+ end if;
+ if not exists (
+  select 1 from public.research_assignments a
+  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+  where a.vdc_id=p_vdc_id and a.study_id=p_study_id
+   and a.assigned_to=v_actor and a.status='active' and st.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+ ) then
+  raise exception using errcode='42501',message='ACTIVE_ASSIGNMENT_REQUIRED';
+ end if;
+ begin
+  v_ciphertext := decode(p_identity_ciphertext_base64,'base64');
+ exception when others then
+  raise exception using errcode='22023',message='INVALID_ENCRYPTED_IDENTITY';
+ end;
+ if octet_length(v_ciphertext)<32 then
+  raise exception using errcode='22023',message='ENCRYPTED_IDENTITY_TOO_SHORT';
+ end if;
+
+ insert into public.research_respondents_private(
+  vdc_id,study_id,respondent_type,identity_ciphertext,
+  identity_encryption_algorithm,identity_key_version,
+  consent_recorded,consent_recorded_at,consent_method,
+  consent_purpose,consent_scope,created_by
+ ) values (
+  p_vdc_id,p_study_id,p_respondent_type,v_ciphertext,
+  'AES-256-GCM',btrim(p_key_version),true,now(),
+  btrim(p_consent_method),btrim(p_consent_purpose),btrim(p_consent_scope),v_actor
+ ) returning respondent_key into v_respondent_key;
+ return v_respondent_key;
+end;
+$function$;
+
+create or replace function public.research_read_private_respondent(
+ p_respondent_key uuid,p_access_purpose text
+)
+returns table(
+ ciphertext_base64 text,
+ encryption_algorithm text,
+ key_version text,
+ respondent_type text,
+ consent_purpose text,
+ consent_scope text
+)
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_respondent public.research_respondents_private%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ if nullif(btrim(coalesce(p_access_purpose,'')),'') is null then
+  raise exception using errcode='22023',message='ACCESS_PURPOSE_REQUIRED';
+ end if;
+ select rp.* into v_respondent
+ from public.research_respondents_private rp
+ where rp.respondent_key=p_respondent_key
+ for share;
+ if not found then raise exception using errcode='P0002',message='RESPONDENT_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('view_restricted_research',v_respondent.vdc_id) then
+  raise exception using errcode='42501',message='RESTRICTED_RESEARCH_ACCESS_DENIED';
+ end if;
+ if v_respondent.consent_recorded is not true or v_respondent.identity_ciphertext is null then
+  raise exception using errcode='55000',message='RESPONDENT_IDENTITY_NOT_AVAILABLE';
+ end if;
+ insert into public.research_access_events(
+  vdc_id,actor_user_id,action,target_table,target_record_id,purpose
+ ) values (
+  v_respondent.vdc_id,v_actor,'view_identity',
+  'research_respondents_private',v_respondent.id,btrim(p_access_purpose)
+ );
+ return query select encode(v_respondent.identity_ciphertext,'base64'),
+  v_respondent.identity_encryption_algorithm,v_respondent.identity_key_version,
+  v_respondent.respondent_type,v_respondent.consent_purpose,v_respondent.consent_scope;
 end;
 $function$;
 
@@ -1854,16 +1977,21 @@ revoke execute on function public.research_read_sensitive_response(uuid,text) fr
 grant execute on function public.research_save_sensitive_response(uuid,uuid,text,text,text,text,boolean) to authenticated;
 grant execute on function public.research_read_sensitive_response(uuid,text) to authenticated;
 
+revoke execute on function public.research_create_private_respondent(uuid,uuid,text,text,text,text,text,text) from public, anon;
+revoke execute on function public.research_read_private_respondent(uuid,text) from public, anon;
+grant execute on function public.research_create_private_respondent(uuid,uuid,text,text,text,text,text,text) to authenticated;
+grant execute on function public.research_read_private_respondent(uuid,text) to authenticated;
+
 -- Restrict all workflow RPCs to authenticated callers; the functions still perform
 -- explicit permission and ownership checks for every request.
-revoke execute on function public.research_create_interview(uuid,uuid,uuid,uuid,text,text[],uuid,boolean,text) from public, anon;
+revoke execute on function public.research_create_interview(uuid,uuid,uuid,uuid,text,text[],uuid,boolean,text,uuid) from public, anon;
 revoke execute on function public.research_save_response_batch(uuid,integer,uuid,jsonb) from public, anon;
 revoke execute on function public.research_submit_interview(uuid,integer) from public, anon;
 revoke execute on function public.research_start_review(uuid) from public, anon;
 revoke execute on function public.research_return_interview(uuid,text) from public, anon;
 revoke execute on function public.research_verify_interview(uuid) from public, anon;
 
-grant execute on function public.research_create_interview(uuid,uuid,uuid,uuid,text,text[],uuid,boolean,text) to authenticated;
+grant execute on function public.research_create_interview(uuid,uuid,uuid,uuid,text,text[],uuid,boolean,text,uuid) to authenticated;
 grant execute on function public.research_save_response_batch(uuid,integer,uuid,jsonb) to authenticated;
 grant execute on function public.research_submit_interview(uuid,integer) to authenticated;
 grant execute on function public.research_start_review(uuid) to authenticated;
