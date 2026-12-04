@@ -63,6 +63,8 @@
       <button type="button" data-research-page="fieldwork">Adaptive interview</button>
       <button type="button" data-research-page="review">Review & approval</button>
       <button type="button" data-research-page="statistics">Statistics</button>
+      <button type="button" data-research-page="studies">Study management</button>
+      <button type="button" data-research-page="calculation-review">Calculation review</button>
     </nav>
     <section class="research-page" data-research-panel="overview">
       <div class="research-stat-grid">
@@ -122,6 +124,21 @@
       </div>
       <div class="research-report-grid"><article><strong>Questionnaire reports</strong><p>Coverage, response rates and results for each approved instrument.</p></article><article><strong>Community profile</strong><p>Aggregated demographics, livelihoods, facilities and community resources.</p></article><article><strong>Needs and priorities</strong><p>Ranked community priorities with methodology and limitations.</p></article><article><strong>Project impact</strong><p>Baseline and follow-up indicators, outputs and reported outcomes.</p></article></div>
       <div class="research-safety research-safety-subtle"><strong>Privacy and calculation rules</strong><p>Only verified interviews and matching eligibility records enter calculations. Sensitive questions, free-text answers and exact location values are excluded. Small or reconstructable groups must be suppressed before publication.</p></div>
+    </section>
+    <section class="research-page" data-research-panel="studies" hidden>
+      <div class="research-page-heading"><div><h3>Study management</h3><p class="muted">Register a research activity, define its purpose and select approved questionnaire versions.</p></div><span class="research-count">Backend locked</span></div>
+      <div class="research-study-guidance"><strong>Required study controls</strong><ul><li>Unique study title, purpose and responsible VDC authority</li><li>Approved questionnaire version and respondent categories</li><li>Defined dates, geographic scope and field team</li><li>Consent wording, data classification and retention rules</li><li>Documented approval before fieldwork can begin</li></ul></div>
+      <div class="research-record-empty"><strong>No registered studies are connected.</strong><p>Study creation is not enabled in this preview. When the backend is approved, authorised research managers will create and amend study records under a versioned audit trail.</p></div>
+      <div class="research-action-row"><button type="button" disabled aria-disabled="true">Create study</button><button type="button" disabled aria-disabled="true">Select questionnaire versions</button></div>
+      <p class="research-note">A study record does not itself authorise data collection. Fieldwork remains separately locked until permissions, consent, questionnaire approval and secure offline handling are verified.</p>
+    </section>
+    <section class="research-page" data-research-panel="calculation-review" hidden>
+      <div class="research-page-heading"><div><h3>Calculation history and draft review</h3><p class="muted">Inspect calculation provenance and disclosure risks before any finding is approved.</p></div><span class="research-count">No live records</span></div>
+      <div class="research-review-steps"><article><span>1</span><div><strong>Draft calculated</strong><p>Generated from verified interviews and the selected questionnaire revision.</p></div></article><article><span>2</span><div><strong>Disclosure review</strong><p>Check small groups, re-identification risk, missingness and geographic limitations.</p></div></article><article><span>3</span><div><strong>Finding approval</strong><p>An authorised officer reviews the methodology and approves the finding separately.</p></div></article><article><span>4</span><div><strong>Publication decision</strong><p>A separate disclosure-safe release decision controls whether a report may be shared.</p></div></article></div>
+      <div class="research-record-empty"><strong>No calculation snapshots are available.</strong><p>History will show study, questionnaire version, reporting period, source revision watermark, calculation version and creator. This preview contains no sample or fabricated results.</p></div>
+      <div class="research-review-controls"><label for="researchSnapshotSearch">Find a calculation snapshot</label><input id="researchSnapshotSearch" type="search" placeholder="Search by study or snapshot reference" disabled><label for="researchDisclosureDecision">Disclosure review decision</label><select id="researchDisclosureDecision" disabled><option>Awaiting connected records</option></select><label for="researchDisclosureReason">Review notes and suppression rationale</label><textarea id="researchDisclosureReason" rows="3" maxlength="2000" disabled placeholder="Enabled after authorised backend integration"></textarea></div>
+      <div class="research-action-row"><button type="button" disabled aria-disabled="true">Save disclosure review</button><button type="button" disabled aria-disabled="true">Approve finding</button><button type="button" disabled aria-disabled="true">Publish report</button></div>
+      <div class="research-lock"><strong>Separate decisions are enforced by design</strong><p>Generating a calculation cannot approve a finding. Approving a finding cannot publish it. Publication requires its own disclosure review and authorised decision.</p></div>
     </section>
   `;
   const footer = shell.querySelector("footer");
