@@ -1163,6 +1163,15 @@ begin
  end if;
  if jsonb_array_length(v_snapshot.aggregate_data->'cells')=0 then
   return query select 'CELLS_REQUIRED'::text,'At least one aggregate cell is required'::text;
+  return;
+ end if;
+ if v_snapshot.denominator<v_snapshot.minimum_cell_size then
+  return query select 'DENOMINATOR_BELOW_MINIMUM'::text,'The denominator is too small for publication'::text;
+  return;
+ end if;
+ if v_snapshot.aggregate_data-'cells'<>'{}'::jsonb then
+  return query select 'UNSUPPORTED_AGGREGATE_FIELDS'::text,'Only the validated cells array may be published'::text;
+  return;
  end if;
  if v_snapshot.aggregate_data::text ~* '"(respondent_id|household_id|full_name|phone|email|exact_address)"[[:space:]]*:' then
   return query select 'IDENTIFIER_FIELD_PROHIBITED'::text,'Aggregate output must not contain direct respondent identifiers'::text;
@@ -1177,6 +1186,7 @@ begin
      c.value->'suppressed'='true'::jsonb
      and c.value->'count' is distinct from 'null'::jsonb
     )
+    or (c.value-'label'-'count'-'suppressed'-'percentage'<>'{}'::jsonb)
     or (
      c.value->'suppressed'='true'::jsonb
      and c.value ? 'percentage'
@@ -1187,6 +1197,16 @@ begin
      and (
       jsonb_typeof(c.value->'count') is distinct from 'number'
       or (c.value->>'count')::numeric < v_snapshot.minimum_cell_size
+      or (c.value->>'count')::numeric > v_snapshot.denominator
+     )
+    )
+    or (
+     c.value ? 'percentage'
+     and c.value->'suppressed'='false'::jsonb
+     and (
+      jsonb_typeof(c.value->'percentage') is distinct from 'number'
+      or (c.value->>'percentage')::numeric<0
+      or (c.value->>'percentage')::numeric>100
      )
     )
  ) then
@@ -1222,7 +1242,10 @@ begin
  end if;
  if not exists (
   select 1 from public.research_studies st
-  join public.research_questionnaire_versions qv on qv.vdc_id=st.vdc_id
+  join public.research_study_instruments si
+   on si.study_id=st.id and si.vdc_id=st.vdc_id
+  join public.research_questionnaire_versions qv
+   on qv.vdc_id=st.vdc_id and qv.id=si.questionnaire_version_id
   where st.id=p_study_id and st.vdc_id=p_vdc_id
    and st.status in ('active','completed')
    and qv.id=p_questionnaire_version_id and qv.status='published'
@@ -1297,6 +1320,7 @@ begin
  if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
  if not public.has_vdc_permission('verify_research',v_snapshot.vdc_id)
    or v_snapshot.status not in ('draft','returned')
+   or v_snapshot.disclosure_reviewed
    or v_actor=v_snapshot.created_by then
   raise exception using errcode='42501',message='DISCLOSURE_REVIEW_NOT_AUTHORISED';
  end if;
