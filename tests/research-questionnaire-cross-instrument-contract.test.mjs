@@ -151,6 +151,10 @@ test("response types stay within the shared contract or an explicitly gated stru
       for (const item of items || []) {
         assert.ok(allowed.has(item.response_type), `${source.instrument_id}/${item.id}: unsupported response type ${item.response_type}`);
         assert.notEqual(item.response_type, "short_text", `${source.instrument_id}/${item.id}: short_text must use canonical text type`);
+        if (item.response_type === "unresolved") {
+          assert.equal(item.normalisation_status, "requires_content_review");
+          assert.equal(item.unconfigured_state, "non_renderable");
+        }
         if (item.response_type === "structured_value") {
           assert.equal(item.unconfigured_state, "non_renderable");
           assert.equal(item.structured_schema?.status, "pending_content_review_non_renderable");
