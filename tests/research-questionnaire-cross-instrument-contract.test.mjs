@@ -102,3 +102,35 @@ test("all item and child-prompt metadata is explicit and fail-closed where appro
     visit(schema.items);
   }
 });
+
+
+test("choice prompts are either configured or explicitly non-renderable, and group containers store no answer", async () => {
+  for (const source of registry.instruments) {
+    const schema = JSON.parse(await readFile(new URL(`docs/questionnaires/normalised/${source.instrument_id}-v0.1.schema.json`, root), "utf8"));
+    const visit = items => {
+      for (const item of items || []) {
+        if (item.grouping_only) {
+          assert.equal(item.response_type, "none", `${source.instrument_id}/${item.id}: group container must not be answerable`);
+          assert.equal(item.persisted_as_answer, false);
+          assert.equal(item.required, false);
+          assert.equal(typeof item.group_required, "boolean");
+          assert.ok(Array.isArray(item.sub_items) && item.sub_items.length > 0);
+          assert.deepEqual(item.answer_states_allowed, []);
+        }
+        if (["single_choice", "multiple_choice"].includes(item.response_type)) {
+          const options = Array.isArray(item.options) ? item.options : [];
+          if (options.length === 0) {
+            assert.equal(typeof item.options_source, "string", `${source.instrument_id}/${item.id}: empty choice needs an approved option source`);
+            assert.equal(item.unconfigured_state, "non_renderable", `${source.instrument_id}/${item.id}: empty choice must be non-renderable`);
+          } else if (item.options_source && /placeholder|pending|requires_vdc|proposed/i.test(item.options_source)) {
+            assert.equal(item.unconfigured_state, "non_renderable", `${source.instrument_id}/${item.id}: proposed options must be non-renderable`);
+          }
+          const values = options.map(option => option.value);
+          assert.equal(new Set(values).size, values.length, `${source.instrument_id}/${item.id}: duplicate option codes`);
+        }
+        visit(item.sub_items);
+      }
+    };
+    visit(schema.items);
+  }
+});
