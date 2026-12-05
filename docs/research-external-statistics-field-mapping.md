@@ -91,8 +91,8 @@ The observation remains VDC-owned because selection, extraction, quality review,
 | `canonical_unit_code` | Versioned canonical unit reference | A controlled unit identifier, not a free-text label. |
 | `unit_scale` | Canonical conversion scale | Must be positive; exact equality is required in the initial release. No conversion is performed. |
 | `reference_period_type` | Controlled period type | Point-in-time, interval, annual, survey round or other; exact match required. |
-| `target_population` | Versioned target-population definition | Exact normalized match required; vague or missing target population blocks comparison. |
-| `methodology_code` | Versioned methodology/estimate classification | Exact match required in the initial strict gate. |
+| `target_population` | Legacy source-reported/comparison text only; future exact reference is `population_version_id` | Keep the text for transition and display, but do not treat it as a stable identity or FK. Exact population-version match is required when the comparison rule requires population evidence; no default from the indicator is permitted. |
+| `methodology_code` | Legacy comparison code/text; future exact reference is `methodology_version_id` | It must identify methodology only, not estimate type. Estimate type is a separate observation-level concept. Exact methodology-version matching is required when applicable; no inference from `evidence_type` or free text. |
 
 ### Comparison metadata gaps to resolve before expanding tests
 
@@ -245,6 +245,19 @@ The comparison RPC draft adds the following columns to the tenant observation ta
 | `reference_period_type` | Required and exact-match compared | Must use a controlled/versioned period vocabulary. |
 | `target_population` | Required and normalized exact-match compared | Free text is not a stable population identity; replace or supplement with a governed versioned population definition. |
 | `methodology_code` | Required and exact-match compared | Must reference a versioned methodology/estimate classification, not merely repeat free-text notes. |
+
+The fields above are transitional comparison inputs, not the final canonical relationship model. The following exact-version references are **target-only** and are not present in the current tenant SQL drafts:
+
+| Proposed target field | Exact target | Relationship rule |
+|---|---|---|
+| `publication_release_id` | Shared publication release PK (detailed contract currently names `release_id`) | Must match the release selected by the same VDC source-review record; preserve immutable extraction snapshot |
+| `indicator_version_id` | Exact approved indicator-version row | Preserve source indicator code/name/definition separately; no fuzzy or latest-version mapping |
+| `unit_version_id` | Exact approved unit-version row | Preserve reported unit and scale; no conversion is implied by the link |
+| `population_version_id` | Exact approved population-version row | Preserve reported target-population wording; do not copy the indicator's reference population automatically |
+| `methodology_version_id` | Exact approved methodology-version row | Preserve source methodology notes; methodology is distinct from estimate type |
+| `geography_system_id` + `geography_version_id` | Exact geography-system edition and geography-version pair | Both null or both present and database-validated as belonging to the same edition; GOV-05 remains open |
+
+For each version-only child reference, a simple FK may be sufficient when the child stores no separate parent identity. If both parent and version IDs are stored, use a composite FK to prove they match. The comparison decision/item snapshot must pin the exact canonical version IDs actually used, not just the legacy text/code fields. Final comparison-item storage and observation-revision linkage remain open.
 
 The metadata-setting RPC currently permits setting these comparison fields only while the observation is submitted and before review begins; review-start immutability is intentional. This is a draft contract and must remain covered by mutation and actor tests.
 
