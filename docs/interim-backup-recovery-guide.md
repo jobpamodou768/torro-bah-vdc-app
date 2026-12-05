@@ -45,6 +45,12 @@ If browser storage has already been cleared, the local records may be permanentl
 
 Until these gates are passed, this is a recovery design and experimental feature, not a dependable production backup service. Use synthetic test data only. Never share the backup as an ordinary document; anyone who obtains the file and passphrase can decrypt its full contents. Do not enter real or sensitive VDC data and do not clear the browser profile used for any test records you need.
 
+## Interrupted and incomplete downloads
+
+The app can request a browser download but cannot verify that the browser or device completed and saved it. The export message therefore instructs the operator to open Downloads and check that the backup file exists and has a non-zero size. The temporary download URL is retained for 60 seconds to reduce the risk of revoking it before a slower download handoff begins; this does not guarantee completion.
+
+If a backup file is cut off, truncated or altered, AES-GCM authentication should reject it during preview rather than treating it as a valid backup. The browser test harness includes checks for a truncated JSON file, a truncated encrypted payload and a tampered payload. These checks still need to be executed in a real browser. Keep the original file untouched and create a fresh backup if a file fails preview.
+
 ## Backup preview relationship checks
 
 The encrypted-backup preview validates the same supported cross-register relationships as restore before presenting counts. This includes officer appointments linked to members, meeting records linked to meetings, project records linked to projects, asset records linked to assets, and document versions linked to their parent documents. A broken relationship is rejected before restoration is attempted.
