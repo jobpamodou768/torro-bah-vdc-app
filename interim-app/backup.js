@@ -7,6 +7,8 @@
   const VERSION = 1;
   const ITERATIONS = 600000;
   const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
+  // Leave room for Base64 expansion and the JSON encryption envelope.
+  const MAX_PLAINTEXT_BYTES = 37 * 1024 * 1024;
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
 
@@ -112,9 +114,11 @@
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const key = await deriveKey(passphrase, salt);
     const plaintext = encoder.encode(JSON.stringify(snapshot));
-    if (plaintext.byteLength > MAX_BACKUP_BYTES) throw new Error("Backup is larger than the 50 MB preview limit. Export a smaller set of records or split the archive.");
+    if (plaintext.byteLength > MAX_PLAINTEXT_BYTES) {
+      throw new Error("Backup data exceeds the safe plaintext limit for a 50 MB encrypted backup file. Reduce the archive size before exporting.");
+    }
     const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
-    return JSON.stringify({
+    const serialized = JSON.stringify({
       format: FORMAT,
       version: VERSION,
       cipher: "AES-256-GCM",
@@ -125,11 +129,15 @@
       ciphertext: toBase64(new Uint8Array(ciphertext)),
       createdAt: new Date().toISOString()
     });
+    if (encoder.encode(serialized).byteLength > MAX_BACKUP_BYTES) {
+      throw new Error("Encrypted backup file exceeds the 50 MB limit. Reduce the archive size before exporting.");
+    }
+    return serialized;
   }
   async function decryptBackup(serialized, passphrase) {
     requireCrypto();
     validatePassphrase(passphrase);
-    if (typeof serialized !== "string" || encoder.encode(serialized).byteLength > MAX_BACKUP_BYTES + 1024 * 1024) {
+    if (typeof serialized !== "string" || encoder.encode(serialized).byteLength > MAX_BACKUP_BYTES) {
       throw new Error("Backup file is too large or invalid. The maximum supported backup size is 50 MB.");
     }
     let envelope;
