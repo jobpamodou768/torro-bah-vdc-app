@@ -199,3 +199,13 @@ Enforced links:
 The browser integration harness now includes negative tests for creating an officer appointment with a nonexistent member and restoring a snapshot with a broken meeting reference.
 
 Limitations: this is client-side IndexedDB integrity, not a server-enforced constraint or multi-user security boundary. Optional links may remain blank. Generic document linkedRecordId is not type-constrained because it can refer to several record types. Deletion/cascade behavior is not yet implemented; there is currently no public delete operation. The new browser tests have not run because the current execution environment blocks local browser access. No pass is claimed.
+
+
+## Record editability and reference numbering — 2026-12-05
+
+- Draft editing now checks the record status before validation and checks it again inside the write transaction. Records whose internal status is not `draft` cannot be changed through `updateDraft`.
+- New records receive a register reference using the schema prefix, UTC calendar year and six-digit sequence (for example, `MTG-2026-000001`). The next number is derived from existing references in that register inside the same IndexedDB read-write transaction, so simultaneous local creates are serialized by IndexedDB and restored references are considered.
+- Create audit events now include the generated reference.
+- Browser integration coverage was added for the generated meeting reference, rejection of editing a submitted record, and continuation of numbering after backup restore.
+
+Audit limitations remain important: the browser-local audit store is not tamper-proof, has no authenticated actor identity, and can be modified by someone with access to the browser profile or developer tools. There is no submission/approval workflow or immutable correction/reversal workflow in this interim preview. The public data API exposes no delete operation, but this does not prevent direct local database manipulation. Browser execution is still pending; these are implemented safeguards and test cases, not verified runtime passes.
