@@ -73,6 +73,10 @@
     if (!snapshot || snapshot.format !== "torro-bah-vdc-local-backup" || snapshot.version !== 1 || !snapshot.stores) {
       throw new Error("Decrypted file is not a supported local VDC backup.");
     }
+    if (typeof snapshot.exportedAt !== "string" || !Number.isFinite(Date.parse(snapshot.exportedAt)) ||
+        !Number.isInteger(snapshot.databaseVersion) || snapshot.databaseVersion < 1) {
+      throw new Error("Backup integrity metadata is missing or invalid. The export date or database version cannot be trusted.");
+    }
     const identity = snapshot.vdcIdentity;
     const identityVerified = !!identity && identity.id === "torro-bah-vdc" &&
       identity.name === "Torro Bah VDC" && identity.district === "Lower Baddib District" &&
@@ -208,7 +212,7 @@
         }
       }
     }
-    return { exportedAt: snapshot.exportedAt || null, counts, totalRecords: total, identityVerified, vdcName: identityVerified ? identity.name : null };
+    return { exportedAt: snapshot.exportedAt, databaseVersion: snapshot.databaseVersion, counts, totalRecords: total, identityVerified, vdcName: identityVerified ? identity.name : null };
   }
   async function createEncryptedBackup(passphrase) {
     requireCrypto();
