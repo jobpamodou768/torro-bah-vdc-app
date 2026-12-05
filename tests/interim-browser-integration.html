@@ -318,6 +318,13 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       });
       await reject(TBRecords.restoreSnapshot(orphanAuditSnapshot), "restore rejects audit events pointing to missing records", /missing original record/);
 
+      const validMeetingFixture = (id) => ({
+        id, meetingTitle: "Synthetic reference fixture", meetingDate: "2026-12-05",
+        venue: "Test venue", meetingType: "ordinary", meetingStatus: "scheduled",
+        createdAt: "2026-12-05T10:00:00.000Z", updatedAt: "2026-12-05T10:00:00.000Z",
+        status: "draft", localOnly: true, reference: "MTG-2026-000001"
+      });
+
       const badAuditFieldSnapshot = emptySnapshot();
       badAuditFieldSnapshot.stores.meetings.push(validMeetingFixture("synthetic-audit-target"));
       badAuditFieldSnapshot.stores.auditEvents.push({
@@ -339,12 +346,6 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       await reject(TBRecords.restoreSnapshot(duplicateSnapshot), "duplicate IDs in restore file are rejected", /duplicate/);
 
       const duplicateReferenceSnapshot = emptySnapshot();
-      const validMeetingFixture = (id) => ({
-        id, meetingTitle: "Synthetic reference fixture", meetingDate: "2026-12-05",
-        venue: "Test venue", meetingType: "ordinary", meetingStatus: "scheduled",
-        createdAt: "2026-12-05T10:00:00.000Z", updatedAt: "2026-12-05T10:00:00.000Z",
-        status: "draft", localOnly: true, reference: "MTG-2026-000001"
-      });
       duplicateReferenceSnapshot.stores.meetings.push(
         validMeetingFixture("duplicate-reference-a"),
         validMeetingFixture("duplicate-reference-b")
