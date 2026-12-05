@@ -16,7 +16,7 @@ The existing SQL drafts define three VDC-tenant tables:
 
 The lifecycle and comparison drafts extend those tables and add ten lifecycle/comparison functions, but do not create the proposed shared reference catalogue or persistent comparison-history tables.
 
-The proposed target blueprint inventories 18 tables: 12 shared catalogue tables and six tenant-owned tables (the three existing tenant tables plus two comparison tables, with source and observation retained). More precisely, the target inventory contains **18 table names**: 12 shared, 6 tenant-owned. Only the three existing tenant tables are currently present in the reviewed external-statistics SQL drafts. The other 15 target tables are proposed, not implemented.
+The proposed target blueprint inventories **17 tables**: 12 shared catalogue tables and five VDC-owned tables (the three existing tenant tables plus two comparison-history tables). Only the three existing tenant tables are currently present in the reviewed external-statistics SQL drafts. The other 14 target tables are proposed, not implemented.
 
 Therefore:
 - Existing CI success supports the existing tested drafts and fixtures only.
@@ -98,7 +98,7 @@ The lifecycle draft adds the source-target event relationship and the `pending_a
 | `research_external_comparisons` | Not present in reviewed drafts | Persist comparison rule version, actor, timestamp, issue-code snapshot and selected observation revisions |
 | `research_external_comparison_items` | Not present in reviewed drafts | Immutable membership linking each comparison to exact observation revisions |
 
-The blueprint's target inventory includes 18 tables in total: 12 shared catalogue tables and six VDC-owned tables. Of these, the three existing tenant tables are present in the reviewed drafts; the remaining 15 target tables are not created by those drafts.
+The blueprint's target inventory includes 17 tables in total: 12 shared catalogue tables and five VDC-owned tables. Of these, the three existing tenant tables are present in the reviewed drafts; the remaining 14 target tables are not created by those drafts.
 
 ## 5. Critical field and integrity gaps
 
@@ -191,5 +191,5 @@ The next safe engineering task is to produce a detailed schema contract for one 
 
 - Initial review: reconciled three existing SQL drafts against the hybrid catalogue blueprint and governance decision register.
 - Confirmed current draft inventory: three tenant tables and ten lifecycle/comparison functions plus the event immutability trigger.
-- Identified 12 proposed shared catalogue tables and two proposed comparison-history tables not yet created by the reviewed drafts.
+- Identified 12 proposed shared catalogue tables and two proposed comparison-history tables not yet created by the reviewed drafts (14 proposed tables absent from the reviewed drafts in total).
 - No schema, permission, role, policy, database, deployment or governance state was changed.
