@@ -123,6 +123,7 @@
   function validateSnapshotLinks(stores) {
     const linkTargets = {
       members: new Set(stores.members.map(record => record.id)),
+      documents: new Set(stores.documents.map(record => record.id)),
       meetings: new Set(stores.meetings.map(record => record.id)),
       resolutions: new Set(stores.resolutions.map(record => record.id)),
       projects: new Set(stores.projects.map(record => record.id)),
@@ -171,8 +172,8 @@
         request.onupgradeneeded = (event) => {
           const db = request.result;
           const upgradeTx = request.transaction;
-          // Version 2 is additive: retain all existing stores and records, create
-          // any missing registers, and repair missing non-unique lookup indexes.
+          // Version 4 remains additive: retain all existing stores and records, create
+          // missing registers, and repair missing non-unique lookup indexes.
           for (const name of STORES) {
             const store = db.objectStoreNames.contains(name)
               ? upgradeTx.objectStore(name)
