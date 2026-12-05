@@ -188,3 +188,15 @@ The updated recursive scan reports 714 total records: 238 metadata/control or gr
 All 115 choice prompts with empty option arrays now have an explicit option source and `unconfigured_state: "non_renderable"`. All 65 prompts containing proposed or placeholder option lists are also non-renderable. No duplicate option codes were found. No proposed category list was activated.
 
 A regression test now checks group-container semantics, empty choice-list fail-closed behaviour, placeholder option non-renderability, and prevention of answer persistence for metadata-only rows. The full workflow for the latest test change is in progress; results must be confirmed before this audit batch is marked fully verified.
+
+
+## 11. Conditional logic representation audit — 5 December 2026
+
+A cross-instrument scan identified **146** draft logic rules across the 20 schemas:
+- Q01: 3 legacy cross-field validation objects;
+- Q02–Q12: 92 structured condition objects;
+- Q13–Q20: 51 rules with prose `when` conditions.
+
+The source-item reference scan found no unresolved item identifiers in the reviewed rules. However, prose conditions and legacy rule formats are not considered executable logic. Every schema now includes `logic_rules_status` with `execution_enabled: false`, a pending canonical-normalisation status, rule count and reference-audit status. The shared contract and regression test enforce this disabled state.
+
+Before any future activation, rules must be normalised to the canonical operators, checked for type compatibility, hidden-answer dependencies and circular references, and enforced server-side. No current draft rule may execute in a live questionnaire. This remains a release blocker, even where the source-item references resolve.
