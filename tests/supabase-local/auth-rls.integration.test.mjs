@@ -953,22 +953,25 @@ test("aggregate publication fails closed without approved disclosure policy and 
       }
     }
   });
-  assert.equal(created.status, 200, await created.text());
-  const snapshotId = await created.json();
+  const createdBody = await created.text();
+  assert.equal(created.status, 200, createdBody);
+  const snapshotId = JSON.parse(createdBody);
 
   const reviewed = await rest("rpc/research_review_snapshot_disclosure", {
     token: userL.token,
     method: "POST",
     body: { p_snapshot_id: snapshotId }
   });
-  assert.equal(reviewed.status, 200, await reviewed.text());
+  const reviewedBody = await reviewed.text();
+  assert.equal(reviewed.status, 200, reviewedBody);
 
   const approved = await rest("rpc/research_approve_aggregate_snapshot", {
     token: userK.token,
     method: "POST",
     body: { p_snapshot_id: snapshotId }
   });
-  assert.equal(approved.status, 200, await approved.text());
+  const approvedBody = await approved.text();
+  assert.equal(approved.status, 200, approvedBody);
 
   const blocked = await rest("rpc/research_publish_aggregate_snapshot", {
     token: userM.token,
@@ -997,8 +1000,9 @@ test("aggregate publication fails closed without approved disclosure policy and 
     method: "POST",
     body: { p_snapshot_id: snapshotId }
   });
-  assert.equal(published.status, 200, await published.text());
-  assert.equal(await published.json(), "published");
+  const publishedBody = await published.text();
+  assert.equal(published.status, 200, publishedBody);
+  assert.equal(JSON.parse(publishedBody), "published");
   assert.equal(querySql(`select status from public.research_aggregate_snapshots where id='${snapshotId}'`), "published");
 });
 
