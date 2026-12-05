@@ -107,7 +107,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-A02",
@@ -148,7 +150,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-A03",
@@ -201,7 +205,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-A04",
@@ -248,7 +254,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-A05",
@@ -297,7 +305,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-A06",
@@ -348,7 +358,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-B01",
@@ -390,7 +402,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-B02",
@@ -440,7 +454,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-B03",
@@ -487,7 +503,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-B04",
@@ -537,7 +555,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-B05",
@@ -584,7 +604,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-C01",
@@ -626,7 +648,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-C02",
@@ -668,7 +692,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-C03",
@@ -710,7 +736,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-C04",
@@ -752,7 +780,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-C05",
@@ -794,7 +824,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-C06",
@@ -836,7 +868,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-C07",
@@ -878,7 +912,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-C08",
@@ -920,7 +956,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-C09",
@@ -962,7 +1000,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-C10",
@@ -1004,7 +1044,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-C11",
@@ -1046,7 +1088,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-D01",
@@ -1096,7 +1140,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-D02",
@@ -1142,7 +1188,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-D03",
@@ -1192,7 +1240,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-D04",
@@ -1239,7 +1289,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-D05",
@@ -1289,7 +1341,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-D06",
@@ -1336,7 +1390,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-E01",
@@ -1387,7 +1443,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-E02",
@@ -1434,7 +1492,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-E03",
@@ -1485,7 +1545,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-E04",
@@ -1533,7 +1595,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-F01",
@@ -1579,7 +1643,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-F02",
@@ -1630,7 +1696,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-F03",
@@ -1677,7 +1745,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "POP-F04",
@@ -1724,7 +1794,9 @@
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
-      "normalisation_status": "draft_technical_mapping_pending_review"
+      "normalisation_status": "draft_technical_mapping_pending_review",
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     }
   ],
   "cross_field_validations": [
@@ -1835,9 +1907,29 @@
       "technically_assessed",
       "not_independently_verified"
     ],
-    "dimensions_not_defined_in_source": [],
+    "dimensions_not_defined_in_source": [
+      "logic_eligibility_states",
+      "data_quality_states"
+    ],
     "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
-    "status": "mapped_from_existing_states_pending_review"
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version"
+    ],
+    "state_sources": {
+      "question_answer_states": "instrument_schema",
+      "interview_lifecycle_states": "instrument_schema",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "instrument_schema",
+      "data_quality_states": "shared_contract_default"
+    }
   },
   "logic_rules": [
     {
