@@ -115,7 +115,7 @@ jobs:
               marker = "mavenCentral()"
               mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }'
               if marker in source and mirror not in source:
-                  source = source.replace(marker, mirror + "\\n" + marker)
+                  source = source.replace(marker, mirror + "\n" + marker)
                   path.write_text(source)
           PY
 
