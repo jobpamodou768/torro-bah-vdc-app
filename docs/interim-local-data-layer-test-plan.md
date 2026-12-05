@@ -81,3 +81,8 @@ Before marking this stage tested, manually verify in a browser:
 - The app remains usable after a reload with network disabled, subject to browser service-worker support.
 
 **Test status:** A dependency-free Node test file has been added at `tests/interim-schema-validation.test.js` (run with `node tests/interim-schema-validation.test.js`). It has not been executed in this work session. The browser form, Android-device, offline, security and restore checks also remain unexecuted. Continue using synthetic test entries only.
+
+
+## Additional integrity hardening
+
+The generic create operation now rejects caller-supplied system metadata (ID, timestamps, storage flags, VDC ID and generated reference). The schema validator rejects unknown/protected fields and treats whitespace-only required text as empty. Finance workflow state is represented as `workflowStatus` in the schema, separate from the database's internal draft status. This is still client-side local protection, not an enforceable finance approval workflow.
