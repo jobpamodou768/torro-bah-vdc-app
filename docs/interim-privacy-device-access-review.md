@@ -90,3 +90,21 @@ Finance entry remains disabled in the interim app. The complete VDC Management S
 ## 8. Outstanding verification
 
 This review is based on source inspection and design. No penetration test, account/session test, server authorisation test, device-loss test or multi-user security test has been run. No real VDC data should be entered.
+
+## 9. Interim classification labels — metadata only
+
+The interim document, correspondence and evidence-reference registers use five descriptive labels:
+
+- **Public** — intended for public release only after the VDC has separately confirmed that release is appropriate.
+- **Member** — intended for authenticated member access in a future system; the current preview cannot limit viewing to members.
+- **Internal** — intended for assigned officers or committees in a future system.
+- **Confidential** — intended for specifically authorised people in a future system.
+- **Restricted** — a high-sensitivity warning label. Do not use the interim preview to store restricted financial material or other sensitive content.
+
+These labels describe intended handling; they do not grant, deny or restrict access. The current app has no user accounts, identity verification, role-based permissions, per-record access checks or protected document storage. Anyone who can access the browser profile may view locally stored records. The labels are not a substitute for encryption at rest or server-side authorisation.
+
+The document and correspondence forms display a privacy warning. Evidence references also warn users not to enter confidential details. Record cards display the classification label with an explicit notice that it does not restrict access. Existing values remain valid; the new `member` value is additive.
+
+### Required future enforcement
+
+Before real confidential documents or member-only records are entered, implement and test authenticated individual accounts, VDC-scoped server-side authorisation, record- and file-level permissions, private object storage, secure file delivery, access/download audit events, revocation, encryption and backup recovery. Test that unauthorised users cannot read records or files by changing URLs, IDs or API requests. The interim preview must remain synthetic-data-only until those controls are available and independently verified.
