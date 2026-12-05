@@ -18,6 +18,9 @@ test("all 20 normalised schemas conform to shared registry and draft-authorisati
     assert.equal(schema.status, "draft_schema_for_technical_review");
     assert.equal(schema.vdc_approval_status, "not_approved");
     assert.equal(schema.collection_authorised, false);
+    assert.equal(schema.fieldwork_authorised, false);
+    assert.equal(schema.rendering_enabled, false);
+    assert.equal(schema.rendering_status, "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation");
     assert.ok(Array.isArray(schema.collection_units) && schema.collection_units.length > 0 && schema.collection_units.every(unit => typeof unit === "string" && unit.trim().length > 0), `${source.instrument_id}: canonical collection_units must be a non-empty string array`);
 
     const sourceById = new Map(source.items.map(item => [item.id, item]));
