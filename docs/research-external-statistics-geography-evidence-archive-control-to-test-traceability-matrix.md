@@ -131,3 +131,12 @@ No archive service or storage bucket has been provisioned; no source material ha
 ## 9. Change log
 
 - 5 December 2026: mapped 25 adversarial scenarios to remediation controls, proposed acceptance tests, GOV dependencies and unassigned accountable functions; identified partial mappings and missing dedicated tests.
+
+
+## 10. Expanded acceptance suite follow-up — 5 December 2026
+
+The expanded acceptance specification is now available at `docs/research-external-statistics-geography-evidence-archive-expanded-acceptance-test-specification.md`. It defines one dedicated case for each of the 25 GEO-ADV scenarios and five cross-cutting cases (30 total). The ten former dedicated-test gaps are specified. This supersedes the earlier gap count as a current design status; the historical analysis above remains retained for traceability.
+
+**Current specification coverage: 25/25 scenarios mapped; 30 cases specified; 0 executed.** All cases remain NOT EXECUTED. Environment, tooling, build/schema/config identifiers, named owners and controlled evidence location are TBD. The matrix and expanded specification remain design artefacts only; no implementation or approval is implied. The 17-table target remains unchanged and migration remains NOT READY.
+
+**Updated result: TRACEABILITY AND EXPANDED SPECIFICATION COMPLETE — 25/25 SCENARIOS MAPPED — 30 CASES NOT EXECUTED — IMPLEMENTATION NOT AUTHORISED.**
