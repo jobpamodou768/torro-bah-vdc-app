@@ -426,3 +426,10 @@ A gate is closed only when its required evidence exists, the competent authority
 If any required authority, key relationship, historical provenance, permission boundary, rights condition, test evidence or recovery control is unknown, record it as OPEN/UNKNOWN and stop at that gate. Do not replace missing evidence with a default, guessed mapping, permissive grant, invented value or verbal assumption.
 
 **Final checklist result: 0 governance decisions closed in this review; critical schema contracts remain open; 30/30 geography archive cases remain unexecuted; migration readiness NOT READY.** This checklist is a controlled planning artifact, not an approval, executable migration, deployment instruction or change to the 17-table proposal.
+
+
+## 14. GOV-01 formal decision package prepared (5 December 2026)
+
+Section 17 of `docs/research-external-statistics-governance-decision-register.md` now contains the GOV-01 decision package for circulation and review by the competent platform-wide parties. It defines the decision sought, distinguishes accountable authority from technical custodian and delegated steward, presents alternative governance models without selecting one, specifies minimum charter/evidence requirements, and provides a formal decision-record template and draft resolution.
+
+**Status: PREPARED FOR REVIEW — NOT SUBMITTED — NOT APPROVED.** No authority has been named, appointed or presumed. GOV-01 remains OPEN. This preparation does not authorise shared-catalogue writes, role/permission changes, SQL, migration, deployment or PR merge. Migration readiness remains **NOT READY**.
