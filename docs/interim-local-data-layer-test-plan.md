@@ -160,3 +160,14 @@ These are source-level changes only. The service worker has **not** been install
 A further static review found that hiding the finance form was not enough: the local database API still exposed create and update methods for finance stores, and the previous preliminary lock inspected the internal draft status rather than the separate workflow status. The interim data layer now blocks create and update operations for all finance registers: financial entries, payment requests, verifications, approvals and cashbook periods. Restore also refuses a snapshot containing finance records. This is a preview-stage safety restriction, not a replacement for the complete system's independently enforced finance workflow.
 
 The browser integration harness now includes synthetic checks for blocked finance create, update and restore paths. These tests are committed but have **not** yet been run in a real browser. Finance remains unavailable in the interim app until the complete separation-of-duties controls are implemented and tested.
+
+
+## Backup and restore boundary review — 2026-12-05
+
+Further static review strengthened the restore boundary:
+
+- The database restore API now independently validates business fields for every schema-backed register before opening the write transaction. This prevents callers from bypassing the encrypted-backup preview and inserting malformed records through the exposed restore method.
+- The encrypted backup module limits generated plaintext snapshots to 50 MB and rejects imported serialized backup content larger than approximately 51 MB before JSON parsing and cryptographic work.
+- The browser integration harness now includes a synthetic invalid-schema restore test.
+
+These changes are source-reviewed only. They do not establish that backup/restore works in a real browser, that local IndexedDB is encrypted, or that records are protected from other scripts or users with access to the same browser profile. Full browser integration remains a release gate.
