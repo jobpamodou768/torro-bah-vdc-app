@@ -92,6 +92,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-aggregate-calculator-disclosure-compatibility-patch.sql
+      - name: Execute fail-closed disclosure publication policy gate
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-disclosure-publication-gate.sql
       - name: Execute statistics review RPC draft
         env:
           PGPASSWORD: postgres
