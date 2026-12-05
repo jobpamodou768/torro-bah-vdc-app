@@ -54,6 +54,22 @@ begin
   if not exists (select 1 from public.permissions where permission_code='manage_research') then
     raise exception 'Research permission catalogue was not populated';
   end if;
+  if has_schema_privilege('anon','research_private','USAGE')
+     or has_schema_privilege('authenticated','research_private','USAGE')
+     or has_table_privilege('anon','research_private.disclosure_publication_policies','SELECT')
+     or has_table_privilege('authenticated','research_private.disclosure_publication_policies','SELECT')
+     or has_table_privilege('authenticated','research_private.disclosure_publication_policies','INSERT')
+     or has_table_privilege('authenticated','research_private.disclosure_publication_policies','UPDATE') then
+    raise exception 'Client roles can access the private disclosure publication policy';
+  end if;
+  if not exists (
+    select 1 from pg_trigger
+    where tgrelid='public.research_aggregate_snapshots'::regclass
+      and tgname='research_snapshot_publication_policy_gate'
+      and not tgisinternal
+  ) then
+    raise exception 'Aggregate snapshot publication policy gate trigger is missing';
+  end if;
   if has_table_privilege('authenticated','public.research_question_exposures','SELECT')
      or has_table_privilege('authenticated','public.research_question_exposures','INSERT')
      or has_table_privilege('anon','public.research_question_exposures','SELECT') then
