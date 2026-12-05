@@ -120,6 +120,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-external-statistics-lifecycle.sql
+      - name: Exercise synthetic repeated-query release-history model
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-release-history-model.sql
       - name: Exercise strict external statistics comparison safeguards
         env:
           PGPASSWORD: postgres
