@@ -1297,27 +1297,70 @@
     "fieldwork_authorised": false
   },
   "respondent_pathways": {
-    "status": "pathway_not_separately_defined_pending_review",
-    "pathways": [],
-    "eligibility_source_field": null,
-    "legacy_pathway_source_field": null,
-    "no_additional_pathways_inferred": true
+    "status": "mapped_from_existing_separate_collection_pathways_pending_vdc_review",
+    "pathways": [
+      {
+        "id": "institution_representative_part_a",
+        "scope": "Institution-level inventory and service information supplied by an authorised institution representative; verified public information may be used where the source permits",
+        "authority_required": true,
+        "public_listing_requires_existing_public_information_or_explicit_permission": true,
+        "personal_details_require_specific_consent": true,
+        "publication_permission_separate_from_contact_permission": true,
+        "enabled_by_default": false
+      },
+      {
+        "id": "adult_self_description_part_b",
+        "scope": "Optional individual religious self-description by an adult respondent answering only for themselves",
+        "minimum_age": 18,
+        "self_report_only": true,
+        "consent_required": true,
+        "separate_sensitive_research_authorisation_required": true,
+        "enabled_by_default": false
+      }
+    ],
+    "eligibility_source_field": "respondent_and_enumerator_rules",
+    "legacy_pathway_source_field": "collection_units",
+    "no_additional_pathways_inferred": false
   },
   "consent_and_authority": {
-    "status": "not_explicitly_structured_pending_content_review",
-    "respondent_eligibility_source_field": null,
-    "respondent_eligibility_requirements": null,
-    "consent_requirement": "not_explicitly_declared",
+    "status": "requirements_mapped_from_existing_source_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_and_enumerator_rules",
+    "respondent_eligibility_requirements": {
+      "part_a": {
+        "authorised_institution_representative_required": true,
+        "verified_public_information_may_be_used": true,
+        "representative_authority_must_be_checked": true,
+        "publication_requires_public_source_or_explicit_permission": true,
+        "personal_contact_details_require_specific_consent": true
+      },
+      "part_b": {
+        "minimum_age": 18,
+        "adult_self_report_only": true,
+        "voluntary": true,
+        "explicit_consent_required": true,
+        "no_proxy_reporting": true,
+        "separate_necessity_privacy_legal_ethics_and_formal_authority_approval_required": true,
+        "disabled_by_default": true
+      }
+    },
+    "consent_requirement": "Part A requires field-specific institution permission for directory publication and specific personal contact details; Part B requires explicit voluntary consent from an adult self-respondent after the separate sensitive-research gate is authorised.",
     "consent_and_authority_are_separate": true,
     "respondent_consent_does_not_authorise_third_party_disclosure": true,
     "no_unlisted_authority_or_consent_rule_inferred": true,
     "candidate_consent_gate_source_ids": [
       "REL-A04",
+      "REL-A11",
+      "REL-A12",
       "REL-B03",
+      "REL-B04",
       "REL-B05"
     ],
-    "candidate_authority_gate_source_ids": [],
-    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation",
+    "candidate_authority_gate_source_ids": [
+      "REL-A02",
+      "REL-B01",
+      "REL-B02"
+    ],
+    "candidate_gate_reference_status": "source_defined_question_ids_pending_rule_mapping_not_executable",
     "sharing_authority_states": [],
     "sharing_authority_state_source": "not_used_in_source"
   },
