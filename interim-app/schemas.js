@@ -1,0 +1,188 @@
+/* Field definitions and validation for the interim Torro Bah VDC registers.
+ * These are application-level checks only; they are NOT access control or security boundaries.
+ */
+(() => {
+  "use strict";
+  const text = (label, max = 240, required = false) => ({ label, type: "text", max, required });
+  const date = (label, required = false) => ({ label, type: "date", required });
+  const choice = (label, values, required = false) => ({ label, type: "choice", values, required });
+  const number = (label, min = 0, required = false) => ({ label, type: "number", min, required });
+  const money = (label, required = false) => ({ label, type: "money", min: 0, required });
+  const schemas = {
+    members: { title: "Members", referencePrefix: "MEM", fields: {
+      fullName: text("Full name", 160, true), membershipNumber: text("Membership number", 40),
+      phone: text("Phone number", 40), email: text("Email address", 160),
+      villageArea: text("Village area", 120), joinedOn: date("Date joined"),
+      membershipStatus: choice("Membership status", ["active","inactive","deceased","suspended","pending"]),
+      notes: text("Notes", 1000)
+    }},
+    officerAppointments: { title: "Officer appointments", referencePrefix: "OFF", fields: {
+      memberId: text("Member record ID", 80, true), position: text("Position", 100, true),
+      appointedOn: date("Appointment date", true), termEnd: date("Term end"),
+      appointmentStatus: choice("Appointment status", ["active","ended","suspended"]),
+      appointedBy: text("Appointed by", 160), notes: text("Notes", 1000)
+    }},
+    committees: { title: "Committees", referencePrefix: "COM", fields: {
+      name: text("Committee name", 120, true), purpose: text("Purpose", 1000),
+      chairperson: text("Chairperson", 160), formedOn: date("Date formed"),
+      committeeStatus: choice("Status", ["active","inactive","dissolved"])
+    }},
+    meetings: { title: "Meetings", referencePrefix: "MTG", fields: {
+      meetingTitle: text("Meeting title", 180, true), meetingDate: date("Meeting date", true),
+      startTime: text("Start time", 10), venue: text("Venue", 180, true),
+      meetingType: choice("Meeting type", ["ordinary","executive","committee","special","community"]),
+      meetingStatus: choice("Meeting status", ["scheduled","held","postponed","cancelled"]),
+      calledBy: text("Called by", 160), notes: text("Notes", 1500)
+    }},
+    agendaItems: { title: "Agenda items", referencePrefix: "AGD", fields: {
+      meetingId: text("Meeting record ID", 80, true), title: text("Agenda item", 240, true),
+      itemOrder: number("Order", 1), leadPerson: text("Lead person", 160), notes: text("Notes", 1000)
+    }},
+    attendance: { title: "Attendance", referencePrefix: "ATT", fields: {
+      meetingId: text("Meeting record ID", 80, true), personName: text("Person name", 160, true),
+      attendanceStatus: choice("Attendance", ["present","absent","apology","late","excused"], true),
+      arrivalTime: text("Arrival time", 10), notes: text("Notes", 500)
+    }},
+    minutes: { title: "Minutes", referencePrefix: "MIN", fields: {
+      meetingId: text("Meeting record ID", 80, true), preparedBy: text("Prepared by", 160, true),
+      minutesDate: date("Minutes date", true), minutesText: text("Minutes", 12000, true),
+      reviewedBy: text("Reviewed by", 160), approvalStatus: choice("Approval status", ["draft","submitted_for_review","approved","returned_for_changes"])
+    }},
+    resolutions: { title: "Resolutions", referencePrefix: "RES", fields: {
+      title: text("Resolution title", 220, true), meetingId: text("Originating meeting ID", 80, true),
+      resolutionText: text("Resolution text", 4000, true), adoptedOn: date("Date adopted", true),
+      resolutionStatus: choice("Status", ["adopted","in_progress","completed","superseded","rescinded"]),
+      responsiblePerson: text("Responsible person", 160), dueDate: date("Due date")
+    }},
+    actionItems: { title: "Action items", referencePrefix: "ACT", fields: {
+      title: text("Action", 220, true), sourceMeetingId: text("Source meeting ID", 80),
+      resolutionId: text("Related resolution ID", 80), assignedTo: text("Assigned to", 160, true),
+      dueDate: date("Due date"), actionStatus: choice("Status", ["open","in_progress","blocked","completed","cancelled"], true),
+      completionEvidence: text("Completion evidence", 2000)
+    }},
+    correspondence: { title: "Correspondence", referencePrefix: "COR", fields: {
+      direction: choice("Direction", ["incoming","outgoing"], true), subject: text("Subject", 240, true),
+      correspondent: text("From / To", 200, true), correspondenceDate: date("Date", true),
+      referenceNumber: text("Reference number", 80), assignedTo: text("Responsible officer", 160),
+      followUpDate: date("Follow-up date"), summary: text("Summary", 2000),
+      confidentiality: choice("Confidentiality", ["public","internal","confidential","restricted"], true)
+    }},
+    documents: { title: "Documents", referencePrefix: "DOC", fields: {
+      title: text("Document title", 240, true), documentCategory: choice("Category", ["constitution","minutes","correspondence","finance","project","membership","report","policy","other"], true),
+      documentDate: date("Document date"), description: text("Description", 1500),
+      confidentiality: choice("Confidentiality", ["public","internal","confidential","restricted"], true),
+      fileName: text("File name", 240), linkedRecordId: text("Linked record ID", 80)
+    }},
+    documentVersions: { title: "Document versions", referencePrefix: "DVR", fields: {
+      documentId: text("Document record ID", 80, true), versionLabel: text("Version", 40, true),
+      changedOn: date("Change date", true), changeSummary: text("Change summary", 1000),
+      fileName: text("File name", 240)
+    }},
+    projects: { title: "Projects", referencePrefix: "PRJ", fields: {
+      name: text("Project name", 220, true), objective: text("Objective", 3000),
+      startDate: date("Start date"), targetEndDate: date("Target end date"),
+      projectStatus: choice("Status", ["idea","planned","seeking_funding","approved","in_progress","paused","completed","cancelled"]),
+      responsibleOfficer: text("Responsible officer", 160), location: text("Location", 180),
+      budgetAmount: money("Budget amount"), budgetCurrency: choice("Currency", ["GMD","other"])
+    }},
+    projectMilestones: { title: "Project milestones", referencePrefix: "MLS", fields: {
+      projectId: text("Project record ID", 80, true), title: text("Milestone", 220, true),
+      dueDate: date("Due date"), milestoneStatus: choice("Status", ["not_started","in_progress","completed","delayed"]),
+      evidence: text("Evidence / notes", 1500)
+    }},
+    activities: { title: "Activities", referencePrefix: "ACTV", fields: {
+      title: text("Activity title", 220, true), activityDate: date("Activity date"),
+      location: text("Location", 180), leadPerson: text("Lead person", 160),
+      description: text("Description", 2500), activityStatus: choice("Status", ["planned","ongoing","completed","cancelled"])
+    }},
+    progressUpdates: { title: "Progress updates", referencePrefix: "UPD", fields: {
+      projectId: text("Project record ID", 80), activityId: text("Activity record ID", 80),
+      updateDate: date("Update date", true), updateText: text("Progress update", 3000, true),
+      reportedBy: text("Reported by", 160, true), nextSteps: text("Next steps", 1500)
+    }},
+    financialEntries: { title: "Financial entries", referencePrefix: "FIN", fields: {
+      entryDate: date("Entry date", true), entryType: choice("Entry type", ["income","expense","transfer","adjustment"], true),
+      description: text("Description", 240, true), amount: money("Amount", true),
+      currency: choice("Currency", ["GMD"], true), paymentMethod: choice("Payment method", ["cash","bank","mobile_money","other"]),
+      preparedBy: text("Prepared by", 160, true), receiptReference: text("Receipt / voucher reference", 100),
+      status: choice("Workflow status", ["draft","pending_verification","pending_approval","approved","rejected","posted","reversed"])
+    }},
+    paymentRequests: { title: "Payment requests", referencePrefix: "PAY", fields: {
+      requestDate: date("Request date", true), payee: text("Payee", 180, true),
+      purpose: text("Purpose", 1200, true), amount: money("Amount", true), currency: choice("Currency", ["GMD"], true),
+      preparedBy: text("Prepared by", 160, true), status: choice("Workflow status", ["draft","pending_verification","pending_approval","approved","rejected","posted","reversed"]),
+      rejectionReason: text("Rejection reason", 1000)
+    }},
+    financialVerifications: { title: "Financial verifications", referencePrefix: "VER", fields: {
+      financialRecordId: text("Financial record ID", 80, true), verifiedBy: text("Verified by", 160, true),
+      verificationDate: date("Verification date", true), verificationResult: choice("Result", ["verified","returned","rejected"], true),
+      notes: text("Verification notes", 1200)
+    }},
+    financialApprovals: { title: "Financial approvals", referencePrefix: "APR", fields: {
+      financialRecordId: text("Financial record ID", 80, true), decisionBy: text("Decision by", 160, true),
+      decisionDate: date("Decision date", true), decision: choice("Decision", ["approved","rejected"], true),
+      rejectionReason: text("Rejection reason", 1000)
+    }},
+    cashbookPeriods: { title: "Cashbook periods", referencePrefix: "CBP", fields: {
+      periodStart: date("Period start", true), periodEnd: date("Period end", true),
+      openingBalance: money("Opening balance", true), closingBalance: money("Closing balance"),
+      preparedBy: text("Prepared by", 160, true), reviewedBy: text("Reviewed by", 160)
+    }},
+    assets: { title: "Assets & property", referencePrefix: "AST", fields: {
+      assetName: text("Asset name", 180, true), assetCategory: choice("Category", ["land","building","equipment","furniture","vehicle","water_system","other"], true),
+      acquiredOn: date("Date acquired"), acquisitionValue: money("Acquisition value"),
+      location: text("Location", 180), custodian: text("Custodian", 160),
+      condition: choice("Condition", ["excellent","good","fair","poor","unserviceable"]),
+      assetStatus: choice("Status", ["in_use","in_storage","under_repair","disposed","missing"])
+    }},
+    assetMovements: { title: "Asset movements", referencePrefix: "MOV", fields: {
+      assetId: text("Asset record ID", 80, true), movementDate: date("Movement date", true),
+      fromLocation: text("From location", 180), toLocation: text("To location", 180),
+      authorisedBy: text("Authorised by", 160, true), reason: text("Reason", 1000)
+    }},
+    assetMaintenance: { title: "Asset maintenance", referencePrefix: "MNT", fields: {
+      assetId: text("Asset record ID", 80, true), maintenanceDate: date("Maintenance date", true),
+      workDescription: text("Work description", 1500, true), performedBy: text("Performed by", 160),
+      cost: money("Cost"), nextDueDate: date("Next due date")
+    }},
+    visitors: { title: "Visitors", referencePrefix: "VIS", fields: {
+      visitorName: text("Visitor name", 160, true), visitDate: date("Visit date", true),
+      organisation: text("Organisation", 180), purpose: text("Purpose", 1000, true),
+      receivedBy: text("Received by", 160), followUpRequired: choice("Follow-up required", ["yes","no"]),
+      contactDetails: text("Contact details", 240)
+    }},
+    stakeholders: { title: "Stakeholders", referencePrefix: "STK", fields: {
+      name: text("Stakeholder name", 180, true), stakeholderType: choice("Type", ["government","ngo","community_group","business","donor","other"], true),
+      organisation: text("Organisation", 180), contactPerson: text("Contact person", 160),
+      contactDetails: text("Contact details", 240), engagementNotes: text("Engagement notes", 1500)
+    }},
+    engagements: { title: "Engagements", referencePrefix: "ENG", fields: {
+      stakeholderId: text("Stakeholder record ID", 80), engagementDate: date("Engagement date", true),
+      engagementType: choice("Type", ["meeting","visit","call","letter","event","other"], true),
+      summary: text("Summary", 1800, true), followUpDate: date("Follow-up date"),
+      responsibleOfficer: text("Responsible officer", 160)
+    }}
+  };
+  function validate(storeName, record, partial = false) {
+    const schema = schemas[storeName];
+    if (!schema) throw new Error("No field schema exists for register: " + storeName);
+    const errors = [];
+    for (const [key, rule] of Object.entries(schema.fields)) {
+      const value = record[key];
+      if (value === undefined || value === null || value === "") {
+        if (rule.required && !partial) errors.push(rule.label + " is required.");
+        continue;
+      }
+      if (rule.type === "text" && (typeof value !== "string" || value.length > rule.max)) errors.push(rule.label + " must be text up to " + rule.max + " characters.");
+      if (rule.type === "choice" && !rule.values.includes(value)) errors.push(rule.label + " must be one of: " + rule.values.join(", ") + ".");
+      if ((rule.type === "number" || rule.type === "money") && (!Number.isFinite(Number(value)) || Number(value) < rule.min)) errors.push(rule.label + " must be a valid number not below " + rule.min + ".");
+      if (rule.type === "date" && (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value) || Number.isNaN(Date.parse(value + "T00:00:00Z")))) errors.push(rule.label + " must be a valid YYYY-MM-DD date.");
+    }
+    return errors;
+  }
+  globalThis.TBValidation = Object.freeze({
+    schemas: Object.freeze(schemas),
+    validate,
+    getSchema: (storeName) => schemas[storeName] || null
+  });
+})();
