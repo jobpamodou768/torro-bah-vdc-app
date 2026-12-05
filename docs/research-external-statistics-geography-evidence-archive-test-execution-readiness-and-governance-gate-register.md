@@ -144,3 +144,7 @@ This register authorises none of the following: generating fixture files; contac
 ## 8. Change history
 
 - 5 December 2026: created the readiness and governance gate register; mapped all acceptance cases to their declared dependencies; separated governance, technical/environment, fixture, evidence, accountability and execution-approval gates; proposed conditional execution waves. No fixtures generated and no tests run.
+
+## 9. Governance decision closure planning
+
+The GOV-01–GOV-12 closure process is specified in `docs/research-external-statistics-governance-decision-closure-plan.md`. That document provides the evidence, authority, scope and record-completeness criteria for each decision. Closing a governance item does not by itself close the separate technical/environment gates or authorise any test run. All 30 cases remain NOT EXECUTED and execution remains unauthorised.
