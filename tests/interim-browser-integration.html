@@ -108,7 +108,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
 
       const encrypted = await TBBackup.createEncryptedBackup(passphrase);
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
-      assert(preview.totalRecords === 1 && preview.counts.meetings === 1, "encrypted backup preview reports the synthetic record");
+      assert(preview.totalRecords === 3 && preview.counts.meetings === 1 && preview.counts.auditEvents === 2, "encrypted backup preview reports the synthetic record");
       await reject(TBBackup.previewEncryptedBackup(encrypted, "incorrect synthetic passphrase"), "wrong backup passphrase is rejected");
       const altered = JSON.parse(encrypted);
       altered.ciphertext = altered.ciphertext.slice(0, -4) + "AAAA";
@@ -146,7 +146,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
       assert(preview.totalRecords === 1, "backup can be previewed again before restore");
       const restored = await TBBackup.restoreEncryptedBackup(encrypted, passphrase);
-      assert(restored.restoredRecords === 1, "restore into empty database succeeds");
+      assert(restored.restoredRecords === 3, "restore into empty database succeeds, including two audit events");
       const records = await TBRecords.listRecords("meetings");
       assert(records.length === 1 && records[0].notes === "Synthetic edit passed", "restored record retains its saved edit");
 
