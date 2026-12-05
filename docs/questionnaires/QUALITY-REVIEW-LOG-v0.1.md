@@ -154,3 +154,6 @@ A new field-level scan of all 426 top-level items found that core identifiers, l
 The scan also confirmed that canonical `respondent_pathways`, `consent_and_authority` and `answer_state_policy` top-level fields remain to be harmonised across all 20 instruments. POP-DEM-01 additionally needs its legacy logic, validation, privacy, reporting and release-control structures mapped into the shared envelope.
 
 A detailed remediation and coverage record is maintained in `docs/questionnaires/normalised/SCHEMA-CONFORMANCE-MATRIX-v0.1.md`. The cross-instrument technical review remains open until those gaps are resolved and the complete workflow passes.
+
+
+The canonical collection-unit and provenance regression tests have now passed with the full workflow. Push run `47528744612` completed successfully for all three jobs: static security/contract tests, PostgreSQL runtime checks and isolated Supabase Auth/RLS integration. The matching pull-request run `47528748263` also completed successfully in all three jobs. These results verify the tested code and draft SQL in the disposable test environment; they do not validate field procedures or authorise production use.
