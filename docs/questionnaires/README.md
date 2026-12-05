@@ -59,3 +59,5 @@ Current real-data fieldwork authorisations: **0**.
 - The review log is not an approval or fieldwork authorisation. Current status remains **20/20 drafted, 0/20 approved, 0 real-data fieldwork authorisations**.
 
 - [Research Questionnaire Answer-State Contract v0.1](ANSWER-STATE-CONTRACT-v0.1.md) — proposed canonical separation of substantive answers, consent/interview lifecycle, logic-derived states, evidence status and data-quality exceptions; not yet VDC-approved or implemented.
+
+- [Machine-readable Questionnaire Catalogue Registry v0.1](questionnaire-catalogue-registry-v0.1.json) — 426 stable source identifiers across the 20 draft instruments; response schemas remain unnormalised and fieldwork remains disabled.
