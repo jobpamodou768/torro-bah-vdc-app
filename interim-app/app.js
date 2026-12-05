@@ -309,7 +309,8 @@ async function showModule(key) {
 
   const form = element("form", "record-entry-form");
   form.noValidate = false;
-  form.append(element("h3", "subheading", "New " + schema.title.toLowerCase() + " record"));\n  form.append(element("p", "info-strip", "Every record saved here remains a local draft. This preview has no formal submission, review, approval, signature or evidence-verification workflow."));
+  form.append(element("h3", "subheading", "New " + schema.title.toLowerCase() + " record"));
+  form.append(element("p", "info-strip", "Every record saved here remains a local draft. This preview has no formal submission, review, approval, signature or evidence-verification workflow."));
   for (const [fieldName, rule] of Object.entries(schema.fields)) {
     const wrapper = element("div", "form-field");
     const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
