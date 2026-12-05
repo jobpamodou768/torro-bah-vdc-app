@@ -263,3 +263,10 @@ A draft geography source response evaluation and approval procedure is now avail
 `docs/research-external-statistics-geography-source-response-evaluation-and-approval-procedure.md`.
 
 It is a governance proposal only. It does not alter the migration inventory or readiness decision. Before any source ingestion or schema implementation, the authorised governance body must adopt the procedure, define approval authority and resolve the applicable ownership, licensing, exact-edition and audit controls. **Migration readiness remains NOT READY.**
+
+## Additional GOV-05 evidence archive control
+
+The draft geography evidence archive and review register design is documented at:
+`docs/research-external-statistics-geography-evidence-archive-and-review-register.md`.
+
+It adds no database objects and does not change the 17-table target inventory. No archive service has been provisioned and no source files have been ingested. Governance, licence, security, retention and source-approval controls remain unresolved. **Migration readiness remains NOT READY.**
