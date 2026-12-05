@@ -266,12 +266,12 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
     insert into public.research_external_sources(
       id,vdc_id,source_code,publisher,title,source_type,access_classification,source_url,created_by
     ) values
-      ('9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a','\${vdcA}','EXT-A',
+      ('9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a','${vdcA}','EXT-A',
        'Synthetic publisher A','Synthetic publication A','official_statistical_agency',
-       'public_report_table','https://example.test/a','\${userA.id}'),
-      ('9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b','\${vdcB}','EXT-B',
+       'public_report_table','https://example.test/a','${userA.id}'),
+      ('9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b','${vdcB}','EXT-B',
        'Synthetic publisher B','Synthetic publication B','official_statistical_agency',
-       'public_report_table','https://example.test/b','\${userB.id}');
+       'public_report_table','https://example.test/b','${userB.id}');
 
     insert into public.research_external_observations(
       id,vdc_id,source_id,indicator_code,indicator_name,indicator_definition,
@@ -279,22 +279,22 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
       normalized_geography_name,reference_period_start,reference_period_end,
       reference_period_label,evidence_type,created_by
     ) values
-      ('8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a','\${vdcA}',
+      ('8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a','${vdcA}',
        '9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a','EXT-TEST-A','Synthetic indicator A',
        'Synthetic definition A','42',42,'persons','district','Synthetic District A',
        'Synthetic District A',date '2025-01-01',date '2025-12-31','2025',
-       'official_census','\${userA.id}'),
-      ('8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b','\${vdcB}',
+       'official_census','${userA.id}'),
+      ('8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b','${vdcB}',
        '9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b','EXT-TEST-B','Synthetic indicator B',
        'Synthetic definition B','24',24,'persons','district','Synthetic District B',
        'Synthetic District B',date '2025-01-01',date '2025-12-31','2025',
-       'official_census','\${userB.id}');
+       'official_census','${userB.id}');
 
     insert into public.research_external_statistics_events(
       vdc_id,observation_id,event_type,actor_user_id
     ) values
-      ('\${vdcA}','8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a','created','\${userA.id}'),
-      ('\${vdcB}','8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b','created','\${userB.id}');
+      ('${vdcA}','8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a','created','${userA.id}'),
+      ('${vdcB}','8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b','created','${userB.id}');
 
     create or replace function public.test_fail_research_exposure_capture()
     returns trigger language plpgsql
