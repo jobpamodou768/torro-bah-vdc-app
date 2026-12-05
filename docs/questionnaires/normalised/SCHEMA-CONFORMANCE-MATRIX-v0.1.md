@@ -143,3 +143,8 @@ All 20 schemas now explicitly set `rendering_enabled: false`, `fieldwork_authori
 ### Validation execution status
 
 All 20 schemas now explicitly set `validation_rules_status.execution_enabled: false` and `server_side_enforcement_enabled: false`. The current registry contains 260 draft validation statements or legacy mapping references. These statements are useful review requirements but are not yet executable validators. They must be translated into canonical field-level validation definitions and tested server-side before any questionnaire can be activated.
+
+
+### Latest automated verification checkpoint
+
+Pull-request workflow run `47533960198` completed successfully across all three jobs: static security/contract tests, PostgreSQL runtime checks and Supabase Auth/RLS integration. The static job reported **142 tests passed and 0 failed**. The later documentation-only review-log update has its own workflow run in progress; no questionnaire schema or test code changed after the passing run.
