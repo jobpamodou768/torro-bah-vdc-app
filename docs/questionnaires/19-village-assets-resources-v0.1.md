@@ -92,7 +92,7 @@ Categories and options below are proposed. The VDC must approve the asset taxono
 - No
 - Permission or authority needs confirmation
 
-**Type:** mandatory single choice. **Logic:** “No” ends collection. Where permission is pending, do not upload or transcribe restricted documents.
+**Type:** mandatory single choice. **Logic:** “No” ends collection. Where permission is pending, do not upload or transcribe restricted documents. The contributor may pause or withdraw their interview before submission without penalty. After submission, a request must follow the VDC-approved privacy lifecycle and applicable law. Withdrawal must remove respondent-linked personal information and raw interview material where required; it does not automatically erase an independently verified, non-personal asset fact that has a separate lawful and documented stewardship purpose. Any retained factual record must be detached from the contributor wherever possible, access-restricted as needed, and remain open to correction or dispute through the authorised process. Do not promise deletion beyond the approved process or legal requirements.
 
 ### AST-03 — Asset or resource name
 **Wording:** “What is the commonly used name or short description of this asset or resource?”
