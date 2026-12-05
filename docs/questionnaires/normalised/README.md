@@ -139,3 +139,18 @@ A schema is technically reviewable only when:
 ## 12. Current release boundary
 
 This contract is a technical design aid. It is not a VDC resolution, ethics/legal determination, fieldwork approval, production migration or permission to collect real data. Current programme status remains 20/20 content drafts, 0/20 formal approvals and 0 real-data fieldwork authorisations.
+
+
+## 10. Canonical cross-instrument pathway, consent and item metadata mapping
+
+Every schema exposes these canonical fields:
+
+- `respondent_pathways`: an object containing a status, an array of pathways copied from an existing `pathways` or `submission_pathways` field where present, and a pointer to the existing respondent-eligibility field. If no separate pathway was defined, the array remains empty and the status explicitly says review is pending. Do not invent a respondent pathway.
+- `consent_and_authority`: carries forward the existing respondent-eligibility requirements, the explicit consent requirement where one is actually declared, and candidate source-item references for human review. Text-matched candidate references are not executable authorisation rules. Consent and authority remain separate; respondent consent does not authorise disclosure of third-party records.
+- `answer_state_policy`: maps existing question-answer, interview-lifecycle and evidence states into separate arrays. Missing source dimensions are listed as missing; they are not fabricated or conflated.
+
+Every item and nested sub-item has explicit metadata properties for answer-state allowances, sensitivity, purpose limitation, access class, statistics eligibility, enumerator guidance, and normalisation status. Where the source does not establish a decision, the value is fail-closed and visibly pending: classification is pending, secondary use is prohibited pending purpose approval, access is restricted pending role review, statistics eligibility is false pending review, and enumerator guidance prohibits administration until formal approval and fieldwork authorisation. These are technical safeguards, not approved operating instructions.
+
+For `response_type: "none"` metadata/control items, `answer_states_allowed` is an empty array because no respondent answer is stored. Child prompts carry provenance back to the parent registry item; their own wording is not falsely marked as an exact registry label.
+
+The cross-instrument test validates these fields recursively for parent items and child prompts. Passing this structural test does not replace substantive review of each classification, answer-state choice, pathway, consent gate, access matrix, statistic or enumerator instruction.
