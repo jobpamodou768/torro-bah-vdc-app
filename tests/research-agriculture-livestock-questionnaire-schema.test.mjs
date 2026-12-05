@@ -43,7 +43,10 @@ test("AGR-LIV-07 protects land, production and animal-health information", () =>
   assert.equal(schema.release_gates.fieldwork_authorised, false);
   for (const id of ["AGR-03","AGR-05","AGR-07","AGR-08","AGR-11","AGR-14","AGR-15","AGR-16","AGR-17"]) {
     const item = schema.items.find(x => x.id === id);
-    if (item.response_type === "unresolved") assert.equal(item.normalisation_status, "disabled_or_unconfigured");
+    if (item.response_type === "unresolved") {
+      assert.equal(item.normalisation_status, "requires_content_review");
+      assert.equal(item.unconfigured_state, "non_renderable");
+    }
     for (const child of item.sub_items) {
       if (child.options_source) assert.equal(child.unconfigured_state, "non_renderable");
     }
