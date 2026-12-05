@@ -218,3 +218,10 @@ These additions do not close any GOV decision. They sharpen the evidence require
 The formal GOV-01 package is now included as section 17 of `docs/research-external-statistics-governance-decision-register.md`. It distinguishes accountable owner/governing authority, operational custodian/platform operator and delegated catalogue steward; presents four governance models for the competent parties to assess without selecting one; specifies minimum charter terms and authority evidence; and includes a decision-record template and draft resolution wording.
 
 The package is **PREPARED FOR REVIEW — NOT SUBMITTED — NOT APPROVED**. No governing entity or individual is appointed. The package does not close GOV-01 or authorise GOV-02 roles, shared-catalogue writes, permissions, SQL or migration. The closure criteria in this plan remain controlling.
+
+
+## 12. GOV-01 circulation and evidence controls
+
+The circulation and decision-evidence checklist is maintained at `docs/research-external-statistics-gov01-circulation-and-decision-evidence-checklist.md`. It operationalises the evidence requirements for GOV-01 without assigning an authority or recipients. It requires verified mandate, fair and version-controlled circulation, consultation/dissent records, quorum and signatory evidence, a formal outcome record and independent verification.
+
+The checklist is a process aid only. No circulation or decision is claimed. GOV-01 remains open until the closure criteria in this plan are met; GOV-02 and implementation remain blocked by their dependencies.
