@@ -100,7 +100,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         meetingType: "ordinary",
         meetingStatus: "scheduled"
       });
-      assert(/^MTG-2026-\\d{6}$/.test(record.reference), "new meeting receives a generated register reference", record.reference);
+      assert(/^MTG-2026-\d{6}$/.test(record.reference), "new meeting receives a generated register reference", record.reference);
       const fetched = await TBRecords.getRecord("meetings", record.id);
       assert(fetched && fetched.meetingTitle === "SYNTHETIC BROWSER TEST", "created record can be fetched");
 
