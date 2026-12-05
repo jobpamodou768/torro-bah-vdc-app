@@ -1,0 +1,1208 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "INF-FAC-12",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+  "source_registry_version": "0.1",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "sensitivity": "moderate",
+  "default_policy": "public_shared_facility_summary_only; evidence_qualified; no technical_safety_or_legal_determinations",
+  "collection_units": [
+    "community_level_facility_service_summary",
+    "separately_authorised_public_infrastructure_observation"
+  ],
+  "respondent_eligibility": {
+    "adult_only": true,
+    "minimum_age": 18,
+    "no_direct_minor_interviews": true,
+    "respondent_must_have_relevant_knowledge_or_authority": true,
+    "voluntary_consent_required_for_interviews": true,
+    "observation_requires_separate_authorisation": true,
+    "no_private_or_restricted_premises": true
+  },
+  "answer_states": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_assessed",
+    "missing_collection_error"
+  ],
+  "evidence_classes": [
+    "community_report",
+    "authorised_visual_observation",
+    "official_service_record",
+    "qualified_technical_report",
+    "not_assessed"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Eligibility, consent and facility identification",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_relevant_scope_or_observation_authority"
+    },
+    {
+      "code": "B",
+      "title": "Facility use, access and condition",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_relevant_scope_or_observation_authority"
+    },
+    {
+      "code": "C",
+      "title": "Infrastructure and service availability",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_relevant_scope_or_observation_authority"
+    },
+    {
+      "code": "D",
+      "title": "Accessibility, maintenance and priorities",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_relevant_scope_or_observation_authority"
+    },
+    {
+      "code": "E",
+      "title": "Evidence and completion",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_relevant_scope_or_observation_authority"
+    }
+  ],
+  "items": [
+    {
+      "id": "INF-01",
+      "source_item_id": "INF-01",
+      "label": "Purpose, respondent authority and consent",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-01.a",
+          "source_item_id": "INF-01",
+          "label": "Is the respondent an eligible adult who has received the approved explanation and voluntarily consented?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "adult_and_consented",
+              "label": "Adult and consented"
+            },
+            {
+              "value": "not_eligible",
+              "label": "Not eligible"
+            },
+            {
+              "value": "declined",
+              "label": "Declined"
+            }
+          ],
+          "gate_only": true,
+          "substantive_payload_on_decline": false
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-01",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-02",
+      "source_item_id": "INF-02",
+      "label": "Facility or infrastructure category",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-02.a",
+          "source_item_id": "INF-02",
+          "label": "Which approved category best describes this public or shared facility or infrastructure?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [],
+          "options_source": "vdc_approved_versioned_public_infrastructure_categories",
+          "unconfigured_state": "non_renderable",
+          "exclude_private_household_assets": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-02",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-03",
+      "source_item_id": "INF-03",
+      "label": "Facility identification and general location",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-03.a",
+          "source_item_id": "INF-03",
+          "label": "How may this facility be identified without exposing private or security-sensitive information?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "approved_public_asset_id",
+              "label": "Approved public asset ID"
+            },
+            {
+              "value": "approved_public_name",
+              "label": "Approved public name"
+            },
+            {
+              "value": "unnamed_public_facility",
+              "label": "Unnamed public facility"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            }
+          ],
+          "use_vil_ast_19_identifier_if_authorised": true,
+          "no_exact_gps": true
+        },
+        {
+          "id": "INF-03.b",
+          "source_item_id": "INF-03",
+          "label": "Is an approved broad village zone or locality available?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_broad_village_zones",
+          "unconfigured_state": "non_renderable",
+          "optional": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-03",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-04",
+      "source_item_id": "INF-04",
+      "label": "Intended community use",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-04.a",
+          "source_item_id": "INF-04",
+          "label": "What is the intended public or shared use of this facility?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_public_facility_use_categories",
+          "unconfigured_state": "non_renderable",
+          "multiple_selections_allowed": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-04",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-05",
+      "source_item_id": "INF-05",
+      "label": "Access and availability",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-05.a",
+          "source_item_id": "INF-05",
+          "label": "During the approved reference period, how would general community access be described?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "generally_accessible",
+              "label": "Generally accessible"
+            },
+            {
+              "value": "sometimes_accessible",
+              "label": "Sometimes accessible"
+            },
+            {
+              "value": "often_unavailable",
+              "label": "Often unavailable"
+            },
+            {
+              "value": "restricted_to_authorised_users",
+              "label": "Restricted to authorised users"
+            },
+            {
+              "value": "closed_or_not_in_service",
+              "label": "Closed or not in service"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "not_assessed",
+              "label": "Not assessed"
+            }
+          ],
+          "reference_period_required": true,
+          "does_not_establish_legal_access_rights": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-05",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-06",
+      "source_item_id": "INF-06",
+      "label": "General condition (evidence-qualified)",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-06.a",
+          "source_item_id": "INF-06",
+          "label": "What general condition has been reported or is visibly apparent from a safe, permitted location?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "no_major_issue_reported_or_visible",
+              "label": "No major issue reported or visible"
+            },
+            {
+              "value": "minor_maintenance_need_reported_or_visible",
+              "label": "Minor maintenance need reported or visible"
+            },
+            {
+              "value": "major_maintenance_need_reported_or_visible",
+              "label": "Major maintenance need reported or visible"
+            },
+            {
+              "value": "partly_unusable_reported_or_visible",
+              "label": "Partly unusable, reported or visible"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "not_assessed",
+              "label": "Not assessed"
+            }
+          ],
+          "evidence_class_required": true,
+          "not_a_technical_or_safety_rating": true,
+          "stop_if_hazardous": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-06",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-07",
+      "source_item_id": "INF-07",
+      "label": "Service functionality and interruption",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-07.a",
+          "source_item_id": "INF-07",
+          "label": "During the stated reference period, how available was the service associated with this facility?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "available_almost_always",
+              "label": "Available almost always"
+            },
+            {
+              "value": "available_most_days",
+              "label": "Available most days"
+            },
+            {
+              "value": "available_some_days",
+              "label": "Available some days"
+            },
+            {
+              "value": "available_rarely",
+              "label": "Available rarely"
+            },
+            {
+              "value": "not_available",
+              "label": "Not available"
+            },
+            {
+              "value": "not_applicable",
+              "label": "Not applicable"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "not_assessed",
+              "label": "Not assessed"
+            }
+          ],
+          "service_and_reference_period_required": true
+        },
+        {
+          "id": "INF-07.b",
+          "source_item_id": "INF-07",
+          "label": "Has a significant service interruption been reported or recorded?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "not_assessed",
+              "label": "Not assessed"
+            }
+          ],
+          "visible_when": {
+            "parent_answer": "answered"
+          },
+          "distinguish_report_from_official_record": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-07",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-08",
+      "source_item_id": "INF-08",
+      "label": "Roads, paths and crossings",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-08.a",
+          "source_item_id": "INF-08",
+          "label": "How is the general condition and seasonal usability of public access routes serving the community described?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_broad_public_route_access_categories",
+          "unconfigured_state": "non_renderable",
+          "no_road_safety_or_engineering_audit": true
+        },
+        {
+          "id": "INF-08.b",
+          "source_item_id": "INF-08",
+          "label": "Which broad route issue has been reported?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_broad_route_issues",
+          "unconfigured_state": "non_renderable",
+          "no_exact_vulnerable_coordinates": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-08",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-09",
+      "source_item_id": "INF-09",
+      "label": "Public buildings and community facilities",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-09.a",
+          "source_item_id": "INF-09",
+          "label": "Are public or community buildings generally available when required for their intended service or meeting use?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "available",
+              "label": "Available"
+            },
+            {
+              "value": "sometimes_available",
+              "label": "Sometimes available"
+            },
+            {
+              "value": "unavailable",
+              "label": "Unavailable"
+            },
+            {
+              "value": "restricted",
+              "label": "Restricted"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "not_assessed",
+              "label": "Not assessed"
+            }
+          ],
+          "no_security_layouts_or_staff_rosters": true
+        },
+        {
+          "id": "INF-09.b",
+          "source_item_id": "INF-09",
+          "label": "What broad condition or maintenance need has been reported?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_public_building_maintenance_categories",
+          "unconfigured_state": "non_renderable",
+          "no_building_code_compliance_inference": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-09",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-10",
+      "source_item_id": "INF-10",
+      "label": "Electricity and public lighting",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-10.a",
+          "source_item_id": "INF-10",
+          "label": "Is electricity or public lighting infrastructure available in the relevant public area or facility?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "available_and_reported_working",
+              "label": "Available and reported working"
+            },
+            {
+              "value": "available_with_interruptions",
+              "label": "Available with interruptions"
+            },
+            {
+              "value": "infrastructure_present_service_unavailable",
+              "label": "Infrastructure present, service unavailable"
+            },
+            {
+              "value": "not_available",
+              "label": "Not available"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "not_assessed",
+              "label": "Not assessed"
+            }
+          ],
+          "no_electrical_testing_or_wiring_inspection": true
+        },
+        {
+          "id": "INF-10.b",
+          "source_item_id": "INF-10",
+          "label": "What broad electricity or public-lighting issue has been reported?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_broad_electricity_lighting_issues",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-10",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-11",
+      "source_item_id": "INF-11",
+      "label": "Telecommunications and internet",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-11.a",
+          "source_item_id": "INF-11",
+          "label": "How would general mobile communication or internet availability in the community be described?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "generally_available",
+              "label": "Generally available"
+            },
+            {
+              "value": "available_with_coverage_gaps",
+              "label": "Available with coverage gaps"
+            },
+            {
+              "value": "frequent_service_interruptions",
+              "label": "Frequent service interruptions"
+            },
+            {
+              "value": "very_limited_or_unavailable",
+              "label": "Very limited or unavailable"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            }
+          ],
+          "community_report_only": true,
+          "no_network_security_details": true
+        },
+        {
+          "id": "INF-11.b",
+          "source_item_id": "INF-11",
+          "label": "Which broad service type is relevant?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_telecommunications_service_types",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-11",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-12",
+      "source_item_id": "INF-12",
+      "label": "Public transport access",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-12.a",
+          "source_item_id": "INF-12",
+          "label": "How generally available is public or shared transport for travel to essential services and nearby centres?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "regularly_available",
+              "label": "Regularly available"
+            },
+            {
+              "value": "available_at_limited_times",
+              "label": "Available at limited times"
+            },
+            {
+              "value": "occasional_or_seasonal",
+              "label": "Occasional or seasonal"
+            },
+            {
+              "value": "rarely_available",
+              "label": "Rarely available"
+            },
+            {
+              "value": "not_available",
+              "label": "Not available"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            }
+          ],
+          "no_operator_or_vehicle_identifiers": true
+        },
+        {
+          "id": "INF-12.b",
+          "source_item_id": "INF-12",
+          "label": "Which broad barrier is reported?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_broad_public_transport_barriers",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-12",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-13",
+      "source_item_id": "INF-13",
+      "label": "Drainage and flood-management infrastructure",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-13.a",
+          "source_item_id": "INF-13",
+          "label": "Are public drainage or flood-management structures present and generally functioning according to the stated evidence source?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "present_and_reported_functional",
+              "label": "Present and reported functional"
+            },
+            {
+              "value": "present_with_maintenance_need",
+              "label": "Present with maintenance need"
+            },
+            {
+              "value": "present_but_reported_unusable",
+              "label": "Present but reported unusable"
+            },
+            {
+              "value": "not_present",
+              "label": "Not present"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "not_assessed",
+              "label": "Not assessed"
+            }
+          ],
+          "no_drain_entry_or_flood_engineering_conclusion": true
+        },
+        {
+          "id": "INF-13.b",
+          "source_item_id": "INF-13",
+          "label": "Which broad drainage or flood-management issue is reported?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_broad_drainage_flood_issues",
+          "unconfigured_state": "non_renderable",
+          "exclude_household_drainage_topics": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-13",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-14",
+      "source_item_id": "INF-14",
+      "label": "Accessibility features and barriers",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-14.a",
+          "source_item_id": "INF-14",
+          "label": "Which general accessibility features or barriers apply to this public or shared facility?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_accessibility_features_and_barriers",
+          "unconfigured_state": "non_renderable",
+          "no_identification_or_counting_of_disabled_users": true,
+          "not_accessibility_compliance_certification": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-14",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-15",
+      "source_item_id": "INF-15",
+      "label": "Maintenance and service responsibility (broad)",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-15.a",
+          "source_item_id": "INF-15",
+          "label": "Is the body responsible for routine maintenance known from an appropriate source?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "responsible_body_known",
+              "label": "Responsible body known"
+            },
+            {
+              "value": "responsibility_shared",
+              "label": "Responsibility shared"
+            },
+            {
+              "value": "not_known",
+              "label": "Not known"
+            },
+            {
+              "value": "not_applicable",
+              "label": "Not applicable"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "Prefer not to answer"
+            }
+          ],
+          "no_blame_or_legal_responsibility_inference": true
+        },
+        {
+          "id": "INF-15.b",
+          "source_item_id": "INF-15",
+          "label": "If publicly documented, what broad type of body is responsible?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_public_responsible_body_types",
+          "unconfigured_state": "non_renderable",
+          "official_confirmation_required_before_attribution": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-15",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-16",
+      "source_item_id": "INF-16",
+      "label": "Reported maintenance priority",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-16.a",
+          "source_item_id": "INF-16",
+          "label": "Which maintenance or improvement actions should the VDC consider raising with the responsible body?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_infrastructure_maintenance_priorities",
+          "unconfigured_state": "non_renderable",
+          "max_selections": 3,
+          "not_project_approval_or_cost_commitment": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-16",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-17",
+      "source_item_id": "INF-17",
+      "label": "Evidence source and confidence",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "none",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-17.a",
+          "source_item_id": "INF-17",
+          "label": "What is the evidence basis for this facility-level status record?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "community_report",
+              "label": "Community report"
+            },
+            {
+              "value": "authorised_visual_observation",
+              "label": "Authorised visual observation"
+            },
+            {
+              "value": "official_service_record",
+              "label": "Official service record"
+            },
+            {
+              "value": "qualified_technical_report",
+              "label": "Qualified technical report"
+            },
+            {
+              "value": "not_assessed",
+              "label": "Not assessed"
+            }
+          ],
+          "evidence_class_required": true,
+          "never_upgrade_report_to_technical_finding": true
+        },
+        {
+          "id": "INF-17.b",
+          "source_item_id": "INF-17",
+          "label": "What is the authorised observation or reference date?",
+          "response_type": "date",
+          "required": false,
+          "options": [],
+          "optional": true,
+          "no_sensitive_document_attachment": true
+        },
+        {
+          "id": "INF-17.c",
+          "source_item_id": "INF-17",
+          "label": "Is a non-sensitive authorised document reference available?",
+          "response_type": "text",
+          "required": false,
+          "options": [],
+          "optional": true,
+          "restricted_access": true,
+          "no_personal_or_confidential_data": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-17",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "INF-18",
+      "source_item_id": "INF-18",
+      "label": "Enumerator completion and safety check",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "INF-18.a",
+          "source_item_id": "INF-18",
+          "label": "Were required permissions obtained, observations made safely, and evidence types kept distinct?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "confirmed",
+              "label": "Confirmed"
+            },
+            {
+              "value": "permission_or_safety_issue",
+              "label": "Permission or safety issue"
+            },
+            {
+              "value": "urgent_hazard_referred_under_protocol",
+              "label": "Urgent hazard referred under protocol"
+            },
+            {
+              "value": "respondent_withdrew",
+              "label": "Respondent withdrew"
+            },
+            {
+              "value": "unable_to_confirm",
+              "label": "Unable to confirm"
+            }
+          ],
+          "stop_if_permission_absent_or_safety_uncertain": true,
+          "escalation_route_required": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+        "source_section_id": "INF-18",
+        "registry_label_exact": true
+      }
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "INF-LOG-001",
+      "when": {
+        "question_id": "INF-01.a",
+        "operator": "not_equals",
+        "value": "adult_and_consented"
+      },
+      "action": "stop_without_substantive_payload"
+    },
+    {
+      "id": "INF-LOG-002",
+      "when": {
+        "question_id": "INF-03.a",
+        "operator": "always"
+      },
+      "action": "use_authorised_vil_ast_19_public_asset_id_if_available; do_not_create_duplicate_asset_identity"
+    },
+    {
+      "id": "INF-LOG-003",
+      "when": {
+        "question_id": "INF-06.a",
+        "operator": "always"
+      },
+      "action": "require_evidence_class; prohibit_technical_or_safety_classification"
+    },
+    {
+      "id": "INF-LOG-004",
+      "when": {
+        "question_id": "INF-17.a",
+        "operator": "always"
+      },
+      "action": "retain_evidence_class_and_reference_date; do_not_upgrade_evidence"
+    },
+    {
+      "id": "INF-LOG-005",
+      "when": {
+        "question_id": "INF-18.a",
+        "operator": "equals",
+        "value": "respondent_withdrew"
+      },
+      "action": "stop_collection_and_apply_withdrawal_policy"
+    },
+    {
+      "id": "INF-LOG-006",
+      "when": {
+        "question_id": "INF-18.a",
+        "operator": "equals",
+        "value": "permission_or_safety_issue"
+      },
+      "action": "stop_observation_and_record_no_substantive_observation_payload"
+    },
+    {
+      "id": "INF-LOG-007",
+      "when": {
+        "question_id": "INF-18.a",
+        "operator": "equals",
+        "value": "urgent_hazard_referred_under_protocol"
+      },
+      "action": "use_documented_competent_authority_escalation_route; questionnaire_is_not_emergency_dispatch"
+    }
+  ],
+  "validation_rules": [
+    {
+      "id": "INF-VAL-001",
+      "rule": "Only public/shared facilities are in scope; private household assets and dwellings are excluded."
+    },
+    {
+      "id": "INF-VAL-002",
+      "rule": "Community reports, authorised visual observations, official service records, qualified technical reports and not assessed remain distinct evidence classes."
+    },
+    {
+      "id": "INF-VAL-003",
+      "rule": "A one-time observation cannot establish year-round availability, continuous service or technical functionality."
+    },
+    {
+      "id": "INF-VAL-004",
+      "rule": "No structural, electrical, road-safety, engineering, accessibility-compliance or legal-ownership conclusions without a competent authorised assessment."
+    },
+    {
+      "id": "INF-VAL-005",
+      "rule": "No unsafe entry, climbing, equipment operation, electrical testing, drain entry, bridge inspection or unauthorised photography."
+    },
+    {
+      "id": "INF-VAL-006",
+      "rule": "Use authorised VIL-AST-19 public asset identifiers where available; do not create duplicate asset identities."
+    },
+    {
+      "id": "INF-VAL-007",
+      "rule": "No personal names, phone numbers, staff rosters, student/patient/user lists, private addresses, exact GPS, security layouts or access codes."
+    },
+    {
+      "id": "INF-VAL-008",
+      "rule": "Do not duplicate household water and sanitation records, household dwellings, organisation rosters or the comprehensive village asset register."
+    },
+    {
+      "id": "INF-VAL-009",
+      "rule": "Unknown, not applicable, refusal, not assessed and missing remain distinct; not assessed must never be converted to not available."
+    },
+    {
+      "id": "INF-VAL-010",
+      "rule": "Server validates consent, observation authority, evidence class, reference date, category version, role access and immutable instrument version."
+    }
+  ],
+  "privacy_controls": {
+    "no_personal_identifiers": true,
+    "no_private_households_or_addresses": true,
+    "no_exact_gps_or_private_access_routes": true,
+    "no_security_layouts_access_codes_or_network_configurations": true,
+    "no_staff_student_patient_or_user_registers": true,
+    "no_land_ownership_or_boundary_claims": true,
+    "no_engineering_electrical_or_structural_certification": true,
+    "no_confidential_procurement_or_employment_data": true,
+    "no_accident_victim_or_medical_data": true,
+    "no_photos_audio_video_or_biometrics": true,
+    "no_linkage_to_membership_health_land_or_finance_records": true,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false,
+    "public_asset_and_household_records_separated": true,
+    "role_and_purpose_limited_access": true,
+    "audited_access_required": true,
+    "retention_withdrawal_correction_and_deletion_policy_required": true,
+    "incident_response_and_secure_deletion_required": true,
+    "paper_custody_controls_required": true
+  },
+  "reporting_controls": {
+    "evidence_class_and_reference_period_required": true,
+    "no_technical_safety_or_compliance_claims_from_survey": true,
+    "no_ownership_or_legal_access_inference": true,
+    "no_year_round_functionality_claim_from_one_time_observation": true,
+    "denominator_universe_period_and_coverage_required": true,
+    "not_assessed_distinct_from_not_available": true,
+    "multiple_response_percentages_may_exceed_100": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true,
+    "no_security_sensitive_facility_maps_or_breakdowns": true,
+    "public_exports_disclosure_reviewed_aggregates_only": true
+  },
+  "release_gates": {
+    "infrastructure_planning_purpose_and_necessity_documented": true,
+    "public_shared_categories_approved_and_versioned": true,
+    "VIL_AST_19_asset_identifier_relationship_approved": true,
+    "adult_consent_and_observation_permission_approved": true,
+    "evidence_classes_and_reference_periods_approved": true,
+    "safe_observation_protocol_and_competent_escalation_route_approved": true,
+    "qualified_technical_assessment_scope_separately_defined": true,
+    "accessibility_checklist_consulted_with_representative_organisations": true,
+    "data_controller_custodian_and_role_access_approved": true,
+    "retention_withdrawal_correction_and_incident_response_approved": true,
+    "disclosure_and_security_review_required": true,
+    "print_digital_parity_validation_access_and_audit_tested": true,
+    "offline_security_review_and_separate_authorisation_required": true,
+    "controlled_synthetic_pilot_required": true,
+    "formal_vdc_approval_of_exact_version_required": true,
+    "fieldwork_authorised": false
+  }
+}
