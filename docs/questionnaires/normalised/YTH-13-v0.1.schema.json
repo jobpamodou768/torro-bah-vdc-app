@@ -159,7 +159,9 @@
             "child_field_id": "YTH-01.a",
             "child_label": "Interview pathway and adult eligibility",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -184,7 +186,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-02",
@@ -244,7 +248,9 @@
             "child_field_id": "YTH-02.a",
             "child_label": "Consent and information",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -269,7 +275,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-03",
@@ -318,7 +326,9 @@
             "child_field_id": "YTH-03.a",
             "child_label": "Broad age band",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -343,7 +353,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-04",
@@ -411,7 +423,9 @@
             "child_field_id": "YTH-04.a",
             "child_label": "Community connection",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -436,7 +450,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-05",
@@ -512,7 +528,9 @@
             "child_field_id": "YTH-05.a",
             "child_label": "Current learning or skills activity",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -537,7 +555,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-06",
@@ -586,7 +606,9 @@
             "child_field_id": "YTH-06.a",
             "child_label": "Skills and training priorities",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -611,7 +633,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-07",
@@ -703,7 +727,9 @@
             "child_field_id": "YTH-07.a",
             "child_label": "Work and livelihood opportunity access",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -728,7 +754,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-08",
@@ -820,7 +848,9 @@
             "child_field_id": "YTH-08.a",
             "child_label": "Enterprise and self-employment support",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -845,7 +875,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-09",
@@ -894,7 +926,9 @@
             "child_field_id": "YTH-09.a",
             "child_label": "Participation in community activities",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -919,7 +953,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-10",
@@ -991,7 +1027,9 @@
             "child_field_id": "YTH-10.a",
             "child_label": "Voice in decisions",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1016,7 +1054,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-11",
@@ -1104,7 +1144,9 @@
             "child_field_id": "YTH-11.a",
             "child_label": "Access to information",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1129,7 +1171,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-12",
@@ -1217,7 +1261,9 @@
             "child_field_id": "YTH-12.a",
             "child_label": "Digital access and capability barriers",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1242,7 +1288,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-13",
@@ -1314,7 +1362,9 @@
             "child_field_id": "YTH-13.a",
             "child_label": "Recreation, culture and safe shared spaces",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1339,7 +1389,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-14",
@@ -1435,7 +1487,9 @@
             "child_field_id": "YTH-14.a",
             "child_label": "Inclusion and participation barriers",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1460,7 +1514,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-15",
@@ -1509,7 +1565,9 @@
             "child_field_id": "YTH-15.a",
             "child_label": "Youth programme availability (key-informant pathway)",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1534,7 +1592,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-16",
@@ -1583,7 +1643,9 @@
             "child_field_id": "YTH-16.a",
             "child_label": "Programme participation totals (key-informant pathway)",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1608,7 +1670,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-17",
@@ -1700,7 +1764,9 @@
             "child_field_id": "YTH-17.a",
             "child_label": "Community-level youth support needs",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1725,7 +1791,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-18",
@@ -1772,7 +1840,9 @@
             "child_field_id": "YTH-18.a",
             "child_label": "Respondent's suggested action",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1797,7 +1867,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-19",
@@ -1861,7 +1933,9 @@
             "child_field_id": "YTH-19.a",
             "child_label": "Evidence and response quality",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1886,7 +1960,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "YTH-20",
@@ -1950,7 +2026,9 @@
             "child_field_id": "YTH-20.a",
             "child_label": "Safeguarding and completion check",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1975,7 +2053,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     }
   ],
   "logic_rules": [
@@ -2113,13 +2193,57 @@
       "not_authorised_to_share",
       "missing_collection_error"
     ],
-    "interview_lifecycle_states": [],
-    "evidence_states": [],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
+    "evidence_states": [
+      "respondent_reported",
+      "administrative_record_supported",
+      "financial_record_supported",
+      "directly_observed",
+      "technically_assessed",
+      "independently_evaluated",
+      "unverified",
+      "conflicting_evidence",
+      "not_assessed"
+    ],
     "dimensions_not_defined_in_source": [
       "interview_lifecycle_states",
-      "evidence_states"
+      "evidence_states",
+      "logic_eligibility_states",
+      "data_quality_states"
     ],
     "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
-    "status": "mapped_from_existing_states_pending_review"
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version"
+    ],
+    "state_sources": {
+      "question_answer_states": "instrument_schema",
+      "interview_lifecycle_states": "shared_contract_default_pending_instrument_review",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "shared_contract_default_pending_instrument_review",
+      "data_quality_states": "shared_contract_default"
+    }
   }
 }
