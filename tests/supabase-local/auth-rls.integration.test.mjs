@@ -1256,6 +1256,17 @@ test("external statistics lifecycle enforces manager, reviewer and approver sepa
   assert.equal(crossTenantComparison.ok, false,
     "A VDC A manager must not compare VDC A observations through VDC B context");
 
+  const foreignTenantComparison = await rest("rpc/research_external_check_pairwise_comparability", {
+    token: userB.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_left_observation_id: revisedObservationId,
+      p_right_observation_id: compatibleObservationId
+    }
+  });
+  assert.equal(foreignTenantComparison.ok, false,
+    "A VDC B manager must not compare VDC A observations or use VDC A context");
+
   const unauthorisedComparison = await rest("rpc/research_external_check_pairwise_comparability", {
     token: userC.token, method: "POST",
     body: {
