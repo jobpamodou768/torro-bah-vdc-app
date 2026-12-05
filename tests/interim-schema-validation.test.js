@@ -24,4 +24,9 @@ assert.ok(validate("financialEntries", {
   amount: -1, currency: "GMD", preparedBy: "Synthetic test"
 }).some(x => x.includes("Amount must be a valid number")));
 assert.deepEqual(validate("meetings", { meetingTitle: "Partial" }, true), []);
+assert.ok(validate("meetings", { ...validMeeting, meetingTitle: "   " }).some(x => x.includes("Meeting title is required")));
+assert.ok(validate("meetings", { ...validMeeting, status: "approved" }).some(x => x.includes("Unknown or protected field")));
+assert.equal(Object.hasOwn(globalThis.TBValidation.getSchema("financialEntries").fields, "status"), false);
+assert.equal(Object.hasOwn(globalThis.TBValidation.getSchema("financialEntries").fields, "workflowStatus"), true);
+assert.equal(Object.keys(globalThis.TBValidation.schemas).length, 27);
 console.log("Interim register schema validation tests passed.");
