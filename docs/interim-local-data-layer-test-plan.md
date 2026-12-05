@@ -134,3 +134,8 @@ The Node encrypted-backup smoke test was rerun and passed for the available loca
 Run `tests/interim-browser-integration.html` from the interim branch on a trusted local HTTPS/localhost development server in a **fresh disposable browser profile**. The test deletes the database `torro-bah-interim-records` before and after execution. Do not use a profile containing any data to preserve. Capture the final pass/fail output, fix any failures, and rerun before enabling real-data use.
 
 Still outstanding: browser persistence across an ordinary refresh, real encrypted backup file download/import, offline service-worker operation, Android browser compatibility, and end-to-end security/access controls. Finance entry remains disabled.
+
+
+## Additional backup UI review
+
+A static review found that changing the selected backup file or passphrase after a successful preview could leave the previous preview eligible for restoration. The backup UI now invalidates the pending preview whenever the file or passphrase changes, and it checks for changes that occur while asynchronous decryption/validation is running. This prevents a stale preview from being restored accidentally. Source-level checks confirm these guards are present; browser interaction testing is still pending.
