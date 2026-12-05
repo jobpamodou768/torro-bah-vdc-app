@@ -85,6 +85,14 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         /Finance registers are locked/
       );
 
+      await reject(
+        TBRecords.addRecord("officerAppointments", {
+          memberId: "missing-synthetic-member", position: "Test officer", appointedOn: "2026-12-05"
+        }),
+        "new officer appointment cannot reference a missing member",
+        /existing members record/
+      );
+
       const record = await TBRecords.addRecord("meetings", {
         meetingTitle: "SYNTHETIC BROWSER TEST",
         meetingDate: "2026-12-05",
@@ -157,6 +165,16 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       const duplicateSnapshot = emptySnapshot();
       duplicateSnapshot.stores.members.push({ id: "duplicate-id" }, { id: "duplicate-id" });
       await reject(TBRecords.restoreSnapshot(duplicateSnapshot), "duplicate IDs in restore file are rejected", /duplicate/);
+
+      const brokenLinkSnapshot = emptySnapshot();
+      brokenLinkSnapshot.stores.agendaItems.push({
+        id: "synthetic-broken-agenda-link", meetingId: "missing-synthetic-meeting", title: "Broken link"
+      });
+      await reject(
+        TBRecords.restoreSnapshot(brokenLinkSnapshot),
+        "database restore independently rejects broken record links",
+        /broken link/
+      );
 
       const invalidSchemaSnapshot = emptySnapshot();
       invalidSchemaSnapshot.stores.members.push({ id: "synthetic-invalid-member", fullName: "   " });
