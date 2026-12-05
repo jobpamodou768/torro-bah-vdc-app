@@ -197,6 +197,8 @@ The terms `pending` and `pending_review` should not be treated as equivalent unt
 
 The blueprint's general date check permits null endpoints and treats `valid_to >= valid_from` as valid. The indicator contract leaves inclusive/exclusive boundary semantics and overlapping periods open. The geography contract uses authority-effective dates and highlights ambiguity for duplicate geography codes with null `valid_from`. Unit versions do not yet have a settled effective-date model. Population and methodology versions include validity dates but only a generic validity-period check.
 
+Additional domain-specific distinction: geography dates describe authority-effective validity of a code/entity within one exact edition; population and methodology dates describe evidence-backed applicability of a definition; indicator dates describe the operational definition's validity; publication release dates describe publication chronology and reference-period coverage. These are not interchangeable. Unit versions currently have no settled effective-date fields, so they must not inherit `created_at` as a substitute.
+
 **Proposed resolution:** Specify for every versioned domain:
 - whether intervals are closed, open or half-open;
 - meaning of null start and null end;
