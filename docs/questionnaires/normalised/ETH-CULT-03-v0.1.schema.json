@@ -101,12 +101,7 @@
       "purpose_limitation": "system_metadata",
       "access_class": "research_sensitive_restricted",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
         "registry_label_exact": true
@@ -132,12 +127,7 @@
       "purpose_limitation": "policy_gate",
       "access_class": "research_sensitive_restricted",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
         "registry_label_exact": true
@@ -163,12 +153,7 @@
       "purpose_limitation": "policy_gate",
       "access_class": "research_sensitive_restricted",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
         "registry_label_exact": true
@@ -1136,12 +1121,7 @@
       "purpose_limitation": "system_workflow",
       "access_class": "research_sensitive_restricted",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
         "registry_label_exact": true
