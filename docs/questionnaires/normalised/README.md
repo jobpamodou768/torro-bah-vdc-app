@@ -48,6 +48,8 @@ Use only these response types unless a reviewed extension is recorded:
 
 A response type must never be guessed from an identifier alone. If wording does not support a safe determination, set `response_type: "unresolved"`, add `normalisation_status: "requires_content_review"`, explain the ambiguity and keep the item non-renderable. Do not invent options, category lists, reference periods or numeric bounds.
 
+`short_text` is not a separate canonical type; use `text` with an explicit maximum length and retain a `text_length_class` only as descriptive metadata. `structured_value` is a draft-only extension for a fixed object whose exact item-specific field schema is declared. Each property must have an explicit type, requiredness, validation and access treatment, and additional properties must be rejected. If any property type or requiredness is unresolved, mark the structured schema `pending_content_review_non_renderable` and do not render or collect it. In PRJ-IMP-20 v0.1, three child prompts use this extension with unresolved property types and therefore remain non-renderable.
+
 ## 4. Item contract
 
 Every answerable item must define:
