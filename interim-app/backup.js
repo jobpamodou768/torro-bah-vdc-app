@@ -1,0 +1,130 @@
+/* Encrypted local backup. Passphrases are never stored by this module.
+ * AES-256-GCM encrypts the complete local snapshot; PBKDF2-HMAC-SHA-256 derives the key.
+ */
+(() => {
+  "use strict";
+  const FORMAT = "torro-bah-vdc-encrypted-backup";
+  const VERSION = 1;
+  const ITERATIONS = 600000;
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+
+  function requireCrypto() {
+    if (!globalThis.crypto || !crypto.subtle || !crypto.getRandomValues) {
+      throw new Error("Secure browser encryption is unavailable. Open the app through HTTPS on a supported browser.");
+    }
+  }
+  function toBase64(bytes) {
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+  }
+  function fromBase64(value) {
+    if (typeof value !== "string" || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) throw new Error("Backup encoding is invalid.");
+    const binary = atob(value);
+    return Uint8Array.from(binary, char => char.charCodeAt(0));
+  }
+  function validatePassphrase(passphrase) {
+    if (typeof passphrase !== "string" || passphrase.length < 12) throw new Error("Use a backup passphrase of at least 12 characters.");
+    if (passphrase.length > 1024) throw new Error("Backup passphrase is too long.");
+  }
+  async function deriveKey(passphrase, salt) {
+    const material = await crypto.subtle.importKey("raw", encoder.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations: ITERATIONS, hash: "SHA-256" },
+      material,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+  function validateSnapshot(snapshot) {
+    if (!snapshot || snapshot.format !== "torro-bah-vdc-local-backup" || snapshot.version !== 1 || !snapshot.stores) {
+      throw new Error("Decrypted file is not a supported local VDC backup.");
+    }
+    const expected = TBRecords.stores.slice().sort();
+    const actual = Object.keys(snapshot.stores).sort();
+    if (actual.length !== expected.length || actual.some((name, index) => name !== expected[index])) {
+      throw new Error("Backup register structure does not match this app version.");
+    }
+    let total = 0;
+    const counts = {};
+    for (const storeName of expected) {
+      const records = snapshot.stores[storeName];
+      if (!Array.isArray(records)) throw new Error("Backup register is malformed: " + storeName);
+      counts[storeName] = records.length;
+      total += records.length;
+      const ids = new Set();
+      for (const record of records) {
+        if (!record || typeof record !== "object" || typeof record.id !== "string" || !record.id || ids.has(record.id)) {
+          throw new Error("Backup contains a missing or duplicate record ID in " + storeName);
+        }
+        ids.add(record.id);
+        if (TBValidation.getSchema(storeName)) {
+          const businessData = { ...record };
+          for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference"]) delete businessData[key];
+          const errors = TBValidation.validate(storeName, businessData, false);
+          if (errors.length) throw new Error("Backup record failed validation in " + storeName + ": " + errors.join(" "));
+        }
+      }
+    }
+    return { exportedAt: snapshot.exportedAt || null, counts, totalRecords: total };
+  }
+  async function createEncryptedBackup(passphrase) {
+    requireCrypto();
+    validatePassphrase(passphrase);
+    const snapshot = await TBRecords.exportSnapshot();
+    validateSnapshot(snapshot);
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(passphrase, salt);
+    const plaintext = encoder.encode(JSON.stringify(snapshot));
+    const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
+    return JSON.stringify({
+      format: FORMAT,
+      version: VERSION,
+      cipher: "AES-256-GCM",
+      kdf: "PBKDF2-HMAC-SHA-256",
+      iterations: ITERATIONS,
+      salt: toBase64(salt),
+      iv: toBase64(iv),
+      ciphertext: toBase64(new Uint8Array(ciphertext)),
+      createdAt: new Date().toISOString()
+    });
+  }
+  async function decryptBackup(serialized, passphrase) {
+    requireCrypto();
+    validatePassphrase(passphrase);
+    let envelope;
+    try { envelope = JSON.parse(serialized); } catch (_) { throw new Error("The selected backup file is not valid JSON."); }
+    if (!envelope || envelope.format !== FORMAT || envelope.version !== VERSION ||
+        envelope.cipher !== "AES-256-GCM" || envelope.kdf !== "PBKDF2-HMAC-SHA-256" ||
+        envelope.iterations !== ITERATIONS) {
+      throw new Error("This backup format or encryption version is not supported.");
+    }
+    const salt = fromBase64(envelope.salt);
+    const iv = fromBase64(envelope.iv);
+    const ciphertext = fromBase64(envelope.ciphertext);
+    if (salt.length !== 16 || iv.length !== 12 || ciphertext.length < 17) throw new Error("Backup encryption data is incomplete or malformed.");
+    try {
+      const key = await deriveKey(passphrase, salt);
+      const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+      const snapshot = JSON.parse(decoder.decode(plaintext));
+      const summary = validateSnapshot(snapshot);
+      return { snapshot, summary };
+    } catch (error) {
+      if (error && error.message && /Backup|register|record|supported|malformed|duplicate|validation/i.test(error.message)) throw error;
+      throw new Error("Backup could not be decrypted or authenticated. Check the passphrase and file integrity.");
+    }
+  }
+  async function previewEncryptedBackup(serialized, passphrase) {
+    const result = await decryptBackup(serialized, passphrase);
+    return { ...result.summary, encrypted: true, overwritePolicy: "restore-only-into-empty-device" };
+  }
+  async function restoreEncryptedBackup(serialized, passphrase) {
+    const result = await decryptBackup(serialized, passphrase);
+    const restored = await TBRecords.restoreSnapshot(result.snapshot);
+    return { ...restored, exportedAt: result.summary.exportedAt };
+  }
+  globalThis.TBBackup = Object.freeze({ createEncryptedBackup, previewEncryptedBackup, restoreEncryptedBackup });
+})();
