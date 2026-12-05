@@ -109,6 +109,41 @@
         }
       }
     }
+    // Reject opaque reserved-store payloads and validate local audit links before preview.
+    // This preview has no implemented sync queue or app metadata format.
+    // Reject non-empty reserved stores rather than restoring opaque unsupported payloads.
+    for (const reservedStore of ["syncQueue", "appMeta"]) {
+      if (snapshot.stores[reservedStore].length) {
+        throw new Error("Backup contains unsupported data in reserved register: " + reservedStore + ".");
+      }
+    }
+    const allowedAuditStores = new Set(TBRecords.stores.filter(name => !["auditEvents","syncQueue","appMeta"].includes(name)));
+    for (const event of snapshot.stores.auditEvents) {
+      if (!event || typeof event !== "object" || typeof event.id !== "string" || !event.id ||
+          !["record_created","record_updated"].includes(event.action) ||
+          typeof event.store !== "string" || !allowedAuditStores.has(event.store) ||
+          typeof event.recordId !== "string" || !event.recordId ||
+          typeof event.occurredAt !== "string" || !Number.isFinite(Date.parse(event.occurredAt)) ||
+          event.localOnly !== true) {
+        throw new Error("Backup contains a malformed or unsupported audit event.");
+      }
+      const target = snapshot.stores[event.store].find(record => record.id === event.recordId);
+      if (!target) throw new Error("Backup audit event points to a missing original record.");
+      if (event.reference !== undefined && event.reference !== target.reference) {
+        throw new Error("Backup audit event reference does not match its original record.");
+      }
+      if (event.action === "record_created" && event.reference !== target.reference) {
+        throw new Error("Backup creation audit event is missing its matching record reference.");
+      }
+      if (event.action === "record_updated") {
+        const schema = globalThis.TBValidation.getSchema(event.store);
+        const allowedFields = new Set(Object.keys(schema.fields));
+        if (!Array.isArray(event.changedFields) || !event.changedFields.length ||
+            event.changedFields.some(field => typeof field !== "string" || !allowedFields.has(field))) {
+          throw new Error("Backup contains an invalid audit changed-fields list.");
+        }
+      }
+    }
     const correctableRegisters = new Set(TBValidation.getSchema("recordCorrections").fields.targetStore.values);
     for (const proposal of snapshot.stores.recordCorrections) {
       const original = correctableRegisters.has(proposal.targetStore)
