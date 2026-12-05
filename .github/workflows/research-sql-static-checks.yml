@@ -124,6 +124,14 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-release-history-model.sql
+      - name: Exercise two-session concurrent overlapping-release race
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGDATABASE: research_test
+          PGPASSWORD: postgres
+        run: bash tests/research-postgres-concurrent-release-race.sh
       - name: Exercise strict external statistics comparison safeguards
         env:
           PGPASSWORD: postgres
