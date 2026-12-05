@@ -129,7 +129,9 @@
             "child_field_id": "INF-01.a",
             "child_label": "Is the respondent an eligible adult who has received the approved explanation and voluntarily consented?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -153,7 +155,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-02",
@@ -202,7 +206,9 @@
             "child_field_id": "INF-02.a",
             "child_label": "Which approved category best describes this public or shared facility or infrastructure?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -226,7 +232,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-03",
@@ -291,7 +299,9 @@
             "child_field_id": "INF-03.a",
             "child_label": "How may this facility be identified without exposing private or security-sensitive information?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "INF-03.b",
@@ -330,7 +340,9 @@
             "child_field_id": "INF-03.b",
             "child_label": "Is an approved broad village zone or locality available?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -354,7 +366,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-04",
@@ -403,7 +417,9 @@
             "child_field_id": "INF-04.a",
             "child_label": "What is the intended public or shared use of this facility?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -427,7 +443,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-05",
@@ -504,7 +522,9 @@
             "child_field_id": "INF-05.a",
             "child_label": "During the approved reference period, how would general community access be described?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -528,7 +548,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-06",
@@ -602,7 +624,9 @@
             "child_field_id": "INF-06.a",
             "child_label": "What general condition has been reported or is visibly apparent from a safe, permitted location?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -626,7 +650,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-07",
@@ -706,7 +732,9 @@
             "child_field_id": "INF-07.a",
             "child_label": "During the stated reference period, how available was the service associated with this facility?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "INF-07.b",
@@ -763,7 +791,9 @@
             "child_field_id": "INF-07.b",
             "child_label": "Has a significant service interruption been reported or recorded?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -787,7 +817,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-08",
@@ -836,7 +868,9 @@
             "child_field_id": "INF-08.a",
             "child_label": "How is the general condition and seasonal usability of public access routes serving the community described?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "INF-08.b",
@@ -875,7 +909,9 @@
             "child_field_id": "INF-08.b",
             "child_label": "Which broad route issue has been reported?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -892,7 +928,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-09",
@@ -964,7 +1002,9 @@
             "child_field_id": "INF-09.a",
             "child_label": "Are public or community buildings generally available when required for their intended service or meeting use?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "INF-09.b",
@@ -1003,7 +1043,9 @@
             "child_field_id": "INF-09.b",
             "child_label": "What broad condition or maintenance need has been reported?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1020,7 +1062,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-10",
@@ -1092,7 +1136,9 @@
             "child_field_id": "INF-10.a",
             "child_label": "Is electricity or public lighting infrastructure available in the relevant public area or facility?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "INF-10.b",
@@ -1130,7 +1176,9 @@
             "child_field_id": "INF-10.b",
             "child_label": "What broad electricity or public-lighting issue has been reported?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1147,7 +1195,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-11",
@@ -1216,7 +1266,9 @@
             "child_field_id": "INF-11.a",
             "child_label": "How would general mobile communication or internet availability in the community be described?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "INF-11.b",
@@ -1254,7 +1306,9 @@
             "child_field_id": "INF-11.b",
             "child_label": "Which broad service type is relevant?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1271,7 +1325,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-12",
@@ -1343,7 +1399,9 @@
             "child_field_id": "INF-12.a",
             "child_label": "How generally available is public or shared transport for travel to essential services and nearby centres?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "INF-12.b",
@@ -1381,7 +1439,9 @@
             "child_field_id": "INF-12.b",
             "child_label": "Which broad barrier is reported?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1398,7 +1458,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-13",
@@ -1470,7 +1532,9 @@
             "child_field_id": "INF-13.a",
             "child_label": "Are public drainage or flood-management structures present and generally functioning according to the stated evidence source?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "INF-13.b",
@@ -1509,7 +1573,9 @@
             "child_field_id": "INF-13.b",
             "child_label": "Which broad drainage or flood-management issue is reported?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1526,7 +1592,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-14",
@@ -1576,7 +1644,9 @@
             "child_field_id": "INF-14.a",
             "child_label": "Which general accessibility features or barriers apply to this public or shared facility?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1600,7 +1670,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-15",
@@ -1668,7 +1740,9 @@
             "child_field_id": "INF-15.a",
             "child_label": "Is the body responsible for routine maintenance known from an appropriate source?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "INF-15.b",
@@ -1707,7 +1781,9 @@
             "child_field_id": "INF-15.b",
             "child_label": "If publicly documented, what broad type of body is responsible?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1731,7 +1807,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-16",
@@ -1781,7 +1859,9 @@
             "child_field_id": "INF-16.a",
             "child_label": "Which maintenance or improvement actions should the VDC consider raising with the responsible body?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1805,7 +1885,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-17",
@@ -1874,7 +1956,9 @@
             "child_field_id": "INF-17.a",
             "child_label": "What is the evidence basis for this facility-level status record?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "INF-17.b",
@@ -1912,7 +1996,9 @@
             "child_field_id": "INF-17.b",
             "child_label": "What is the authorised observation or reference date?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "INF-17.c",
@@ -1951,7 +2037,9 @@
             "child_field_id": "INF-17.c",
             "child_label": "Is a non-sensitive authorised document reference available?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1968,7 +2056,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "INF-18",
@@ -2037,7 +2127,9 @@
             "child_field_id": "INF-18.a",
             "child_label": "Were required permissions obtained, observations made safely, and evidence types kept distinct?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2061,7 +2153,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     }
   ],
   "logic_rules": [
@@ -2262,7 +2356,22 @@
       "not_assessed",
       "missing_collection_error"
     ],
-    "interview_lifecycle_states": [],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
     "evidence_states": [
       "community_report",
       "authorised_visual_observation",
@@ -2271,9 +2380,28 @@
       "not_assessed"
     ],
     "dimensions_not_defined_in_source": [
-      "interview_lifecycle_states"
+      "interview_lifecycle_states",
+      "logic_eligibility_states",
+      "data_quality_states"
     ],
     "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
-    "status": "mapped_from_existing_states_pending_review"
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version"
+    ],
+    "state_sources": {
+      "question_answer_states": "instrument_schema",
+      "interview_lifecycle_states": "shared_contract_default_pending_instrument_review",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "instrument_schema",
+      "data_quality_states": "shared_contract_default"
+    }
   }
 }
