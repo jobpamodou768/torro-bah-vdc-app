@@ -153,3 +153,10 @@ A static review improved the service worker and install metadata:
 - A scalable Torro Bah VDC SVG icon is now referenced in the PWA manifest.
 
 These are source-level changes only. The service worker has **not** been installed or exercised in a real browser after these changes. Confirm install, update, offline navigation, asset availability and Android home-screen appearance on localhost/HTTPS before treating PWA behaviour as tested. The SVG icon's rendering and installability must also be checked on target Android browsers.
+
+
+## Finance write-path hardening — 2026-12-05
+
+A further static review found that hiding the finance form was not enough: the local database API still exposed create and update methods for finance stores, and the previous preliminary lock inspected the internal draft status rather than the separate workflow status. The interim data layer now blocks create and update operations for all finance registers: financial entries, payment requests, verifications, approvals and cashbook periods. Restore also refuses a snapshot containing finance records. This is a preview-stage safety restriction, not a replacement for the complete system's independently enforced finance workflow.
+
+The browser integration harness now includes synthetic checks for blocked finance create, update and restore paths. These tests are committed but have **not** yet been run in a real browser. Finance remains unavailable in the interim app until the complete separation-of-duties controls are implemented and tested.
