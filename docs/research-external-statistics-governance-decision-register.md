@@ -323,3 +323,10 @@ Until a valid decision record and charter are approved and independently checked
 **GOV-01 closure requires:** (a) verified mandate; (b) an adopted charter covering all mandatory terms or explicitly recording justified exclusions; (c) valid appointment/representation, quorum and signed decision evidence; (d) explicit custodian/steward boundary; and (e) independent verification that the decision is platform-wide and not merely a single-tenant resolution.
 
 **Package conclusion:** GOV-01 decision material is prepared for circulation to the competent parties. No governing authority is named or appointed by this document; no vote, signature, policy adoption or implementation approval is claimed. Migration readiness remains **NOT READY**.
+
+
+## 18. GOV-01 circulation and decision-evidence checklist
+
+A companion process checklist is available at `docs/research-external-statistics-gov01-circulation-and-decision-evidence-checklist.md`. It defines circulation readiness, stakeholder classes to consider, consultation logging, meeting/quorum/signatory evidence, decision outcome recording, stop conditions and the handover to GOV-02 after a valid GOV-01 decision.
+
+It does not identify recipients or a governing authority, and it does not claim that the package has been circulated. **GOV-01 remains OPEN — NOT SUBMITTED — NOT APPROVED.** No global curator authority or implementation permission is created.
