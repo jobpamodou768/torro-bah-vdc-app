@@ -58,6 +58,15 @@ test("all schemas expose canonical pathway, consent, and answer-state policy str
     assert.equal(schema.consent_and_authority.candidate_gate_reference_status, "text_match_candidates_only_not_executable_authorisation");
     assert.ok(Array.isArray(schema.consent_and_authority.candidate_consent_gate_source_ids));
     assert.ok(Array.isArray(schema.consent_and_authority.candidate_authority_gate_source_ids));
+    for (const reclassified of schema.answer_state_policy.reclassified_source_states || []) {
+      if (reclassified.target_dimension === "evidence_states") assert.ok(schema.answer_state_policy.evidence_states.includes(reclassified.state));
+      if (reclassified.target_dimension === "interview_lifecycle_states") assert.ok(schema.answer_state_policy.interview_lifecycle_states.includes(reclassified.state));
+      if (reclassified.target_dimension === "data_quality_states") assert.ok(schema.answer_state_policy.data_quality_states.includes(reclassified.state));
+      if (reclassified.target_dimension === "sharing_authority_states") assert.ok(schema.consent_and_authority.sharing_authority_states.includes(reclassified.state));
+    }
+    assert.deepEqual(schema.answer_states, schema.answer_state_policy.question_answer_states, `${source.instrument_id}: top-level answer_states must contain only canonical question-answer states`);
+    assert.equal(schema.answer_states_semantics, "canonical_question_answer_states_only");
+    assert.ok(Array.isArray(schema.consent_and_authority.sharing_authority_states));
     for (const stateDimension of ["question_answer_states", "interview_lifecycle_states", "logic_eligibility_states", "evidence_states", "data_quality_states"]) {
       assert.ok(Array.isArray(schema.answer_state_policy[stateDimension]) && schema.answer_state_policy[stateDimension].length > 0, `${source.instrument_id}: empty canonical ${stateDimension}`);
     }
@@ -105,6 +114,7 @@ test("all item and child-prompt metadata is explicit and fail-closed where appro
     const visit = (items, parent = null) => {
       for (const item of items || []) {
         assert.ok(Array.isArray(item.answer_states_allowed), `${source.instrument_id}/${item.id}: answer states must be an array`);
+        for (const state of item.answer_states_allowed) assert.ok(["answered", "not_known", "prefer_not_to_answer", "not_applicable", "not_observed", "not_available_from_source"].includes(state), `${source.instrument_id}/${item.id}: non-answer state ${state} appears in answer_states_allowed`);
         assert.equal(typeof item.sensitivity, "string");
         assert.equal(typeof item.purpose_limitation, "string");
         assert.equal(typeof item.access_class, "string");
