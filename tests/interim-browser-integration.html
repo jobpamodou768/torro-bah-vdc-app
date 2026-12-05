@@ -90,9 +90,13 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       const status = await TBRecords.status();
       assert(status.version === 4, "legacy version 1 database upgrades additively to version 4", String(status.version));
       assert(status.mode === "local-only" && status.encrypted === false && status.syncEnabled === false, "database reports local-only and unencrypted mode");
-      const classificationRegisters = ["documents","correspondence","evidenceLinks"];
       const classificationValues = ["public","member","internal","confidential","restricted"];
-      assert(classificationRegisters.every(store => classificationValues.every(value => TBValidation.getSchema(store).fields.confidentiality.values.includes(value))), "document, correspondence and evidence registers share all five classification labels");
+      const labelledRegisters = ["documents","correspondence","evidenceLinks"];
+      const personalRegisters = ["members","officerAppointments","attendance","minutes","resolutions","visitors","stakeholders","engagements"];
+      assert(labelledRegisters.every(store => classificationValues.every(value => TBValidation.getSchema(store).fields.confidentiality.values.includes(value))), "document, correspondence and evidence registers share all five classification labels");
+      assert(personalRegisters.every(store => classificationValues.every(value => TBValidation.getSchema(store).fields.privacyClassification.values.includes(value))), "personal and governance registers offer all five privacy classification labels");
+      assert(TBValidation.validate("members", { fullName: "Synthetic Test Member", privacyClassification: "member" }).length === 0, "member privacy classification is accepted");
+      assert(TBValidation.validate("attendance", { meetingId: "synthetic-meeting", personName: "Synthetic Attendee", attendanceStatus: "present", privacyClassification: "top_secret" }).length > 0, "unknown privacy classification is rejected");
       assert(TBValidation.validate("documents", { title: "Synthetic privacy label test", documentCategory: "policy", confidentiality: "member" }).length === 0, "member classification is accepted for document metadata");
       assert(TBValidation.validate("documents", { title: "Synthetic invalid label test", documentCategory: "policy", confidentiality: "top_secret" }).length > 0, "unknown document classification values are rejected");
       assert(status.stores.length === 32 && status.stores.includes("recordCorrections") && status.stores.includes("evidenceLinks"), "upgrade creates all 32 object stores including correction and evidence registers", String(status.stores.length));
