@@ -6,7 +6,7 @@
 | No. | Instrument ID | Questionnaire area | Content status | Fieldwork status |
 |---:|---|---|---|---|
 | 01 | `POP-DEM-01` | Population / Demographics | Draft v0.1: [open questionnaire](01-population-demographics-v0.1.md) | Locked — not approved |
-| 02 | `HH-FAM-02` | Households / Families | Not drafted | Locked |
+| 02 | `HH-FAM-02` | Households / Families | Draft v0.1: [open questionnaire](02-households-families-v0.1.md) | Locked — not approved |
 | 03 | `ETH-CULT-03` | Ethnic / Cultural Composition | Not drafted; requires enhanced voluntary-consent and disclosure review | Locked |
 | 04 | `REL-INS-04` | Religion / Institutions | Not drafted; optional and purpose-limited by default | Locked |
 | 05 | `EDU-LIT-05` | Education / Literacy | Not drafted | Locked |
@@ -49,6 +49,6 @@ Each questionnaire must define:
 - **Field-tested** requires a controlled test with synthetic or separately authorised pilot data.
 - **Production-ready** requires encryption, offline sync, access controls, retention, audit, disclosure and independent security gates to pass.
 
-Current content count: **1 of 20 drafted**.  
+Current content count: **2 of 20 drafted**.  
 Current approval count: **0 of 20**.  
 Current real-data fieldwork authorisations: **0**.
