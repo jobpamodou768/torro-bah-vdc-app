@@ -1,5 +1,7 @@
 -- DRAFT ONLY — fail-closed aggregate publication release gate.
 -- No VDC policy is created or enabled by this patch.
+-- This gate prevents accidental publication before policy/enforcement sign-off;
+-- it does not itself implement repeated-query differencing protection.
 -- Apply only after the base Research schema and lifecycle RPC drafts in an
 -- isolated disposable PostgreSQL/Supabase environment.
 
