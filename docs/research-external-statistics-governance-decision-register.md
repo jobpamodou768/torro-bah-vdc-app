@@ -134,3 +134,13 @@ Document: `docs/research-external-statistics-gambia-geography-institutional-info
 The drafts request legal mandate, exact geography classes, Gazette instruments, named editions, official codes/hierarchies, GIS metadata, publication/effective dates, correction history, access and reuse terms. They include a pre-send contact verification checklist and response-evidence register. The GBoS contact route is explicitly flagged for confirmation because public listings display differing email addresses.
 
 **No letter has been sent and no institution has been contacted.** The drafts do not request endorsement or imply approval. GOV-05 remains OPEN — NOT SUBMITTED — NOT APPROVED; migration readiness remains NOT READY.
+
+
+## 10. GOV-05 geography source response evaluation procedure
+
+A draft evaluation and approval procedure has been prepared:
+`docs/research-external-statistics-geography-source-response-evaluation-and-approval-procedure.md`.
+
+It establishes proposed evidence-intake controls, source authenticity and legal-mandate checks, geography semantics, exact-edition and temporal validation, technical fitness, licence/reuse review, security and tenant-boundary review, independent reviewer roles, formal decision outcomes, edition-change handling and 30 future adversarial acceptance tests.
+
+The procedure is **not adopted** and does not create an approval authority or permission. It requires governance decisions GOV-01/GOV-02/GOV-04/GOV-05 before it can be operational. No institution reply has been received or evaluated; no source or edition is approved.
