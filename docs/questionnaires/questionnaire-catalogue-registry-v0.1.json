@@ -2132,6 +2132,661 @@
           "response_schema_status": "pending_normalisation"
         }
       ]
+    },
+    {
+      "number": 16,
+      "instrument_id": "ENV-NAT-16",
+      "title": "ENV-NAT-16 — Environment and Natural Resources Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "ENV-01",
+          "label": "Respondent pathway and eligibility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-02",
+          "label": "Consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-03",
+          "label": "Broad environmental features",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-04",
+          "label": "Observed environmental change",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-05",
+          "label": "Type of change noticed",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-06",
+          "label": "Natural-resource use and management",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-07",
+          "label": "Tree and woodland pressures",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-08",
+          "label": "Household and community energy-resource concerns",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-09",
+          "label": "Land and soil condition concerns",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-10",
+          "label": "Waste and pollution concerns",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-11",
+          "label": "Wildlife and biodiversity awareness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-12",
+          "label": "Wetlands and surface-water environmental concerns",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-13",
+          "label": "Weather and seasonal variability",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-14",
+          "label": "Perceived local effects",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-15",
+          "label": "Environmental hazards and preparedness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-16",
+          "label": "Community conservation activity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-17",
+          "label": "Resource-management awareness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-18",
+          "label": "Consultation and management priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-19",
+          "label": "Environmental priorities for the VDC",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-20",
+          "label": "Practical suggestions",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "instrument_id": "COM-ORG-17",
+      "title": "COM-ORG-17 — Community Organisations Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/17-community-organisations-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "COM-01",
+          "label": "Respondent authority",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-02",
+          "label": "Consent to provide organisational information",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-03",
+          "label": "Organisation or group name",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-04",
+          "label": "Organisation category",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-05",
+          "label": "VDC recognition or relationship",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-06",
+          "label": "Main purpose and activities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-07",
+          "label": "Operating status",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-08",
+          "label": "Area of work",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-09",
+          "label": "Aggregate membership or participation range",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-10",
+          "label": "Governance arrangements",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-11",
+          "label": "Leadership continuity and accountability",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-12",
+          "label": "Meetings and communication",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-13",
+          "label": "Coordination with the VDC and other groups",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-14",
+          "label": "Partnerships and external relationships",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-15",
+          "label": "Services and community contribution",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-16",
+          "label": "Resources and operational constraints",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-17",
+          "label": "Inclusion and accessibility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-18",
+          "label": "Safeguarding and safe participation arrangements",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-19",
+          "label": "Organisational priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-20",
+          "label": "Additional organisational suggestions",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "instrument_id": "NEE-PRI-18",
+      "title": "NEE-PRI-18 — Community Needs and Priorities Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "NEE-01",
+          "label": "Submission pathway",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-02",
+          "label": "Consent and authority",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-03",
+          "label": "Broad area affected",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-04",
+          "label": "Main need domain",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-05",
+          "label": "Plain-language issue description",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-06",
+          "label": "Shared service, facility or resource affected",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-07",
+          "label": "Evidence basis",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-08",
+          "label": "Evidence reference and date",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-09",
+          "label": "Frequency and reference period",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-10",
+          "label": "Seasonal or time-sensitive pattern",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-11",
+          "label": "Perceived impact or seriousness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-12",
+          "label": "Broad population or service groups affected",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-13",
+          "label": "Existing service or response",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-14",
+          "label": "Possible action type",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-15",
+          "label": "Expected community benefit",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-16",
+          "label": "Community participation or contribution",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-17",
+          "label": "Potential responsible institution or stakeholder category",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-18",
+          "label": "Dependencies, risks and further checks",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-19",
+          "label": "Alternatives and no-action consideration",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-20",
+          "label": "Suggested next step and review outcome",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "instrument_id": "VIL-AST-19",
+      "title": "VIL-AST-19 — Village Assets and Resources Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "AST-01",
+          "label": "Contributor pathway and authority",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-02",
+          "label": "Consent and information-sharing authority",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-03",
+          "label": "Asset or resource name",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-04",
+          "label": "Asset category",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-05",
+          "label": "Asset type and intended purpose",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-06",
+          "label": "Broad location",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-07",
+          "label": "Ownership or legal control status",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-08",
+          "label": "Custody and day-to-day responsibility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-09",
+          "label": "Evidence of existence and status",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-10",
+          "label": "Acquisition or provision pathway",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-11",
+          "label": "Acquisition date and record reference",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-12",
+          "label": "Current operational status",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-13",
+          "label": "Observed condition",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-14",
+          "label": "Maintenance and service history",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-15",
+          "label": "Use, access and beneficiary scope",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-16",
+          "label": "Income or productive use",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-17",
+          "label": "Operating and maintenance resource needs",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-18",
+          "label": "Risks, dependencies and restrictions",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-19",
+          "label": "Records, images and disclosure permission",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-20",
+          "label": "Verification, review and next action",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "instrument_id": "PRJ-IMP-20",
+      "title": "PRJ-IMP-20 — Development Project Impact Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "PRJ-01",
+          "label": "Contributor pathway and authority",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-02",
+          "label": "Consent and permitted use",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-03",
+          "label": "Project identity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-04",
+          "label": "Project title and broad purpose",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-05",
+          "label": "Approval, authorisation and funding status",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-06",
+          "label": "Implementing organisations and roles",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-07",
+          "label": "Objectives and intended results",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-08",
+          "label": "Theory of change and assumptions",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-09",
+          "label": "Indicator definition and measurement plan",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-10",
+          "label": "Baseline and target",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-11",
+          "label": "Inputs and resources",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-12",
+          "label": "Activities and implementation progress",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-13",
+          "label": "Outputs delivered",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-14",
+          "label": "Outcomes and observed changes",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-15",
+          "label": "Reach, access and inclusion",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-16",
+          "label": "Unintended effects and feedback",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-17",
+          "label": "Sustainability and continued operation",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-18",
+          "label": "Costs, value for money and financial evidence",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-19",
+          "label": "Evaluation design, external factors and limitations",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-20",
+          "label": "Review, learning and next action",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
     }
   ]
 }
