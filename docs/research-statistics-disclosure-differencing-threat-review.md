@@ -85,3 +85,19 @@ Until the VDC-approved query policy is implemented and the adversarial tests pas
 The VDC must approve the acceptable reporting utility, population definitions, reporting periods, publication frequency, handling of corrections/withdrawals, and any privacy-preserving method. The engineering team may recommend a conservative default but must not present an unapproved policy as a VDC resolution.
 
 **Conclusion:** Single-snapshot suppression is implemented and tested for selected cases. Repeated-query differencing protection is not implemented or verified. Aggregate publication remains blocked pending policy, implementation, adversarial testing and independent review.
+
+
+## 8. Fail-closed publication release gate added (5 December 2026)
+
+A separate draft patch, `docs/sql-drafts/research-disclosure-publication-gate.sql`, now adds a fail-closed database gate:
+
+- The policy record lives in the non-Data-API `research_private` schema; `anon` and `authenticated` have no schema or table access.
+- No VDC policy row is inserted by the patch. Absence of an enabled row means publication is denied.
+- Enabling publication requires a policy version, resolution reference, approval-document SHA-256, approval actor/time, enforcement version, independent enforcement-review reference and a different enforcement verifier.
+- A database trigger checks the gate on every insert/update that leaves a snapshot in `published` status.
+- PostgreSQL runtime tests confirm the no-policy path is blocked and a synthetic, complete policy record permits the test publication path.
+- Local Supabase integration uses real GoTrue JWTs and PostgREST to confirm the publication RPC is blocked before synthetic policy evidence and succeeds only after that evidence is inserted by the test database owner.
+
+The latest verified CI run for commit `cf8ba59e312b1df60bf4b381e45c4d67562a21b1` passed all three jobs: 67 static tests, PostgreSQL 17 runtime/catalog/grant checks, and 47 local Supabase Auth/RLS tests.
+
+**Important boundary:** this is a fail-closed release gate, not a repeated-query differencing algorithm. It does not detect overlapping cohorts, one-record differences or query sequences. No VDC policy record has been created or enabled; no live database or deployment has been changed. The original release blocker remains open until the disclosure-query policy is approved, implemented, independently reviewed and tested across all publication surfaces.
