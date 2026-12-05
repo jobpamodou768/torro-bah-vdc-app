@@ -1,0 +1,90 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  evaluateSyntheticReleaseCandidate,
+  makeSyntheticHistoryEntry
+} from "./helpers/research-release-history-model.mjs";
+
+const base = {
+  vdcId: "synthetic-vdc-01",
+  reportingProfile: "synthetic-water-profile-v1",
+  protectedUnitType: "synthetic-household-unit"
+};
+
+test("blocks a one-unit difference even when all displayed cells could exceed five", () => {
+  const prior = { ...base, protectedUnitTokens: ["SYN-U01", "SYN-U02", "SYN-U03", "SYN-U04", "SYN-U05", "SYN-U06", "SYN-U07", "SYN-U08", "SYN-U09", "SYN-U10"] };
+  const next = { ...base, protectedUnitTokens: ["SYN-U02", "SYN-U03", "SYN-U04", "SYN-U05", "SYN-U06", "SYN-U07", "SYN-U08", "SYN-U09", "SYN-U10", "SYN-U11"] };
+  const result = evaluateSyntheticReleaseCandidate({
+    candidate: next,
+    history: [makeSyntheticHistoryEntry(prior)]
+  });
+  assert.deepEqual(result, { allowed: false, reason: "OVERLAPPING_COHORT_BLOCKED" });
+});
+
+test("snapshot code or period labels do not change the protected disclosure scope", () => {
+  const prior = { ...base, snapshotCode: "FIRST", periodStart: "2026-01-01", periodEnd: "2026-06-30", protectedUnitTokens: ["SYN-U01", "SYN-U02"] };
+  const next = { ...base, snapshotCode: "RENAMED", periodStart: "2026-02-01", periodEnd: "2026-07-31", protectedUnitTokens: ["SYN-U02", "SYN-U03"] };
+  assert.equal(evaluateSyntheticReleaseCandidate({
+    candidate: next, history: [makeSyntheticHistoryEntry(prior, "withdrawn")]
+  }).reason, "OVERLAPPING_COHORT_BLOCKED");
+});
+
+test("checks overlap across studies when they share the same approved reporting scope", () => {
+  const prior = { ...base, studyId: "study-A", protectedUnitTokens: ["SYN-U-HOUSEHOLD-9"] };
+  const next = { ...base, studyId: "study-B", protectedUnitTokens: ["SYN-U-HOUSEHOLD-9", "SYN-U-HOUSEHOLD-10"] };
+  assert.equal(evaluateSyntheticReleaseCandidate({
+    candidate: next, history: [makeSyntheticHistoryEntry(prior)]
+  }).allowed, false);
+});
+
+test("keeps withdrawn, corrected and superseded disclosures in history", () => {
+  const candidate = { ...base, protectedUnitTokens: ["SYN-U01"] };
+  for (const lifecycle of ["withdrawn", "corrected", "superseded"]) {
+    const prior = { ...base, protectedUnitTokens: ["SYN-U01"] };
+    assert.equal(evaluateSyntheticReleaseCandidate({
+      candidate, history: [makeSyntheticHistoryEntry(prior, lifecycle)]
+    }).reason, "OVERLAPPING_COHORT_BLOCKED");
+  }
+});
+
+test("fails closed when history is unavailable or incomplete", () => {
+  const candidate = { ...base, protectedUnitTokens: ["SYN-U01"] };
+  assert.equal(evaluateSyntheticReleaseCandidate({ candidate, history: null }).reason, "RELEASE_HISTORY_UNAVAILABLE");
+  assert.equal(evaluateSyntheticReleaseCandidate({
+    candidate, history: [{ scope: "other", historyRetained: false }]
+  }).reason, "INCOMPLETE_RELEASE_HISTORY");
+});
+
+test("fails closed for missing, duplicate or malformed cohort evidence", () => {
+  assert.equal(evaluateSyntheticReleaseCandidate({
+    candidate: { ...base, protectedUnitTokens: ["SYN-U01", "SYN-U01"] }, history: []
+  }).reason, "INVALID_OR_DUPLICATE_COHORT_EVIDENCE");
+  assert.equal(evaluateSyntheticReleaseCandidate({
+    candidate: { ...base, protectedUnitTokens: [" "] }, history: []
+  }).reason, "INVALID_OR_DUPLICATE_COHORT_EVIDENCE");
+  assert.equal(evaluateSyntheticReleaseCandidate({
+    candidate: { ...base, protectedUnitTokens: ["SYN-U01"] }, history: [{ scope: "x", historyRetained: true }]
+  }).allowed, true);
+});
+
+test("allows only a disjoint synthetic cohort in a complete history", () => {
+  const prior = { ...base, protectedUnitTokens: ["SYN-U01", "SYN-U02"] };
+  const next = { ...base, protectedUnitTokens: ["SYN-U03", "SYN-U04"] };
+  assert.deepEqual(evaluateSyntheticReleaseCandidate({
+    candidate: next, history: [makeSyntheticHistoryEntry(prior)]
+  }), { allowed: true, reason: "NO_OVERLAP_IN_COMPLETE_SYNTHETIC_HISTORY" });
+});
+
+test("does not compare unrelated VDC or reporting-profile scopes", () => {
+  const prior = { ...base, protectedUnitTokens: ["SYN-U01"] };
+  const next = { ...base, vdcId: "synthetic-vdc-02", protectedUnitTokens: ["SYN-U01"] };
+  assert.equal(evaluateSyntheticReleaseCandidate({
+    candidate: next, history: [makeSyntheticHistoryEntry(prior)]
+  }).allowed, true);
+});
+
+test("rejects candidates with incomplete scope", () => {
+  assert.deepEqual(evaluateSyntheticReleaseCandidate({
+    candidate: { protectedUnitTokens: ["SYN-U01"] }, history: []
+  }), { allowed: false, reason: "INVALID_CANDIDATE_SCOPE" });
+});
