@@ -1,0 +1,195 @@
+# External Statistics — Migration Preflight Review
+
+**Status:** Draft technical preflight; not a migration and not deployment approval  
+**Branch:** `feature/research-community-intelligence-foundation`  
+**Scope:** Reconcile the existing external-statistics SQL drafts against the proposed hybrid shared-catalogue target  
+**Safety boundary:** No hosted Supabase changes, no live data changes, no migration execution, no role/permission assignment, no deployment, no PR merge.
+
+## 1. Executive finding
+
+The current external-statistics implementation and the proposed hybrid catalogue are different maturity levels.
+
+The existing SQL drafts define three VDC-tenant tables:
+- `research_external_sources`
+- `research_external_observations`
+- `research_external_statistics_events`
+
+The lifecycle and comparison drafts extend those tables and add ten lifecycle/comparison functions, but do not create the proposed shared reference catalogue or persistent comparison-history tables.
+
+The proposed target blueprint inventories 18 tables: 12 shared catalogue tables and six tenant-owned tables (the three existing tenant tables plus two comparison tables, with source and observation retained). More precisely, the target inventory contains **18 table names**: 12 shared, 6 tenant-owned. Only the three existing tenant tables are currently present in the reviewed external-statistics SQL drafts. The other 15 target tables are proposed, not implemented.
+
+Therefore:
+- Existing CI success supports the existing tested drafts and fixtures only.
+- It does not establish that the 15 missing target tables, new foreign keys, snapshot semantics, catalogue governance, or v2 RPCs are implemented.
+- The migration is not ready for executable SQL authoring or hosted deployment.
+- The current pairwise comparison function remains a conservative eligibility gate, not statistical harmonisation or persisted research approval.
+
+## 2. Source files inspected
+
+The review inspected the current branch versions of:
+- `docs/sql-drafts/research-external-statistics-register-draft.sql`
+- `docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql`
+- `docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql`
+- `docs/research-external-statistics-additive-migration-blueprint.md`
+- `docs/research-external-statistics-field-mapping.md`
+- `docs/research-hybrid-catalogue-rls-security-review.md`
+- `docs/research-external-statistics-governance-decision-register.md`
+
+This is a source-level design reconciliation. It is not a database introspection of either hosted Supabase project.
+
+## 3. Existing SQL inventory
+
+### 3.1 Existing tables
+
+| Existing table | Current ownership | Current purpose | Preflight result |
+|---|---|---|---|
+| `research_external_sources` | VDC tenant | VDC source register, local source metadata and status | Retain; add exact shared-release linkage only after governance and verified matching |
+| `research_external_observations` | VDC tenant | Source-reported observation values, metadata, workflow and revision lineage | Retain; add versioned canonical references as nullable transitional fields |
+| `research_external_statistics_events` | VDC tenant | Append-only source/observation lifecycle history | Retain; extend only through reviewed additive constraints and tested event paths |
+
+### 3.2 Existing functions
+
+| Draft | Function | Current role |
+|---|---|---|
+| Register | `research_external_reject_event_mutation` | Rejects event update/delete |
+| Lifecycle | `research_external_register_source` | Creates a tenant source |
+| Lifecycle | `research_external_transition_source` | Changes source lifecycle state |
+| Lifecycle | `research_external_submit_observation` | Creates/submits an observation |
+| Lifecycle | `research_external_begin_review` | Starts review |
+| Lifecycle | `research_external_return_observation` | Returns observation with reason |
+| Lifecycle | `research_external_complete_review` | Completes review |
+| Lifecycle | `research_external_approve_observation` | Approves observation |
+| Lifecycle | `research_external_reject_observation` | Rejects observation with reason |
+| Lifecycle | `research_external_archive_observation` | Archives observation |
+| Lifecycle | `research_external_update_source_metadata` | Updates tenant source metadata |
+| Comparison | `research_external_set_comparison_metadata` | Sets comparison metadata before review lock |
+| Comparison | `research_external_check_pairwise_comparability` | Returns strict pairwise eligibility result |
+
+The lifecycle draft adds the source-target event relationship and the `pending_approval` observation state. The comparison draft adds `canonical_unit_code`, `unit_scale`, `reference_period_type`, `target_population` and `methodology_code` to observations. These are physical extensions in the combined draft sequence, not fields in the original register table alone.
+
+## 4. Target-table reconciliation
+
+### 4.1 Shared catalogue — proposed, not present in current SQL drafts
+
+| Proposed table | Purpose | Required design gate |
+|---|---|---|
+| `research_catalogue_publishers` | Stable publisher identity | Catalogue owner, curator authority, verification and withdrawal process |
+| `research_catalogue_publication_releases` | Immutable publication/release citation snapshots | Licence evidence, release approval, correction/version policy |
+| `research_catalogue_indicators` | Stable canonical indicator identity | Indicator governance and accountable domain review |
+| `research_catalogue_indicator_versions` | Immutable definition versions | Numerator/denominator semantics and version-compatibility rules |
+| `research_catalogue_units` | Stable unit identity | Unit vocabulary owner |
+| `research_catalogue_unit_versions` | Versioned unit meaning and optional conversion definitions | Conversion policy and precision/rounding tests; no conversion in initial comparison gate |
+| `research_catalogue_geography_systems` | Geography authorities/code systems | Approved authoritative systems by country and use case |
+| `research_catalogue_geography_versions` | Versioned geography entities | Code validity, hierarchy and crosswalk governance |
+| `research_catalogue_populations` | Stable population identity | Population concept governance |
+| `research_catalogue_population_versions` | Versioned population definitions | Age/residency/eligibility semantics and schema validation |
+| `research_catalogue_methodologies` | Stable methodology identity | Methodology taxonomy owner |
+| `research_catalogue_methodology_versions` | Versioned sampling/weighting/estimation definitions | Estimate-type requirements and approval |
+
+**Preflight status:** 12/12 proposed shared catalogue tables are absent from the three reviewed current SQL drafts. They remain blueprint-level design only.
+
+### 4.2 VDC tenant tables
+
+| Target table | Current state | Required additive work |
+|---|---|---|
+| `research_external_sources` | Exists | Exact publication-release link, local access result, local review notes and immutable release snapshot |
+| `research_external_observations` | Exists | Exact release and optional canonical indicator/unit/population/methodology/geography references; preserve source-reported facts |
+| `research_external_statistics_events` | Exists | Preserve append-only event history; extend event vocabulary only with atomic transition tests |
+| `research_external_comparisons` | Not present in reviewed drafts | Persist comparison rule version, actor, timestamp, issue-code snapshot and selected observation revisions |
+| `research_external_comparison_items` | Not present in reviewed drafts | Immutable membership linking each comparison to exact observation revisions |
+
+The blueprint's target inventory includes 18 tables in total: 12 shared catalogue tables and six VDC-owned tables. Of these, the three existing tenant tables are present in the reviewed drafts; the remaining 15 target tables are not created by those drafts.
+
+## 5. Critical field and integrity gaps
+
+| Gap | Existing condition | Required before migration readiness |
+|---|---|---|
+| Publisher/release identity | Source publisher/title/URL are tenant-local text fields | Verified shared publisher and immutable exact release reference; retain extraction-time snapshot |
+| Indicator identity | Source indicator code/definition are reported fields | Optional exact canonical indicator version; never auto-map from label similarity |
+| Numerator/denominator | Numeric observation value does not fully describe its basis | Versioned definitions or preserved snapshots where applicable; applicability rules by indicator/estimate type |
+| Unit | Comparison currently requires exact canonical unit code and scale | Exact versioned unit reference; no automatic conversion in initial cutover |
+| Geography | Geography code has no issuing-system/version link | Exact geography system and version; no cross-authority code equivalence assumption |
+| Population | Comparison uses free-text target population | Versioned population reference or explicitly unmapped status |
+| Methodology | Comparison uses a text code and notes | Versioned methodology reference; no assumption that same code means same design without governance |
+| Estimate quality | Estimate type and uncertainty/precision are not comprehensively represented | Applicability matrix for standard error, confidence interval, margin of error, weighting, sample design and suppression |
+| Source provenance | Tenant source metadata can be updated | Immutable release snapshot and auditable source correction path |
+| Comparison history | Pairwise function returns an eligibility result | Persisted comparison decision with rule-set version and exact input revisions |
+| Shared/tenant state | Source status is VDC curation status | Separate shared publication status from VDC local access/review state |
+| Tenant integrity | Existing tenant tables use VDC-scoped relationships | Composite tenant FKs and negative cross-VDC tests for every new tenant relation |
+
+Unknown values must remain unknown. Null canonical references must mean unmapped or not applicable according to an explicit field contract, not an inferred match.
+
+## 6. Additive migration dependency sequence
+
+This is a future sequencing proposal, not permission to execute:
+
+1. **Governance gate:** Resolve relevant GOV decision-register items for catalogue ownership, curator authority, read access, rights, indicator/geography standards, permissions, comparison approval, correction and retention.
+2. **Schema contract freeze:** Approve exact table/field names, types, nullability, constraints, deletion rules, version immutability and actor provenance.
+3. **Shared catalogue foundation:** Add stable publisher, publication-release, indicator, unit, geography, population and methodology identities/versions. Keep client writes disabled until the approved curator workflow and authority exist.
+4. **Tenant extension:** Add nullable references and immutable provenance snapshots to existing source and observation tables. Preserve every legacy field.
+5. **Unmatched-data classification:** Classify each legacy source/observation as verified-linked, intentionally-unlinked, or manual-review-required. Never infer missing identifiers.
+6. **Comparison persistence:** Add comparison and comparison-item tables only after comparison decision authority, rule-version semantics and immutable input revision rules are approved.
+7. **RPC v2:** Add narrowly scoped RPCs with authenticated actor derivation, VDC permission checks, independent review/approval, row locks, revision checks and atomic events.
+8. **RLS/grants:** Apply explicit shared/tenant access boundaries. No VDC capability grants shared catalogue write access.
+9. **Local Supabase integration:** Test with real local Auth JWTs and PostgREST, two VDCs and adversarial roles; test views, RPCs, Realtime, exports and any Storage path.
+10. **Reconciliation and restore rehearsal:** Verify counts, references, snapshots, unmatched rows, backups and restore.
+11. **Independent review and explicit approval:** Only after all previous gates may a separately authorised deployment plan be considered.
+
+## 7. Required test additions before a migration can be called ready
+
+### Catalogue and versioning
+- Unapproved publisher/release/indicator/unit/geography/population/methodology versions are not exposed as approved catalogue data.
+- Published/approved versions cannot be edited or deleted by ordinary roles or direct API calls.
+- Corrections create a new version and preserve old observation provenance.
+- Duplicate stable codes and duplicate version numbers are rejected.
+- Validity date ranges and parent/version relationships are enforced.
+
+### Tenant isolation and authorisation
+- VDC A cannot read, link, compare, mutate or enumerate VDC B source reviews, observations, comparisons, comparison items or events.
+- Composite foreign keys reject cross-VDC links even if a caller bypasses the intended UI.
+- A VDC manager cannot write shared catalogue tables.
+- Anonymous access is denied unless a separate approved public-access policy is explicitly designed.
+- Forged actor IDs are ignored/rejected; actor comes from Auth.
+- Inactive account, pending membership, inactive role and expired assignment are denied through actual local Auth/PostgREST integration.
+
+### Workflow, provenance and comparison
+- Source correction/withdrawal never silently rewrites a VDC's historical observation or review.
+- Event append is atomic with every state transition and direct event mutation fails.
+- Comparison record pins exact observation IDs and revision numbers plus rule-set version.
+- Any missing or incompatible required definition blocks comparison with stable issue codes.
+- No unit conversion, geography roll-up/down, period alignment or denominator substitution occurs without a separately approved and tested contract.
+- A comparison eligibility result cannot be mistaken for a formal research finding or VDC approval.
+
+### Privacy, disclosure and operations
+- Private quality notes are visible only to explicitly authorised roles.
+- Export, view, RPC, Realtime and Storage paths enforce the same boundaries.
+- Retention, correction, withdrawal and backup/restore behaviour are tested against approved policy.
+- Representative query plans and tenant-sized fixtures are checked.
+- Restore rehearsal and post-migration reconciliation are recorded.
+
+## 8. Stop conditions
+
+Do not author or run an executable migration while any of these remains unresolved:
+- Catalogue owner/curator authority is not approved.
+- Required licences/attribution rules are unknown.
+- Geography and indicator version authorities are not selected.
+- Permission boundaries and comparison decision authority are not approved.
+- Existing source rows cannot be reconciled without guessing.
+- New shared or tenant RLS policies have not passed local Auth/PostgREST tests.
+- No verified backup/restore rehearsal exists.
+- Independent review and explicit deployment approval are absent.
+
+A passing CI suite for current drafts does not waive any stop condition.
+
+## 9. Current result and next work
+
+**Preflight result: NOT READY FOR MIGRATION.** This is an expected design-stage result, not a failure of the existing tested implementation.
+
+The next safe engineering task is to produce a detailed schema contract for one bounded layer at a time, starting with shared publisher and publication-release identity/versioning, while keeping it as a non-executable design draft until governance decisions are approved. No SQL should be placed in `supabase/migrations/` at this stage.
+
+## 10. Change log
+
+- Initial review: reconciled three existing SQL drafts against the hybrid catalogue blueprint and governance decision register.
+- Confirmed current draft inventory: three tenant tables and ten lifecycle/comparison functions plus the event immutability trigger.
+- Identified 12 proposed shared catalogue tables and two proposed comparison-history tables not yet created by the reviewed drafts.
+- No schema, permission, role, policy, database, deployment or governance state was changed.
