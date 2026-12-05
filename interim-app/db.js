@@ -1,0 +1,140 @@
+/* Local-only record storage foundation. Not an authentication or server-side security boundary. */
+(() => {
+  "use strict";
+  const DB_NAME = "torro-bah-interim-records";
+  const DB_VERSION = 1;
+  const STORES = [
+    "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
+    "resolutions","actionItems","correspondence","documents","documentVersions",
+    "projects","projectMilestones","activities","progressUpdates",
+    "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
+    "assets","assetMovements","assetMaintenance","visitors","stakeholders","engagements",
+    "auditEvents","syncQueue","appMeta"
+  ];
+  const FINANCE_LOCKED = new Set(["approved","posted","reversed"]);
+  let openPromise;
+
+  function requestResult(request) {
+    return new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("Database request failed"));
+    });
+  }
+  function transactionDone(tx) {
+    return new Promise((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onabort = tx.onerror = () => reject(tx.error || new Error("Database transaction failed"));
+    });
+  }
+  function newId() {
+    if (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function") return globalThis.crypto.randomUUID();
+    return "tb-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+  }
+  function requireStore(name) {
+    if (!STORES.includes(name) || name === "auditEvents" || name === "syncQueue" || name === "appMeta") {
+      throw new Error("Unsupported or protected record register: " + name);
+    }
+  }
+  function openDatabase() {
+    if (!("indexedDB" in globalThis)) return Promise.reject(new Error("This browser does not support IndexedDB."));
+    if (!openPromise) {
+      openPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          for (const name of STORES) {
+            if (!db.objectStoreNames.contains(name)) {
+              const store = db.createObjectStore(name, { keyPath: "id" });
+              store.createIndex("vdcId", "vdcId", { unique: false });
+              store.createIndex("status", "status", { unique: false });
+              store.createIndex("createdAt", "createdAt", { unique: false });
+              store.createIndex("updatedAt", "updatedAt", { unique: false });
+              store.createIndex("reference", "reference", { unique: false });
+            }
+          }
+        };
+        request.onsuccess = () => {
+          const db = request.result;
+          db.onversionchange = () => { db.close(); openPromise = null; };
+          resolve(db);
+        };
+        request.onerror = () => { openPromise = null; reject(request.error || new Error("Could not open local database.")); };
+        request.onblocked = () => { openPromise = null; reject(new Error("Database upgrade is blocked by another open app tab. Close other tabs and retry.")); };
+      });
+    }
+    return openPromise;
+  }
+  async function addRecord(storeName, input) {
+    requireStore(storeName);
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("A record object is required.");
+    const db = await openDatabase();
+    const tx = db.transaction([storeName, "auditEvents"], "readwrite");
+    const now = new Date().toISOString();
+    const record = { ...input, id: input.id || newId(), createdAt: input.createdAt || now, updatedAt: now, status: input.status || "draft", localOnly: true };
+    const audit = { id: newId(), action: "record_created", store: storeName, recordId: record.id, occurredAt: now, localOnly: true };
+    tx.objectStore(storeName).add(record);
+    tx.objectStore("auditEvents").add(audit);
+    await transactionDone(tx);
+    return record;
+  }
+  async function getRecord(storeName, id) {
+    requireStore(storeName);
+    const db = await openDatabase();
+    const tx = db.transaction(storeName, "readonly");
+    return requestResult(tx.objectStore(storeName).get(id));
+  }
+  async function listRecords(storeName, options = {}) {
+    requireStore(storeName);
+    const db = await openDatabase();
+    const tx = db.transaction(storeName, "readonly");
+    const store = tx.objectStore(storeName);
+    const records = options.status ? await requestResult(store.index("status").getAll(options.status)) : await requestResult(store.getAll());
+    const filtered = options.vdcId ? records.filter(item => item.vdcId === options.vdcId) : records;
+    filtered.sort((a,b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+    return options.limit ? filtered.slice(0, Math.max(1, Number(options.limit))) : filtered;
+  }
+  async function updateDraft(storeName, id, changes) {
+    requireStore(storeName);
+    if (!changes || typeof changes !== "object" || Array.isArray(changes)) throw new Error("A changes object is required.");
+    if ("id" in changes || "createdAt" in changes || "status" in changes || "localOnly" in changes) {
+      throw new Error("Identity, creation time, status and storage flags cannot be changed through this operation.");
+    }
+    const db = await openDatabase();
+    const tx = db.transaction([storeName, "auditEvents"], "readwrite");
+    const store = tx.objectStore(storeName);
+    const current = await requestResult(store.get(id));
+    if (!current) { tx.abort(); throw new Error("Record not found."); }
+    if (storeName === "financialEntries" || storeName === "paymentRequests") {
+      if (FINANCE_LOCKED.has(current.status)) { tx.abort(); throw new Error("This financial record is locked. Use a traceable correction or reversal workflow."); }
+    }
+    const updated = { ...current, ...changes, updatedAt: new Date().toISOString() };
+    store.put(updated);
+    tx.objectStore("auditEvents").add({
+      id: newId(), action: "record_updated", store: storeName, recordId: id,
+      changedFields: Object.keys(changes), occurredAt: updated.updatedAt, localOnly: true
+    });
+    await transactionDone(tx);
+    return updated;
+  }
+  async function listAuditEvents(limit = 100) {
+    const db = await openDatabase();
+    const tx = db.transaction("auditEvents", "readonly");
+    const all = await requestResult(tx.objectStore("auditEvents").getAll());
+    all.sort((a,b) => String(b.occurredAt || "").localeCompare(String(a.occurredAt || "")));
+    return all.slice(0, Math.max(1, Number(limit)));
+  }
+  async function databaseStatus() {
+    const db = await openDatabase();
+    return { name: DB_NAME, version: db.version, stores: Array.from(db.objectStoreNames), mode: "local-only", encrypted: false, syncEnabled: false };
+  }
+  globalThis.TBRecords = Object.freeze({
+    stores: Object.freeze(STORES.slice()),
+    open: openDatabase,
+    status: databaseStatus,
+    addRecord,
+    getRecord,
+    listRecords,
+    updateDraft,
+    listAuditEvents
+  });
+})();
