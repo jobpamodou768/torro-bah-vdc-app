@@ -115,14 +115,13 @@ All roles must be scoped to the correct VDC, with appointment history and revoca
 
 ## 8. Implementation sequence
 
-1. Confirm register-specific workflow profiles and authority matrix.
-2. Design lifecycle event schema and database version migration; migration must preserve all existing records and indexes.
-3. Add transition validation and transaction-level event writes.
-4. Add read-only lifecycle timeline and correction proposal workflow.
-5. Design evidence metadata and links; keep actual file storage disabled until security and backup design is complete.
-6. Add tests for allowed/blocked transitions, self-approval, missing reasons, tampering/malformed restore data, duplicate events, missing evidence and migration preservation.
-7. Run the full browser IndexedDB suite and backup/restore tests on a real secure-context origin.
-8. Only then consider an authenticated backend and real VDC data, subject to zero-cost verification and explicit user approval.
+1. Register-specific formal workflow profiles and authority matrix remain to be agreed before any official workflow is enabled.
+2. The local per-record activity timeline is implemented using existing audit events.
+3. A dedicated local correction-proposal register is implemented with an additive version 3 migration; older backup structures are accepted with an empty proposal register.
+4. Evidence metadata and links still need a separate review; actual file storage remains disabled.
+5. Browser tests cover correction creation, source preservation, link validation, migration and encrypted backup restoration. The browser suite still needs execution on a real secure-context origin.
+6. Formal transition controls, authenticated actors, role enforcement and approval decisions remain out of scope until server-side controls and a genuinely zero-cost hosting plan are proven.
+7. Only then consider real VDC data, subject to zero-cost verification and explicit user approval.
 
 ## 9. Local correction-proposal boundary
 
@@ -138,6 +137,6 @@ This history is useful for understanding app-recorded local activity, but it rem
 
 ## 11. Release decision
 
-**Do not enable official submissions, approvals, evidence uploads or real-data fieldwork in the interim preview yet.** The safe next deliverable is implementation of the local event model and read-only timeline, clearly labelled as a demonstration until authenticated server-side permissions are available.
+**Do not enable official submissions, approvals, evidence uploads or real-data fieldwork in the interim preview yet.** The current safe deliverable is a local draft-record system with a read-only activity timeline and separately stored correction proposals. These are demonstration safeguards only; authenticated server-side permissions and tested backup/recovery are still required before official use.
 
 No paid services, new Supabase project, cloud storage, paid API or external subscription is required or authorised by this design.
