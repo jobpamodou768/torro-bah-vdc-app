@@ -73,6 +73,20 @@ A development default is not a VDC resolution, legal determination, consent, fie
 
 **Required controls and evidence:** Document key generation, storage, access, rotation, revocation, backup/recovery, compromise response and destruction. Separate tenant and data-class cryptographic domains. Enforce authenticated encryption and context binding. Audit key lifecycle events without logging key material or plaintext. Test tenant isolation, access denial, rotation, revocation, recovery and loss scenarios with synthetic data. Complete independent security review before production use. The existing Android Keystore prototype and emulator tests are not production assurance; physical-device verification remains outstanding.
 
+### G6 — Retention, deletion, withdrawal, correction and VDC exit
+
+**Status:** SELECTED AS PLATFORM DEVELOPMENT DEFAULT; retention schedules and VDC-specific adoption require applicable legal/privacy review.
+
+**Decision wording:** Require every study to define a documented retention period, review date and disposal process before collection. Retain identifiable and pseudonymous research information only for the approved period and purpose; prohibit indefinite retention by default. Provide controlled workflows for participant withdrawal and correction requests, assessing applicable law, consent terms, research integrity and whether records can lawfully be deleted, restricted, excluded or retained. Never silently overwrite an approved research record; preserve an auditable correction history. Securely delete information when its approved retention period expires unless a documented lawful obligation or justified exception requires retention. Ensure backups have defined expiry and restoration safeguards so deleted data is not silently reintroduced. Each VDC controls its own schedule within platform minimum safeguards. Provide secure, authorised export and deletion processes when a VDC exits, subject to applicable obligations.
+
+**Options considered:** Indefinite retention; one fixed platform-wide period; study-specific documented schedules; deletion on every withdrawal request; controlled case-by-case withdrawal and correction handling.
+
+**Selected option and rationale:** Study-specific, purpose-based retention schedules with mandatory review dates, controlled rights-request workflows and auditable corrections. A single fixed period is unlikely to suit every study; indefinite retention is not acceptable as a default.
+
+**Scope and exclusions:** This is not a legal determination of mandatory retention periods or an assertion that every withdrawal request requires erasure of every record. The consequences depend on applicable law, the information provided to participants, the lawful basis, research integrity and approved policy. Published statistics and audit records require separate assessment; withdrawal must not automatically erase an entire research history or invalidate published outputs. Backup expiry, legal holds and VDC exit procedures must be specified before production use.
+
+**Required controls and evidence:** Require a retention schedule, review date, purpose and disposal method in each study configuration. Record requests and decisions with restricted access and audit evidence. Preserve approved corrections as versioned events, not silent edits. Implement deletion across primary stores, derived datasets, exports and backup lifecycle according to approved rules. Prevent restored backups from reintroducing data already subject to deletion. Support tenant-scoped export and verified deletion on exit. Test lifecycle cases with synthetic data only; fail closed when retention policy is missing.
+
 ### G2 — Repeat visits, duplicate detection and cross-study linkage
 
 **Status:** SELECTED AS PLATFORM DEVELOPMENT DEFAULT; VDC-specific adoption and independent privacy/legal/statistical review pending.
@@ -111,7 +125,7 @@ Do not implement or enable production identity tokens, cross-study matching, a p
 | ID | Development decision | Status | Remaining dependency |
 |---|---|---|---|
 | G1 | Purpose-dependent protected unit; individual privacy baseline | SELECTED — development default | VDC-specific adoption; independent privacy/statistical review; G7 reporting profiles |
-| G2 | Purpose-limited linkage; within-study only where justified; cross-study off by default | SELECTED — development default | VDC-specific adoption; G3 purpose/authority; G4 identity method; G5 key design; G6 lifecycle |\n| G3 | Declared purpose, informed participation, consent default, purpose limitation and participant-rights workflows | SELECTED — development default | Applicable legal/privacy review; VDC-specific adoption; G6 retention and withdrawal rules |\n| G4 | Separate membership and research identity; study-scoped pseudonyms only when justified | SELECTED — development default | Independent security/cryptography review; G5 key design; G6 lifecycle rules |\n| G5 | Tenant-isolated key domains, separate protection domains, least privilege and auditable lifecycle/recovery | SELECTED — development default | Detailed architecture and threat model; independent security review |
+| G2 | Purpose-limited linkage; within-study only where justified; cross-study off by default | SELECTED — development default | VDC-specific adoption; G3 purpose/authority; G4 identity method; G5 key design; G6 lifecycle |\n| G3 | Declared purpose, informed participation, consent default, purpose limitation and participant-rights workflows | SELECTED — development default | Applicable legal/privacy review; VDC-specific adoption; G6 retention and withdrawal rules |\n| G4 | Separate membership and research identity; study-scoped pseudonyms only when justified | SELECTED — development default | Independent security/cryptography review; G5 key design; G6 lifecycle rules |\n| G5 | Tenant-isolated key domains, separate protection domains, least privilege and auditable lifecycle/recovery | SELECTED — development default | Detailed architecture and threat model; independent security review |\n| G6 | Study-specific retention schedules, controlled withdrawal/correction and auditable deletion/exit | SELECTED — development default | Applicable legal/privacy review; VDC-specific retention schedule and adoption |
 | G3 | Lawful purpose, consent compatibility, proportionality and data-subject rights | OPEN | Appropriate VDC and privacy/legal review |
 | G4 | Membership evidence representation and linkability/collision analysis | OPEN | Independent security/cryptography review |
 | G5 | Key custody, non-exportability, backup, rotation, compromise and revocation | OPEN | Security owner and independent review |
@@ -129,7 +143,7 @@ For each VDC, record the tenant, policy version, authorised decision-maker(s), d
 - Questionnaire schemas drafted: 20/20.
 - Formal questionnaire approvals: 0/20 (last verified state).
 - Real-data fieldwork: not authorised (last verified state).
-- G1–G5: selected as platform development defaults only; VDC-specific adoption and required reviews pending.
+- G1–G6: selected as platform development defaults only; VDC-specific adoption and required reviews pending.
 - G4–G9: open.
 - Repeated-query production enforcement: not implemented.
 - Production migration, deployment, merge and publication enablement: not authorised by this register.
