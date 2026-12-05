@@ -1038,6 +1038,469 @@
           "response_schema_status": "pending_normalisation"
         }
       ]
+    },
+    {
+      "number": 6,
+      "instrument_id": "EMP-OCC-06",
+      "title": "EMP-OCC-06 — Employment and Occupations Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "EMP-01",
+          "label": "Respondent and collection mode",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-02",
+          "label": "Work activity in the reference period",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-03",
+          "label": "Main current work arrangement",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-04",
+          "label": "Broad occupation",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-05",
+          "label": "Broad economic sector",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-06",
+          "label": "Work pattern and seasonality",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-07",
+          "label": "Current situation when no work was reported",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-08",
+          "label": "Job search and availability",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-09",
+          "label": "Broad work location",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-10",
+          "label": "Work-related skills and training",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-11",
+          "label": "Barriers to finding or continuing work",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-12",
+          "label": "Work hours or underemployment (optional)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-13",
+          "label": "Income information (not enabled in v0.1)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-14",
+          "label": "Enumerator quality check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "instrument_id": "AGR-LIV-07",
+      "title": "AGR-LIV-07 — Agriculture and Livestock Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "AGR-01",
+          "label": "Respondent and activity role",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-02",
+          "label": "Crop or garden activity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-03",
+          "label": "Broad crop categories",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-04",
+          "label": "Main production purpose",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-05",
+          "label": "Cultivated area (optional)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-06",
+          "label": "Land access arrangement (optional)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-07",
+          "label": "Water and irrigation for crop activity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-08",
+          "label": "Agricultural inputs and equipment",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-09",
+          "label": "Crop output and losses (optional)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-10",
+          "label": "Livestock activity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-11",
+          "label": "Broad livestock categories",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-12",
+          "label": "Main livestock purpose",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-13",
+          "label": "Animal care and service access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-14",
+          "label": "Livestock losses or constraints (optional)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-15",
+          "label": "Seasonal activity calendar",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-16",
+          "label": "Main agricultural constraints",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-17",
+          "label": "Support and development priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-18",
+          "label": "Enumerator completion and quality check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "instrument_id": "HLT-WEL-08",
+      "title": "HLT-WEL-08 — Health and Welfare Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/08-health-welfare-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "HLT-01",
+          "label": "Respondent eligibility and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-02",
+          "label": "General health-service access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-03",
+          "label": "Broad service types",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-04",
+          "label": "Main access barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-05",
+          "label": "Travel time band",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-06",
+          "label": "Emergency referral and transport readiness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-07",
+          "label": "General health information access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-08",
+          "label": "Preventive and outreach service awareness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-09",
+          "label": "General welfare-support awareness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-10",
+          "label": "Community welfare access barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-11",
+          "label": "Community service improvement priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-12",
+          "label": "Optional service-provider key-informant schedule",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-13",
+          "label": "Enumerator safety and completion check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "instrument_id": "DIS-INC-09",
+      "title": "DIS-INC-09 — Disability and Inclusion Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "DIS-01",
+          "label": "Adult eligibility and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-02",
+          "label": "Accessibility of VDC meetings",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-03",
+          "label": "Public-space access barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-04",
+          "label": "Information and communication access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-05",
+          "label": "Access to community services",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-06",
+          "label": "Participation in community activities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-07",
+          "label": "Inclusion practices and awareness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-08",
+          "label": "Optional adult self-reported functional-difficulty section",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-09",
+          "label": "Inclusion improvement priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-10",
+          "label": "Enumerator completion and dignity check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "instrument_id": "HOU-LIV-10",
+      "title": "HOU-LIV-10 — Housing and Living Conditions Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "HOU-01",
+          "label": "Adult eligibility and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-02",
+          "label": "Household and dwelling relationship",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-03",
+          "label": "Main dwelling type",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-04",
+          "label": "Main construction materials",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-05",
+          "label": "General dwelling condition",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-06",
+          "label": "Main occupancy arrangement",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-07",
+          "label": "Occupancy stability (optional)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-08",
+          "label": "Household occupancy and sleeping-space summary",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-09",
+          "label": "Household facilities (limited summary)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-10",
+          "label": "Main household energy and cooking arrangement",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-11",
+          "label": "Housing-related environmental exposure",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-12",
+          "label": "Maintenance and improvement needs",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-13",
+          "label": "Enumerator quality and privacy check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
     }
   ]
 }
