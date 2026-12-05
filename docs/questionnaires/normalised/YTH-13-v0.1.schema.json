@@ -130,7 +130,36 @@
               "value": "declined",
               "label": "declined"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-01",
+            "source_label": "Interview pathway and adult eligibility",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "YTH-01.a",
+            "child_label": "Interview pathway and adult eligibility",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -140,6 +169,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-01",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -171,7 +215,36 @@
               "value": "withdrawn",
               "label": "withdrawn"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-02",
+            "source_label": "Consent and information",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "YTH-02.a",
+            "child_label": "Consent and information",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -181,6 +254,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-02",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -201,7 +289,36 @@
           "required": false,
           "options": [],
           "options_source": "VDC_approved_or_authorised_source",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-03",
+            "source_label": "Broad age band",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "YTH-03.a",
+            "child_label": "Broad age band",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -211,6 +328,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-03",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -250,7 +382,36 @@
               "value": "prefer_not_to_answer",
               "label": "prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-04",
+            "source_label": "Community connection",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "YTH-04.a",
+            "child_label": "Community connection",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -260,6 +421,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-04",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -307,7 +483,36 @@
               "value": "prefer_not_to_answer",
               "label": "prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-05",
+            "source_label": "Current learning or skills activity",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "YTH-05.a",
+            "child_label": "Current learning or skills activity",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -317,6 +522,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-05",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -337,7 +557,36 @@
           "required": false,
           "options": [],
           "options_source": "VDC_approved_or_authorised_source",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-06",
+            "source_label": "Skills and training priorities",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "YTH-06.a",
+            "child_label": "Skills and training priorities",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -347,6 +596,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-06",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -410,7 +674,36 @@
               "value": "prefer_not_to_answer",
               "label": "prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-07",
+            "source_label": "Work and livelihood opportunity access",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "YTH-07.a",
+            "child_label": "Work and livelihood opportunity access",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -420,6 +713,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-07",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -483,7 +791,36 @@
               "value": "prefer_not_to_answer",
               "label": "prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-08",
+            "source_label": "Enterprise and self-employment support",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "YTH-08.a",
+            "child_label": "Enterprise and self-employment support",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -493,6 +830,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-08",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -513,7 +865,36 @@
           "required": false,
           "options": [],
           "options_source": "VDC_approved_or_authorised_source",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-09",
+            "source_label": "Participation in community activities",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "YTH-09.a",
+            "child_label": "Participation in community activities",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -523,6 +904,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-09",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -566,7 +962,36 @@
               "value": "prefer_not_to_answer",
               "label": "prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-10",
+            "source_label": "Voice in decisions",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "YTH-10.a",
+            "child_label": "Voice in decisions",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -576,6 +1001,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-10",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -635,7 +1075,36 @@
               "value": "prefer_not_to_answer",
               "label": "prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-11",
+            "source_label": "Access to information",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "YTH-11.a",
+            "child_label": "Access to information",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -645,6 +1114,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-11",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -704,7 +1188,36 @@
               "value": "prefer_not_to_answer",
               "label": "prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-12",
+            "source_label": "Digital access and capability barriers",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "YTH-12.a",
+            "child_label": "Digital access and capability barriers",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -714,6 +1227,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-12",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -757,7 +1285,36 @@
               "value": "prefer_not_to_answer",
               "label": "prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-13",
+            "source_label": "Recreation, culture and safe shared spaces",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "YTH-13.a",
+            "child_label": "Recreation, culture and safe shared spaces",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -767,6 +1324,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-13",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -834,7 +1406,36 @@
               "value": "prefer_not_to_answer",
               "label": "prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-14",
+            "source_label": "Inclusion and participation barriers",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "YTH-14.a",
+            "child_label": "Inclusion and participation barriers",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -844,6 +1445,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-14",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -864,7 +1480,36 @@
           "required": false,
           "options": [],
           "options_source": "VDC_approved_or_authorised_source",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-15",
+            "source_label": "Youth programme availability (key-informant pathway)",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "YTH-15.a",
+            "child_label": "Youth programme availability (key-informant pathway)",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -874,6 +1519,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-15",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -894,7 +1554,36 @@
           "required": false,
           "options": [],
           "options_source": "VDC_approved_or_authorised_source",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-16",
+            "source_label": "Programme participation totals (key-informant pathway)",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "YTH-16.a",
+            "child_label": "Programme participation totals (key-informant pathway)",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -904,6 +1593,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-16",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -967,7 +1671,36 @@
               "value": "other_approved_area",
               "label": "other approved area"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-17",
+            "source_label": "Community-level youth support needs",
+            "source_format": "question_section",
+            "source_section": "G",
+            "child_field_id": "YTH-17.a",
+            "child_label": "Community-level youth support needs",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -977,6 +1710,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-17",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -995,7 +1743,36 @@
           "label": "Respondent's suggested action",
           "response_type": "text",
           "required": false,
-          "options": []
+          "options": [],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-18",
+            "source_label": "Respondent's suggested action",
+            "source_format": "question_section",
+            "source_section": "G",
+            "child_field_id": "YTH-18.a",
+            "child_label": "Respondent's suggested action",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1005,6 +1782,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-18",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1040,7 +1832,36 @@
               "value": "not_verified",
               "label": "not verified"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-19",
+            "source_label": "Evidence and response quality",
+            "source_format": "question_section",
+            "source_section": "H",
+            "child_field_id": "YTH-19.a",
+            "child_label": "Evidence and response quality",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1050,6 +1871,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-19",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1085,7 +1921,36 @@
               "value": "unable_to_confirm",
               "label": "unable to confirm"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/13-youth-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "YTH-20",
+            "source_label": "Safeguarding and completion check",
+            "source_format": "question_section",
+            "source_section": "H",
+            "child_field_id": "YTH-20.a",
+            "child_label": "Safeguarding and completion check",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1095,6 +1960,21 @@
         "document": "docs/questionnaires/13-youth-v0.1.md",
         "source_section_id": "YTH-20",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     }
   ],
@@ -1176,5 +2056,69 @@
     "formal_vdc_approval_of_exact_version_required": true,
     "fieldwork_authorised": false
   },
-  "source_registry_version": "0.1"
+  "source_registry_version": "0.1",
+  "respondent_pathways": {
+    "status": "mapped_from_existing_pathways",
+    "pathways": [
+      {
+        "id": "adult_youth_self_report",
+        "separate_denominator": true
+      },
+      {
+        "id": "adult_key_informant_programme_summary",
+        "authority_required": true,
+        "separate_denominator": true
+      },
+      {
+        "id": "authorised_public_aggregate_record",
+        "source_authority_required": true,
+        "separate_denominator": true
+      }
+    ],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": "pathways",
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "minimum_age": 18,
+      "no_direct_minor_interviews": true,
+      "no_proxy_minor_data": true,
+      "no_minor_profiling": true,
+      "adult_youth_age_range_requires_vdc_approval": true,
+      "key_informant_must_be_authorised_adult": true,
+      "consent_required": true,
+      "if_age_uncertain_stop_without_substantive_record": true
+    },
+    "consent_requirement": true,
+    "consent_gate_source_ids": [
+      "YTH-02",
+      "YTH-02.a"
+    ],
+    "authority_gate_source_ids": [],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_assessed",
+      "not_authorised_to_share",
+      "missing_collection_error"
+    ],
+    "interview_lifecycle_states": [],
+    "evidence_states": [],
+    "dimensions_not_defined_in_source": [
+      "interview_lifecycle_states",
+      "evidence_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
+  }
 }
