@@ -162,6 +162,13 @@
         if (!record || typeof record !== "object" || typeof record.id !== "string" || !record.id) throw new Error("Backup contains a record without a valid ID in " + name);
         if (seen.has(record.id)) throw new Error("Backup contains duplicate record IDs in " + name);
         seen.add(record.id);
+        if (name !== "auditEvents" && name !== "syncQueue" && name !== "appMeta") {
+          if (!globalThis.TBValidation) throw new Error("Record validation is unavailable; backup restore is blocked.");
+          const businessData = { ...record };
+          for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference"]) delete businessData[key];
+          const errors = globalThis.TBValidation.validate(name, businessData, false);
+          if (errors.length) throw new Error("Backup record failed validation in " + name + ": " + errors.join(" "));
+        }
       }
     }
     const db = await openDatabase();
