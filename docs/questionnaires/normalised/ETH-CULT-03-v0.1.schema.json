@@ -424,8 +424,7 @@
         "answered",
         "not_known",
         "prefer_not_to_answer",
-        "not_applicable",
-        "prefer_not_to_answer"
+        "not_applicable"
       ],
       "source_provenance": {
         "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
@@ -1508,4 +1507,4 @@
     "not_observed",
     "not_available_from_source"
   ]
-}
+}\n
