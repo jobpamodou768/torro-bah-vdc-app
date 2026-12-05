@@ -123,7 +123,7 @@ This review log does not claim that:
 
 The first cross-instrument pass confirmed that 20 normalised schema files exist and that each instrument remains explicitly draft-only and unauthorised. It also identified consistency issues that individual instrument tests had not caught:
 
-- Nine schemas were missing the shared `source_registry_version` field. The field has now been aligned to registry version `0.1` in BUS-ENT-15, COM-ORG-17, ENV-NAT-16, NEE-PRI-18, POP-DEM-01, PRJ-IMP-20, VIL-AST-19, WOM-14 and YTH-13.
+- Ten schemas were missing the shared `source_registry_version` field. The field has now been aligned to registry version `0.1` in BUS-ENT-15, COM-ORG-17, ENV-NAT-16, HH-FAM-02, NEE-PRI-18, POP-DEM-01, PRJ-IMP-20, VIL-AST-19, WOM-14 and YTH-13.
 - PRJ-IMP-20 had the `do_not_infer_zero` marker applied to every child prompt due to an over-broad generation assignment. It is now limited to PRJ-10.a, the baseline/target item where the safeguard is relevant.
 - A new cross-instrument regression test checks all 20 schema paths, registry version, instrument/version/source-document identity, draft-only status, exact source-ID coverage and exact source labels. It also checks the PRJ-10.a zero-protection rule.
 
@@ -140,3 +140,6 @@ Required before this review can close:
 5. Keep all unapproved categories non-renderable and every schema collection-authorisation flag false.
 
 **Status after this pass:** 20/20 individual schema CI checks have passed. Cross-instrument conformance review remains in progress. No questionnaire approval, production implementation, real-data collection or fieldwork authorisation is created by these technical changes.
+
+
+A further regression-test pass exposed mixed catalogue version labels: Q01–Q05 used `0.1-draft`, while Q06–Q20 used `Draft v0.1`, although the corresponding digital schemas use `0.1-draft`. The registry has been standardised to `0.1-draft` for all 20 instruments, and the cross-instrument test now asserts this canonical value. A missing registry-version marker in HH-FAM-02 was also corrected. The workflow is being rerun against these corrections; the earlier failures were test-detected metadata mismatches, not PostgreSQL or Supabase runtime failures.
