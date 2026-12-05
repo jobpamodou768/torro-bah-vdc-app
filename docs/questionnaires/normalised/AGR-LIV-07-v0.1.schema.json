@@ -237,7 +237,10 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-03",
         "registry_label_exact": true
-      }
+      },
+      "options_source": "versioned_vdc_approved_crop_categories",
+      "unconfigured_state": "non_renderable",
+      "options_status": "pending_vdc_category_approval"
     },
     {
       "id": "AGR-04",
@@ -359,7 +362,9 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-05",
         "registry_label_exact": true
-      }
+      },
+      "non_renderable": true,
+      "options_status": "disabled_pending_local_unit_and_conversion_approval"
     },
     {
       "id": "AGR-06",
@@ -490,7 +495,10 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-07",
         "registry_label_exact": true
-      }
+      },
+      "options_source": "versioned_vdc_approved_agricultural_water_source_and_method_list",
+      "unconfigured_state": "non_renderable",
+      "options_status": "pending_vdc_category_approval"
     },
     {
       "id": "AGR-08",
@@ -552,7 +560,10 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-08",
         "registry_label_exact": true
-      }
+      },
+      "options_source": "versioned_vdc_approved_agricultural_inputs_and_equipment_list",
+      "unconfigured_state": "non_renderable",
+      "options_status": "pending_vdc_category_approval"
     },
     {
       "id": "AGR-09",
@@ -727,7 +738,10 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-11",
         "registry_label_exact": true
-      }
+      },
+      "options_source": "versioned_vdc_approved_livestock_categories",
+      "unconfigured_state": "non_renderable",
+      "options_status": "pending_vdc_category_approval"
     },
     {
       "id": "AGR-12",
@@ -886,7 +900,10 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-14",
         "registry_label_exact": true
-      }
+      },
+      "options_source": "versioned_vdc_approved_livestock_constraint_categories",
+      "unconfigured_state": "non_renderable",
+      "options_status": "pending_vdc_category_approval"
     },
     {
       "id": "AGR-15",
@@ -923,7 +940,10 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-15",
         "registry_label_exact": true
-      }
+      },
+      "options_source": "versioned_vdc_approved_local_seasonal_calendar",
+      "unconfigured_state": "non_renderable",
+      "options_status": "pending_vdc_category_approval"
     },
     {
       "id": "AGR-16",
@@ -962,7 +982,10 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-16",
         "registry_label_exact": true
-      }
+      },
+      "options_source": "versioned_vdc_approved_agricultural_constraint_categories",
+      "unconfigured_state": "non_renderable",
+      "options_status": "pending_vdc_category_approval"
     },
     {
       "id": "AGR-17",
@@ -1000,7 +1023,10 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-17",
         "registry_label_exact": true
-      }
+      },
+      "options_source": "versioned_vdc_approved_agricultural_support_priorities",
+      "unconfigured_state": "non_renderable",
+      "options_status": "pending_vdc_category_approval"
     },
     {
       "id": "AGR-18",
