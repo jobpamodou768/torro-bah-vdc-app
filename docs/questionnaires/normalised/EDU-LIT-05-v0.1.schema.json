@@ -345,7 +345,10 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred."
     },
     {
       "id": "EDU-B02",
@@ -378,7 +381,10 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred."
     },
     {
       "id": "EDU-B03",
@@ -411,7 +417,10 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred."
     },
     {
       "id": "EDU-B04",
@@ -444,7 +453,10 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred."
     },
     {
       "id": "EDU-B05",
@@ -477,7 +489,10 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred."
     },
     {
       "id": "EDU-B06",
@@ -595,7 +610,10 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred."
     },
     {
       "id": "EDU-B09",
@@ -1758,7 +1776,10 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred."
     },
     {
       "id": "EDU-F05",
