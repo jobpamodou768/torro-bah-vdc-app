@@ -176,3 +176,8 @@ These changes are source-reviewed only. They do not establish that backup/restor
 The backup import screen also checks the selected file's reported size before reading its contents into memory. This complements the encrypted backup module's own serialized-input limit; both are still awaiting browser verification.
 
 The encrypted-backup preview now also rejects a backup containing finance records, rather than allowing a preview to appear successful only for the database restore step to refuse it. This keeps the preview message consistent with the interim finance lock.
+
+
+## Test-harness correction — 2026-12-05
+
+Review of the rollback test found that its earlier synthetic failure used an unsupported business field, which caused schema validation to reject the snapshot before the IndexedDB transaction started. That did not exercise transaction rollback. The test now places a non-cloneable function in a synthetic audit-event record, a store without a business schema, so the failure should occur during the multi-store write after earlier store writes have been queued. The test then checks that the earlier member write was rolled back. This correction makes the test meaningful in design, but it remains unexecuted in a real browser.
