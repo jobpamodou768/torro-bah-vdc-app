@@ -4,8 +4,13 @@ Status: development guidance for the interim local-only preview
 
 ## What is and is not protected
 
+- The encrypted backup is a **full local-data archive**, not a privacy-filtered export. It includes all supported registers, saved field values, privacy-classification labels, correction proposals, evidence-reference metadata, document-version metadata, local audit events and app metadata. Any names, contact details, notes or confidential narrative entered into the preview are included in the encrypted archive.
+- Classification labels do not exclude records from backup. They are descriptive only and do not provide access control.
+- The preview screen displays register counts and export date only; it does not display record names, contact details or narrative field values. This does not mean those values are absent from the encrypted file.
+- Finance registers are locked and must remain empty. The backup validator rejects non-empty finance registers.
+
 - Live records are stored in this browser's IndexedDB and are not encrypted at rest by the current app.
-- The exported backup file is encrypted using AES-256-GCM. A passphrase of at least 12 characters is required; the app does not store or recover it.
+- The exported backup file is encrypted using AES-256-GCM. Encryption protects the exported file, not the live IndexedDB records on the device. A passphrase of at least 12 characters is required; the app does not store or recover it.
 - There is no automatic cloud backup, cross-device synchronisation, or background backup.
 - Exporting a file does not prove that the browser or Android device completed the download. The operator must verify the file in Downloads.
 - Restore is allowed only into an empty app database. It does not merge records and must not overwrite existing local data.
@@ -38,4 +43,4 @@ If browser storage has already been cleared, the local records may be permanentl
 - The 50 MiB cap applies to the final encrypted backup file; the plaintext snapshot is limited to 37 MiB to allow for encryption envelope and Base64 expansion.
 - Finance records remain blocked from creation and restore.
 
-Until these gates are passed, this is a recovery design and experimental feature, not a dependable production backup service. Do not enter real or sensitive VDC data and do not clear the browser profile used for any test records you need.
+Until these gates are passed, this is a recovery design and experimental feature, not a dependable production backup service. Use synthetic test data only. Never share the backup as an ordinary document; anyone who obtains the file and passphrase can decrypt its full contents. Do not enter real or sensitive VDC data and do not clear the browser profile used for any test records you need.
