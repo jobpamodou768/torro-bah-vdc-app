@@ -171,3 +171,8 @@ The critical/high archive findings have been translated into a proposed control 
 `docs/research-external-statistics-geography-evidence-archive-critical-control-remediation-specification.md`.
 
 It specifies quarantine lifecycle and triggers, action-specific rights and licence-change response, secure GIS intake, restricted-data incident handling, approval/quorum and recusal rules, tenant/shared-catalogue isolation invariants, approved geography-join binding, historical reproducibility, and backup/restore acceptance criteria. The specification does not adopt policy or create authority. All acceptance tests remain NOT EXECUTED. GOV-01/GOV-02/GOV-04/GOV-05 and the required governance approvals remain unresolved.
+
+
+## 14. GOV-05 control-to-test traceability matrix
+
+A design-level traceability matrix has been added at `docs/research-external-statistics-geography-evidence-archive-control-to-test-traceability-matrix.md`. It maps all 25 adversarial scenarios to proposed controls, acceptance tests, governance dependencies and accountable functions still to be designated. It identifies 10 scenarios without a dedicated test and partial mappings that require stronger fixtures. No owner or authority is assigned by the matrix. All tests remain NOT EXECUTED; this is not policy adoption or implementation approval.
