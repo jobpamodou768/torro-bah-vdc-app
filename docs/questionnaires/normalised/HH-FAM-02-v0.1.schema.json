@@ -126,7 +126,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-A02",
@@ -163,7 +164,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-A03",
@@ -210,7 +212,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-A04",
@@ -253,7 +256,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-A05",
@@ -298,7 +302,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-A06",
@@ -345,7 +350,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-B01",
@@ -391,7 +397,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-B02",
@@ -445,7 +452,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-B03",
@@ -499,7 +507,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-B04",
@@ -545,7 +554,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-B05",
@@ -589,7 +599,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-B06",
@@ -631,7 +642,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-C01",
@@ -670,7 +682,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-C02",
@@ -743,7 +756,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-C03",
@@ -795,7 +809,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-C04",
@@ -846,7 +861,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-C05",
@@ -890,7 +906,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-C06",
@@ -941,7 +958,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-C07",
@@ -986,7 +1004,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-D01",
@@ -1036,7 +1055,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-D02",
@@ -1091,7 +1111,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-D03",
@@ -1141,7 +1162,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-D04",
@@ -1191,7 +1213,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-D05",
@@ -1238,7 +1261,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-E01",
@@ -1288,7 +1312,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-E02",
@@ -1332,7 +1357,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-E03",
@@ -1403,7 +1429,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-E04",
@@ -1455,7 +1482,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-E05",
@@ -1505,7 +1533,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-E06",
@@ -1573,7 +1602,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-F01",
@@ -1623,7 +1653,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-F02",
@@ -1698,7 +1729,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-F03",
@@ -1745,7 +1777,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-F04",
@@ -1791,7 +1824,8 @@
       },
       "answer_states_source": "instrument_schema",
       "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-      "text_length_class": "short_text"
+      "text_length_class": "short_text",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-G01",
@@ -1833,7 +1867,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-G02",
@@ -1879,7 +1914,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-G03",
@@ -1929,7 +1965,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-G04",
@@ -1971,7 +2008,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "HH-G05",
@@ -2014,7 +2052,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     }
   ],
   "logic_rules": [
@@ -2282,5 +2321,8 @@
     "not_observed",
     "not_available_from_source"
   ],
-  "answer_states_semantics": "canonical_question_answer_states_only"
+  "answer_states_semantics": "canonical_question_answer_states_only",
+  "rendering_enabled": false,
+  "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
+  "fieldwork_authorised": false
 }
