@@ -86,6 +86,27 @@ A FK name describes the referenced entity even though the target PK column is `i
 
 Do not rename any existing live column as part of this documentation task. If a later implementation discovers a deployed naming difference, it requires a separate compatibility/migration plan.
 
+### 3.1.1 Contract key-name inventory — unresolved candidates
+
+This inventory records the names actually proposed by the detailed contracts, not an approved global convention. It prevents an all-`id` reconciliation from silently overwriting domain-specific contract keys.
+
+| Domain/table | Detailed-contract PK | Parent FK on version/child table | Reconciliation all-`id` proposal | Status |
+|---|---|---|---|---|
+| Publisher identity | `publisher_id` | — | `id` | Open under CR-01 |
+| Publication release | `release_id` | `publisher_id` | `id` | Open under CR-01; tenant FK remains `publication_release_id` |
+| Indicator identity | `indicator_id` | — | `id` | Open under CR-01 |
+| Indicator version | `indicator_version_id` | `indicator_id` | `id` | Open under CR-01 |
+| Unit identity | `id` | — | `id` | Aligned |
+| Unit version | `id` | `unit_id` | `id` | Aligned |
+| Geography system edition | `id` | — | `id` | Key aligned; edition meaning awaits GOV-05 |
+| Geography version | `id` | `system_id` | `id` | Key aligned; same-edition relationship remains conditional |
+| Population identity | `id` | — | `id` | Aligned at PK-name level |
+| Population version | `id` | `population_id` | `id` | Aligned at PK-name level |
+| Methodology identity | `id` | — | `id` | Aligned at PK-name level |
+| Methodology version | `id` | `methodology_id` | `id` | Aligned at PK-name level |
+
+The table does not settle CR-01. The final convention must be chosen once for all 12 shared catalogue tables, then publisher/release and indicator contracts, field mapping, relationship inventory and every FK target must be reconciled together. Do not rename tenant-facing descriptive FK columns merely to match a PK convention. No existing live column is to be renamed in this documentation work.
+
 ### 3.2 Version-table common keys
 
 For each stable-identity/version pair:
@@ -274,21 +295,59 @@ Source-reported value, unit, indicator wording, geography, period, methodology n
 - UPDATE/DELETE blocked through all access paths.
 - Does not store global shared-catalogue approval or correction events.
 
-### 6.4 Comparison history tables
+### 6.4 Comparison history tables — proposed physical relationship contract
 
-**`research_external_comparisons`**
-- Non-null `vdc_id`.
-- Exact rule-set code and positive immutable version.
-- Actor, timestamp, decision/technical outcome, issue-code and explanation snapshot.
-- Append-only; one record represents one decision against fixed inputs.
+These are the two existing target tables in the 17-table inventory. This section refines their relationships without adding a rule-set catalogue table or authorising implementation.
 
-**`research_external_comparison_items`**
-- Non-null `vdc_id`.
-- Composite FK to comparison and observation within same VDC.
-- Pins observation ID and exact revision number plus the comparison-relevant immutable snapshot.
-- Membership is immutable after comparison decision.
+**`research_external_comparisons` — one immutable pairwise decision**
 
-Persisted comparison must pin exact indicator, unit, population, methodology, geography system/edition and geography version IDs actually used, plus source/release and observation revisions. The exact column layout (item-level versus comparison-level metadata) remains to be decided in the comparison input contract; the information must not be omitted.
+| Field | Proposed purpose / constraint |
+|---|---|
+| `id` | UUID primary key |
+| `vdc_id` | Mandatory tenant owner |
+| `rule_set_code`, `rule_set_version` | Exact immutable comparison-rule identity; version positive; rule definition must be retrievable and immutable. Whether definitions are embedded/versioned in code or stored as a separate shared artefact remains an implementation decision; do not invent a third table in this scope |
+| `decision_status` | Controlled outcome, separating allowed/blocked from execution error; exact vocabulary to be frozen |
+| `issue_codes`, `explanation_snapshot` | Immutable ordered issue-code and human-readable explanation snapshot returned for this decision |
+| `input_snapshot` | Schema-versioned, server-generated JSON snapshot of comparison-relevant values and rule inputs; must not replace explicit FK columns below |
+| `actor_user_id`, `decided_at` | Actor derived from authenticated session; server timestamp |
+| `created_at` | Server timestamp; no caller-supplied time |
+
+Required constraints:
+- Primary key `id`; composite tenant key `UNIQUE (id, vdc_id)`.
+- All writes through a trusted RPC that derives actor and tenant authorisation; no direct client INSERT/UPDATE/DELETE.
+- Immutable after creation. A changed input or re-evaluation creates a new decision record; it does not rewrite an earlier decision.
+- Exactly two distinct comparison-item rows per completed pairwise decision. Enforce atomically in the trusted transaction and with a deferred database constraint/trigger; an ordinary row CHECK cannot count child rows safely.
+- `decision_status` must distinguish a valid negative eligibility result from a technical failure. Failed RPC execution must not leave a partial comparison header or orphan item.
+
+**`research_external_comparison_items` — exactly two immutable observation inputs**
+
+| Field | Proposed purpose / constraint |
+|---|---|
+| `id` | UUID primary key |
+| `comparison_id`, `vdc_id` | Composite FK to comparison `(id, vdc_id)` |
+| `observation_id`, `observation_revision_number`, `vdc_id` | Exact immutable observation revision; candidate FK target `(id, revision_number, vdc_id)` |
+| `source_id` | Exact tenant source-review record used by this observation revision; composite FK `(source_id, vdc_id)` |
+| `publication_release_id` | Exact shared publication release used at extraction; target PK name remains subject to CR-01 |
+| `indicator_version_id`, `unit_version_id`, `population_version_id`, `methodology_version_id` | Nullable exact approved catalogue versions actually used by the decision; never infer or substitute latest |
+| `geography_system_id`, `geography_version_id` | Nullable exact same-edition pair; both null or both present |
+| `item_snapshot` | Immutable schema-versioned snapshot of reported values, original labels, periods, estimate-quality metadata and canonical links actually evaluated |
+
+Required constraints:
+- Composite tenant FKs include `vdc_id`; no cross-VDC comparison is permitted.
+- Add a unique observation revision target such as `UNIQUE (id, revision_number, vdc_id)` on the observation table if that is the final revision representation. The item FK must target that exact triple. If revisions instead receive their own immutable row ID, reference that ID and retain tenant scoping.
+- Each comparison must contain two distinct observation revisions; duplicate observation/revision membership is forbidden.
+- `publication_release_id` must agree with the source row and immutable extraction snapshot. The source and observation must be the same VDC.
+- Exact catalogue references use RESTRICT/NO ACTION. If the child stores only a version UUID, a simple FK proves that exact row exists; where it stores both parent and version IDs, a composite FK proves they belong together.
+- Geography system/version pair is both-null-or-both-present and must target the same exact edition.
+- Items and snapshots are immutable after decision creation; no cascading deletion.
+- Private VDC notes, internal reviewer comments and unrelated tenant events must not be copied into a comparison snapshot or exposed to another VDC.
+
+**Decision reproducibility requirements**
+
+A persisted decision must be reproducible from the two exact observation revisions, exact catalogue versions, exact publication-release evidence, rule-set code/version and immutable issue/explanation snapshot. It records eligibility only; it does not combine values, perform unit conversion, roll up geography, harmonise periods, infer population equivalence or establish substantive indicator equivalence.
+
+**Still unresolved before SQL:** final key convention (CR-01); whether observation revision identity is a row ID or `(id, revision_number, vdc_id)`; exact rule-set definition storage and version authority; item-level versus header-level placement for shared metadata; nullability/applicability of each canonical reference; GOV-05 geography edition authority; GOV-08 visibility; and governance over who may persist a comparison. The design above is a proposal, not a frozen schema.
+
 
 ## 7. Observation provenance model
 
