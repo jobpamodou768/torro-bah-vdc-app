@@ -57,7 +57,7 @@ Every answerable item must define:
 - `options` for choice types, including stable `value` and user-facing `label`; options must be sourced from the draft or explicitly marked `pending_vdc_category_approval`;
 - `visible_when` / `enabled_when` rules where applicable;
 - `validation` with explicit type, minimum/maximum, length, precision, allowed values, cross-field checks and error codes as appropriate;
-- `answer_states_allowed`, `sensitivity`, `purpose_limitation`, `access_class`, and `statistics_eligibility`;
+- `answer_states_allowed`, `answer_states_source`, `sensitivity`, `purpose_limitation`, `access_class`, `statistics_eligibility`, and `statistics_eligibility_status`;
 - `enumerator_guidance`, `source_provenance`, and `normalisation_status`.
 
 For non-answer metadata/control rows, use `response_type: "none"`, state which system fields are populated, and do not store them as respondent answers.
@@ -72,6 +72,8 @@ Never combine these into one field:
 4. Logic/eligibility state: `not_asked_by_design`, `not_shown_by_logic`, `not_reached`.
 5. Evidence state: `respondent_reported`, `administrative_record_supported`, `financial_record_supported`, `directly_observed`, `technically_assessed`, `independently_evaluated`, `unverified`, `conflicting_evidence`, `not_assessed`.
 6. Data-quality state: `not_recorded`, `invalid_value`, `stale_instrument_version`.
+
+The canonical `answer_state_policy` carries these five state dimensions in separate arrays: `question_answer_states`, `interview_lifecycle_states`, `logic_eligibility_states`, `evidence_states`, and `data_quality_states`. Its `state_sources` object identifies whether a list is instrument-defined or a shared-contract default pending instrument review. An absent source-defined list must not be silently represented as if the instrument had originally specified it.
 
 Numeric zero is a substantive answer (`answered` with value 0), never a missing-state code. “No”, “unknown”, refusal, not applicable and blank remain distinct.
 
