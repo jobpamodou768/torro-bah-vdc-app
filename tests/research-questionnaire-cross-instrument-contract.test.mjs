@@ -141,3 +141,27 @@ test("choice prompts are either configured or explicitly non-renderable, and gro
     visit(schema.items);
   }
 });
+
+
+test("response types stay within the shared contract or an explicitly gated structured-value extension", async () => {
+  const allowed = new Set(["none", "text", "integer", "decimal", "boolean", "single_choice", "multiple_choice", "date", "time", "date_range", "integer_range", "decimal_range", "location_category", "observation", "record_reference", "unresolved", "structured_value"]);
+  for (const source of registry.instruments) {
+    const schema = JSON.parse(await readFile(new URL(`docs/questionnaires/normalised/${source.instrument_id}-v0.1.schema.json`, root), "utf8"));
+    const visit = items => {
+      for (const item of items || []) {
+        assert.ok(allowed.has(item.response_type), `${source.instrument_id}/${item.id}: unsupported response type ${item.response_type}`);
+        assert.notEqual(item.response_type, "short_text", `${source.instrument_id}/${item.id}: short_text must use canonical text type`);
+        if (item.response_type === "structured_value") {
+          assert.equal(item.unconfigured_state, "non_renderable");
+          assert.equal(item.structured_schema?.status, "pending_content_review_non_renderable");
+          assert.equal(item.structured_schema?.type, "object");
+          assert.equal(item.structured_schema?.additional_properties, false);
+          assert.ok(Object.keys(item.structured_schema?.properties || {}).length > 0);
+          for (const property of Object.values(item.structured_schema.properties)) assert.equal(property.type, "unresolved");
+        }
+        visit(item.sub_items);
+      }
+    };
+    visit(schema.items);
+  }
+});
