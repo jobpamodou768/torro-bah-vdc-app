@@ -64,3 +64,35 @@ footer p{margin:4px 0}
 .secondary-button:disabled{opacity:.6;cursor:wait}
 .backup-section .primary-button{grid-column:auto}
 @media(max-width:620px){.backup-section{padding:12px}}
+
+
+.report-workspace{display:grid;gap:14px;margin-top:14px}
+.report-toolbar{display:flex;gap:10px;flex-wrap:wrap}
+.report-toolbar .primary-button{grid-column:auto}
+.report-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.report-stat{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfdfb;display:grid;gap:5px;min-width:0}
+.report-stat strong{font-size:1rem;overflow-wrap:anywhere;color:var(--green)}
+.report-group{margin:15px 0;break-inside:avoid}
+.report-group h4{margin:0 0 8px;color:var(--green);font-size:.9rem}
+.report-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.report-table th,.report-table td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left}
+.report-table th{background:#f0f5f1;font-weight:700}
+.report-table .number-cell{text-align:right;font-variant-numeric:tabular-nums}
+.report-footnote{font-size:.74rem;line-height:1.5;color:var(--muted);margin:10px 0}
+@media(max-width:620px){.report-summary{grid-template-columns:1fr}.report-toolbar{display:grid}.report-toolbar button{width:100%}}
+@media print{
+  body{background:#fff;min-width:0}
+  body *{visibility:hidden!important}
+  #detail-panel,#detail-panel *{visibility:visible!important}
+  .topbar,.notice,.welcome,.section-heading,.module-grid,footer,
+  #detail-panel>.eyebrow,#detail-panel>#detail-title,#detail-panel>#detail-description,
+  #detail-panel>.progress-row,#detail-panel>.progress-track,#detail-panel>#record-list,
+  #record-form>.muted,#record-form>.info-strip:first-child{display:none!important}
+  #detail-panel{position:absolute;left:0;top:0;width:100%;margin:0;padding:0;border:0;box-shadow:none}
+  #record-form{display:block!important}
+  .report-toolbar{display:none!important}
+  .report-workspace{display:block!important}
+  .report-stat,.report-group{break-inside:avoid}
+  .report-table{font-size:9pt}
+  .report-table th,.report-table td{padding:5px 7px}
+}
