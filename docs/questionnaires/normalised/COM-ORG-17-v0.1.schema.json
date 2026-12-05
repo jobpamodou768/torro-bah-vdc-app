@@ -153,7 +153,9 @@
             "child_field_id": "COM-01.a",
             "child_label": "What is your authorised relationship to the organisation you are describing?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -177,7 +179,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-02",
@@ -238,7 +242,9 @@
             "child_field_id": "COM-02.a",
             "child_label": "Has the organisation authorised you to provide the information requested, and do you freely agree to take part?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -262,7 +268,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-03",
@@ -312,7 +320,9 @@
             "child_field_id": "COM-03.a",
             "child_label": "What is the organisation's name as it wishes to be recorded?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -336,7 +346,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-04",
@@ -445,7 +457,9 @@
             "child_field_id": "COM-04.a",
             "child_label": "Which broad category best describes this organisation or group?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -469,7 +483,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-05",
@@ -546,7 +562,9 @@
             "child_field_id": "COM-05.a",
             "child_label": "What is the organisation's current relationship with the VDC?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -570,7 +588,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-06",
@@ -663,7 +683,9 @@
             "child_field_id": "COM-06.a",
             "child_label": "What are the organisation's main purposes or areas of work?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -687,7 +709,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-07",
@@ -764,7 +788,9 @@
             "child_field_id": "COM-07.a",
             "child_label": "What best describes the organisation's current operating status?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -788,7 +814,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-08",
@@ -866,7 +894,9 @@
             "child_field_id": "COM-08.a",
             "child_label": "Where does the organisation generally carry out its activities?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -890,7 +920,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-09",
@@ -971,7 +1003,9 @@
             "child_field_id": "COM-09.a",
             "child_label": "If the organisation is willing and able to share, approximately how many current members does it have?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -995,7 +1029,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-10",
@@ -1068,7 +1104,9 @@
             "child_field_id": "COM-10.a",
             "child_label": "Does the organisation have documented arrangements for how it makes decisions and assigns responsibilities?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1092,7 +1130,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-11",
@@ -1165,7 +1205,9 @@
             "child_field_id": "COM-11.a",
             "child_label": "Does the organisation have a process for selecting or changing its responsible officers?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1189,7 +1231,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-12",
@@ -1266,7 +1310,9 @@
             "child_field_id": "COM-12.a",
             "child_label": "How often does the organisation normally meet or communicate for its activities?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1290,7 +1336,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-13",
@@ -1363,7 +1411,9 @@
             "child_field_id": "COM-13.a",
             "child_label": "How does the organisation currently coordinate with the VDC or other community structures?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1387,7 +1437,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-14",
@@ -1469,7 +1521,9 @@
             "child_field_id": "COM-14.a",
             "child_label": "Does the organisation work with any other organisations or institutions?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1493,7 +1547,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-15",
@@ -1583,7 +1639,9 @@
             "child_field_id": "COM-15.a",
             "child_label": "What broad services or contributions does the organisation provide?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1607,7 +1665,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-16",
@@ -1701,7 +1761,9 @@
             "child_field_id": "COM-16.a",
             "child_label": "What broad resources or support does the organisation need to carry out its work?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1725,7 +1787,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-17",
@@ -1814,7 +1878,9 @@
             "child_field_id": "COM-17.a",
             "child_label": "Are there practical barriers that make it difficult for community members to participate in the organisation's activities?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1838,7 +1904,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-18",
@@ -1911,7 +1979,9 @@
             "child_field_id": "COM-18.a",
             "child_label": "Does the organisation have a known process for raising concerns about safety, misconduct or inappropriate treatment during its activities?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1935,7 +2005,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-19",
@@ -2029,7 +2101,9 @@
             "child_field_id": "COM-19.a",
             "child_label": "Which areas should the organisation and VDC consider for improved coordination or support?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2053,7 +2127,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "COM-20",
@@ -2102,7 +2178,9 @@
             "child_field_id": "COM-20.a",
             "child_label": "What practical suggestion would help the organisation contribute to community development?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2126,7 +2204,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     }
   ],
   "logic_rules": [
@@ -2303,8 +2383,30 @@
     "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation"
   },
   "answer_state_policy": {
-    "question_answer_states": [],
-    "interview_lifecycle_states": [],
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_available_from_source"
+    ],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
     "evidence_states": [
       "authorised_respondent_self_report",
       "vdc_appointment_or_resolution_record",
@@ -2315,9 +2417,28 @@
     ],
     "dimensions_not_defined_in_source": [
       "question_answer_states",
-      "interview_lifecycle_states"
+      "interview_lifecycle_states",
+      "logic_eligibility_states",
+      "data_quality_states"
     ],
     "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
-    "status": "mapped_from_existing_states_pending_review"
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version"
+    ],
+    "state_sources": {
+      "question_answer_states": "shared_contract_default_pending_instrument_review",
+      "interview_lifecycle_states": "shared_contract_default_pending_instrument_review",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "instrument_schema",
+      "data_quality_states": "shared_contract_default"
+    }
   }
 }
