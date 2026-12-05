@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-The interim app now loads `interim-app/db.js`, which creates a browser IndexedDB database named `torro-bah-interim-records` at schema version 1.
+The interim app now loads `interim-app/db.js`, which creates a browser IndexedDB database named `torro-bah-interim-records` at schema version 2.
 
 The initial object stores cover:
 - Members, officer appointments and committees
@@ -40,7 +40,7 @@ This is a browser-local data foundation, not a secure multi-user database.
 Run these checks in a clean test browser profile after serving the app over localhost or HTTPS:
 
 1. Open the app and confirm the developer console has no script or IndexedDB errors.
-2. In the console, run `await TBRecords.status()`; confirm version 1, expected stores, `mode: "local-only"`, `encrypted: false`, and `syncEnabled: false`.
+2. In the console, run `await TBRecords.status()`; confirm version 2, expected stores, `mode: "local-only"`, `encrypted: false`, and `syncEnabled: false`.
 3. Add a clearly synthetic member record with `await TBRecords.addRecord("members", {displayName:"SYNTHETIC TEST ONLY", vdcId:"TB-TEST"})`.
 4. Fetch it by ID with `await TBRecords.getRecord("members", id)`; verify the record is returned.
 5. List it with `await TBRecords.listRecords("members", {vdcId:"TB-TEST"})`.
@@ -216,3 +216,10 @@ Audit limitations remain important: the browser-local audit store is not tamper-
 Both encrypted-backup preview validation and the database restore boundary now validate system metadata on schema-backed records: parseable creation/update timestamps, update time not preceding creation time, a nonblank bounded internal status, `localOnly: true`, and a string VDC identifier when present. Where a register reference exists, it must match that register's prefix/year/six-digit format and must be unique within that register. Missing references remain allowed for older local records created before automatic numbering was introduced; newly created records receive references.
 
 The browser integration harness now includes restore rejection cases for duplicate register references and malformed update timestamps. These checks have not yet been executed in a real browser. This is local-file consistency validation, not authentication or proof that a record's status is authorised.
+
+
+## Non-destructive IndexedDB upgrade — 2026-12-05
+
+The local database schema version is now 2. The version-2 upgrade is additive: it keeps existing object stores and their records, creates any missing registers, and adds any missing non-unique lookup indexes (vdcId, status, createdAt, updatedAt, reference). It does not delete or recreate existing stores. The PWA shell cache was advanced to v8 so clients do not keep using a cached pre-migration database module.
+
+The browser integration harness now seeds a synthetic version-1 database containing a legacy member record and an intentionally incomplete index set, then opens the current app and checks that the database upgrades to version 2, retains the legacy record, creates all 30 registers and repairs the expected indexes. This is a committed test case only; the browser runtime remains unexecuted in this environment. Future structural changes must use explicit, versioned, additive migrations. Never drop/recreate a register to change its structure.
