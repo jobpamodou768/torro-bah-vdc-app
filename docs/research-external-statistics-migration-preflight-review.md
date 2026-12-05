@@ -270,3 +270,10 @@ The draft geography evidence archive and review register design is documented at
 `docs/research-external-statistics-geography-evidence-archive-and-review-register.md`.
 
 It adds no database objects and does not change the 17-table target inventory. No archive service has been provisioned and no source files have been ingested. Governance, licence, security, retention and source-approval controls remain unresolved. **Migration readiness remains NOT READY.**
+
+
+## Additional GOV-05 adversarial archive review
+
+The documentation-only review `docs/research-external-statistics-geography-evidence-archive-adversarial-review.md` records 25 proposed, **NOT EXECUTED** scenarios. It identifies critical/high gaps in legal-conflict escalation, licence-change response, hostile GIS intake, restricted-data exposure response, approval/quorum governance, tenant/shared-catalogue isolation, crosswalk enforcement, historical reproducibility, backup/restore and approval-bypass resistance.
+
+These findings add acceptance work; they do not add or remove database objects. The 17-table target inventory is unchanged. No SQL was executed, no archive was provisioned, no source files were ingested, and no RLS/RPC/grant/permission or hosted Supabase change occurred. Migration readiness remains **NOT READY**.
