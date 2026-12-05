@@ -88,8 +88,8 @@
       "label": "Respondent authority",
       "source_format": "question_section",
       "section": "A",
-      "response_type": "single_choice",
-      "required": true,
+      "response_type": "none",
+      "required": false,
       "options": [],
       "sub_items": [
         {
@@ -166,14 +166,7 @@
         "source_section_id": "COM-01",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -181,7 +174,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": true,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-02",
@@ -189,8 +187,8 @@
       "label": "Consent to provide organisational information",
       "source_format": "question_section",
       "section": "A",
-      "response_type": "single_choice",
-      "required": true,
+      "response_type": "none",
+      "required": false,
       "options": [],
       "sub_items": [
         {
@@ -255,14 +253,7 @@
         "source_section_id": "COM-02",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -270,7 +261,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": true,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-03",
@@ -356,8 +352,8 @@
       "label": "Organisation category",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "single_choice",
-      "required": true,
+      "response_type": "none",
+      "required": false,
       "options": [],
       "sub_items": [
         {
@@ -470,14 +466,7 @@
         "source_section_id": "COM-04",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -485,7 +474,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": true,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-05",
@@ -493,7 +487,7 @@
       "label": "VDC recognition or relationship",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -575,14 +569,7 @@
         "source_section_id": "COM-05",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -590,7 +577,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-06",
@@ -598,7 +590,7 @@
       "label": "Main purpose and activities",
       "source_format": "question_section",
       "section": "C",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -696,14 +688,7 @@
         "source_section_id": "COM-06",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -711,7 +696,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-07",
@@ -719,7 +709,7 @@
       "label": "Operating status",
       "source_format": "question_section",
       "section": "C",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -801,14 +791,7 @@
         "source_section_id": "COM-07",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -816,7 +799,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-08",
@@ -824,7 +812,7 @@
       "label": "Area of work",
       "source_format": "question_section",
       "section": "C",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -907,14 +895,7 @@
         "source_section_id": "COM-08",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -922,7 +903,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-09",
@@ -930,7 +916,7 @@
       "label": "Aggregate membership or participation range",
       "source_format": "question_section",
       "section": "C",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1016,14 +1002,7 @@
         "source_section_id": "COM-09",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1031,7 +1010,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-10",
@@ -1039,7 +1023,7 @@
       "label": "Governance arrangements",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1117,14 +1101,7 @@
         "source_section_id": "COM-10",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1132,7 +1109,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-11",
@@ -1140,7 +1122,7 @@
       "label": "Leadership continuity and accountability",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1218,14 +1200,7 @@
         "source_section_id": "COM-11",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1233,7 +1208,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-12",
@@ -1241,7 +1221,7 @@
       "label": "Meetings and communication",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1323,14 +1303,7 @@
         "source_section_id": "COM-12",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1338,7 +1311,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-13",
@@ -1346,7 +1324,7 @@
       "label": "Coordination with the VDC and other groups",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1424,14 +1402,7 @@
         "source_section_id": "COM-13",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1439,7 +1410,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-14",
@@ -1447,7 +1423,7 @@
       "label": "Partnerships and external relationships",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1534,14 +1510,7 @@
         "source_section_id": "COM-14",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1549,7 +1518,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-15",
@@ -1557,7 +1531,7 @@
       "label": "Services and community contribution",
       "source_format": "question_section",
       "section": "E",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1652,14 +1626,7 @@
         "source_section_id": "COM-15",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1667,7 +1634,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-16",
@@ -1675,7 +1647,7 @@
       "label": "Resources and operational constraints",
       "source_format": "question_section",
       "section": "E",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1774,14 +1746,7 @@
         "source_section_id": "COM-16",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1789,7 +1754,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-17",
@@ -1797,7 +1767,7 @@
       "label": "Inclusion and accessibility",
       "source_format": "question_section",
       "section": "F",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1891,14 +1861,7 @@
         "source_section_id": "COM-17",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1906,7 +1869,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-18",
@@ -1914,7 +1882,7 @@
       "label": "Safeguarding and safe participation arrangements",
       "source_format": "question_section",
       "section": "F",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1992,14 +1960,7 @@
         "source_section_id": "COM-18",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -2007,7 +1968,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-19",
@@ -2015,7 +1981,7 @@
       "label": "Organisational priorities",
       "source_format": "question_section",
       "section": "G",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -2114,14 +2080,7 @@
         "source_section_id": "COM-19",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -2129,7 +2088,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "COM-20",
