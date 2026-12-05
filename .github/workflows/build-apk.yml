@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/research-device-held-encryption-adr
+      - fix/android-emulator-kvm-startup
   pull_request:
     branches:
       - feature/research-community-intelligence-foundation
