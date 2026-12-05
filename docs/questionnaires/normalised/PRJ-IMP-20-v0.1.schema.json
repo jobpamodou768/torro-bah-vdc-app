@@ -145,7 +145,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -200,7 +199,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -255,7 +253,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -293,7 +290,6 @@
           "options": [],
           "max_length": 700,
           "no_personal_or_confidential_narratives": true,
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -360,7 +356,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -431,7 +426,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -469,7 +463,6 @@
           "options": [],
           "max_length": 700,
           "no_personal_or_confidential_narratives": true,
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -507,7 +500,6 @@
           "options": [],
           "max_length": 700,
           "no_personal_or_confidential_narratives": true,
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -573,7 +565,6 @@
             "responsible_role",
             "limitations"
           ],
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -711,7 +702,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "status_dimensions": [
             "planned",
             "approved",
@@ -785,7 +775,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -829,7 +818,6 @@
           "response_type": "structured_value",
           "required": false,
           "options": [],
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -906,7 +894,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -942,7 +929,6 @@
           "response_type": "structured_value",
           "required": false,
           "options": [],
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -1017,7 +1003,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -1100,7 +1085,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -1171,7 +1155,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -1258,7 +1241,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
@@ -1349,7 +1331,6 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "do_not_infer_zero": true,
           "monetary_values_require": [
             "amount",
             "currency",
