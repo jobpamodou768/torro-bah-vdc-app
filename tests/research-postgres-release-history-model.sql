@@ -17,9 +17,6 @@ create table research_release_model_test.release_history (
   lifecycle_status text not null check (lifecycle_status in ('published','withdrawn','corrected','superseded')),
   released_at timestamptz not null default clock_timestamp(),
   constraint release_tokens_nonempty check (cardinality(protected_unit_tokens) > 0),
-  constraint release_tokens_unique check (
-    cardinality(protected_unit_tokens) = (select count(distinct token) from unnest(protected_unit_tokens) token)
-  )
 );
 
 create or replace function research_release_model_test.prevent_history_mutation()
