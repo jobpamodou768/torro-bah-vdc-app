@@ -146,12 +146,7 @@
       ],
       "sensitivity": "internal",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-01",
