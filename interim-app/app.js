@@ -511,7 +511,7 @@ function buildBackupControls() {
       }
       pendingSerialized = serialized;
       const nonempty = Object.entries(summary.counts).filter(([,count]) => count > 0).map(([name,count]) => name + ": " + count).join(", ");
-      restoreFeedback.textContent = "Backup verified. " + summary.totalRecords + " total record(s). " + (nonempty || "No records in the backup.") + ". Export date: " + (summary.exportedAt || "unknown") + ". Preview only; nothing has been restored.";
+      restoreFeedback.textContent = "Backup decrypted and structurally validated. " + summary.totalRecords + " total record(s). " + (nonempty || "No records in the backup.") + ". Export date: " + (summary.exportedAt || "unknown") + ". Counts only; no record field values are displayed. Preview only; nothing has been restored.";
       restoreButton.disabled = false;
     } catch (error) { restoreFeedback.textContent = error.message; }
     finally { previewButton.disabled = false; }
