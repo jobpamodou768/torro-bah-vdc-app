@@ -9,10 +9,10 @@
   "collection_authorised": false,
   "sensitivity": "moderate_to_high",
   "default_policy": "household_self_report_and_public_asset_observation_separated; no water_safety_certification",
-  "collection_units": {
-    "household": "Adult respondent living in or authorised by the household",
-    "public_asset": "Separately authorised adult enumerator using approved public asset observation checklist"
-  },
+  "collection_units": [
+    "Adult respondent living in or authorised by the household",
+    "Separately authorised adult enumerator using approved public asset observation checklist"
+  ],
   "respondent_eligibility": {
     "adult_only": true,
     "minimum_age": 18,
