@@ -2618,7 +2618,7 @@
       "question_answer_states": "instrument_schema",
       "interview_lifecycle_states": "shared_contract_default_pending_instrument_review",
       "logic_eligibility_states": "shared_contract_default",
-      "evidence_states": "shared_contract_default_plus_reclassified_instrument_state",
+      "evidence_states": "instrument_schema_plus_reclassified_instrument_state",
       "data_quality_states": "shared_contract_default_plus_reclassified_instrument_state"
     },
     "reclassified_source_states": [
