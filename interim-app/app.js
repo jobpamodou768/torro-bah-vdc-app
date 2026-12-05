@@ -83,6 +83,72 @@ async function renderRecords(storeName, schema) {
   }
 }
 
+function buildBackupControls() {
+  let pendingSerialized = null;
+  const wrap = element("div", "backup-workspace");
+  const exportSection = element("section", "backup-section");
+  exportSection.append(element("h3", "subheading", "Create encrypted backup"));
+  exportSection.append(element("p", "muted", "The backup file is encrypted with a passphrase you choose. The app does not store or recover that passphrase. Keep the file and passphrase separately."));
+  const exportPass = element("input", "field-control");
+  exportPass.type = "password"; exportPass.autocomplete = "new-password"; exportPass.placeholder = "Backup passphrase (at least 12 characters)";
+  const confirmPass = element("input", "field-control");
+  confirmPass.type = "password"; confirmPass.autocomplete = "new-password"; confirmPass.placeholder = "Confirm backup passphrase";
+  const exportButton = element("button", "primary-button", "Create and download encrypted backup");
+  const exportFeedback = element("p", "form-feedback"); exportFeedback.setAttribute("aria-live", "polite");
+  exportSection.append(exportPass, confirmPass, exportButton, exportFeedback);
+  exportButton.addEventListener("click", async () => {
+    exportButton.disabled = true; exportFeedback.textContent = "Encrypting local records…";
+    try {
+      if (exportPass.value !== confirmPass.value) throw new Error("The two passphrases do not match.");
+      const serialized = await TBBackup.createEncryptedBackup(exportPass.value);
+      const blob = new Blob([serialized], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = element("a");
+      link.href = url; link.download = "torro-bah-vdc-encrypted-backup-" + new Date().toISOString().slice(0,10) + ".tbvdcbackup";
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      exportFeedback.textContent = "Encrypted backup created. Store the file safely and keep its passphrase separate.";
+      exportPass.value = ""; confirmPass.value = "";
+    } catch (error) { exportFeedback.textContent = error.message; }
+    finally { exportButton.disabled = false; }
+  });
+  const restoreSection = element("section", "backup-section");
+  restoreSection.append(element("h3", "subheading", "Preview and restore a backup"));
+  restoreSection.append(element("p", "muted", "Select a backup file and enter its passphrase. Preview decrypts and checks the file without changing local records. Restore is allowed only when every local register on this device is empty."));
+  const file = element("input", "field-control"); file.type = "file"; file.accept = ".tbvdcbackup,.json,application/json";
+  const importPass = element("input", "field-control"); importPass.type = "password"; importPass.autocomplete = "current-password"; importPass.placeholder = "Backup passphrase";
+  const previewButton = element("button", "secondary-button", "Decrypt and preview backup");
+  const restoreButton = element("button", "primary-button", "Restore into empty device"); restoreButton.disabled = true;
+  const restoreFeedback = element("p", "form-feedback"); restoreFeedback.setAttribute("aria-live", "polite");
+  restoreSection.append(file, importPass, previewButton, restoreButton, restoreFeedback);
+  previewButton.addEventListener("click", async () => {
+    previewButton.disabled = true; restoreButton.disabled = true; pendingSerialized = null;
+    restoreFeedback.textContent = "Decrypting and checking backup…";
+    try {
+      if (!file.files || !file.files[0]) throw new Error("Choose a backup file first.");
+      const serialized = await file.files[0].text();
+      const summary = await TBBackup.previewEncryptedBackup(serialized, importPass.value);
+      pendingSerialized = serialized;
+      const nonempty = Object.entries(summary.counts).filter(([,count]) => count > 0).map(([name,count]) => name + ": " + count).join(", ");
+      restoreFeedback.textContent = "Backup verified. " + summary.totalRecords + " total record(s). " + (nonempty || "No records in the backup.") + ". Export date: " + (summary.exportedAt || "unknown") + ". Preview only; nothing has been restored.";
+      restoreButton.disabled = false;
+    } catch (error) { restoreFeedback.textContent = error.message; }
+    finally { previewButton.disabled = false; }
+  });
+  restoreButton.addEventListener("click", async () => {
+    if (!pendingSerialized) return;
+    if (!window.confirm("Restore these records only if this browser/device is empty? Existing local records will not be overwritten.")) return;
+    restoreButton.disabled = true; restoreFeedback.textContent = "Restoring records…";
+    try {
+      const result = await TBBackup.restoreEncryptedBackup(pendingSerialized, importPass.value);
+      restoreFeedback.textContent = "Restore complete: " + result.restoredRecords + " record(s) across " + result.restoredStores + " registers.";
+      pendingSerialized = null; importPass.value = ""; file.value = "";
+    } catch (error) { restoreFeedback.textContent = error.message; restoreButton.disabled = false; }
+  });
+  wrap.append(exportSection, restoreSection);
+  return wrap;
+}
+
 async function showModule(key) {
   const detail = moduleInfo[key];
   if (!detail) return;
@@ -95,6 +161,11 @@ async function showModule(key) {
   description.textContent = detail[1];
   formHost.replaceChildren();
   listHost.replaceChildren();
+
+  if (key === "backup") {
+    formHost.append(buildBackupControls());
+    return;
+  }
 
   if (key === "dashboard") {
     try {
