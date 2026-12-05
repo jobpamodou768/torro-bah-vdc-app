@@ -274,7 +274,7 @@ const REPORT_GROUPS = [
   ["Meetings & attendance", ["meetings", "agendaItems", "attendance", "minutes"]],
   ["Decisions & actions", ["resolutions", "actionItems", "recordCorrections"]],
   ["Correspondence", ["correspondence"]],
-  ["Document register", ["documents", "documentVersions"]],
+  ["Documents & evidence", ["documents", "documentVersions", "evidenceLinks"]],
   ["Projects & activities", ["projects", "projectMilestones", "activities", "progressUpdates"]],
   ["Assets & property", ["assets", "assetMovements", "assetMaintenance"]],
   ["Visitors & stakeholders", ["visitors", "stakeholders", "engagements"]]
@@ -283,7 +283,7 @@ const REPORT_LABELS = {
   members: "Members", officerAppointments: "Officer appointments", committees: "Committees",
   meetings: "Meetings", agendaItems: "Agenda items", attendance: "Attendance", minutes: "Minutes",
   resolutions: "Resolutions", actionItems: "Action items", recordCorrections: "Correction proposals", correspondence: "Correspondence",
-  documents: "Documents", documentVersions: "Document versions", projects: "Projects",
+  documents: "Documents", documentVersions: "Document versions", evidenceLinks: "Evidence references", projects: "Projects",
   projectMilestones: "Project milestones", activities: "Activities", progressUpdates: "Progress updates",
   assets: "Assets", assetMovements: "Asset movements", assetMaintenance: "Asset maintenance",
   visitors: "Visitor records", stakeholders: "Stakeholders", engagements: "Engagements"
