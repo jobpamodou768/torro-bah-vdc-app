@@ -132,6 +132,55 @@
     all.sort((a,b) => String(b.occurredAt || "").localeCompare(String(a.occurredAt || "")));
     return all.slice(0, Math.max(1, Number(limit)));
   }
+  async function exportSnapshot() {
+    const db = await openDatabase();
+    const tx = db.transaction(STORES, "readonly");
+    const records = {};
+    await Promise.all(STORES.map(async (name) => {
+      records[name] = await requestResult(tx.objectStore(name).getAll());
+    }));
+    return { format: "torro-bah-vdc-local-backup", version: 1, exportedAt: new Date().toISOString(), databaseVersion: DB_VERSION, stores: records };
+  }
+  async function restoreSnapshot(snapshot) {
+    if (!snapshot || snapshot.format !== "torro-bah-vdc-local-backup" || snapshot.version !== 1 || !snapshot.stores || typeof snapshot.stores !== "object") {
+      throw new Error("Backup contents are not a supported Torro Bah VDC snapshot.");
+    }
+    const keys = Object.keys(snapshot.stores).sort();
+    const expected = STORES.slice().sort();
+    if (keys.length !== expected.length || keys.some((key, index) => key !== expected[index])) {
+      throw new Error("Backup register list does not match this app version.");
+    }
+    for (const name of STORES) {
+      if (!Array.isArray(snapshot.stores[name])) throw new Error("Backup register is missing or malformed: " + name);
+      const seen = new Set();
+      for (const record of snapshot.stores[name]) {
+        if (!record || typeof record !== "object" || typeof record.id !== "string" || !record.id) throw new Error("Backup contains a record without a valid ID in " + name);
+        if (seen.has(record.id)) throw new Error("Backup contains duplicate record IDs in " + name);
+        seen.add(record.id);
+      }
+    }
+    const db = await openDatabase();
+    const tx = db.transaction(STORES, "readwrite");
+    const done = transactionDone(tx);
+    try {
+      const counts = await Promise.all(STORES.map(name => requestResult(tx.objectStore(name).count())));
+      if (counts.some(count => count > 0)) {
+        tx.abort();
+        await done.catch(() => {});
+        throw new Error("Restore stopped: this device already contains local records. Export them first and use an empty browser profile/device for restoration. Existing data has not been overwritten.");
+      }
+      for (const name of STORES) {
+        const store = tx.objectStore(name);
+        for (const record of snapshot.stores[name]) store.add(record);
+      }
+      await done;
+      return { restoredStores: STORES.length, restoredRecords: STORES.reduce((sum, name) => sum + snapshot.stores[name].length, 0) };
+    } catch (error) {
+      try { tx.abort(); } catch (_) {}
+      await done.catch(() => {});
+      throw error;
+    }
+  }
   async function databaseStatus() {
     const db = await openDatabase();
     return { name: DB_NAME, version: db.version, stores: Array.from(db.objectStoreNames), mode: "local-only", encrypted: false, syncEnabled: false };
@@ -144,6 +193,8 @@
     getRecord,
     listRecords,
     updateDraft,
-    listAuditEvents
+    listAuditEvents,
+    exportSnapshot,
+    restoreSnapshot
   });
 })();
