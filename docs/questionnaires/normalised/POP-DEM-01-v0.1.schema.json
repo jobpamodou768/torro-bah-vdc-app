@@ -2016,5 +2016,14 @@
     ],
     "fieldwork_authorised": false,
     "mapping_status": "legacy_release_rules_preserved_pending_review"
+  },
+  "logic_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 3,
+    "representation": "legacy_cross_field_validation_objects",
+    "review_status": "pending_canonical_rule_normalisation",
+    "reference_audit_status": "source_item_references_checked_no_unresolved_item_ids",
+    "unresolved_source_item_references": [],
+    "reason": "Draft rule objects have not yet been normalised against the approved canonical operator set, dependency graph and server-side execution contract."
   }
 }
