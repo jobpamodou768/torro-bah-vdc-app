@@ -239,3 +239,8 @@ The shared contract and cross-instrument regression tests now enforce the schema
 All 20 schemas now expose `validation_rules_status` with both `execution_enabled: false` and `server_side_enforcement_enabled: false`. The current set contains 260 validation statements or legacy validation mappings. They remain draft requirements, not executable validators.
 
 Before any use, these requirements must be converted into canonical field-level type/range/option/conditional rules, stable non-sensitive error codes, version checks and authoritative server-side validation. The shared contract and regression test enforce that no draft validator can be treated as active.
+
+
+### Verification result for the harmonised schema and regression suite
+
+Pull-request workflow run `47533960198` passed all three jobs: static security/contract tests, PostgreSQL runtime checks and Supabase Auth/RLS integration. The static job reported 142 tests passed and zero failures. The most recent commit after that successful run changes only this review documentation; its corresponding workflow is being checked separately. No production database or fieldwork activation was performed.
