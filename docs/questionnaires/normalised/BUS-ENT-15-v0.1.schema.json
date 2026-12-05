@@ -1,0 +1,1268 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "BUS-ENT-15",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "sensitivity": "high_commercial_confidentiality",
+  "collection_units": [
+    "voluntary_adult_enterprise_operator_self_report",
+    "separately_authorised_non_personal_business_environment_or_programme_summary",
+    "authorised_aggregate_programme_record"
+  ],
+  "respondent_eligibility": {
+    "minimum_age": 18,
+    "direct_knowledge_of_enterprise_required": true,
+    "authorised_speaker_allowed_only_for_enterprise_facts": true,
+    "key_informant_must_be_authorised_adult": true,
+    "consent_required": true,
+    "no_direct_minor_interviews": true,
+    "stop_if_eligibility_or_authority_uncertain": true,
+    "voluntary_skip_pause_withdrawal": true
+  },
+  "pathways": [
+    {
+      "id": "adult_enterprise_self_report",
+      "scope": "adult respondent with direct knowledge reports broad non-confidential enterprise facts",
+      "consent_required": true,
+      "separate_denominator": true
+    },
+    {
+      "id": "authorised_business_environment_programme_summary",
+      "scope": "non-personal public/community service and programme facts only",
+      "authority_required": true,
+      "separate_denominator": true
+    },
+    {
+      "id": "authorised_aggregate_programme_record",
+      "scope": "approved aggregate data with count unit, period and evidence status",
+      "source_authority_required": true,
+      "separate_denominator": true
+    }
+  ],
+  "answer_states": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_assessed",
+    "not_authorised_to_share",
+    "missing_collection_error",
+    "withdrawn"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Pathway, eligibility and consent",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "B",
+      "title": "Enterprise activity and operating context",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "C",
+      "title": "Operating constraints, markets and business support",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "D",
+      "title": "Cooperation and procurement",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "E",
+      "title": "Programme information and priorities",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    }
+  ],
+  "items": [
+    {
+      "id": "BUS-01",
+      "source_item_id": "BUS-01",
+      "label": "Interview pathway and eligibility",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-01.a",
+          "source_item_id": "BUS-01",
+          "label": "Which approved collection pathway applies?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "adult_enterprise_self_report",
+              "label": "adult enterprise self report"
+            },
+            {
+              "value": "authorised_business_environment_programme_summary",
+              "label": "authorised business environment programme summary"
+            },
+            {
+              "value": "not_eligible",
+              "label": "not eligible"
+            },
+            {
+              "value": "declined",
+              "label": "declined"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-01",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-02",
+      "source_item_id": "BUS-02",
+      "label": "Information and consent",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-02.a",
+          "source_item_id": "BUS-02",
+          "label": "Has the respondent received the approved explanation and voluntarily agreed to participate?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "consented",
+              "label": "consented"
+            },
+            {
+              "value": "declined",
+              "label": "declined"
+            },
+            {
+              "value": "withdrawn",
+              "label": "withdrawn"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-02",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-03",
+      "source_item_id": "BUS-03",
+      "label": "Broad enterprise activity",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-03.a",
+          "source_item_id": "BUS-03",
+          "label": "Which broad type best describes the enterprise activity you wish to report?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "locally_reviewed_vdc_approved_versioned_categories",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": 3
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-03",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-04",
+      "source_item_id": "BUS-04",
+      "label": "Enterprise operating status",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-04.a",
+          "source_item_id": "BUS-04",
+          "label": "Which broad description best reflects the activity during the approved reference period?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "currently_operating",
+              "label": "currently operating"
+            },
+            {
+              "value": "seasonal_or_periodic",
+              "label": "seasonal or periodic"
+            },
+            {
+              "value": "temporarily_paused",
+              "label": "temporarily paused"
+            },
+            {
+              "value": "recently_started",
+              "label": "recently started"
+            },
+            {
+              "value": "planned_not_yet_operating",
+              "label": "planned not yet operating"
+            },
+            {
+              "value": "ceased_during_reference_period",
+              "label": "ceased during reference period"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-04",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-05",
+      "source_item_id": "BUS-05",
+      "label": "Business establishment and operating arrangement",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-05.a",
+          "source_item_id": "BUS-05",
+          "label": "Which broad arrangement best describes where the activity is carried out?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "market_shop_commercial_premises",
+              "label": "market shop commercial premises"
+            },
+            {
+              "value": "workshop",
+              "label": "workshop"
+            },
+            {
+              "value": "home_based",
+              "label": "home based"
+            },
+            {
+              "value": "mobile_itinerant",
+              "label": "mobile itinerant"
+            },
+            {
+              "value": "farm_or_production_site",
+              "label": "farm or production site"
+            },
+            {
+              "value": "online_digital",
+              "label": "online digital"
+            },
+            {
+              "value": "shared_cooperative_space",
+              "label": "shared cooperative space"
+            },
+            {
+              "value": "other",
+              "label": "other"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-05",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-06",
+      "source_item_id": "BUS-06",
+      "label": "Broad enterprise scale",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-06.a",
+          "source_item_id": "BUS-06",
+          "label": "Which locally approved broad size band best describes the enterprise's current operating scale?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_non_financial_scale_measure_and_bands",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-06",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-07",
+      "source_item_id": "BUS-07",
+      "label": "Business start-up and development stage",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-07.a",
+          "source_item_id": "BUS-07",
+          "label": "What type of support, if any, was most important when the enterprise started or was being developed?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "skills_training",
+              "label": "skills training"
+            },
+            {
+              "value": "mentoring",
+              "label": "mentoring"
+            },
+            {
+              "value": "tools_equipment",
+              "label": "tools equipment"
+            },
+            {
+              "value": "workspace",
+              "label": "workspace"
+            },
+            {
+              "value": "market_information",
+              "label": "market information"
+            },
+            {
+              "value": "supplier_access",
+              "label": "supplier access"
+            },
+            {
+              "value": "finance_information",
+              "label": "finance information"
+            },
+            {
+              "value": "registration_licensing_guidance",
+              "label": "registration licensing guidance"
+            },
+            {
+              "value": "family_community_support",
+              "label": "family community support"
+            },
+            {
+              "value": "other",
+              "label": "other"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-07",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-08",
+      "source_item_id": "BUS-08",
+      "label": "Main operating constraints",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-08.a",
+          "source_item_id": "BUS-08",
+          "label": "Which broad constraints most affect the enterprise's ability to operate?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "input_cost_or_availability",
+              "label": "input cost or availability"
+            },
+            {
+              "value": "tools_equipment",
+              "label": "tools equipment"
+            },
+            {
+              "value": "electricity_energy",
+              "label": "electricity energy"
+            },
+            {
+              "value": "water",
+              "label": "water"
+            },
+            {
+              "value": "transport",
+              "label": "transport"
+            },
+            {
+              "value": "market_access",
+              "label": "market access"
+            },
+            {
+              "value": "customer_demand",
+              "label": "customer demand"
+            },
+            {
+              "value": "workspace",
+              "label": "workspace"
+            },
+            {
+              "value": "skills_staffing",
+              "label": "skills staffing"
+            },
+            {
+              "value": "digital_network_access",
+              "label": "digital network access"
+            },
+            {
+              "value": "information",
+              "label": "information"
+            },
+            {
+              "value": "seasonal_conditions",
+              "label": "seasonal conditions"
+            },
+            {
+              "value": "other",
+              "label": "other"
+            },
+            {
+              "value": "no_major_constraint_reported",
+              "label": "no major constraint reported"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "selection_limit": 3
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-08",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-09",
+      "source_item_id": "BUS-09",
+      "label": "Access to customers and markets",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-09.a",
+          "source_item_id": "BUS-09",
+          "label": "How would you describe access to suitable customers or markets?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "generally_good",
+              "label": "generally good"
+            },
+            {
+              "value": "some_access_with_barriers",
+              "label": "some access with barriers"
+            },
+            {
+              "value": "limited",
+              "label": "limited"
+            },
+            {
+              "value": "not_seeking_wider_markets",
+              "label": "not seeking wider markets"
+            },
+            {
+              "value": "not_sure",
+              "label": "not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-09",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-10",
+      "source_item_id": "BUS-10",
+      "label": "Supplier and input access",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-10.a",
+          "source_item_id": "BUS-10",
+          "label": "Are suitable materials, stock, equipment or other inputs reasonably accessible?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "generally_accessible",
+              "label": "generally accessible"
+            },
+            {
+              "value": "accessible_with_difficulty",
+              "label": "accessible with difficulty"
+            },
+            {
+              "value": "limited_availability",
+              "label": "limited availability"
+            },
+            {
+              "value": "seasonal_availability",
+              "label": "seasonal availability"
+            },
+            {
+              "value": "not_applicable",
+              "label": "not applicable"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-10",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-11",
+      "source_item_id": "BUS-11",
+      "label": "Workspace, facilities and utilities",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-11.a",
+          "source_item_id": "BUS-11",
+          "label": "Which public or shared facilities/services most affect the enterprise's ability to operate?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "workspace_market_facilities",
+              "label": "workspace market facilities"
+            },
+            {
+              "value": "roads_transport",
+              "label": "roads transport"
+            },
+            {
+              "value": "electricity",
+              "label": "electricity"
+            },
+            {
+              "value": "water",
+              "label": "water"
+            },
+            {
+              "value": "sanitation_waste_management",
+              "label": "sanitation waste management"
+            },
+            {
+              "value": "telecommunications_internet",
+              "label": "telecommunications internet"
+            },
+            {
+              "value": "storage",
+              "label": "storage"
+            },
+            {
+              "value": "accessibility",
+              "label": "accessibility"
+            },
+            {
+              "value": "other",
+              "label": "other"
+            },
+            {
+              "value": "no_issue_reported",
+              "label": "no issue reported"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "selection_limit": 3
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-11",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-12",
+      "source_item_id": "BUS-12",
+      "label": "Skills and business knowledge",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-12.a",
+          "source_item_id": "BUS-12",
+          "label": "Which broad skills or knowledge areas would be useful to the enterprise?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "technical_vocational_skills",
+              "label": "technical vocational skills"
+            },
+            {
+              "value": "bookkeeping_basics",
+              "label": "bookkeeping basics"
+            },
+            {
+              "value": "customer_service",
+              "label": "customer service"
+            },
+            {
+              "value": "marketing",
+              "label": "marketing"
+            },
+            {
+              "value": "digital_skills",
+              "label": "digital skills"
+            },
+            {
+              "value": "product_quality_packaging",
+              "label": "product quality packaging"
+            },
+            {
+              "value": "business_planning",
+              "label": "business planning"
+            },
+            {
+              "value": "procurement_tender_awareness",
+              "label": "procurement tender awareness"
+            },
+            {
+              "value": "safety_compliance_guidance",
+              "label": "safety compliance guidance"
+            },
+            {
+              "value": "other",
+              "label": "other"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "selection_limit": 3
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-12",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-13",
+      "source_item_id": "BUS-13",
+      "label": "Digital tools and information access",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-13.a",
+          "source_item_id": "BUS-13",
+          "label": "Does the enterprise have practical access to digital tools or information that it considers useful?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "adequate_access",
+              "label": "adequate access"
+            },
+            {
+              "value": "some_access_with_barriers",
+              "label": "some access with barriers"
+            },
+            {
+              "value": "limited_or_no_access",
+              "label": "limited or no access"
+            },
+            {
+              "value": "not_needed_for_current_activity",
+              "label": "not needed for current activity"
+            },
+            {
+              "value": "not_sure",
+              "label": "not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-13",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-14",
+      "source_item_id": "BUS-14",
+      "label": "Finance information and responsible access",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-14.a",
+          "source_item_id": "BUS-14",
+          "label": "Is reliable information available about lawful and appropriate finance options relevant to the enterprise?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "yes",
+              "label": "yes"
+            },
+            {
+              "value": "partly",
+              "label": "partly"
+            },
+            {
+              "value": "no",
+              "label": "no"
+            },
+            {
+              "value": "not_sure",
+              "label": "not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-14",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-15",
+      "source_item_id": "BUS-15",
+      "label": "Business registration and regulatory information",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-15.a",
+          "source_item_id": "BUS-15",
+          "label": "Is clear and accessible information available about relevant business registration, permits, standards or other formal requirements?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "yes",
+              "label": "yes"
+            },
+            {
+              "value": "partly",
+              "label": "partly"
+            },
+            {
+              "value": "no",
+              "label": "no"
+            },
+            {
+              "value": "not_sure",
+              "label": "not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-15",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-16",
+      "source_item_id": "BUS-16",
+      "label": "Cooperation and local value chains",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-16.a",
+          "source_item_id": "BUS-16",
+          "label": "Would voluntary cooperation with other enterprises, producers or community groups be useful?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "yes",
+              "label": "yes"
+            },
+            {
+              "value": "maybe",
+              "label": "maybe"
+            },
+            {
+              "value": "no",
+              "label": "no"
+            },
+            {
+              "value": "not_sure",
+              "label": "not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-16",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-17",
+      "source_item_id": "BUS-17",
+      "label": "Local procurement and supplier opportunities",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-17.a",
+          "source_item_id": "BUS-17",
+          "label": "Are there barriers that make it difficult for local enterprises to understand or access fair procurement opportunities?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "information_about_opportunities",
+              "label": "information about opportunities"
+            },
+            {
+              "value": "application_requirements",
+              "label": "application requirements"
+            },
+            {
+              "value": "documentation",
+              "label": "documentation"
+            },
+            {
+              "value": "scale_or_capacity",
+              "label": "scale or capacity"
+            },
+            {
+              "value": "quality_standards",
+              "label": "quality standards"
+            },
+            {
+              "value": "delivery_logistics",
+              "label": "delivery logistics"
+            },
+            {
+              "value": "payment_information",
+              "label": "payment information"
+            },
+            {
+              "value": "digital_access",
+              "label": "digital access"
+            },
+            {
+              "value": "no_barrier_reported",
+              "label": "no barrier reported"
+            },
+            {
+              "value": "not_sure",
+              "label": "not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "selection_limit": 3
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-17",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-18",
+      "source_item_id": "BUS-18",
+      "label": "Business support programmes (key-informant pathway)",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-18.a",
+          "source_item_id": "BUS-18",
+          "label": "Are business-support services or programmes currently available to enterprises in the community or nearby?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "documented_programme_available",
+              "label": "documented programme available"
+            },
+            {
+              "value": "reported_not_verified",
+              "label": "reported not verified"
+            },
+            {
+              "value": "none_known",
+              "label": "none known"
+            },
+            {
+              "value": "not_sure",
+              "label": "not sure"
+            },
+            {
+              "value": "not_authorised_to_share",
+              "label": "not authorised to share"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-18",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-19",
+      "source_item_id": "BUS-19",
+      "label": "Aggregate programme information (key-informant pathway)",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-19.a",
+          "source_item_id": "BUS-19",
+          "label": "Are authorised aggregate participation or service figures available?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "verified_aggregate_available",
+              "label": "verified aggregate available"
+            },
+            {
+              "value": "estimate_only",
+              "label": "estimate only"
+            },
+            {
+              "value": "unavailable",
+              "label": "unavailable"
+            },
+            {
+              "value": "not_authorised_to_share",
+              "label": "not authorised to share"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-19",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "BUS-20",
+      "source_item_id": "BUS-20",
+      "label": "Priorities and completion check",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "BUS-20.a",
+          "source_item_id": "BUS-20",
+          "label": "Which practical improvements should the VDC consider to strengthen a fair and responsible local business environment?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "locally_reviewed_vdc_approved_versioned_categories",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": 3
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+        "source_section_id": "BUS-20",
+        "registry_label_exact": true
+      }
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "BUS-LOG-01",
+      "when": "BUS-01.a is not eligible or declined",
+      "action": "stop_without_substantive_payload"
+    },
+    {
+      "id": "BUS-LOG-02",
+      "when": "BUS-02.a is not consented",
+      "action": "stop_and_save_no_substantive_interview_payload"
+    },
+    {
+      "id": "BUS-LOG-03",
+      "when": "BUS-01.a is authorised business environment or programme summary",
+      "action": "restrict_to_BUS-18_and_BUS-19_non_personal_authorised_fields"
+    },
+    {
+      "id": "BUS-LOG-04",
+      "when": "BUS-19.a is verified aggregate or estimate",
+      "action": "require_count_unit_period_source_type_and_verification_status"
+    }
+  ],
+  "validation_rules": [
+    "Adult respondents only; minimum age 18. No direct interviews with minors.",
+    "Path A requires direct knowledge of the enterprise activity. Path B requires documented authority to share non-personal programme/environment information.",
+    "No named business, worker, customer, supplier, competitor or beneficiary register.",
+    "Do not collect exact revenue, profit, turnover, margins, debts, bank balances, account numbers, loan accounts, tax returns, invoices, payroll, contracts, pricing strategies or trade secrets.",
+    "Do not collect personal names, phone numbers, email addresses, exact addresses, GPS, national IDs, tax IDs, licence numbers, passwords, device IDs or social-media handles.",
+    "Do not infer legal registration, ownership, profitability, solvency, creditworthiness, tax compliance, product safety or legal compliance.",
+    "No use for tax, licensing, inspection, credit scoring, procurement qualification/award, grants, loans, beneficiary selection or regulatory enforcement.",
+    "Keep self-report, key-informant summaries and official aggregate records separate with distinct evidence classes and denominators.",
+    "Do not treat service visits as unique enterprises or applications as approvals; require compatible denominators before calculating rates.",
+    "No confidential donor, supplier, customer, partner, competitor or regulatory records.",
+    "No personal sensitive matters, political affiliation, religion, ethnicity, union membership, criminal history, immigration status or health information.",
+    "A respondent may skip, pause or withdraw without penalty; no substantive data without consent.",
+    "No allegations investigation; refer any such matter to the competent authority outside this instrument.",
+    "Convenience samples must not be represented as all businesses in Torro Bah.",
+    "Scale bands require VDC-approved non-financial measure, thresholds, reference period and treatment of seasonal/unpaid/family workers.",
+    "Multiple-response selections must be counted as multiple responses, not exclusive categories.",
+    "Free text must be optional, short, moderated and de-identified; no raw publication."
+  ],
+  "privacy_controls": {
+    "no_minor_interviews": true,
+    "no_named_business_or_person_registers": true,
+    "no_personal_identifiers": true,
+    "no_exact_locations_or_gps": true,
+    "no_confidential_commercial_records": true,
+    "no_exact_financial_data_or_credentials": true,
+    "no_tax_or_licence_identifiers": true,
+    "no_customer_supplier_employee_lists": true,
+    "no_sensitive_personal_topics": true,
+    "no_unapproved_linkage_to_finance_procurement_membership_or_assets": true,
+    "no_legal_or_creditworthiness_inference": true,
+    "no_beneficiary_or_procurement_decision_use": true,
+    "role_and_purpose_limited_access": true,
+    "audited_access_required": true,
+    "retention_correction_withdrawal_and_deletion_policy_required": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true,
+    "free_text_optional_limited_moderated": true,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false,
+    "unprotected_exports_and_device_logs_prohibited": true
+  },
+  "reporting_controls": {
+    "separate_pathway_denominators_required": true,
+    "enterprise_definition_and_instrument_version_required": true,
+    "reference_period_sampling_and_coverage_required": true,
+    "evidence_class_and_source_type_required": true,
+    "scale_measure_and_worker_treatment_required_if_used": true,
+    "programme_count_units_distinguished": true,
+    "no_village_wide_generalisation_from_convenience_sample": true,
+    "no_turnover_profit_tax_employment_or_survival_estimates_from_this_instrument": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_reconstruction_review_required": true,
+    "no_raw_free_text_publication": true
+  },
+  "release_gates": {
+    "purpose_and_necessity_documented": true,
+    "enterprise_definition_and_adult_eligibility_approved": true,
+    "key_informant_authority_approved": true,
+    "consent_refusal_and_withdrawal_process_approved": true,
+    "local_categories_and_scale_measure_approved": true,
+    "reference_periods_and_sampling_method_approved": true,
+    "applicable_gambian_legal_privacy_commercial_confidentiality_and_ethics_review_completed": true,
+    "data_custodian_role_access_retention_correction_withdrawal_and_incident_rules_approved": true,
+    "programme_record_sharing_authorised": true,
+    "denominators_evidence_classes_and_disclosure_controls_approved": true,
+    "print_digital_parity_and_security_review_completed": true,
+    "offline_security_review_and_separate_authorisation_required": true,
+    "controlled_synthetic_or_separately_authorised_non_sensitive_pilot_required": true,
+    "formal_vdc_approval_of_exact_version_required": true,
+    "fieldwork_authorised": false
+  }
+}
