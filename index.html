@@ -155,6 +155,99 @@
       <p class="hint">Create a request for VDC expenditure, review its status, and record verification or approval decisions. The database enforces officer permissions and approval limits.</p>
       <div id="financeMessage" class="notice" role="status">Finance workspace is loading...</div>
 
+      <section id="financeAccountsSection" class="finance-accounts" aria-labelledby="financeAccountsTitle">
+        <h3 id="financeAccountsTitle">VDC bank accounts & cashbooks</h3>
+        <p class="hint">Each account or cashbook has its own currency. Only enabled VDC currencies can be selected. Opening balances are recorded in that account's currency.</p>
+        <div id="financeAccountsMessage" class="notice" role="status">Loading VDC accounts...</div>
+        <form id="bankAccountForm" class="record-form">
+          <div class="form-grid">
+          <div class="field full"><h4>Register a bank account</h4></div>
+          <div class="field"><label for="bankAccountName">Account label *</label><input id="bankAccountName" maxlength="120" required></div>
+          <div class="field"><label for="bankAccountBankName">Bank name *</label><input id="bankAccountBankName" maxlength="160" required></div>
+          <div class="field"><label for="bankAccountHolder">Account name at bank</label><input id="bankAccountHolder" maxlength="160"></div>
+          <div class="field"><label for="bankAccountNumber">Account number</label><input id="bankAccountNumber" maxlength="80" autocomplete="off"></div>
+          <div class="field"><label for="bankAccountCurrency">Currency *</label><select id="bankAccountCurrency" required></select></div>
+          <div class="field"><label for="bankAccountOpeningBalance">Opening balance *</label><input id="bankAccountOpeningBalance" type="number" min="0" step="0.01" value="0" required></div>
+          <div class="field"><label for="bankAccountOpeningDate">Opening date</label><input id="bankAccountOpeningDate" type="date"></div>
+          <div class="field full"><button type="submit" id="saveBankAccountBtn" class="secondary">Save bank account</button></div>
+          </div>
+        </form>
+        <h4>Register a cashbook</h4>
+        <form id="cashbookForm" class="record-form">
+          <div class="form-grid">
+            <div class="field"><label for="cashbookName">Cashbook name *</label><input id="cashbookName" maxlength="120" required></div>
+            <div class="field"><label for="cashbookPurpose">Purpose</label><input id="cashbookPurpose" maxlength="240"></div>
+            <div class="field"><label for="cashbookCurrency">Currency *</label><select id="cashbookCurrency" required></select></div>
+            <div class="field"><label for="cashbookOpeningBalance">Opening balance *</label><input id="cashbookOpeningBalance" type="number" min="0" step="0.01" value="0" required></div>
+            <div class="field"><label for="cashbookOpeningDate">Opening date</label><input id="cashbookOpeningDate" type="date"></div>
+          </div>
+          <div class="form-actions"><button type="submit" id="saveCashbookBtn" class="secondary">Save cashbook</button></div>
+        </form>
+        <h4>Registered bank accounts</h4>
+        <div id="bankAccountsList" class="records-list"></div>
+        <h4>Registered cashbooks</h4>
+        <div id="cashbooksList" class="records-list"></div>
+      </section>
+
+      <section id="financeTransactionsSection" class="finance-accounts" aria-labelledby="financeTransactionsTitle">
+        <h3 id="financeTransactionsTitle">Income & expenditure transactions</h3>
+        <p class="hint">Create an income or expenditure entry against a registered VDC bank account or cashbook. The entry remains pending until independently verified and approved. Only approved entries can be posted to the ledger.</p>
+        <div id="financeTransactionsMessage" class="notice" role="status">Loading financial transactions...</div>
+        <div id="financeTransactionEntrySection">
+        <form id="financialTransactionForm" class="record-form">
+          <div class="form-grid">
+            <div class="field"><label for="transactionType">Transaction type *</label>
+              <select id="transactionType" required><option value="income">Income received</option><option value="expense">Expenditure</option></select>
+            </div>
+            <div class="field"><label for="transactionSourceAccount">VDC account / cashbook *</label>
+              <select id="transactionSourceAccount" required><option value="">Loading accounts...</option></select>
+            </div>
+            <div class="field"><label for="transactionCurrencyDisplay">Account currency</label>
+              <input id="transactionCurrencyDisplay" readonly value="Select an account">
+            </div>
+            <div class="field"><label for="transactionAmount">Amount *</label>
+              <input id="transactionAmount" type="number" min="0.01" step="0.01" required>
+            </div>
+            <div class="field"><label for="transactionDate">Transaction date *</label>
+              <input id="transactionDate" type="date" required>
+            </div>
+            <div class="field"><label for="transactionReference">Receipt / voucher reference (optional)</label>
+              <input id="transactionReference" maxlength="120">
+            </div>
+            <div class="field full"><label for="transactionDescription">Description and purpose *</label>
+              <textarea id="transactionDescription" rows="3" maxlength="2000" required></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="reviewFinancialTransactionBtn" class="secondary">Review transaction</button>
+          </div>
+          <p class="hint">The full details will be shown for your confirmation before the transaction is submitted for verification.</p>
+        </form>
+
+        <h4>Transfer between VDC accounts</h4>
+        <p class="hint">Transfers require two different active accounts. Cross-currency transfers use a previously recorded, effective VDC exchange rate and preserve the exact rate snapshot.</p>
+        <div id="financeTransferMessage" class="notice" role="status">Transfers require registered accounts and recorded exchange rates.</div>
+        <form id="financialTransferForm" class="record-form">
+          <div class="form-grid">
+            <div class="field"><label for="transferSourceAccount">From account *</label><select id="transferSourceAccount" required></select></div>
+            <div class="field"><label for="transferDestinationAccount">To account *</label><select id="transferDestinationAccount" required></select></div>
+            <div class="field"><label for="transferSourceAmount">Amount to transfer *</label><input id="transferSourceAmount" type="number" min="0.01" step="0.01" required></div>
+            <div class="field"><label for="transferDate">Transfer date *</label><input id="transferDate" type="date" required></div>
+            <div class="field full"><label for="transferRateSelect">Recorded exchange rate *</label><select id="transferRateSelect" required disabled><option value="">Choose source and destination accounts first</option></select></div>
+            <div class="field"><label for="transferDestinationAmount">Destination amount</label><input id="transferDestinationAmount" readonly></div>
+            <div class="field"><label for="transferRateSnapshot">Rate snapshot</label><input id="transferRateSnapshot" readonly></div>
+            <div class="field"><label for="transferReference">Transfer reference (optional)</label><input id="transferReference" maxlength="120"></div>
+            <div class="field full"><label for="transferDescription">Transfer purpose / explanation *</label><textarea id="transferDescription" rows="3" maxlength="2000" required></textarea></div>
+          </div>
+          <div class="form-actions"><button type="button" id="reviewFinancialTransferBtn" class="secondary">Review transfer</button></div>
+        </form>
+        </div>
+        <h4>Transaction register</h4>
+        <div id="financeTransactionsList" class="records-list"></div>
+        <h4>Transaction action receipts</h4>
+        <div id="financeTransactionReceiptsList" class="records-list"></div>
+      </section>
+      <div id="paymentRequestEntrySection">
       <h3>New payment request</h3>
       <form id="paymentRequestForm" class="record-form">
         <div class="form-grid">
@@ -167,7 +260,13 @@
             <textarea id="paymentRequestPurpose" required></textarea>
           </div>
           <div class="field">
-            <label for="paymentRequestAmount">Amount (GMD) *</label>
+            <label for="paymentRequestCurrency">Currency *</label>
+            <select id="paymentRequestCurrency" required>
+              <option value="">Loading enabled currencies...</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="paymentRequestAmount">Amount *</label>
             <input id="paymentRequestAmount" type="number" min="0.01" step="0.01" required>
           </div>
           <div class="field">
@@ -180,19 +279,62 @@
           </div>
         </div>
         <div class="form-actions">
+          <button type="button" id="reviewPaymentRequestBtn" class="secondary">Review request</button>
           <button type="submit" id="submitPaymentRequestBtn" class="primary">Submit for verification</button>
         </div>
         <p class="hint">Submission requires the manage-finances permission. A submitted request enters the verification stage.</p>
       </form>
+      </div>
 
       <h3>VDC payment request register</h3>
       <div id="financeRequestsList" class="records-list"></div>
-    </section>
+      <h3>Action receipts & notifications</h3>
+      <p class="hint">Receipts are permanent records. Rejection receipts are also delivered here to the original requester.</p>
+      <div id="financeReceiptsList" class="records-list"></div>
+    <section id="currencyAdminSection" class="currency-admin" aria-labelledby="currencyAdminTitle">
+        <h3 id="currencyAdminTitle">VDC currencies & exchange rates</h3>
+        <p class="hint">Configure currencies for this VDC. Currency changes and exchange-rate records are controlled by finance permissions. Exchange rates are append-only.</p>
+        <div id="currencyAdminMessage" class="notice" role="status">Loading currency settings...</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="currencyCatalogSelect">Currency to enable</label>
+            <select id="currencyCatalogSelect"></select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button type="button" id="enableCurrencyBtn" class="secondary">Enable currency</button>
+          </div>
+          <div class="field">
+            <label for="mainCurrencySelect">VDC main currency</label>
+            <select id="mainCurrencySelect"></select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button type="button" id="saveMainCurrencyBtn" class="secondary">Save main currency</button>
+          </div>
+        </div>
+        <h4>Record a new exchange rate</h4>
+        <p class="hint">Enter how many target-currency units equal one source-currency unit. The database preserves each rate as a historical record.</p>
+        <div class="form-grid">
+          <div class="field"><label for="rateSourceCurrency">From currency</label><select id="rateSourceCurrency"></select></div>
+          <div class="field"><label for="rateTargetCurrency">To currency</label><select id="rateTargetCurrency"></select></div>
+          <div class="field"><label for="exchangeRateValue">Rate</label><input id="exchangeRateValue" type="number" min="0.00000001" step="any" inputmode="decimal"></div>
+          <div class="field"><label for="exchangeRateEffectiveAt">Effective date & time</label><input id="exchangeRateEffectiveAt" type="datetime-local"></div>
+          <div class="field"><label for="exchangeRateSource">Rate source</label><input id="exchangeRateSource" type="text" maxlength="160" placeholder="e.g. bank, exchange bureau, official source"></div>
+          <div class="field"><label for="exchangeRateReference">Reference note (optional)</label><input id="exchangeRateReference" type="text" maxlength="240"></div>
+        </div>
+        <div class="form-actions"><button type="button" id="saveExchangeRateBtn" class="secondary">Record exchange rate</button></div>
+        <h4>Enabled currencies</h4>
+        <div id="enabledCurrenciesList" class="records-list"></div>
+        <h4>Exchange-rate history</h4>
+        <div id="exchangeRatesList" class="records-list"></div>
+      </section></section>
 
     <section id="workspace" class="panel">
       <div class="section-heading">
         <div><p class="eyebrow">RECORDING TEMPLATES</p><h2>Officer workspace</h2></div>
       </div>
+      <p id="templateAccessMessage" class="hint">Officer templates will be loaded after your VDC role is verified.</p>
       <label for="roleSelect">Choose an executive role</label>
       <select id="roleSelect"></select>
       <label for="templateSelect">Choose a recording template</label>
@@ -269,11 +411,78 @@
     </div>
   </dialog>
 
+
+
+  <dialog id="transferReviewDialog" aria-labelledby="transferReviewTitle">
+    <div class="dialog-head"><h2 id="transferReviewTitle">Review account transfer</h2>
+      <button type="button" id="closeTransferReview" class="icon-btn" aria-label="Close">×</button></div>
+    <p class="hint">Check both accounts, amounts, currencies and the saved exchange-rate snapshot before submission.</p>
+    <div id="transferReviewDetails" class="finance-receipt-grid"></div>
+    <p id="transferReviewMessage" class="hint" role="status"></p>
+    <div class="button-row">
+      <button type="button" id="cancelTransferReview" class="secondary">Go back and edit</button>
+      <button type="button" id="confirmTransferSubmit" class="primary">Confirm and submit transfer</button>
+    </div>
+  </dialog>
+
+  <dialog id="transactionReviewDialog" aria-labelledby="transactionReviewTitle">
+    <div class="dialog-head"><h2 id="transactionReviewTitle">Review income / expenditure</h2>
+      <button type="button" id="closeTransactionReview" class="icon-btn" aria-label="Close">×</button></div>
+    <p class="hint">Check every field before submitting. This action sends the transaction to the independent verification stage.</p>
+    <div id="transactionReviewDetails" class="finance-receipt-grid"></div>
+    <p id="transactionReviewMessage" class="hint" role="status"></p>
+    <div class="button-row">
+      <button type="button" id="cancelTransactionReview" class="secondary">Go back and edit</button>
+      <button type="button" id="confirmTransactionSubmit" class="primary">Confirm and submit</button>
+    </div>
+  </dialog>
+
+  <dialog id="transactionDecisionDialog" aria-labelledby="transactionDecisionTitle">
+    <div class="dialog-head"><h2 id="transactionDecisionTitle">Review transaction decision</h2>
+      <button type="button" id="closeTransactionDecision" class="icon-btn" aria-label="Close">×</button></div>
+    <div id="transactionDecisionDetails" class="finance-receipt-grid"></div>
+    <p id="transactionDecisionPrompt" class="hint"></p>
+    <label for="transactionDecisionComments">Comments / rejection reason</label>
+    <textarea id="transactionDecisionComments" rows="3" maxlength="2000"></textarea>
+    <p id="transactionDecisionMessage" class="hint" role="status"></p>
+    <div class="button-row">
+      <button type="button" id="cancelTransactionDecision" class="secondary">Cancel</button>
+      <button type="button" id="confirmTransactionDecision" class="primary">Confirm action</button>
+    </div>
+  </dialog>
+
+  <dialog id="transactionReceiptDialog" aria-labelledby="transactionReceiptTitle">
+    <div class="dialog-head"><h2 id="transactionReceiptTitle">Transaction action receipt</h2>
+      <button type="button" id="closeTransactionReceipt" class="icon-btn" aria-label="Close">×</button></div>
+    <div id="transactionReceiptDetails" class="finance-receipt-grid"></div>
+    <div class="button-row"><button type="button" id="printTransactionReceipt" class="primary">Print / Save PDF</button></div>
+  </dialog>
+
+  <dialog id="financeSubmissionDialog" aria-labelledby="financeSubmissionTitle">
+    <div class="dialog-head"><h2 id="financeSubmissionTitle">Review payment request</h2>
+      <button type="button" class="icon-btn" onclick="document.getElementById('financeSubmissionDialog').close()" aria-label="Close">×</button></div>
+    <p class="hint">Check all details carefully before submitting this request.</p>
+    <div id="financeSubmissionReview" class="finance-receipt-grid"></div>
+    <p id="financeSubmissionMessage" class="hint" role="status"></p>
+    <div class="button-row">
+      <button type="button" class="secondary" onclick="document.getElementById('financeSubmissionDialog').close()">Go back and edit</button>
+      <button type="button" id="confirmFinanceSubmission" class="primary">Confirm and submit</button>
+    </div>
+  </dialog>
+
+  <dialog id="financeReceiptDialog" aria-labelledby="financeReceiptTitle">
+    <div class="dialog-head"><h2 id="financeReceiptTitle">Financial action receipt</h2>
+      <button type="button" id="closeFinanceReceipt" class="icon-btn" aria-label="Close">×</button></div>
+    <div id="financeReceiptDetails" class="finance-receipt-grid"></div>
+    <div class="button-row"><button type="button" id="printFinanceReceipt" class="primary">Print / Save PDF</button></div>
+  </dialog>
+
   <dialog id="financeDecisionDialog" aria-labelledby="financeDecisionTitle">
     <div class="dialog-head">
       <h2 id="financeDecisionTitle">Confirm finance decision</h2>
       <button type="button" id="cancelFinanceDecision" class="icon-btn" aria-label="Cancel">×</button>
     </div>
+    <div id="financeDecisionReview" class="finance-receipt-grid"></div>
     <p id="financeDecisionPrompt" class="hint"></p>
     <form id="financeDecisionForm">
       <label id="financeDecisionReasonLabel" for="financeDecisionReason">Comments</label>
@@ -300,6 +509,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script src="app.js"></script>
 
 </body>

@@ -1,7 +1,9 @@
-// SUPABASE CONFIGURATION
-const SUPABASE_URL = "https://epijlomphuouyrucwcqg.supabase.co";
-
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Axa7ZzaQ_aRbmUV_C-uVBA_YyzG-Jv4";
+// SUPABASE CONFIGURATION (public client key only; service-role keys never belong in the app)
+const SUPABASE_URL = window.TORRO_BAH_CONFIG?.supabaseUrl;
+const SUPABASE_PUBLISHABLE_KEY = window.TORRO_BAH_CONFIG?.supabasePublishableKey;
+if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+  throw new Error("Supabase client configuration is missing. Check config.js.");
+}
 
 // INITIALISE SUPABASE CLIENT
 const supabaseClient = window.supabase.createClient(
@@ -67,6 +69,7 @@ let currentRecordId = null;
 let deferredInstall = null;
 let currentUser = null;
 let currentVdcId = null;
+let currentRoleCodes = new Set();
 
 function loadRecords(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return []}}
 function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));updateCounts()}
@@ -75,12 +78,44 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show"
 function today(){return new Date().toISOString().slice(0,10)}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function selectedTemplate(){const role=templates.find(t=>t.role===$("#roleSelect").value);return role?.items[Number($("#templateSelect").value)]}
+const templateRoleCodes = {
+ "Chairperson":"chairperson",
+ "Vice Chairperson":"vice_chairperson",
+ "Secretary General":"secretary_general",
+ "Assistant Secretary":"assistant_secretary",
+ "Treasurer":"treasurer",
+ "Auditor":"auditor",
+ "Project Officer":"project_officer",
+ "Procurement Officer":"procurement_officer",
+ "Mobilisation Officer":"mobilisation_officer",
+ "Welfare Officer":"welfare_officer",
+ "PRO":"pro",
+ "Assistant PRO":"assistant_pro"
+};
 function populateRoles(){
- $("#roleSelect").innerHTML=templates.map(t=>`<option>${escapeHtml(t.role)}</option>`).join("");
- populateTemplates();
+ const allowedTemplates = templates.filter(t => currentRoleCodes.has(templateRoleCodes[t.role]));
+ $("#roleSelect").innerHTML = allowedTemplates.map(t=>`<option>${escapeHtml(t.role)}</option>`).join("");
+ const canUseTemplates = allowedTemplates.length > 0;
+ $("#roleSelect").disabled = !canUseTemplates;
+ $("#templateSelect").disabled = !canUseTemplates;
+ $("#recordForm").hidden = !canUseTemplates;
+ $("#templateAccessMessage").textContent = canUseTemplates
+   ? "Only templates for your active VDC appointments are available in this account."
+   : "No active operational role is assigned to this account. Officer templates are unavailable.";
+ if (canUseTemplates) populateTemplates();
+ else {
+   $("#templateSelect").innerHTML = "";
+   $("#templateDescription").textContent = "";
+   $("#formFields").innerHTML = "";
+ }
 }
 function populateTemplates(){
  const role=templates.find(t=>t.role===$("#roleSelect").value);
+ if (!role || !currentRoleCodes.has(templateRoleCodes[role.role])) {
+   $("#templateSelect").innerHTML = "";
+   $("#formFields").innerHTML = "";
+   return;
+ }
  $("#templateSelect").innerHTML=role.items.map((x,i)=>`<option value="${i}">${escapeHtml(x[0])}</option>`).join("");
  renderFields();
 }
@@ -106,6 +141,7 @@ function formData(status){
 }
 function resetForm(){currentRecordId=null;$("#recordForm").reset();$("#recordDate").value=today();$("#status").value="Submitted"}
 function save(status){
+ if (!selectedTemplate()) { toast("No authorised officer template is available."); return; }
  const data=formData(status);
  const idx=records.findIndex(r=>r.id===data.id);
  if(idx>=0)records[idx]={...records[idx],...data,updatedAt:new Date().toISOString()};
@@ -209,12 +245,23 @@ async function openUserAccount(user) {
   $("#appShell").hidden = false;
   $("#signOutBtn").hidden = false;
   await initializeUserContext(user);
+  populateRoles();
   await initializeApprovalPanel(user);
   await initializeFinancePanel();
 }
 
 async function initializeUserContext(user) {
   currentVdcId = null;
+  currentRoleCodes = new Set();
+  mayManageVdcCurrencies = false;
+  mayAuditFinance = false;
+  vdcMainCurrency = null;
+  vdcEnabledCurrencies = [];
+  financeTransactionAccountLabels = new Map();
+  $("#financeAccountsSection").hidden = true;
+  $("#currencyAdminSection").hidden = true;
+  $("#paymentRequestEntrySection").hidden = true;
+  $("#financeTransactionEntrySection").hidden = true;
   const { data: ownAccount, error: accountError } = await supabaseClient
     .from("user_accounts")
     .select("member_id")
@@ -240,6 +287,15 @@ async function initializeUserContext(user) {
   }
 
   currentVdcId = ownMember.vdc_id;
+  const { data: roleRows, error: roleError } = await supabaseClient.rpc(
+    "get_my_vdc_role_codes",
+    { target_vdc_id: currentVdcId }
+  );
+  currentRoleCodes = new Set(
+    !roleError && Array.isArray(roleRows)
+      ? roleRows.map(row => row.role_code).filter(Boolean)
+      : []
+  );
 }
 
 async function initializeApprovalPanel(user) {
@@ -270,6 +326,987 @@ async function initializeApprovalPanel(user) {
 }
 
 
+
+// VDC CURRENCY ADMINISTRATION — settings and append-only exchange-rate history
+let vdcCurrencyCatalog = [];
+let vdcEnabledCurrencies = [];
+let vdcMainCurrency = null;
+let mayManageVdcCurrencies = false;
+let mayAuditFinance = false;
+
+function currencyAdminMessage(message) {
+  const node = $("#currencyAdminMessage");
+  if (node) node.textContent = message;
+}
+
+function currencyOption(code, name) {
+  return `<option value="${escapeHtml(code)}">${escapeHtml(code)} — ${escapeHtml(name)}</option>`;
+}
+
+function updatePaymentRequestAmountPrecision() {
+  const currency = $("#paymentRequestCurrency")?.value;
+  const precision = vdcCurrencyCatalog.find(item => item.currency_code === currency)?.minor_unit ?? 2;
+  const amount = $("#paymentRequestAmount");
+  if (!amount) return;
+  const step = precision === 0 ? "1" : "0." + "0".repeat(Math.max(0, precision - 1)) + "1";
+  amount.step = step;
+  amount.min = step;
+}
+
+$("#paymentRequestCurrency")?.addEventListener("change", updatePaymentRequestAmountPrecision);
+
+async function initializeVdcCurrencyAdmin() {
+  if (!currentVdcId) {
+    currencyAdminMessage("Your VDC membership could not be identified. Currency settings are unavailable.");
+    return;
+  }
+  const [
+    { data: manageAllowed, error: manageError },
+    { data: auditAllowed, error: auditError }
+  ] = await Promise.all([
+    supabaseClient.rpc("has_vdc_financial_permission", {
+      target_vdc_id: currentVdcId, requested_permission: "manage_finances"
+    }),
+    supabaseClient.rpc("has_vdc_financial_permission", {
+      target_vdc_id: currentVdcId, requested_permission: "audit_records"
+    })
+  ]);
+  mayManageVdcCurrencies = !manageError && manageAllowed === true;
+  mayAuditFinance = !auditError && auditAllowed === true;
+
+  $("#financeAccountsSection").hidden = !mayManageVdcCurrencies && !mayAuditFinance;
+  $("#currencyAdminSection").hidden = !mayManageVdcCurrencies && !mayAuditFinance;
+  $("#paymentRequestEntrySection").hidden = !mayManageVdcCurrencies;
+  $("#financeTransactionEntrySection").hidden = !mayManageVdcCurrencies;
+
+  const { data: catalog, error: catalogError } = await supabaseClient
+    .from("currency_catalog")
+    .select("currency_code,currency_name,minor_unit")
+    .eq("is_active", true)
+    .order("currency_code");
+  if (catalogError) {
+    currencyAdminMessage("Currency catalogue could not be loaded. Check database migration and read permissions.");
+    return;
+  }
+  vdcCurrencyCatalog = catalog || [];
+
+  if (!mayManageVdcCurrencies && !mayAuditFinance) {
+    vdcMainCurrency = null;
+    vdcEnabledCurrencies = [];
+    currencyAdminMessage("Currency and bank-account administration is restricted to the Treasurer and Auditor.");
+    $("#paymentRequestCurrency").innerHTML = '<option value="">Not available for this role</option>';
+    $("#paymentRequestCurrency").disabled = true;
+    $("#submitPaymentRequestBtn").disabled = true;
+    return;
+  }
+
+  const [{ data: settings, error: settingsError }, { data: enabled, error: enabledError }] = await Promise.all([
+    supabaseClient.from("vdc_currency_settings").select("main_currency").eq("vdc_id", currentVdcId).maybeSingle(),
+    supabaseClient.from("vdc_enabled_currencies").select("currency_code,is_enabled,enabled_at").eq("vdc_id", currentVdcId).eq("is_enabled", true).order("currency_code")
+  ]);
+  if (settingsError || enabledError) {
+    currencyAdminMessage("VDC currency settings are not visible to this account. Check finance permissions and database policies.");
+    return;
+  }
+  vdcMainCurrency = settings?.main_currency || null;
+  vdcEnabledCurrencies = enabled || [];
+
+  const paymentCurrencySelect = $("#paymentRequestCurrency");
+  if (paymentCurrencySelect) {
+    const previousCurrency = paymentCurrencySelect.value;
+    paymentCurrencySelect.innerHTML = '<option value="">Select an enabled currency</option>' +
+      vdcEnabledCurrencies.map(row => {
+        const item = vdcCurrencyCatalog.find(c => c.currency_code === row.currency_code);
+        return currencyOption(row.currency_code, item?.currency_name || row.currency_code);
+      }).join("");
+    const defaultCurrency = vdcEnabledCurrencies.some(row => row.currency_code === previousCurrency)
+      ? previousCurrency
+      : (vdcEnabledCurrencies.some(row => row.currency_code === vdcMainCurrency)
+        ? vdcMainCurrency
+        : (vdcEnabledCurrencies[0]?.currency_code || ""));
+    paymentCurrencySelect.value = defaultCurrency;
+    paymentCurrencySelect.disabled = !mayManageVdcCurrencies || !vdcMainCurrency || !vdcEnabledCurrencies.length;
+    updatePaymentRequestAmountPrecision();
+  }
+  $("#submitPaymentRequestBtn").disabled = !mayManageVdcCurrencies || !vdcMainCurrency || !vdcEnabledCurrencies.length;
+
+  $("#currencyCatalogSelect").innerHTML = vdcCurrencyCatalog
+    .filter(c => !vdcEnabledCurrencies.some(e => e.currency_code === c.currency_code))
+    .map(c => currencyOption(c.currency_code, c.currency_name)).join("");
+  $("#mainCurrencySelect").innerHTML = vdcEnabledCurrencies.map(e => {
+    const c = vdcCurrencyCatalog.find(x => x.currency_code === e.currency_code);
+    return currencyOption(e.currency_code, c?.currency_name || e.currency_code);
+  }).join("");
+  if (vdcMainCurrency) $("#mainCurrencySelect").value = vdcMainCurrency;
+
+  for (const id of ["rateSourceCurrency", "rateTargetCurrency"]) {
+    $(`#${id}`).innerHTML = vdcEnabledCurrencies.map(e => {
+      const c = vdcCurrencyCatalog.find(x => x.currency_code === e.currency_code);
+      return currencyOption(e.currency_code, c?.currency_name || e.currency_code);
+    }).join("");
+  }
+  if ($("#rateTargetCurrency").options.length > 1) $("#rateTargetCurrency").selectedIndex = 1;
+
+  for (const id of ["enableCurrencyBtn", "saveMainCurrencyBtn", "saveExchangeRateBtn"]) {
+    $(`#${id}`).disabled = !mayManageVdcCurrencies;
+  }
+  $("#currencyCatalogSelect").disabled = !mayManageVdcCurrencies || $("#currencyCatalogSelect").options.length === 0;
+  $("#mainCurrencySelect").disabled = !mayManageVdcCurrencies || vdcEnabledCurrencies.length === 0;
+  $("#rateSourceCurrency").disabled = !mayManageVdcCurrencies || vdcEnabledCurrencies.length < 2;
+  $("#rateTargetCurrency").disabled = !mayManageVdcCurrencies || vdcEnabledCurrencies.length < 2;
+  for (const id of ["exchangeRateValue", "exchangeRateEffectiveAt", "exchangeRateSource", "exchangeRateReference"]) {
+    $("#"+id).disabled = !mayManageVdcCurrencies;
+  }
+
+  $("#enabledCurrenciesList").innerHTML = vdcEnabledCurrencies.length
+    ? vdcEnabledCurrencies.map(e => {
+        const c = vdcCurrencyCatalog.find(x => x.currency_code === e.currency_code);
+        return `<article class="record-card"><strong>${escapeHtml(e.currency_code)} — ${escapeHtml(c?.currency_name || e.currency_code)}</strong><span>${e.currency_code === vdcMainCurrency ? "Main currency" : "Enabled"}</span></article>`;
+      }).join("")
+    : '<p class="hint">No currencies have been enabled for this VDC yet.</p>';
+
+  if (!mayManageVdcCurrencies) {
+    currencyAdminMessage("Read-only audit access. Only the Treasurer can change currency settings or exchange rates.");
+  } else if (!vdcEnabledCurrencies.length) {
+    currencyAdminMessage("No currencies are enabled yet. Enable the VDC's approved main currency first.");
+  } else if (!vdcMainCurrency) {
+    currencyAdminMessage("Currencies are loaded. Select and save the VDC main currency.");
+  } else {
+    currencyAdminMessage(`Main currency: ${vdcMainCurrency}. ${vdcEnabledCurrencies.length} currency/currencies enabled.`);
+  }
+  await loadVdcExchangeRates();
+  await loadFinanceAccounts();
+}
+
+// VDC BANK ACCOUNTS AND CASHBOOKS — account currency is validated by database triggers
+async function loadFinanceAccounts() {
+  if (!currentVdcId) return;
+  $("#bankAccountForm").hidden = !mayManageVdcCurrencies;
+  $("#cashbookForm").hidden = !mayManageVdcCurrencies;
+  if (!mayManageVdcCurrencies && !mayAuditFinance) {
+    $("#financeAccountsSection").hidden = true;
+    return;
+  }
+  const message = $("#financeAccountsMessage");
+  const enabledCodes = vdcEnabledCurrencies.map(row => row.currency_code);
+  for (const id of ["bankAccountCurrency", "cashbookCurrency"]) {
+    $(`#${id}`).innerHTML = enabledCodes.map(code => {
+      const item = vdcCurrencyCatalog.find(c => c.currency_code === code);
+      return currencyOption(code, item?.currency_name || code);
+    }).join("");
+    $(`#${id}`).disabled = !mayManageVdcCurrencies || !enabledCodes.length;
+  }
+  $("#saveBankAccountBtn").disabled = !mayManageVdcCurrencies || !enabledCodes.length;
+  $("#saveCashbookBtn").disabled = !mayManageVdcCurrencies || !enabledCodes.length;
+
+  const [{ data: banks, error: bankError }, { data: books, error: bookError }] = await Promise.all([
+    supabaseClient.from("vdc_bank_accounts")
+      .select("id,account_name,bank_name,account_name_on_bank,account_number,currency,opening_balance,opening_date,is_active")
+      .eq("vdc_id", currentVdcId).order("account_name"),
+    supabaseClient.from("vdc_cashbooks")
+      .select("id,cashbook_name,purpose,currency,opening_balance,opening_date,is_active")
+      .eq("vdc_id", currentVdcId).order("cashbook_name")
+  ]);
+  if (bankError || bookError) {
+    message.textContent = "Account details are restricted or unavailable for this role. Account creation requires manage-finances permission.";
+    $("#bankAccountsList").innerHTML = "";
+    $("#cashbooksList").innerHTML = "";
+    return;
+  }
+  $("#bankAccountsList").innerHTML = banks?.length ? banks.map(row => {
+    const suffix = row.account_number ? " •••• " + String(row.account_number).slice(-4) : "No account number recorded";
+    return `<article class="record-card"><strong>${escapeHtml(row.account_name)}</strong><span>${escapeHtml(row.bank_name)} · ${escapeHtml(row.currency)}</span><span>${escapeHtml(row.account_name_on_bank || "Account holder not specified")}</span><span>${escapeHtml(suffix)}</span><span>Opening balance: ${escapeHtml(row.currency)} ${Number(row.opening_balance).toLocaleString()}</span><span>${row.is_active ? "Active" : "Inactive"}</span></article>`;
+  }).join("") : '<p class="hint">No bank accounts registered.</p>';
+  $("#cashbooksList").innerHTML = books?.length ? books.map(row =>
+    `<article class="record-card"><strong>${escapeHtml(row.cashbook_name)}</strong><span>${escapeHtml(row.currency)} · Opening balance: ${Number(row.opening_balance).toLocaleString()}</span><span>${escapeHtml(row.purpose || "Purpose not specified")}</span><span>${row.is_active ? "Active" : "Inactive"}</span></article>`
+  ).join("") : '<p class="hint">No cashbooks registered.</p>';
+  message.textContent = mayManageVdcCurrencies
+    ? "Accounts are loaded. New accounts can use only currencies enabled for this VDC."
+    : "Account balances and details are visible only to authorised finance roles.";
+}
+
+$("#cashbookForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!mayManageVdcCurrencies || !currentVdcId || !currentUser) return;
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const button = $("#saveCashbookBtn");
+  button.disabled = true;
+  const { error } = await supabaseClient.from("vdc_cashbooks").insert({
+    vdc_id: currentVdcId,
+    cashbook_name: $("#cashbookName").value.trim(),
+    purpose: $("#cashbookPurpose").value.trim() || null,
+    currency: $("#cashbookCurrency").value,
+    opening_balance: Number($("#cashbookOpeningBalance").value),
+    opening_date: $("#cashbookOpeningDate").value || null,
+    created_by: currentUser.id
+  });
+  button.disabled = false;
+  if (error) {
+    $("#financeAccountsMessage").textContent = "Cashbook was not saved: " + error.message;
+    return;
+  }
+  form.reset();
+  $("#cashbookOpeningBalance").value = "0";
+  $("#financeAccountsMessage").textContent = "Cashbook registered successfully.";
+  await loadFinanceAccounts();
+});
+
+$("#bankAccountForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!mayManageVdcCurrencies || !currentVdcId || !currentUser) return;
+  const form = event.currentTarget;
+  const values = {
+    account_name: $("#bankAccountName").value.trim(),
+    bank_name: $("#bankAccountBankName").value.trim(),
+    account_name_on_bank: $("#bankAccountHolder").value.trim() || null,
+    account_number: $("#bankAccountNumber").value.trim() || null,
+    currency: $("#bankAccountCurrency").value,
+    opening_balance: Number($("#bankAccountOpeningBalance").value),
+    opening_date: $("#bankAccountOpeningDate").value || null
+  };
+  if (!values.account_name || !values.bank_name || !values.currency || !Number.isFinite(values.opening_balance) || values.opening_balance < 0) {
+    $("#financeAccountsMessage").textContent = "Complete the required bank account fields with a valid non-negative opening balance.";
+    return;
+  }
+  const button = $("#saveBankAccountBtn");
+  button.disabled = true;
+  const { error } = await supabaseClient.from("vdc_bank_accounts").insert({
+    vdc_id: currentVdcId, ...values, created_by: currentUser.id
+  });
+  button.disabled = false;
+  if (error) {
+    $("#financeAccountsMessage").textContent = "Bank account was not saved: " + error.message;
+    return;
+  }
+  ["bankAccountName","bankAccountBankName","bankAccountHolder","bankAccountNumber","bankAccountOpeningDate"].forEach(id => $(`#${id}`).value = "");
+  $("#bankAccountOpeningBalance").value = "0";
+  $("#financeAccountsMessage").textContent = "Bank account registered successfully.";
+  await loadFinanceAccounts();
+});
+
+async function loadVdcExchangeRates() {
+  const list = $("#exchangeRatesList");
+  if (!currentVdcId) return;
+  const { data, error } = await supabaseClient
+    .from("vdc_exchange_rates")
+    .select("id,source_currency,target_currency,rate,effective_at,rate_source,reference_note,recorded_at")
+    .eq("vdc_id", currentVdcId)
+    .order("effective_at", { ascending: false })
+    .limit(50);
+  if (error) {
+    list.innerHTML = '<p class="hint">Exchange-rate history is not available to this account.</p>';
+    return;
+  }
+  list.innerHTML = data?.length ? data.map(row => `
+    <article class="record-card">
+      <strong>1 ${escapeHtml(row.source_currency)} = ${escapeHtml(row.rate)} ${escapeHtml(row.target_currency)}</strong>
+      <span>Effective: ${escapeHtml(new Date(row.effective_at).toLocaleString())}</span>
+      <span>Source: ${escapeHtml(row.rate_source)}</span>
+      ${row.reference_note ? `<span>Reference: ${escapeHtml(row.reference_note)}</span>` : ""}
+    </article>`).join("") : '<p class="hint">No exchange rates have been recorded for this VDC.</p>';
+}
+
+$("#enableCurrencyBtn")?.addEventListener("click", async () => {
+  if (!mayManageVdcCurrencies || !currentVdcId) return;
+  const code = $("#currencyCatalogSelect").value;
+  if (!code) { currencyAdminMessage("There are no additional currencies to enable."); return; }
+  const { error } = await supabaseClient.from("vdc_enabled_currencies").upsert({
+    vdc_id: currentVdcId, currency_code: code, is_enabled: true,
+    enabled_by: currentUser.id, enabled_at: new Date().toISOString(),
+    disabled_by: null, disabled_at: null
+  }, { onConflict: "vdc_id,currency_code" });
+  if (error) { currencyAdminMessage("Currency was not enabled: " + error.message); return; }
+  currencyAdminMessage(code + " enabled for this VDC.");
+  await initializeVdcCurrencyAdmin();
+});
+
+$("#saveMainCurrencyBtn")?.addEventListener("click", async () => {
+  if (!mayManageVdcCurrencies || !currentVdcId) return;
+  const code = $("#mainCurrencySelect").value;
+  if (!code || !vdcEnabledCurrencies.some(e => e.currency_code === code)) {
+    currencyAdminMessage("Choose a currency that is already enabled for this VDC.");
+    return;
+  }
+  const { error } = await supabaseClient.from("vdc_currency_settings").upsert({
+    vdc_id: currentVdcId, main_currency: code, updated_by: currentUser.id,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "vdc_id" });
+  if (error) { currencyAdminMessage("Main currency was not saved: " + error.message); return; }
+  currencyAdminMessage("VDC main currency saved as " + code + ".");
+  await initializeVdcCurrencyAdmin();
+});
+
+$("#saveExchangeRateBtn")?.addEventListener("click", async () => {
+  if (!mayManageVdcCurrencies || !currentVdcId) return;
+  const source = $("#rateSourceCurrency").value;
+  const target = $("#rateTargetCurrency").value;
+  const rate = Number($("#exchangeRateValue").value);
+  const effective = $("#exchangeRateEffectiveAt").value;
+  const rateSource = $("#exchangeRateSource").value.trim();
+  if (!source || !target || source === target || !Number.isFinite(rate) || rate <= 0 || !effective || !rateSource) {
+    currencyAdminMessage("Choose two different enabled currencies and provide a positive rate, effective date/time and rate source.");
+    return;
+  }
+  const { error } = await supabaseClient.from("vdc_exchange_rates").insert({
+    vdc_id: currentVdcId, source_currency: source, target_currency: target,
+    rate, effective_at: new Date(effective).toISOString(), rate_source: rateSource,
+    reference_note: $("#exchangeRateReference").value.trim() || null,
+    recorded_by: currentUser.id
+  });
+  if (error) { currencyAdminMessage("Exchange rate was not recorded: " + error.message); return; }
+  $("#exchangeRateValue").value = "";
+  $("#exchangeRateSource").value = "";
+  $("#exchangeRateReference").value = "";
+  currencyAdminMessage("Exchange rate recorded. Historical rates cannot be edited or deleted.");
+  await loadVdcExchangeRates();
+});
+
+
+/* INCOME & EXPENDITURE TRANSACTIONS — draft review, independent controls and ledger posting */
+let financeTransactionCache = new Map();
+let financeTransactionApprovalCache = new Map();
+let financeTransactionAccountLabels = new Map();
+let pendingTransactionAction = null;
+
+function transactionAccountLabel(row, type) {
+  return type === "bank"
+    ? `Bank: ${row.account_name} — ${row.bank_name} (${row.currency})`
+    : `Cashbook: ${row.cashbook_name} (${row.currency})`;
+}
+
+async function loadFinanceTransactions() {
+  if (!$("#transactionDate").value) $("#transactionDate").value = today();
+  if (!$("#transferDate").value) $("#transferDate").value = today();
+  const message = $("#financeTransactionsMessage");
+  const list = $("#financeTransactionsList");
+  if (!message || !list || !currentVdcId) return;
+
+  const { data: accountLabels, error: accountLabelsError } = await supabaseClient.rpc(
+    "get_financial_account_labels",
+    { target_vdc_id: currentVdcId }
+  );
+  financeTransactionAccountLabels = new Map();
+  if (!accountLabelsError) {
+    for (const row of accountLabels || []) {
+      const key = `${row.account_type}:${row.account_id}`;
+      const label = row.account_type === "bank"
+        ? `Bank: ${row.account_label}${row.institution_label ? " — " + row.institution_label : ""} (${row.currency})`
+        : `Cashbook: ${row.account_label} (${row.currency})`;
+      financeTransactionAccountLabels.set(key, label);
+    }
+  }
+
+  const accountSelect = $("#transactionSourceAccount");
+  if (mayManageVdcCurrencies) {
+    const [{ data: banks, error: bankError }, { data: books, error: bookError }] = await Promise.all([
+      supabaseClient.from("vdc_bank_accounts")
+        .select("id,account_name,bank_name,currency,is_active")
+        .eq("vdc_id", currentVdcId).eq("is_active", true).order("account_name"),
+      supabaseClient.from("vdc_cashbooks")
+        .select("id,cashbook_name,currency,is_active")
+        .eq("vdc_id", currentVdcId).eq("is_active", true).order("cashbook_name")
+    ]);
+    if (!bankError && !bookError) {
+      const options = [
+        ...(banks || []).map(row => ({ value: `bank:${row.id}`, label: transactionAccountLabel(row, "bank"), currency: row.currency })),
+        ...(books || []).map(row => ({ value: `cashbook:${row.id}`, label: transactionAccountLabel(row, "cashbook"), currency: row.currency }))
+      ];
+      for (const option of options) financeTransactionAccountLabels.set(option.value, option.label);
+      accountSelect.innerHTML = '<option value="">Select an account</option>' + options.map(row =>
+        `<option value="${escapeHtml(row.value)}" data-currency="${escapeHtml(row.currency)}">${escapeHtml(row.label)}</option>`
+      ).join("");
+      $("#transactionCurrencyDisplay").value = "Select an account";
+      accountSelect.disabled = options.length === 0;
+      $("#reviewFinancialTransactionBtn").disabled = options.length === 0;
+      if (!options.length) message.textContent = "Register an active bank account or cashbook in a VDC-enabled currency before entering transactions.";
+    } else {
+      accountSelect.innerHTML = '<option value="">Accounts unavailable</option>';
+      accountSelect.disabled = true;
+      $("#reviewFinancialTransactionBtn").disabled = true;
+      message.textContent = "Transaction accounts could not be loaded for this role.";
+    }
+  } else {
+    accountSelect.innerHTML = '<option value="">Account selection restricted to Treasurer</option>';
+    accountSelect.disabled = true;
+    $("#reviewFinancialTransactionBtn").disabled = true;
+  }
+
+  const [{ data: transactions, error }, permissions] = await Promise.all([
+    supabaseClient.from("financial_transactions").select("*")
+      .eq("vdc_id", currentVdcId).order("created_at", { ascending: false }).limit(100),
+    Promise.all(["verify_payments","approve_payments","reject_payments","manage_finances"].map(async permission => {
+      const { data, error } = await supabaseClient.rpc("has_vdc_financial_permission", {
+        target_vdc_id: currentVdcId, requested_permission: permission
+      });
+      return { permission, allowed: !error && data === true };
+    }))
+  ]);
+  if (error) {
+    list.innerHTML = '<p class="hint">Transaction records are unavailable for this account.</p>';
+    message.textContent = "The transaction register could not be loaded.";
+    return;
+  }
+  const allowed = Object.fromEntries(permissions.map(p => [p.permission, p.allowed]));
+  const approvalsResult = transactions?.length
+    ? await supabaseClient.from("financial_transaction_approvals").select("*")
+        .eq("vdc_id", currentVdcId).in("transaction_id", transactions.map(t => t.id))
+        .order("decision_date", { ascending: true })
+    : { data: [], error: null };
+  const approvals = approvalsResult.data || [];
+  financeTransactionApprovalCache = new Map();
+  for (const approval of approvals) {
+    const current = financeTransactionApprovalCache.get(approval.transaction_id) || [];
+    current.push(approval);
+    financeTransactionApprovalCache.set(approval.transaction_id, current);
+  }
+  await loadFinanceActorLabels(approvals.map(a => a.officer_id).concat((transactions || []).map(t => t.created_by)));
+
+  financeTransactionCache = new Map((transactions || []).map(t => [t.id, t]));
+  list.innerHTML = (transactions || []).map(t => {
+    const typeLabel = t.transaction_type === "income" ? "Income" : t.transaction_type === "expense" ? "Expenditure" : "Transfer";
+    const statusLabel = String(t.status || "").replace(/_/g, " ");
+    const money = `${escapeHtml(t.currency)} ${Number(t.amount).toLocaleString()}`;
+    const actions = [];
+    const txApprovals = financeTransactionApprovalCache.get(t.id) || [];
+    const currentIsCreator = t.created_by === currentUser?.id;
+    const currentIsVerifier = txApprovals.some(a => a.approval_stage === "verification" && a.officer_id === currentUser?.id);
+    const currentIsApprover = txApprovals.some(a => a.approval_stage === "approval" && a.officer_id === currentUser?.id);
+    if (t.status === "pending_verification" && allowed.verify_payments && !currentIsCreator) {
+      actions.push('<button type="button" class="secondary" data-tx-action="verify">Verify</button>');
+      actions.push('<button type="button" class="danger" data-tx-action="verification-reject">Reject</button>');
+    }
+    if (t.status === "pending_approval" && !currentIsCreator && !currentIsVerifier) {
+      if (allowed.approve_payments) actions.push('<button type="button" class="primary" data-tx-action="approve">Approve</button>');
+      if (allowed.reject_payments) actions.push('<button type="button" class="danger" data-tx-action="approval-reject">Reject</button>');
+    }
+    if (t.status === "approved" && allowed.manage_finances && !currentIsCreator && !currentIsVerifier && !currentIsApprover) {
+      actions.push('<button type="button" class="primary" data-tx-action="post">Post to ledger</button>');
+    }
+    const history = (financeTransactionApprovalCache.get(t.id) || []).map(a =>
+      `<div class="finance-detail-grid"><div><strong>${escapeHtml(a.approval_stage)}</strong><span>${escapeHtml(a.decision)} — ${escapeHtml(financeActorLabel(a.officer_id))}</span></div><div><strong>Recorded</strong><span>${escapeHtml(a.decision_date)}</span></div>${a.comments ? `<div class="wide"><strong>Comments</strong><span>${escapeHtml(a.comments)}</span></div>` : ""}</div>`
+    ).join("") || '<p class="hint">No verification or approval decision has been recorded.</p>';
+    return `<article class="record-card finance-card" data-transaction-id="${escapeHtml(t.id)}">
+      <div class="meta"><strong>${escapeHtml(typeLabel)} — ${money}</strong>
+        <small>${escapeHtml(t.transaction_date)} • ${escapeHtml(statusLabel)} • ${escapeHtml(t.reference_number || "No reference")}</small></div>
+      <details class="finance-review">
+        <summary>Review complete transaction details</summary>
+        <div class="finance-detail-grid">
+          <div><strong>Type</strong><span>${escapeHtml(typeLabel)}</span></div>
+          <div><strong>Amount</strong><span>${money}</span></div>
+          <div><strong>Transaction date</strong><span>${escapeHtml(t.transaction_date)}</span></div>
+          <div><strong>Account</strong><span>${escapeHtml(financeTransactionAccountLabels.get(t.account_type === "bank" ? `bank:${t.bank_account_id}` : `cashbook:${t.cashbook_id}`) || t.account_type)}</span></div>
+          <div><strong>Reference</strong><span>${escapeHtml(t.reference_number || "Not supplied")}</span></div>
+          <div><strong>Status</strong><span>${escapeHtml(statusLabel)}</span></div>
+          <div><strong>Created by</strong><span>${escapeHtml(financeActorLabel(t.created_by))}</span></div>
+          <div class="wide"><strong>Description / purpose</strong><span>${escapeHtml(t.description)}</span></div>
+          <div class="wide"><strong>Verification and approval history</strong>${history}</div>
+        </div>
+        <div class="finance-actions">${actions.join("")}</div>
+      </details>
+    </article>`;
+  }).join("") || '<p class="hint">No income or expenditure transactions have been recorded yet.</p>';
+  message.textContent = `Showing ${transactions?.length || 0} transaction(s). Actions are validated by the database; posting is blocked until independent verification and approval are complete.`;
+  populateTransferAccounts();
+  await loadFinancialTransactionReceipts();
+}
+
+$("#transactionSourceAccount")?.addEventListener("change", event => {
+  const selected = event.currentTarget.selectedOptions[0];
+  const currency = selected?.dataset.currency;
+  $("#transactionCurrencyDisplay").value = currency || "Select an account";
+  const precision = vdcCurrencyCatalog.find(c => c.currency_code === currency)?.minor_unit ?? 2;
+  $("#transactionAmount").step = precision === 0 ? "1" : "0." + "0".repeat(Math.max(0, precision - 1)) + "1";
+});
+
+function financialTransactionFormData() {
+  const accountValue = $("#transactionSourceAccount").value;
+  const [accountType, accountId] = accountValue.split(":");
+  const selected = $("#transactionSourceAccount").selectedOptions[0];
+  return {
+    transaction_type: $("#transactionType").value,
+    account_type: accountType,
+    bank_account_id: accountType === "bank" ? accountId : null,
+    cashbook_id: accountType === "cashbook" ? accountId : null,
+    currency: selected?.dataset.currency || null,
+    amount: Number($("#transactionAmount").value),
+    transaction_date: $("#transactionDate").value,
+    reference_number: $("#transactionReference").value.trim() || null,
+    description: $("#transactionDescription").value.trim()
+  };
+}
+
+function reviewFinancialTransaction() {
+  const form = $("#financialTransactionForm");
+  if (!form.reportValidity()) return;
+  if (!mayManageVdcCurrencies || !currentVdcId || !currentUser) {
+    $("#financeTransactionsMessage").textContent = "Your account does not have permission to create and submit transactions.";
+    return;
+  }
+  const data = financialTransactionFormData();
+  if (!data.currency || !["bank","cashbook"].includes(data.account_type) || !Number.isFinite(data.amount) || data.amount <= 0) {
+    $("#financeTransactionsMessage").textContent = "Select a valid account and enter an amount greater than zero.";
+    return;
+  }
+  const type = data.transaction_type === "income" ? "Income received" : "Expenditure";
+  $("#transactionReviewDetails").innerHTML = [
+    financeField("Transaction type", type),
+    financeField("Account", $("#transactionSourceAccount").selectedOptions[0]?.textContent),
+    financeField("Currency", data.currency),
+    financeField("Amount", data.currency + " " + data.amount.toLocaleString()),
+    financeField("Transaction date", data.transaction_date),
+    financeField("Receipt / voucher reference", data.reference_number || "Not supplied"),
+    financeField("Description and purpose", data.description),
+    financeField("Workflow", "Submit → independent verification → independent approval → ledger posting")
+  ].join("");
+  $("#transactionReviewMessage").textContent = "Review every detail. Nothing is saved or submitted until you confirm.";
+  $("#transactionReviewDialog").showModal();
+}
+
+$("#reviewFinancialTransactionBtn")?.addEventListener("click", reviewFinancialTransaction);
+$("#closeTransactionReview")?.addEventListener("click", () => $("#transactionReviewDialog").close());
+$("#cancelTransactionReview")?.addEventListener("click", () => $("#transactionReviewDialog").close());
+$("#confirmTransactionSubmit")?.addEventListener("click", async () => {
+  const button = $("#confirmTransactionSubmit");
+  const message = $("#transactionReviewMessage");
+  const data = financialTransactionFormData();
+  if (!mayManageVdcCurrencies || !currentVdcId || !currentUser) {
+    message.textContent = "Your session or finance permission is no longer valid. Reopen the finance workspace.";
+    return;
+  }
+  button.disabled = true;
+  message.textContent = "Saving the draft and submitting it for verification...";
+  const transactionId = crypto.randomUUID();
+  const payload = {
+    id: transactionId, vdc_id: currentVdcId,
+    transaction_type: data.transaction_type,
+    account_type: data.account_type,
+    bank_account_id: data.bank_account_id,
+    cashbook_id: data.cashbook_id,
+    amount: data.amount, currency: data.currency,
+    transaction_date: data.transaction_date,
+    description: data.description,
+    reference_number: data.reference_number,
+    status: "draft", created_by: currentUser.id
+  };
+  try {
+    const { error: insertError } = await supabaseClient.from("financial_transactions").insert(payload);
+    if (insertError) throw new Error("Transaction draft was not saved: " + insertError.message);
+    const { error: submitError } = await supabaseClient.rpc("submit_financial_transaction", {
+      target_transaction_id: transactionId
+    });
+    if (submitError) {
+      message.textContent = "A draft was saved, but submission failed: " + submitError.message + ". It remains a draft and has not entered verification.";
+      button.disabled = false;
+      await loadFinanceTransactions();
+      return;
+    }
+    $("#transactionReviewDialog").close();
+    $("#financialTransactionForm").reset();
+    $("#transactionDate").value = today();
+    $("#transactionCurrencyDisplay").value = "Select an account";
+    $("#financeTransactionsMessage").textContent = "Transaction submitted for independent verification.";
+    await loadFinanceTransactions();
+    const { data: receipt } = await supabaseClient.from("financial_transaction_action_receipts")
+      .select("*").eq("transaction_id", transactionId)
+      .eq("event_type", "transaction_submitted").maybeSingle();
+    if (receipt) await openFinancialTransactionReceipt(receipt);
+  } catch (error) {
+    message.textContent = error.message || String(error);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+/* ACCOUNT TRANSFERS — explicit, effective-dated exchange-rate snapshots */
+let financeTransferRates = [];
+
+function populateTransferAccounts() {
+  const options = [...financeTransactionAccountLabels.entries()].map(([value,label]) =>
+    `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`
+  ).join("");
+  for (const id of ["transferSourceAccount","transferDestinationAccount"]) {
+    const node = $("#"+id);
+    if (!node) continue;
+    node.innerHTML = '<option value="">Select account</option>' + options;
+    node.disabled = !mayManageVdcCurrencies || !options;
+  }
+  $("#reviewFinancialTransferBtn").disabled = !mayManageVdcCurrencies || !options;
+}
+
+function selectedTransferAccount(selector) {
+  const key = $(selector).value || "";
+  const [type,id] = key.split(":");
+  const label = financeTransactionAccountLabels.get(key) || "";
+  const currency = label.match(/\(([A-Z]{3})\)$/)?.[1] || null;
+  return {key,type,id,currency,label};
+}
+
+function exactRoundedProduct(amountText, rateText, places) {
+  const parse = value => {
+    const [whole="0",fraction=""] = String(value).split(".");
+    return { integer: BigInt((whole || "0") + fraction), scale: fraction.length };
+  };
+  const a=parse(amountText), r=parse(rateText);
+  let product=a.integer*r.integer;
+  const scale=a.scale+r.scale;
+  if (scale>places) {
+    const divisor=10n**BigInt(scale-places);
+    const quotient=product/divisor, remainder=product%divisor;
+    product=quotient+(remainder*2n>=divisor?1n:0n);
+  } else if (scale<places) {
+    product*=10n**BigInt(places-scale);
+  }
+  const digits=product.toString().padStart(places+1,"0");
+  return places ? digits.slice(0,-places)+"."+digits.slice(-places) : digits;
+}
+
+async function refreshTransferRates() {
+  const source=selectedTransferAccount("#transferSourceAccount");
+  const destination=selectedTransferAccount("#transferDestinationAccount");
+  const select=$("#transferRateSelect");
+  financeTransferRates=[];
+  $("#transferDestinationAmount").value="";
+  $("#transferRateSnapshot").value="";
+  if (!source.id || !destination.id) {
+    select.innerHTML='<option value="">Choose both accounts first</option>';
+    select.disabled=true;
+    return;
+  }
+  if (source.key===destination.key) {
+    select.innerHTML='<option value="">Choose a different destination account</option>';
+    select.disabled=true;
+    $("#financeTransferMessage").textContent="Source and destination accounts must be different.";
+    return;
+  }
+  if (source.currency===destination.currency) {
+    select.innerHTML='<option value="same">Same currency — rate 1</option>';
+    select.disabled=true;
+    $("#transferRateSnapshot").value="1 (same currency)";
+    calculateTransferDestinationAmount();
+    $("#financeTransferMessage").textContent="Same-currency transfer. Destination amount equals source amount.";
+    return;
+  }
+  const date=$("#transferDate").value || today();
+  const {data,error}=await supabaseClient.from("vdc_exchange_rates")
+    .select("id,source_currency,target_currency,rate,effective_at,rate_source,reference_note")
+    .eq("vdc_id",currentVdcId).eq("source_currency",source.currency)
+    .eq("target_currency",destination.currency)
+    .lte("effective_at",date+"T23:59:59")
+    .order("effective_at",{ascending:false}).limit(50);
+  if (error) {
+    select.innerHTML='<option value="">Rates unavailable</option>';
+    select.disabled=true;
+    $("#financeTransferMessage").textContent="Recorded exchange rates could not be loaded.";
+    return;
+  }
+  financeTransferRates=data||[];
+  select.innerHTML='<option value="">Select an effective recorded rate</option>'+financeTransferRates.map(r=>
+    `<option value="${escapeHtml(r.id)}">${escapeHtml(r.rate)} • ${escapeHtml(r.source_currency)} → ${escapeHtml(r.target_currency)} • ${escapeHtml(r.effective_at)} • ${escapeHtml(r.rate_source)}</option>`
+  ).join("");
+  select.disabled=!financeTransferRates.length;
+  $("#financeTransferMessage").textContent=financeTransferRates.length
+    ? "Select the recorded rate. Its exact value, date and source will be saved with this transfer."
+    : `No recorded ${source.currency} to ${destination.currency} rate is effective on this date. No estimated conversion will be used.`;
+}
+
+function calculateTransferDestinationAmount() {
+  const source=selectedTransferAccount("#transferSourceAccount");
+  const destination=selectedTransferAccount("#transferDestinationAccount");
+  const amountText=$("#transferSourceAmount").value;
+  if (!amountText || !(Number(amountText)>0) || !source.currency || !destination.currency) return;
+  const places=vdcCurrencyCatalog.find(c=>c.currency_code===destination.currency)?.minor_unit ?? 2;
+  if (source.currency===destination.currency) {
+    $("#transferDestinationAmount").value=Number(amountText).toFixed(places);
+    $("#transferRateSnapshot").value="1 (same currency)";
+    return;
+  }
+  const rate=financeTransferRates.find(r=>r.id===$("#transferRateSelect").value);
+  if (!rate) {
+    $("#transferDestinationAmount").value="";
+    $("#transferRateSnapshot").value="Select a recorded rate";
+    return;
+  }
+  const rounded=exactRoundedProduct(amountText,String(rate.rate),places);
+  $("#transferDestinationAmount").value=rounded;
+  $("#transferRateSnapshot").value=`1 ${rate.source_currency} = ${rate.rate} ${rate.target_currency} • ${rate.effective_at} • ${rate.rate_source}`;
+}
+
+$("#transferSourceAccount")?.addEventListener("change",() => {
+  const currency = selectedTransferAccount("#transferSourceAccount").currency;
+  const precision = vdcCurrencyCatalog.find(c => c.currency_code === currency)?.minor_unit ?? 2;
+  $("#transferSourceAmount").step = precision === 0 ? "1" : "0." + "0".repeat(Math.max(0, precision - 1)) + "1";
+  refreshTransferRates();
+});
+$("#transferDestinationAccount")?.addEventListener("change",refreshTransferRates);
+$("#transferDate")?.addEventListener("change",refreshTransferRates);
+$("#transferRateSelect")?.addEventListener("change",calculateTransferDestinationAmount);
+$("#transferSourceAmount")?.addEventListener("input",calculateTransferDestinationAmount);
+
+function reviewFinancialTransfer() {
+  if (!$("#financialTransferForm").reportValidity()) return;
+  const source=selectedTransferAccount("#transferSourceAccount");
+  const destination=selectedTransferAccount("#transferDestinationAccount");
+  const amountText=$("#transferSourceAmount").value;
+  const amount=Number(amountText);
+  if (!source.id || !destination.id || source.key===destination.key || !Number.isFinite(amount) || amount<=0) {
+    $("#financeTransferMessage").textContent="Choose two different accounts and enter a positive amount.";
+    return;
+  }
+  let rate=null, destinationAmount=amountText;
+  if (source.currency!==destination.currency) {
+    rate=financeTransferRates.find(r=>r.id===$("#transferRateSelect").value);
+    if (!rate) { $("#financeTransferMessage").textContent="Select a recorded effective exchange rate."; return; }
+    const places=vdcCurrencyCatalog.find(c=>c.currency_code===destination.currency)?.minor_unit ?? 2;
+    destinationAmount=exactRoundedProduct(amountText,String(rate.rate),places);
+  }
+  $("#transferReviewDetails").innerHTML=[
+    financeField("From account",source.label),
+    financeField("Source amount",source.currency+" "+amount.toLocaleString()),
+    financeField("To account",destination.label),
+    financeField("Destination amount",destination.currency+" "+Number(destinationAmount).toLocaleString()),
+    financeField("Transfer date",$("#transferDate").value),
+    financeField("Exchange rate",rate?`1 ${rate.source_currency} = ${rate.rate} ${rate.target_currency}`:"1 (same currency)"),
+    financeField("Rate effective date",rate?.effective_at||"Not applicable"),
+    financeField("Rate source",rate?.rate_source||"Not applicable"),
+    financeField("Rate reference",rate?.reference_note||"Not supplied"),
+    financeField("Transfer reference",$("#transferReference").value.trim()||"Not supplied"),
+    financeField("Purpose",$("#transferDescription").value.trim())
+  ].join("");
+  $("#transferReviewMessage").textContent="Confirm only after checking both accounts, both amounts and the rate source.";
+  $("#transferReviewDialog").showModal();
+}
+
+$("#reviewFinancialTransferBtn")?.addEventListener("click",reviewFinancialTransfer);
+$("#closeTransferReview")?.addEventListener("click",()=>$("#transferReviewDialog").close());
+$("#cancelTransferReview")?.addEventListener("click",()=>$("#transferReviewDialog").close());
+$("#confirmTransferSubmit")?.addEventListener("click",async()=>{
+  const button=$("#confirmTransferSubmit"), message=$("#transferReviewMessage");
+  const source=selectedTransferAccount("#transferSourceAccount");
+  const destination=selectedTransferAccount("#transferDestinationAccount");
+  const amountText=$("#transferSourceAmount").value;
+  const amount=Number(amountText);
+  const date=$("#transferDate").value;
+  let rate=null, destinationAmount=amountText;
+  if (source.currency!==destination.currency) {
+    rate=financeTransferRates.find(r=>r.id===$("#transferRateSelect").value);
+    if (!rate) { message.textContent="The recorded exchange rate is no longer selected. Review the transfer again."; return; }
+    const places=vdcCurrencyCatalog.find(c=>c.currency_code===destination.currency)?.minor_unit ?? 2;
+    destinationAmount=exactRoundedProduct(amountText,String(rate.rate),places);
+  }
+  if (!mayManageVdcCurrencies || !currentVdcId || !currentUser) {
+    message.textContent="Your session or finance permission is no longer valid.";
+    return;
+  }
+  button.disabled=true;
+  message.textContent="Saving the transfer and submitting it for verification...";
+  const id=crypto.randomUUID();
+  const payload={
+    id,vdc_id:currentVdcId,transaction_type:"transfer",
+    account_type:source.type,bank_account_id:source.type==="bank"?source.id:null,
+    cashbook_id:source.type==="cashbook"?source.id:null,
+    destination_account_type:destination.type,
+    destination_bank_account_id:destination.type==="bank"?destination.id:null,
+    destination_cashbook_id:destination.type==="cashbook"?destination.id:null,
+    amount,currency:source.currency,destination_amount:destinationAmount,
+    destination_currency:destination.currency,
+    exchange_rate:rate?rate.rate:1,exchange_rate_id:rate?.id||null,
+    exchange_rate_effective_at:rate?.effective_at||null,
+    exchange_rate_source:rate?.rate_source||null,
+    exchange_rate_reference:rate?.reference_note||null,
+    transaction_date:date,description:$("#transferDescription").value.trim(),
+    reference_number:$("#transferReference").value.trim()||null,
+    status:"draft",created_by:currentUser.id
+  };
+  try {
+    const {error:insertError}=await supabaseClient.from("financial_transactions").insert(payload);
+    if (insertError) throw new Error("Transfer draft was not saved: "+insertError.message);
+    const {error:submitError}=await supabaseClient.rpc("submit_financial_transaction",{target_transaction_id:id});
+    if (submitError) {
+      message.textContent="Transfer draft saved but not submitted: "+submitError.message+". It remains a draft.";
+      await loadFinanceTransactions();
+      return;
+    }
+    $("#transferReviewDialog").close();
+    $("#financialTransferForm").reset();
+    $("#transferDate").value=today();
+    $("#transferRateSelect").innerHTML='<option value="">Choose source and destination accounts first</option>';
+    $("#transferRateSelect").disabled=true;
+    $("#transferDestinationAmount").value="";
+    $("#transferRateSnapshot").value="";
+    $("#financeTransferMessage").textContent="Transfer submitted for independent verification.";
+    await loadFinanceTransactions();
+    const {data:receipt}=await supabaseClient.from("financial_transaction_action_receipts")
+      .select("*").eq("transaction_id",id).eq("event_type","transaction_submitted").maybeSingle();
+    if (receipt) await openFinancialTransactionReceipt(receipt);
+  } catch(error) {
+    message.textContent=error?.message||String(error);
+  } finally {
+    button.disabled=false;
+  }
+});
+
+function transactionReviewMarkup(t) {
+  const approvals = financeTransactionApprovalCache.get(t.id) || [];
+  const history = approvals.map(a => `${a.approval_stage}: ${a.decision} — ${financeActorLabel(a.officer_id)}${a.comments ? `; ${a.comments}` : ""}`).join("\\n") || "No decisions recorded";
+  const accountKey = t.account_type === "bank" ? `bank:${t.bank_account_id}` : `cashbook:${t.cashbook_id}`;
+  return [
+    financeField("Transaction type", t.transaction_type),
+    financeField("Account", financeTransactionAccountLabels.get(accountKey) || t.account_type),
+    financeField("Amount", t.currency + " " + Number(t.amount).toLocaleString()),
+    financeField("Date", t.transaction_date),
+    financeField("Reference", t.reference_number || "Not supplied"),
+    financeField("Status", String(t.status).replace(/_/g, " ")),
+    financeField("Description / purpose", t.description),
+    financeField("Created by", financeActorLabel(t.created_by)),
+    financeField("Verification / approval history", history)
+  ].join("");
+}
+
+$("#financeTransactionsList")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-tx-action]");
+  if (!button) return;
+  const card = button.closest(".finance-card");
+  const tx = financeTransactionCache.get(card?.dataset.transactionId);
+  if (!tx) return;
+  const action = button.dataset.txAction;
+  pendingTransactionAction = { transactionId: tx.id, action };
+  $("#transactionDecisionDetails").innerHTML = transactionReviewMarkup(tx);
+  $("#transactionDecisionComments").value = "";
+  $("#transactionDecisionComments").required = action.includes("reject");
+  $("#transactionDecisionPrompt").textContent = action === "verify"
+    ? "Confirm only after checking the transaction and its supporting records."
+    : action === "verification-reject"
+      ? "A written reason is required. The Treasurer who submitted it will be notified through the receipt register."
+      : action === "approve"
+        ? "Confirm final approval only after independent verification and your full review."
+        : action === "approval-reject"
+          ? "A written rejection reason is required and will be recorded for the requester."
+          : "Posting creates permanent ledger entries. Confirm only after checking the approval history and source account.";
+  $("#transactionDecisionTitle").textContent = ({
+    verify: "Verify transaction",
+    "verification-reject": "Reject at verification",
+    approve: "Approve transaction",
+    "approval-reject": "Reject transaction",
+    post: "Post transaction to ledger"
+  })[action] || "Review transaction";
+  $("#confirmTransactionDecision").textContent = ({
+    verify: "Confirm verification",
+    "verification-reject": "Confirm rejection",
+    approve: "Confirm approval",
+    "approval-reject": "Confirm rejection",
+    post: "Confirm ledger posting"
+  })[action] || "Confirm";
+  $("#transactionDecisionDialog").showModal();
+});
+
+const closeTransactionDecision = () => {
+  pendingTransactionAction = null;
+  $("#transactionDecisionDialog").close();
+};
+$("#closeTransactionDecision")?.addEventListener("click", closeTransactionDecision);
+$("#cancelTransactionDecision")?.addEventListener("click", closeTransactionDecision);
+
+$("#confirmTransactionDecision")?.addEventListener("click", async () => {
+  if (!pendingTransactionAction) return;
+  const { transactionId, action } = pendingTransactionAction;
+  const comments = $("#transactionDecisionComments").value.trim();
+  const button = $("#confirmTransactionDecision");
+  const message = $("#transactionDecisionMessage");
+  if (action.includes("reject") && !comments) {
+    message.textContent = "A written rejection reason is required.";
+    return;
+  }
+  button.disabled = true;
+  message.textContent = "Recording action securely...";
+  try {
+    let result;
+    if (action === "verify" || action === "verification-reject") {
+      result = await supabaseClient.rpc("record_financial_transaction_verification", {
+        target_transaction_id: transactionId,
+        target_decision: action === "verify" ? "verified" : "rejected",
+        target_comments: comments || null
+      });
+    } else if (action === "approve" || action === "approval-reject") {
+      result = await supabaseClient.rpc("record_financial_transaction_decision", {
+        target_transaction_id: transactionId,
+        target_decision: action === "approve" ? "approved" : "rejected",
+        target_comments: comments || null,
+        target_delegation_id: null
+      });
+    } else if (action === "post") {
+      result = await supabaseClient.rpc("post_financial_transaction", {
+        target_transaction_id: transactionId
+      });
+    }
+    if (result?.error) throw new Error(result.error.message);
+    $("#transactionDecisionDialog").close();
+    pendingTransactionAction = null;
+    await loadFinanceTransactions();
+    const eventType = action === "verify" ? "verification_completed"
+      : action === "post" ? "transaction_posted"
+      : action === "approve" ? "approval_completed"
+      : "transaction_rejected";
+    const { data: receipt } = await supabaseClient.from("financial_transaction_action_receipts")
+      .select("*").eq("transaction_id", transactionId).eq("event_type", eventType)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    $("#financeTransactionsMessage").textContent = "Action recorded successfully. " + (receipt?.receipt_number ? "Receipt: " + receipt.receipt_number : "Receipt saved in the transaction receipt register.");
+    if (receipt) await openFinancialTransactionReceipt(receipt);
+  } catch (error) {
+    message.textContent = "Action was not recorded: " + (error?.message || String(error));
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function openFinancialTransactionReceipt(receipt) {
+  const snapshot = receipt.transaction_snapshot || {};
+  await loadFinanceActorLabels([receipt.actor_user_id, receipt.recipient_user_id]);
+  $("#transactionReceiptDetails").innerHTML = [
+    financeField("Receipt number", receipt.receipt_number),
+    financeField("Action", String(receipt.event_type).replace(/_/g, " ")),
+    financeField("Transaction", snapshot.transaction_type || "—"),
+    financeField("Amount", (snapshot.currency || "—") + " " + Number(snapshot.amount || 0).toLocaleString()),
+    financeField("Date", snapshot.transaction_date || "—"),
+    financeField("Description", snapshot.description || "—"),
+    financeField("Actor", financeActorLabel(receipt.actor_user_id)),
+    financeField("Recipient", financeActorLabel(receipt.recipient_user_id)),
+    financeField("Decision", receipt.action_decision || "—"),
+    financeField("Comments / reason", receipt.action_comments || "—"),
+    financeField("Recorded at", receipt.created_at)
+  ].join("");
+  $("#transactionReceiptDialog").showModal();
+}
+
+async function loadFinancialTransactionReceipts() {
+  const list = $("#financeTransactionReceiptsList");
+  if (!list || !currentVdcId || !currentUser) return;
+  const { data, error } = await supabaseClient.from("financial_transaction_action_receipts")
+    .select("*").eq("vdc_id", currentVdcId)
+    .order("created_at", { ascending: false }).limit(50);
+  if (error) {
+    list.innerHTML = '<p class="hint">Transaction receipts are not available for this account.</p>';
+    return;
+  }
+  list.innerHTML = (data || []).map((r, index) => `<article class="record-card">
+    <div class="meta"><strong>${escapeHtml(String(r.event_type).replace(/_/g, " "))}</strong>
+      <small>${escapeHtml(r.receipt_number)} • ${escapeHtml(r.created_at)}</small></div>
+    <button type="button" class="secondary" data-open-tx-receipt="${index}">View receipt</button>
+  </article>`).join("") || '<p class="hint">No transaction action receipts yet.</p>';
+  list._receiptRows = data || [];
+}
+
+$("#financeTransactionReceiptsList")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-open-tx-receipt]");
+  if (!button) return;
+  const receipt = $("#financeTransactionReceiptsList")._receiptRows?.[Number(button.dataset.openTxReceipt)];
+  if (receipt) openFinancialTransactionReceipt(receipt);
+});
+$("#closeTransactionReceipt")?.addEventListener("click", () => $("#transactionReceiptDialog").close());
+$("#printTransactionReceipt")?.addEventListener("click", () => window.print());
+
+
 // FINANCE WORKSPACE — payment requests and controlled approvals
 function makePaymentRequestNumber() {
   const token = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
@@ -282,7 +1319,7 @@ async function initializeFinancePanel() {
   $("#financeMessage").textContent = currentVdcId
     ? "Loading finance records..."
     : "Your VDC could not be identified. Finance access is unavailable.";
-  if (currentVdcId) await loadFinanceRequests();
+  if (currentVdcId) { await initializeVdcCurrencyAdmin(); await loadFinanceTransactions(); await loadFinanceRequests(); }
 }
 
 async function loadFinanceRequests() {
@@ -300,7 +1337,7 @@ async function loadFinanceRequests() {
 
   const { data, error } = await supabaseClient
     .from("financial_payment_requests")
-    .select("id, request_number, request_title, purpose, amount, currency, request_date, required_date, budget_reference, status, created_at")
+    .select("id, request_number, request_title, purpose, amount, currency, request_date, required_date, budget_reference, status, created_at, requested_by, verified_by, verified_at, verification_notes, approved_by, approved_at, approval_notes, rejected_by, rejected_at, rejection_reason, payment_reference")
     .eq("vdc_id", currentVdcId)
     .order("created_at", { ascending: false });
 
@@ -310,70 +1347,85 @@ async function loadFinanceRequests() {
   }
   
   console.log("FINANCE REQUESTS:", data);
-  const [
 
-  
+  // Resolve only the actors referenced by this VDC's visible requests.
+  financeActorLabels = new Map();
+  const financeActorIds = [...new Set((data || []).flatMap(row =>
+    [row.requested_by, row.verified_by, row.approved_by, row.rejected_by].filter(Boolean)
+  ))];
+  if (financeActorIds.length) await loadFinanceActorLabels(financeActorIds);
+  const [
     { data: canVerify, error: verifyError },
-    { data: canApprove, error: approveError }
+    { data: canApprove, error: approveError },
+    { data: canReject, error: rejectError }
   ] = await Promise.all([
-    supabaseClient.rpc("has_permission", {
+    supabaseClient.rpc("has_vdc_financial_permission", {
+      target_vdc_id: currentVdcId,
       requested_permission: "verify_payments"
     }),
-    supabaseClient.rpc("has_permission", {
+    supabaseClient.rpc("has_vdc_financial_permission", {
+      target_vdc_id: currentVdcId,
       requested_permission: "approve_payments"
+    }),
+    supabaseClient.rpc("has_vdc_financial_permission", {
+      target_vdc_id: currentVdcId,
+      requested_permission: "reject_payments"
     })
   ]);
 
   const mayVerifyPayments = !verifyError && canVerify === true;
   const mayApprovePayments = !approveError && canApprove === true;
+  const mayRejectPayments = !rejectError && canReject === true;
 
   message.textContent = data?.length
     ? `Showing ${data.length} payment request(s) for this VDC. Actions are validated by the database.`
     : "No payment requests have been recorded for this VDC.";
 
+  financeRequestCache = new Map((data || []).map(request => [request.id, request]));
   list.innerHTML = (data || []).map(request => {
     const status = String(request.status || "").replace(/_/g, " ");
     let actions = "";
-
-    if (request.status === "pending_verification" && mayVerifyPayments) {
+    if (request.status === "pending_verification") {
       actions = `
-        <button class="secondary"
-          data-finance-action="verified"
-          data-request-id="${escapeHtml(request.id)}">Verify</button>
-        <button class="danger"
-          data-finance-action="verification-rejected"
-          data-request-id="${escapeHtml(request.id)}">Reject</button>`;
-    } else if (request.status === "pending_approval" && mayApprovePayments) {
+        ${mayVerifyPayments ? `<button class="secondary" data-finance-action="verified" data-request-id="${escapeHtml(request.id)}">Confirm verification</button>` : ""}
+        ${mayVerifyPayments ? `<button class="danger" data-finance-action="verification-rejected" data-request-id="${escapeHtml(request.id)}">Reject request</button>` : ""}`;
+    } else if (request.status === "pending_approval") {
       actions = `
-        <button class="primary"
-          data-finance-action="approved"
-          data-request-id="${escapeHtml(request.id)}">Approve</button>
-        <button class="danger"
-          data-finance-action="approval-rejected"
-          data-request-id="${escapeHtml(request.id)}">Reject</button>`;
+        ${mayApprovePayments ? `<button class="primary" data-finance-action="approved" data-request-id="${escapeHtml(request.id)}">Confirm approval</button>` : ""}
+        ${mayRejectPayments ? `<button class="danger" data-finance-action="approval-rejected" data-request-id="${escapeHtml(request.id)}">Reject request</button>` : ""}`;
     }
-
+    const money = `${escapeHtml(request.currency || "GMD")} ${Number(request.amount).toLocaleString()}`;
     return `
       <article class="record-card finance-card">
         <div class="meta">
           <strong>${escapeHtml(request.request_title)}</strong>
-          <small>
-            ${escapeHtml(request.request_number)}
-            • ${escapeHtml(request.currency || "GMD")}
-            ${Number(request.amount).toLocaleString()}
-            • ${escapeHtml(status)}
-          </small>
-          <small>
-            Requested: ${escapeHtml(request.request_date || "—")}
-            ${request.required_date
-              ? " • Needed: " + escapeHtml(request.required_date)
-              : ""}
-          </small>
-          <small>${escapeHtml(request.purpose)}</small>
+          <small>${escapeHtml(request.request_number)} • ${money} • ${escapeHtml(status)}</small>
         </div>
-        <div class="finance-actions">${actions}</div>
+        <details class="finance-review">
+          <summary>Review complete request details</summary>
+          <div class="finance-detail-grid">
+            <div><strong>Request reference</strong><span>${escapeHtml(request.request_number)}</span></div>
+            <div><strong>Amount</strong><span>${money}</span></div>
+            <div><strong>Request date</strong><span>${escapeHtml(request.request_date || "—")}</span></div>
+            <div><strong>Required date</strong><span>${escapeHtml(request.required_date || "Not specified")}</span></div>
+            <div><strong>Budget reference</strong><span>${escapeHtml(request.budget_reference || "Not supplied")}</span></div>
+            <div><strong>Current status</strong><span>${escapeHtml(status)}</span></div>
+            <div><strong>Requested by</strong><span>${escapeHtml(financeActorLabel(request.requested_by))}</span></div>
+            <div><strong>Verified by</strong><span>${escapeHtml(financeActorLabel(request.verified_by))}</span></div>
+            <div><strong>Approved by</strong><span>${escapeHtml(financeActorLabel(request.approved_by))}</span></div>
+            <div><strong>Rejected by</strong><span>${escapeHtml(financeActorLabel(request.rejected_by))}</span></div>
+            <div class="wide"><strong>Purpose and justification</strong><span>${escapeHtml(request.purpose || "—")}</span></div>
+            <div><strong>Submitted</strong><span>${escapeHtml(request.created_at || "—")}</span></div>
+            ${request.verification_notes ? `<div class="wide"><strong>Verification notes</strong><span>${escapeHtml(request.verification_notes)}</span></div>` : ""}
+            ${request.approval_notes ? `<div class="wide"><strong>Approval notes</strong><span>${escapeHtml(request.approval_notes)}</span></div>` : ""}
+            ${request.rejection_reason ? `<div class="wide"><strong>Rejection reason</strong><span>${escapeHtml(request.rejection_reason)}</span></div>` : ""}
+            ${request.payment_reference ? `<div><strong>Payment reference</strong><span>${escapeHtml(request.payment_reference)}</span></div>` : ""}
+          </div>
+          <div class="finance-actions">${actions}</div>
+        </details>
       </article>`;
   }).join("");
+  await loadFinancialReceipts();
 }
 
 const paymentSubmitButton = $("#submitPaymentRequestBtn");
@@ -395,8 +1447,26 @@ if (paymentSubmitButton) {
 
 $("#paymentRequestForm").addEventListener("submit", async event => {
   event.preventDefault();
+  if (!financeSubmissionConfirmed) {
+    financeSubmissionPreview();
+    return;
+  }
+  financeSubmissionConfirmed = false;
   if (!currentUser || !currentVdcId) {
     $("#financeMessage").textContent = "Your login or VDC membership is not ready. Please sign in again.";
+    return;
+  }
+  const requestCurrency = $("#paymentRequestCurrency").value;
+  if (!mayManageVdcCurrencies) {
+    $("#financeMessage").textContent = "Your account does not have permission to submit payment requests.";
+    return;
+  }
+  if (!vdcMainCurrency) {
+    $("#financeMessage").textContent = "The VDC main currency must be configured before payment requests can be submitted.";
+    return;
+  }
+  if (!vdcEnabledCurrencies.some(row => row.currency_code === requestCurrency)) {
+    $("#financeMessage").textContent = "Select a currency that is enabled for this VDC.";
     return;
   }
 
@@ -411,6 +1481,7 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
     request_title: $("#paymentRequestTitle").value.trim(),
     purpose: $("#paymentRequestPurpose").value.trim(),
     amount: Number($("#paymentRequestAmount").value),
+    currency: requestCurrency,
     requested_by: currentUser.id,
     status: "pending_verification",
     required_date: $("#paymentRequiredDate").value || null,
@@ -432,11 +1503,165 @@ $("#paymentRequestForm").addEventListener("submit", async event => {
   }
 
   $("#paymentRequestForm").reset();
-  $("#financeMessage").textContent = "Payment request submitted for verification.";
+  $("#paymentRequestCurrency").value = vdcEnabledCurrencies.some(row => row.currency_code === vdcMainCurrency)
+    ? vdcMainCurrency
+    : (vdcEnabledCurrencies[0]?.currency_code || "");
+  updatePaymentRequestAmountPrecision();
+  const { data: receipt } = await supabaseClient.from("financial_action_receipts")
+    .select("*").eq("payment_request_id", requestId)
+    .eq("event_type", "request_submitted").maybeSingle();
+  $("#financeMessage").textContent = "Payment request submitted for verification. Receipt: " + (receipt?.receipt_number || "recorded in the receipt register");
   await loadFinanceRequests();
+  if (receipt) await openFinancialReceipt(receipt);
 });
 
 let pendingFinanceDecision = null;
+let financeRequestCache = new Map();
+let financeActorLabels = new Map();
+function financeActorLabel(userId) {
+  return userId
+    ? (financeActorLabels.get(userId) || "Name unavailable — " + String(userId).slice(0, 8))
+    : "Not recorded";
+}
+
+async function loadFinanceActorLabels(userIds) {
+  const ids = [...new Set((userIds || []).filter(Boolean))];
+  if (!ids.length || !currentVdcId) return;
+  const { data, error } = await supabaseClient.rpc("get_financial_actor_labels", {
+    target_vdc_id: currentVdcId,
+    target_user_ids: ids
+  });
+  if (error) return;
+  for (const actor of data || []) {
+    financeActorLabels.set(actor.user_id, [
+      actor.full_name || "Name unavailable",
+      actor.role_names || "VDC role not available"
+    ].join(" — "));
+  }
+}
+let financeSubmissionConfirmed = false;
+
+function financeField(label, value) {
+  return `<div class="finance-receipt-row"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(value ?? "—")}</span></div>`;
+}
+
+function financeSubmissionPreview() {
+  const form = $("#paymentRequestForm");
+  if (!form.reportValidity()) return;
+  const currency = $("#paymentRequestCurrency").value;
+  if (!mayManageVdcCurrencies || !vdcMainCurrency) {
+    $("#financeSubmissionMessage").textContent = "A finance officer must configure the VDC main currency before payment requests can be submitted.";
+    return;
+  }
+  if (!vdcEnabledCurrencies.some(row => row.currency_code === currency)) {
+    $("#financeSubmissionMessage").textContent = "Select a currency that is enabled for this VDC.";
+    return;
+  }
+  const amount = Number($("#paymentRequestAmount").value);
+  $("#financeSubmissionReview").innerHTML = [
+    financeField("Request title", $("#paymentRequestTitle").value.trim()),
+    financeField("Purpose and justification", $("#paymentRequestPurpose").value.trim()),
+    financeField("Currency", currency),
+    financeField("Amount", currency + " " + amount.toLocaleString()),
+    financeField("Required date", $("#paymentRequiredDate").value || "Not specified"),
+    financeField("Budget reference", $("#paymentBudgetReference").value.trim() || "Not supplied")
+  ].join("");
+  $("#financeSubmissionMessage").textContent = "Check every detail. Nothing will be submitted until you confirm below.";
+  $("#financeSubmissionDialog").showModal();
+}
+
+$("#reviewPaymentRequestBtn")?.addEventListener("click", financeSubmissionPreview);
+$("#confirmFinanceSubmission")?.addEventListener("click", () => {
+  financeSubmissionConfirmed = true;
+  $("#financeSubmissionDialog").close();
+  $("#paymentRequestForm").requestSubmit();
+});
+
+async function openFinancialReceipt(data) {
+  if (!data) return;
+  await loadFinanceActorLabels([data.actor_user_id, data.recipient_user_id]);
+  const snap = data.request_snapshot || {};
+  $("#financeReceiptTitle").textContent = "Financial action receipt";
+  $("#financeReceiptDetails").innerHTML = [
+    financeField("Receipt number", data.receipt_number),
+    financeField("Action", String(data.event_type || "").replace(/_/g, " ")),
+    financeField("Request reference", snap.request_number),
+    financeField("Request title", snap.request_title),
+    financeField("Purpose", snap.purpose),
+    financeField("Amount", (snap.currency || "GMD") + " " + Number(snap.amount || 0).toLocaleString()),
+    financeField("Actor", financeActorLabel(data.actor_user_id)),
+    financeField("Recipient", financeActorLabel(data.recipient_user_id)),
+    financeField("Decision", data.action_decision || "Submitted"),
+    financeField("Comments / reason", data.action_comments || "—"),
+    financeField("Recorded at", data.created_at)
+  ].join("");
+  $("#financeReceiptDialog").showModal();
+}
+
+async function loadFinancialReceipts() {
+  const list = $("#financeReceiptsList");
+  if (!list || !currentVdcId || !currentUser) return;
+  const { data, error } = await supabaseClient
+    .from("financial_action_receipts")
+    .select("id, receipt_number, event_type, payment_request_id, actor_user_id, recipient_user_id, action_decision, action_comments, request_snapshot, created_at")
+    .eq("vdc_id", currentVdcId)
+    .or(`actor_user_id.eq.${currentUser.id},recipient_user_id.eq.${currentUser.id}`)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (error) {
+    list.innerHTML = '<p class="hint">Receipts are temporarily unavailable for this account.</p>';
+    return;
+  }
+  await loadFinanceActorLabels((data || []).flatMap(receipt =>
+    [receipt.actor_user_id, receipt.recipient_user_id]
+  ));
+  list.innerHTML = (data || []).map(receipt => {
+    const snap = receipt.request_snapshot || {};
+    const label = receipt.event_type === "request_rejected" ? "Request rejected"
+      : receipt.event_type === "verification_completed" ? "Verification recorded"
+      : receipt.event_type === "approval_completed" ? "Approval decision recorded"
+      : "Request submitted";
+    const isNotice = receipt.recipient_user_id === currentUser.id && receipt.event_type === "request_rejected";
+    return `<article class="record-card finance-receipt-card">
+      <div class="meta"><strong>${escapeHtml(label)}${isNotice ? " — notification" : ""}</strong>
+      <small>${escapeHtml(receipt.receipt_number)} • ${escapeHtml(snap.request_number || "")}</small>
+      <small>${escapeHtml(snap.request_title || "")} • ${escapeHtml(receipt.created_at || "")}</small></div>
+      <button type="button" class="secondary" data-open-finance-receipt="${escapeHtml(receipt.id)}">View receipt</button>
+    </article>`;
+  }).join("") || '<p class="hint">No financial receipts yet.</p>';
+}
+
+$("#financeReceiptsList")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-open-finance-receipt]");
+  if (!button) return;
+  const { data, error } = await supabaseClient.from("financial_action_receipts")
+    .select("*").eq("id", button.dataset.openFinanceReceipt).maybeSingle();
+  if (error || !data) {
+    $("#financeMessage").textContent = "This receipt could not be opened.";
+    return;
+  }
+  const snap = data.request_snapshot || {};
+  $("#financeReceiptTitle").textContent = "Financial action receipt";
+  $("#financeReceiptDetails").innerHTML = [
+    financeField("Receipt number", data.receipt_number),
+    financeField("Action", data.event_type.replace(/_/g, " ")),
+    financeField("Request reference", snap.request_number),
+    financeField("Request title", snap.request_title),
+    financeField("Purpose", snap.purpose),
+    financeField("Amount", (snap.currency || "GMD") + " " + Number(snap.amount || 0).toLocaleString()),
+    financeField("Actor", financeActorLabel(data.actor_user_id)),
+    financeField("Recipient", financeActorLabel(data.recipient_user_id)),
+    financeField("Decision", data.action_decision || "Submitted"),
+    financeField("Comments / reason", data.action_comments || "—"),
+    financeField("Recorded at", data.created_at)
+  ].join("");
+  $("#financeReceiptDialog").showModal();
+});
+
+$("#closeFinanceReceipt")?.addEventListener("click", () => $("#financeReceiptDialog").close());
+$("#printFinanceReceipt")?.addEventListener("click", () => window.print());
+
+
 
 $("#financeRequestsList").addEventListener("click", event => {
   const button = event.target.closest("[data-finance-action]");
@@ -450,6 +1675,28 @@ $("#financeRequestsList").addEventListener("click", event => {
   const decision = rejected ? "rejected" : (stage === "verification" ? "verified" : "approved");
 
   pendingFinanceDecision = { button, requestId: button.dataset.requestId, stage, decision };
+  const request = financeRequestCache.get(button.dataset.requestId);
+  if (request) {
+    $("#financeDecisionReview").innerHTML = [
+      financeField("Request reference", request.request_number),
+      financeField("Title", request.request_title),
+      financeField("Amount", (request.currency || "GMD") + " " + Number(request.amount).toLocaleString()),
+      financeField("Purpose", request.purpose),
+      financeField("Required date", request.required_date || "Not specified"),
+      financeField("Budget reference", request.budget_reference || "Not supplied"),
+      financeField("Request date", request.request_date || "—"),
+      financeField("Submitted at", request.created_at || "—"),
+      financeField("Current status", String(request.status || "").replace(/_/g, " ")),
+      financeField("Requested by", financeActorLabel(request.requested_by)),
+      financeField("Verified by", financeActorLabel(request.verified_by)),
+      financeField("Approved by", financeActorLabel(request.approved_by)),
+      financeField("Rejected by", financeActorLabel(request.rejected_by)),
+      financeField("Verification notes", request.verification_notes || "—"),
+      financeField("Approval notes", request.approval_notes || "—"),
+      financeField("Rejection reason", request.rejection_reason || "—"),
+      financeField("Payment reference", request.payment_reference || "—")
+    ].join("");
+  }
   $("#financeDecisionTitle").textContent = rejected
     ? "Reject payment request"
     : decision === "verified" ? "Verify payment request" : "Approve payment request";
@@ -513,9 +1760,15 @@ window.confirmFinanceDecisionAction = async event => {
 
     $("#financeDecisionDialog").close();
     pendingFinanceDecision = null;
-    $("#financeMessage").textContent = "Decision recorded successfully. Refreshing the request list...";
+    const eventType = decision === "rejected" ? "request_rejected"
+      : decision === "verified" ? "verification_completed" : "approval_completed";
+    const { data: receipt } = await supabaseClient.from("financial_action_receipts")
+      .select("*").eq("payment_request_id", requestId)
+      .eq("event_type", eventType).eq("actor_user_id", currentUser.id)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    $("#financeMessage").textContent = "Decision recorded. Receipt: " + (receipt?.receipt_number || "recorded in the receipt register");
     await loadFinanceRequests();
-    $("#financeMessage").textContent = "Decision recorded successfully.";
+    if (receipt) await openFinancialReceipt(receipt);
   } catch (error) {
     message.textContent = "Unexpected error: " + (error?.message || String(error));
     confirmButton.disabled = false;
@@ -719,7 +1972,7 @@ $("#forgotPasswordLink").addEventListener("click", async event => {
   showLoginMessage("Sending password reset email...");
 
   const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-    redirectTo: "https://jobpamodou768.github.io/torro-bah-vdc-app/"
+    redirectTo: window.TORRO_BAH_CONFIG?.authRedirectUrl || window.location.href
   });
 
   showLoginMessage("Reset error: " + error.message);
