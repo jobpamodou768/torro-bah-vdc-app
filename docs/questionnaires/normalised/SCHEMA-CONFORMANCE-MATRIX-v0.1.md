@@ -76,3 +76,19 @@ Consent/authority source-item IDs are currently text-match candidates for human 
 ## 5. Governance boundary
 
 All 20 instruments remain draft-only. Formal VDC approvals: **0/20**. Real-data fieldwork: **not authorised**. No production database change, live questionnaire activation or field collection is permitted by this matrix or by passing technical tests.
+
+
+### Question-group and choice-list integrity scan
+
+A further scan distinguished source-section containers from actual answerable prompts:
+
+- **209** parent records are now explicit non-answer grouping containers. Their original source ID and label remain intact; the original requiredness is preserved in `group_required`; the parent has `response_type: "none"`, `required: false` and `persisted_as_answer: false`.
+- The actual child prompts retain the answerable response type and their own requiredness/options.
+- **238** records are now metadata/control or grouping-only rows; all have empty answer-state allowances and `persisted_as_answer: false`.
+- **476** records remain answerable prompts or fields.
+- **115** choice prompts have empty option arrays; all 115 have an explicit option source and `unconfigured_state: "non_renderable"`.
+- **65** choice prompts contain proposed/placeholder option lists; all 65 are marked non-renderable.
+- No duplicate option codes were found in the scanned option arrays.
+- No metadata-only record is marked as a persisted respondent answer.
+
+This avoids presenting a parent heading with no options as a real choice field, while retaining the exact registry structure and child prompt mapping. No proposed option list has been enabled.
