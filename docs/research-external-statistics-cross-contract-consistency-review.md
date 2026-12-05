@@ -392,7 +392,7 @@ The existing strict comparison gate remains a conservative screening check only.
 ## 10. Change log
 
 - 5 December 2026: initial static cross-contract consistency review across the nine documents listed in section 2.
-- Recorded 16 findings: 5 critical, 8 high and 3 medium.
+- Recorded 16 findings: 6 critical, 8 high and 2 medium.
 - No existing contract, governance decision, database object or application behaviour was changed.
 
 **Review result: ALIGNMENT INCOMPLETE — DESIGN RECONCILIATION REQUIRED BEFORE SQL AUTHORING.**
