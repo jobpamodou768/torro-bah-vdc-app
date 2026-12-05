@@ -187,9 +187,32 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       await reject(TBRecords.listRecordHistory("auditEvents", record.id), "protected audit store cannot be queried as a record register", /Unsupported or protected/);
       await reject(TBRecords.listRecordHistory("meetings", ""), "record history rejects a blank record ID", /valid record ID/);
 
+      const proposal = await TBRecords.addRecord("recordCorrections", {
+        targetStore: "meetings", targetRecordId: record.id, targetReference: record.reference,
+        reason: "Synthetic test: source detail needs correction",
+        proposedChanges: "Replace the venue text with the verified venue",
+        supportingEvidenceNotes: "Synthetic evidence note only", preparedOn: "2026-12-05"
+      });
+      assert(/^COR-2026-\\d{6}$/.test(proposal.reference), "correction proposal receives its own register reference", proposal.reference);
+      const originalAfterProposal = await TBRecords.getRecord("meetings", record.id);
+      assert(originalAfterProposal.notes === "Synthetic edit passed" && originalAfterProposal.venue === "Test venue", "creating a correction proposal leaves the original record unchanged");
+      const proposals = await TBRecords.listRecords("recordCorrections");
+      assert(proposals.length === 1 && proposals[0].targetReference === record.reference, "correction proposal is stored separately and linked to the original reference");
+      await reject(TBRecords.addRecord("recordCorrections", {
+        targetStore: "meetings", targetRecordId: "missing-record", targetReference: "MTG-2026-999999",
+        reason: "Invalid link", proposedChanges: "Invalid", preparedOn: "2026-12-05"
+      }), "correction proposal cannot target a missing original record", /could not be found/);
+      await reject(TBRecords.updateDraft("recordCorrections", proposal.id, {
+        targetRecordId: "another-record"
+      }), "correction proposal cannot be detached from its original record", /link .* cannot be changed/);
+      await reject(TBRecords.addRecord("recordCorrections", {
+        targetStore: "financialEntries", targetRecordId: "finance-record", targetReference: "FIN-2026-000001",
+        reason: "Finance is out of scope", proposedChanges: "No", preparedOn: "2026-12-05"
+      }), "finance registers cannot be correction targets in the interim preview");
+
       const encrypted = await TBBackup.createEncryptedBackup(passphrase);
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
-      assert(preview.totalRecords === 3 && preview.counts.meetings === 1 && preview.counts.auditEvents === 2, "encrypted backup preview reports the synthetic record");
+      assert(preview.totalRecords === 4 && preview.counts.meetings === 1 && preview.counts.auditEvents === 2 && preview.counts.recordCorrections === 1, "encrypted backup preview includes the linked correction proposal");
       await reject(TBBackup.previewEncryptedBackup(encrypted, "incorrect synthetic passphrase"), "wrong backup passphrase is rejected");
       const altered = JSON.parse(encrypted);
       altered.ciphertext = altered.ciphertext.slice(0, -4) + "AAAA";
@@ -298,11 +321,13 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       );
 
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
-      assert(preview.totalRecords === 3, "backup can be previewed again before restore, including audit history");
+      assert(preview.totalRecords === 4, "backup can be previewed again before restore, including audit and correction history");
       const restored = await TBBackup.restoreEncryptedBackup(encrypted, passphrase);
-      assert(restored.restoredRecords === 3, "restore into empty database succeeds, including two audit events");
+      assert(restored.restoredRecords === 4, "restore into empty database succeeds, including audit events and correction proposal");
       const restoredHistory = await TBRecords.listRecordHistory("meetings", sessionStorage.getItem("tb-browser-test-record-id") || "");
       assert(restoredHistory.length === 2, "record history remains available after encrypted backup restoration");
+      const restoredProposals = await TBRecords.listRecords("recordCorrections");
+      assert(restoredProposals.length === 1 && restoredProposals[0].targetRecordId === (sessionStorage.getItem("tb-browser-test-record-id") || ""), "correction proposal and original-record link survive encrypted backup restoration");
       const records = await TBRecords.listRecords("meetings");
       assert(records.length === 1 && records[0].notes === "Synthetic edit passed", "restored record retains its saved edit");
       const nextRecord = await TBRecords.addRecord("meetings", {
