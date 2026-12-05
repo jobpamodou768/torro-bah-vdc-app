@@ -14,7 +14,7 @@ The existing SQL drafts define three VDC-tenant tables:
 - `research_external_observations`
 - `research_external_statistics_events`
 
-The lifecycle and comparison drafts extend those tables and add ten lifecycle/comparison functions, but do not create the proposed shared reference catalogue or persistent comparison-history tables.
+The lifecycle and comparison drafts extend those tables and add ten lifecycle functions and two comparison functions (plus one event immutability trigger function), but do not create the proposed shared reference catalogue or persistent comparison-history tables.
 
 The proposed target blueprint inventories **17 tables**: 12 shared catalogue tables and five VDC-owned tables (the three existing tenant tables plus two comparison-history tables). Only the three existing tenant tables are currently present in the reviewed external-statistics SQL drafts. The other 14 target tables are proposed, not implemented.
 
@@ -190,6 +190,6 @@ The next safe engineering task is to produce a detailed schema contract for one 
 ## 10. Change log
 
 - Initial review: reconciled three existing SQL drafts against the hybrid catalogue blueprint and governance decision register.
-- Confirmed current draft inventory: three tenant tables and ten lifecycle/comparison functions plus the event immutability trigger.
+- Confirmed current draft inventory: three tenant tables and ten lifecycle functions and two comparison functions, plus the event immutability trigger.
 - Identified 12 proposed shared catalogue tables and two proposed comparison-history tables not yet created by the reviewed drafts (14 proposed tables absent from the reviewed drafts in total).
 - No schema, permission, role, policy, database, deployment or governance state was changed.
