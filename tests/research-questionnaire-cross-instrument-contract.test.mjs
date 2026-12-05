@@ -85,7 +85,13 @@ test("item answer states are unique and remain within the instrument question-an
         for (const state of states) {
           assert.ok(allowed.has(state), `${source.instrument_id}/${item.id}: ${state} belongs outside the question-answer state dimension`);
         }
-        assert.equal(item.reclassified_source_states, undefined, `${source.instrument_id}/${item.id}: state reclassification belongs in the instrument-level policy`);
+        for (const mapping of item.reclassified_source_states || []) {
+          assert.ok(!states.includes(mapping.state), `${source.instrument_id}/${item.id}: reclassified state remains in question-answer allowances`);
+          const targetStates = mapping.target_dimension === "sharing_authority_states"
+            ? schema.consent_and_authority?.sharing_authority_states
+            : schema.answer_state_policy?.[mapping.target_dimension];
+          assert.ok(Array.isArray(targetStates) && targetStates.includes(mapping.state), `${source.instrument_id}/${item.id}: reclassified state is missing from ${mapping.target_dimension}`);
+        }
         visit(item.sub_items);
       }
     };
