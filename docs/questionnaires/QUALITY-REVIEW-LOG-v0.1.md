@@ -143,3 +143,14 @@ Required before this review can close:
 
 
 A further regression-test pass exposed mixed catalogue version labels: Q01–Q05 used `0.1-draft`, while Q06–Q20 used `Draft v0.1`, although the corresponding digital schemas use `0.1-draft`. The registry has been standardised to `0.1-draft` for all 20 instruments, and the cross-instrument test now asserts this canonical value. A missing registry-version marker in HH-FAM-02 was also corrected. The workflow is being rerun against these corrections; the earlier failures were test-detected metadata mismatches, not PostgreSQL or Supabase runtime failures.
+
+
+### Canonical collection-unit and item-provenance alignment
+
+The shared contract now defines `collection_units` as the canonical non-empty string array. Legacy singular or differently named fields are retained where useful for traceability. The schemas that previously used scalar or object representations were normalised to arrays. POP-DEM-01 now records the registry source ID, exact source label, source format and source section on every item.
+
+A new field-level scan of all 426 top-level items found that core identifiers, labels, section mappings, response types, required flags, options properties and source provenance are present throughout. It also exposed remaining item-contract gaps: answer-state allowances are missing on 321 items; sensitivity on 73; purpose limitation on 339; access class on 339; statistics eligibility on 75; enumerator guidance on all 426; and normalisation status on 36. These fields must be mapped deliberately; they must not be filled with invented classifications merely to satisfy a structural test.
+
+The scan also confirmed that canonical `respondent_pathways`, `consent_and_authority` and `answer_state_policy` top-level fields remain to be harmonised across all 20 instruments. POP-DEM-01 additionally needs its legacy logic, validation, privacy, reporting and release-control structures mapped into the shared envelope.
+
+A detailed remediation and coverage record is maintained in `docs/questionnaires/normalised/SCHEMA-CONFORMANCE-MATRIX-v0.1.md`. The cross-instrument technical review remains open until those gaps are resolved and the complete workflow passes.
