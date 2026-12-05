@@ -69,3 +69,8 @@ If a restore attempt fails, the app does not display a completion message. It cl
 New encrypted backups include an identity marker for Torro Bah VDC (Lower Baddib District, North Bank Region, The Gambia). The marker is inside the encrypted snapshot, so the preview checks it only after successful decryption and authentication. The restore layer independently checks the same identity and rejects records explicitly labelled with a different VDC ID.
 
 Backups created before this identity marker was introduced can still be decrypted and previewed for counts, but restoration is blocked because their VDC ownership cannot be confirmed. A structurally valid backup is not, by itself, proof that it belongs to Torro Bah. This protection is specific to this single-VDC interim app; it is not a multi-tenant VDC selector or a substitute for server-side tenant isolation.
+
+
+## Backup metadata integrity
+
+The encrypted snapshot carries its own export timestamp and source database version. Preview and restore validate both values after decrypting and authenticating the file; the outer file envelope timestamp is not used as proof of when the data was exported. This helps identify the snapshot's own recorded export time, but does not prove that it is the newest backup available or that the device clock was correct when it was created. Compare the date and register counts with the VDC's backup log before restoring.
