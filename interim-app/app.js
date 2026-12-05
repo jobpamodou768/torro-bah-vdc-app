@@ -524,7 +524,12 @@ function buildBackupControls() {
       const result = await TBBackup.restoreEncryptedBackup(pendingSerialized, importPass.value);
       restoreFeedback.textContent = "Restore complete: " + result.restoredRecords + " record(s) across " + result.restoredStores + " registers.";
       pendingSerialized = null; previewGeneration += 1; importPass.value = ""; file.value = "";
-    } catch (error) { restoreFeedback.textContent = error.message; restoreButton.disabled = false; }
+    } catch (error) {
+      pendingSerialized = null;
+      previewGeneration += 1;
+      restoreButton.disabled = true;
+      restoreFeedback.textContent = "Restore did not complete: " + error.message + " No successful restoration is being reported. Check the device's local registers before trying again; preview the backup again before any retry.";
+    }
   });
   wrap.append(exportSection, restoreSection);
   return wrap;
