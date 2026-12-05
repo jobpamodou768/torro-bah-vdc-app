@@ -109,7 +109,7 @@ A validation failure must return a stable error code and field ID without echoin
 
 ## 8. Consent, sensitive pathways and privacy
 
-Respondent consent does not grant authority to disclose another person's records. Distinguish adult self-report, authorised household proxy summary, key-informant contribution, direct observation and administrative/financial record pathways. Each pathway requires its own lawful authority and scope.
+Respondent consent does not grant authority to disclose another person's records. Distinguish adult self-report, authorised household proxy summary, key-informant contribution, direct observation and administrative/financial record pathways. Each pathway requires its own lawful authority and scope. `not_authorised_to_share` is an authority/sharing state, not a question answer state; it is stored in `consent_and_authority.sharing_authority_states`.
 
 High-sensitivity instruments and sections must remain disabled by default pending necessity, privacy/ethics review and formal VDC decision. Do not enable direct minor interviews. Do not collect prohibited identifiers or exact coordinates merely because a field can technically accept them. Free text is off by default.
 
