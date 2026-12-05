@@ -101,7 +101,35 @@
             }
           ],
           "gate_only": true,
-          "substantive_payload_on_decline": false
+          "substantive_payload_on_decline": false,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-01",
+            "source_label": "Purpose, respondent authority and consent",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "INF-01.a",
+            "child_label": "Is the respondent an eligible adult who has received the approved explanation and voluntarily consented?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -111,6 +139,20 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-01",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -132,7 +174,35 @@
           "options": [],
           "options_source": "vdc_approved_versioned_public_infrastructure_categories",
           "unconfigured_state": "non_renderable",
-          "exclude_private_household_assets": true
+          "exclude_private_household_assets": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-02",
+            "source_label": "Facility or infrastructure category",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "INF-02.a",
+            "child_label": "Which approved category best describes this public or shared facility or infrastructure?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -142,6 +212,20 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-02",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -179,7 +263,35 @@
             }
           ],
           "use_vil_ast_19_identifier_if_authorised": true,
-          "no_exact_gps": true
+          "no_exact_gps": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-03",
+            "source_label": "Facility identification and general location",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "INF-03.a",
+            "child_label": "How may this facility be identified without exposing private or security-sensitive information?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "INF-03.b",
@@ -190,7 +302,35 @@
           "options": [],
           "options_source": "vdc_approved_broad_village_zones",
           "unconfigured_state": "non_renderable",
-          "optional": true
+          "optional": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-03",
+            "source_label": "Facility identification and general location",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "INF-03.b",
+            "child_label": "Is an approved broad village zone or locality available?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -200,6 +340,20 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-03",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -221,7 +375,35 @@
           "options": [],
           "options_source": "vdc_approved_public_facility_use_categories",
           "unconfigured_state": "non_renderable",
-          "multiple_selections_allowed": true
+          "multiple_selections_allowed": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-04",
+            "source_label": "Intended community use",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "INF-04.a",
+            "child_label": "What is the intended public or shared use of this facility?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -231,6 +413,20 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-04",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -280,7 +476,35 @@
             }
           ],
           "reference_period_required": true,
-          "does_not_establish_legal_access_rights": true
+          "does_not_establish_legal_access_rights": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-05",
+            "source_label": "Access and availability",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "INF-05.a",
+            "child_label": "During the approved reference period, how would general community access be described?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -290,6 +514,20 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-05",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -336,7 +574,35 @@
           ],
           "evidence_class_required": true,
           "not_a_technical_or_safety_rating": true,
-          "stop_if_hazardous": true
+          "stop_if_hazardous": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-06",
+            "source_label": "General condition (evidence-qualified)",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "INF-06.a",
+            "child_label": "What general condition has been reported or is visibly apparent from a safe, permitted location?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -346,6 +612,20 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-06",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -398,7 +678,35 @@
               "label": "Not assessed"
             }
           ],
-          "service_and_reference_period_required": true
+          "service_and_reference_period_required": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-07",
+            "source_label": "Service functionality and interruption",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-07.a",
+            "child_label": "During the stated reference period, how available was the service associated with this facility?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "INF-07.b",
@@ -427,7 +735,35 @@
           "visible_when": {
             "parent_answer": "answered"
           },
-          "distinguish_report_from_official_record": true
+          "distinguish_report_from_official_record": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-07",
+            "source_label": "Service functionality and interruption",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-07.b",
+            "child_label": "Has a significant service interruption been reported or recorded?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -437,6 +773,20 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-07",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -458,7 +808,35 @@
           "options": [],
           "options_source": "vdc_approved_broad_public_route_access_categories",
           "unconfigured_state": "non_renderable",
-          "no_road_safety_or_engineering_audit": true
+          "no_road_safety_or_engineering_audit": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-08",
+            "source_label": "Roads, paths and crossings",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-08.a",
+            "child_label": "How is the general condition and seasonal usability of public access routes serving the community described?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "INF-08.b",
@@ -469,7 +847,35 @@
           "options": [],
           "options_source": "vdc_approved_broad_route_issues",
           "unconfigured_state": "non_renderable",
-          "no_exact_vulnerable_coordinates": true
+          "no_exact_vulnerable_coordinates": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-08",
+            "source_label": "Roads, paths and crossings",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-08.b",
+            "child_label": "Which broad route issue has been reported?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -479,6 +885,13 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-08",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -523,7 +936,35 @@
               "label": "Not assessed"
             }
           ],
-          "no_security_layouts_or_staff_rosters": true
+          "no_security_layouts_or_staff_rosters": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-09",
+            "source_label": "Public buildings and community facilities",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-09.a",
+            "child_label": "Are public or community buildings generally available when required for their intended service or meeting use?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "INF-09.b",
@@ -534,7 +975,35 @@
           "options": [],
           "options_source": "vdc_approved_public_building_maintenance_categories",
           "unconfigured_state": "non_renderable",
-          "no_building_code_compliance_inference": true
+          "no_building_code_compliance_inference": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-09",
+            "source_label": "Public buildings and community facilities",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-09.b",
+            "child_label": "What broad condition or maintenance need has been reported?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -544,6 +1013,13 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-09",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -588,7 +1064,35 @@
               "label": "Not assessed"
             }
           ],
-          "no_electrical_testing_or_wiring_inspection": true
+          "no_electrical_testing_or_wiring_inspection": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-10",
+            "source_label": "Electricity and public lighting",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-10.a",
+            "child_label": "Is electricity or public lighting infrastructure available in the relevant public area or facility?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "INF-10.b",
@@ -598,7 +1102,35 @@
           "required": false,
           "options": [],
           "options_source": "vdc_approved_broad_electricity_lighting_issues",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-10",
+            "source_label": "Electricity and public lighting",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-10.b",
+            "child_label": "What broad electricity or public-lighting issue has been reported?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -608,6 +1140,13 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-10",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -649,7 +1188,35 @@
             }
           ],
           "community_report_only": true,
-          "no_network_security_details": true
+          "no_network_security_details": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-11",
+            "source_label": "Telecommunications and internet",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-11.a",
+            "child_label": "How would general mobile communication or internet availability in the community be described?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "INF-11.b",
@@ -659,7 +1226,35 @@
           "required": false,
           "options": [],
           "options_source": "vdc_approved_telecommunications_service_types",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-11",
+            "source_label": "Telecommunications and internet",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-11.b",
+            "child_label": "Which broad service type is relevant?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -669,6 +1264,13 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-11",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -713,7 +1315,35 @@
               "label": "Not sure"
             }
           ],
-          "no_operator_or_vehicle_identifiers": true
+          "no_operator_or_vehicle_identifiers": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-12",
+            "source_label": "Public transport access",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-12.a",
+            "child_label": "How generally available is public or shared transport for travel to essential services and nearby centres?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "INF-12.b",
@@ -723,7 +1353,35 @@
           "required": false,
           "options": [],
           "options_source": "vdc_approved_broad_public_transport_barriers",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-12",
+            "source_label": "Public transport access",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-12.b",
+            "child_label": "Which broad barrier is reported?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -733,6 +1391,13 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-12",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -777,7 +1442,35 @@
               "label": "Not assessed"
             }
           ],
-          "no_drain_entry_or_flood_engineering_conclusion": true
+          "no_drain_entry_or_flood_engineering_conclusion": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-13",
+            "source_label": "Drainage and flood-management infrastructure",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-13.a",
+            "child_label": "Are public drainage or flood-management structures present and generally functioning according to the stated evidence source?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "INF-13.b",
@@ -788,7 +1481,35 @@
           "options": [],
           "options_source": "vdc_approved_broad_drainage_flood_issues",
           "unconfigured_state": "non_renderable",
-          "exclude_household_drainage_topics": true
+          "exclude_household_drainage_topics": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-13",
+            "source_label": "Drainage and flood-management infrastructure",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "INF-13.b",
+            "child_label": "Which broad drainage or flood-management issue is reported?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -798,6 +1519,13 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-13",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -820,7 +1548,35 @@
           "options_source": "vdc_approved_accessibility_features_and_barriers",
           "unconfigured_state": "non_renderable",
           "no_identification_or_counting_of_disabled_users": true,
-          "not_accessibility_compliance_certification": true
+          "not_accessibility_compliance_certification": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-14",
+            "source_label": "Accessibility features and barriers",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "INF-14.a",
+            "child_label": "Which general accessibility features or barriers apply to this public or shared facility?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -830,6 +1586,20 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-14",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -870,7 +1640,35 @@
               "label": "Prefer not to answer"
             }
           ],
-          "no_blame_or_legal_responsibility_inference": true
+          "no_blame_or_legal_responsibility_inference": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-15",
+            "source_label": "Maintenance and service responsibility (broad)",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "INF-15.a",
+            "child_label": "Is the body responsible for routine maintenance known from an appropriate source?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "INF-15.b",
@@ -881,7 +1679,35 @@
           "options": [],
           "options_source": "vdc_approved_public_responsible_body_types",
           "unconfigured_state": "non_renderable",
-          "official_confirmation_required_before_attribution": true
+          "official_confirmation_required_before_attribution": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-15",
+            "source_label": "Maintenance and service responsibility (broad)",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "INF-15.b",
+            "child_label": "If publicly documented, what broad type of body is responsible?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -891,6 +1717,20 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-15",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -913,7 +1753,35 @@
           "options_source": "vdc_approved_infrastructure_maintenance_priorities",
           "unconfigured_state": "non_renderable",
           "max_selections": 3,
-          "not_project_approval_or_cost_commitment": true
+          "not_project_approval_or_cost_commitment": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-16",
+            "source_label": "Reported maintenance priority",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "INF-16.a",
+            "child_label": "Which maintenance or improvement actions should the VDC consider raising with the responsible body?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -923,6 +1791,20 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-16",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -964,7 +1846,35 @@
             }
           ],
           "evidence_class_required": true,
-          "never_upgrade_report_to_technical_finding": true
+          "never_upgrade_report_to_technical_finding": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-17",
+            "source_label": "Evidence source and confidence",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "INF-17.a",
+            "child_label": "What is the evidence basis for this facility-level status record?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "INF-17.b",
@@ -974,7 +1884,35 @@
           "required": false,
           "options": [],
           "optional": true,
-          "no_sensitive_document_attachment": true
+          "no_sensitive_document_attachment": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-17",
+            "source_label": "Evidence source and confidence",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "INF-17.b",
+            "child_label": "What is the authorised observation or reference date?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "INF-17.c",
@@ -985,7 +1923,35 @@
           "options": [],
           "optional": true,
           "restricted_access": true,
-          "no_personal_or_confidential_data": true
+          "no_personal_or_confidential_data": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-17",
+            "source_label": "Evidence source and confidence",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "INF-17.c",
+            "child_label": "Is a non-sensitive authorised document reference available?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -995,6 +1961,13 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-17",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1036,7 +2009,35 @@
             }
           ],
           "stop_if_permission_absent_or_safety_uncertain": true,
-          "escalation_route_required": true
+          "escalation_route_required": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "INF-18",
+            "source_label": "Enumerator completion and safety check",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "INF-18.a",
+            "child_label": "Were required permissions obtained, observations made safely, and evidence types kept distinct?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1046,6 +2047,20 @@
         "document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
         "source_section_id": "INF-18",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     }
   ],
@@ -1204,5 +2219,60 @@
     "controlled_synthetic_pilot_required": true,
     "formal_vdc_approval_of_exact_version_required": true,
     "fieldwork_authorised": false
+  },
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "adult_only": true,
+      "minimum_age": 18,
+      "no_direct_minor_interviews": true,
+      "respondent_must_have_relevant_knowledge_or_authority": true,
+      "voluntary_consent_required_for_interviews": true,
+      "observation_requires_separate_authorisation": true,
+      "no_private_or_restricted_premises": true
+    },
+    "consent_requirement": true,
+    "consent_gate_source_ids": [
+      "INF-01",
+      "INF-01.a"
+    ],
+    "authority_gate_source_ids": [
+      "INF-01",
+      "INF-18.a"
+    ],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_assessed",
+      "missing_collection_error"
+    ],
+    "interview_lifecycle_states": [],
+    "evidence_states": [
+      "community_report",
+      "authorised_visual_observation",
+      "official_service_record",
+      "qualified_technical_report",
+      "not_assessed"
+    ],
+    "dimensions_not_defined_in_source": [
+      "interview_lifecycle_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
   }
 }
