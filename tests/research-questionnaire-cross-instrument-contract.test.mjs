@@ -55,7 +55,7 @@ test("all schemas expose canonical pathway, consent, and answer-state policy str
     assert.equal(typeof schema.consent_and_authority?.status, "string", `${source.instrument_id}: missing consent/authority status`);
     assert.equal(schema.consent_and_authority.consent_and_authority_are_separate, true);
     assert.equal(schema.consent_and_authority.respondent_consent_does_not_authorise_third_party_disclosure, true);
-    assert.equal(schema.consent_and_authority.candidate_gate_reference_status, "text_match_candidates_only_not_executable_authorisation");
+    assert.ok(["text_match_candidates_only_not_executable_authorisation", "source_defined_question_ids_pending_rule_mapping_not_executable"].includes(schema.consent_and_authority.candidate_gate_reference_status), `${source.instrument_id}: candidate gate references must remain explicitly non-executable pending review`);
     assert.ok(Array.isArray(schema.consent_and_authority.candidate_consent_gate_source_ids));
     assert.ok(Array.isArray(schema.consent_and_authority.candidate_authority_gate_source_ids));
     for (const reclassified of schema.answer_state_policy.reclassified_source_states || []) {
