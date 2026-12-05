@@ -935,6 +935,73 @@ test("automatic calculator emits compatible, suppressed data and disclosure vali
   assert.ok(!issues.some(issue => issue.issue_code === "CELLS_ARRAY_REQUIRED"));
 });
 
+test("aggregate publication fails closed without approved disclosure policy and opens only with synthetic dual-review evidence", async () => {
+  const created = await rest("rpc/research_create_aggregate_snapshot", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_id: "a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1",
+      p_questionnaire_version_id: "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1",
+      p_snapshot_code: "PUBLICATION-POLICY-GATE",
+      p_period_start: "2026-01-01",
+      p_period_end: "2026-12-31",
+      p_methodology: "Synthetic publication gate test",
+      p_denominator: 10,
+      p_aggregate_data: {
+        cells: [{ label: "Synthetic category", count: 10, percentage: 100, suppressed: false }]
+      }
+    }
+  });
+  assert.equal(created.status, 200, await created.text());
+  const snapshotId = await created.json();
+
+  const reviewed = await rest("rpc/research_review_snapshot_disclosure", {
+    token: userL.token,
+    method: "POST",
+    body: { p_snapshot_id: snapshotId }
+  });
+  assert.equal(reviewed.status, 200, await reviewed.text());
+
+  const approved = await rest("rpc/research_approve_aggregate_snapshot", {
+    token: userK.token,
+    method: "POST",
+    body: { p_snapshot_id: snapshotId }
+  });
+  assert.equal(approved.status, 200, await approved.text());
+
+  const blocked = await rest("rpc/research_publish_aggregate_snapshot", {
+    token: userM.token,
+    method: "POST",
+    body: { p_snapshot_id: snapshotId }
+  });
+  const blockedBody = await blocked.text();
+  assert.equal(blocked.ok, false);
+  assert.match(blockedBody, /DISCLOSURE_PUBLICATION_POLICY_NOT_APPROVED/);
+  assert.equal(querySql(`select status from public.research_aggregate_snapshots where id='${snapshotId}'`), "approved");
+
+  querySql(`
+    insert into research_private.disclosure_publication_policies(
+      vdc_id,policy_version,approval_reference,approval_document_sha256,
+      approved_by,approved_at,enforcement_version,enforcement_review_reference,
+      enforcement_verified_by,enforcement_verified_at,publication_enabled
+    ) values (
+      '${vdcA}','SYNTHETIC-LOCAL-POLICY-1','SYNTHETIC-LOCAL-RESOLUTION',
+      repeat('b',64),'${userC.id}',now(),'SYNTHETIC-LOCAL-ENFORCEMENT-1',
+      'SYNTHETIC-LOCAL-SECURITY-REVIEW','${userD.id}',now(),true
+    )
+  `);
+
+  const published = await rest("rpc/research_publish_aggregate_snapshot", {
+    token: userM.token,
+    method: "POST",
+    body: { p_snapshot_id: snapshotId }
+  });
+  assert.equal(published.status, 200, await published.text());
+  assert.equal(await published.json(), "published");
+  assert.equal(querySql(`select status from public.research_aggregate_snapshots where id='${snapshotId}'`), "published");
+});
+
 test("duplicate interview submission is rejected without duplicating eligibility rows", async () => {
   const response = await rest("rpc/research_submit_interview", {
     token: userA.token,
