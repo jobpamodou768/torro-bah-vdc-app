@@ -536,3 +536,8 @@ No source, institution, edition, licence, crosswalk or comparison rule is approv
 ## 9. Change log
 
 - 5 December 2026: expanded the 25 adversarial scenarios into 25 dedicated cases and five cross-cutting cases; specified synthetic fixtures, preconditions, steps, expected safe outcomes, negative assertions, evidence, owner functions, governance dependencies and execution status. All cases remain NOT EXECUTED.
+
+
+## 10. Synthetic fixture and execution evidence follow-up
+
+The supporting plan is available at `docs/research-external-statistics-geography-evidence-archive-synthetic-fixture-and-execution-evidence-plan.md`. It defines a fictional namespace and 20 fixture recipes, maps fixture families to all 30 acceptance cases, and specifies execution gates, evidence records, defect/retest handling and suite reporting. These are recipes only: no fixture files exist and no tests have been executed. Environment, build/schema/config, owners and evidence repository remain TBD. No implementation or execution is authorised by this document.
