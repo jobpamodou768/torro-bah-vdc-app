@@ -8,6 +8,8 @@ const eligibilityPath = new URL("../docs/sql-drafts/research-question-eligibilit
 const calculatorPath = new URL("../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql", import.meta.url);
 const studyManagementPath = new URL("../docs/sql-drafts/research-study-management-rpc-draft.sql", import.meta.url);
 const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-review-rpc-draft.sql", import.meta.url);
+const publicationGatePath = new URL("../docs/sql-drafts/research-disclosure-publication-gate.sql", import.meta.url);
+const publicationGate = await readFile(publicationGatePath, "utf8");
 const schema = await readFile(schemaPath, "utf8");
 const rpc = await readFile(rpcPath, "utf8");
 const eligibility = await readFile(eligibilityPath, "utf8");
@@ -282,4 +284,21 @@ test("statistics review RPCs enforce VDC scope and hide drafts from aggregate-on
   assert.match(sql, /aggregate_snapshot_read_not_authorised/);
   assert.match(sql, /snapshot_event_read_not_authorised/);
   assert.match(sql, /p_limit>100/);
+});
+
+
+test("aggregate publication fails closed until approved disclosure policy and independent enforcement review exist", () => {
+  const sql = compact(publicationGate);
+  assert.match(sql, /create schema if not exists research_private/);
+  assert.match(sql, /create table if not exists research_private\.disclosure_publication_policies/);
+  assert.match(sql, /publication_enabled boolean not null default false/);
+  assert.match(sql, /approval_document_sha256/);
+  assert.match(sql, /enforcement_verified_by/);
+  assert.match(sql, /approved_by <> enforcement_verified_by/);
+  assert.match(sql, /revoke all on schema research_private from public, anon, authenticated/);
+  assert.match(sql, /revoke all on research_private\.disclosure_publication_policies from public, anon, authenticated/);
+  assert.match(sql, /security definer set search_path = ''/);
+  assert.match(sql, /DISCLOSURE_PUBLICATION_POLICY_NOT_APPROVED/);
+  assert.match(sql, /before insert or update on public\.research_aggregate_snapshots/);
+  assert.doesNotMatch(sql, /grant .*research_private/i);
 });
