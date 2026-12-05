@@ -155,7 +155,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -179,7 +180,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-02",
@@ -246,7 +248,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -270,7 +273,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-03",
@@ -337,7 +341,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -361,7 +366,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-04",
@@ -428,7 +434,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -452,7 +459,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-05",
@@ -519,7 +527,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -543,7 +552,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-06",
@@ -610,7 +620,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -634,7 +645,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-07",
@@ -701,7 +713,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -725,7 +738,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-08",
@@ -792,7 +806,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -816,7 +831,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-09",
@@ -883,7 +899,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -907,7 +924,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-10",
@@ -974,7 +992,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -998,7 +1017,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-11",
@@ -1065,7 +1085,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1089,7 +1110,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-12",
@@ -1156,7 +1178,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1180,7 +1203,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-13",
@@ -1247,7 +1271,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1271,7 +1296,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-14",
@@ -1338,7 +1364,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1362,7 +1389,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-15",
@@ -1429,7 +1457,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1453,7 +1482,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-16",
@@ -1520,7 +1550,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1544,7 +1575,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-17",
@@ -1611,7 +1643,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1635,7 +1668,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-18",
@@ -1702,7 +1736,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1726,7 +1761,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-19",
@@ -1794,7 +1830,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1818,7 +1855,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ENV-20",
@@ -1887,7 +1925,8 @@
               "state": "withdrawn",
               "target_dimension": "interview_lifecycle_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1930,7 +1969,8 @@
           "state": "withdrawn",
           "target_dimension": "interview_lifecycle_states"
         }
-      ]
+      ],
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     }
   ],
   "logic_rules": [
@@ -2205,5 +2245,8 @@
     "missing_collection_error",
     "withdrawn"
   ],
-  "answer_states_semantics": "canonical_question_answer_states_only"
+  "answer_states_semantics": "canonical_question_answer_states_only",
+  "rendering_enabled": false,
+  "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
+  "fieldwork_authorised": false
 }
