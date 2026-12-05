@@ -6,9 +6,15 @@ on:
     branches:
       - main
       - feature/research-device-held-encryption-adr
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   pull_request:
     branches:
       - feature/research-community-intelligence-foundation
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
 
 concurrency:
   group: research-android-${{ github.event.pull_request.head.ref || github.ref_name }}
