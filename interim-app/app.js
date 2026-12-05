@@ -4,7 +4,7 @@ const moduleInfo = {
   meetings: ["Meetings", "Save meeting records as local drafts. Submission, review and approval workflows are not yet implemented.", "meetings"],
   decisions: ["Decisions & Actions", "Save resolution records as local drafts. A saved resolution is not proof of formal adoption; decision verification is not yet implemented.", "resolutions"],
   correspondence: ["Correspondence", "Register incoming and outgoing correspondence, including follow-up and confidentiality classification.", "correspondence"],
-  documents: ["Documents", "Register document metadata and link document-register entries to related records as evidence references. File upload, evidence verification, submission/review workflows and confidentiality-based access are not yet enabled.", "documents"],
+  documents: ["Documents", "Register document metadata and link document-register entries to related records as evidence references. Classification labels are descriptive only; this local preview does not enforce who can view them. Do not enter real confidential or restricted material. File upload and evidence verification are disabled.", "documents"],
   projects: ["Projects & Activities", "Create project records. Milestones, activity logs and progress reporting will be expanded in later stages.", "projects"],
   finance: ["Finance", "Finance entry is deliberately disabled in this preview. Treasurer preparation, Secretary General verification, Chairperson approval/rejection and independent Auditor review must be implemented and tested as enforceable controls before any financial records are entered."],
   assets: ["Assets & Property", "Register community assets and property. Movement and maintenance sub-registers will be added in a later stage.", "assets"],
@@ -76,6 +76,10 @@ async function renderRecords(storeName, schema) {
       const secondField = Object.entries(schema.fields).find(([key]) => key !== (firstField && firstField[0]) && record[key] !== undefined && record[key] !== "");
       if (secondField) card.append(element("p", "muted", secondField[1].label + ": " + String(record[secondField[0]])));
       card.append(element("small", "record-meta", "Saved locally · " + new Date(record.createdAt).toLocaleString()));
+      if ((storeName === "documents" || storeName === "evidenceLinks" || storeName === "correspondence") && record.confidentiality) {
+        const classificationNames = { public: "Public", member: "Member", internal: "Internal", confidential: "Confidential", restricted: "Restricted" };
+        card.append(element("p", "info-strip", "Classification label: " + (classificationNames[record.confidentiality] || record.confidentiality) + ". This label does not restrict access on this device."));
+      }
       const historyDetails = element("details", "record-history");
       const historySummary = element("summary", "", "View local change history");
       historyDetails.append(historySummary);
@@ -177,7 +181,7 @@ async function renderRecords(storeName, schema) {
       if (TBValidation.getSchema("evidenceLinks").fields.targetStore.values.includes(storeName)) {
         const evidenceDetails = element("details", "record-history");
         evidenceDetails.append(element("summary", "", "Link an evidence reference"));
-        evidenceDetails.append(element("p", "muted", "Record an evidence description and optionally link a document-register entry. This does not upload, inspect, authenticate or verify a file."));
+        evidenceDetails.append(element("p", "warning-strip", "Record an evidence description only. Classification is a label, not access control. Do not include confidential details or restricted financial information. No file is uploaded, inspected, authenticated or verified."));
         const evidenceForm = element("form", "record-entry-form");
         const docs = await TBRecords.listRecords("documents");
         const evidenceFields = [
@@ -186,7 +190,7 @@ async function renderRecords(storeName, schema) {
           ["evidenceDate", "Evidence date", "date", null, false],
           ["source", "Source / issuer", "text", null, false],
           ["documentRecordId", "Linked document register entry (optional)", "document", docs, false],
-          ["confidentiality", "Confidentiality", "choice", ["public","internal","confidential","restricted"], true],
+          ["confidentiality", "Classification label", "choice", ["public","member","internal","confidential","restricted"], true],
           ["notes", "Notes (not verification)", "textarea", null, false]
         ];
         const evidenceControls = {};
@@ -263,7 +267,7 @@ async function renderRecords(storeName, schema) {
               const linkedDoc = docs.find(item => item.id === evidence.documentRecordId);
               evidenceCard.append(element("p", "muted", linkedDoc ? "Document register: " + linkedDoc.reference + " · " + linkedDoc.title : "Linked document register entry is unavailable"));
             }
-            evidenceCard.append(element("p", "muted", "Confidentiality: " + evidence.confidentiality + " · File status: not uploaded or verified"));
+            evidenceCard.append(element("p", "info-strip", "Classification label: " + evidence.confidentiality + " · This label does not restrict access · File not uploaded or verified"));
             if (evidence.notes) evidenceCard.append(element("p", "muted", "Notes: " + evidence.notes));
             evidenceDetails.append(evidenceCard);
           }
@@ -573,6 +577,9 @@ async function showModule(key) {
   form.noValidate = false;
   form.append(element("h3", "subheading", "New " + schema.title.toLowerCase() + " record"));
   form.append(element("p", "info-strip", "Every record saved here remains a local draft. This preview has no formal submission, review, approval, signature or evidence-verification workflow."));
+  if (storeName === "documents" || storeName === "correspondence") {
+    form.append(element("p", "warning-strip", "Privacy warning: classification is a descriptive label only. Anyone with access to this browser profile may still view the record. Do not enter real confidential, personal, sensitive or restricted financial information."));
+  }
   for (const [fieldName, rule] of Object.entries(schema.fields)) {
     const wrapper = element("div", "form-field");
     const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
