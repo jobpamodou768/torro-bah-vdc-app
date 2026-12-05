@@ -137,7 +137,37 @@
               "value": "declined",
               "label": "declined"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-01",
+            "source_label": "Interview pathway and eligibility",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "WOM-01.a",
+            "child_label": "Which approved collection pathway applies?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -147,6 +177,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-01",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -178,7 +224,37 @@
               "value": "withdrawn",
               "label": "withdrawn"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-02",
+            "source_label": "Information and consent",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "WOM-02.a",
+            "child_label": "Has the adult respondent received the approved explanation and voluntarily agreed to participate?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -188,6 +264,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-02",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -227,7 +319,37 @@
               "value": "prefer_not_to_answer",
               "label": "prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-03",
+            "source_label": "Broad community connection",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "WOM-03.a",
+            "child_label": "Which broad description best describes your connection to the community?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -237,6 +359,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-03",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -258,7 +396,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-04",
+            "source_label": "Access to learning and skills opportunities",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "WOM-04.a",
+            "child_label": "During the approved reference period, have you had a reasonable opportunity to access learning, education or skills development relevant to your interests?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -268,6 +436,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-04",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -289,7 +473,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-05",
+            "source_label": "Skills development priorities",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "WOM-05.a",
+            "child_label": "Which types of learning or skills opportunities would you most value?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -299,6 +513,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-05",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -320,7 +550,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-06",
+            "source_label": "Livelihood and work opportunity barriers",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "WOM-06.a",
+            "child_label": "What broad barriers, if any, affect your access to suitable work or livelihood opportunities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -330,6 +590,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-06",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -351,7 +627,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-07",
+            "source_label": "Enterprise and self-employment support",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "WOM-07.a",
+            "child_label": "Which broad forms of support would be useful to women exploring or strengthening lawful livelihood or enterprise activities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -361,6 +667,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-07",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -382,7 +704,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-08",
+            "source_label": "Access to markets and productive opportunities",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "WOM-08.a",
+            "child_label": "Are there practical opportunities to access markets, buyers, suppliers or productive resources relevant to your interests?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -392,6 +744,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-08",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -413,7 +781,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-09",
+            "source_label": "Participation in community activities",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "WOM-09.a",
+            "child_label": "During the approved reference period, have you had an opportunity to participate in community meetings, consultations or development activities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -423,6 +821,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-09",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -466,7 +880,37 @@
               "value": "prefer_not_to_answer",
               "label": "prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-10",
+            "source_label": "Voice and influence in community decisions",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "WOM-10.a",
+            "child_label": "To what extent do you feel women's views are invited and considered in community decisions?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -476,6 +920,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-10",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -536,7 +996,37 @@
               "label": "prefer not to answer"
             }
           ],
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-11",
+            "source_label": "Access to VDC information",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "WOM-11.a",
+            "child_label": "Which channels are most useful for receiving information about VDC meetings, services and development opportunities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -546,6 +1036,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-11",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -567,7 +1073,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-12",
+            "source_label": "Digital access barriers",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "WOM-12.a",
+            "child_label": "What broad barriers, if any, affect your access to digital information or services?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -577,6 +1113,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-12",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -598,7 +1150,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-13",
+            "source_label": "Time and care-related participation barriers",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "WOM-13.a",
+            "child_label": "Do timing or unpaid responsibilities make it difficult for you to take part in community activities or opportunities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -608,6 +1190,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-13",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -629,7 +1227,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-14",
+            "source_label": "Mobility and access to public opportunities",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "WOM-14.a",
+            "child_label": "Are transport, distance, venue access or travel arrangements barriers to reaching community meetings, training, markets or public services?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -639,6 +1267,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-14",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -660,7 +1304,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-15",
+            "source_label": "Access to public/community facilities and services",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "WOM-15.a",
+            "child_label": "Are public or community facilities and services sufficiently accessible for women to use and participate?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -670,6 +1344,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-15",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -691,7 +1381,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-16",
+            "source_label": "Women's groups and collective opportunities",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "WOM-16.a",
+            "child_label": "Are there appropriate opportunities for women to take part in voluntary groups, cooperatives, learning circles or community initiatives, if they wish?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -701,6 +1421,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-16",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -722,7 +1458,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-17",
+            "source_label": "Leadership and representation opportunities",
+            "source_format": "question_section",
+            "source_section": "G",
+            "child_field_id": "WOM-17.a",
+            "child_label": "Do women have fair opportunities to seek leadership, committee or representative roles in community activities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -732,6 +1498,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-17",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -771,7 +1553,37 @@
               "value": "not_authorised_to_share",
               "label": "not authorised to share"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-18",
+            "source_label": "Programme and service availability (key-informant pathway)",
+            "source_format": "question_section",
+            "source_section": "H",
+            "child_field_id": "WOM-18.a",
+            "child_label": "Are women-focused or women-accessible community programmes or services currently available?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -781,6 +1593,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-18",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -816,7 +1644,37 @@
               "value": "not_authorised_to_share",
               "label": "not authorised to share"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-19",
+            "source_label": "Aggregate programme information (key-informant pathway)",
+            "source_format": "question_section",
+            "source_section": "H",
+            "child_field_id": "WOM-19.a",
+            "child_label": "Are authorised aggregate programme figures available?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -826,6 +1684,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-19",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -847,7 +1721,37 @@
           "options": [],
           "options_source": "locally_reviewed_vdc_approved_or_authorised_versioned_categories",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_assessed",
+            "not_authorised_to_share",
+            "missing_collection_error",
+            "withdrawn"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WOM-20",
+            "source_label": "Priorities, suggestions and completion check",
+            "source_format": "question_section",
+            "source_section": "H",
+            "child_field_id": "WOM-20.a",
+            "child_label": "Which practical changes should the VDC consider to improve women's access, participation and opportunities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -857,6 +1761,22 @@
         "document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
         "source_section_id": "WOM-20",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_assessed",
+        "not_authorised_to_share",
+        "missing_collection_error",
+        "withdrawn"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     }
   ],
@@ -962,5 +1882,78 @@
     "formal_vdc_approval_of_exact_version_required": true,
     "fieldwork_authorised": false
   },
-  "source_registry_version": "0.1"
+  "source_registry_version": "0.1",
+  "respondent_pathways": {
+    "status": "mapped_from_existing_pathways",
+    "pathways": [
+      {
+        "id": "adult_woman_self_report",
+        "scope": "respondent's own experience and views only",
+        "consent_required": true,
+        "separate_denominator": true
+      },
+      {
+        "id": "authorised_programme_service_summary",
+        "scope": "non-personal programme/service information only",
+        "authority_required": true,
+        "separate_denominator": true
+      },
+      {
+        "id": "authorised_aggregate_programme_record",
+        "scope": "approved aggregate data only",
+        "source_authority_required": true,
+        "separate_denominator": true
+      }
+    ],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": "pathways",
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "minimum_age": 18,
+      "adult_woman_self_identification_under_vdc_approved_wording": true,
+      "no_direct_minor_interviews": true,
+      "no_proxy_collection_of_womans_personal_experience": true,
+      "key_informant_must_be_authorised_adult": true,
+      "consent_required": true,
+      "private_safe_interview_conditions_required": true,
+      "stop_or_reschedule_if_coercion_monitoring_or_overhearing_risk": true,
+      "if_eligibility_or_safety_uncertain_stop_without_substantive_record": true
+    },
+    "consent_requirement": true,
+    "consent_gate_source_ids": [
+      "WOM-02",
+      "WOM-02.a",
+      "WOM-16.a"
+    ],
+    "authority_gate_source_ids": [
+      "WOM-17.a"
+    ],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_assessed",
+      "not_authorised_to_share",
+      "missing_collection_error",
+      "withdrawn"
+    ],
+    "interview_lifecycle_states": [],
+    "evidence_states": [],
+    "dimensions_not_defined_in_source": [
+      "interview_lifecycle_states",
+      "evidence_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
+  }
 }
