@@ -290,7 +290,7 @@ Comparison records are append-only. A changed observation revision or rule-set v
 
 ### Candidate indexes
 
-- Shared publication: `(publisher_id,publication_code,version_number DESC)`, `(publication_status,release_date DESC)`.
+- Shared publication: `(publisher_id,publication_code,version_number DESC)`, `(release_status,published_on DESC)`.
 - Shared indicator versions: `(indicator_id,version_number DESC)`.
 - Shared geography: `(system_id,geography_code,valid_from)`, `(geography_level,official_name)`.
 - Tenant source: `(vdc_id,status,source_code)`, `(vdc_id,publication_release_id)`.
