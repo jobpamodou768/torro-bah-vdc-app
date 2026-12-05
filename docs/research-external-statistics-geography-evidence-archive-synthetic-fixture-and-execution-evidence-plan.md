@@ -226,3 +226,7 @@ A suite is not complete merely because all tests were attempted. Each case needs
 ## 10. Change log
 
 - 5 December 2026: defined fictional fixture namespace, 21 fixture recipes, test-to-fixture mapping for all 30 cases, execution prerequisites and waves, evidence record schema, naming convention, defect/retest controls and suite exit/reporting criteria. No fixtures were generated and no tests were run.
+
+## 9. Readiness and governance gate cross-reference
+
+Before generating any fixture or starting any test, use `docs/research-external-statistics-geography-evidence-archive-test-execution-readiness-and-governance-gate-register.md`. It defines the 21 readiness gates, maps every acceptance case to declared dependencies, and separates governance blockers from technical/environment, fixture, evidence, ownership, recovery and execution-authorisation prerequisites. Current state remains 30 cases specified, 0 executed, 0 runtime-ready, and 21 fixture recipes only; no fixture files have been generated. Execution is not authorised.
