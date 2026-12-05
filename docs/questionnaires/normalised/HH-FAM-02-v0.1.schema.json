@@ -140,7 +140,7 @@
       "normalisation_status": "draft_technical_mapping",
       "required_when": "approved_zone_list_configured",
       "options_source": "VDC-approved broad zone list only",
-      "unconfigured_state": "not_configured",
+      "unconfigured_state": "non_renderable",
       "free_text_allowed": false,
       "source_provenance": {
         "document": "docs/questionnaires/02-households-families-v0.1.md",
