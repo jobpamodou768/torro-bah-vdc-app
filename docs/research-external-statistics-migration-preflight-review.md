@@ -433,3 +433,10 @@ If any required authority, key relationship, historical provenance, permission b
 Section 17 of `docs/research-external-statistics-governance-decision-register.md` now contains the GOV-01 decision package for circulation and review by the competent platform-wide parties. It defines the decision sought, distinguishes accountable authority from technical custodian and delegated steward, presents alternative governance models without selecting one, specifies minimum charter/evidence requirements, and provides a formal decision-record template and draft resolution.
 
 **Status: PREPARED FOR REVIEW — NOT SUBMITTED — NOT APPROVED.** No authority has been named, appointed or presumed. GOV-01 remains OPEN. This preparation does not authorise shared-catalogue writes, role/permission changes, SQL, migration, deployment or PR merge. Migration readiness remains **NOT READY**.
+
+
+## 15. GOV-01 circulation evidence checklist
+
+The companion checklist at `docs/research-external-statistics-gov01-circulation-and-decision-evidence-checklist.md` now records the controlled circulation, stakeholder consultation, meeting/quorum, signatory-authority, decision-record and stop-condition requirements for GOV-01. It is not evidence that circulation occurred or that any authority has approved a charter.
+
+**GOV-01 remains OPEN — NOT SUBMITTED — NOT APPROVED.** No global curator permission, shared-catalogue write, schema change or migration is authorised. Migration readiness remains **NOT READY**.
