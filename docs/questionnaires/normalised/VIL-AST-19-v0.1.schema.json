@@ -140,7 +140,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-01",
+            "source_label": "Contributor pathway and authority",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "AST-01.a",
+            "child_label": "In what capacity are you providing information about this asset or resource?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -150,6 +178,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-01",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -183,7 +225,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-02",
+            "source_label": "Consent and information-sharing authority",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "AST-02.a",
+            "child_label": "Are you authorised to provide this information, and do you agree to its use for the stated VDC planning and asset-management purpose?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -193,6 +263,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-02",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -215,7 +299,35 @@
           "max_length": 160,
           "trim_whitespace": true,
           "duplicate_review_required": true,
-          "no_personal_names_unless_approved": true
+          "no_personal_names_unless_approved": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-03",
+            "source_label": "Asset or resource name",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AST-03.a",
+            "child_label": "What is the commonly used name or short description of this asset or resource?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -225,6 +337,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-03",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -298,7 +424,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-04",
+            "source_label": "Asset category",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AST-04.a",
+            "child_label": "Which broad category best describes it?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -308,6 +462,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-04",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -378,7 +546,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "selection_limit": "vdc_approved_maximum_if_applicable"
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-05",
+            "source_label": "Asset type and intended purpose",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AST-05.a",
+            "child_label": "What is this asset mainly used or intended for?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -388,6 +584,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-05",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -434,7 +644,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "location_precision": "broad_vdc_approved_area_only"
+          "location_precision": "broad_vdc_approved_area_only",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-06",
+            "source_label": "Broad location",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AST-06.a",
+            "child_label": "In which VDC-approved broad area is the asset located or mainly used?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -444,6 +682,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-06",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -502,7 +754,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "ownership_evidence_required": true
+          "ownership_evidence_required": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-07",
+            "source_label": "Ownership or legal control status",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "AST-07.a",
+            "child_label": "What is currently known about the asset's ownership or legal control?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -512,6 +792,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-07",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -561,7 +855,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-08",
+            "source_label": "Custody and day-to-day responsibility",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "AST-08.a",
+            "child_label": "Who is currently responsible for looking after or managing the asset?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -571,6 +893,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-08",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -640,7 +976,35 @@
             "scope",
             "verifier_role",
             "limitations"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-09",
+            "source_label": "Evidence of existence and status",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "AST-09.a",
+            "child_label": "What evidence supports the record that this asset exists or is currently available?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -650,6 +1014,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-09",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -711,7 +1089,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-10",
+            "source_label": "Acquisition or provision pathway",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "AST-10.a",
+            "child_label": "How was the asset obtained or made available, if known?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -721,6 +1127,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-10",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -763,7 +1183,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "date_must_not_be_invented": true
+          "date_must_not_be_invented": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-11",
+            "source_label": "Acquisition date and record reference",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "AST-11.a",
+            "child_label": "Is the acquisition, construction, transfer or first-use date documented?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -773,6 +1221,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-11",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -830,7 +1292,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-12",
+            "source_label": "Current operational status",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "AST-12.a",
+            "child_label": "What best describes the asset's current operational status?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -840,6 +1330,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-12",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -886,7 +1390,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "non_technical_observation_only": true
+          "non_technical_observation_only": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-13",
+            "source_label": "Observed condition",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "AST-13.a",
+            "child_label": "Based on the evidence available, what broad condition description is appropriate?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -896,6 +1428,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-13",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -945,7 +1491,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-14",
+            "source_label": "Maintenance and service history",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "AST-14.a",
+            "child_label": "Is there a non-confidential maintenance or service history?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -955,6 +1529,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-14",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1005,7 +1593,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "selection_limit": "vdc_approved_maximum_if_applicable"
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-15",
+            "source_label": "Use, access and beneficiary scope",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "AST-15.a",
+            "child_label": "Who is the asset intended to serve or who may use it?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1015,6 +1631,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-15",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1060,7 +1690,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-16",
+            "source_label": "Income or productive use",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "AST-16.a",
+            "child_label": "Does the asset generate income or support a productive activity?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1070,6 +1728,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-16",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1132,7 +1804,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "selection_limit": "vdc_approved_maximum_if_applicable"
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-17",
+            "source_label": "Operating and maintenance resource needs",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "AST-17.a",
+            "child_label": "What resources may be needed to keep this asset usable?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1142,6 +1842,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-17",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1212,7 +1926,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "selection_limit": "vdc_approved_maximum_if_applicable"
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-18",
+            "source_label": "Risks, dependencies and restrictions",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "AST-18.a",
+            "child_label": "What should be checked before the asset is repaired, transferred, expanded or used differently?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1222,6 +1964,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-18",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1280,7 +2036,35 @@
             "permission_scope",
             "expiry_or_review_date",
             "access_class"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-19",
+            "source_label": "Records, images and disclosure permission",
+            "source_format": "question_section",
+            "source_section": "G",
+            "child_field_id": "AST-19.a",
+            "child_label": "Are there supporting records or images that may be referenced or shared for this asset?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1290,6 +2074,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-19",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1351,7 +2149,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AST-20",
+            "source_label": "Verification, review and next action",
+            "source_format": "question_section",
+            "source_section": "G",
+            "child_field_id": "AST-20.a",
+            "child_label": "What is the appropriate next step for this asset record?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1361,6 +2187,20 @@
         "document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
         "source_section_id": "AST-20",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     }
   ],
@@ -1491,5 +2331,57 @@
     "formal_vdc_approval_of_exact_version_required": true,
     "fieldwork_authorised": false
   },
-  "source_registry_version": "0.1"
+  "source_registry_version": "0.1",
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "minimum_age": 18,
+      "direct_knowledge_or_documented_role_required": true,
+      "authorised_vdc_custodian_role_required_for_restricted_stewardship_data": true,
+      "external_owner_or_controller_representative_authority_required": true,
+      "technical_assessor_competence_and_scope_required": true,
+      "consent_and_information_sharing_authority_required": true,
+      "no_private_household_inventory": true,
+      "stop_if_authority_unclear": true
+    },
+    "consent_requirement": true,
+    "consent_gate_source_ids": [
+      "AST-02",
+      "AST-02.a"
+    ],
+    "authority_gate_source_ids": [
+      "AST-01",
+      "AST-01.a",
+      "AST-02",
+      "AST-19"
+    ],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [],
+    "interview_lifecycle_states": [],
+    "evidence_states": [
+      "reported",
+      "authorised_observed",
+      "document_supported",
+      "technically_assessed",
+      "unverified_or_unknown"
+    ],
+    "dimensions_not_defined_in_source": [
+      "question_answer_states",
+      "interview_lifecycle_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
+  }
 }
