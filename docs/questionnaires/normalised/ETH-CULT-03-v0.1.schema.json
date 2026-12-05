@@ -1390,15 +1390,16 @@
       "consent_required": true
     },
     "consent_requirement": true,
-    "consent_gate_source_ids": [
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true,
+    "candidate_consent_gate_source_ids": [
       "ETH-A05",
       "ETH-A07",
       "ETH-C01"
     ],
-    "authority_gate_source_ids": [],
-    "consent_and_authority_are_separate": true,
-    "respondent_consent_does_not_authorise_third_party_disclosure": true,
-    "no_unlisted_authority_or_consent_rule_inferred": true
+    "candidate_authority_gate_source_ids": [],
+    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation"
   },
   "answer_state_policy": {
     "question_answer_states": [
