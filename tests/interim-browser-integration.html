@@ -74,7 +74,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
   function emptySnapshot() {
     return {
       format: "torro-bah-vdc-local-backup", version: 1,
-      exportedAt: new Date().toISOString(), databaseVersion: 1,
+      exportedAt: new Date().toISOString(), databaseVersion: 2,
       stores: Object.fromEntries(TBRecords.stores.map(name => [name, []]))
     };
   }
