@@ -2,16 +2,20 @@
 (() => {
   "use strict";
   const DB_NAME = "torro-bah-interim-records";
-  const DB_VERSION = 2;
+  const DB_VERSION = 3;
   const STORES = [
     "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
     "resolutions","actionItems","correspondence","documents","documentVersions",
     "projects","projectMilestones","activities","progressUpdates",
     "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
     "assets","assetMovements","assetMaintenance","visitors","stakeholders","engagements",
-    "auditEvents","syncQueue","appMeta"
+    "auditEvents","syncQueue","appMeta","recordCorrections"
   ];
   const FINANCE_STORES = new Set(["financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods"]);
+  const CORRECTABLE_STORES = new Set(STORES.filter(name => ![
+    "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
+    "auditEvents","syncQueue","appMeta","recordCorrections"
+  ].includes(name)));
   function requireFinanceWorkflow() {
     throw new Error("Finance registers are locked in this preview until independent verification, approval, rejection and audit controls are implemented and tested.");
   }
@@ -51,6 +55,16 @@
     assetMaintenance: { assetId: "assets" },
     engagements: { stakeholderId: "stakeholders" }
   });
+  async function validateCorrectionTarget(record) {
+    if (record.targetStore === "recordCorrections" || !CORRECTABLE_STORES.has(record.targetStore)) {
+      throw new Error("Correction proposals can only refer to an existing non-financial record register.");
+    }
+    const target = await getRecord(record.targetStore, record.targetRecordId);
+    if (!target) throw new Error("The original record for this correction proposal could not be found.");
+    if (!record.targetReference || record.targetReference !== target.reference) {
+      throw new Error("The original record reference does not match the selected record.");
+    }
+  }
   async function validateRecordLinks(storeName, record) {
     const links = RECORD_LINKS[storeName] || {};
     for (const [field, targetStore] of Object.entries(links)) {
@@ -98,6 +112,16 @@
       assets: new Set(stores.assets.map(record => record.id)),
       stakeholders: new Set(stores.stakeholders.map(record => record.id))
     };
+    for (const proposal of stores.recordCorrections) {
+      const targetStore = proposal.targetStore;
+      if (!CORRECTABLE_STORES.has(targetStore) || !Array.isArray(stores[targetStore])) {
+        throw new Error("Backup correction proposal points to an unsupported original register.");
+      }
+      const original = stores[targetStore].find(item => item.id === proposal.targetRecordId);
+      if (!original || original.reference !== proposal.targetReference) {
+        throw new Error("Backup correction proposal does not match an original record and reference.");
+      }
+    }
     for (const [storeName, links] of Object.entries(RECORD_LINKS)) {
       for (const record of stores[storeName]) {
         for (const [field, targetStore] of Object.entries(links)) {
@@ -158,6 +182,7 @@
     const validationErrors = globalThis.TBValidation.validate(storeName, input, false);
     if (validationErrors.length) throw new Error(validationErrors.join(" "));
     await validateRecordLinks(storeName, input);
+    if (storeName === "recordCorrections") await validateCorrectionTarget(input);
     const db = await openDatabase();
     const tx = db.transaction([storeName, "auditEvents"], "readwrite");
     const now = new Date().toISOString();
@@ -205,6 +230,10 @@
     }
     const current = await getRecord(storeName, id);
     if (!current) throw new Error("Record not found.");
+    if (storeName === "recordCorrections" &&
+        ["targetStore","targetRecordId","targetReference"].some(key => Object.prototype.hasOwnProperty.call(changes, key))) {
+      throw new Error("The original record link on a correction proposal cannot be changed.");
+    }
     if (current.status !== "draft") throw new Error("Only draft records can be edited. Preserve submitted or approved records and create a traceable correction instead.");
     const updated = { ...current, ...changes, updatedAt: new Date().toISOString() };
     if (!globalThis.TBValidation) throw new Error("Record validation is not loaded. Reload the app and try again.");
@@ -213,6 +242,7 @@
     const validationErrors = globalThis.TBValidation.validate(storeName, businessData, false);
     if (validationErrors.length) throw new Error(validationErrors.join(" "));
     await validateRecordLinks(storeName, updated);
+    if (storeName === "recordCorrections") await validateCorrectionTarget(updated);
     const db = await openDatabase();
     const tx = db.transaction([storeName, "auditEvents"], "readwrite");
     const store = tx.objectStore(storeName);
@@ -278,9 +308,12 @@
     }
     const keys = Object.keys(snapshot.stores).sort();
     const expected = STORES.slice().sort();
-    if (keys.length !== expected.length || keys.some((key, index) => key !== expected[index])) {
+    const legacyExpected = expected.filter(name => name !== "recordCorrections");
+    const isLegacySnapshot = keys.length === legacyExpected.length && keys.every((key, index) => key === legacyExpected[index]);
+    if (!isLegacySnapshot && (keys.length !== expected.length || keys.some((key, index) => key !== expected[index]))) {
       throw new Error("Backup register list does not match this app version.");
     }
+    if (isLegacySnapshot) snapshot.stores.recordCorrections = [];
     for (const name of STORES) {
       if (!Array.isArray(snapshot.stores[name])) throw new Error("Backup register is missing or malformed: " + name);
       if (FINANCE_STORES.has(name) && snapshot.stores[name].length > 0) requireFinanceWorkflow();
