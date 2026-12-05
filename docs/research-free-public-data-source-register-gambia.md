@@ -164,3 +164,40 @@ The GBoS downloads catalogue lists a 2024 Statistical Abstract (2.53 MB at the t
 4. Public report access does not imply unrestricted microdata access or permission to republish complete tables.
 5. The 2025 SDG survey category page confirms document links, not the validity of any individual statistic for Torro Bah.
 
+
+
+### 2025 SDGs Monitoring Survey — report and methodology review
+
+The linked report and methodology were opened separately during this review.
+
+- Publisher: Gambia Bureau of Statistics, with UNDP support acknowledged in the report.
+- Fieldwork: 13 April to 7 May 2025.
+- Survey purpose: monitor selected SDG indicators, with a strong focus on SDG 16, and support national development-plan and SDG monitoring.
+- The report covers violence and harassment, perceptions of safety, bribery/corruption, discrimination, satisfaction with public services, inclusive and responsive decision-making, access to dispute resolution, land ownership/gender equity in agriculture, education/training participation, and access to infrastructure, basic services and clean energy.
+- The methodology describes a two-stage stratified cluster design. The sampling frame uses the 2024 census enumeration areas; urban/rural strata are defined within the eight LGAs. The report describes estimates for national, urban/rural and LGA domains.
+- The methodology reports 302 sampled enumeration areas and 6,040 sampled households. The report records 5,676 completed household interviews and 5,383 completed interviews with selected individuals aged 15+.
+- One individual aged 15 or older was randomly selected from each completed household for the individual interview.
+- The methodology states that sampling weights were applied because selection probabilities were unequal. Any use of survey estimates must preserve the weighting and denominator definitions in the source.
+- The report contains sensitive topics, including violence, sexual violence, harassment and discrimination. These should not be copied into a VDC questionnaire or app module without a separate necessity, safeguarding, consent, referral and access-control review.
+- **Geographic limitation:** the published survey design supports national, urban/rural and eight-LGA estimation domains. It does not establish statistically representative results for Torro Bah or any individual settlement. Use its results as broader context only.
+- **Evidence status:** official report and methodology publicly accessible; questionnaire link listed by GBoS. This review assessed report/methodology scope and sample design, not microdata availability or licence terms.
+
+Official links:
+- GBoS 2025 SDGs Monitoring Survey document page: https://www.gbosdata.org/downloads/154-the-2025-sdgs-monitoring-survey
+- 2025 SDGs Monitoring Survey report: https://www.gbosdata.org/downloads-file/587-2025-sdgs-monitoring-survey-report-the-gambia
+- 2025 SDG 16 Survey Series methodology: https://www.gbosdata.org/downloads-file/588-2025-sdg-16-survey-series-survey-methodology-t
+
+### Android synthetic Keystore CI verification update — 5 December 2026
+
+The Android workflow run 47466139985 has completed. The APK build and artifact-upload steps succeeded, and the instrumentation test sources compiled. The connectedDebugAndroidTest step failed because the emulator/test executor did not return test results; the log includes an emulator console startup failure, an ADB settings-service error, and a cancelled gRPC test-results connection. No individual AES-GCM test assertion result was returned.
+
+- **Build APK:** passed.
+- **Upload debug/test APK artifact:** passed.
+- **Instrumentation compilation:** passed.
+- **Emulator instrumentation execution:** failed/inconclusive due to test-executor/emulator infrastructure.
+- **Cryptographic test assertions:** no pass is claimed.
+- **Production security readiness:** not established; production remains blocked.
+
+Workflow run: https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/47466139985
+
+This failure must not be described as a successful security test or as proof of a cryptographic defect. The next engineering step is to stabilise emulator execution and obtain a complete test report, while retaining the separate physical-device test and independent-review gates.
