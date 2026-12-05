@@ -348,6 +348,16 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       brokenLinkSnapshot.stores.agendaItems.push({
         id: "synthetic-broken-agenda-link", meetingId: "missing-synthetic-meeting", title: "Broken link"
       });
+      const brokenDocumentVersionSnapshot = emptySnapshot();
+      brokenDocumentVersionSnapshot.stores.documentVersions.push({
+        id: "synthetic-broken-document-version", documentId: "missing-document",
+        versionLabel: "1.0", changedOn: "2026-12-05"
+      });
+      await reject(
+        TBRecords.restoreSnapshot(brokenDocumentVersionSnapshot),
+        "database restore rejects document versions with missing parent documents",
+        /does not match an existing documents record/
+      );
       const brokenEvidenceSnapshot = emptySnapshot();
       brokenEvidenceSnapshot.stores.evidenceLinks.push({
         id: "synthetic-broken-evidence", targetStore: "meetings",
@@ -403,7 +413,8 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       const restoredProposals = await TBRecords.listRecords("recordCorrections");
       assert(restoredProposals.length === 1 && restoredProposals[0].targetRecordId === (sessionStorage.getItem("tb-browser-test-record-id") || ""), "correction proposal and original-record link survive encrypted backup restoration");
       const restoredVersions = await TBRecords.listRecords("documentVersions");
-      assert(restoredVersions.length === 1 && restoredVersions[0].documentId, "document version history survives encrypted backup restoration");
+      const restoredDocuments = await TBRecords.listRecords("documents");
+      assert(restoredVersions.length === 1 && restoredDocuments.some(item => item.id === restoredVersions[0].documentId), "document version history and its parent document survive encrypted backup restoration");
       const restoredEvidence = await TBRecords.listRecords("evidenceLinks");
       assert(restoredEvidence.length === 1 && restoredEvidence[0].documentRecordId, "evidence reference and linked document survive encrypted backup restoration");
       const records = await TBRecords.listRecords("meetings");
