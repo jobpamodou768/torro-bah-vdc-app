@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const DB_NAME = "torro-bah-interim-records";
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORES = [
     "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
     "resolutions","actionItems","correspondence","documents","documentVersions",
@@ -114,18 +114,27 @@
     if (!openPromise) {
       openPromise = new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
-        request.onupgradeneeded = () => {
+        request.onupgradeneeded = (event) => {
           const db = request.result;
+          const upgradeTx = request.transaction;
+          // Version 2 is additive: retain all existing stores and records, create
+          // any missing registers, and repair missing non-unique lookup indexes.
           for (const name of STORES) {
-            if (!db.objectStoreNames.contains(name)) {
-              const store = db.createObjectStore(name, { keyPath: "id" });
-              store.createIndex("vdcId", "vdcId", { unique: false });
-              store.createIndex("status", "status", { unique: false });
-              store.createIndex("createdAt", "createdAt", { unique: false });
-              store.createIndex("updatedAt", "updatedAt", { unique: false });
-              store.createIndex("reference", "reference", { unique: false });
+            const store = db.objectStoreNames.contains(name)
+              ? upgradeTx.objectStore(name)
+              : db.createObjectStore(name, { keyPath: "id" });
+            for (const [indexName, keyPath] of [
+              ["vdcId", "vdcId"], ["status", "status"], ["createdAt", "createdAt"],
+              ["updatedAt", "updatedAt"], ["reference", "reference"]
+            ]) {
+              if (!store.indexNames.contains(indexName)) {
+                store.createIndex(indexName, keyPath, { unique: false });
+              }
             }
           }
+          // Future structural changes must be added as explicit oldVersion
+          // migrations here; never delete/recreate a store to change its shape.
+          void event.oldVersion;
         };
         request.onsuccess = () => {
           const db = request.result;
