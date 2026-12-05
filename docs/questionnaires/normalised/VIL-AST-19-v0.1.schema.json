@@ -168,7 +168,9 @@
             "child_field_id": "AST-01.a",
             "child_label": "In what capacity are you providing information about this asset or resource?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -192,7 +194,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-02",
@@ -253,7 +257,9 @@
             "child_field_id": "AST-02.a",
             "child_label": "Are you authorised to provide this information, and do you agree to its use for the stated VDC planning and asset-management purpose?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -277,7 +283,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-03",
@@ -327,7 +335,9 @@
             "child_field_id": "AST-03.a",
             "child_label": "What is the commonly used name or short description of this asset or resource?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -351,7 +361,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-04",
@@ -452,7 +464,9 @@
             "child_field_id": "AST-04.a",
             "child_label": "Which broad category best describes it?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -476,7 +490,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-05",
@@ -574,7 +590,9 @@
             "child_field_id": "AST-05.a",
             "child_label": "What is this asset mainly used or intended for?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -598,7 +616,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-06",
@@ -672,7 +692,9 @@
             "child_field_id": "AST-06.a",
             "child_label": "In which VDC-approved broad area is the asset located or mainly used?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -696,7 +718,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-07",
@@ -782,7 +806,9 @@
             "child_field_id": "AST-07.a",
             "child_label": "What is currently known about the asset's ownership or legal control?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -806,7 +832,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-08",
@@ -883,7 +911,9 @@
             "child_field_id": "AST-08.a",
             "child_label": "Who is currently responsible for looking after or managing the asset?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -907,7 +937,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-09",
@@ -1004,7 +1036,9 @@
             "child_field_id": "AST-09.a",
             "child_label": "What evidence supports the record that this asset exists or is currently available?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1028,7 +1062,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-10",
@@ -1117,7 +1153,9 @@
             "child_field_id": "AST-10.a",
             "child_label": "How was the asset obtained or made available, if known?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1141,7 +1179,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-11",
@@ -1211,7 +1251,9 @@
             "child_field_id": "AST-11.a",
             "child_label": "Is the acquisition, construction, transfer or first-use date documented?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1235,7 +1277,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-12",
@@ -1320,7 +1364,9 @@
             "child_field_id": "AST-12.a",
             "child_label": "What best describes the asset's current operational status?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1344,7 +1390,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-13",
@@ -1418,7 +1466,9 @@
             "child_field_id": "AST-13.a",
             "child_label": "Based on the evidence available, what broad condition description is appropriate?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1442,7 +1492,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-14",
@@ -1519,7 +1571,9 @@
             "child_field_id": "AST-14.a",
             "child_label": "Is there a non-confidential maintenance or service history?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1543,7 +1597,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-15",
@@ -1621,7 +1677,9 @@
             "child_field_id": "AST-15.a",
             "child_label": "Who is the asset intended to serve or who may use it?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1645,7 +1703,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-16",
@@ -1718,7 +1778,9 @@
             "child_field_id": "AST-16.a",
             "child_label": "Does the asset generate income or support a productive activity?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1742,7 +1804,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-17",
@@ -1832,7 +1896,9 @@
             "child_field_id": "AST-17.a",
             "child_label": "What resources may be needed to keep this asset usable?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1856,7 +1922,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-18",
@@ -1954,7 +2022,9 @@
             "child_field_id": "AST-18.a",
             "child_label": "What should be checked before the asset is repaired, transferred, expanded or used differently?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1978,7 +2048,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-19",
@@ -2064,7 +2136,9 @@
             "child_field_id": "AST-19.a",
             "child_label": "Are there supporting records or images that may be referenced or shared for this asset?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2088,7 +2162,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "AST-20",
@@ -2177,7 +2253,9 @@
             "child_field_id": "AST-20.a",
             "child_label": "What is the appropriate next step for this asset record?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2201,7 +2279,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     }
   ],
   "logic_rules": [
@@ -2369,8 +2449,30 @@
     "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation"
   },
   "answer_state_policy": {
-    "question_answer_states": [],
-    "interview_lifecycle_states": [],
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_available_from_source"
+    ],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
     "evidence_states": [
       "reported",
       "authorised_observed",
@@ -2380,9 +2482,28 @@
     ],
     "dimensions_not_defined_in_source": [
       "question_answer_states",
-      "interview_lifecycle_states"
+      "interview_lifecycle_states",
+      "logic_eligibility_states",
+      "data_quality_states"
     ],
     "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
-    "status": "mapped_from_existing_states_pending_review"
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version"
+    ],
+    "state_sources": {
+      "question_answer_states": "shared_contract_default_pending_instrument_review",
+      "interview_lifecycle_states": "shared_contract_default_pending_instrument_review",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "instrument_schema",
+      "data_quality_states": "shared_contract_default"
+    }
   }
 }
