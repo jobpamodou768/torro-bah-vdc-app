@@ -58,3 +58,7 @@ The encrypted-backup preview validates the same supported cross-register relatio
 ## Additional restore validation
 
 Restore and encrypted-backup preview now reject audit events that point to missing records, carry a mismatched reference, or name changed fields that are not defined by the target register schema. Reserved `syncQueue` and `appMeta` registers must remain empty in this preview; opaque payloads are rejected rather than silently accepted. These local audit entries still do not prove who performed an action and are not tamper-resistant.
+
+## Restore failure handling
+
+If a restore attempt fails, the app does not display a completion message. It clears the pending preview authorization and requires the backup to be previewed again before another attempt. The operator is instructed to inspect the local registers before retrying. The restore transaction is designed to commit all supported registers together or abort, and it refuses to overwrite any non-empty local register. These are source-level safeguards until the browser integration tests have been executed on supported browsers.
