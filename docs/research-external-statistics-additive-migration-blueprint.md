@@ -432,3 +432,10 @@ Until these are answered, shared-catalogue writes remain disabled and the curren
 - No hosted Supabase project was modified.
 - No real respondent collection was enabled.
 - PR #14 remains open and draft; it must not be merged without explicit approval.
+
+
+## Verification note — 5 December 2026
+
+The migration preflight now contains the consolidated gate-by-gate checklist in section 13. For the latest successful workflow verification reviewed during that update, see run `47410428666` on code commit `76998bb9d45e0b9dd8aa2ee64f714f5779d09937`: static security, disposable PostgreSQL runtime and local Supabase Auth/RLS integration jobs succeeded; the Auth/RLS log reports 39/39 tests passing. This is evidence only for that code commit and the existing draft scope. It does not validate the proposed future catalogue/comparison/audit objects or close any governance/schema gate. The older run reference above is retained as historical evidence, not represented as the latest check.
+
+Migration readiness remains **NOT READY**.
