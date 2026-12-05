@@ -50,9 +50,11 @@
     }
     let total = 0;
     const counts = {};
+    const financeStores = new Set(["financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods"]);
     for (const storeName of expected) {
       const records = snapshot.stores[storeName];
       if (!Array.isArray(records)) throw new Error("Backup register is malformed: " + storeName);
+      if (financeStores.has(storeName) && records.length > 0) throw new Error("This preview cannot verify or restore backups containing finance records. Finance remains disabled until its independent controls are implemented and tested.");
       counts[storeName] = records.length;
       total += records.length;
       const ids = new Set();
