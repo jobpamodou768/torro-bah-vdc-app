@@ -225,3 +225,10 @@ The audit counted 140 `not_assessed`, 83 `not_authorised_to_share`, 158 `missing
 ## 14. Automated logic/validation reference integrity — 5 December 2026
 
 The cross-instrument regression suite now extracts item identifiers from both structured rule properties and prose rule conditions in every instrument's `logic_rules` and `validation_rules`. Each extracted identifier must resolve to a registered source item or a documented child prompt. The current source scan found no unresolved item references. This is a reference-integrity check only; the draft rules remain non-executable pending canonical operator and dependency review.
+
+
+## 15. Explicit rendering and fieldwork lock — 5 December 2026
+
+Every instrument schema now explicitly sets `rendering_enabled: false`, `fieldwork_authorised: false` and `collection_authorised: false`. All 714 top-level and child-prompt records carry the same non-renderable status pending formal VDC approval and fieldwork authorisation. This prevents a draft item from being treated as ready for display merely because its response type or options are structurally valid.
+
+The shared contract and cross-instrument regression tests now enforce the schema-level and item-level rendering blocks. These flags must only be changed after a documented VDC decision for the exact instrument version and completion of the applicable security, privacy, role, fieldwork and disclosure gates.
