@@ -80,4 +80,4 @@ Before marking this stage tested, manually verify in a browser:
 - The service worker installs and caches `schemas.js`; after an app update, the v4 cache is used.
 - The app remains usable after a reload with network disabled, subject to browser service-worker support.
 
-**Test status:** These checks are a test plan, not evidence of execution. No browser, Android-device, offline, security or restore test has been run in this work session. Continue using synthetic test entries only.
+**Test status:** A dependency-free Node test file has been added at `tests/interim-schema-validation.test.js` (run with `node tests/interim-schema-validation.test.js`). It has not been executed in this work session. The browser form, Android-device, offline, security and restore checks also remain unexecuted. Continue using synthetic test entries only.
