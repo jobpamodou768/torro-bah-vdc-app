@@ -16,7 +16,7 @@
 | 09 | `DIS-INC-09` | Disability / Inclusion | High-sensitivity draft v0.1: [open questionnaire](09-disability-inclusion-v0.1.md); environmental access focus, optional adult self-report section disabled by default | Locked — pending accessible consultation, necessity, legal/ethics, privacy and formal VDC approval |
 | 10 | `HOU-LIV-10` | Housing / Living Conditions | Draft v0.1: [open questionnaire](10-housing-living-conditions-v0.1.md); broad household-level conditions and respondent-described occupancy, no legal title or ownership verification | Locked — not approved; no real-data collection |
 | 11 | `WAT-SAN-11` | Water / Sanitation | Draft v0.1: [open questionnaire](11-water-sanitation-v0.1.md); household water access, reliability, sanitation and separately gated public water-point observations | Locked — not approved; no real-data collection |
-| 12 | `INF-FAC-12` | Infrastructure / Facilities | Not drafted | Locked |
+| 12 | `INF-FAC-12` | Infrastructure / Facilities | Draft v0.1: [open questionnaire](12-infrastructure-facilities-v0.1.md); public/shared infrastructure, evidence-qualified condition and service/access needs; linked to the village asset register | Locked — not approved; no real-data collection |
 | 13 | `YTH-13` | Youth | Not drafted; no direct minor interviews without approved child-protection protocol | Locked |
 | 14 | `WOM-14` | Women | Not drafted; voluntary and purpose-limited | Locked |
 | 15 | `BUS-ENT-15` | Business / Entrepreneurship | Not drafted | Locked |
@@ -49,6 +49,6 @@ Each questionnaire must define:
 - **Field-tested** requires a controlled test with synthetic or separately authorised pilot data.
 - **Production-ready** requires encryption, offline sync, access controls, retention, audit, disclosure and independent security gates to pass.
 
-Current content count: **11 of 20 drafted**.  
+Current content count: **12 of 20 drafted**.  
 Current approval count: **0 of 20**.  
 Current real-data fieldwork authorisations: **0**.
