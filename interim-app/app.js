@@ -4,7 +4,7 @@ const moduleInfo = {
   meetings: ["Meetings", "Save meeting records as local drafts. Submission, review and approval workflows are not yet implemented.", "meetings"],
   decisions: ["Decisions & Actions", "Save resolution records as local drafts. A saved resolution is not proof of formal adoption; decision verification is not yet implemented.", "resolutions"],
   correspondence: ["Correspondence", "Register incoming and outgoing correspondence, including follow-up and confidentiality classification.", "correspondence"],
-  documents: ["Documents", "Register document metadata only. File upload, evidence verification, submission/review workflows and confidentiality-based access are not yet enabled.", "documents"],
+  documents: ["Documents", "Register document metadata and link document-register entries to related records as evidence references. File upload, evidence verification, submission/review workflows and confidentiality-based access are not yet enabled.", "documents"],
   projects: ["Projects & Activities", "Create project records. Milestones, activity logs and progress reporting will be expanded in later stages.", "projects"],
   finance: ["Finance", "Finance entry is deliberately disabled in this preview. Treasurer preparation, Secretary General verification, Chairperson approval/rejection and independent Auditor review must be implemented and tested as enforceable controls before any financial records are entered."],
   assets: ["Assets & Property", "Register community assets and property. Movement and maintenance sub-registers will be added in a later stage.", "assets"],
