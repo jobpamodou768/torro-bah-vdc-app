@@ -58,11 +58,9 @@ test("all schemas expose canonical pathway, consent, and answer-state policy str
     assert.equal(schema.consent_and_authority.candidate_gate_reference_status, "text_match_candidates_only_not_executable_authorisation");
     assert.ok(Array.isArray(schema.consent_and_authority.candidate_consent_gate_source_ids));
     assert.ok(Array.isArray(schema.consent_and_authority.candidate_authority_gate_source_ids));
-    assert.ok(Array.isArray(schema.answer_state_policy.question_answer_states));
-    assert.ok(Array.isArray(schema.answer_state_policy.interview_lifecycle_states));
-    assert.ok(Array.isArray(schema.answer_state_policy.logic_eligibility_states));
-    assert.ok(Array.isArray(schema.answer_state_policy.evidence_states));
-    assert.ok(Array.isArray(schema.answer_state_policy.data_quality_states));
+    for (const stateDimension of ["question_answer_states", "interview_lifecycle_states", "logic_eligibility_states", "evidence_states", "data_quality_states"]) {
+      assert.ok(Array.isArray(schema.answer_state_policy[stateDimension]) && schema.answer_state_policy[stateDimension].length > 0, `${source.instrument_id}: empty canonical ${stateDimension}`);
+    }
     assert.equal(typeof schema.answer_state_policy.state_sources?.question_answer_states, "string");
     assert.equal(typeof schema.answer_state_policy.state_sources?.interview_lifecycle_states, "string");
     assert.equal(typeof schema.answer_state_policy.state_sources?.evidence_states, "string");
@@ -94,6 +92,10 @@ test("all item and child-prompt metadata is explicit and fail-closed where appro
           assert.equal(item.source_provenance.registry_label_exact, true);
         }
         if (item.response_type === "none") assert.deepEqual(item.answer_states_allowed, []);
+        else assert.ok(item.answer_states_allowed.length > 0, `${source.instrument_id}/${item.id}: answerable item has no answer states`);
+        assert.equal(item.statistics_eligibility, false, `${source.instrument_id}/${item.id}: statistics must remain excluded pending approval`);
+        assert.equal(item.statistics_eligibility_status, "excluded_pending_indicator_denominator_and_disclosure_review");
+        assert.equal(item.enumerator_guidance.status, "not_approved");
         visit(item.sub_items, item);
       }
     };
