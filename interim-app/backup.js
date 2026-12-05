@@ -109,6 +109,28 @@
         }
       }
     }
+    const correctableRegisters = new Set(TBValidation.getSchema("recordCorrections").fields.targetStore.values);
+    for (const proposal of snapshot.stores.recordCorrections) {
+      const original = correctableRegisters.has(proposal.targetStore)
+        ? snapshot.stores[proposal.targetStore].find(item => item.id === proposal.targetRecordId)
+        : null;
+      if (!original || original.reference !== proposal.targetReference) {
+        throw new Error("Backup correction proposal does not match an existing original record and reference.");
+      }
+    }
+    const evidenceRegisters = new Set(TBValidation.getSchema("evidenceLinks").fields.targetStore.values);
+    for (const evidence of snapshot.stores.evidenceLinks) {
+      const target = evidenceRegisters.has(evidence.targetStore)
+        ? snapshot.stores[evidence.targetStore].find(item => item.id === evidence.targetRecordId)
+        : null;
+      if (!target || target.reference !== evidence.targetReference) {
+        throw new Error("Backup evidence reference does not match an existing target record and reference.");
+      }
+      if (evidence.documentRecordId &&
+          !snapshot.stores.documents.some(item => item.id === evidence.documentRecordId)) {
+        throw new Error("Backup evidence reference points to a missing document register record.");
+      }
+    }
     return { exportedAt: snapshot.exportedAt || null, counts, totalRecords: total };
   }
   async function createEncryptedBackup(passphrase) {
