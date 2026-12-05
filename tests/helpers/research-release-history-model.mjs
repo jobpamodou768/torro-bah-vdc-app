@@ -19,7 +19,7 @@ export function evaluateSyntheticReleaseCandidate({ candidate, history }) {
   } catch {
     return { allowed: false, reason: "INVALID_CANDIDATE_SCOPE" };
   }
-  if (!Array.isArray(candidate.protectedUnitTokens) ||
+  if (!Array.isArray(candidate.protectedUnitTokens) || candidate.protectedUnitTokens.length === 0 ||
       candidate.protectedUnitTokens.some((token) => typeof token !== "string" || !token.trim()) ||
       new Set(candidate.protectedUnitTokens).size !== candidate.protectedUnitTokens.length) {
     return { allowed: false, reason: "INVALID_OR_DUPLICATE_COHORT_EVIDENCE" };
@@ -32,11 +32,13 @@ export function evaluateSyntheticReleaseCandidate({ candidate, history }) {
   for (const prior of history) {
     // History deliberately includes published, withdrawn, corrected and superseded
     // releases: once disclosed, a release cannot be erased from differencing history.
-    if (!prior || prior.historyRetained !== true) {
+    if (!prior || prior.historyRetained !== true || typeof prior.scope !== "string" ||
+        !Array.isArray(prior.protectedUnitTokens) ||
+        prior.protectedUnitTokens.some((token) => typeof token !== "string" || !token.trim())) {
       return { allowed: false, reason: "INCOMPLETE_RELEASE_HISTORY" };
     }
     if (prior.scope !== scope) continue;
-    if (!Array.isArray(prior.protectedUnitTokens)) {
+    if (prior.protectedUnitTokens.length === 0) {
       return { allowed: false, reason: "PRIOR_COHORT_EVIDENCE_UNAVAILABLE" };
     }
     const overlap = prior.protectedUnitTokens.some((token) => candidateUnits.has(token));
