@@ -105,12 +105,12 @@
       description: text("Description", 240, true), amount: money("Amount", true),
       currency: choice("Currency", ["GMD"], true), paymentMethod: choice("Payment method", ["cash","bank","mobile_money","other"]),
       preparedBy: text("Prepared by", 160, true), receiptReference: text("Receipt / voucher reference", 100),
-      status: choice("Workflow status", ["draft","pending_verification","pending_approval","approved","rejected","posted","reversed"])
+      workflowStatus: choice("Workflow status", ["draft","pending_verification","pending_approval","approved","rejected","posted","reversed"])
     }},
     paymentRequests: { title: "Payment requests", referencePrefix: "PAY", fields: {
       requestDate: date("Request date", true), payee: text("Payee", 180, true),
       purpose: text("Purpose", 1200, true), amount: money("Amount", true), currency: choice("Currency", ["GMD"], true),
-      preparedBy: text("Prepared by", 160, true), status: choice("Workflow status", ["draft","pending_verification","pending_approval","approved","rejected","posted","reversed"]),
+      preparedBy: text("Prepared by", 160, true), workflowStatus: choice("Workflow status", ["draft","pending_verification","pending_approval","approved","rejected","posted","reversed"]),
       rejectionReason: text("Rejection reason", 1000)
     }},
     financialVerifications: { title: "Financial verifications", referencePrefix: "VER", fields: {
@@ -173,9 +173,12 @@
     const schema = schemas[storeName];
     if (!schema) throw new Error("No field schema exists for register: " + storeName);
     const errors = [];
+    for (const key of Object.keys(record)) {
+      if (!Object.prototype.hasOwnProperty.call(schema.fields, key)) errors.push("Unknown or protected field: " + key + ".");
+    }
     for (const [key, rule] of Object.entries(schema.fields)) {
       const value = record[key];
-      if (value === undefined || value === null || value === "") {
+      if (value === undefined || value === null || (typeof value === "string" && value.trim() === "")) {
         if (rule.required && !partial) errors.push(rule.label + " is required.");
         continue;
       }
