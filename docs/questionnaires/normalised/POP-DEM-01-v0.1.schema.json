@@ -85,7 +85,19 @@
         "interview_date",
         "random_household_code"
       ],
-      "immutable_after_submission": true
+      "immutable_after_submission": true,
+      "source_item_id": "POP-A01",
+      "source_format": "table_field",
+      "source_section": "A",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-A01",
+        "source_label": "Study, instrument version, VDC, enumerator, interview date and household code",
+        "source_format": "table_field",
+        "source_section": "A",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-A02",
@@ -97,7 +109,19 @@
       "required_when": "approved_zone_list_configured",
       "options_source": "VDC-approved study zone list only",
       "unconfigured_state": "not_configured",
-      "free_text_allowed": false
+      "free_text_allowed": false,
+      "source_item_id": "POP-A02",
+      "source_format": "table_field",
+      "source_section": "A",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-A02",
+        "source_label": "Broad community zone / settlement area",
+        "source_format": "table_field",
+        "source_section": "A",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-A03",
@@ -121,7 +145,19 @@
       ],
       "minimum_age": 18,
       "continuation_allowed_only_for": "adult_household_representative",
-      "other_explanation": "only_if_study_permits"
+      "other_explanation": "only_if_study_permits",
+      "source_item_id": "POP-A03",
+      "source_format": "table_field",
+      "source_section": "A",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-A03",
+        "source_label": "Who is answering?",
+        "source_format": "table_field",
+        "source_section": "A",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-A04",
@@ -139,7 +175,19 @@
           "label": "No"
         }
       ],
-      "if_no": "stop_interview"
+      "if_no": "stop_interview",
+      "source_item_id": "POP-A04",
+      "source_format": "table_field",
+      "source_section": "A",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-A04",
+        "source_label": "Has the approved study purpose, voluntary nature, privacy limits and withdrawal process been explained?",
+        "source_format": "table_field",
+        "source_section": "A",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-A05",
@@ -159,7 +207,19 @@
       ],
       "consent_gate": true,
       "if_no": "stop_and_do_not_save_answer_payload",
-      "consent_event_separate": true
+      "consent_event_separate": true,
+      "source_item_id": "POP-A05",
+      "source_format": "table_field",
+      "source_section": "A",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-A05",
+        "source_label": "Does the respondent freely consent to this interview?",
+        "source_format": "table_field",
+        "source_section": "A",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-A06",
@@ -181,7 +241,19 @@
           "label": "Unsure"
         }
       ],
-      "if_no_or_unsure": "offer_respectful_stop"
+      "if_no_or_unsure": "offer_respectful_stop",
+      "source_item_id": "POP-A06",
+      "source_format": "table_field",
+      "source_section": "A",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-A06",
+        "source_label": "Is the respondent comfortable answering household population totals?",
+        "source_format": "table_field",
+        "source_section": "A",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-B01",
@@ -194,7 +266,19 @@
         "minimum": 1,
         "whole_number": true
       },
-      "unit": "people"
+      "unit": "people",
+      "source_item_id": "POP-B01",
+      "source_format": "table_field",
+      "source_section": "B",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-B01",
+        "source_label": "How many people usually live in this household and regard it as their normal home, using the approved definition?",
+        "source_format": "table_field",
+        "source_section": "B",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-B02",
@@ -215,7 +299,19 @@
           "value": "unsure",
           "label": "Unsure"
         }
-      ]
+      ],
+      "source_item_id": "POP-B02",
+      "source_format": "table_field",
+      "source_section": "B",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-B02",
+        "source_label": "Are any usual residents temporarily away today but still part of this household?",
+        "source_format": "table_field",
+        "source_section": "B",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-B03",
@@ -233,6 +329,18 @@
         "minimum": 0,
         "maximum_from": "POP-B01",
         "whole_number": true
+      },
+      "source_item_id": "POP-B03",
+      "source_format": "table_field",
+      "source_section": "B",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-B03",
+        "source_label": "If yes, how many usual residents are temporarily away?",
+        "source_format": "table_field",
+        "source_section": "B",
+        "registry_label_exact": true
       }
     },
     {
@@ -254,7 +362,19 @@
           "value": "unsure",
           "label": "Unsure"
         }
-      ]
+      ],
+      "source_item_id": "POP-B04",
+      "source_format": "table_field",
+      "source_section": "B",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-B04",
+        "source_label": "Are there any people staying here temporarily who do not usually live in this household?",
+        "source_format": "table_field",
+        "source_section": "B",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-B05",
@@ -272,7 +392,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "excluded_from_usual_resident_total": true
+      "excluded_from_usual_resident_total": true,
+      "source_item_id": "POP-B05",
+      "source_format": "table_field",
+      "source_section": "B",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-B05",
+        "source_label": "If yes, how many temporary visitors are staying here?",
+        "source_format": "table_field",
+        "source_section": "B",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-C01",
@@ -285,7 +417,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "reconciliation_group": "age_band_total"
+      "reconciliation_group": "age_band_total",
+      "source_item_id": "POP-C01",
+      "source_format": "table_field",
+      "source_section": "C",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-C01",
+        "source_label": "Under 5 years",
+        "source_format": "table_field",
+        "source_section": "C",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-C02",
@@ -298,7 +442,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "reconciliation_group": "age_band_total"
+      "reconciliation_group": "age_band_total",
+      "source_item_id": "POP-C02",
+      "source_format": "table_field",
+      "source_section": "C",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-C02",
+        "source_label": "5–9 years",
+        "source_format": "table_field",
+        "source_section": "C",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-C03",
@@ -311,7 +467,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "reconciliation_group": "age_band_total"
+      "reconciliation_group": "age_band_total",
+      "source_item_id": "POP-C03",
+      "source_format": "table_field",
+      "source_section": "C",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-C03",
+        "source_label": "10–14 years",
+        "source_format": "table_field",
+        "source_section": "C",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-C04",
@@ -324,7 +492,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "reconciliation_group": "age_band_total"
+      "reconciliation_group": "age_band_total",
+      "source_item_id": "POP-C04",
+      "source_format": "table_field",
+      "source_section": "C",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-C04",
+        "source_label": "15–17 years",
+        "source_format": "table_field",
+        "source_section": "C",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-C05",
@@ -337,7 +517,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "reconciliation_group": "age_band_total"
+      "reconciliation_group": "age_band_total",
+      "source_item_id": "POP-C05",
+      "source_format": "table_field",
+      "source_section": "C",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-C05",
+        "source_label": "18–24 years",
+        "source_format": "table_field",
+        "source_section": "C",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-C06",
@@ -350,7 +542,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "reconciliation_group": "age_band_total"
+      "reconciliation_group": "age_band_total",
+      "source_item_id": "POP-C06",
+      "source_format": "table_field",
+      "source_section": "C",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-C06",
+        "source_label": "25–34 years",
+        "source_format": "table_field",
+        "source_section": "C",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-C07",
@@ -363,7 +567,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "reconciliation_group": "age_band_total"
+      "reconciliation_group": "age_band_total",
+      "source_item_id": "POP-C07",
+      "source_format": "table_field",
+      "source_section": "C",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-C07",
+        "source_label": "35–44 years",
+        "source_format": "table_field",
+        "source_section": "C",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-C08",
@@ -376,7 +592,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "reconciliation_group": "age_band_total"
+      "reconciliation_group": "age_band_total",
+      "source_item_id": "POP-C08",
+      "source_format": "table_field",
+      "source_section": "C",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-C08",
+        "source_label": "45–54 years",
+        "source_format": "table_field",
+        "source_section": "C",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-C09",
@@ -389,7 +617,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "reconciliation_group": "age_band_total"
+      "reconciliation_group": "age_band_total",
+      "source_item_id": "POP-C09",
+      "source_format": "table_field",
+      "source_section": "C",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-C09",
+        "source_label": "55–64 years",
+        "source_format": "table_field",
+        "source_section": "C",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-C10",
@@ -402,7 +642,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "reconciliation_group": "age_band_total"
+      "reconciliation_group": "age_band_total",
+      "source_item_id": "POP-C10",
+      "source_format": "table_field",
+      "source_section": "C",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-C10",
+        "source_label": "65 years and over",
+        "source_format": "table_field",
+        "source_section": "C",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-C11",
@@ -415,7 +667,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "reconciliation_group": "age_band_total"
+      "reconciliation_group": "age_band_total",
+      "source_item_id": "POP-C11",
+      "source_format": "table_field",
+      "source_section": "C",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-C11",
+        "source_label": "Age band not known",
+        "source_format": "table_field",
+        "source_section": "C",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-D01",
@@ -436,7 +700,19 @@
           "value": "unsure",
           "label": "Unsure"
         }
-      ]
+      ],
+      "source_item_id": "POP-D01",
+      "source_format": "table_field",
+      "source_section": "D",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-D01",
+        "source_label": "Did anyone become a usual resident of this household during the reference period?",
+        "source_format": "table_field",
+        "source_section": "D",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-D02",
@@ -453,6 +729,18 @@
       "validation": {
         "minimum": 0,
         "whole_number": true
+      },
+      "source_item_id": "POP-D02",
+      "source_format": "table_field",
+      "source_section": "D",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-D02",
+        "source_label": "If yes, how many people became usual residents?",
+        "source_format": "table_field",
+        "source_section": "D",
+        "registry_label_exact": true
       }
     },
     {
@@ -474,7 +762,19 @@
           "value": "unsure",
           "label": "Unsure"
         }
-      ]
+      ],
+      "source_item_id": "POP-D03",
+      "source_format": "table_field",
+      "source_section": "D",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-D03",
+        "source_label": "Did anyone who was a usual resident leave this household and cease to be a usual resident during the reference period?",
+        "source_format": "table_field",
+        "source_section": "D",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-D04",
@@ -492,7 +792,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "names_or_destinations": false
+      "names_or_destinations": false,
+      "source_item_id": "POP-D04",
+      "source_format": "table_field",
+      "source_section": "D",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-D04",
+        "source_label": "If yes, how many people ceased to be usual residents?",
+        "source_format": "table_field",
+        "source_section": "D",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-D05",
@@ -513,7 +825,19 @@
           "value": "unsure",
           "label": "Unsure"
         }
-      ]
+      ],
+      "source_item_id": "POP-D05",
+      "source_format": "table_field",
+      "source_section": "D",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-D05",
+        "source_label": "Is the household aware of any usual resident who is temporarily away for an extended period?",
+        "source_format": "table_field",
+        "source_section": "D",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-D06",
@@ -531,6 +855,18 @@
         "minimum": 0,
         "maximum_from": "POP-B03",
         "whole_number": true
+      },
+      "source_item_id": "POP-D06",
+      "source_format": "table_field",
+      "source_section": "D",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-D06",
+        "source_label": "If yes, how many?",
+        "source_format": "table_field",
+        "source_section": "D",
+        "registry_label_exact": true
       }
     },
     {
@@ -554,7 +890,19 @@
         }
       ],
       "section_gate": "vital_events_approved",
-      "sensitivity": "elevated_aggregate_vital_events"
+      "sensitivity": "elevated_aggregate_vital_events",
+      "source_item_id": "POP-E01",
+      "source_format": "table_field",
+      "source_section": "E",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-E01",
+        "source_label": "During the previous 12 months, were there any births to people who were usual members of this household?",
+        "source_format": "table_field",
+        "source_section": "E",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-E02",
@@ -572,6 +920,18 @@
       "validation": {
         "minimum": 0,
         "whole_number": true
+      },
+      "source_item_id": "POP-E02",
+      "source_format": "table_field",
+      "source_section": "E",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-E02",
+        "source_label": "If yes, how many births?",
+        "source_format": "table_field",
+        "source_section": "E",
+        "registry_label_exact": true
       }
     },
     {
@@ -595,7 +955,19 @@
         }
       ],
       "section_gate": "vital_events_approved",
-      "sensitivity": "elevated_aggregate_vital_events"
+      "sensitivity": "elevated_aggregate_vital_events",
+      "source_item_id": "POP-E03",
+      "source_format": "table_field",
+      "source_section": "E",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-E03",
+        "source_label": "During the previous 12 months, did any usual member of this household die?",
+        "source_format": "table_field",
+        "source_section": "E",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-E04",
@@ -614,7 +986,19 @@
         "minimum": 0,
         "whole_number": true
       },
-      "cause_of_death_prohibited": true
+      "cause_of_death_prohibited": true,
+      "source_item_id": "POP-E04",
+      "source_format": "table_field",
+      "source_section": "E",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-E04",
+        "source_label": "If yes, how many deaths?",
+        "source_format": "table_field",
+        "source_section": "E",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-F01",
@@ -631,7 +1015,19 @@
           "value": "no",
           "label": "No"
         }
-      ]
+      ],
+      "source_item_id": "POP-F01",
+      "source_format": "table_field",
+      "source_section": "F",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-F01",
+        "source_label": "Was the household population total reviewed with the respondent before submission?",
+        "source_format": "table_field",
+        "source_section": "F",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-F02",
@@ -653,7 +1049,19 @@
           "label": "Yes — most totals"
         }
       ],
-      "preserve_estimate_flag": true
+      "preserve_estimate_flag": true,
+      "source_item_id": "POP-F02",
+      "source_format": "table_field",
+      "source_section": "F",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-F02",
+        "source_label": "Is any answer an estimate rather than a number the respondent knows with confidence?",
+        "source_format": "table_field",
+        "source_section": "F",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-F03",
@@ -671,7 +1079,19 @@
         "exact_addresses",
         "health_details",
         "identifying_narratives"
-      ]
+      ],
+      "source_item_id": "POP-F03",
+      "source_format": "table_field",
+      "source_section": "F",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-F03",
+        "source_label": "Is there any non-identifying note about a counting difficulty?",
+        "source_format": "table_field",
+        "source_section": "F",
+        "registry_label_exact": true
+      }
     },
     {
       "id": "POP-F04",
@@ -689,7 +1109,19 @@
           "label": "No"
         }
       ],
-      "if_no": "block_submission_pending_correction"
+      "if_no": "block_submission_pending_correction",
+      "source_item_id": "POP-F04",
+      "source_format": "table_field",
+      "source_section": "F",
+      "source_provenance": {
+        "document": "docs/questionnaires/01-population-demographics-v0.1.md",
+        "source_registry_version": "0.1",
+        "source_id": "POP-F04",
+        "source_label": "Enumerator confirms no names, phone numbers, exact coordinates or identifying details were entered",
+        "source_format": "table_field",
+        "source_section": "F",
+        "registry_label_exact": true
+      }
     }
   ],
   "cross_field_validations": [
@@ -745,5 +1177,8 @@
     "Usual-resident definition, geography, consent and optional vital-events section require decisions before field testing.",
     "No sampling design or village-wide population estimate is authorised."
   ],
-  "source_registry_version": "0.1"
+  "source_registry_version": "0.1",
+  "collection_units": [
+    "household_level_summary_no_named_person_roster"
+  ]
 }
