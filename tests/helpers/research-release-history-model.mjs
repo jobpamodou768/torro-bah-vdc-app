@@ -9,7 +9,8 @@ function canonicalScope(candidate) {
       throw new TypeError(`INVALID_CANDIDATE_SCOPE:${key}`);
     }
   }
-  // Profile/study/period labels are deliberately excluded: changing them must not reset history.\n  return [candidate.vdcId, candidate.protectedUnitType].join("::");
+  // Profile/study/period labels are deliberately excluded: changing them must not reset history.
+  return [candidate.vdcId, candidate.protectedUnitType].join("::");
 }
 
 export function evaluateSyntheticReleaseCandidate({ candidate, history }) {
