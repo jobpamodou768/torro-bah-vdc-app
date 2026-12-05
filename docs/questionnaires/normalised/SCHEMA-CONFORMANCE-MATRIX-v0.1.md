@@ -17,43 +17,49 @@ Recent corrections:
 
 The latest push run (47528744612) has passed all three jobs: static security/contract tests, PostgreSQL runtime checks and Supabase Auth/RLS integration.
 
-## 2. Field-level conformance scan
+## 2. Field-level conformance scan — first harmonisation pass
 
-The following counts were obtained by scanning the 426 top-level schema items against the shared item contract. “Missing” means the named property is absent from the item itself; it does not imply the underlying subject is entirely undocumented elsewhere in the schema.
+A recursive scan covered **714 item records**: 426 registry-level items plus 288 child prompts. This scan measures explicit property presence, not substantive approval or the correctness of each classification.
 
-| Contract field | Present | Missing | Finding |
+| Item-level field | Present | Missing | Current interpretation |
 |---|---:|---:|---|
-| Stable item ID | 426 | 0 | Aligned |
-| Source item ID mapping | 426 | 0 | Aligned |
-| Exact source label | 426 | 0 | Aligned |
-| Section mapping | 426 | 0 | Aligned |
-| Response type | 426 | 0 | Aligned |
-| Required flag | 426 | 0 | Aligned |
-| Options property | 426 | 0 | Aligned |
-| Source provenance | 426 | 0 | Aligned after POP-DEM-01 correction |
-| Answer-state allowance | 105 | 321 | Incomplete |
-| Sensitivity classification | 353 | 73 | Incomplete |
-| Purpose limitation | 87 | 339 | Incomplete |
-| Access class | 87 | 339 | Incomplete |
-| Statistics eligibility | 351 | 75 | Incomplete |
-| Enumerator guidance | 0 | 426 | Not yet normalised at item level |
-| Normalisation status | 390 | 36 | Incomplete |
+| Stable item/child ID | 714 | 0 | Present |
+| Source item mapping | 714 | 0 | Present |
+| Source label / child label | 714 | 0 | Present |
+| Section mapping | 714 | 0 | Present |
+| Response type | 714 | 0 | Present |
+| Required flag | 714 | 0 | Present |
+| Options property | 714 | 0 | Present |
+| Source provenance | 714 | 0 | Present; child prompts map to parent source ID |
+| Answer-state allowance | 714 | 0 | Present; metadata-only rows use an empty array |
+| Sensitivity | 714 | 0 | 73 items explicitly marked pending classification |
+| Purpose limitation | 714 | 0 | 627 items carry the pending no-secondary-use marker |
+| Access class | 714 | 0 | 627 items carry restricted/pending role-review marker |
+| Statistics eligibility | 714 | 0 | All 714 currently excluded (false) pending indicator, denominator and disclosure review |
+| Statistics eligibility status | 714 | 0 | Explicitly pending review |
+| Enumerator guidance | 714 | 0 | All 714 explicitly not approved for administration |
+| Normalisation status | 714 | 0 | Present |
+| Answer-state source | 714 | 0 | Instrument source or shared-contract default explicitly identified |
 
-The counts are structural presence checks, not a judgement that the populated values are substantively correct. Conditional rules, response-type-specific validation, options, skip dependencies, denominator semantics and child-field mappings still require separate review.
+There are 29 metadata/control rows with `response_type: "none"`; these have no respondent answer states. There are 685 answerable item or child-prompt records. No item is currently enabled for statistical reporting. A complete metadata structure does not mean the item is ready for use: pending purpose, access, sensitivity, statistics and enumerator fields remain release blockers.
 
-## 3. Top-level shared contract gaps
+## 3. Top-level shared contract gaps — first harmonisation pass
 
-| Canonical field | Current position | Required action |
+All 20 schemas now expose each canonical top-level field. The values remain deliberately explicit about what was mapped from source and what still requires review.
+
+| Canonical field | Current position | Remaining substantive review |
 |---|---|---|
-| `collection_units` | 20/20 now use a non-empty string array | Retain and test |
-| `respondent_pathways` | No schema yet uses the canonical field name; related information exists in instrument-specific forms | Map existing pathways and eligibility without inventing respondent classes |
-| `consent_and_authority` | No schema yet uses the canonical field name; consent/authority content is distributed across items and eligibility rules | Build item references and distinguish consent from authority to share third-party/administrative records |
-| `answer_state_policy` | No schema yet uses the canonical field name; answer-state lists and lifecycle definitions vary | Standardise answer states separately from consent, eligibility, evidence and data-quality states |
-| `logic_rules` | Present in 19/20; POP-DEM-01 uses legacy `cross_field_validations` and `critical_rules` | Map POP rules without losing existing logic |
-| `validation_rules` | Present in 19/20; POP-DEM-01 uses item and cross-field validation structures | Map POP validation rules |
-| `privacy_controls` | Present in 19/20; POP-DEM-01 uses `implementation_constraints` and `limitations` | Map POP privacy controls |
-| `reporting_controls` | Present in 19/20; POP-DEM-01 uses `limitations` and item-level restrictions | Map POP reporting controls |
-| `release_gates` | Present in 19/20; POP-DEM-01 uses `critical_rules` and `implementation_constraints` | Add explicit fail-closed release gates for POP |
+| `collection_units` | 20/20 non-empty string arrays | Confirm the intended collection units and denominators |
+| `respondent_pathways` | 20/20 canonical objects; 6 instruments preserve explicit source pathway arrays; 14 have an empty array with a pending status | Define and approve any additional pathways; none inferred |
+| `consent_and_authority` | 20/20 canonical objects | Confirm source item gates, lawful authority, respondent consent and third-party sharing authority separately |
+| `answer_state_policy` | 20/20 canonical objects with five distinct state dimensions and provenance | Review shared defaults against each instrument and any specialised states |
+| `logic_rules` | 20/20; POP legacy cross-field rules retained | Review rule shape, operators, dependencies and child references |
+| `validation_rules` | 20/20; POP legacy validation source fields preserved | Review type-specific and server-side enforcement |
+| `privacy_controls` | 20/20; POP legacy privacy source fields preserved | Complete role matrix, retention, withdrawal and incident handling |
+| `reporting_controls` | 20/20; POP legacy limitations preserved | Confirm denominators, suppression and publication authority |
+| `release_gates` | 20/20; POP legacy critical rules preserved and collection remains false | Verify every gate is executable and fail-closed before any release |
+
+Consent/authority source-item IDs are currently text-match candidates for human review, not executable gate references. Instruments without a separately defined pathway remain visibly pending. Instruments missing source-defined lifecycle or evidence states use shared-contract defaults with explicit provenance markers; these are not misrepresented as original instrument policy.
 
 ## 4. Required remediation sequence
 
