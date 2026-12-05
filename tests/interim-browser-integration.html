@@ -250,7 +250,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
 
       const encrypted = await TBBackup.createEncryptedBackup(passphrase);
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
-      assert(preview.totalRecords === 10 && preview.counts.meetings === 1 && preview.counts.documents === 1 && preview.counts.documentVersions === 1 && preview.counts.auditEvents === 6 && preview.counts.recordCorrections === 1 && preview.counts.evidenceLinks === 1, "encrypted backup preview includes the linked correction proposal");
+      assert(preview.totalRecords === 11 && preview.counts.meetings === 1 && preview.counts.documents === 1 && preview.counts.documentVersions === 1 && preview.counts.auditEvents === 6 && preview.counts.recordCorrections === 1 && preview.counts.evidenceLinks === 1, "encrypted backup preview includes the linked correction proposal");
       await reject(TBBackup.previewEncryptedBackup(encrypted, "incorrect synthetic passphrase"), "wrong backup passphrase is rejected");
       const altered = JSON.parse(encrypted);
       altered.ciphertext = altered.ciphertext.slice(0, -4) + "AAAA";
@@ -395,9 +395,9 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       );
 
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
-      assert(preview.totalRecords === 10, "backup can be previewed again before restore, including audit and correction history");
+      assert(preview.totalRecords === 11, "backup can be previewed again before restore, including audit and correction history");
       const restored = await TBBackup.restoreEncryptedBackup(encrypted, passphrase);
-      assert(restored.restoredRecords === 10, "restore into empty database succeeds, including audit events and correction proposal");
+      assert(restored.restoredRecords === 11, "restore into empty database succeeds, including audit events and correction proposal");
       const restoredHistory = await TBRecords.listRecordHistory("meetings", sessionStorage.getItem("tb-browser-test-record-id") || "");
       assert(restoredHistory.length === 2, "record history remains available after encrypted backup restoration");
       const restoredProposals = await TBRecords.listRecords("recordCorrections");
