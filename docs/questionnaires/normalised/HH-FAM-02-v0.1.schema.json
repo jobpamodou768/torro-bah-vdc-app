@@ -1477,5 +1477,8 @@
     "technical_security_review_required": true,
     "fieldwork_authorised": false
   },
-  "source_registry_version": "0.1"
+  "source_registry_version": "0.1",
+  "collection_units": [
+    "household_level_arrangement_summary_anonymous_member_slots_if_separately_approved"
+  ]
 }
