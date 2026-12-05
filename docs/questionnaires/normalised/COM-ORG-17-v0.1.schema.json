@@ -2344,7 +2344,9 @@
     "candidate_authority_gate_source_ids": [
       "COM-01"
     ],
-    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation"
+    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation",
+    "sharing_authority_states": [],
+    "sharing_authority_state_source": "not_used_in_source"
   },
   "answer_state_policy": {
     "question_answer_states": [
@@ -2403,7 +2405,8 @@
       "logic_eligibility_states": "shared_contract_default",
       "evidence_states": "instrument_schema",
       "data_quality_states": "shared_contract_default"
-    }
+    },
+    "reclassified_source_states": []
   },
   "logic_rules_status": {
     "execution_enabled": false,
@@ -2413,5 +2416,6 @@
     "reference_audit_status": "text_reference_scan_only_no_unresolved_source_item_ids",
     "unresolved_source_item_references": [],
     "reason": "Draft rule definitions are not yet canonical executable rules; operator, dependency and server-side enforcement review remains mandatory."
-  }
+  },
+  "source_answer_states_legacy": []
 }
