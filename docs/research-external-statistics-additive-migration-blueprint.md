@@ -271,7 +271,9 @@ The current comparison metadata fields `canonical_unit_code`, `unit_scale`, `ref
 - `observation_revision_number integer NOT NULL CHECK > 0`
 - `observation_snapshot jsonb NOT NULL` — minimal, immutable comparison-relevant field snapshot, no private notes beyond permitted reviewers
 - Unique `(comparison_id,observation_id,observation_revision_number)`
-- Composite FK `(comparison_id,vdc_id)` and `(observation_id,vdc_id)`
+- Composite FK `(comparison_id,vdc_id)` to `research_external_comparisons(id,vdc_id)` and `(observation_id,vdc_id)` to `research_external_observations(id,vdc_id)`, both `ON DELETE RESTRICT`
+
+Required integrity rules: `research_external_comparisons` must expose `UNIQUE(id,vdc_id)`; `supersedes_comparison_id` must use a same-VDC composite self-FK and cannot reference itself. Each persisted decision is strictly pairwise and therefore has exactly two distinct comparison-item rows. Enforce the two-item rule transactionally (for example, through a trusted RPC plus a deferred constraint trigger); do not rely on a client to insert the correct count. The RPC must lock/validate the selected observation revisions and insert the decision plus both immutable item snapshots atomically. Comparison items cannot be appended, changed or removed after the decision is committed.
 
 Comparison records are append-only. A changed observation revision or rule-set version creates a new comparison record; old results remain reproducible. The initial RPC remains a pairwise exact-match gate. Multi-observation comparison must be a separately specified feature.
 
@@ -282,7 +284,7 @@ Comparison records are append-only. A changed observation revision or rule-set v
 1. UUID primary keys for all records.
 2. Unique stable codes on shared identity tables.
 3. Unique `(identity_id,version_number)` for all version tables.
-4. Composite tenant keys `UNIQUE(id,vdc_id)` on tenant entities referenced by other tenant entities.
+4. Composite tenant keys `UNIQUE(id,vdc_id)` on tenant entities referenced by other tenant entities, including comparison decisions and comparison items.
 5. Composite tenant foreign keys for source, observation, event, comparison, and comparison-item relations.
 6. `ON DELETE RESTRICT` for provenance, catalogue version, observation, comparison, and audit relationships. No cascading deletion of historical research.
 7. Date validity checks: `valid_to IS NULL OR valid_from IS NULL OR valid_to >= valid_from`.
