@@ -1267,5 +1267,8 @@
     "vdc_approval_required": true,
     "technical_security_review_required": true,
     "fieldwork_authorised": false
-  }
+  },
+  "collection_units": [
+    "Voluntary adult individual self-identification; only protected aggregates if separately approved"
+  ]
 }
