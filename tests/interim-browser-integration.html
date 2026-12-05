@@ -310,6 +310,30 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       assert((await TBRecords.listRecords("recordCorrections")).length === 0, "legacy backup compatibility does not invent correction proposals");
       assert((await TBRecords.listRecords("evidenceLinks")).length === 0, "legacy backup compatibility does not invent evidence references");
 
+      const orphanAuditSnapshot = emptySnapshot();
+      orphanAuditSnapshot.stores.auditEvents.push({
+        id: "synthetic-orphan-audit", action: "record_created", store: "members",
+        recordId: "missing-synthetic-record", reference: "MEM-2026-000001",
+        occurredAt: new Date().toISOString(), localOnly: true
+      });
+      await reject(TBRecords.restoreSnapshot(orphanAuditSnapshot), "restore rejects audit events pointing to missing records", /missing original record/);
+
+      const badAuditFieldSnapshot = emptySnapshot();
+      badAuditFieldSnapshot.stores.meetings.push(validMeetingFixture("synthetic-audit-target"));
+      badAuditFieldSnapshot.stores.auditEvents.push({
+        id: "synthetic-invalid-audit-field", action: "record_updated", store: "meetings",
+        recordId: "synthetic-audit-target", changedFields: ["systemAdminOverride"],
+        occurredAt: new Date().toISOString(), localOnly: true
+      });
+      await reject(TBRecords.restoreSnapshot(badAuditFieldSnapshot), "restore rejects unsupported audit changed-field names", /changed-fields list/);
+
+      const opaqueQueueSnapshot = emptySnapshot();
+      opaqueQueueSnapshot.stores.syncQueue.push({ id: "synthetic-opaque-queue", payload: "unsupported" });
+      await reject(TBRecords.restoreSnapshot(opaqueQueueSnapshot), "restore rejects unsupported sync queue payloads", /reserved register/);
+      const opaqueMetaSnapshot = emptySnapshot();
+      opaqueMetaSnapshot.stores.appMeta.push({ id: "synthetic-opaque-meta", value: "unsupported" });
+      await reject(TBRecords.restoreSnapshot(opaqueMetaSnapshot), "restore rejects unsupported app metadata payloads", /reserved register/);
+
       const duplicateSnapshot = emptySnapshot();
       duplicateSnapshot.stores.members.push({ id: "duplicate-id" }, { id: "duplicate-id" });
       await reject(TBRecords.restoreSnapshot(duplicateSnapshot), "duplicate IDs in restore file are rejected", /duplicate/);
