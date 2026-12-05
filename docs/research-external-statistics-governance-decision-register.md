@@ -102,3 +102,21 @@ The package deliberately separates:
 Before a GOV-05 decision, the record requires evidence of the issuing authority's mandate, exact scheme and edition, scope and intended use, publication/effective dates, code/hierarchy rules, correction/withdrawal notices, licensing/attribution, independent verification, decision-maker mandate, quorum and conflict-of-interest handling.
 
 **Current status: OPEN — NOT SUBMITTED — NOT APPROVED.** No Gambian authority or geography edition is selected in this work. Option B remains an engineering recommendation only. No authority, edition, crosswalk, country scope, schema change or migration is approved. Migration readiness remains NOT READY.
+
+
+## 8. GOV-05 Gambian geography source evidence catalogue
+
+A documentation-only public-source evidence catalogue has been prepared at:
+`docs/research-external-statistics-gambia-geography-source-evidence-catalogue.md`.
+
+It records candidate evidence for:
+- Gambia Bureau of Statistics (GBoS): official statistics, census outputs and statistical geography;
+- Independent Electoral Commission (IEC): electoral boundaries and legally assigned local-government boundary functions;
+- Department of Lands and Survey / Ministry of Lands and Regional Government: national geospatial, survey and cartographic evidence;
+- Ministry local-government and physical-planning departments: institutional and planning responsibilities;
+- UN SALB: international discovery listing, which currently shows no Gambia geospatial datasets;
+- geoBoundaries/other aggregators: secondary comparison sources only.
+
+The catalogue separates institutional mandate, geography domain, exact edition, Gazette/publication evidence, geometry availability and licensing. It does not approve any source or dataset. In particular, GBoS census reporting geography is not assumed to be identical to IEC legal boundaries; a settlement directory is not treated as a village polygon; and third-party boundaries are not treated as legally authoritative.
+
+**Current status: CANDIDATES IDENTIFIED — FORMAL VERIFICATION REQUIRED — NO AUTHORITY OR EDITION APPROVED.** GOV-05 remains OPEN; GOV-01/GOV-02 and licensing decision GOV-04 remain relevant prerequisites. The 17-table inventory is unchanged and migration readiness remains NOT READY.
