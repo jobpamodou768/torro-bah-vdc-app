@@ -178,7 +178,7 @@
       "label": "Main drinking-water source",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -275,15 +275,7 @@
         "source_section_id": "WAT-02",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -291,7 +283,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-03",
@@ -299,7 +296,7 @@
       "label": "Main other-domestic water source",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -354,15 +351,7 @@
         "source_section_id": "WAT-03",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -370,7 +359,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-04",
@@ -378,7 +372,7 @@
       "label": "Source location and collection arrangement",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -528,15 +522,7 @@
         "source_section_id": "WAT-04",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -544,7 +530,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-05",
@@ -552,7 +543,7 @@
       "label": "Water availability and reliability",
       "source_format": "question_section",
       "section": "C",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -691,15 +682,7 @@
         "source_section_id": "WAT-05",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -707,7 +690,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-06",
@@ -715,7 +703,7 @@
       "label": "Seasonal changes",
       "source_format": "question_section",
       "section": "C",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -833,15 +821,7 @@
         "source_section_id": "WAT-06",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -849,7 +829,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-07",
@@ -857,7 +842,7 @@
       "label": "Collection time and access burden",
       "source_format": "question_section",
       "section": "C",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -912,15 +897,7 @@
         "source_section_id": "WAT-07",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -928,7 +905,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-08",
@@ -936,7 +918,7 @@
       "label": "Water affordability and purchase",
       "source_format": "question_section",
       "section": "C",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1077,15 +1059,7 @@
         "source_section_id": "WAT-08",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1093,7 +1067,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-09",
@@ -1101,7 +1080,7 @@
       "label": "Household water storage",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1214,15 +1193,7 @@
         "source_section_id": "WAT-09",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1230,7 +1201,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-10",
@@ -1238,7 +1214,7 @@
       "label": "Water treatment and handling (self-reported)",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1293,15 +1269,7 @@
         "source_section_id": "WAT-10",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1309,7 +1277,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-11",
@@ -1317,7 +1290,7 @@
       "label": "Water quality concerns (perception only)",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1373,15 +1346,7 @@
         "source_section_id": "WAT-11",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1389,7 +1354,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-12",
@@ -1397,7 +1367,7 @@
       "label": "Household sanitation facility",
       "source_format": "question_section",
       "section": "E",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1511,15 +1481,7 @@
         "source_section_id": "WAT-12",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1527,7 +1489,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-13",
@@ -1535,7 +1502,7 @@
       "label": "Sanitation sharing and maintenance",
       "source_format": "question_section",
       "section": "E",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1668,15 +1635,7 @@
         "source_section_id": "WAT-13",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1684,7 +1643,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-14",
@@ -1692,7 +1656,7 @@
       "label": "Handwashing facility and materials",
       "source_format": "question_section",
       "section": "E",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1829,15 +1793,7 @@
         "source_section_id": "WAT-14",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1845,7 +1801,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-15",
@@ -1853,7 +1814,7 @@
       "label": "Drainage, wastewater and solid-waste concerns",
       "source_format": "question_section",
       "section": "E",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1908,15 +1869,7 @@
         "source_section_id": "WAT-15",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1924,7 +1877,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-16",
@@ -2069,7 +2027,7 @@
       "label": "Water and sanitation improvement priorities",
       "source_format": "question_section",
       "section": "G",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -2124,15 +2082,7 @@
         "source_section_id": "WAT-17",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -2140,7 +2090,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "WAT-18",
@@ -2148,8 +2103,8 @@
       "label": "Enumerator completion and safety check",
       "source_format": "question_section",
       "section": "H",
-      "response_type": "single_choice",
-      "required": true,
+      "response_type": "none",
+      "required": false,
       "options": [],
       "sub_items": [
         {
@@ -2221,15 +2176,7 @@
         "source_section_id": "WAT-18",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_assessed",
-        "missing_collection_error"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -2237,7 +2184,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": true,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     }
   ],
   "logic_rules": [
