@@ -85,6 +85,7 @@ async function renderRecords(storeName, schema) {
 
 function buildBackupControls() {
   let pendingSerialized = null;
+  let previewGeneration = 0;
   const wrap = element("div", "backup-workspace");
   const exportSection = element("section", "backup-section");
   exportSection.append(element("h3", "subheading", "Create encrypted backup"));
@@ -121,13 +122,27 @@ function buildBackupControls() {
   const restoreButton = element("button", "primary-button", "Restore into empty device"); restoreButton.disabled = true;
   const restoreFeedback = element("p", "form-feedback"); restoreFeedback.setAttribute("aria-live", "polite");
   restoreSection.append(file, importPass, previewButton, restoreButton, restoreFeedback);
+  function invalidatePendingPreview() {
+    previewGeneration += 1;
+    pendingSerialized = null;
+    restoreButton.disabled = true;
+    restoreFeedback.textContent = "The selected file or passphrase changed. Preview the backup again before restoring.";
+  }
+  file.addEventListener("change", invalidatePendingPreview);
+  importPass.addEventListener("input", invalidatePendingPreview);
   previewButton.addEventListener("click", async () => {
+    const generation = ++previewGeneration;
     previewButton.disabled = true; restoreButton.disabled = true; pendingSerialized = null;
     restoreFeedback.textContent = "Decrypting and checking backup…";
     try {
       if (!file.files || !file.files[0]) throw new Error("Choose a backup file first.");
-      const serialized = await file.files[0].text();
-      const summary = await TBBackup.previewEncryptedBackup(serialized, importPass.value);
+      const selectedFile = file.files[0];
+      const passphrase = importPass.value;
+      const serialized = await selectedFile.text();
+      const summary = await TBBackup.previewEncryptedBackup(serialized, passphrase);
+      if (generation !== previewGeneration || file.files[0] !== selectedFile || importPass.value !== passphrase) {
+        throw new Error("The selected file or passphrase changed during preview. Preview the backup again.");
+      }
       pendingSerialized = serialized;
       const nonempty = Object.entries(summary.counts).filter(([,count]) => count > 0).map(([name,count]) => name + ": " + count).join(", ");
       restoreFeedback.textContent = "Backup verified. " + summary.totalRecords + " total record(s). " + (nonempty || "No records in the backup.") + ". Export date: " + (summary.exportedAt || "unknown") + ". Preview only; nothing has been restored.";
@@ -142,7 +157,7 @@ function buildBackupControls() {
     try {
       const result = await TBBackup.restoreEncryptedBackup(pendingSerialized, importPass.value);
       restoreFeedback.textContent = "Restore complete: " + result.restoredRecords + " record(s) across " + result.restoredStores + " registers.";
-      pendingSerialized = null; importPass.value = ""; file.value = "";
+      pendingSerialized = null; previewGeneration += 1; importPass.value = ""; file.value = "";
     } catch (error) { restoreFeedback.textContent = error.message; restoreButton.disabled = false; }
   });
   wrap.append(exportSection, restoreSection);
