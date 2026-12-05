@@ -1,10 +1,10 @@
 const moduleInfo = {
   dashboard: ["Overview", "The local record foundation is available for preview. Do not enter real or sensitive VDC information until the security and recovery release gates are passed."],
   members: ["Members & Officers", "Preview register for member details. Real personal information must not be entered until authentication, access controls and encryption are complete.", "members"],
-  meetings: ["Meetings", "Create and review meeting records. Agendas, attendance and minutes will be linked in later stages.", "meetings"],
-  decisions: ["Decisions & Actions", "Record formal resolutions. Action tracking and links to originating meetings will be expanded in a later stage.", "resolutions"],
+  meetings: ["Meetings", "Save meeting records as local drafts. Submission, review and approval workflows are not yet implemented.", "meetings"],
+  decisions: ["Decisions & Actions", "Save resolution records as local drafts. A saved resolution is not proof of formal adoption; decision verification is not yet implemented.", "resolutions"],
   correspondence: ["Correspondence", "Register incoming and outgoing correspondence, including follow-up and confidentiality classification.", "correspondence"],
-  documents: ["Documents", "Register document metadata. File upload, version management and confidentiality-based access are not yet enabled.", "documents"],
+  documents: ["Documents", "Register document metadata only. File upload, evidence verification, submission/review workflows and confidentiality-based access are not yet enabled.", "documents"],
   projects: ["Projects & Activities", "Create project records. Milestones, activity logs and progress reporting will be expanded in later stages.", "projects"],
   finance: ["Finance", "Finance entry is deliberately disabled in this preview. Treasurer preparation, Secretary General verification, Chairperson approval/rejection and independent Auditor review must be implemented and tested as enforceable controls before any financial records are entered."],
   assets: ["Assets & Property", "Register community assets and property. Movement and maintenance sub-registers will be added in a later stage.", "assets"],
@@ -309,7 +309,7 @@ async function showModule(key) {
 
   const form = element("form", "record-entry-form");
   form.noValidate = false;
-  form.append(element("h3", "subheading", "New " + schema.title.toLowerCase() + " record"));
+  form.append(element("h3", "subheading", "New " + schema.title.toLowerCase() + " record"));\n  form.append(element("p", "info-strip", "Every record saved here remains a local draft. This preview has no formal submission, review, approval, signature or evidence-verification workflow."));
   for (const [fieldName, rule] of Object.entries(schema.fields)) {
     const wrapper = element("div", "form-field");
     const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
