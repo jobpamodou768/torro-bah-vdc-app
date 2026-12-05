@@ -22,7 +22,7 @@ The Reports screen now generates a local aggregate register summary for these gr
 
 For each register it displays the number of records and number whose internal record status is `draft`. It also displays the latest valid record update timestamp and total records counted. The report can be refreshed and sent to the browser's print dialog, where the user may choose a PDF printer if available.
 
-The report uses only aggregate counts. It does not render record names, personal contact details, correspondence summaries, document contents, visitor contact details or confidential narrative fields. It excludes every finance register because finance remains locked in the preview.
+The report uses only aggregate counts and timestamps. It does not render record names, personal contact details, correspondence summaries, document contents, visitor contact details, privacy-classification values or confidential narrative fields. It counts records in classified registers without displaying or applying classification labels; classification does not remove a record from aggregate totals. It excludes every finance register because finance remains locked in the preview.
 
 ## 3. Interpretation rules
 
@@ -66,3 +66,7 @@ Each future report should support a clear period filter, generated-on timestamp,
 This is source-level implementation of an aggregate local report. It has not yet been executed in a real browser. Print layout, browser print-to-PDF, mobile layout, empty-register handling and large-register performance still require browser testing. No real VDC data should be entered into the preview.
 
 The report is not a replacement for an official signed minute, audited account, approved project report or VDC resolution.
+
+## 7. Privacy boundary with encrypted backups
+
+The aggregate report and encrypted backup have different purposes. The report exposes counts and update timestamps only. The encrypted backup is a full local-data archive: it preserves saved field values and classification labels across supported registers, as well as correction/evidence/version metadata, local audit events and app metadata. It is not filtered by privacy classification. The backup preview shows register counts and export date only, not personal or narrative field values. Encryption protects the exported file; live browser storage remains unencrypted. Finance registers must remain empty and are rejected if non-empty. Until authentication, access controls and live-data protection are complete, use synthetic test data only.
