@@ -60,7 +60,7 @@ Every answerable item must define:
 - `answer_states_allowed`, `answer_states_source`, `sensitivity`, `purpose_limitation`, `access_class`, `statistics_eligibility`, and `statistics_eligibility_status`;
 - `enumerator_guidance`, `source_provenance`, and `normalisation_status`.
 
-For non-answer metadata/control rows, use `response_type: "none"`, state which system fields are populated, and do not store them as respondent answers.
+For non-answer metadata/control rows, use `response_type: "none"`, set `persisted_as_answer: false`, state which system fields are populated, and do not store them as respondent answers. A parent section with child prompts but no parent-level answer options is a grouping container: set `grouping_only: true`, `record_kind: "question_group_container"`, `persisted_as_answer: false`, `required: false`, and preserve the original parent requiredness in `group_required`. The child prompts carry the actual response types and answer values.
 
 ## 5. Canonical answer and workflow state separation
 
