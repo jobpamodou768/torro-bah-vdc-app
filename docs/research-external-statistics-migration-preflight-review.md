@@ -289,3 +289,10 @@ These controls are not implemented or tested. The 17-table target inventory is u
 ## Additional GOV-05 control-to-test traceability review
 
 The matrix `docs/research-external-statistics-geography-evidence-archive-control-to-test-traceability-matrix.md` maps the 25 archive adversarial scenarios to proposed controls, tests and governance dependencies. It identifies 10 scenarios with no dedicated test in the current proposed suite, plus partial test mappings requiring expansion. All tests remain NOT EXECUTED. This adds acceptance work only; the 17-table target inventory is unchanged and migration readiness remains **NOT READY**.
+
+
+## Expanded geography archive acceptance specification — 5 December 2026
+
+The expanded test plan is documented at `docs/research-external-statistics-geography-evidence-archive-expanded-acceptance-test-specification.md`. It specifies 25 dedicated GEO-ADV scenario cases and five cross-cutting cases (30 total), covering all 25 adversarial scenarios. The ten former dedicated-test gaps now have explicit case definitions.
+
+This is a specification-only improvement. **30/30 cases remain NOT EXECUTED**; no test environment or build/schema/config version has been designated, and governance/ownership prerequisites remain open. The 17-table target inventory is unchanged. No SQL, database, RLS, RPC, grants, permissions, hosted Supabase or production state was changed. Migration readiness remains **NOT READY**.
