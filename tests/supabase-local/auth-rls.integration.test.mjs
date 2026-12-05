@@ -1245,6 +1245,28 @@ test("external statistics lifecycle enforces manager, reviewer and approver sepa
   assert.deepEqual(compatibleRows[0].issue_codes, [],
     "A compatible approved pair must return no blocking issue codes");
 
+  const crossTenantComparison = await rest("rpc/research_external_check_pairwise_comparability", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcB,
+      p_left_observation_id: revisedObservationId,
+      p_right_observation_id: compatibleObservationId
+    }
+  });
+  assert.equal(crossTenantComparison.ok, false,
+    "A VDC A manager must not compare VDC A observations through VDC B context");
+
+  const unauthorisedComparison = await rest("rpc/research_external_check_pairwise_comparability", {
+    token: userC.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_left_observation_id: revisedObservationId,
+      p_right_observation_id: compatibleObservationId
+    }
+  });
+  assert.equal(unauthorisedComparison.ok, false,
+    "A member without external-statistics permissions must not invoke the comparison gate");
+
   const comparisonGate = await rest("rpc/research_external_check_pairwise_comparability", {
     token: userA.token, method: "POST",
     body: {
