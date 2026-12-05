@@ -120,7 +120,36 @@
             }
           ],
           "gate_only": true,
-          "substantive_payload_on_decline": false
+          "substantive_payload_on_decline": false,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-01",
+            "source_label": "Adult eligibility and consent",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "WAT-01.a",
+            "child_label": "Are you 18 years or older, and have you received the approved explanation and voluntarily agreed to participate?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -130,6 +159,13 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-01",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -151,7 +187,36 @@
           "options": [],
           "options_source": "vdc_approved_versioned_water_source_categories",
           "unconfigured_state": "non_renderable",
-          "one_primary_source_only": true
+          "one_primary_source_only": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-02",
+            "source_label": "Main drinking-water source",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "WAT-02.a",
+            "child_label": "What is the household's main source of water for drinking during the approved reference period?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "WAT-02.b",
@@ -162,7 +227,36 @@
           "options": [],
           "options_source": "vdc_approved_versioned_water_source_categories",
           "unconfigured_state": "non_renderable",
-          "optional": true
+          "optional": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-02",
+            "source_label": "Main drinking-water source",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "WAT-02.b",
+            "child_label": "Are any additional drinking-water sources used?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -172,6 +266,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-02",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -193,7 +302,36 @@
           "options": [],
           "options_source": "vdc_approved_versioned_water_source_categories",
           "unconfigured_state": "non_renderable",
-          "include_same_as_drinking_source": true
+          "include_same_as_drinking_source": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-03",
+            "source_label": "Main other-domestic water source",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "WAT-03.a",
+            "child_label": "If different from the drinking-water source, what is the household's main source for other domestic uses such as washing or cleaning?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -203,6 +341,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-03",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -254,7 +407,36 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-04",
+            "source_label": "Source location and collection arrangement",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "WAT-04.a",
+            "child_label": "Where does the household usually obtain its main drinking water?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "WAT-04.b",
@@ -288,7 +470,36 @@
               "label": "Prefer not to answer"
             }
           ],
-          "no_collector_identity": true
+          "no_collector_identity": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-04",
+            "source_label": "Source location and collection arrangement",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "WAT-04.b",
+            "child_label": "Who usually collects it?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -298,6 +509,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-04",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -346,7 +572,36 @@
               "label": "Prefer not to answer"
             }
           ],
-          "reference_period": "last_30_days"
+          "reference_period": "last_30_days",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-05",
+            "source_label": "Water availability and reliability",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "WAT-05.a",
+            "child_label": "During the last 30 days, how often was the household's main drinking-water source available when needed?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "WAT-05.b",
@@ -372,7 +627,36 @@
               "label": "Prefer not to answer"
             }
           ],
-          "reference_period": "last_30_days"
+          "reference_period": "last_30_days",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-05",
+            "source_label": "Water availability and reliability",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "WAT-05.b",
+            "child_label": "Did the household experience any interruption or shortage during that period?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -382,6 +666,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-05",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -425,7 +724,36 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-06",
+            "source_label": "Seasonal changes",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "WAT-06.a",
+            "child_label": "Does the household's water access change between the dry and rainy seasons?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "WAT-06.b",
@@ -435,7 +763,36 @@
           "required": false,
           "options": [],
           "options_source": "vdc_approved_seasonal_water_access_change_categories",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-06",
+            "source_label": "Seasonal changes",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "WAT-06.b",
+            "child_label": "Which broad seasonal change is most important?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -445,6 +802,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-06",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -466,7 +838,36 @@
           "options": [],
           "options_source": "vdc_approved_water_collection_time_bands",
           "unconfigured_state": "non_renderable",
-          "time_basis_must_be_defined": true
+          "time_basis_must_be_defined": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-07",
+            "source_label": "Collection time and access burden",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "WAT-07.a",
+            "child_label": "About how long does a usual one-way trip take to obtain the household's main drinking water, including ordinary waiting time?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -476,6 +877,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-07",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -523,7 +939,36 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-08",
+            "source_label": "Water affordability and purchase",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "WAT-08.a",
+            "child_label": "Does the household usually pay money or provide another contribution to obtain its main drinking water?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "WAT-08.b",
@@ -552,7 +997,36 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-08",
+            "source_label": "Water affordability and purchase",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "WAT-08.b",
+            "child_label": "Does cost ever make it difficult for the household to obtain enough water for its needs?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -562,6 +1036,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-08",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -597,7 +1086,36 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-09",
+            "source_label": "Household water storage",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "WAT-09.a",
+            "child_label": "Does the household usually store water for drinking or domestic use?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "WAT-09.b",
@@ -610,6 +1128,35 @@
           "unconfigured_state": "non_renderable",
           "visible_when": {
             "parent_answer": "yes"
+          },
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-09",
+            "source_label": "Household water storage",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "WAT-09.b",
+            "child_label": "If yes, what broad type of storage is used?",
+            "registry_label_exact": false
           }
         }
       ],
@@ -620,6 +1167,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-09",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -641,7 +1203,36 @@
           "options": [],
           "options_source": "competent_authority_approved_self_reported_treatment_methods",
           "unconfigured_state": "non_renderable",
-          "no_treatment_advice": true
+          "no_treatment_advice": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-10",
+            "source_label": "Water treatment and handling (self-reported)",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "WAT-10.a",
+            "child_label": "Does the household usually do anything to treat drinking water before use?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -651,6 +1242,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-10",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -673,7 +1279,36 @@
           "options_source": "vdc_approved_water_appearance_smell_taste_perception_categories",
           "unconfigured_state": "non_renderable",
           "perception_only": true,
-          "no_safe_unsafe_classification": true
+          "no_safe_unsafe_classification": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-11",
+            "source_label": "Water quality concerns (perception only)",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "WAT-11.a",
+            "child_label": "Has the household noticed any concern about the appearance, smell or taste of its drinking water during the approved reference period?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -683,6 +1318,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-11",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -703,7 +1353,36 @@
           "required": false,
           "options": [],
           "options_source": "locally_reviewed_recognised_sanitation_facility_categories",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-12",
+            "source_label": "Household sanitation facility",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "WAT-12.a",
+            "child_label": "What type of sanitation/toilet facility does the household usually use?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "WAT-12.b",
@@ -732,7 +1411,36 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-12",
+            "source_label": "Household sanitation facility",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "WAT-12.b",
+            "child_label": "Is the facility usually accessible when needed?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -742,6 +1450,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-12",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -781,7 +1504,36 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-13",
+            "source_label": "Sanitation sharing and maintenance",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "WAT-13.a",
+            "child_label": "Is the facility shared with other households or users?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "WAT-13.b",
@@ -810,7 +1562,36 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-13",
+            "source_label": "Sanitation sharing and maintenance",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "WAT-13.b",
+            "child_label": "How would the respondent describe general maintenance?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -820,6 +1601,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-13",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -863,7 +1659,36 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-14",
+            "source_label": "Handwashing facility and materials",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "WAT-14.a",
+            "child_label": "Is there a place the household can usually use for handwashing with water?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "WAT-14.b",
@@ -892,7 +1717,36 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-14",
+            "source_label": "Handwashing facility and materials",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "WAT-14.b",
+            "child_label": "Is soap or another locally approved cleansing material usually available at that place?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -902,6 +1756,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-14",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -923,7 +1792,36 @@
           "options": [],
           "options_source": "vdc_approved_household_drainage_wastewater_solid_waste_concerns",
           "unconfigured_state": "non_renderable",
-          "none_exclusive": true
+          "none_exclusive": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-15",
+            "source_label": "Drainage, wastewater and solid-waste concerns",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "WAT-15.a",
+            "child_label": "Are there general drainage or wastewater conditions that affect the household's immediate living environment?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -933,6 +1831,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-15",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -976,7 +1889,36 @@
           "enabled": false,
           "non_renderable": true,
           "separate_authorised_adult_enumerator_protocol": true,
-          "approved_public_asset_id_only": true
+          "approved_public_asset_id_only": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-16",
+            "source_label": "Community water-point/service observation",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "WAT-16.a",
+            "child_label": "For an approved public water point, was it accessible and providing water at the time of the authorised observation?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "WAT-16.b",
@@ -989,7 +1931,36 @@
           "options_source": "separately_approved_public_water_point_observation_checklist",
           "unconfigured_state": "non_renderable",
           "no_technical_diagnosis": true,
-          "no_photographs": true
+          "no_photographs": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-16",
+            "source_label": "Community water-point/service observation",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "WAT-16.b",
+            "child_label": "Approved broad visible service features or interruption status",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "separate_authorisation_required",
@@ -999,6 +1970,13 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-16",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1020,7 +1998,36 @@
           "options": [],
           "options_source": "vdc_approved_water_sanitation_improvement_priorities",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-17",
+            "source_label": "Water and sanitation improvement priorities",
+            "source_format": "question_section",
+            "source_section": "G",
+            "child_field_id": "WAT-17.a",
+            "child_label": "Which water or sanitation improvements should the VDC consider as priorities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1030,6 +2037,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-17",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1069,7 +2091,36 @@
               "value": "unable_to_confirm",
               "label": "Unable to confirm"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_assessed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "WAT-18",
+            "source_label": "Enumerator completion and safety check",
+            "source_format": "question_section",
+            "source_section": "H",
+            "child_field_id": "WAT-18.a",
+            "child_label": "Was consent obtained, were reference periods stated, were household and public-point records kept separate, and were no identifying or unverified water-safety claims recorded?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1079,6 +2130,21 @@
         "document": "docs/questionnaires/11-water-sanitation-v0.1.md",
         "source_section_id": "WAT-18",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_assessed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     }
   ],
@@ -1227,5 +2293,55 @@
     "offline_security_review_and_separate_authorisation_required": true,
     "formal_vdc_approval_of_exact_version_required": true,
     "fieldwork_authorised": false
+  },
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "adult_only": true,
+      "minimum_age": 18,
+      "no_direct_minor_interviews": true,
+      "no_child_proxy_responses": true,
+      "no_exact_household_address_or_gps": true,
+      "no_bill_or_identity_document_required": true,
+      "public_point_observation_requires_separate_authority": true,
+      "no_restricted_premises_entry": true
+    },
+    "consent_requirement": "not_explicitly_declared",
+    "consent_gate_source_ids": [
+      "WAT-01",
+      "WAT-01.a",
+      "WAT-18.a"
+    ],
+    "authority_gate_source_ids": [],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_assessed",
+      "missing_collection_error"
+    ],
+    "interview_lifecycle_states": [],
+    "evidence_states": [],
+    "dimensions_not_defined_in_source": [
+      "interview_lifecycle_states",
+      "evidence_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
   }
 }
