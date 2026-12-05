@@ -151,7 +151,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-01",
+            "source_label": "Contributor pathway and authority",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "PRJ-01.a",
+            "child_label": "In what capacity are you providing information about this project?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -161,6 +189,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-01",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -205,7 +247,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-02",
+            "source_label": "Consent and permitted use",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "PRJ-02.a",
+            "child_label": "Do you agree to provide this information for the stated project monitoring, learning or planning purpose, and are you authorised to share it?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -215,6 +285,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-02",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -259,7 +343,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-03",
+            "source_label": "Project identity",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "PRJ-03.a",
+            "child_label": "Which approved project or intervention does this information relate to?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -269,6 +381,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-03",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -296,7 +422,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-04",
+            "source_label": "Project title and broad purpose",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "PRJ-04.a",
+            "child_label": "What is the approved or commonly used project title, and what broad need was it intended to address?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -306,6 +460,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-04",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -362,7 +530,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-05",
+            "source_label": "Approval, authorisation and funding status",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "PRJ-05.a",
+            "child_label": "What is the documented status of the project's approval and funding?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -372,6 +568,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-05",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -432,7 +642,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-06",
+            "source_label": "Implementing organisations and roles",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "PRJ-06.a",
+            "child_label": "Which organisations or role-holders had documented responsibilities for this project?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -442,6 +680,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-06",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -469,7 +721,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-07",
+            "source_label": "Objectives and intended results",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "PRJ-07.a",
+            "child_label": "What objectives and intended results were formally stated for the project?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -479,6 +759,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-07",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -506,7 +800,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-08",
+            "source_label": "Theory of change and assumptions",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "PRJ-08.a",
+            "child_label": "What was expected to connect the project's activities and outputs to the intended outcomes?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -516,6 +838,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-08",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -571,7 +907,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-09",
+            "source_label": "Indicator definition and measurement plan",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "PRJ-09.a",
+            "child_label": "Which approved indicator is being used to track this objective or result?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -581,6 +945,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-09",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -634,7 +1012,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-10",
+            "source_label": "Baseline and target",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "PRJ-10.a",
+            "child_label": "What baseline and target were formally recorded for this indicator?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -644,6 +1050,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-10",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -715,7 +1135,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-11",
+            "source_label": "Inputs and resources",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "PRJ-11.a",
+            "child_label": "What project resources were committed or used, according to authorised records?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -725,6 +1173,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-11",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -789,7 +1251,35 @@
             "responsible_role_or_body",
             "evidence_reference",
             "approved_change_reason_if_applicable"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-12",
+            "source_label": "Activities and implementation progress",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "PRJ-12.a",
+            "child_label": "Which planned activities were carried out, and what evidence records their completion?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -799,6 +1289,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-12",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -834,7 +1338,35 @@
             "source",
             "evidence_class",
             "planned_vs_verified"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-13",
+            "source_label": "Outputs delivered",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "PRJ-13.a",
+            "child_label": "What direct products, facilities, services or deliverables did the project produce?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -844,6 +1376,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-13",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -900,7 +1446,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-14",
+            "source_label": "Outcomes and observed changes",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "PRJ-14.a",
+            "child_label": "What changes, if any, have been observed in the intended result area since the project began?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -910,6 +1484,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-14",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -943,7 +1531,35 @@
             "coverage",
             "source",
             "evidence_class"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-15",
+            "source_label": "Reach, access and inclusion",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "PRJ-15.a",
+            "child_label": "What approved aggregate information is available about who could access or benefit from the project?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -953,6 +1569,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-15",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1009,7 +1639,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-16",
+            "source_label": "Unintended effects and feedback",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "PRJ-16.a",
+            "child_label": "Were any unintended positive or negative effects, barriers or community concerns reported?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1019,6 +1677,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-16",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1091,7 +1763,35 @@
             "date_or_period",
             "source",
             "accounting_basis"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-17",
+            "source_label": "Sustainability and continued operation",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "PRJ-17.a",
+            "child_label": "What arrangements are in place to sustain the project's outputs or benefits?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1101,6 +1801,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-17",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1169,7 +1883,35 @@
             "source_record",
             "approval_or_reconciliation_status",
             "method"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-18",
+            "source_label": "Costs, value for money and financial evidence",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "PRJ-18.a",
+            "child_label": "What authorised aggregate financial information is available for the project?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1179,6 +1921,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-18",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1259,7 +2015,35 @@
             "external_influences",
             "evaluator_independence",
             "limitations"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-19",
+            "source_label": "Evaluation design, external factors and limitations",
+            "source_format": "question_section",
+            "source_section": "G",
+            "child_field_id": "PRJ-19.a",
+            "child_label": "How were the reported results assessed, and what other factors may explain the observed changes?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1269,6 +2053,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-19",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1346,7 +2144,35 @@
             "record_version",
             "decision_reason",
             "next_review_date"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "PRJ-20",
+            "source_label": "Review, learning and next action",
+            "source_format": "question_section",
+            "source_section": "G",
+            "child_field_id": "PRJ-20.a",
+            "child_label": "What should happen next based on the evidence currently available?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1356,6 +2182,20 @@
         "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
         "source_section_id": "PRJ-20",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     }
   ],
@@ -1514,5 +2354,67 @@
     "formal_vdc_approval_of_exact_version_required": true,
     "fieldwork_authorised": false
   },
-  "source_registry_version": "0.1"
+  "source_registry_version": "0.1",
+  "respondent_pathways": {
+    "status": "mapped_from_existing_pathways",
+    "pathways": [
+      "adult_community_respondent_self_report",
+      "authorised_project_manager_or_implementing_partner",
+      "authorised_vdc_project_role",
+      "authorised_finance_procurement_or_administrative_custodian",
+      "competent_technical_professional",
+      "authorised_monitoring_evaluation_professional"
+    ],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": "pathways",
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "minimum_age": 18,
+      "adult_respondent_direct_experience_required": true,
+      "project_role_and_scope_authority_required": true,
+      "finance_record_custodian_authority_required": true,
+      "technical_or_evaluation_competence_and_scope_required": true,
+      "consent_required": true,
+      "no_direct_minor_interviews": true,
+      "no_proxy_child_personal_records": true,
+      "authority_uncertain_lead_only": true
+    },
+    "consent_requirement": true,
+    "consent_gate_source_ids": [
+      "PRJ-02",
+      "PRJ-02.a"
+    ],
+    "authority_gate_source_ids": [
+      "PRJ-01",
+      "PRJ-01.a",
+      "PRJ-06",
+      "PRJ-06.a"
+    ],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [],
+    "interview_lifecycle_states": [],
+    "evidence_states": [
+      "respondent_reported",
+      "administrative_record_supported",
+      "financial_record_supported",
+      "directly_observed",
+      "technically_assessed",
+      "independently_evaluated",
+      "unverified_or_unknown"
+    ],
+    "dimensions_not_defined_in_source": [
+      "question_answer_states",
+      "interview_lifecycle_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
+  }
 }
