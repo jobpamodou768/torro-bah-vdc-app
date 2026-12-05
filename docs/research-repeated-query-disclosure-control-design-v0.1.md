@@ -134,6 +134,27 @@ All publication paths must call the same server-side release enforcement contrac
 
 A report renderer must consume an already approved immutable release reference; it must not recalculate or accept caller-supplied aggregate JSON. Caches must be keyed to the approved release identity and invalidated/revoked through controlled events. A hidden UI button is not an access control.
 
+## 8A. Verified current SQL enforcement surface (repository inspection)
+
+The following entry points were inspected in the current Research branch on 5 December 2026. This is a code-path inventory, not a claim that every application/export route has been located or tested.
+
+| Current entry point | Verified behaviour | Disclosure-control gap |
+|---|---|---|
+| `research_calculate_aggregate_snapshot(..., p_period_start, p_period_end)` in `research-community-intelligence-automatic-calculator.sql` | Server-side calculator accepts optional date boundaries, filters source interviews by those dates, then creates a draft snapshot. | Arbitrary/overlapping periods are possible; no prior-release cohort comparison is performed. |
+| `research_create_aggregate_snapshot(..., p_period_start, p_period_end, ..., p_aggregate_data)` in `research-community-intelligence-rpc-draft.sql` | A manager-authorised caller can submit a snapshot code, period, denominator and aggregate JSON directly. | Manual aggregate JSON is accepted; it does not pass a cross-release history check at creation. |
+| `research_update_aggregate_snapshot(..., p_aggregate_data)` | Locks the individual snapshot row; permits draft/returned edits; clears its disclosure review and approval/publication metadata. | Correctly resets that snapshot's approvals, but it does not compare the edited cohort with previously released cohorts. |
+| `research_validate_aggregate_snapshot(p_snapshot_id)` | Validates one snapshot: cells array, denominator threshold, allowed JSON shape, direct identifiers, cell suppression and numeric ranges. | No query history, cohort identity, overlap, differencing, or concurrent-release check. |
+| `research_review_snapshot_disclosure`, `research_approve_aggregate_snapshot`, `research_publish_aggregate_snapshot` | Enforce separate review/approval/publisher roles and validate the individual snapshot again before publication. | Workflow separation is not a repeated-query defence. The publication path needs a mandatory shared release decision in the same transaction. |
+| `research_snapshot_events` | Records lifecycle events for an individual snapshot. | Event history is not itself a protected cohort ledger or canonical cross-snapshot release history. |
+| `research_list_aggregate_snapshots`, `research_list_snapshot_events` | Authenticated, permission-checked snapshot listing and event access. | The listing functions are not a publication/export enforcement boundary. Other output paths still require inventory. |
+| `research-disclosure-publication-gate.sql` trigger | Blocks status transition to published unless a matching formal disclosure policy record and independent evidence exist. | Formal evidence gate only; it does not compute overlap or stop differencing. |
+
+### Consequence for implementation
+
+The first safe implementation boundary must sit below all snapshot creation and publication entry points, not in a dashboard or export UI. At minimum, both the automatic calculator and direct/manual snapshot RPC must converge on one server-derived release-candidate function. Publication must then re-check and record the candidate decision atomically before the status can become published. The existing formal evidence trigger remains an additional independent gate; it must not be replaced by the new mechanism.
+
+Before writing SQL, inspect every direct table grant, trigger, status mutation, export/report renderer, cache, public endpoint and external publication route. Any path that can return aggregate values without an approved immutable release reference remains a release blocker. The current repository inspection does not establish that all those paths have been enumerated.
+
 ## 9. Corrections, withdrawals and previously distributed releases
 
 - A withdrawn release remains in disclosure history because recipients may already have seen or copied it.
