@@ -81,12 +81,25 @@ test("allows only a disjoint synthetic cohort in a complete history", () => {
   }), { allowed: true, reason: "NO_OVERLAP_IN_COMPLETE_SYNTHETIC_HISTORY" });
 });
 
-test("does not compare unrelated VDC or reporting-profile scopes", () => {
-  const prior = { ...base, protectedUnitTokens: ["SYN-U01"] };
-  const next = { ...base, vdcId: "synthetic-vdc-02", protectedUnitTokens: ["SYN-U01"] };
+test("blocks overlap across reporting profiles but isolates separate VDCs", () => {
+  const prior = { ...base, reportingProfile: "water-profile", protectedUnitTokens: ["SYN-U01"] };
+  const crossProfile = { ...base, reportingProfile: "forestry-profile", protectedUnitTokens: ["SYN-U01"] };
+  assert.equal(evaluateSyntheticReleaseCandidate({
+    candidate: crossProfile, history: [makeSyntheticHistoryEntry(prior)]
+  }).reason, "OVERLAPPING_COHORT_BLOCKED");
+
+  const otherVdc = { ...base, vdcId: "synthetic-vdc-02", protectedUnitTokens: ["SYN-U01"] };
+  assert.equal(evaluateSyntheticReleaseCandidate({
+    candidate: otherVdc, history: [makeSyntheticHistoryEntry(prior)]
+  }).allowed, true);
+});
+
+test("caller-supplied scope labels cannot reset the canonical synthetic history scope", () => {
+  const prior = { ...base, reportingProfile: "water-v1", protectedUnitTokens: ["SYN-U07"] };
+  const next = { ...base, reportingProfile: "new-profile", scope: "forged-empty-scope", protectedUnitTokens: ["SYN-U07"] };
   assert.equal(evaluateSyntheticReleaseCandidate({
     candidate: next, history: [makeSyntheticHistoryEntry(prior)]
-  }).allowed, true);
+  }).reason, "OVERLAPPING_COHORT_BLOCKED");
 });
 
 test("rejects candidates with incomplete scope", () => {
