@@ -175,7 +175,7 @@ async function renderRecords(storeName, schema) {
 const REPORT_GROUPS = [
   ["Membership & officers", ["members", "officerAppointments", "committees"]],
   ["Meetings & attendance", ["meetings", "agendaItems", "attendance", "minutes"]],
-  ["Decisions & actions", ["resolutions", "actionItems"]],
+  ["Decisions & actions", ["resolutions", "actionItems", "recordCorrections"]],
   ["Correspondence", ["correspondence"]],
   ["Document register", ["documents", "documentVersions"]],
   ["Projects & activities", ["projects", "projectMilestones", "activities", "progressUpdates"]],
@@ -185,7 +185,7 @@ const REPORT_GROUPS = [
 const REPORT_LABELS = {
   members: "Members", officerAppointments: "Officer appointments", committees: "Committees",
   meetings: "Meetings", agendaItems: "Agenda items", attendance: "Attendance", minutes: "Minutes",
-  resolutions: "Resolutions", actionItems: "Action items", correspondence: "Correspondence",
+  resolutions: "Resolutions", actionItems: "Action items", recordCorrections: "Correction proposals", correspondence: "Correspondence",
   documents: "Documents", documentVersions: "Document versions", projects: "Projects",
   projectMilestones: "Project milestones", activities: "Activities", progressUpdates: "Progress updates",
   assets: "Assets", assetMovements: "Asset movements", assetMaintenance: "Asset maintenance",
