@@ -44,3 +44,7 @@ If browser storage has already been cleared, the local records may be permanentl
 - Finance records remain blocked from creation and restore.
 
 Until these gates are passed, this is a recovery design and experimental feature, not a dependable production backup service. Use synthetic test data only. Never share the backup as an ordinary document; anyone who obtains the file and passphrase can decrypt its full contents. Do not enter real or sensitive VDC data and do not clear the browser profile used for any test records you need.
+
+## Additional restore validation
+
+Restore and encrypted-backup preview now reject audit events that point to missing records, carry a mismatched reference, or name changed fields that are not defined by the target register schema. Reserved `syncQueue` and `appMeta` registers must remain empty in this preview; opaque payloads are rejected rather than silently accepted. These local audit entries still do not prove who performed an action and are not tamper-resistant.
