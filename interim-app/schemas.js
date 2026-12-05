@@ -176,7 +176,7 @@
       if (rule.type === "text" && (typeof value !== "string" || value.length > rule.max)) errors.push(rule.label + " must be text up to " + rule.max + " characters.");
       if (rule.type === "choice" && !rule.values.includes(value)) errors.push(rule.label + " must be one of: " + rule.values.join(", ") + ".");
       if ((rule.type === "number" || rule.type === "money") && (!Number.isFinite(Number(value)) || Number(value) < rule.min)) errors.push(rule.label + " must be a valid number not below " + rule.min + ".");
-      if (rule.type === "date" && (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value) || Number.isNaN(Date.parse(value + "T00:00:00Z")))) errors.push(rule.label + " must be a valid YYYY-MM-DD date.");
+      if (rule.type === "date" && (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value + "T00:00:00Z")))) errors.push(rule.label + " must be a valid YYYY-MM-DD date.");
     }
     return errors;
   }
