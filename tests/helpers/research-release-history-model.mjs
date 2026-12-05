@@ -54,3 +54,30 @@ export function makeSyntheticHistoryEntry(candidate, lifecycle = "published") {
     historyRetained: true
   };
 }
+
+/**
+ * Synthetic-only publication binding check. It models the invariant that an
+ * approval must refer to the exact server-built candidate, content digest and
+ * policy version. It is not a production authorization function.
+ */
+export function evaluateSyntheticPublication({ candidate, decision, approval }) {
+  if (!candidate || candidate.source !== "server_calculated" ||
+      typeof candidate.candidateId !== "string" || !candidate.candidateId ||
+      typeof candidate.contentHash !== "string" || !candidate.contentHash ||
+      typeof candidate.policyVersion !== "string" || !candidate.policyVersion) {
+    return { allowed: false, reason: "UNTRUSTED_OR_INCOMPLETE_CANDIDATE" };
+  }
+  if (!decision || decision.allowed !== true ||
+      decision.candidateId !== candidate.candidateId ||
+      decision.contentHash !== candidate.contentHash ||
+      decision.policyVersion !== candidate.policyVersion) {
+    return { allowed: false, reason: "MISSING_OR_STALE_DISCLOSURE_DECISION" };
+  }
+  if (!approval || approval.approved !== true ||
+      approval.candidateId !== candidate.candidateId ||
+      approval.contentHash !== candidate.contentHash ||
+      approval.policyVersion !== candidate.policyVersion) {
+    return { allowed: false, reason: "MISSING_OR_STALE_APPROVAL" };
+  }
+  return { allowed: true, reason: "EXACT_CANDIDATE_DECISION_AND_APPROVAL_MATCH" };
+}
