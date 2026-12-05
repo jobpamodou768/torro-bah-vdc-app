@@ -34,9 +34,7 @@
     "not_known",
     "prefer_not_to_answer",
     "not_applicable",
-    "not_observed",
-    "not_assessed",
-    "missing_collection_error"
+    "not_observed"
   ],
   "sections": [
     {
@@ -2687,5 +2685,6 @@
     "not_observed",
     "not_assessed",
     "missing_collection_error"
-  ]
+  ],
+  "answer_states_semantics": "canonical_question_answer_states_only"
 }
