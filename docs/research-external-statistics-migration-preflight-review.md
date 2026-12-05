@@ -246,3 +246,12 @@ In addition to the original stop conditions, do not author executable migration 
 
 The integrated reconciliation is a documentation proposal, not a schema freeze. No SQL was authored or executed, no database or permission state was changed, no data was backfilled, and no deployment was performed. Existing CI results for current drafts do not validate the proposed 17-table target schema.
 
+
+
+## 12. Geography system identity versus edition decision proposal
+
+A separate proposal now compares three models for GOV-05: exact-edition rows within the existing two-table design (Option A), stable family plus explicit edition (Option B, recommended engineering model but not approved), and edition metadata embedded in entity rows (Option C, not recommended).
+
+See `docs/research-external-statistics-geography-system-identity-edition-decision-proposal.md`. No option has been approved. The target inventory remains 17 tables pending a formal decision. Option B would increase the proposed target to 18 tables (13 shared, 5 tenant-owned) and requires coordinated revisions to all geography references and the migration preflight.
+
+GOV-05 remains open; no SQL or implementation work is authorised by this proposal. Migration readiness remains NOT READY.
