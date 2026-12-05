@@ -260,6 +260,8 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       const encrypted = await TBBackup.createEncryptedBackup(passphrase);
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
       assert(preview.totalRecords === 11 && preview.counts.meetings === 1 && preview.counts.documents === 1 && preview.counts.documentVersions === 1 && preview.counts.auditEvents === 6 && preview.counts.recordCorrections === 1 && preview.counts.evidenceLinks === 1, "encrypted backup preview includes the linked correction proposal");
+      assert(!encrypted.includes("SYNTHETIC BROWSER TEST") && !encrypted.includes("Synthetic edit passed") && !encrypted.includes("No actual file supplied"), "encrypted backup envelope does not expose synthetic record titles or narrative fields as plaintext");
+      assert(!JSON.stringify(preview).includes("SYNTHETIC BROWSER TEST") && !JSON.stringify(preview).includes("Synthetic edit passed"), "backup preview exposes aggregate counts, not record field values");
       await reject(TBBackup.previewEncryptedBackup(encrypted, "incorrect synthetic passphrase"), "wrong backup passphrase is rejected");
       const altered = JSON.parse(encrypted);
       altered.ciphertext = altered.ciphertext.slice(0, -4) + "AAAA";
@@ -426,6 +428,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       assert(restoredVersions.length === 1 && restoredDocuments.some(item => item.id === restoredVersions[0].documentId), "document version history and its parent document survive encrypted backup restoration");
       const restoredEvidence = await TBRecords.listRecords("evidenceLinks");
       assert(restoredEvidence.length === 1 && restoredEvidence[0].documentRecordId, "evidence reference and linked document survive encrypted backup restoration");
+      assert(restoredEvidence[0].confidentiality === "internal", "backup restore preserves the evidence privacy-classification label");
       const records = await TBRecords.listRecords("meetings");
       assert(records.length === 1 && records[0].notes === "Synthetic edit passed", "restored record retains its saved edit");
       const nextRecord = await TBRecords.addRecord("meetings", {
