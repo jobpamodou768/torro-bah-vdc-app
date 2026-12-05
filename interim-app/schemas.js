@@ -97,12 +97,12 @@
       correspondent: text("From / To", 200, true), correspondenceDate: date("Date", true),
       referenceNumber: text("Reference number", 80), assignedTo: text("Responsible officer", 160),
       followUpDate: date("Follow-up date"), summary: text("Summary", 2000),
-      confidentiality: choice("Confidentiality", ["public","internal","confidential","restricted"], true)
+      confidentiality: choice("Confidentiality", ["public","member","internal","confidential","restricted"], true)
     }},
     documents: { title: "Documents", referencePrefix: "DOC", fields: {
       title: text("Document title", 240, true), documentCategory: choice("Category", ["constitution","minutes","correspondence","finance","project","membership","report","policy","other"], true),
       documentDate: date("Document date"), description: text("Description", 1500),
-      confidentiality: choice("Confidentiality", ["public","internal","confidential","restricted"], true),
+      confidentiality: choice("Confidentiality", ["public","member","internal","confidential","restricted"], true),
       fileName: text("File name", 240), linkedRecordId: text("Linked record ID", 80)
     }},
     documentVersions: { title: "Document versions", referencePrefix: "DVR", fields: {
