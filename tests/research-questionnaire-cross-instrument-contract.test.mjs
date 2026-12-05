@@ -116,6 +116,12 @@ test("all item and child-prompt metadata is explicit and fail-closed where appro
       for (const item of items || []) {
         assert.ok(Array.isArray(item.answer_states_allowed), `${source.instrument_id}/${item.id}: answer states must be an array`);
         for (const state of item.answer_states_allowed) assert.ok(["answered", "not_known", "prefer_not_to_answer", "not_applicable", "not_observed", "not_available_from_source"].includes(state), `${source.instrument_id}/${item.id}: non-answer state ${state} appears in answer_states_allowed`);
+        for (const moved of item.reclassified_source_states || []) {
+          if (moved.target_dimension === "evidence_states") assert.ok(schema.answer_state_policy.evidence_states.includes(moved.state));
+          if (moved.target_dimension === "interview_lifecycle_states") assert.ok(schema.answer_state_policy.interview_lifecycle_states.includes(moved.state));
+          if (moved.target_dimension === "data_quality_states") assert.ok(schema.answer_state_policy.data_quality_states.includes(moved.state));
+          if (moved.target_dimension === "sharing_authority_states") assert.ok(schema.consent_and_authority.sharing_authority_states.includes(moved.state));
+        }
         assert.equal(typeof item.sensitivity, "string");
         assert.equal(typeof item.purpose_limitation, "string");
         assert.equal(typeof item.access_class, "string");
