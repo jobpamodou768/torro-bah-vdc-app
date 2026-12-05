@@ -74,7 +74,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
   function emptySnapshot() {
     return {
       format: "torro-bah-vdc-local-backup", version: 1,
-      exportedAt: new Date().toISOString(), databaseVersion: 3,
+      exportedAt: new Date().toISOString(), databaseVersion: 4,
       stores: Object.fromEntries(TBRecords.stores.map(name => [name, []]))
     };
   }
@@ -88,9 +88,9 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       await deleteTestDatabase();
       await seedLegacyV1Database();
       const status = await TBRecords.status();
-      assert(status.version === 3, "legacy version 1 database upgrades additively to version 3", String(status.version));
+      assert(status.version === 4, "legacy version 1 database upgrades additively to version 4", String(status.version));
       assert(status.mode === "local-only" && status.encrypted === false && status.syncEnabled === false, "database reports local-only and unencrypted mode");
-      assert(status.stores.length === 31 && status.stores.includes("recordCorrections"), "upgrade creates all 31 object stores including correction proposals", String(status.stores.length));
+      assert(status.stores.length === 32 && status.stores.includes("recordCorrections") && status.stores.includes("evidenceLinks"), "upgrade creates all 32 object stores including correction and evidence registers", String(status.stores.length));
       const upgradedDb = await TBRecords.open();
       const legacyTx = upgradedDb.transaction("members", "readonly");
       const legacyRecord = await new Promise((resolve, reject) => {
@@ -211,9 +211,37 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         reason: "Finance is out of scope", proposedChanges: "No", preparedOn: "2026-12-05"
       }), "finance registers cannot be correction targets in the interim preview");
 
+      const documentRecord = await TBRecords.addRecord("documents", {
+        title: "Synthetic signed minutes reference", documentCategory: "minutes",
+        description: "Synthetic test document metadata only", confidentiality: "internal",
+        fileName: "not-a-real-file.pdf"
+      });
+      const evidenceLink = await TBRecords.addRecord("evidenceLinks", {
+        targetStore: "meetings", targetRecordId: record.id, targetReference: record.reference,
+        evidenceType: "signed_minutes", evidenceTitle: "Signed minutes — synthetic test",
+        evidenceDate: "2026-12-05", source: "Synthetic test source",
+        documentRecordId: documentRecord.id, notes: "No actual file supplied",
+        confidentiality: "internal"
+      });
+      assert(/^EVD-2026-\\d{6}$/.test(evidenceLink.reference), "evidence reference receives its own register reference", evidenceLink.reference);
+      assert(evidenceLink.documentRecordId === documentRecord.id, "evidence reference links to a document register entry");
+      await reject(TBRecords.addRecord("evidenceLinks", {
+        targetStore: "meetings", targetRecordId: record.id, targetReference: "MTG-2026-999999",
+        evidenceType: "other", evidenceTitle: "Invalid target", confidentiality: "internal"
+      }), "evidence reference rejects mismatched target reference", /matching register reference/);
+      await reject(TBRecords.addRecord("evidenceLinks", {
+        targetStore: "meetings", targetRecordId: record.id, targetReference: record.reference,
+        evidenceType: "receipt", evidenceTitle: "Missing document link", documentRecordId: "missing-document",
+        confidentiality: "internal"
+      }), "evidence reference rejects a missing document-register link", /could not be found/);
+      await reject(TBRecords.addRecord("evidenceLinks", {
+        targetStore: "financialEntries", targetRecordId: "finance-record", targetReference: "FIN-2026-000001",
+        evidenceType: "receipt", evidenceTitle: "Finance excluded", confidentiality: "restricted"
+      }), "evidence reference cannot target finance registers", /eligible non-financial/);
+
       const encrypted = await TBBackup.createEncryptedBackup(passphrase);
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
-      assert(preview.totalRecords === 5 && preview.counts.meetings === 1 && preview.counts.auditEvents === 3 && preview.counts.recordCorrections === 1, "encrypted backup preview includes the linked correction proposal");
+      assert(preview.totalRecords === 9 && preview.counts.meetings === 1 && preview.counts.documents === 1 && preview.counts.auditEvents === 5 && preview.counts.recordCorrections === 1 && preview.counts.evidenceLinks === 1, "encrypted backup preview includes the linked correction proposal");
       await reject(TBBackup.previewEncryptedBackup(encrypted, "incorrect synthetic passphrase"), "wrong backup passphrase is rejected");
       const altered = JSON.parse(encrypted);
       altered.ciphertext = altered.ciphertext.slice(0, -4) + "AAAA";
@@ -299,6 +327,18 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       brokenLinkSnapshot.stores.agendaItems.push({
         id: "synthetic-broken-agenda-link", meetingId: "missing-synthetic-meeting", title: "Broken link"
       });
+      const brokenEvidenceSnapshot = emptySnapshot();
+      brokenEvidenceSnapshot.stores.evidenceLinks.push({
+        id: "synthetic-broken-evidence", targetStore: "meetings",
+        targetRecordId: "missing-meeting", targetReference: "MTG-2026-999999",
+        evidenceType: "receipt", evidenceTitle: "Broken synthetic evidence reference",
+        confidentiality: "internal"
+      });
+      await reject(
+        TBRecords.restoreSnapshot(brokenEvidenceSnapshot),
+        "database restore rejects evidence references with missing targets",
+        /does not match an existing target record/
+      );
       const brokenCorrectionSnapshot = emptySnapshot();
       brokenCorrectionSnapshot.stores.recordCorrections.push({
         id: "synthetic-broken-correction", targetStore: "meetings",
@@ -336,17 +376,20 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       const legacyFormatSnapshot = emptySnapshot();
       delete legacyFormatSnapshot.stores.recordCorrections;
       const legacyRestore = await TBRecords.restoreSnapshot(legacyFormatSnapshot);
-      assert(legacyRestore.restoredStores === 31, "older backup format without the correction register restores with an empty new register");
+      assert(legacyRestore.restoredStores === 32, "older version 2 backup format restores with empty correction and evidence registers");
       assert((await TBRecords.listRecords("recordCorrections")).length === 0, "legacy backup compatibility does not invent correction proposals");
+      assert((await TBRecords.listRecords("evidenceLinks")).length === 0, "legacy backup compatibility does not invent evidence references");
 
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
-      assert(preview.totalRecords === 5, "backup can be previewed again before restore, including audit and correction history");
+      assert(preview.totalRecords === 9, "backup can be previewed again before restore, including audit and correction history");
       const restored = await TBBackup.restoreEncryptedBackup(encrypted, passphrase);
-      assert(restored.restoredRecords === 5, "restore into empty database succeeds, including audit events and correction proposal");
+      assert(restored.restoredRecords === 9, "restore into empty database succeeds, including audit events and correction proposal");
       const restoredHistory = await TBRecords.listRecordHistory("meetings", sessionStorage.getItem("tb-browser-test-record-id") || "");
       assert(restoredHistory.length === 2, "record history remains available after encrypted backup restoration");
       const restoredProposals = await TBRecords.listRecords("recordCorrections");
       assert(restoredProposals.length === 1 && restoredProposals[0].targetRecordId === (sessionStorage.getItem("tb-browser-test-record-id") || ""), "correction proposal and original-record link survive encrypted backup restoration");
+      const restoredEvidence = await TBRecords.listRecords("evidenceLinks");
+      assert(restoredEvidence.length === 1 && restoredEvidence[0].documentRecordId, "evidence reference and linked document survive encrypted backup restoration");
       const records = await TBRecords.listRecords("meetings");
       assert(records.length === 1 && records[0].notes === "Synthetic edit passed", "restored record retains its saved edit");
       const nextRecord = await TBRecords.addRecord("meetings", {
