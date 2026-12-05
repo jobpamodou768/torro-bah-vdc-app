@@ -251,7 +251,11 @@
       .filter(event => event && event.store === storeName && event.recordId === recordId)
       .sort((a, b) => {
         const byTime = String(a.occurredAt || "").localeCompare(String(b.occurredAt || ""));
-        return byTime || String(a.id || "").localeCompare(String(b.id || ""));
+        if (byTime) return byTime;
+        // If two events share the same millisecond timestamp, keep creation
+        // ahead of edits; use the ID only as a deterministic final tie-breaker.
+        const rank = action => action === "record_created" ? 0 : action === "record_updated" ? 1 : 2;
+        return rank(a.action) - rank(b.action) || String(a.id || "").localeCompare(String(b.id || ""));
       })
       .map(event => ({
         action: event.action,
