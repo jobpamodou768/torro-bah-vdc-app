@@ -137,7 +137,7 @@ function buildBackupControls() {
     try {
       if (!file.files || !file.files[0]) throw new Error("Choose a backup file first.");
       const selectedFile = file.files[0];
-      if (selectedFile.size > 51 * 1024 * 1024) throw new Error("Backup file is too large. The maximum supported import size is approximately 51 MB.");
+      if (selectedFile.size > 50 * 1024 * 1024) throw new Error("Backup file is too large. The maximum supported encrypted backup file size is 50 MB.");
       const passphrase = importPass.value;
       const serialized = await selectedFile.text();
       const summary = await TBBackup.previewEncryptedBackup(serialized, passphrase);
