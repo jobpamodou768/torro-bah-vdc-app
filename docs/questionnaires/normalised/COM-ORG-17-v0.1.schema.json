@@ -155,7 +155,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -179,7 +180,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-02",
@@ -242,7 +244,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -266,7 +269,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-03",
@@ -318,7 +322,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -344,7 +349,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-04",
@@ -455,7 +461,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -479,7 +486,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-05",
@@ -558,7 +566,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -582,7 +591,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-06",
@@ -677,7 +687,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -701,7 +712,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-07",
@@ -780,7 +792,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -804,7 +817,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-08",
@@ -884,7 +898,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -908,7 +923,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-09",
@@ -991,7 +1007,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1015,7 +1032,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-10",
@@ -1090,7 +1108,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1114,7 +1133,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-11",
@@ -1189,7 +1209,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1213,7 +1234,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-12",
@@ -1292,7 +1314,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1316,7 +1339,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-13",
@@ -1391,7 +1415,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1415,7 +1440,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-14",
@@ -1499,7 +1525,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1523,7 +1550,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-15",
@@ -1615,7 +1643,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1639,7 +1668,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-16",
@@ -1735,7 +1765,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1759,7 +1790,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-17",
@@ -1850,7 +1882,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1874,7 +1907,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-18",
@@ -1949,7 +1983,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1973,7 +2008,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-19",
@@ -2069,7 +2105,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2093,7 +2130,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "COM-20",
@@ -2144,7 +2182,8 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2170,7 +2209,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     }
   ],
   "logic_rules": [
@@ -2426,5 +2466,8 @@
     "not_observed",
     "not_available_from_source"
   ],
-  "answer_states_semantics": "canonical_question_answer_states_only"
+  "answer_states_semantics": "canonical_question_answer_states_only",
+  "rendering_enabled": false,
+  "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
+  "fieldwork_authorised": false
 }
