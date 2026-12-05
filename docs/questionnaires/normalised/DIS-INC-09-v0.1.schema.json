@@ -701,7 +701,7 @@
             "status": "not_approved",
             "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
           },
-          "normalisation_status": "draft_technical_mapping_pending_review",
+          "normalisation_status": "requires_content_review",
           "source_provenance": {
             "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
             "source_registry_version": "0.1",
@@ -714,7 +714,11 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "prior_normalisation_status": "draft_technical_mapping_pending_review",
+          "unconfigured_state": "non_renderable",
+          "response_type_review_status": "requires_content_review",
+          "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred."
         }
       ],
       "normalisation_status": "separately_disabled_high_sensitivity",
