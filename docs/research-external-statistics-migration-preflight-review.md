@@ -305,3 +305,7 @@ The follow-on plan is documented in `docs/research-external-statistics-geography
 ## Additional geography evidence archive execution-readiness gate
 
 The readiness assessment is documented in `docs/research-external-statistics-geography-evidence-archive-test-execution-readiness-and-governance-gate-register.md`. It maps all 30 acceptance cases to their declared governance dependencies and separates governance blockers from environment/build/toolchain, identity, fixture, evidence, operator/reviewer, recovery and execution-authorisation gates. **0 cases are runtime-ready; 30/30 remain NOT EXECUTED.** No fixtures were generated and no runtime tests were run. This adds no database objects and does not change the 17-table target inventory. No SQL, database, RLS, RPC, grants, permissions, hosted Supabase or production state was changed. Migration readiness remains **NOT READY**.
+
+## Additional governance decision closure plan
+
+The GOV-01–GOV-12 decision closure plan is documented at `docs/research-external-statistics-governance-decision-closure-plan.md`. It distinguishes platform-wide and VDC-specific authority, specifies per-decision evidence and closure criteria, and preserves the rule that governance approval is separate from technical implementation and deployment approval. It does not change the 17-table inventory or migration status. Migration remains **NOT READY**.
