@@ -133,3 +133,8 @@ These counts describe item-level state occurrences, not unique respondents or co
 
 
 The answer-state reference scan is now also enforced by a regression test: every item reference found in logic or validation rules must resolve to a source item or child-prompt ID. The test covers structured rules and item references embedded in prose rules; it does not claim that prose rules are executable.
+
+
+### Global rendering and fieldwork lock
+
+All 20 schemas now explicitly set `rendering_enabled: false`, `fieldwork_authorised: false` and `collection_authorised: false`. Every one of the 714 item/child-prompt records has `render_status: "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"`. This is an explicit technical block in addition to the draft status, non-approved VDC status, disabled sensitive fields and non-renderable option placeholders.
