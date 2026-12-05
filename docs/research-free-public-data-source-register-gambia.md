@@ -115,3 +115,52 @@ The source register must distinguish these statuses rather than using one generi
 A source may be publicly viewable while its microdata remains registration-only, licensed or unavailable. A report may be authoritative but unsuitable for settlement-level estimates. The application should store the access status and evidence-review status separately.
 
 **No Torro Bah population, household, employment, poverty, health or service-access figure is established by this source-register update.** Village-specific claims still require a verified local source or an approved, properly designed VDC baseline.
+
+## Detailed document and methodology verification — 5 December 2026
+
+### 2024 Population and Housing Census preliminary report
+
+- Publisher: Gambia Bureau of Statistics.
+- Document identity: *The Gambia 2024 Population and Housing Census — Preliminary Report*, dated August 2024.
+- Method: the foreword states that the first digital census was conducted in May/June 2024 and references CAPI and ICT systems.
+- Confirmed content in this preliminary report includes national and Local Government Area (LGA) tables for population, households, density, broad age categories, compounds, buildings/structures and other characteristics.
+- The report's own table of contents identifies its tabular results as LGA-level. It is therefore not sufficient by itself to establish Torro Bah settlement-level population or household totals.
+- The foreword refers to thematic reports, including a directory of settlements. Each thematic report must be separately located, checked for publication status, geographic codes and definitions before its data are used.
+- **Evidence status:** publicly accessible preliminary report; methodology/context source; use LGA tables only at the geography actually shown. Do not call it a final report.
+
+Official document: https://www.gbosdata.org/downloads-file/544-2024-gphc-preliminary-report
+
+### 2025 Gambia Labour Force Survey (GLFS)
+
+- Publisher: Gambia Bureau of Statistics.
+- Important document-status finding: although the catalogue/download path describes it as a findings report, the PDF cover itself is labelled **Draft Analytical Report**. The platform must retain this qualification and must not silently treat it as a final approved statistical publication.
+- Fieldwork: February–April 2025.
+- Sample reported in the PDF: 359 enumeration areas, 7,063 selected households and 31,757 completed individual interviews. The response table reports 6,800 completed household interviews (96.3%) and 31,757 completed individual interviews out of 34,486 eligible individuals aged 15+ (92.1%).
+- Design: two-stage stratified sample. Enumeration areas were selected from the 2024 census frame using probability proportional to size; households were then systematically selected within sampled areas.
+- Intended estimation domains described in the report include national, urban/rural and the eight LGAs. The report includes LGA comparisons, but this does not establish village-level representativeness.
+- **Evidence status:** publicly accessible PDF whose cover says draft; methodology can inform instrument design and provisional contextual analysis, but do not use its figures as final official estimates until GBoS confirms final publication/approval.
+
+Official PDF: https://www.gbosdata.org/downloads-file/621-the-2025-gambia-labour-force-survey-findings-r
+
+### 2025 SDGs Monitoring Survey
+
+The official GBoS category page exposes three distinct files: a 2025 SDG 16 Survey Series methodology document, a 2025 SDGs Monitoring Survey report, and the survey questionnaire. A separate 2025 Voluntary National Review is also listed. This confirms that documents are publicly linked; it does not by itself verify the report's sampling design, every indicator definition, microdata access or village-level domains.
+
+- **Evidence status:** report, methodology and questionnaire links publicly listed; each file requires its own review before a statistic is approved.
+- Official category page: https://www.gbosdata.org/downloads/154-the-2025-sdgs-monitoring-survey
+
+### 2024 Gambia Statistical Abstract
+
+The GBoS downloads catalogue lists a 2024 Statistical Abstract (2.53 MB at the time checked). It is a compilation source, not a substitute for the original source of each indicator. Before use, capture the table number, originating agency, definition, period, unit, geography and any footnote. The actual abstract was not fully reviewed in this verification pass.
+
+- **Evidence status:** catalogue-listed/public download link; content-level review pending.
+- Official catalogue: https://www.gbosdata.org/downloads/the-gambia-statistical-yearbooks-abstracts/
+
+### Corrections to interpretation
+
+1. A PDF's filename or download-page label is not enough to determine its approval status. The document cover and publisher confirmation take precedence.
+2. The GLFS 2025 PDF currently linked from the GBoS catalogue is explicitly marked Draft Analytical Report. This is a material qualification and must be visible in the app.
+3. The 2024 Census preliminary report contains LGA-level tables; do not treat it as settlement-level evidence. Locate and review the relevant thematic settlement directory separately.
+4. Public report access does not imply unrestricted microdata access or permission to republish complete tables.
+5. The 2025 SDG survey category page confirms document links, not the validity of any individual statistic for Torro Bah.
+
