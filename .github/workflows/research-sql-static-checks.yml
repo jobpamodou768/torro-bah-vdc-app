@@ -179,6 +179,7 @@ jobs:
             docs/sql-drafts/research-study-management-rpc-draft.sql \
             docs/sql-drafts/research-community-intelligence-automatic-calculator.sql \
              docs/sql-drafts/research-aggregate-calculator-disclosure-compatibility-patch.sql \
+            docs/sql-drafts/research-disclosure-publication-gate.sql \
             docs/sql-drafts/research-statistics-review-rpc-draft.sql \
             docs/sql-drafts/research-external-statistics-register-draft.sql \
             docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql \
