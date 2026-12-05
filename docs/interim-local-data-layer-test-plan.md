@@ -174,3 +174,5 @@ These changes are source-reviewed only. They do not establish that backup/restor
 
 
 The backup import screen also checks the selected file's reported size before reading its contents into memory. This complements the encrypted backup module's own serialized-input limit; both are still awaiting browser verification.
+
+The encrypted-backup preview now also rejects a backup containing finance records, rather than allowing a preview to appear successful only for the database restore step to refuse it. This keeps the preview message consistent with the interim finance lock.
