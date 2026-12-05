@@ -145,8 +145,9 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
 
       const rollbackSnapshot = emptySnapshot();
       rollbackSnapshot.stores.members.push({ id: "synthetic-before-failure", fullName: "Synthetic rollback test" });
-      rollbackSnapshot.stores.meetings.push({
-        id: "synthetic-clone-failure", meetingTitle: "Clone failure",
+      rollbackSnapshot.stores.auditEvents.push({
+        id: "synthetic-clone-failure",
+        action: "synthetic_clone_failure",
         unsupportedFunction: function () {}
       });
       await reject(TBRecords.restoreSnapshot(rollbackSnapshot), "failed multi-store restore is rejected");
