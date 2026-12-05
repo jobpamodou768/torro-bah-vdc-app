@@ -201,3 +201,29 @@ The Android workflow run 47466139985 has completed. The APK build and artifact-u
 Workflow run: https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/47466139985
 
 This failure must not be described as a successful security test or as proof of a cryptographic defect. The next engineering step is to stabilise emulator execution and obtain a complete test report, while retaining the separate physical-device test and independent-review gates.
+
+
+### 2024 Gambia Statistical Abstract — content-level review
+
+The 82-page PDF linked by GBoS was opened and its contents and table headings reviewed.
+
+- Publisher: Gambia Bureau of Statistics.
+- Coverage includes population/demography, poverty, macroeconomic and financial statistics, labour, trade, transport/tourism, education, health and nutrition.
+- Population tables include sex and age distributions, household composition and mean household size by LGA. The population tables cite the 2024 Population and Housing Census.
+- Poverty tables are explicitly labelled 2020 and cite the 2020 Integrated Household Survey. They must not be presented as 2024 poverty estimates.
+- Labour tables include GLFS 2022–2023 indicators and LGA/residence/sex breakdowns; the source round must remain visible.
+- Education tables are mainly national-level series and 2024 national tables; they do not automatically support village-level estimates.
+- Health tables include 2024 service-delivery points and primary-health-care village counts by health region, alongside other facility/service statistics. The observation unit and geographic coverage must be checked table by table.
+- The abstract is a compilation across multiple source years and agencies. Its cover year does not make every indicator a 2024 observation.
+- **Geographic limitation:** most relevant population and poverty breakdowns shown in the contents are national/LGA-level. The abstract does not establish Torro Bah household, population, poverty or service-access values.
+- **Evidence status:** PDF publicly accessible and content/table structure reviewed; individual figures should be imported only after checking the exact table, footnotes, source year, unit and geography.
+
+Official PDF: https://www.gbosdata.org/downloads-file/636-the-2024-gambia-statistical-abstract
+
+### Implications for the VDC indicator catalogue
+
+1. The app's external-indicator register should support one publication containing indicators from different reference years; publication year and observation/reference year must be separate fields.
+2. Store source agency and original survey/census name for each table, not only “GBoS Statistical Abstract”.
+3. Add an indicator-level geography field and prevent a national/LGA observation from being attached to a village profile as a measured local value.
+4. Poverty and labour indicators need explicit source vintage and definitions; the 2020 poverty tables and 2022–2023 labour tables are historical context, not current village measurements.
+5. Health facility counts and PHC village coverage should be modelled with their correct facility/administrative observation units, not as household-level prevalence.
