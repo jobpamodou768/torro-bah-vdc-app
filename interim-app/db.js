@@ -333,11 +333,24 @@
     await Promise.all(STORES.map(async (name) => {
       records[name] = await requestResult(tx.objectStore(name).getAll());
     }));
-    return { format: "torro-bah-vdc-local-backup", version: 1, exportedAt: new Date().toISOString(), databaseVersion: DB_VERSION, stores: records };
+    return { format: "torro-bah-vdc-local-backup", version: 1, vdcIdentity: { id: "torro-bah-vdc", name: "Torro Bah VDC", district: "Lower Baddib District", region: "North Bank Region", country: "The Gambia" }, exportedAt: new Date().toISOString(), databaseVersion: DB_VERSION, stores: records };
   }
   async function restoreSnapshot(snapshot) {
     if (!snapshot || snapshot.format !== "torro-bah-vdc-local-backup" || snapshot.version !== 1 || !snapshot.stores || typeof snapshot.stores !== "object") {
       throw new Error("Backup contents are not a supported Torro Bah VDC snapshot.");
+    }
+    const identity = snapshot.vdcIdentity;
+    if (!identity || identity.id !== "torro-bah-vdc" || identity.name !== "Torro Bah VDC" ||
+        identity.district !== "Lower Baddib District" || identity.region !== "North Bank Region" ||
+        identity.country !== "The Gambia") {
+      throw new Error("Restore blocked: this backup does not contain the verified Torro Bah VDC identity. Older or differently identified backups may be previewed, but cannot be restored by this app.");
+    }
+    for (const storeName of STORES) {
+      for (const record of snapshot.stores[storeName] || []) {
+        if (record && record.vdcId !== undefined && record.vdcId !== null && record.vdcId !== "" && record.vdcId !== "torro-bah-vdc") {
+          throw new Error("Restore blocked: a record in " + storeName + " is labelled for a different VDC.");
+        }
+      }
     }
     const keys = Object.keys(snapshot.stores).sort();
     const expected = STORES.slice().sort();
