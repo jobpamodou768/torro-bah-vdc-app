@@ -298,7 +298,7 @@ test("aggregate publication fails closed until approved disclosure policy and in
   assert.match(sql, /revoke all on schema research_private from public, anon, authenticated/);
   assert.match(sql, /revoke all on research_private\.disclosure_publication_policies from public, anon, authenticated/);
   assert.match(sql, /security definer set search_path = ''/);
-  assert.match(sql, /DISCLOSURE_PUBLICATION_POLICY_NOT_APPROVED/);
+  assert.match(sql, /disclosure_publication_policy_not_approved/);
   assert.match(sql, /before insert or update on public\.research_aggregate_snapshots/);
   assert.doesNotMatch(sql, /grant .*research_private/i);
 });
