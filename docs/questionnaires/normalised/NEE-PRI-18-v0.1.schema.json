@@ -168,21 +168,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -268,21 +254,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -385,21 +357,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -549,21 +507,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -637,21 +581,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -676,21 +606,7 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-      "reclassified_source_states": [
-        {
-          "state": "not_authorised_to_share",
-          "target_dimension": "sharing_authority_states"
-        },
-        {
-          "state": "missing_collection_error",
-          "target_dimension": "data_quality_states"
-        },
-        {
-          "state": "withdrawn",
-          "target_dimension": "interview_lifecycle_states"
-        }
-      ]
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-06",
@@ -768,21 +684,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -889,21 +791,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1001,21 +889,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1117,21 +991,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1234,21 +1094,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1346,21 +1192,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1479,21 +1311,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1591,21 +1409,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1728,21 +1532,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1815,21 +1605,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1854,21 +1630,7 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-      "reclassified_source_states": [
-        {
-          "state": "not_authorised_to_share",
-          "target_dimension": "sharing_authority_states"
-        },
-        {
-          "state": "missing_collection_error",
-          "target_dimension": "data_quality_states"
-        },
-        {
-          "state": "withdrawn",
-          "target_dimension": "interview_lifecycle_states"
-        }
-      ]
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-16",
@@ -1947,21 +1709,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2072,21 +1820,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2209,21 +1943,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2321,21 +2041,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2445,21 +2151,7 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-          "reclassified_source_states": [
-            {
-              "state": "not_authorised_to_share",
-              "target_dimension": "sharing_authority_states"
-            },
-            {
-              "state": "missing_collection_error",
-              "target_dimension": "data_quality_states"
-            },
-            {
-              "state": "withdrawn",
-              "target_dimension": "interview_lifecycle_states"
-            }
-          ]
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2762,4 +2454,4 @@
     "missing_collection_error",
     "withdrawn"
   ]
-}
+}\n
