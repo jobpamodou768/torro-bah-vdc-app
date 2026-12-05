@@ -120,3 +120,17 @@ It records candidate evidence for:
 The catalogue separates institutional mandate, geography domain, exact edition, Gazette/publication evidence, geometry availability and licensing. It does not approve any source or dataset. In particular, GBoS census reporting geography is not assumed to be identical to IEC legal boundaries; a settlement directory is not treated as a village polygon; and third-party boundaries are not treated as legally authoritative.
 
 **Current status: CANDIDATES IDENTIFIED — FORMAL VERIFICATION REQUIRED — NO AUTHORITY OR EDITION APPROVED.** GOV-05 remains OPEN; GOV-01/GOV-02 and licensing decision GOV-04 remain relevant prerequisites. The 17-table inventory is unchanged and migration readiness remains NOT READY.
+
+
+## 9. GOV-05 institutional information-request letter drafts
+
+Draft, unsent information-request letters have been prepared for:
+- Gambia Bureau of Statistics (GBoS);
+- Independent Electoral Commission (IEC);
+- Department of Lands and Survey, through the Ministry of Lands, Regional Government and Religious Affairs.
+
+Document: `docs/research-external-statistics-gambia-geography-institutional-information-request-letters.md`.
+
+The drafts request legal mandate, exact geography classes, Gazette instruments, named editions, official codes/hierarchies, GIS metadata, publication/effective dates, correction history, access and reuse terms. They include a pre-send contact verification checklist and response-evidence register. The GBoS contact route is explicitly flagged for confirmation because public listings display differing email addresses.
+
+**No letter has been sent and no institution has been contacted.** The drafts do not request endorsement or imply approval. GOV-05 remains OPEN — NOT SUBMITTED — NOT APPROVED; migration readiness remains NOT READY.
