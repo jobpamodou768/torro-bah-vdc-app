@@ -71,7 +71,7 @@
     </nav>
     <section class="research-page" data-research-panel="overview">
       <div class="research-stat-grid">
-        <article><strong>20</strong><span>Approved questionnaire areas</span></article>
+        <article><strong>20</strong><span>Draft questionnaire areas</span></article>
         <article><strong>5</strong><span>Respondent categories</span></article>
         <article><strong>Offline</strong><span>Encrypted fieldwork planned</span></article>
       </div>
@@ -86,7 +86,7 @@
       <div class="research-chip-row"><span>Households</span><span>Individuals</span><span>Institutions</span><span>Businesses</span><span>Community groups</span></div>
     </section>
     <section class="research-page" data-research-panel="catalogue" hidden>
-      <div class="research-page-heading"><div><h3>Approved questionnaire catalogue</h3><p class="muted">The original 20 areas are retained. Individual questionnaires will receive version control, conditional logic and their own statistics.</p></div><span class="research-count">20 areas</span></div>
+      <div class="research-page-heading"><div><h3>Draft questionnaire catalogue</h3><p class="muted">All 20 instruments are content drafts for VDC review. None is approved or authorised for real-data fieldwork. Version control, response schemas and conditional logic must be completed before implementation.</p></div><span class="research-count">20 areas</span></div>
       <div class="research-catalogue" id="researchCatalogue"></div>
     </section>
     <section class="research-page" data-research-panel="fieldwork" hidden>
@@ -218,7 +218,7 @@
   catalogue.innerHTML = catalog.map((item, index) =>
     '<article class="research-catalogue-card"><span class="research-catalogue-number">' +
     String(index + 1).padStart(2, "0") + '</span><div><strong>' + item[1] +
-    '</strong><p>' + item[2] + '</p></div></article>'
+    '</strong><p>' + item[2] + '</p><p class="research-catalogue-status">Draft — not approved for fieldwork</p></div></article>'
   ).join("");
 
   panel.querySelectorAll("[data-research-page]").forEach(button => {
