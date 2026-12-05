@@ -45,6 +45,10 @@ If browser storage has already been cleared, the local records may be permanentl
 
 Until these gates are passed, this is a recovery design and experimental feature, not a dependable production backup service. Use synthetic test data only. Never share the backup as an ordinary document; anyone who obtains the file and passphrase can decrypt its full contents. Do not enter real or sensitive VDC data and do not clear the browser profile used for any test records you need.
 
+## Backup preview relationship checks
+
+The encrypted-backup preview validates the same supported cross-register relationships as restore before presenting counts. This includes officer appointments linked to members, meeting records linked to meetings, project records linked to projects, asset records linked to assets, and document versions linked to their parent documents. A broken relationship is rejected before restoration is attempted.
+
 ## Additional restore validation
 
 Restore and encrypted-backup preview now reject audit events that point to missing records, carry a mismatched reference, or name changed fields that are not defined by the target register schema. Reserved `syncQueue` and `appMeta` registers must remain empty in this preview; opaque payloads are rejected rather than silently accepted. These local audit entries still do not prove who performed an action and are not tamper-resistant.
