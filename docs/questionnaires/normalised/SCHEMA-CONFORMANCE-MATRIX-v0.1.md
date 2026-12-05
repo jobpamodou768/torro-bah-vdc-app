@@ -105,3 +105,14 @@ All 20 instruments now declare `logic_rules_status.execution_enabled: false`. Th
 The source-item reference scan found no unresolved item identifiers in the reviewed rules. For Q13–Q20, the references are text-based and the conditions are still prose; the scan does not turn them into executable logic. The structured rules in Q02–Q12 also remain disabled until every operator, dependency, visibility/requiredness interaction and server-side validation behaviour is reviewed against the canonical logic contract.
 
 No rule in any draft schema is authorised to execute in a live questionnaire. Canonical rule normalisation and dependency-graph validation remain open release gates.
+
+
+### Response-type conformance and unresolved structures
+
+The shared-type scan found and corrected two legacy `short_text` fields (POP-F03 and HH-F04) to the canonical `text` type while retaining their maximum-length validation and descriptive short-text class.
+
+Q20 contains three child prompts that require structured objects: baseline/target (PRJ-10.a), outputs delivered (PRJ-13.a), and aggregate reach/inclusion information (PRJ-15.a). These now use the explicitly documented draft-only `structured_value` extension with item-specific fixed-key object shapes. The property types and requiredness remain unresolved, so all three are non-renderable and cannot be collected.
+
+Twelve other items have unresolved response types across REL-INS-04, EDU-LIT-05, AGR-LIV-07 and DIS-INC-09. All twelve are now marked `requires_content_review` and `unconfigured_state: "non_renderable"`. No response type has been guessed to remove an unresolved status.
+
+The response-type scan currently covers 714 records: 241 non-answer rows, 473 answerable records, including 3 non-renderable structured-value extensions. All 12 unresolved items and all 3 structured-value items remain blocked from rendering/collection.
