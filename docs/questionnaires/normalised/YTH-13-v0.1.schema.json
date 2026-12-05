@@ -169,7 +169,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -193,7 +194,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-02",
@@ -266,7 +268,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -290,7 +293,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-03",
@@ -352,7 +356,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -376,7 +381,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-04",
@@ -457,7 +463,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -481,7 +488,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-05",
@@ -570,7 +578,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -594,7 +603,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-06",
@@ -656,7 +666,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -680,7 +691,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-07",
@@ -785,7 +797,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -809,7 +822,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-08",
@@ -914,7 +928,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -938,7 +953,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-09",
@@ -1000,7 +1016,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1024,7 +1041,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-10",
@@ -1109,7 +1127,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1133,7 +1152,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-11",
@@ -1234,7 +1254,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1258,7 +1279,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-12",
@@ -1359,7 +1381,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1383,7 +1406,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-13",
@@ -1468,7 +1492,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1492,7 +1517,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-14",
@@ -1601,7 +1627,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1625,7 +1652,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-15",
@@ -1687,7 +1715,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1711,7 +1740,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-16",
@@ -1773,7 +1803,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1811,7 +1842,8 @@
           "state": "missing_collection_error",
           "target_dimension": "data_quality_states"
         }
-      ]
+      ],
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-17",
@@ -1916,7 +1948,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1940,7 +1973,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-18",
@@ -2000,7 +2034,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2038,7 +2073,8 @@
           "state": "missing_collection_error",
           "target_dimension": "data_quality_states"
         }
-      ]
+      ],
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-19",
@@ -2115,7 +2151,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2139,7 +2176,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "YTH-20",
@@ -2216,7 +2254,8 @@
               "state": "missing_collection_error",
               "target_dimension": "data_quality_states"
             }
-          ]
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2240,7 +2279,8 @@
       "persisted_as_answer": false,
       "record_kind": "question_group_container",
       "grouping_only": true,
-      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     }
   ],
   "logic_rules": [
@@ -2465,5 +2505,8 @@
     "not_authorised_to_share",
     "missing_collection_error"
   ],
-  "answer_states_semantics": "canonical_question_answer_states_only"
+  "answer_states_semantics": "canonical_question_answer_states_only",
+  "rendering_enabled": false,
+  "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
+  "fieldwork_authorised": false
 }
