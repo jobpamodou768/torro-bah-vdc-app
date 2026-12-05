@@ -514,7 +514,7 @@ function buildBackupControls() {
       const identityStatus = summary.identityVerified
         ? "VDC identity verified: Torro Bah VDC, Lower Baddib District, North Bank Region, The Gambia."
         : "WARNING: this older backup has no VDC identity marker. It may belong to another VDC; restoration is blocked.";
-      restoreFeedback.textContent = identityStatus + " " + summary.totalRecords + " total record(s). " + (nonempty || "No records in the backup.") + ". Export date: " + (summary.exportedAt || "unknown") + ". Counts only; no record field values are displayed. Preview only; nothing has been restored.";
+      restoreFeedback.textContent = identityStatus + " " + summary.totalRecords + " total record(s). " + (nonempty || "No records in the backup.") + ". Export date: " + summary.exportedAt + "; source database version: " + summary.databaseVersion + ". Counts only; no record field values are displayed. Preview only; nothing has been restored.";
       restoreButton.disabled = !summary.identityVerified;
     } catch (error) { restoreFeedback.textContent = error.message; }
     finally { previewButton.disabled = false; }
