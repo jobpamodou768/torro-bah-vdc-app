@@ -108,3 +108,12 @@ The document and correspondence forms display a privacy warning. Evidence refere
 ### Required future enforcement
 
 Before real confidential documents or member-only records are entered, implement and test authenticated individual accounts, VDC-scoped server-side authorisation, record- and file-level permissions, private object storage, secure file delivery, access/download audit events, revocation, encryption and backup recovery. Test that unauthorised users cannot read records or files by changing URLs, IDs or API requests. The interim preview must remain synthetic-data-only until those controls are available and independently verified.
+
+
+## 10. Personal and governance register warnings
+
+The interim app now adds a privacy warning when entering records in the members, officer appointments, attendance, minutes, resolutions, visitors, stakeholders, engagements, documents and correspondence registers. The warning explains that this preview must use synthetic test data only and that labels do not restrict access.
+
+The members, officer appointments, attendance, minutes, resolutions, visitors, stakeholders and engagements registers also carry an optional **Privacy classification label** with the same five values: Public, Member, Internal, Confidential and Restricted. Document, correspondence and evidence-reference records retain their existing classification field. Saved record cards show the classification with an explicit notice that it is not an access restriction.
+
+The classification is descriptive metadata only. It does not encrypt records, hide fields, enforce role access or prevent export. Do not enter real names, telephone numbers, private meeting matters, visitor contacts, stakeholder contacts or sensitive narratives into this interim preview. This work does not enable real-data use.
