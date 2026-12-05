@@ -60,6 +60,34 @@
       if (!target) throw new Error(field + " must refer to an existing " + targetStore + " record.");
     }
   }
+  function validateRecordMetadata(storeName, record, references) {
+    if (!globalThis.TBValidation.getSchema(storeName)) return;
+    for (const field of ["createdAt", "updatedAt"]) {
+      if (typeof record[field] !== "string" || !Number.isFinite(Date.parse(record[field]))) {
+        throw new Error("Backup record has invalid " + field + " metadata in " + storeName + ".");
+      }
+    }
+    if (Date.parse(record.updatedAt) < Date.parse(record.createdAt)) {
+      throw new Error("Backup record updatedAt precedes createdAt in " + storeName + ".");
+    }
+    if (typeof record.status !== "string" || !record.status.trim() || record.status.length > 40) {
+      throw new Error("Backup record has invalid status metadata in " + storeName + ".");
+    }
+    if (record.localOnly !== true) {
+      throw new Error("Backup record has invalid localOnly metadata in " + storeName + ".");
+    }
+    if (record.vdcId !== undefined && record.vdcId !== null && typeof record.vdcId !== "string") {
+      throw new Error("Backup record has invalid VDC metadata in " + storeName + ".");
+    }
+    if (record.reference !== undefined) {
+      const prefix = globalThis.TBValidation.getSchema(storeName).referencePrefix || "REC";
+      if (typeof record.reference !== "string" || !new RegExp("^" + prefix + "-\\d{4}-\\d{6}$").test(record.reference)) {
+        throw new Error("Backup record has an invalid register reference in " + storeName + ".");
+      }
+      if (references.has(record.reference)) throw new Error("Backup contains duplicate register references in " + storeName + ".");
+      references.add(record.reference);
+    }
+  }
   function validateSnapshotLinks(stores) {
     const linkTargets = {
       members: new Set(stores.members.map(record => record.id)),
@@ -224,10 +252,12 @@
       if (!Array.isArray(snapshot.stores[name])) throw new Error("Backup register is missing or malformed: " + name);
       if (FINANCE_STORES.has(name) && snapshot.stores[name].length > 0) requireFinanceWorkflow();
       const seen = new Set();
+      const references = new Set();
       for (const record of snapshot.stores[name]) {
         if (!record || typeof record !== "object" || typeof record.id !== "string" || !record.id) throw new Error("Backup contains a record without a valid ID in " + name);
         if (seen.has(record.id)) throw new Error("Backup contains duplicate record IDs in " + name);
         seen.add(record.id);
+        validateRecordMetadata(name, record, references);
         if (name !== "auditEvents" && name !== "syncQueue" && name !== "appMeta") {
           if (!globalThis.TBValidation) throw new Error("Record validation is unavailable; backup restore is blocked.");
           const businessData = { ...record };
