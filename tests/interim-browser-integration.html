@@ -125,6 +125,23 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         /required/
       );
 
+      const dbForStatusFixture = await TBRecords.open();
+      const statusTx = dbForStatusFixture.transaction("meetings", "readwrite");
+      statusTx.objectStore("meetings").add({
+        id: "synthetic-submitted-meeting", meetingTitle: "Submitted fixture",
+        meetingDate: "2026-12-05", venue: "Test venue", status: "submitted",
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), localOnly: true
+      });
+      await new Promise((resolve, reject) => {
+        statusTx.oncomplete = resolve;
+        statusTx.onerror = statusTx.onabort = () => reject(statusTx.error || new Error("Could not create status fixture"));
+      });
+      await reject(
+        TBRecords.updateDraft("meetings", "synthetic-submitted-meeting", { notes: "Attempted change" }),
+        "submitted records cannot be edited through the draft editor",
+        /Only draft records can be edited/
+      );
+
       const audit = await TBRecords.listAuditEvents();
       assert(audit.filter(item => item.recordId === record.id).length === 2, "create and update audit events are recorded");
 
