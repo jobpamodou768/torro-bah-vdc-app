@@ -67,6 +67,9 @@
   async function addRecord(storeName, input) {
     requireStore(storeName);
     if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("A record object is required.");
+    for (const key of ["id", "createdAt", "updatedAt", "status", "localOnly", "vdcId", "reference"]) {
+      if (Object.prototype.hasOwnProperty.call(input, key)) throw new Error("System-managed field cannot be supplied: " + key);
+    }
     if (!globalThis.TBValidation) throw new Error("Record validation is not loaded. Reload the app and try again.");
     const validationErrors = globalThis.TBValidation.validate(storeName, input, false);
     if (validationErrors.length) throw new Error(validationErrors.join(" "));
