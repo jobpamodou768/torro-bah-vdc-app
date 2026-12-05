@@ -71,6 +71,20 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       assert(status.mode === "local-only" && status.encrypted === false && status.syncEnabled === false, "database reports local-only and unencrypted mode");
       assert(status.stores.length === 30, "all 30 object stores initialise", String(status.stores.length));
 
+      await reject(
+        TBRecords.addRecord("financialEntries", {
+          entryDate: "2026-12-05", entryType: "income", description: "Synthetic only",
+          amount: 1, currency: "GMD", preparedBy: "Synthetic test"
+        }),
+        "finance record creation is blocked in the preview",
+        /Finance registers are locked/
+      );
+      await reject(
+        TBRecords.updateDraft("paymentRequests", "nonexistent", { purpose: "Synthetic edit" }),
+        "finance record editing is blocked in the preview",
+        /Finance registers are locked/
+      );
+
       const record = await TBRecords.addRecord("meetings", {
         meetingTitle: "SYNTHETIC BROWSER TEST",
         meetingDate: "2026-12-05",
@@ -142,6 +156,14 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       const duplicateSnapshot = emptySnapshot();
       duplicateSnapshot.stores.members.push({ id: "duplicate-id" }, { id: "duplicate-id" });
       await reject(TBRecords.restoreSnapshot(duplicateSnapshot), "duplicate IDs in restore file are rejected", /duplicate/);
+
+      const financeSnapshot = emptySnapshot();
+      financeSnapshot.stores.financialEntries.push({ id: "synthetic-finance-record" });
+      await reject(
+        TBRecords.restoreSnapshot(financeSnapshot),
+        "finance records cannot be restored while the finance workflow is disabled",
+        /Finance registers are locked/
+      );
 
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
       assert(preview.totalRecords === 3, "backup can be previewed again before restore, including audit history");
