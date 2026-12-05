@@ -121,3 +121,16 @@ A disposable native-browser integration test page is available at `tests/interim
 A code-review defect was found and corrected in `interim-app/db.js`: `updateDraft` previously passed system-managed metadata into the business-field schema validator, which would reject ordinary updates. It now validates only business fields and rejects attempts to change IDs, timestamps, internal status, VDC ownership metadata, or storage flags.
 
 The browser harness has been committed but has **not yet been executed** in this development environment. Browser persistence, real file download, offline service-worker behaviour and Android compatibility remain unverified.
+
+
+## Local browser execution attempt — 2026-12-05
+
+The browser integration harness was prepared and reviewed against the current database API. An attempt was made to execute it using the locally installed Chromium browser with a local test server and Playwright. The execution environment blocked navigation to both the local HTTP test page and file URL (browser returned `ERR_BLOCKED_BY_ADMINISTRATOR`). Running the page in an isolated `about:blank` context also denied IndexedDB access because that context has an opaque origin. Therefore **no actual browser IndexedDB integration result is claimed**.
+
+The Node encrypted-backup smoke test was rerun and passed for the available local test module: encryption/decryption round trip, preview, wrong-passphrase rejection, ciphertext tamper rejection, restore handoff, and minimum passphrase validation. That local test uses a synthetic storage stub and a previously staged copy of the backup module; it is not a browser integration test and does not verify the latest app UI or browser file download.
+
+### Required next execution
+
+Run `tests/interim-browser-integration.html` from the interim branch on a trusted local HTTPS/localhost development server in a **fresh disposable browser profile**. The test deletes the database `torro-bah-interim-records` before and after execution. Do not use a profile containing any data to preserve. Capture the final pass/fail output, fix any failures, and rerun before enabling real-data use.
+
+Still outstanding: browser persistence across an ordinary refresh, real encrypted backup file download/import, offline service-worker operation, Android browser compatibility, and end-to-end security/access controls. Finance entry remains disabled.
