@@ -69,24 +69,23 @@ Severity meanings:
 
 **Severity: Critical**
 
-The blueprint consistently describes most shared catalogue primary keys as `id`. The more detailed contracts use domain-specific primary-key names, including:
+The publisher/release section of the additive blueprint has now been aligned to its detailed contract for descriptive field names and domain-specific primary keys (`publisher_id` and `release_id`). The remaining blueprint catalogue tables generally use `id`; the indicator contract uses `indicator_id` and `indicator_version_id`; other domain contracts have their own conventions. The integrated catalogue reconciliation separately proposes `id` for all 17 tables. The naming conflict therefore remains open, but its current state is more specific than the original review:
 
-- Publisher contract: `publisher_id`; blueprint: `id`.
-- Publication release contract: `release_id`; blueprint: `id`.
-- Indicator contract: `indicator_id` and `indicator_version_id`; blueprint: `id` for each table.
-- Unit contract: `id` for both identity and version rows.
-- Geography contract: `id` for system and geography-version rows.
+- Publisher contract and current publisher/release blueprint: `publisher_id`, `release_id`.
+- Indicator contract: `indicator_id` and `indicator_version_id`; blueprint uses `id` for those rows.
+- Unit and geography contracts/blueprint: predominantly `id`, with domain-specific FK names.
 - Population and methodology blueprint: `id` for identity and version rows.
+- Integrated catalogue reconciliation: proposes `id` for every table, including publisher and release.
 
 Both approaches can work, but the contracts cannot be translated together while these names remain ambiguous. Existing FK names such as `publication_release_id`, `indicator_version_id`, `unit_version_id`, `population_version_id`, `methodology_version_id` and `geography_version_id` need explicit targets.
 
-**Proposed resolution:** Adopt one consistent naming convention in a separately reviewed blueprint reconciliation. Either use `id` as each table's primary key and descriptive FK names, or use domain-specific PK names consistently. Do not rename existing live columns as part of this documentation task. Record every final FK target in a single relationship inventory.
+**Proposed resolution:** Adopt one consistent naming convention in a separately reviewed blueprint reconciliation. Either use `id` as each table's primary key and descriptive FK names, or use domain-specific PK names consistently. Do not rename existing live columns as part of this documentation task. Record every final FK target in a single relationship inventory. The recent publisher/release alignment is a provisional contract-level alignment only; it does not close CR-01 or authorise SQL.
 
 ### CR-02 — Publication release FK naming and ownership need one canonical map
 
 **Severity: Critical**
 
-The publisher contract's release PK is `release_id`; the blueprint and field mapping use `publication_release_id` as the tenant-side reference; the source-review and observation extensions both refer to that tenant-side name. The conceptual relationship is sound, but the target column and the tenant FK column are not distinguished consistently.
+The publisher contract and current publisher/release blueprint use `release_id` as the shared release PK; the field mapping and tenant extensions use `publication_release_id` as the tenant-side FK. These names are now explicitly distinguished in the blueprint. The remaining unresolved issue is whether the final global PK convention will retain `release_id` or use `id` under the integrated reconciliation proposal.
 
 **Proposed resolution:** Specify separately:
 1. shared release PK column and exact table;
