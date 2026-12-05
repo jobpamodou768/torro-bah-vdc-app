@@ -47,6 +47,7 @@
     }
   }
   const RECORD_LINKS = Object.freeze({
+    documentVersions: { documentId: "documents" },
     officerAppointments: { memberId: "members" },
     agendaItems: { meetingId: "meetings" },
     attendance: { meetingId: "meetings" },
