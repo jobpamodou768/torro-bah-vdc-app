@@ -38,6 +38,49 @@
       throw new Error("Unsupported or protected record register: " + name);
     }
   }
+  const RECORD_LINKS = Object.freeze({
+    officerAppointments: { memberId: "members" },
+    agendaItems: { meetingId: "meetings" },
+    attendance: { meetingId: "meetings" },
+    minutes: { meetingId: "meetings" },
+    resolutions: { meetingId: "meetings" },
+    actionItems: { sourceMeetingId: "meetings", resolutionId: "resolutions" },
+    projectMilestones: { projectId: "projects" },
+    progressUpdates: { projectId: "projects", activityId: "activities" },
+    assetMovements: { assetId: "assets" },
+    assetMaintenance: { assetId: "assets" },
+    engagements: { stakeholderId: "stakeholders" }
+  });
+  async function validateRecordLinks(storeName, record) {
+    const links = RECORD_LINKS[storeName] || {};
+    for (const [field, targetStore] of Object.entries(links)) {
+      const targetId = record[field];
+      if (targetId === undefined || targetId === null || targetId === "") continue;
+      const target = await getRecord(targetStore, targetId);
+      if (!target) throw new Error(field + " must refer to an existing " + targetStore + " record.");
+    }
+  }
+  function validateSnapshotLinks(stores) {
+    const linkTargets = {
+      members: new Set(stores.members.map(record => record.id)),
+      meetings: new Set(stores.meetings.map(record => record.id)),
+      resolutions: new Set(stores.resolutions.map(record => record.id)),
+      projects: new Set(stores.projects.map(record => record.id)),
+      activities: new Set(stores.activities.map(record => record.id)),
+      assets: new Set(stores.assets.map(record => record.id)),
+      stakeholders: new Set(stores.stakeholders.map(record => record.id))
+    };
+    for (const [storeName, links] of Object.entries(RECORD_LINKS)) {
+      for (const record of stores[storeName]) {
+        for (const [field, targetStore] of Object.entries(links)) {
+          const targetId = record[field];
+          if (targetId !== undefined && targetId !== null && targetId !== "" && !linkTargets[targetStore].has(targetId)) {
+            throw new Error("Backup contains a broken link: " + storeName + "." + field + " does not match an existing " + targetStore + " record.");
+          }
+        }
+      }
+    }
+  }
   function openDatabase() {
     if (!("indexedDB" in globalThis)) return Promise.reject(new Error("This browser does not support IndexedDB."));
     if (!openPromise) {
@@ -77,6 +120,7 @@
     if (!globalThis.TBValidation) throw new Error("Record validation is not loaded. Reload the app and try again.");
     const validationErrors = globalThis.TBValidation.validate(storeName, input, false);
     if (validationErrors.length) throw new Error(validationErrors.join(" "));
+    await validateRecordLinks(storeName, input);
     const db = await openDatabase();
     const tx = db.transaction([storeName, "auditEvents"], "readwrite");
     const now = new Date().toISOString();
@@ -110,24 +154,32 @@
     if (["id","createdAt","updatedAt","status","localOnly","vdcId","reference"].some((key) => Object.prototype.hasOwnProperty.call(changes, key))) {
       throw new Error("Identity, timestamps, status, VDC ownership and storage metadata cannot be changed through this operation.");
     }
-    const db = await openDatabase();
-    const tx = db.transaction([storeName, "auditEvents"], "readwrite");
-    const store = tx.objectStore(storeName);
-    const current = await requestResult(store.get(id));
-    if (!current) { tx.abort(); throw new Error("Record not found."); }
+    const current = await getRecord(storeName, id);
+    if (!current) throw new Error("Record not found.");
     const updated = { ...current, ...changes, updatedAt: new Date().toISOString() };
-    if (!globalThis.TBValidation) { tx.abort(); throw new Error("Record validation is not loaded. Reload the app and try again."); }
+    if (!globalThis.TBValidation) throw new Error("Record validation is not loaded. Reload the app and try again.");
     const businessData = { ...updated };
     for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference"]) delete businessData[key];
     const validationErrors = globalThis.TBValidation.validate(storeName, businessData, false);
-    if (validationErrors.length) { tx.abort(); throw new Error(validationErrors.join(" ")); }
-    store.put(updated);
+    if (validationErrors.length) throw new Error(validationErrors.join(" "));
+    await validateRecordLinks(storeName, updated);
+    const db = await openDatabase();
+    const tx = db.transaction([storeName, "auditEvents"], "readwrite");
+    const store = tx.objectStore(storeName);
+    const latest = await requestResult(store.get(id));
+    if (!latest) { tx.abort(); throw new Error("Record not found."); }
+    const finalRecord = { ...latest, ...changes, updatedAt: new Date().toISOString() };
+    const finalBusinessData = { ...finalRecord };
+    for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference"]) delete finalBusinessData[key];
+    const finalErrors = globalThis.TBValidation.validate(storeName, finalBusinessData, false);
+    if (finalErrors.length) { tx.abort(); throw new Error(finalErrors.join(" ")); }
+    store.put(finalRecord);
     tx.objectStore("auditEvents").add({
       id: newId(), action: "record_updated", store: storeName, recordId: id,
-      changedFields: Object.keys(changes), occurredAt: updated.updatedAt, localOnly: true
+      changedFields: Object.keys(changes), occurredAt: finalRecord.updatedAt, localOnly: true
     });
     await transactionDone(tx);
-    return updated;
+    return finalRecord;
   }
   async function listAuditEvents(limit = 100) {
     const db = await openDatabase();
@@ -171,6 +223,7 @@
         }
       }
     }
+    validateSnapshotLinks(snapshot.stores);
     const db = await openDatabase();
     const tx = db.transaction(STORES, "readwrite");
     const done = transactionDone(tx);
