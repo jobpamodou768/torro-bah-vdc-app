@@ -1068,7 +1068,7 @@ begin
   if (select status from public.research_aggregate_snapshots where id=v_snapshot_id)<>'approved' then
     raise exception 'Blocked publication changed the approved snapshot state';
   end if;
-end $;
+end $$;
 reset role;
 
 -- Synthetic test-only policy evidence proves the gate opens only when both
