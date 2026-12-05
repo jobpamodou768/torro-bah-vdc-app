@@ -1,0 +1,54 @@
+# Research questionnaire catalogue — content development tracker
+
+**Status:** Draft instrument register; not a VDC approval register.  
+**Rule:** No questionnaire is approved for fieldwork until its wording, purpose, respondent eligibility, consent, validation, privacy, retention and reporting rules have been reviewed and approved.
+
+| No. | Instrument ID | Questionnaire area | Content status | Fieldwork status |
+|---:|---|---|---|---|
+| 01 | `POP-DEM-01` | Population / Demographics | Draft v0.1: [open questionnaire](01-population-demographics-v0.1.md) | Locked — not approved |
+| 02 | `HH-FAM-02` | Households / Families | Not drafted | Locked |
+| 03 | `ETH-CULT-03` | Ethnic / Cultural Composition | Not drafted; requires enhanced voluntary-consent and disclosure review | Locked |
+| 04 | `REL-INS-04` | Religion / Institutions | Not drafted; optional and purpose-limited by default | Locked |
+| 05 | `EDU-LIT-05` | Education / Literacy | Not drafted | Locked |
+| 06 | `EMP-OCC-06` | Employment / Occupations | Not drafted | Locked |
+| 07 | `AGR-LIV-07` | Agriculture / Livestock | Not drafted | Locked |
+| 08 | `HLT-WEL-08` | Health / Welfare | Not drafted; health information requires separate necessity and privacy review | Locked |
+| 09 | `DIS-INC-09` | Disability / Inclusion | Not drafted; voluntary, accessible and highly restricted | Locked |
+| 10 | `HOU-LIV-10` | Housing / Living Conditions | Not drafted | Locked |
+| 11 | `WAT-SAN-11` | Water / Sanitation | Not drafted | Locked |
+| 12 | `INF-FAC-12` | Infrastructure / Facilities | Not drafted | Locked |
+| 13 | `YTH-13` | Youth | Not drafted; no direct minor interviews without approved child-protection protocol | Locked |
+| 14 | `WOM-14` | Women | Not drafted; voluntary and purpose-limited | Locked |
+| 15 | `BUS-ENT-15` | Business / Entrepreneurship | Not drafted | Locked |
+| 16 | `ENV-NAT-16` | Environment / Natural Resources | Not drafted | Locked |
+| 17 | `COM-ORG-17` | Community Organisations | Not drafted | Locked |
+| 18 | `NEE-PRI-18` | Needs / Priorities | Not drafted | Locked |
+| 19 | `VIL-AST-19` | Village Assets / Resources | Not drafted | Locked |
+| 20 | `PRJ-IMP-20` | Development Project Impact | Not drafted | Locked |
+
+## Minimum content required for each instrument
+
+Each questionnaire must define:
+
+1. Purpose, unit of collection and boundary with the other 19 instruments.
+2. Eligible respondent types, consent and refusal/withdrawal behaviour.
+3. Question IDs, plain-language wording, response types, allowed options and validation.
+4. Conditional display, skip logic and not-applicable / unknown / prefer-not-to-answer handling.
+5. Required, optional and sensitive classifications, with reasons and access rules.
+6. Data-quality checks and enumerator guidance.
+7. Printable and digital layouts using identical wording and question IDs.
+8. Offline behaviour and encryption prerequisites; no plaintext research answers in localStorage.
+9. Derived statistics, denominators, limitations and disclosure safeguards.
+10. VDC decisions needed before field testing, approval and publication.
+
+## Status discipline
+
+- **Drafted** means the question content exists in version control; it does not mean it is approved or available in the app.
+- **Approved** requires a documented VDC decision and an approved questionnaire version.
+- **Implemented** requires the digital and printable form to use the approved version and enforce the same validation and skip rules.
+- **Field-tested** requires a controlled test with synthetic or separately authorised pilot data.
+- **Production-ready** requires encryption, offline sync, access controls, retention, audit, disclosure and independent security gates to pass.
+
+Current content count: **1 of 20 drafted**.  
+Current approval count: **0 of 20**.  
+Current real-data fieldwork authorisations: **0**.
