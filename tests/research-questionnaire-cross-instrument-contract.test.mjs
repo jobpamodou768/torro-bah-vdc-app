@@ -64,6 +64,10 @@ test("all schemas expose canonical pathway, consent, and answer-state policy str
     assert.equal(typeof schema.answer_state_policy.state_sources?.question_answer_states, "string");
     assert.equal(typeof schema.answer_state_policy.state_sources?.interview_lifecycle_states, "string");
     assert.equal(typeof schema.answer_state_policy.state_sources?.evidence_states, "string");
+    assert.equal(schema.logic_rules_status?.execution_enabled, false, `${source.instrument_id}: draft logic rules must not execute`);
+    assert.equal(schema.logic_rules_status?.review_status, "pending_canonical_rule_normalisation");
+    assert.equal(schema.logic_rules_status?.source_rule_count, schema.logic_rules.length);
+    assert.deepEqual(schema.logic_rules_status?.unresolved_source_item_references, []);
     for (const field of ["logic_rules", "validation_rules", "privacy_controls", "reporting_controls", "release_gates"]) {
       assert.notEqual(schema[field], undefined, `${source.instrument_id}: missing canonical ${field}`);
     }
