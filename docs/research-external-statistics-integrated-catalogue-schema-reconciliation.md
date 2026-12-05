@@ -598,3 +598,40 @@ A separate decision proposal now documents three alternatives for GOV-05:
 The proposal is at `docs/research-external-statistics-geography-system-identity-edition-decision-proposal.md`. No option is approved. The existing 17-table inventory remains unchanged until an authorised decision is recorded. If Option B is approved, the target inventory would become 18 tables (13 shared, 5 tenant-owned) and the geography, observation, comparison, field-mapping, RLS/RPC and preflight contracts must all be revised together.
 
 GOV-05 remains open. The geography relationship is not ready to freeze, and migration readiness remains NOT READY.
+
+
+## 20. Branch-verified shared audit and source-provenance review (5 December 2026)
+
+This section records a direct inspection of the current PR #14 head branch files, including the three external-statistics SQL drafts, the separate study-management RPC draft, the governance register and the migration preflight. It is a static source review only; it is not database introspection or a runtime test.
+
+### 20.1 Existing audit/event infrastructure and boundary
+
+The reviewed external-statistics drafts create one tenant-owned append-only table, `research_external_statistics_events`. Its event targets are a VDC source or a VDC observation, exactly one target per event after the lifecycle patch. The event rows carry `vdc_id`, actor identity and event metadata; direct client writes are revoked and UPDATE/DELETE are rejected by an immutability trigger. This is suitable as a proposed tenant workflow ledger, subject to the existing local integration evidence and final schema review.
+
+The branch also contains `research_study_events` in the separate study-management draft. That ledger is scoped to VDC study configuration and is not a shared-catalogue curation ledger.
+
+**No shared-catalogue audit table, global catalogue event stream, or shared-catalogue curation RPC is present in the reviewed external-statistics drafts.** The branch's tenant event ledger must not be repurposed as a global ledger: shared publisher/release/indicator/unit/geography/population/methodology approvals, corrections, suspensions and withdrawals have platform-wide ownership and access semantics. The existing 17-table target inventory remains unchanged. A shared audit mechanism is a separately governed design requirement; do not silently add an eighteenth table or assume an existing tenant event table satisfies it.
+
+Before schema freeze, the shared-audit design must define at minimum: event identity and entity/version target; trusted actor/service identity; action, prior/new state and reason; evidence/reference and timestamp; append-only enforcement; correction/withdrawal lineage; read access and redaction; retention/legal hold/backup expiry; transactional coupling to each consequential catalogue transition; and recovery/reconciliation behaviour. Whether this is a dedicated table, a governed event service, or another approved mechanism is an explicit architecture and governance decision, not settled here.
+
+### 20.2 Source metadata mutation and historical attribution
+
+The current tenant source draft stores publisher, title, URL, terms and coverage metadata directly on `research_external_sources`. The lifecycle draft exposes `research_external_update_source_metadata`, which updates those fields in place and records before/after values in the tenant event ledger. That is auditable change history, but it does **not** make the source row immutable and does not by itself pin the exact publication release used by an observation.
+
+The integrated future model already proposes an exact shared `publication_release_id` plus server-generated immutable `catalogue_release_snapshot`. Direct branch inspection confirms those fields and the shared release catalogue are not yet implemented in the reviewed SQL drafts. Therefore the current source metadata update RPC must not be treated as sufficient historical provenance.
+
+Required future invariant: once an observation is submitted against a source, the source's extraction-time release identity and snapshot used by that observation must remain immutable for that observation revision. A later source metadata correction must create a separately auditable source metadata revision or new source-review selection; it must not rewrite the old observation's citation, release identity, source-reported facts or snapshot. If source-level current selection changes, prior observation revisions continue to reference the exact prior release and immutable snapshot. A corrected/withdrawn shared release triggers a governed notice/re-review workflow; it does not silently rewrite or auto-approve any VDC observation.
+
+Before SQL, choose and specify one enforceable strategy: immutable source metadata versions; immutable observation-level snapshots plus a controlled current-source pointer; or a combination. Define exact version keys, transactional consistency between source selection and observation submission, RPC-only mutation, and tests for concurrent changes, correction, withdrawal and historical display. The current before/after JSON event is useful evidence but is not a substitute for an immutable extraction snapshot.
+
+### 20.3 Branch-verified readiness conclusion
+
+- Tenant source/observation workflow event ledger: present in draft, tenant-scoped and append-only by proposed trigger.
+- Study-management event ledger: present in a separate VDC study workflow draft; not shared-catalogue audit.
+- Shared-catalogue audit: absent from reviewed SQL drafts; design and governance blocker.
+- Shared publisher/release and canonical catalogue tables: absent from reviewed external-statistics SQL drafts.
+- Immutable source release linkage/snapshot: proposed in documentation, absent from reviewed SQL drafts.
+- Source metadata mutation: implemented as an auditable in-place update in the draft; insufficient alone for immutable historical attribution.
+- No evidence from this review authorises new table inventory, SQL migration, role/permission assignment, hosted database change or deployment.
+
+**Result: branch inspection complete; shared audit and immutable provenance remain blocking design gates. Migration readiness remains NOT READY.**
