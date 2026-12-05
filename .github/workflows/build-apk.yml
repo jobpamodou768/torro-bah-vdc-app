@@ -124,8 +124,8 @@ jobs:
           arch: x86_64
           profile: pixel_2
           emulator-boot-timeout: 600000
+          disable-animations: false
           script: cd android && ./gradlew connectedDebugAndroidTest
         env:
           # GitHub Linux runners may not expose KVM; explicitly allow the emulator's TCG fallback.
           ANDROID_I_WANT_MY_TCG: "yes"
-
