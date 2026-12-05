@@ -78,31 +78,39 @@ Generate hashes from the actual fixture bytes at creation time; do not copy plac
 
 ## 4. Test-to-fixture execution map
 
-| Test cases | Required fixture families | Key evidence focus |
+Every acceptance case is listed explicitly below; ranges are not used as a substitute for individual traceability.
+
+| Test case | Required fixture families | Key evidence focus |
 |---|---|---|
-| EAT-GEO-001–002 | FX-GEO-001, FX-STATE-001 | conflict, correction, historical preservation and downstream impact |
-| EAT-GEO-003–004 | FX-GEO-002, FX-GEO-003 | exact system/edition identity and relationship cardinality |
-| EAT-GEO-005–006 | FX-GEO-004, FX-GEO-005 | byte hash versus provenance identity |
-| EAT-GEO-007 | FX-GEO-006, FX-OPS-001 | corruption detection, quarantine and verified recovery |
-| EAT-GEO-008–009 | FX-RGT-001, FX-RGT-002 | action-by-action rights, expiry, withdrawal and stale access |
-| EAT-GEO-010 | FX-GOV-001 plus synthetic mandate statement | verified identity versus scoped mandate |
-| EAT-GEO-011–012 | FX-GEO-007, FX-GEO-008 | geometry class, semantic domain and join eligibility |
+| EAT-GEO-001 | FX-GEO-001, FX-STATE-001 | conflicting instruments and safe quarantine |
+| EAT-GEO-002 | FX-GEO-001, FX-HIS-001 | correction/withdrawal and historical preservation |
+| EAT-GEO-003 | FX-GEO-002 | exact system/edition identity |
+| EAT-GEO-004 | FX-GEO-003 | rename, split/merge cardinality and unknown continuity |
+| EAT-GEO-005 | FX-GEO-005, FX-STATE-001 | same edition label with different bytes |
+| EAT-GEO-006 | FX-GEO-004 | identical bytes but distinct provenance and rights |
+| EAT-GEO-007 | FX-GEO-006, FX-OPS-001 | corruption, quarantine and verified recovery |
+| EAT-GEO-008 | FX-RGT-001, FX-RGT-002 | action-specific expiry/withdrawal and derivative closure |
+| EAT-GEO-009 | FX-RGT-001, FX-RGT-002 | public availability versus permitted reuse |
+| EAT-GEO-010 | FX-GOV-001 | identity and mandate scope |
+| EAT-GEO-011 | FX-GEO-007, FX-META-001 | geometry type and semantic compatibility |
+| EAT-GEO-012 | FX-GEO-008 | statistical/legal/electoral system separation |
 | EAT-GEO-013 | FX-GEO-009 | authenticity and independent-channel verification |
-| EAT-GEO-014–015 | FX-SEC-001, FX-SEC-002 | safe parser boundary, repository prevention and incident drill |
+| EAT-GEO-014 | FX-SEC-001 | safe parser boundary and hostile-file rejection |
+| EAT-GEO-015 | FX-SEC-002 | restricted-material prevention and incident drill |
 | EAT-GEO-016 | FX-GOV-001 | separation, quorum, recusal and attributable decisions |
-| EAT-GEO-017 | FX-TEN-001 | tenant boundary across all access paths |
-| EAT-GEO-018 | FX-GEO-003, FX-GEO-008 | crosswalk and transformation approval |
-| EAT-GEO-019 | FX-HIS-001, FX-GEO-002 | historical pinning and replay |
+| EAT-GEO-017 | FX-TEN-001 | tenant isolation across every enabled access path |
+| EAT-GEO-018 | FX-GEO-003, FX-GEO-008 | approved crosswalk and transformation rules |
+| EAT-GEO-019 | FX-HIS-001, FX-GEO-002 | historical pinning and deterministic replay |
 | EAT-GEO-020 | FX-OPS-001, FX-GEO-006 | restore integrity and access preservation |
 | EAT-GEO-021 | FX-GOV-001, FX-HIS-001 | append-only history and tamper detection |
 | EAT-GEO-022 | FX-META-001, FX-GEO-007 | metadata/content reconciliation |
-| EAT-GEO-023 | FX-ID-001 | atomic uniqueness, cancellation and allocation lifecycle |
+| EAT-GEO-023 | FX-ID-001 | atomic uniqueness and allocation lifecycle |
 | EAT-GEO-024 | FX-GEO-010, FX-RGT-002 | unavailable source and lawful retained evidence |
 | EAT-GEO-025 | FX-TEN-001, FX-GOV-001, FX-STATE-001 | direct-write and privileged-path bypass denial |
-| EAT-XC-026 | FX-STATE-001 plus relevant GEO/RGT/SEC/META fixtures | every quarantine trigger and release gate |
+| EAT-XC-026 | FX-STATE-001 plus relevant GEO/RGT/SEC/META fixtures | quarantine triggers and release gates |
 | EAT-XC-027 | FX-RGT-001, FX-RGT-002, FX-SEC-002, FX-TEN-001 | rights/classification consistency across surfaces |
 | EAT-XC-028 | FX-GEO-002, FX-GEO-003, FX-GEO-008, FX-HIS-001, FX-OPS-001 | exact-version references and restored lineage |
-| EAT-XC-029 | FX-TEN-001, FX-GOV-001, FX-GEO-008 | separation of shared and VDC-local decisions |
+| EAT-XC-029 | FX-TEN-001, FX-GOV-001, FX-GEO-008 | shared versus VDC-local decision separation |
 | EAT-XC-030 | FX-GEO-006, FX-SEC-002, FX-HIS-001, FX-ID-001, FX-OPS-001 | retention, legal hold, disposal and audit continuity |
 
 ## 5. Execution environment and sequence
@@ -217,4 +225,4 @@ A suite is not complete merely because all tests were attempted. Each case needs
 
 ## 10. Change log
 
-- 5 December 2026: defined fictional fixture namespace, 20 fixture recipes, test-to-fixture mapping for all 30 cases, execution prerequisites and waves, evidence record schema, naming convention, defect/retest controls and suite exit/reporting criteria. No fixtures were generated and no tests were run.
+- 5 December 2026: defined fictional fixture namespace, 21 fixture recipes, test-to-fixture mapping for all 30 cases, execution prerequisites and waves, evidence record schema, naming convention, defect/retest controls and suite exit/reporting criteria. No fixtures were generated and no tests were run.
