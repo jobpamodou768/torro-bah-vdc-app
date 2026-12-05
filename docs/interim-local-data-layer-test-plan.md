@@ -209,3 +209,10 @@ Limitations: this is client-side IndexedDB integrity, not a server-enforced cons
 - Browser integration coverage was added for the generated meeting reference, rejection of editing a submitted record, and continuation of numbering after backup restore.
 
 Audit limitations remain important: the browser-local audit store is not tamper-proof, has no authenticated actor identity, and can be modified by someone with access to the browser profile or developer tools. There is no submission/approval workflow or immutable correction/reversal workflow in this interim preview. The public data API exposes no delete operation, but this does not prevent direct local database manipulation. Browser execution is still pending; these are implemented safeguards and test cases, not verified runtime passes.
+
+
+## Backup metadata and reference integrity — 2026-12-05
+
+Both encrypted-backup preview validation and the database restore boundary now validate system metadata on schema-backed records: parseable creation/update timestamps, update time not preceding creation time, a nonblank bounded internal status, `localOnly: true`, and a string VDC identifier when present. Where a register reference exists, it must match that register's prefix/year/six-digit format and must be unique within that register. Missing references remain allowed for older local records created before automatic numbering was introduced; newly created records receive references.
+
+The browser integration harness now includes restore rejection cases for duplicate register references and malformed update timestamps. These checks have not yet been executed in a real browser. This is local-file consistency validation, not authentication or proof that a record's status is authorised.
