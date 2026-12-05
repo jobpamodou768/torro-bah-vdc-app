@@ -125,7 +125,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-01",
+            "source_label": "Respondent authority",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "COM-01.a",
+            "child_label": "What is your authorised relationship to the organisation you are describing?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -135,6 +163,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-01",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -168,7 +210,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-02",
+            "source_label": "Consent to provide organisational information",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "COM-02.a",
+            "child_label": "Has the organisation authorised you to provide the information requested, and do you freely agree to take part?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -178,6 +248,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-02",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -200,7 +284,35 @@
           "max_length": 160,
           "trim_whitespace": true,
           "duplicate_review_required": true,
-          "directory_display_requires_specific_permission": true
+          "directory_display_requires_specific_permission": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-03",
+            "source_label": "Organisation or group name",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "COM-03.a",
+            "child_label": "What is the organisation's name as it wishes to be recorded?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -210,6 +322,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-03",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -291,7 +417,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-04",
+            "source_label": "Organisation category",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "COM-04.a",
+            "child_label": "Which broad category best describes this organisation or group?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -301,6 +455,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-04",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -350,7 +518,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-05",
+            "source_label": "VDC recognition or relationship",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "COM-05.a",
+            "child_label": "What is the organisation's current relationship with the VDC?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -360,6 +556,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-05",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -425,7 +635,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-06",
+            "source_label": "Main purpose and activities",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "COM-06.a",
+            "child_label": "What are the organisation's main purposes or areas of work?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -435,6 +673,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-06",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -484,7 +736,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-07",
+            "source_label": "Operating status",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "COM-07.a",
+            "child_label": "What best describes the organisation's current operating status?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -494,6 +774,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-07",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -544,7 +838,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "selection_limit": "vdc_approved_maximum_if_applicable"
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-08",
+            "source_label": "Area of work",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "COM-08.a",
+            "child_label": "Where does the organisation generally carry out its activities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -554,6 +876,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-08",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -607,7 +943,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-09",
+            "source_label": "Aggregate membership or participation range",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "COM-09.a",
+            "child_label": "If the organisation is willing and able to share, approximately how many current members does it have?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -617,6 +981,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-09",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -662,7 +1040,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-10",
+            "source_label": "Governance arrangements",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "COM-10.a",
+            "child_label": "Does the organisation have documented arrangements for how it makes decisions and assigns responsibilities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -672,6 +1078,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-10",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -717,7 +1137,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-11",
+            "source_label": "Leadership continuity and accountability",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "COM-11.a",
+            "child_label": "Does the organisation have a process for selecting or changing its responsible officers?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -727,6 +1175,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-11",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -776,7 +1238,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-12",
+            "source_label": "Meetings and communication",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "COM-12.a",
+            "child_label": "How often does the organisation normally meet or communicate for its activities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -786,6 +1276,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-12",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -831,7 +1335,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-13",
+            "source_label": "Coordination with the VDC and other groups",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "COM-13.a",
+            "child_label": "How does the organisation currently coordinate with the VDC or other community structures?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -841,6 +1373,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-13",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -895,7 +1441,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "selection_limit": "vdc_approved_maximum_if_applicable"
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-14",
+            "source_label": "Partnerships and external relationships",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "COM-14.a",
+            "child_label": "Does the organisation work with any other organisations or institutions?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -905,6 +1479,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-14",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -967,7 +1555,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "selection_limit": "vdc_approved_maximum_if_applicable"
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-15",
+            "source_label": "Services and community contribution",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "COM-15.a",
+            "child_label": "What broad services or contributions does the organisation provide?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -977,6 +1593,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-15",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1043,7 +1673,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "selection_limit": "vdc_approved_maximum_if_applicable"
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-16",
+            "source_label": "Resources and operational constraints",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "COM-16.a",
+            "child_label": "What broad resources or support does the organisation need to carry out its work?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1053,6 +1711,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-16",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1114,7 +1786,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-17",
+            "source_label": "Inclusion and accessibility",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "COM-17.a",
+            "child_label": "Are there practical barriers that make it difficult for community members to participate in the organisation's activities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1124,6 +1824,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-17",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1169,7 +1883,35 @@
             }
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-18",
+            "source_label": "Safeguarding and safe participation arrangements",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "COM-18.a",
+            "child_label": "Does the organisation have a known process for raising concerns about safety, misconduct or inappropriate treatment during its activities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1179,6 +1921,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-18",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1245,7 +2001,35 @@
           ],
           "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
           "unconfigured_state": "non_renderable",
-          "selection_limit": "vdc_approved_maximum_if_applicable"
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-19",
+            "source_label": "Organisational priorities",
+            "source_format": "question_section",
+            "source_section": "G",
+            "child_field_id": "COM-19.a",
+            "child_label": "Which areas should the organisation and VDC consider for improved coordination or support?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1255,6 +2039,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-19",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1276,7 +2074,35 @@
           "options": [],
           "max_length": 500,
           "moderation_required": true,
-          "redaction_required": true
+          "redaction_required": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "COM-20",
+            "source_label": "Additional organisational suggestions",
+            "source_format": "question_section",
+            "source_section": "G",
+            "child_field_id": "COM-20.a",
+            "child_label": "What practical suggestion would help the organisation contribute to community development?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1286,6 +2112,20 @@
         "document": "docs/questionnaires/17-community-organisations-v0.1.md",
         "source_section_id": "COM-20",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     }
   ],
@@ -1428,5 +2268,55 @@
     "formal_vdc_approval_of_exact_version_required": true,
     "fieldwork_authorised": false
   },
-  "source_registry_version": "0.1"
+  "source_registry_version": "0.1",
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "minimum_age": 18,
+      "organisation_authority_required": true,
+      "authority_evidence_required_for_vdc_committee_representative": true,
+      "external_representative_scope_limited_to_authorised_non_confidential_information": true,
+      "consent_required": true,
+      "no_direct_minor_interviews": true,
+      "stop_if_authority_unclear": true,
+      "respondent_consent_does_not_authorise_third_party_data_disclosure": true
+    },
+    "consent_requirement": true,
+    "consent_gate_source_ids": [
+      "COM-02",
+      "COM-02.a"
+    ],
+    "authority_gate_source_ids": [
+      "COM-01"
+    ],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [],
+    "interview_lifecycle_states": [],
+    "evidence_states": [
+      "authorised_respondent_self_report",
+      "vdc_appointment_or_resolution_record",
+      "public_organisational_document",
+      "authorised_administrative_or_programme_summary",
+      "independently_checked_public_information",
+      "not_yet_verified"
+    ],
+    "dimensions_not_defined_in_source": [
+      "question_answer_states",
+      "interview_lifecycle_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
+  }
 }
