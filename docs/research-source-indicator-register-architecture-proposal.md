@@ -98,3 +98,55 @@ For a village dashboard, label broader figures clearly as “LGA context” or �
 This is a logical design, not executable SQL and not an approved schema. Before coding, reconcile names and relationships with the existing research schema and permission model; decide whether the source catalogue is globally curated, VDC-curated or hybrid; define source licensing and attribution; approve role/action mapping and RLS tests; review the schema and threat model independently; then prepare a migration on a disposable development database.
 
 No production migration, respondent-data collection, public statistical publication or new permission is authorised by this proposal.
+
+## 9. Reconciliation with the existing research drafts — 5 December 2026
+
+A repository review was completed against the current research schema draft, external-statistics register draft, permission matrix, UI/RPC contract and disposable PostgreSQL test files. This section records the current design boundary; it does not authorise a migration.
+
+### Existing structures to retain
+
+The local-study model already proposes the following VDC-owned structures in `research-community-intelligence-schema-draft.sql`:
+
+- Studies, questionnaires, immutable questionnaire versions, study instruments, questions, options and conditional rules.
+- Field assignments, private respondent identity, interviews, ordinary and sensitive responses, response batches.
+- Review events, findings and finding events.
+- Aggregate snapshots, snapshot events and restricted-access events.
+
+The associated RPC draft already defines lifecycle operations for interview creation/submission/review/verification; respondent consent, withdrawal and retention; findings review and approval; aggregate calculation, disclosure review, approval and publication. The UI/RPC contract already specifies a server-controlled aggregate review screen. These are existing design drafts, not proof that every lifecycle safeguard is production-complete.
+
+**Decision:** Do not create a second study, questionnaire, interview, finding or aggregate-snapshot model for the external-source register. External publications and extracted observations remain distinct from local respondent studies.
+
+### Existing external-statistics draft
+
+`research-external-statistics-register-draft.sql` already proposes three VDC-scoped tables:
+
+- `research_external_sources`: publisher, title, access classification, URLs, terms, coverage, limitations and last-checked metadata.
+- `research_external_observations`: indicator code/name/definition, value, unit, numerator/denominator, geography, reference period, evidence/methodology notes, workflow status and revision linkage.
+- `research_external_statistics_events`: append-only lifecycle history.
+
+It also proposes four permissions: `manage_external_statistics`, `review_external_statistics`, `approve_external_statistics` and `view_external_statistics`, with VDC RLS and read-only direct table grants. Writes are intended to occur through RPCs, but the reviewed external-statistics SQL file does not yet define those lifecycle RPCs. Its event table has an immutability trigger.
+
+### Gaps and design risks to resolve
+
+1. **Duplicated indicator definitions:** the external observation row repeats indicator code, name and definition. There is no canonical, versioned indicator dictionary yet. Add a shared indicator dictionary only after deciding its governance and tenancy.
+2. **Publication granularity:** the current source row combines publisher and publication metadata. Separate publisher/source authority from individual publications, releases and versions so one publisher can have many publications and a publication can be corrected or withdrawn without losing provenance.
+3. **Catalogue scope:** current source records are VDC-scoped. The proposal allows a shared public catalogue. Choose a hybrid model: centrally curated public publisher/publication/indicator metadata, with VDC-specific curation notes, verification decisions and observations kept tenant-scoped. Do not expose private VDC notes through a global record.
+4. **Geography reference:** current observations retain source geography labels and optional codes, but there is no governed, versioned geography hierarchy or explicit many-to-many settlement/VDC relationship. Keep source labels unchanged and add a geography reference only when authoritative source data and code/licensing rules are confirmed.
+5. **Evidence state separation:** current external observations use one workflow status. Distinguish source-access status, evidence/methodology verification, VDC approval and public-release approval; these are different decisions.
+6. **Review independence and audit:** current external-statistics table records one reviewer and one approver, but the draft does not yet define lifecycle RPCs or database-enforced actor separation. Require RPC-enforced transition rules, append-only events, reasoned returns/rejections, immutable revisions and independent reviewer/approver checks.
+7. **Permission catalogue overlap:** the local-study model includes `audit_research_history`, while external statistics adds its own four permissions. Reuse the existing VDC permission helper; do not create duplicate membership or role tables. No role assignment is approved by this reconciliation.
+8. **Comparison quality:** comparison must validate indicator version, observation unit, unit, denominator, geography, reference period and methodology/estimate type. A missing or incompatible dimension must block or clearly qualify comparison; no national/LGA downscaling or village inference.
+9. **Data access:** the current external register is designed for metadata and published external observations, not respondent microdata. Keep it that way. Local respondent data stays in the separate encrypted study workflow and remains disabled for real collection until its security and ethics gates pass.
+
+### Recommended target boundary
+
+- **Shared catalogue:** publisher/source authority, publication/release metadata, canonical indicator dictionary and version history, plus authoritative geography reference data when verified.
+- **VDC tenant workspace:** VDC source checks/notes, selected external observations, evidence review history, local relevance assessment, VDC approvals and report-use decisions.
+- **Local study workspace:** existing studies, questionnaires, respondents, interviews, responses, findings and aggregate snapshots; no duplicate model.
+- **Public output:** only licensed, properly attributed and disclosure-reviewed information explicitly approved for release. A public source does not automatically make VDC annotations or local data public.
+
+### Next implementation gate
+
+Before preparing any migration, create a field-by-field mapping from the three existing external-statistics tables to the proposed shared/tenant model; specify global-versus-tenant ownership and RLS; define the lifecycle RPCs and actor-separation rules; decide how publication corrections and indicator versions are represented; and extend disposable-database tests for two VDCs, public catalogue visibility, private-note isolation, incompatible comparisons, revisions and unauthorised transitions.
+
+The current SQL drafts remain documentation-only. No migration, role assignment, production data import, respondent collection or public publication is authorised.
