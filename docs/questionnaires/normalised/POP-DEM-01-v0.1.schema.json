@@ -120,7 +120,7 @@
       "options": [],
       "required_when": "approved_zone_list_configured",
       "options_source": "VDC-approved study zone list only",
-      "unconfigured_state": "not_configured",
+      "unconfigured_state": "non_renderable",
       "free_text_allowed": false,
       "source_item_id": "POP-A02",
       "source_format": "table_field",
