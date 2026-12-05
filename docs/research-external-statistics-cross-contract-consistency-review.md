@@ -245,6 +245,8 @@ The field mapping describes legacy comparison fields such as `canonical_unit_cod
 
 Retain source-reported labels independently. The legacy fields may remain for a transition period, but their relationship to the exact-version references must be explicit. No conversion, roll-up, denominator substitution or other harmonisation is introduced by this recommendation.
 
+**Update (5 December 2026):** the integrated reconciliation now includes a proposed comparison-history relationship contract in section 6.4. It specifies the two existing target tables, tenant-scoped comparison/item FKs, exact observation-revision pinning, exact catalogue-version references, immutable input/issue snapshots, actor provenance, RESTRICT/NO ACTION behaviour and exactly two distinct items per pairwise decision. This closes the *documentation gap for a first-pass relationship design*, not the underlying CR-11 issue. The final revision key, rule-set definition authority/storage, reference applicability, comparison persistence permission and visibility remain unresolved. No comparison-history SQL or persistence RPC is authorised.
+
 ### CR-12 — Estimate type and methodology concepts are not cleanly separated
 
 **Severity: High**
@@ -396,6 +398,8 @@ This review does not:
 The existing strict comparison gate remains a conservative screening check only. Existing CI results do not establish that these proposed cross-contract constraints or tests have been implemented.
 
 ## 10. Change log
+
+- 5 December 2026: linked CR-11 to the proposed comparison-history relationship contract; clarified that documentation coverage improved but governance and final revision/rule-set decisions remain open.
 
 - 5 December 2026: linked CR-03 to the integrated relationship-level audit; clarified version-only versus parent-plus-version references and the remaining unit, geography, population and methodology blockers.
 
