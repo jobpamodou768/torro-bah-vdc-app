@@ -2226,15 +2226,16 @@
       "voluntary_skip_pause_withdrawal": true
     },
     "consent_requirement": true,
-    "consent_gate_source_ids": [
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true,
+    "candidate_consent_gate_source_ids": [
       "BUS-02",
       "BUS-02.a",
       "BUS-16.a"
     ],
-    "authority_gate_source_ids": [],
-    "consent_and_authority_are_separate": true,
-    "respondent_consent_does_not_authorise_third_party_disclosure": true,
-    "no_unlisted_authority_or_consent_rule_inferred": true
+    "candidate_authority_gate_source_ids": [],
+    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation"
   },
   "answer_state_policy": {
     "question_answer_states": [
