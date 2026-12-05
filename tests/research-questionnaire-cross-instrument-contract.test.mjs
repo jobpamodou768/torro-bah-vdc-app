@@ -211,3 +211,25 @@ test("response types stay within the shared contract or an explicitly gated stru
     visit(schema.items);
   }
 });
+
+
+test("logic and validation references resolve to source or child item IDs", async () => {
+  for (const source of registry.instruments) {
+    const schema = JSON.parse(await readFile(new URL(`docs/questionnaires/normalised/${source.instrument_id}-v0.1.schema.json`, root), "utf8"));
+    const itemIds = new Set();
+    const visitItems = items => {
+      for (const item of items || []) {
+        itemIds.add(item.id);
+        visitItems(item.sub_items);
+      }
+    };
+    visitItems(schema.items);
+    for (const field of ["logic_rules", "validation_rules"]) {
+      const serialised = JSON.stringify(schema[field] || []);
+      const references = serialised.matchAll(/(?<![A-Z-])[A-Z]{2,5}-[A-Z]?\d{2}(?:\.[a-z])?\b/g);
+      for (const match of references) {
+        assert.ok(itemIds.has(match[0]), `${source.instrument_id}: ${field} references unknown item ${match[0]}`);
+      }
+    }
+  }
+});
