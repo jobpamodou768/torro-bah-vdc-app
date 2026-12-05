@@ -52,3 +52,8 @@ Each questionnaire must define:
 Current content count: **20 of 20 drafted**.  
 Current approval count: **0 of 20**.  
 Current real-data fieldwork authorisations: **0**.
+
+## Catalogue quality review
+
+- [Questionnaire Catalogue Quality Review Log v0.1](QUALITY-REVIEW-LOG-v0.1.md) — review in progress; records the cross-instrument checks, Q19/Q20 consent-withdrawal wording clarifications, canonical data-contract requirements and outstanding validation work.
+- The review log is not an approval or fieldwork authorisation. Current status remains **20/20 drafted, 0/20 approved, 0 real-data fieldwork authorisations**.
