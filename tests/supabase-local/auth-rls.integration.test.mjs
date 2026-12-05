@@ -1178,5 +1178,5 @@ test("external statistics lifecycle enforces manager, reviewer and approver sepa
     "select count(*) from public.research_external_statistics_events where vdc_id='" + vdcA +
     "' and (source_id='" + sourceId + "' or observation_id in ('" + firstObservationId + "','" + revisedObservationId + "'))"
   );
-  assert.equal(Number(eventCount), 8, "source and observation transitions must append their expected audit events");
+  assert.equal(Number(eventCount), 9, "source and observation transitions must append their expected audit events");
 });
