@@ -96,7 +96,7 @@ The categories and response options below are proposals. The VDC must approve th
 - Permission needs confirmation
 - No
 
-**Type:** mandatory single choice. **Logic:** “No” ends respondent collection. Where permission is limited or pending, do not collect or upload restricted information. Explain voluntary participation, intended use, access, retention and how to withdraw before an interview begins.
+**Type:** mandatory single choice. **Logic:** “No” ends respondent collection. Where permission is limited or pending, do not collect or upload restricted information. Explain voluntary participation, intended use, access, retention and how to withdraw before an interview begins. A contributor may pause or withdraw before submission without penalty. After submission, requests must follow the VDC-approved privacy lifecycle and applicable law; remove respondent-linked personal information and raw interview material where required, while assessing separately whether non-personal project records have an independent lawful administrative or accountability basis for retention. Do not promise deletion of authoritative financial, contractual or audit records through this questionnaire. Record only the minimum withdrawal/audit evidence necessary, without copying the withdrawn answer content.
 
 ### PRJ-03 — Project identity
 **Wording:** “Which approved project or intervention does this information relate to?”
