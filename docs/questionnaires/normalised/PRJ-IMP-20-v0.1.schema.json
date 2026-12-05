@@ -995,7 +995,7 @@
       "label": "Baseline and target",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "structured_value",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1057,7 +1057,7 @@
             "status": "not_approved",
             "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
           },
-          "normalisation_status": "draft_technical_mapping_pending_review",
+          "normalisation_status": "requires_content_review",
           "source_provenance": {
             "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
             "source_registry_version": "0.1",
@@ -1070,7 +1070,23 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "structured_schema": {
+            "type": "object",
+            "status": "pending_content_review_non_renderable",
+            "additional_properties": false,
+            "required_fields": [],
+            "properties": {
+              "baseline_value_date_period_unit_source_evidence_class": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "target_value_date_period_unit_source_evidence_class": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              }
+            }
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1081,14 +1097,7 @@
         "source_section_id": "PRJ-10",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1096,7 +1105,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual structured response; parent preserves the source section label and identifier."
     },
     {
       "id": "PRJ-11",
@@ -1349,7 +1363,7 @@
       "label": "Outputs delivered",
       "source_format": "question_section",
       "section": "E",
-      "response_type": "structured_value",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1393,7 +1407,7 @@
             "status": "not_approved",
             "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
           },
-          "normalisation_status": "draft_technical_mapping_pending_review",
+          "normalisation_status": "requires_content_review",
           "source_provenance": {
             "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
             "source_registry_version": "0.1",
@@ -1406,7 +1420,48 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "structured_schema": {
+            "type": "object",
+            "status": "pending_content_review_non_renderable",
+            "additional_properties": false,
+            "required_fields": [],
+            "properties": {
+              "indicator_reference": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "quantity": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "unit": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "completion_date": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "coverage": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "source": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "evidence_class": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "planned_vs_verified": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              }
+            }
+          },
+          "unconfigured_state": "non_renderable"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1417,14 +1472,7 @@
         "source_section_id": "PRJ-13",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1432,7 +1480,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual structured response; parent preserves the source section label and identifier."
     },
     {
       "id": "PRJ-14",
@@ -1550,7 +1603,7 @@
       "label": "Reach, access and inclusion",
       "source_format": "question_section",
       "section": "E",
-      "response_type": "structured_value",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1592,7 +1645,7 @@
             "status": "not_approved",
             "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
           },
-          "normalisation_status": "draft_technical_mapping_pending_review",
+          "normalisation_status": "requires_content_review",
           "source_provenance": {
             "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
             "source_registry_version": "0.1",
@@ -1605,7 +1658,40 @@
             "registry_label_exact": false
           },
           "answer_states_source": "shared_contract_default_pending_instrument_review",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "structured_schema": {
+            "type": "object",
+            "status": "pending_content_review_non_renderable",
+            "additional_properties": false,
+            "required_fields": [],
+            "properties": {
+              "unit": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "period": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "denominator": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "coverage": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "source": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              },
+              "evidence_class": {
+                "type": "unresolved",
+                "required": "pending_content_review"
+              }
+            }
+          },
+          "unconfigured_state": "non_renderable"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1616,14 +1702,7 @@
         "source_section_id": "PRJ-15",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1631,7 +1710,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "shared_contract_default_pending_instrument_review",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual structured response; parent preserves the source section label and identifier."
     },
     {
       "id": "PRJ-16",
