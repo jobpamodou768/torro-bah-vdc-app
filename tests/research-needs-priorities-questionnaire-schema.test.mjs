@@ -1,0 +1,9 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const root=new URL("../",import.meta.url);
+const registry=JSON.parse(await readFile(new URL("docs/questionnaires/questionnaire-catalogue-registry-v0.1.json",root),"utf8"));
+const schema=JSON.parse(await readFile(new URL("docs/questionnaires/normalised/NEE-PRI-18-v0.1.schema.json",root),"utf8"));
+test("NEE-PRI-18 preserves all registered source IDs and exact labels",()=>{const src=registry.instruments.find(x=>x.instrument_id==="NEE-PRI-18");assert.ok(src);assert.equal(src.items.length,20);assert.equal(schema.items.length,20);for(const item of schema.items){const original=src.items.find(x=>x.id===item.id);assert.ok(original);assert.equal(item.label,original.label);assert.equal(item.sub_items[0].source_item_id,item.id);}});
+test("NEE-PRI-18 separates needs, submissions, evidence and review events",()=>{assert.deepEqual(schema.collection_units,["distinct_community_need_record","separately_attributed_submission","separate_evidence_item","separate_review_or_decision_event"]);assert.equal(schema.record_model.duplicate_merge,"human decision only; preserve source submissions and challenge route");assert.equal(schema.release_gates.fieldwork_authorised,false);});
+test("NEE-PRI-18 prevents unapproved ranking, project approval and unsafe collection",()=>{assert.equal(schema.reporting_controls.no_numeric_priority_score_without_formal_approval,true);assert.equal(schema.reporting_controls.no_rank_by_mention_count_alone,true);assert.equal(schema.privacy_controls.no_exact_household_addresses_or_gps,true);assert.equal(schema.privacy_controls.no_allegation_or_safeguarding_narratives,true);assert.equal(schema.privacy_controls.offline_collection_enabled,false);assert.equal(schema.privacy_controls.plaintext_local_storage,false);});

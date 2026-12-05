@@ -1,0 +1,304 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const schemaPath = new URL("../docs/sql-drafts/research-community-intelligence-schema-draft.sql", import.meta.url);
+const rpcPath = new URL("../docs/sql-drafts/research-community-intelligence-rpc-draft.sql", import.meta.url);
+const eligibilityPath = new URL("../docs/sql-drafts/research-question-eligibility-ledger-patch.sql", import.meta.url);
+const calculatorPath = new URL("../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql", import.meta.url);
+const studyManagementPath = new URL("../docs/sql-drafts/research-study-management-rpc-draft.sql", import.meta.url);
+const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-review-rpc-draft.sql", import.meta.url);
+const publicationGatePath = new URL("../docs/sql-drafts/research-disclosure-publication-gate.sql", import.meta.url);
+const publicationGate = await readFile(publicationGatePath, "utf8");
+const schema = await readFile(schemaPath, "utf8");
+const rpc = await readFile(rpcPath, "utf8");
+const eligibility = await readFile(eligibilityPath, "utf8");
+const calculator = await readFile(calculatorPath, "utf8");
+const studyManagement = await readFile(studyManagementPath, "utf8");
+const statisticsReview = await readFile(statisticsReviewPath, "utf8");
+const compact = (sql) => sql.replace(/--[^\n]*/g, " ").replace(/\s+/g, " ").toLowerCase();
+
+const expectedTables = [
+  "research_studies", "research_questionnaires", "research_questionnaire_versions",
+  "research_study_instruments", "research_questions", "research_question_options",
+  "research_question_rules", "research_assignments", "research_respondents_private",
+  "research_interviews", "research_responses", "research_sensitive_responses",
+  "research_response_batches", "research_review_events", "research_findings",
+  "research_finding_events", "research_aggregate_snapshots", "research_snapshot_events",
+  "research_access_events"
+];
+const internalHelpers = new Set([
+  "research_rule_matches", "research_question_is_visible",
+  "research_question_is_required_visible", "research_validate_response_value"
+]);
+
+function declarations(sql, pattern) {
+  return [...sql.matchAll(pattern)].map((match) => match[1]);
+}
+
+test("schema defines exactly the approved 19 research tables", () => {
+  const sql = compact(schema);
+  const names = declarations(sql, /create\s+table\s+public\.([a-z0-9_]+)/gi);
+  assert.equal(names.length, expectedTables.length, "unexpected table count");
+  assert.deepEqual([...names].sort(), [...expectedTables].sort());
+  assert.equal(new Set(names).size, names.length, "duplicate table declaration");
+});
+
+test("row-level security is enabled for every research table", () => {
+  const sql = compact(schema);
+  for (const table of expectedTables) {
+    assert.match(sql, new RegExp("alter table public\\." + table + "\\s+enable row level security"),
+      `RLS is not enabled on ${table}`);
+  }
+  assert.equal((sql.match(/create policy /g) || []).length, 32,
+    "policy count changed; inspect the policy coverage before updating this guard");
+});
+
+test("private identity and sensitive-response tables have no direct grants", () => {
+  const sql = compact(schema);
+  for (const table of ["research_respondents_private", "research_sensitive_responses"]) {
+    assert.doesNotMatch(sql, new RegExp("grant [^;]* on public\\." + table + "\\b"),
+      `direct table grant found for ${table}`);
+  }
+});
+
+test("interview and response lifecycle tables are read-only by direct authenticated grants", () => {
+  const sql = compact(schema);
+  const grants = [...sql.matchAll(/grant\s+([^;]+?)\s+on\s+([\s\S]*?)\s+to authenticated;/g)];
+  for (const table of ["research_interviews", "research_responses"]) {
+    const matching = grants.filter((match) =>
+      match[2].split(",").some((item) => item.trim() === "public." + table)
+    );
+    assert.ok(matching.length > 0, `missing explicit grant for ${table}`);
+    assert.ok(matching.every((match) => match[1].trim() === "select"),
+      `unexpected direct write privilege on ${table}`);
+  }
+});
+
+test("schema and RPC drafts each have one balanced transaction", () => {
+  for (const [name, source] of [["schema", schema], ["RPC", rpc]]) {
+    const sql = compact(source);
+    assert.equal((sql.match(/\bbegin\s*;/gi) || []).length, 1, `${name} BEGIN count`);
+    assert.equal((sql.match(/\bcommit\s*;/gi) || []).length, 1, `${name} COMMIT count`);
+  }
+});
+
+test("all 37 RPC functions are SECURITY DEFINER with an empty search_path", () => {
+  const starts = [...rpc.matchAll(/create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)/gi)];
+  assert.equal(starts.length, 37, "RPC function count changed");
+  for (const start of starts) {
+    const end = rpc.indexOf("as $function$", start.index);
+    assert.notEqual(end, -1, `function body marker missing for ${start[1]}`);
+    const header = rpc.slice(start.index, end).toLowerCase();
+    assert.match(header, /security\s+definer/, `${start[1]} is not SECURITY DEFINER`);
+    assert.match(header, /set\s+search_path\s*=\s*''/, `${start[1]} lacks empty search_path`);
+  }
+});
+
+test("every RPC is revoked from PUBLIC and anon", () => {
+  const sql = compact(rpc);
+  const names = declarations(rpc, /create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)/gi);
+  for (const name of names) {
+    assert.match(sql, new RegExp("revoke execute on function public\\." + name + "\\("),
+      `missing EXECUTE revoke for ${name}`);
+  }
+});
+
+test("only intended public RPCs are executable by authenticated; helper RPCs stay private", () => {
+  const sql = compact(rpc);
+  const names = declarations(rpc, /create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)/gi);
+  const granted = new Set([...sql.matchAll(/grant execute on function public\.([a-z0-9_]+)\(/g)].map((m) => m[1]));
+  for (const name of names) {
+    if (internalHelpers.has(name)) {
+      assert.equal(granted.has(name), false, `internal helper ${name} must not be granted to authenticated`);
+    } else {
+      assert.equal(granted.has(name), true, `authenticated EXECUTE grant missing for ${name}`);
+    }
+  }
+  assert.equal(granted.size, names.length - internalHelpers.size,
+    "unexpected authenticated RPC grant or duplicate function name");
+});
+
+test("research SQL does not assign new permissions to VDC roles", () => {
+  assert.doesNotMatch(compact(schema), /insert\s+into\s+public\.role_permissions/);
+  assert.doesNotMatch(compact(rpc), /insert\s+into\s+public\.role_permissions/);
+});
+
+test("sensitive reads require a purpose and append an access event", () => {
+  const sql = compact(rpc);
+  const start = sql.indexOf("create or replace function public.research_read_sensitive_response");
+  assert.notEqual(start, -1);
+  const end = sql.indexOf("as $function$", start);
+  const next = sql.indexOf("$function$;", end);
+  const body = sql.slice(end, next);
+  assert.match(body, /access_purpose_required/);
+  assert.match(body, /insert into public\.research_access_events/);
+  assert.match(body, /view_restricted_research/);
+});
+
+test("aggregate snapshot RPC accepts supplied cells and does not calculate them from raw responses", () => {
+  const sql = compact(rpc);
+  const start = sql.indexOf("create or replace function public.research_create_aggregate_snapshot");
+  assert.notEqual(start, -1);
+  const end = sql.indexOf("$function$;", start);
+  assert.notEqual(end, -1);
+  const body = sql.slice(start, end);
+  assert.match(body, /p_aggregate_data jsonb/);
+  assert.doesNotMatch(body, /from public\.research_responses/);
+});
+
+test("question eligibility ledger is tenant-scoped, RLS-protected and excludes sensitive answers", () => {
+  const sql = compact(eligibility);
+  assert.match(sql, /create table public\.research_question_exposures/);
+  assert.match(sql, /alter table public\.research_question_exposures enable row level security/);
+  assert.match(sql, /foreign key \(interview_id, vdc_id\)/);
+  assert.match(sql, /foreign key \(question_id, vdc_id, questionnaire_version_id\)/);
+  assert.match(sql, /not q\.is_sensitive/);
+  assert.doesNotMatch(sql, /from public\.research_sensitive_responses/);
+  assert.match(sql, /revoke all on public\.research_question_exposures from public, anon, authenticated/);
+  assert.match(sql, /revoke execute on function public\.research_capture_question_eligibility\(uuid,integer\) from public, anon, authenticated/);
+  assert.match(sql, /security definer/);
+  assert.match(sql, /set search_path = ''/);
+});
+
+test("interview submission records eligibility for the exact next revision", () => {
+  const sql = compact(rpc);
+  const start = sql.indexOf("create or replace function public.research_submit_interview");
+  const end = sql.indexOf("$function$;", start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const body = sql.slice(start, end);
+  assert.match(body, /research_capture_question_eligibility\( v_interview\.id,v_interview\.revision_number\+1 \)/);
+  assert.ok(body.indexOf("research_capture_question_eligibility") < body.indexOf("update public.research_interviews"));
+});
+
+test("automatic calculator is verified-only, version-scoped and excludes sensitive/free-text values", () => {
+  const sql = compact(calculator);
+  assert.match(sql, /create or replace function public\.research_calculate_aggregate_snapshot/);
+  assert.match(sql, /security definer/);
+  assert.match(sql, /set search_path = ''/);
+  assert.match(sql, /has_vdc_permission\('manage_research'/);
+  assert.match(sql, /i\.status='verified'/);
+  assert.match(sql, /e\.interview_revision_number=i\.revision_number/);
+  assert.match(sql, /e\.eligibility_status='eligible'/);
+  assert.match(sql, /not q\.is_sensitive/);
+  assert.doesNotMatch(sql, /research_sensitive_responses/);
+  assert.match(sql, /research_create_aggregate_snapshot/);
+  assert.match(sql, /source_data_fingerprint/);
+  assert.match(sql, /md5\(coalesce\(string_agg/);
+  assert.match(sql, /revoke execute on function public\.research_calculate_aggregate_snapshot/);
+  assert.match(sql, /grant execute on function public\.research_calculate_aggregate_snapshot[^;]*to authenticated/);
+  assert.doesNotMatch(sql, /grant execute on function public\.research_calculate_aggregate_snapshot[^;]*to anon/);
+});
+
+test("offline response batch ledger stores the expected revision used by its RPC", () => {
+  const sql = compact(schema);
+  assert.match(sql, /create table public\.research_response_batches\s*\([\s\S]*?expected_revision integer not null check \(expected_revision >= 0\)/);
+  assert.match(compact(rpc), /expected_revision/);
+});
+
+test("offline response batch fingerprint constraint validates a 32-character hexadecimal MD5", () => {
+  const sql = compact(schema);
+  const expected = "payload_fingerprint text not null check (" +
+    "length(payload_fingerprint)=32 and payload_fingerprint !~ " + "'[^a-f0-9]'" + ")";
+  assert.ok(sql.includes(expected));
+});
+
+test("respondent privacy lifecycle supports withdrawal, scheduled retention and anonymisation", () => {
+  const sql = compact(rpc);
+  for (const name of [
+    "research_withdraw_respondent_consent",
+    "research_schedule_respondent_retention",
+    "research_anonymise_expired_respondent"
+  ]) {
+    assert.ok(sql.includes("create or replace function public." + name + "("),
+      `missing privacy lifecycle RPC ${name}`);
+    assert.ok(sql.includes("revoke execute on function public." + name + "("),
+      `missing PUBLIC/anon revoke for ${name}`);
+    assert.ok(sql.includes("grant execute on function public." + name + "("),
+      `missing authenticated grant for ${name}`);
+  }
+  const withdrawal = sql.slice(
+    sql.indexOf("create or replace function public.research_withdraw_respondent_consent"),
+    sql.indexOf("create or replace function public.research_schedule_respondent_retention")
+  );
+  assert.match(withdrawal, /consent_withdrawn_at/);
+  assert.match(withdrawal, /delete from public\.research_responses/);
+  assert.match(withdrawal, /delete from public\.research_sensitive_responses/);
+  assert.match(withdrawal, /consent_withdrawal/);
+  const createIdentity = sql.slice(
+    sql.indexOf("create or replace function public.research_create_private_respondent"),
+    sql.indexOf("create or replace function public.research_read_private_respondent")
+  );
+  assert.match(createIdentity, /consent_questionnaire_version_id/);
+  assert.match(createIdentity, /consent_text_snapshot/);
+  assert.match(createIdentity, /consent_text_must_match_published_study_questionnaire/);
+  const anonymise = sql.slice(
+    sql.indexOf("create or replace function public.research_anonymise_expired_respondent"),
+    sql.indexOf("-- validate response json")
+  );
+  assert.match(anonymise, /retention_review_at/);
+  assert.match(anonymise, /identity_anonymisation/);
+  assert.match(anonymise, /gen_random_uuid\(\)/);
+});
+
+
+test("study management uses permission-gated RPCs, published instruments and append-only history", () => {
+  const sql = compact(studyManagement);
+  for (const name of [
+    "research_list_studies",
+    "research_create_study",
+    "research_update_study",
+    "research_attach_study_instrument",
+    "research_transition_study"
+  ]) {
+    assert.ok(sql.includes("create or replace function public." + name + "("), `missing study RPC ${name}`);
+    assert.ok(sql.includes("revoke all on function public." + name + "("), `missing revoke for ${name}`);
+    assert.ok(sql.includes("grant execute on function public." + name + "("), `missing authenticated grant for ${name}`);
+  }
+  assert.match(sql, /security definer/);
+  assert.match(sql, /set search_path = ''/);
+  assert.match(sql, /has_vdc_permission\('manage_research'/);
+  assert.match(sql, /qv\.status='published'/);
+  assert.match(sql, /study_requires_published_instrument/);
+  assert.match(sql, /study_must_be_draft_or_paused_to_edit/);
+  assert.match(sql, /research_study_events_immutable/);
+  assert.match(sql, /revoke insert,update,delete on public\.research_studies from authenticated/);
+  assert.match(sql, /revoke insert,update,delete on public\.research_study_instruments from authenticated/);
+  assert.match(sql, /research_study_events/);
+});
+
+
+test("statistics review RPCs enforce VDC scope and hide drafts from aggregate-only viewers", () => {
+  const sql = compact(statisticsReview);
+  for (const name of ["research_list_aggregate_snapshots","research_list_snapshot_events"]) {
+    assert.ok(sql.includes("create or replace function public." + name + "("), `missing statistics review RPC ${name}`);
+    assert.ok(sql.includes("revoke all on function public." + name + "("), `missing revoke for ${name}`);
+    assert.ok(sql.includes("grant execute on function public." + name + "("), `missing authenticated grant for ${name}`);
+  }
+  assert.match(sql, /security definer/);
+  assert.match(sql, /set search_path = ''/);
+  assert.match(sql, /has_vdc_permission\('view_research_aggregates'/);
+  assert.match(sql, /s\.status in \('approved','published'\)/);
+  assert.match(sql, /s\.vdc_id=p_vdc_id/);
+  assert.match(sql, /aggregate_snapshot_read_not_authorised/);
+  assert.match(sql, /snapshot_event_read_not_authorised/);
+  assert.match(sql, /p_limit>100/);
+});
+
+
+test("aggregate publication fails closed until approved disclosure policy and independent enforcement review exist", () => {
+  const sql = compact(publicationGate);
+  assert.match(sql, /create schema if not exists research_private/);
+  assert.match(sql, /create table if not exists research_private\.disclosure_publication_policies/);
+  assert.match(sql, /publication_enabled boolean not null default false/);
+  assert.match(sql, /approval_document_sha256/);
+  assert.match(sql, /enforcement_verified_by/);
+  assert.match(sql, /approved_by <> enforcement_verified_by/);
+  assert.match(sql, /revoke all on schema research_private from public, anon, authenticated/);
+  assert.match(sql, /revoke all on research_private\.disclosure_publication_policies from public, anon, authenticated/);
+  assert.match(sql, /security definer set search_path = ''/);
+  assert.match(sql, /disclosure_publication_policy_not_approved/);
+  assert.match(sql, /before insert or update on public\.research_aggregate_snapshots/);
+  assert.doesNotMatch(sql, /grant .*research_private/i);
+});

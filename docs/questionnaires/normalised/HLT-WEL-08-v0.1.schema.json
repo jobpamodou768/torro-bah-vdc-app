@@ -1,0 +1,1558 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "HLT-WEL-08",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/08-health-welfare-v0.1.md",
+  "source_registry_version": "0.1",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "sensitivity": "high",
+  "default_policy": "locked_until_necessity_privacy_legal_ethics_security_and_formal_vdc_approval",
+  "collection_unit": "Adult community respondent reporting general service access and community priorities; optional separately authorised adult provider representative",
+  "respondent_eligibility": {
+    "adult_only": true,
+    "minimum_age": 18,
+    "no_direct_minor_interviews": true,
+    "no_recruitment_by_suspected_condition_or_welfare_need": true,
+    "no_patient_or_welfare_case_rosters": true,
+    "no_proxy_child_health_information": true
+  },
+  "answer_states": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Respondent eligibility and consent",
+      "enabled_by_default": false,
+      "gate": "adult_eligibility_and_consent_only"
+    },
+    {
+      "code": "B",
+      "title": "General health-service access",
+      "enabled_by_default": false,
+      "gate": "all_sensitivity_release_gates_pass"
+    },
+    {
+      "code": "C",
+      "title": "General welfare-support access",
+      "enabled_by_default": false,
+      "gate": "all_sensitivity_release_gates_pass"
+    },
+    {
+      "code": "D",
+      "title": "Community service improvement priorities",
+      "enabled_by_default": false,
+      "gate": "all_sensitivity_release_gates_pass"
+    },
+    {
+      "code": "E",
+      "title": "Optional provider key-informant schedule",
+      "enabled_by_default": false,
+      "gate": "separate_provider_permission_and_vdc_approval"
+    },
+    {
+      "code": "F",
+      "title": "Enumerator safety and completion",
+      "enabled_by_default": false,
+      "gate": "enumerator_administered_mode"
+    }
+  ],
+  "items": [
+    {
+      "id": "HLT-01",
+      "source_item_id": "HLT-01",
+      "label": "Respondent eligibility and consent",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "none",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-01.a",
+          "source_item_id": "HLT-01",
+          "label": "Are you 18 years or older, and have you received the approved explanation and voluntarily agreed to participate?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "adult_and_consented",
+              "label": "Adult and consented"
+            },
+            {
+              "value": "not_eligible",
+              "label": "Not eligible"
+            },
+            {
+              "value": "declined",
+              "label": "Declined"
+            }
+          ],
+          "gate_only": true,
+          "substantive_payload_on_decline": false,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-01",
+            "source_label": "Respondent eligibility and consent",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "HLT-01.a",
+            "child_label": "Are you 18 years or older, and have you received the approved explanation and voluntarily agreed to participate?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-01",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "persisted_as_answer": false,
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "HLT-02",
+      "source_item_id": "HLT-02",
+      "label": "General health-service access",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-02.a",
+          "source_item_id": "HLT-02",
+          "label": "During the stated reference period, how easy or difficult was it for people in your community to reach a health service when they needed one?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "usually_easy",
+              "label": "Usually easy"
+            },
+            {
+              "value": "sometimes_difficult",
+              "label": "Sometimes difficult"
+            },
+            {
+              "value": "often_difficult",
+              "label": "Often difficult"
+            },
+            {
+              "value": "service_not_known_or_not_available",
+              "label": "Service not known or not available"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "Prefer not to answer"
+            }
+          ],
+          "perception_not_clinical_quality": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-02",
+            "source_label": "General health-service access",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HLT-02.a",
+            "child_label": "During the stated reference period, how easy or difficult was it for people in your community to reach a health service when they needed one?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-02",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "HLT-03",
+      "source_item_id": "HLT-03",
+      "label": "Broad service types",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-03.a",
+          "source_item_id": "HLT-03",
+          "label": "Which types of health service do you understand to be available to people in the community or its usual service area?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "verified_health_authority_broad_service_type_list",
+          "unconfigured_state": "non_renderable",
+          "examples_not_preapproved": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-03",
+            "source_label": "Broad service types",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HLT-03.a",
+            "child_label": "Which types of health service do you understand to be available to people in the community or its usual service area?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-03",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "HLT-04",
+      "source_item_id": "HLT-04",
+      "label": "Main access barriers",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-04.a",
+          "source_item_id": "HLT-04",
+          "label": "What makes it difficult for community members to reach or use health services, if anything?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_health_service_access_barrier_list",
+          "unconfigured_state": "non_renderable",
+          "max_selections": 3,
+          "none_exclusive": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-04",
+            "source_label": "Main access barriers",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HLT-04.a",
+            "child_label": "What makes it difficult for community members to reach or use health services, if anything?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-04",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "HLT-05",
+      "source_item_id": "HLT-05",
+      "label": "Travel time band",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-05.a",
+          "source_item_id": "HLT-05",
+          "label": "In ordinary conditions, approximately how long does it take to reach the main health service people in the community would usually use?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_travel_time_bands_and_transport_basis",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-05",
+            "source_label": "Travel time band",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HLT-05.a",
+            "child_label": "In ordinary conditions, approximately how long does it take to reach the main health service people in the community would usually use?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-05",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "HLT-06",
+      "source_item_id": "HLT-06",
+      "label": "Emergency referral and transport readiness",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-06.a",
+          "source_item_id": "HLT-06",
+          "label": "Does the community have a clear, known way to seek help or arrange transport when an urgent health emergency occurs?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "clear_arrangement_known",
+              "label": "Clear arrangement known"
+            },
+            {
+              "value": "arrangement_exists_but_not_widely_known",
+              "label": "Arrangement exists but is not widely known"
+            },
+            {
+              "value": "no_clear_arrangement_known",
+              "label": "No clear arrangement known"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "Prefer not to answer"
+            }
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-06",
+            "source_label": "Emergency referral and transport readiness",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HLT-06.a",
+            "child_label": "Does the community have a clear, known way to seek help or arrange transport when an urgent health emergency occurs?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        },
+        {
+          "id": "HLT-06.b",
+          "source_item_id": "HLT-06",
+          "label": "What broad improvement would help most?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_emergency_referral_improvement_list",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-06",
+            "source_label": "Emergency referral and transport readiness",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HLT-06.b",
+            "child_label": "What broad improvement would help most?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-06",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "HLT-07",
+      "source_item_id": "HLT-07",
+      "label": "General health information access",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-07.a",
+          "source_item_id": "HLT-07",
+          "label": "How easy is it for adults in the community to obtain understandable, reliable general health information?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "usually_easy",
+              "label": "Usually easy"
+            },
+            {
+              "value": "sometimes_difficult",
+              "label": "Sometimes difficult"
+            },
+            {
+              "value": "often_difficult",
+              "label": "Often difficult"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "Prefer not to answer"
+            }
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-07",
+            "source_label": "General health information access",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HLT-07.a",
+            "child_label": "How easy is it for adults in the community to obtain understandable, reliable general health information?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        },
+        {
+          "id": "HLT-07.b",
+          "source_item_id": "HLT-07",
+          "label": "Which general communication channels are most accessible?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "health_authority_approved_general_information_channels",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-07",
+            "source_label": "General health information access",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HLT-07.b",
+            "child_label": "Which general communication channels are most accessible?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-07",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "HLT-08",
+      "source_item_id": "HLT-08",
+      "label": "Preventive and outreach service awareness",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-08.a",
+          "source_item_id": "HLT-08",
+          "label": "Are you aware of any general preventive-health or outreach information/service activities available to the community?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "Prefer not to answer"
+            }
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-08",
+            "source_label": "Preventive and outreach service awareness",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HLT-08.a",
+            "child_label": "Are you aware of any general preventive-health or outreach information/service activities available to the community?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        },
+        {
+          "id": "HLT-08.b",
+          "source_item_id": "HLT-08",
+          "label": "If yes, identify only the broad activity type.",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "verified_provider_preventive_outreach_activity_list",
+          "unconfigured_state": "non_renderable",
+          "visible_when": {
+            "parent_answer": "yes"
+          },
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-08",
+            "source_label": "Preventive and outreach service awareness",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HLT-08.b",
+            "child_label": "If yes, identify only the broad activity type.",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-08",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "HLT-09",
+      "source_item_id": "HLT-09",
+      "label": "General welfare-support awareness",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-09.a",
+          "source_item_id": "HLT-09",
+          "label": "Do you know where an adult in the community could ask for information about appropriate welfare or social support if needed?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "yes_clear_route_known",
+              "label": "Yes, clear route known"
+            },
+            {
+              "value": "some_information_known",
+              "label": "Some information known"
+            },
+            {
+              "value": "no_route_known",
+              "label": "No route known"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "Prefer not to answer"
+            }
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-09",
+            "source_label": "General welfare-support awareness",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "HLT-09.a",
+            "child_label": "Do you know where an adult in the community could ask for information about appropriate welfare or social support if needed?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-09",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "HLT-10",
+      "source_item_id": "HLT-10",
+      "label": "Community welfare access barriers",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-10.a",
+          "source_item_id": "HLT-10",
+          "label": "What broad barriers may make it difficult for adults to find or access appropriate welfare support?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_community_welfare_access_barrier_list",
+          "unconfigured_state": "non_renderable",
+          "max_selections": 3,
+          "none_exclusive": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-10",
+            "source_label": "Community welfare access barriers",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "HLT-10.a",
+            "child_label": "What broad barriers may make it difficult for adults to find or access appropriate welfare support?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-10",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "HLT-11",
+      "source_item_id": "HLT-11",
+      "label": "Community service improvement priorities",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-11.a",
+          "source_item_id": "HLT-11",
+          "label": "Which improvements would most help the community access health or welfare services?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_health_welfare_service_improvement_list",
+          "unconfigured_state": "non_renderable",
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-11",
+            "source_label": "Community service improvement priorities",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "HLT-11.a",
+            "child_label": "Which improvements would most help the community access health or welfare services?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-11",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "HLT-12",
+      "source_item_id": "HLT-12",
+      "label": "Optional service-provider key-informant schedule",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-12.a",
+          "source_item_id": "HLT-12",
+          "label": "Optional provider key-informant topics",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "enabled": false,
+          "options_source": "separately_authorised_public_provider_information_topics",
+          "unconfigured_state": "non_renderable",
+          "provider_permission_required": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-12",
+            "source_label": "Optional service-provider key-informant schedule",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "HLT-12.a",
+            "child_label": "Optional provider key-informant topics",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-12",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "persisted_as_answer": false,
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "HLT-13",
+      "source_item_id": "HLT-13",
+      "label": "Enumerator safety and completion check",
+      "source_format": "question_section",
+      "section": "F",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "HLT-13.a",
+          "source_item_id": "HLT-13",
+          "label": "Was the interview limited to general service access and community priorities, without collecting personal medical or welfare case details?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "confirmed",
+              "label": "Confirmed"
+            },
+            {
+              "value": "restricted_question_skipped",
+              "label": "Restricted question skipped"
+            },
+            {
+              "value": "sensitive_disclosure_interrupted_and_referred",
+              "label": "Sensitive disclosure interrupted and referred"
+            },
+            {
+              "value": "unable_to_confirm",
+              "label": "Unable to confirm"
+            }
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "highly_restricted_context",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HLT-13",
+            "source_label": "Enumerator safety and completion check",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "HLT-13.a",
+            "child_label": "Was the interview limited to general service access and community priorities, without collecting personal medical or welfare case details?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted_context",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/08-health-welfare-v0.1.md",
+        "source_section_id": "HLT-13",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": true,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "HLT-LOG-001",
+      "when": {
+        "question_id": "HLT-01.a",
+        "operator": "not_equals",
+        "value": "adult_and_consented"
+      },
+      "action": "stop_without_substantive_payload"
+    },
+    {
+      "id": "HLT-LOG-002",
+      "when": {
+        "question_id": "HLT-12",
+        "operator": "always"
+      },
+      "action": "keep_provider_schedule_disabled_until_separate_authorisation"
+    },
+    {
+      "id": "HLT-LOG-003",
+      "when": {
+        "question_id": "HLT-08.a",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "action": "enable_broad_outreach_activity_awareness_only"
+    },
+    {
+      "id": "HLT-LOG-004",
+      "when": {
+        "question_id": "HLT-13.a",
+        "operator": "in",
+        "value": [
+          "sensitive_disclosure_interrupted_and_referred",
+          "unable_to_confirm"
+        ]
+      },
+      "action": "flag_restricted_supervisor_safeguarding_review_without_copying_disclosure"
+    }
+  ],
+  "validation_rules": [
+    {
+      "id": "HLT-VAL-001",
+      "rule": "This instrument is service-access research, not a medical survey, diagnosis, disease surveillance, patient register or welfare eligibility assessment."
+    },
+    {
+      "id": "HLT-VAL-002",
+      "rule": "No diagnoses, symptoms, medical histories, medication, treatment, tests, HIV/STI, sexual/reproductive, mental-health, addiction, pregnancy or disability details."
+    },
+    {
+      "id": "HLT-VAL-003",
+      "rule": "No names, phone numbers, identity numbers, addresses, GPS, patient identifiers, child health details or individual welfare-benefit information."
+    },
+    {
+      "id": "HLT-VAL-004",
+      "rule": "No personal emergency histories; urgent emergency disclosure stops the questionnaire and follows an approved qualified referral procedure."
+    },
+    {
+      "id": "HLT-VAL-005",
+      "rule": "Service-type and outreach lists require verification by relevant health authorities; awareness is not proof of service availability or coverage."
+    },
+    {
+      "id": "HLT-VAL-006",
+      "rule": "Travel-time bands and transport basis require VDC approval; no GPS routes or ambulance-response guarantees."
+    },
+    {
+      "id": "HLT-VAL-007",
+      "rule": "Provider schedule is separate, disabled by default, requires provider permission and may contain only approved public information."
+    },
+    {
+      "id": "HLT-VAL-008",
+      "rule": "No disease prevalence, mortality, treatment success, clinical quality or welfare eligibility statistics may be derived."
+    },
+    {
+      "id": "HLT-VAL-009",
+      "rule": "Perceptions, verified provider facts and service directory records must remain distinguished."
+    },
+    {
+      "id": "HLT-VAL-010",
+      "rule": "Server validates consent, adult eligibility, section gates, approved category versions, role access, immutable instrument version and payload shape."
+    }
+  ],
+  "privacy_controls": {
+    "no_personal_health_data": true,
+    "no_diagnosis_or_symptom_fields": true,
+    "no_patient_or_welfare_case_register": true,
+    "no_child_health_information": true,
+    "no_disability_identification": true,
+    "no_sensitive_identity_linkage": true,
+    "no_private_contact_details": true,
+    "no_free_text_clinical_or_case_notes": true,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false,
+    "strict_role_and_purpose_limited_access": true,
+    "audited_access_required": true,
+    "retention_correction_withdrawal_and_deletion_policy_required": true,
+    "incident_response_and_secure_deletion_required": true,
+    "paper_custody_controls_required": true
+  },
+  "reporting_controls": {
+    "service_access_only": true,
+    "no_disease_or_mortality_rates": true,
+    "no_treatment_outcome_or_quality_claims": true,
+    "no_welfare_eligibility_inference": true,
+    "denominator_and_reference_period_required": true,
+    "perception_vs_verified_provider_fact_label_required": true,
+    "multiple_response_percentages_may_exceed_100": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true,
+    "no_small_group_identification": true
+  },
+  "release_gates": {
+    "necessity_assessment_required": true,
+    "privacy_and_human_rights_impact_assessment_required": true,
+    "applicable_gambian_legal_health_data_and_ethics_review_required": true,
+    "community_and_relevant_authority_consultation_required": true,
+    "approved_data_controller_custodian_and_access_list_required": true,
+    "consent_retention_withdrawal_and_deletion_process_required": true,
+    "disclosure_and_repeated_query_risk_review_required": true,
+    "independent_security_review_required": true,
+    "emergency_and_safeguarding_referral_procedure_required": true,
+    "provider_schedule_separate_permission_required": true,
+    "formal_vdc_approval_of_exact_version_and_each_question_required": true,
+    "fieldwork_authorised": false
+  },
+  "collection_units": [
+    "Adult community respondent reporting general service access and community priorities; optional separately authorised adult provider representative"
+  ],
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "adult_only": true,
+      "minimum_age": 18,
+      "no_direct_minor_interviews": true,
+      "no_recruitment_by_suspected_condition_or_welfare_need": true,
+      "no_patient_or_welfare_case_rosters": true,
+      "no_proxy_child_health_information": true
+    },
+    "consent_requirement": "not_explicitly_declared",
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true,
+    "candidate_consent_gate_source_ids": [
+      "HLT-01",
+      "HLT-01.a"
+    ],
+    "candidate_authority_gate_source_ids": [],
+    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation",
+    "sharing_authority_states": [],
+    "sharing_authority_state_source": "not_used_in_source"
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_available_from_source"
+    ],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
+    "evidence_states": [
+      "respondent_reported",
+      "administrative_record_supported",
+      "financial_record_supported",
+      "directly_observed",
+      "technically_assessed",
+      "independently_evaluated",
+      "unverified",
+      "conflicting_evidence",
+      "not_assessed"
+    ],
+    "dimensions_not_defined_in_source": [
+      "interview_lifecycle_states",
+      "evidence_states",
+      "logic_eligibility_states",
+      "data_quality_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version"
+    ],
+    "state_sources": {
+      "question_answer_states": "instrument_schema",
+      "interview_lifecycle_states": "shared_contract_default_pending_instrument_review",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "shared_contract_default_pending_instrument_review",
+      "data_quality_states": "shared_contract_default"
+    },
+    "reclassified_source_states": []
+  },
+  "logic_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 4,
+    "representation": "structured_condition_objects",
+    "review_status": "pending_canonical_rule_normalisation",
+    "reference_audit_status": "source_item_references_checked_no_unresolved_item_ids",
+    "unresolved_source_item_references": [],
+    "reason": "Draft rule objects have not yet been normalised against the approved canonical operator set, dependency graph and server-side execution contract."
+  },
+  "source_answer_states_legacy": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ],
+  "answer_states_semantics": "canonical_question_answer_states_only",
+  "rendering_enabled": false,
+  "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
+  "fieldwork_authorised": false,
+  "validation_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 10,
+    "representation": "prose_validation_requirements",
+    "review_status": "pending_canonical_validation_normalisation",
+    "server_side_enforcement_enabled": false,
+    "reason": "Draft validation notes and legacy mappings are not executable validators; field-level types, constraints, stable error codes and server-side enforcement require separate technical review."
+  }
+}

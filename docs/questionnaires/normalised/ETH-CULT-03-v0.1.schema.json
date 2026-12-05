@@ -1,0 +1,1547 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "ETH-CULT-03",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+  "source_registry_version": "0.1",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "unit_of_collection": "Voluntary adult individual self-identification; only protected aggregates if separately approved",
+  "respondent_eligibility": {
+    "adult_only": true,
+    "minimum_age": 18,
+    "self_report_only": true,
+    "no_proxy_identity_assignment": true,
+    "no_observation_or_inference": true,
+    "consent_required": true
+  },
+  "definitions": {
+    "ethnic_identity": "Respondent's own voluntary self-description; never inferred or assigned.",
+    "cultural_participation": "Voluntary participation; must not be used as a proxy for identity.",
+    "language_access": "Service-access preference, not identity; separate storage preferred."
+  },
+  "answer_states": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ],
+  "interview_lifecycle_states": [
+    "not_started",
+    "consent_pending",
+    "consent_declined",
+    "in_progress",
+    "paused",
+    "withdrawal_requested",
+    "withdrawn",
+    "submitted",
+    "returned_for_correction",
+    "under_review",
+    "verified",
+    "approved",
+    "rejected",
+    "closed"
+  ],
+  "evidence_statuses": [
+    "respondent_reported",
+    "administrative_record_supported",
+    "directly_observed",
+    "unverified",
+    "conflicting_evidence",
+    "not_assessed"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Approval, eligibility and consent gate",
+      "enabled_by_default": true
+    },
+    {
+      "code": "B",
+      "title": "Voluntary self-identification",
+      "enabled_by_default": false,
+      "gate": "eth_identity_collection_approved",
+      "gate_reason": "High-sensitivity identity data; requires all legal, privacy, consultation, purpose and formal approval preconditions."
+    },
+    {
+      "code": "C",
+      "title": "Cultural participation (separate from identity)",
+      "enabled_by_default": false,
+      "gate": "cultural_participation_purpose_approved",
+      "gate_reason": "Separate necessity and approval; never infer identity."
+    },
+    {
+      "code": "D",
+      "title": "Language access (separate from identity)",
+      "enabled_by_default": false,
+      "gate": "language_access_separate_instrument_approved",
+      "gate_reason": "Prefer a separate less-sensitive service-access instrument."
+    },
+    {
+      "code": "E",
+      "title": "Respondent control and completion",
+      "enabled_by_default": true
+    }
+  ],
+  "items": [
+    {
+      "id": "ETH-A01",
+      "source_item_id": "ETH-A01",
+      "label": "Approved study, VDC, instrument version and approval reference",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "none",
+      "required": true,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "system_metadata",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "record_kind": "system_metadata",
+      "persisted_as_answer": false,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-A02",
+      "source_item_id": "ETH-A02",
+      "label": "Has the specific purpose and necessity for collecting this sensitive information been approved?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "none",
+      "required": true,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "policy_gate",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "record_kind": "policy_gate",
+      "persisted_as_answer": false,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-A03",
+      "source_item_id": "ETH-A03",
+      "label": "Has the privacy and human-rights impact assessment been approved?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "none",
+      "required": true,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "policy_gate",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "record_kind": "policy_gate",
+      "persisted_as_answer": false,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-A04",
+      "source_item_id": "ETH-A04",
+      "label": "Is the respondent an adult aged 18 or older answering for themselves?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "respondent_eligibility",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "boolean_choice",
+        "allowed_values": [
+          "yes",
+          "no"
+        ]
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-A05",
+      "source_item_id": "ETH-A05",
+      "label": "Has the respondent been told that participation is voluntary, refusal has no penalty and the answer will not affect access to VDC services?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "consent_comprehension",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "boolean_choice",
+        "allowed_values": [
+          "yes",
+          "no"
+        ]
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-A06",
+      "source_item_id": "ETH-A06",
+      "label": "Has the respondent been told who can access the information, how long it is retained and the limits of confidentiality?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "consent_comprehension",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "boolean_choice",
+        "allowed_values": [
+          "yes",
+          "no"
+        ]
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-A07",
+      "source_item_id": "ETH-A07",
+      "label": "Does the respondent freely consent to this optional sensitive-data questionnaire?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "consent",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "boolean_choice",
+        "allowed_values": [
+          "yes",
+          "no"
+        ]
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-A08",
+      "source_item_id": "ETH-A08",
+      "label": "Does the respondent wish to continue with the identity question?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "optional_section_choice",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "boolean_choice",
+        "allowed_values": [
+          "yes",
+          "no"
+        ]
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-B01",
+      "source_item_id": "ETH-B01",
+      "label": "How, if at all, would you describe your own ethnic identity?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "sensitive_self_identification",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "options_status": "pending_vdc_category_approval",
+      "options_source": "versioned_vdc_approved_ethnic_category_list",
+      "unconfigured_state": "non_renderable",
+      "validation": {
+        "type": "approved_option_membership",
+        "requires_option_list_version": true,
+        "free_text_disabled": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-B02",
+      "source_item_id": "ETH-B02",
+      "label": "Would you describe yourself using more than one ethnic identity?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "sensitive_self_identification",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "visible_when": {
+        "question_id": "ETH-B01",
+        "operator": "is_answered"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-B03",
+      "source_item_id": "ETH-B03",
+      "label": "If you selected more than one identity, may the approved system record each selected category separately for protected aggregate analysis?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "separate_data_consent",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "visible_when": {
+        "all": [
+          {
+            "question_id": "ETH-B02",
+            "operator": "equals",
+            "value": "yes"
+          },
+          {
+            "question_id": "ETH-B01",
+            "operator": "is_answered"
+          }
+        ]
+      },
+      "validation": {
+        "type": "separate_optional_consent",
+        "no_means_no_category_level_payload": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-B04",
+      "source_item_id": "ETH-B04",
+      "label": "Would you like to provide a cultural identity description beyond the approved categories?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "approved_coded_route",
+          "label": "Yes, but only through an approved coded response route"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "sensitive_optional",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "coded_route_only",
+        "free_text_enabled": false
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-B05",
+      "source_item_id": "ETH-B05",
+      "label": "Does the approved category list adequately allow you to describe your identity?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "instrument_quality",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-C01",
+      "source_item_id": "ETH-C01",
+      "label": "During the approved reference period, did you voluntarily take part in any community cultural activity or event?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "cultural_participation",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "options_status": "configured_from_source",
+      "options_source": null,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-C02",
+      "source_item_id": "ETH-C02",
+      "label": "Which broad types of cultural activity did you choose to take part in?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "cultural_participation",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "options_status": "pending_vdc_category_approval",
+      "options_source": "versioned_vdc_approved_cultural_activity_categories",
+      "unconfigured_state": "non_renderable",
+      "visible_when": {
+        "question_id": "ETH-C01",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "validation": {
+        "type": "approved_option_membership",
+        "none_and_refusal_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-C03",
+      "source_item_id": "ETH-C03",
+      "label": "Would improved access to cultural information or community events be useful?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "service_access",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "options_status": "configured_from_source",
+      "options_source": null,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-C04",
+      "source_item_id": "ETH-C04",
+      "label": "Which communication format would be most accessible?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "service_access",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "options_status": "pending_vdc_category_approval",
+      "options_source": "versioned_vdc_approved_communication_format_options",
+      "unconfigured_state": "non_renderable",
+      "validation": {
+        "type": "approved_option_membership"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-D01",
+      "source_item_id": "ETH-D01",
+      "label": "Would you prefer important VDC information in a language other than the current default?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "language_access",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "options_status": "configured_from_source",
+      "options_source": null,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-D02",
+      "source_item_id": "ETH-D02",
+      "label": "Which approved language would you prefer for receiving VDC information?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "language_access",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "options_status": "pending_vdc_category_approval",
+      "options_source": "versioned_vdc_approved_language_list",
+      "unconfigured_state": "non_renderable",
+      "visible_when": {
+        "question_id": "ETH-D01",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-D03",
+      "source_item_id": "ETH-D03",
+      "label": "Would an audio explanation or translated printed information improve access?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "audio",
+          "label": "Audio"
+        },
+        {
+          "value": "translated_print",
+          "label": "Translated print"
+        },
+        {
+          "value": "both",
+          "label": "Both"
+        },
+        {
+          "value": "neither",
+          "label": "Neither"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "language_access",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-E01",
+      "source_item_id": "ETH-E01",
+      "label": "Does the respondent wish to withdraw any identity answer before submission?",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "respondent_control",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "withdraw_unsent_identity_payload",
+        "yes_removes_identity_payload": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-E02",
+      "source_item_id": "ETH-E02",
+      "label": "Has the respondent been reminded that they may stop without penalty?",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "enumerator_control",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "boolean_choice",
+        "allowed_values": [
+          "yes",
+          "no"
+        ]
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-E03",
+      "source_item_id": "ETH-E03",
+      "label": "Enumerator confirms that no identity was inferred, assigned or guessed",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "enumerator_attestation",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "attestation_must_be_yes_to_submit",
+        "failure_action": "block_submission"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-E04",
+      "source_item_id": "ETH-E04",
+      "label": "Enumerator confirms that no names, lineage details, political or religious views, contact details or exact locations were collected",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "enumerator_attestation",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "attestation_must_be_yes_to_submit",
+        "failure_action": "block_submission"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ETH-E05",
+      "source_item_id": "ETH-E05",
+      "label": "Interview completion state",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "none",
+      "required": true,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "system_workflow",
+      "access_class": "research_sensitive_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [],
+      "source_provenance": {
+        "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+        "registry_label_exact": true
+      },
+      "record_kind": "system_workflow",
+      "persisted_as_answer": false,
+      "system_values": [
+        "completed_with_voluntary_answer",
+        "completed_with_identity_declined",
+        "stopped",
+        "incomplete"
+      ],
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "ETH-LOG-001",
+      "when": {
+        "question_id": "ETH-A02",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "block_instrument_before_render"
+    },
+    {
+      "id": "ETH-LOG-002",
+      "when": {
+        "question_id": "ETH-A03",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "block_instrument_before_render"
+    },
+    {
+      "id": "ETH-LOG-003",
+      "when": {
+        "question_id": "ETH-A04",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "stop_without_substantive_payload"
+    },
+    {
+      "id": "ETH-LOG-004",
+      "when": {
+        "question_id": "ETH-A05",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "stop_without_substantive_payload"
+    },
+    {
+      "id": "ETH-LOG-005",
+      "when": {
+        "question_id": "ETH-A06",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "offer_respectful_stop"
+    },
+    {
+      "id": "ETH-LOG-006",
+      "when": {
+        "question_id": "ETH-A07",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "consent_declined_stop_and_do_not_persist_substantive_payload"
+    },
+    {
+      "id": "ETH-LOG-007",
+      "when": {
+        "question_id": "ETH-A08",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "skip_identity_and_cultural_participation_sections"
+    },
+    {
+      "id": "ETH-LOG-008",
+      "when": {
+        "question_id": "ETH-B03",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "do_not_store_category_level_identity_payload"
+    },
+    {
+      "id": "ETH-LOG-009",
+      "when": {
+        "question_id": "ETH-E01",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "action": "remove_unsent_identity_payload_before_submission"
+    },
+    {
+      "id": "ETH-LOG-010",
+      "when": {
+        "question_id": "ETH-E03",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "block_submission"
+    },
+    {
+      "id": "ETH-LOG-011",
+      "when": {
+        "question_id": "ETH-E04",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "block_submission"
+    },
+    {
+      "id": "ETH-LOG-012",
+      "when": {
+        "question_id": "ETH-C01",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "skip_ETH-C02"
+    },
+    {
+      "id": "ETH-LOG-013",
+      "when": {
+        "question_id": "ETH-D01",
+        "operator": "not_equals",
+        "value": "yes"
+      },
+      "action": "skip_ETH-D02"
+    }
+  ],
+  "validation_rules": [
+    {
+      "id": "ETH-VAL-001",
+      "rule": "All mandatory approval, necessity, privacy and human-rights gates must pass server-side before any instrument item is rendered."
+    },
+    {
+      "id": "ETH-VAL-002",
+      "rule": "Only an adult respondent may provide their own voluntary self-identification; no proxy, enumerator inference or observation."
+    },
+    {
+      "id": "ETH-VAL-003",
+      "rule": "Consent refusal prevents persistence of all substantive answer payload."
+    },
+    {
+      "id": "ETH-VAL-004",
+      "rule": "Ethnic category options and all category-list versions remain unconfigured and non-renderable until formally approved."
+    },
+    {
+      "id": "ETH-VAL-005",
+      "rule": "Multiple identities are enabled only when the approved methodology and category-list version explicitly permit them."
+    },
+    {
+      "id": "ETH-VAL-006",
+      "rule": "Cultural participation and language access are independent of identity and cannot populate or validate identity answers."
+    },
+    {
+      "id": "ETH-VAL-007",
+      "rule": "No free text, names, lineage, contact details, exact addresses, GPS, photographs, political views or religious beliefs."
+    },
+    {
+      "id": "ETH-VAL-008",
+      "rule": "No small-zone cross-tabulation or publication without disclosure and repeated-query review."
+    },
+    {
+      "id": "ETH-VAL-009",
+      "rule": "Server validates approval gates, consent, respondent eligibility, section gates, option-list version, conditional logic, immutable instrument version and payload shape."
+    },
+    {
+      "id": "ETH-VAL-010",
+      "rule": "Audit evidence must not copy sensitive answer values; withdrawals and corrections follow an approved deletion process."
+    }
+  ],
+  "privacy_controls": {
+    "data_class": "highly_restricted_sensitive_community_information",
+    "default_collection": "disabled",
+    "no_names": true,
+    "no_phone_numbers": true,
+    "no_identity_numbers": true,
+    "no_exact_addresses": true,
+    "no_gps": true,
+    "no_photographs": true,
+    "no_lineage_or_ancestry_narratives": true,
+    "no_political_or_religious_data": true,
+    "no_identity_inference": true,
+    "free_text_default": false,
+    "logical_separation_from_membership_and_household_records": true,
+    "no_cross_instrument_linkage_without_separate_necessity_and_privacy_approval": true,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false,
+    "logs_analytics_crash_reports_and_support_exports_must_exclude_answer_values": true,
+    "strict_least_privilege_and_access_logging_required": true,
+    "retention_and_deletion_schedule_required": true,
+    "incident_triggers_immediate_suspension": true
+  },
+  "reporting_controls": {
+    "aggregate_only_if_separately_approved": true,
+    "no_individual_profiles": true,
+    "no_group_rankings": true,
+    "no_small_group_or_geographic_breakdowns": true,
+    "disclosure_review_required": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true,
+    "language_access_separate_from_identity": true
+  },
+  "release_gates": {
+    "specific_time_limited_purpose_and_necessity_assessment": true,
+    "privacy_and_human_rights_impact_assessment": true,
+    "qualified_legal_and_ethics_review": true,
+    "affected_community_consultation": true,
+    "voluntary_informed_consent": true,
+    "formally_approved_versioned_category_list": true,
+    "prohibition_on_individual_decisions_and_third_party_browsing": true,
+    "independent_security_and_disclosure_review": true,
+    "retention_deletion_and_incident_response_plan": true,
+    "formal_authority_approval": true,
+    "vdc_approval_required": true,
+    "technical_security_review_required": true,
+    "fieldwork_authorised": false
+  },
+  "collection_units": [
+    "Voluntary adult individual self-identification; only protected aggregates if separately approved"
+  ],
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "adult_only": true,
+      "minimum_age": 18,
+      "self_report_only": true,
+      "no_proxy_identity_assignment": true,
+      "no_observation_or_inference": true,
+      "consent_required": true
+    },
+    "consent_requirement": true,
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true,
+    "candidate_consent_gate_source_ids": [
+      "ETH-A05",
+      "ETH-A07",
+      "ETH-C01"
+    ],
+    "candidate_authority_gate_source_ids": [],
+    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation",
+    "sharing_authority_states": [],
+    "sharing_authority_state_source": "not_used_in_source"
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_available_from_source"
+    ],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
+    "evidence_states": [
+      "respondent_reported",
+      "administrative_record_supported",
+      "directly_observed",
+      "unverified",
+      "conflicting_evidence",
+      "not_assessed"
+    ],
+    "dimensions_not_defined_in_source": [
+      "logic_eligibility_states",
+      "data_quality_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version"
+    ],
+    "state_sources": {
+      "question_answer_states": "instrument_schema",
+      "interview_lifecycle_states": "instrument_schema",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "instrument_schema",
+      "data_quality_states": "shared_contract_default"
+    },
+    "reclassified_source_states": []
+  },
+  "logic_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 13,
+    "representation": "structured_condition_objects",
+    "review_status": "pending_canonical_rule_normalisation",
+    "reference_audit_status": "source_item_references_checked_no_unresolved_item_ids",
+    "unresolved_source_item_references": [],
+    "reason": "Draft rule objects have not yet been normalised against the approved canonical operator set, dependency graph and server-side execution contract."
+  },
+  "source_answer_states_legacy": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ],
+  "answer_states_semantics": "canonical_question_answer_states_only",
+  "rendering_enabled": false,
+  "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
+  "fieldwork_authorised": false,
+  "validation_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 10,
+    "representation": "prose_validation_requirements",
+    "review_status": "pending_canonical_validation_normalisation",
+    "server_side_enforcement_enabled": false,
+    "reason": "Draft validation notes and legacy mappings are not executable validators; field-level types, constraints, stable error codes and server-side enforcement require separate technical review."
+  }
+}

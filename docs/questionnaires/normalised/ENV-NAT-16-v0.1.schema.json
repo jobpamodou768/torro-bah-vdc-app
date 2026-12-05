@@ -1,0 +1,2260 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "ENV-NAT-16",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "sensitivity": "environmental_observation_and_sensitive_location_risk",
+  "collection_units": [
+    "voluntary_adult_community_respondent_perception",
+    "authorised_community_observation",
+    "separately_authorised_programme_or_institution_summary",
+    "competent_technical_evidence_reference"
+  ],
+  "respondent_eligibility": {
+    "minimum_age": 18,
+    "adult_respondent_scope_requires_vdc_approval": true,
+    "consent_required": true,
+    "no_direct_minor_interviews": true,
+    "no_proxy_personal_circumstance_reporting": true,
+    "authorised_observer_mandate_required": true,
+    "key_informant_authority_required": true,
+    "stop_if_eligibility_authority_or_safety_uncertain": true
+  },
+  "pathways": [
+    {
+      "id": "adult_community_respondent",
+      "scope": "adult perceptions and own observations only",
+      "consent_required": true,
+      "separate_evidence_class": true
+    },
+    {
+      "id": "authorised_community_observation",
+      "scope": "approved observer's direct authorised observations",
+      "mandate_required": true,
+      "evidence_source_and_authority_required": true,
+      "separate_evidence_class": true
+    },
+    {
+      "id": "programme_or_institution_summary",
+      "scope": "non-personal aggregate programme/institution facts only",
+      "authority_required": true,
+      "separate_evidence_class": true
+    },
+    {
+      "id": "technical_evidence_reference",
+      "scope": "reference to competent technical report without converting questionnaire into technical validation",
+      "source_method_date_and_responsible_body_required": true,
+      "separate_evidence_class": true
+    }
+  ],
+  "answer_states": [
+    "answered",
+    "not_known",
+    "not_observed",
+    "prefer_not_to_answer",
+    "not_applicable"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Respondent pathway, eligibility and consent",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "B",
+      "title": "Environmental features and resource use",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "C",
+      "title": "Environmental change, weather and local effects",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "D",
+      "title": "Hazards, conservation and resource-management awareness",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "E",
+      "title": "Consultation, priorities and suggestions",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    }
+  ],
+  "items": [
+    {
+      "id": "ENV-01",
+      "source_item_id": "ENV-01",
+      "label": "Respondent pathway and eligibility",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-01.a",
+          "source_item_id": "ENV-01",
+          "label": "Which approved role best describes how you are providing this information?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-01",
+            "source_label": "Respondent pathway and eligibility",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "ENV-01.a",
+            "child_label": "Which approved role best describes how you are providing this information?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-01",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": true,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-02",
+      "source_item_id": "ENV-02",
+      "label": "Consent",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-02.a",
+          "source_item_id": "ENV-02",
+          "label": "Have you received an explanation of this questionnaire and freely agreed to take part?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-02",
+            "source_label": "Consent",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "ENV-02.a",
+            "child_label": "Have you received an explanation of this questionnaire and freely agreed to take part?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-02",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": true,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-03",
+      "source_item_id": "ENV-03",
+      "label": "Broad environmental features",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-03.a",
+          "source_item_id": "ENV-03",
+          "label": "Which broad types of natural or shared environmental features are present in the area you know?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-03",
+            "source_label": "Broad environmental features",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "ENV-03.a",
+            "child_label": "Which broad types of natural or shared environmental features are present in the area you know?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-03",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-04",
+      "source_item_id": "ENV-04",
+      "label": "Observed environmental change",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-04.a",
+          "source_item_id": "ENV-04",
+          "label": "Compared with the reference period selected by the VDC, have you noticed any change in the local environment?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-04",
+            "source_label": "Observed environmental change",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "ENV-04.a",
+            "child_label": "Compared with the reference period selected by the VDC, have you noticed any change in the local environment?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-04",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-05",
+      "source_item_id": "ENV-05",
+      "label": "Type of change noticed",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-05.a",
+          "source_item_id": "ENV-05",
+          "label": "What broad types of change have you noticed?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-05",
+            "source_label": "Type of change noticed",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "ENV-05.a",
+            "child_label": "What broad types of change have you noticed?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-05",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-06",
+      "source_item_id": "ENV-06",
+      "label": "Natural-resource use and management",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-06.a",
+          "source_item_id": "ENV-06",
+          "label": "Which broad natural resources are important to community livelihoods or shared community activities?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-06",
+            "source_label": "Natural-resource use and management",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "ENV-06.a",
+            "child_label": "Which broad natural resources are important to community livelihoods or shared community activities?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-06",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-07",
+      "source_item_id": "ENV-07",
+      "label": "Tree and woodland pressures",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-07.a",
+          "source_item_id": "ENV-07",
+          "label": "Which broad pressures on trees or woodland have you noticed, if any?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-07",
+            "source_label": "Tree and woodland pressures",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "ENV-07.a",
+            "child_label": "Which broad pressures on trees or woodland have you noticed, if any?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-07",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-08",
+      "source_item_id": "ENV-08",
+      "label": "Household and community energy-resource concerns",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-08.a",
+          "source_item_id": "ENV-08",
+          "label": "Are there community concerns about access to fuel or more sustainable energy options?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-08",
+            "source_label": "Household and community energy-resource concerns",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "ENV-08.a",
+            "child_label": "Are there community concerns about access to fuel or more sustainable energy options?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-08",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-09",
+      "source_item_id": "ENV-09",
+      "label": "Land and soil condition concerns",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-09.a",
+          "source_item_id": "ENV-09",
+          "label": "Which broad land or soil concerns have you noticed in the area?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-09",
+            "source_label": "Land and soil condition concerns",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "ENV-09.a",
+            "child_label": "Which broad land or soil concerns have you noticed in the area?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-09",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-10",
+      "source_item_id": "ENV-10",
+      "label": "Waste and pollution concerns",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-10.a",
+          "source_item_id": "ENV-10",
+          "label": "Which broad environmental cleanliness or waste concerns are present?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-10",
+            "source_label": "Waste and pollution concerns",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "ENV-10.a",
+            "child_label": "Which broad environmental cleanliness or waste concerns are present?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-10",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-11",
+      "source_item_id": "ENV-11",
+      "label": "Wildlife and biodiversity awareness",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-11.a",
+          "source_item_id": "ENV-11",
+          "label": "Are there general concerns about changes in local wildlife or natural habitats?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-11",
+            "source_label": "Wildlife and biodiversity awareness",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "ENV-11.a",
+            "child_label": "Are there general concerns about changes in local wildlife or natural habitats?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-11",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-12",
+      "source_item_id": "ENV-12",
+      "label": "Wetlands and surface-water environmental concerns",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-12.a",
+          "source_item_id": "ENV-12",
+          "label": "Are there broad environmental concerns affecting wetlands or surface-water features?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-12",
+            "source_label": "Wetlands and surface-water environmental concerns",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "ENV-12.a",
+            "child_label": "Are there broad environmental concerns affecting wetlands or surface-water features?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-12",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-13",
+      "source_item_id": "ENV-13",
+      "label": "Weather and seasonal variability",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-13.a",
+          "source_item_id": "ENV-13",
+          "label": "Have you noticed changes in seasonal weather conditions that affect community activities?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-13",
+            "source_label": "Weather and seasonal variability",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "ENV-13.a",
+            "child_label": "Have you noticed changes in seasonal weather conditions that affect community activities?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-13",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-14",
+      "source_item_id": "ENV-14",
+      "label": "Perceived local effects",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-14.a",
+          "source_item_id": "ENV-14",
+          "label": "Which community activities or resources do these perceived seasonal changes affect?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-14",
+            "source_label": "Perceived local effects",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "ENV-14.a",
+            "child_label": "Which community activities or resources do these perceived seasonal changes affect?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-14",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-15",
+      "source_item_id": "ENV-15",
+      "label": "Environmental hazards and preparedness",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-15.a",
+          "source_item_id": "ENV-15",
+          "label": "Which broad environmental events create planning concerns for the community?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-15",
+            "source_label": "Environmental hazards and preparedness",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "ENV-15.a",
+            "child_label": "Which broad environmental events create planning concerns for the community?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-15",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-16",
+      "source_item_id": "ENV-16",
+      "label": "Community conservation activity",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-16.a",
+          "source_item_id": "ENV-16",
+          "label": "Are there community activities intended to protect or restore the local environment?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-16",
+            "source_label": "Community conservation activity",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "ENV-16.a",
+            "child_label": "Are there community activities intended to protect or restore the local environment?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-16",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-17",
+      "source_item_id": "ENV-17",
+      "label": "Resource-management awareness",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-17.a",
+          "source_item_id": "ENV-17",
+          "label": "Are community members generally aware of any locally applicable environmental or resource-management guidance?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-17",
+            "source_label": "Resource-management awareness",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "ENV-17.a",
+            "child_label": "Are community members generally aware of any locally applicable environmental or resource-management guidance?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-17",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-18",
+      "source_item_id": "ENV-18",
+      "label": "Consultation and management priorities",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-18.a",
+          "source_item_id": "ENV-18",
+          "label": "Are community members given suitable opportunities to discuss environmental or natural-resource concerns?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-18",
+            "source_label": "Consultation and management priorities",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "ENV-18.a",
+            "child_label": "Are community members given suitable opportunities to discuss environmental or natural-resource concerns?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-18",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-19",
+      "source_item_id": "ENV-19",
+      "label": "Environmental priorities for the VDC",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-19.a",
+          "source_item_id": "ENV-19",
+          "label": "Which environmental issues should the VDC consider as priorities?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-19",
+            "source_label": "Environmental priorities for the VDC",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "ENV-19.a",
+            "child_label": "Which environmental issues should the VDC consider as priorities?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-19",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "ENV-20",
+      "source_item_id": "ENV-20",
+      "label": "Practical suggestions",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "text",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "ENV-20.a",
+          "source_item_id": "ENV-20",
+          "label": "What practical community action would you recommend?",
+          "response_type": "text",
+          "required": false,
+          "options": [],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "max_length": 500,
+          "moderation_required": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "ENV-20",
+            "source_label": "Practical suggestions",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "ENV-20.a",
+            "child_label": "What practical community action would you recommend?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "not_authorised_to_share",
+              "target_dimension": "sharing_authority_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            },
+            {
+              "state": "withdrawn",
+              "target_dimension": "interview_lifecycle_states"
+            }
+          ],
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+        "source_section_id": "ENV-20",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "not_observed",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "reclassified_source_states": [
+        {
+          "state": "not_assessed",
+          "target_dimension": "evidence_states"
+        },
+        {
+          "state": "not_authorised_to_share",
+          "target_dimension": "sharing_authority_states"
+        },
+        {
+          "state": "missing_collection_error",
+          "target_dimension": "data_quality_states"
+        },
+        {
+          "state": "withdrawn",
+          "target_dimension": "interview_lifecycle_states"
+        }
+      ],
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "ENV-LOG-01",
+      "when": "ENV-01.a is not an approved adult respondent or authorised role",
+      "action": "stop_without_substantive_payload"
+    },
+    {
+      "id": "ENV-LOG-02",
+      "when": "ENV-02.a is not yes/consented",
+      "action": "stop_and_save_no_substantive_answers"
+    },
+    {
+      "id": "ENV-LOG-03",
+      "when": "ENV-04.a indicates no noticeable change, not observed or do not know",
+      "action": "hide_ENV-05_and_require_consistent_answer_state"
+    },
+    {
+      "id": "ENV-LOG-04",
+      "when": "ENV-13.a is not yes",
+      "action": "hide_ENV-14"
+    },
+    {
+      "id": "ENV-LOG-05",
+      "when": "programme or institutional pathway selected",
+      "action": "restrict_to_separate_authorised_aggregate_summary_fields_not_personal_interview_answers"
+    },
+    {
+      "id": "ENV-LOG-06",
+      "when": "sensitive habitat, wildlife or resource location is disclosed",
+      "action": "do_not_record_location_or_identifying_description; follow_approved_escalation_and_deletion_procedure"
+    }
+  ],
+  "evidence_classes": [
+    "adult_respondent_perception",
+    "authorised_direct_observation",
+    "authorised_programme_or_administrative_record",
+    "competent_technical_report_reference",
+    "unverified_report"
+  ],
+  "validation_rules": [
+    "All proposed response categories and locally specific lists are placeholders and remain non-renderable until VDC review, versioning and formal approval.",
+    "Adult respondents only; no direct minor interviews or proxy collection of children's personal circumstances.",
+    "Respondent perceptions, authorised direct observations, programme/administrative records and competent technical reports must remain distinct evidence classes.",
+    "No names of informants, alleged offenders, resource users or families; no personal contact details, exact household addresses or precise GPS coordinates.",
+    "Never record sensitive habitat, threatened wildlife, nesting/breeding site, culturally sensitive resource, suspected illegal extraction or harvesting location details.",
+    "No private-land access details, title or ownership documents, resource-user lists, confidential agency/enforcement records or personal health impact data.",
+    "No allegations or attribution of environmental harm to identifiable persons; do not investigate through this questionnaire.",
+    "No scientific or regulatory conclusions about biodiversity abundance, contamination, water/soil/air safety, climate causation, forecasts, environmental compliance, legal rights, resource ownership or technical hazard.",
+    "Do not collect samples, conduct engineering/flood-risk/land-stability assessments or create household vulnerability profiles.",
+    "Use VDC-approved reference periods, seasons and broad non-sensitive geography; do not compare incompatible periods as equivalent.",
+    "Distinguish zero, none observed, unknown, not applicable, not observed and refusal.",
+    "Contradictory combinations such as no change with selected change types must be blocked unless approved mixed-change logic explicitly permits them.",
+    "No environmental condition score from unvalidated subjective responses; technical reports retain source, date, method and responsible body.",
+    "Programme totals must not be merged with respondent answers; planned outputs are not completed results; event counts are not unique people without source support.",
+    "Minimum-cell, complementary suppression and repeated-query controls apply; no disclosure of sensitive locations or informants.",
+    "Free text is optional, short, moderated and redacted; no names, accusations, personal data, exact sensitive locations or confidential information."
+  ],
+  "privacy_controls": {
+    "no_minor_data": true,
+    "no_proxy_personal_circumstance_reporting": true,
+    "no_personal_identifiers": true,
+    "no_exact_household_addresses_or_gps": true,
+    "no_sensitive_resource_location_storage": true,
+    "no_informant_or_alleged_offender_registers": true,
+    "no_private_land_access_or_title_records": true,
+    "no_resource_user_lists": true,
+    "no_health_impact_data": true,
+    "no_unapproved_photographs_or_media": true,
+    "no_confidential_agency_or_enforcement_records": true,
+    "no_sensitive_location_publication": true,
+    "secure_escalation_and_deletion_procedure_required": true,
+    "role_and_purpose_limited_access": true,
+    "access_audit_required": true,
+    "retention_correction_withdrawal_and_incident_response_required": true,
+    "minimum_cell_complementary_suppression_and_repeated_query_controls": true,
+    "free_text_optional_limited_moderated": true,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false
+  },
+  "reporting_controls": {
+    "evidence_classes_separated": true,
+    "reference_period_and_season_required": true,
+    "broad_geography_requires_approval": true,
+    "respondent_universe_and_denominator_required": true,
+    "collection_method_and_missing_state_treatment_required": true,
+    "no_scientific_biodiversity_or_climate_attribution_claims": true,
+    "no_contamination_or_safety_claims_without_competent_testing": true,
+    "no_legal_ownership_or_compliance_conclusions": true,
+    "no_technical_hazard_ratings": true,
+    "no_sensitive_location_disclosure": true,
+    "no_unvalidated_environmental_condition_score": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true
+  },
+  "release_gates": {
+    "purpose_and_respondent_universe_approved": true,
+    "adult_eligibility_and_consent_approved": true,
+    "local_categories_and_translations_approved": true,
+    "reference_period_season_schedule_and_broad_geography_approved": true,
+    "observer_roles_and_evidence_classes_approved": true,
+    "programme_summary_authority_and_scope_approved": true,
+    "sensitive_location_handling_and_escalation_approved": true,
+    "competent_environmental_authority_and_technical_partner_consultation_completed": true,
+    "privacy_human_rights_legal_and_disclosure_review_completed": true,
+    "data_custodian_access_retention_correction_withdrawal_and_incident_rules_approved": true,
+    "statistics_denominators_and_suppression_approved": true,
+    "print_digital_parity_and_security_review_completed": true,
+    "offline_security_review_and_separate_authorisation_required": true,
+    "controlled_synthetic_or_separately_authorised_test_required": true,
+    "formal_vdc_approval_of_exact_version_required": true,
+    "fieldwork_authorised": false
+  },
+  "source_registry_version": "0.1",
+  "respondent_pathways": {
+    "status": "mapped_from_existing_pathways",
+    "pathways": [
+      {
+        "id": "adult_community_respondent",
+        "scope": "adult perceptions and own observations only",
+        "consent_required": true,
+        "separate_evidence_class": true
+      },
+      {
+        "id": "authorised_community_observation",
+        "scope": "approved observer's direct authorised observations",
+        "mandate_required": true,
+        "evidence_source_and_authority_required": true,
+        "separate_evidence_class": true
+      },
+      {
+        "id": "programme_or_institution_summary",
+        "scope": "non-personal aggregate programme/institution facts only",
+        "authority_required": true,
+        "separate_evidence_class": true
+      },
+      {
+        "id": "technical_evidence_reference",
+        "scope": "reference to competent technical report without converting questionnaire into technical validation",
+        "source_method_date_and_responsible_body_required": true,
+        "separate_evidence_class": true
+      }
+    ],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": "pathways",
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "minimum_age": 18,
+      "adult_respondent_scope_requires_vdc_approval": true,
+      "consent_required": true,
+      "no_direct_minor_interviews": true,
+      "no_proxy_personal_circumstance_reporting": true,
+      "authorised_observer_mandate_required": true,
+      "key_informant_authority_required": true,
+      "stop_if_eligibility_authority_or_safety_uncertain": true
+    },
+    "consent_requirement": true,
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true,
+    "candidate_consent_gate_source_ids": [
+      "ENV-02",
+      "ENV-02.a"
+    ],
+    "candidate_authority_gate_source_ids": [
+      "ENV-01.a"
+    ],
+    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation",
+    "sharing_authority_states": [
+      "not_authorised_to_share"
+    ],
+    "sharing_authority_state_source": "reclassified_from_instrument_answer_states"
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "not_observed",
+      "prefer_not_to_answer",
+      "not_applicable"
+    ],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
+    "evidence_states": [
+      "adult_respondent_perception",
+      "authorised_direct_observation",
+      "authorised_programme_or_administrative_record",
+      "competent_technical_report_reference",
+      "unverified_report",
+      "not_assessed"
+    ],
+    "dimensions_not_defined_in_source": [
+      "interview_lifecycle_states",
+      "logic_eligibility_states",
+      "data_quality_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version",
+      "missing_collection_error"
+    ],
+    "state_sources": {
+      "question_answer_states": "instrument_schema",
+      "interview_lifecycle_states": "shared_contract_default_plus_reclassified_instrument_state",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "instrument_schema_plus_reclassified_instrument_state",
+      "data_quality_states": "shared_contract_default_plus_reclassified_instrument_state"
+    },
+    "reclassified_source_states": [
+      {
+        "state": "not_assessed",
+        "target_dimension": "evidence_states"
+      },
+      {
+        "state": "not_authorised_to_share",
+        "target_dimension": "sharing_authority_states"
+      },
+      {
+        "state": "missing_collection_error",
+        "target_dimension": "data_quality_states"
+      },
+      {
+        "state": "withdrawn",
+        "target_dimension": "interview_lifecycle_states"
+      }
+    ]
+  },
+  "logic_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 6,
+    "representation": "prose_when_conditions",
+    "review_status": "pending_canonical_rule_normalisation",
+    "reference_audit_status": "text_reference_scan_only_no_unresolved_source_item_ids",
+    "unresolved_source_item_references": [],
+    "reason": "Draft rule definitions are not yet canonical executable rules; operator, dependency and server-side enforcement review remains mandatory."
+  },
+  "source_answer_states_legacy": [
+    "answered",
+    "not_known",
+    "not_observed",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_assessed",
+    "not_authorised_to_share",
+    "missing_collection_error",
+    "withdrawn"
+  ],
+  "answer_states_semantics": "canonical_question_answer_states_only",
+  "rendering_enabled": false,
+  "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
+  "fieldwork_authorised": false,
+  "validation_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 16,
+    "representation": "prose_validation_requirements",
+    "review_status": "pending_canonical_validation_normalisation",
+    "server_side_enforcement_enabled": false,
+    "reason": "Draft validation notes and legacy mappings are not executable validators; field-level types, constraints, stable error codes and server-side enforcement require separate technical review."
+  }
+}

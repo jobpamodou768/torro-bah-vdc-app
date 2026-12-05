@@ -1,0 +1,9 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const root=new URL("../",import.meta.url);
+const registry=JSON.parse(await readFile(new URL("docs/questionnaires/questionnaire-catalogue-registry-v0.1.json",root),"utf8"));
+const schema=JSON.parse(await readFile(new URL("docs/questionnaires/normalised/BUS-ENT-15-v0.1.schema.json",root),"utf8"));
+test("BUS-ENT-15 preserves all registered source IDs and exact labels",()=>{const src=registry.instruments.find(x=>x.instrument_id==="BUS-ENT-15");assert.ok(src);assert.equal(src.items.length,20);assert.equal(schema.items.length,20);for(const item of schema.items){const original=src.items.find(x=>x.id===item.id);assert.ok(original);assert.equal(item.label,original.label);assert.equal(item.sub_items[0].source_item_id,item.id);}});
+test("BUS-ENT-15 protects adult consent and separates pathways",()=>{assert.equal(schema.collection_authorised,false);assert.equal(schema.respondent_eligibility.minimum_age,18);assert.equal(schema.respondent_eligibility.no_direct_minor_interviews,true);assert.equal(schema.pathways.length,3);assert.equal(schema.reporting_controls.separate_pathway_denominators_required,true);assert.equal(schema.release_gates.fieldwork_authorised,false);});
+test("BUS-ENT-15 excludes confidential business and personal financial data",()=>{assert.equal(schema.privacy_controls.no_confidential_commercial_records,true);assert.equal(schema.privacy_controls.no_exact_financial_data_or_credentials,true);assert.equal(schema.privacy_controls.no_named_business_or_person_registers,true);assert.equal(schema.privacy_controls.offline_collection_enabled,false);assert.equal(schema.privacy_controls.plaintext_local_storage,false);assert.equal(schema.reporting_controls.no_turnover_profit_tax_employment_or_survival_estimates_from_this_instrument,true);});
