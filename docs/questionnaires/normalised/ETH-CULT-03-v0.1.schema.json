@@ -112,7 +112,11 @@
         "registry_label_exact": true
       },
       "record_kind": "system_metadata",
-      "persisted_as_answer": false
+      "persisted_as_answer": false,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "ETH-A02",
@@ -139,7 +143,11 @@
         "registry_label_exact": true
       },
       "record_kind": "policy_gate",
-      "persisted_as_answer": false
+      "persisted_as_answer": false,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "ETH-A03",
@@ -166,7 +174,11 @@
         "registry_label_exact": true
       },
       "record_kind": "policy_gate",
-      "persisted_as_answer": false
+      "persisted_as_answer": false,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "ETH-A04",
@@ -207,6 +219,10 @@
           "yes",
           "no"
         ]
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -248,6 +264,10 @@
           "yes",
           "no"
         ]
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -289,6 +309,10 @@
           "yes",
           "no"
         ]
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -330,6 +354,10 @@
           "yes",
           "no"
         ]
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -371,6 +399,10 @@
           "yes",
           "no"
         ]
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -405,6 +437,10 @@
         "type": "approved_option_membership",
         "requires_option_list_version": true,
         "free_text_disabled": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -451,6 +487,10 @@
       "visible_when": {
         "question_id": "ETH-B01",
         "operator": "is_answered"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -506,6 +546,10 @@
       "validation": {
         "type": "separate_optional_consent",
         "no_means_no_category_level_payload": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -548,6 +592,10 @@
       "validation": {
         "type": "coded_route_only",
         "free_text_enabled": false
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -590,6 +638,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -634,7 +686,11 @@
         "registry_label_exact": true
       },
       "options_status": "configured_from_source",
-      "options_source": null
+      "options_source": null,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "ETH-C02",
@@ -671,6 +727,10 @@
       "validation": {
         "type": "approved_option_membership",
         "none_and_refusal_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -715,7 +775,11 @@
         "registry_label_exact": true
       },
       "options_status": "configured_from_source",
-      "options_source": null
+      "options_source": null,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "ETH-C04",
@@ -746,6 +810,10 @@
       "unconfigured_state": "non_renderable",
       "validation": {
         "type": "approved_option_membership"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -790,7 +858,11 @@
         "registry_label_exact": true
       },
       "options_status": "configured_from_source",
-      "options_source": null
+      "options_source": null,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "ETH-D02",
@@ -823,6 +895,10 @@
         "question_id": "ETH-D01",
         "operator": "equals",
         "value": "yes"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -869,6 +945,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -907,6 +987,10 @@
       "validation": {
         "type": "withdraw_unsent_identity_payload",
         "yes_removes_identity_payload": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -948,6 +1032,10 @@
           "yes",
           "no"
         ]
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -986,6 +1074,10 @@
       "validation": {
         "type": "attestation_must_be_yes_to_submit",
         "failure_action": "block_submission"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1024,6 +1116,10 @@
       "validation": {
         "type": "attestation_must_be_yes_to_submit",
         "failure_action": "block_submission"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1057,7 +1153,11 @@
         "completed_with_identity_declined",
         "stopped",
         "incomplete"
-      ]
+      ],
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     }
   ],
   "logic_rules": [
@@ -1270,5 +1370,71 @@
   },
   "collection_units": [
     "Voluntary adult individual self-identification; only protected aggregates if separately approved"
-  ]
+  ],
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "adult_only": true,
+      "minimum_age": 18,
+      "self_report_only": true,
+      "no_proxy_identity_assignment": true,
+      "no_observation_or_inference": true,
+      "consent_required": true
+    },
+    "consent_requirement": true,
+    "consent_gate_source_ids": [
+      "ETH-A05",
+      "ETH-A07",
+      "ETH-C01"
+    ],
+    "authority_gate_source_ids": [],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_available_from_source"
+    ],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
+    "evidence_states": [
+      "respondent_reported",
+      "administrative_record_supported",
+      "directly_observed",
+      "unverified",
+      "conflicting_evidence",
+      "not_assessed"
+    ],
+    "dimensions_not_defined_in_source": [],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
+  }
 }
