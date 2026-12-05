@@ -1704,7 +1704,7 @@
       "id": "POP-F03",
       "label": "Is there any non-identifying note about a counting difficulty?",
       "section": "F",
-      "response_type": "short_text",
+      "response_type": "text",
       "required": false,
       "options": [],
       "validation": {
@@ -1747,7 +1747,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "text_length_class": "short_text"
     },
     {
       "id": "POP-F04",
