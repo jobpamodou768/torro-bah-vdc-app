@@ -102,3 +102,11 @@ Important limits:
 - No merge/overwrite workflow is provided.
 - Encryption, file handling, large-backup performance, interrupted restore, and empty-device restore have not yet been browser-tested. Treat this implementation as experimental; do not rely on it as the only copy of important records.
 - Browser cryptography requires a secure context (HTTPS or localhost).
+
+
+## Current validation results (2026-12-05)
+
+- Schema validation: 17 assertions passed against the current schema source in an isolated JavaScript runtime.
+- Backup cryptography: a local Node.js smoke harness using synthetic records passed encrypted export/preview/restore handoff, wrong-passphrase rejection, tampered-ciphertext rejection and minimum-passphrase checks.
+- The committed scripts are `tests/interim-schema-validation.test.js` and `tests/interim-backup-crypto.test.js`.
+- These checks do not prove IndexedDB restore atomicity, real browser file-download behaviour, PWA offline operation, or Android compatibility. Those remain mandatory manual/browser integration tests.
