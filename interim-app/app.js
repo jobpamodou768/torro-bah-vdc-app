@@ -98,6 +98,103 @@ async function renderRecords(storeName, schema) {
       historyDetails.append(historyList);
       card.append(historyDetails);
 
+      if (TBValidation.getSchema("evidenceLinks").fields.targetStore.values.includes(storeName)) {
+        const evidenceDetails = element("details", "record-history");
+        evidenceDetails.append(element("summary", "", "Link an evidence reference"));
+        evidenceDetails.append(element("p", "muted", "Record an evidence description and optionally link a document-register entry. This does not upload, inspect, authenticate or verify a file."));
+        const evidenceForm = element("form", "record-entry-form");
+        const docs = await TBRecords.listRecords("documents");
+        const evidenceFields = [
+          ["evidenceType", "Evidence type", "choice", ["signed_minutes","attendance_sheet","receipt","quotation","invoice","project_photo","completion_certificate","correspondence","other"], true],
+          ["evidenceTitle", "Evidence title / description", "text", null, true],
+          ["evidenceDate", "Evidence date", "date", null, false],
+          ["source", "Source / issuer", "text", null, false],
+          ["documentRecordId", "Linked document register entry (optional)", "document", docs, false],
+          ["confidentiality", "Confidentiality", "choice", ["public","internal","confidential","restricted"], true],
+          ["notes", "Notes (not verification)", "textarea", null, false]
+        ];
+        const evidenceControls = {};
+        for (const [name, labelText, type, values, required] of evidenceFields) {
+          const wrapper = element("div", "form-field");
+          wrapper.append(element("label", "field-label", labelText + (required ? " *" : "")));
+          let control;
+          if (type === "choice" || type === "document") {
+            control = element("select", "field-control");
+            const blank = element("option", "", type === "document" ? "No document register entry linked" : "Choose " + labelText.toLowerCase());
+            blank.value = "";
+            control.append(blank);
+            const options = type === "document" ? values.map(item => ({value:item.id,label:item.reference+" · "+item.title})) : values.map(value => ({value,label:value.replaceAll("_"," ")}));
+            for (const optionData of options) {
+              const option = element("option", "", optionData.label);
+              option.value = optionData.value;
+              control.append(option);
+            }
+          } else if (type === "textarea") {
+            control = element("textarea", "field-control");
+            control.rows = 3;
+          } else {
+            control = element("input", "field-control");
+            control.type = type;
+            if (type === "text") control.maxLength = name === "evidenceTitle" ? 240 : 180;
+          }
+          control.name = name;
+          control.required = required;
+          evidenceControls[name] = control;
+          wrapper.append(control);
+          evidenceForm.append(wrapper);
+        }
+        const evidenceSave = element("button", "primary-button", "Save evidence reference");
+        evidenceSave.type = "submit";
+        const evidenceFeedback = element("p", "form-feedback");
+        evidenceFeedback.setAttribute("aria-live", "polite");
+        evidenceForm.append(evidenceSave, evidenceFeedback);
+        evidenceForm.addEventListener("submit", async event => {
+          event.preventDefault();
+          evidenceSave.disabled = true;
+          evidenceFeedback.textContent = "Saving metadata-only evidence reference…";
+          try {
+            await TBRecords.addRecord("evidenceLinks", {
+              targetStore: storeName, targetRecordId: record.id, targetReference: record.reference,
+              evidenceType: evidenceControls.evidenceType.value,
+              evidenceTitle: evidenceControls.evidenceTitle.value.trim(),
+              evidenceDate: evidenceControls.evidenceDate.value,
+              source: evidenceControls.source.value.trim(),
+              documentRecordId: evidenceControls.documentRecordId.value,
+              notes: evidenceControls.notes.value.trim(),
+              confidentiality: evidenceControls.confidentiality.value
+            });
+            evidenceFeedback.textContent = "Evidence reference saved locally. No file was uploaded or verified.";
+            await renderRecords(storeName, schema);
+          } catch (error) {
+            evidenceFeedback.textContent = error.message;
+          } finally {
+            evidenceSave.disabled = false;
+          }
+        });
+        evidenceDetails.append(evidenceForm);
+        const linkedEvidence = (await TBRecords.listRecords("evidenceLinks")).filter(item =>
+          item.targetStore === storeName && item.targetRecordId === record.id
+        );
+        if (linkedEvidence.length) {
+          evidenceDetails.append(element("h4", "subheading", "Recorded evidence references"));
+          for (const evidence of linkedEvidence) {
+            const evidenceCard = element("div", "record-card");
+            evidenceCard.append(element("strong", "", evidence.reference + " · " + evidence.evidenceTitle));
+            evidenceCard.append(element("p", "", "Type: " + evidence.evidenceType.replaceAll("_", " ")));
+            if (evidence.evidenceDate) evidenceCard.append(element("p", "muted", "Evidence date: " + evidence.evidenceDate));
+            if (evidence.source) evidenceCard.append(element("p", "muted", "Source / issuer: " + evidence.source));
+            if (evidence.documentRecordId) {
+              const linkedDoc = docs.find(item => item.id === evidence.documentRecordId);
+              evidenceCard.append(element("p", "muted", linkedDoc ? "Document register: " + linkedDoc.reference + " · " + linkedDoc.title : "Linked document register entry is unavailable"));
+            }
+            evidenceCard.append(element("p", "muted", "Confidentiality: " + evidence.confidentiality + " · File status: not uploaded or verified"));
+            if (evidence.notes) evidenceCard.append(element("p", "muted", "Notes: " + evidence.notes));
+            evidenceDetails.append(evidenceCard);
+          }
+        }
+        card.append(evidenceDetails);
+      }
+
       if (storeName !== "recordCorrections") {
         const correctionDetails = element("details", "record-history");
         correctionDetails.append(element("summary", "", "Prepare a correction proposal"));
