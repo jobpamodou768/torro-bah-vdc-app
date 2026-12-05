@@ -139,3 +139,17 @@ Still outstanding: browser persistence across an ordinary refresh, real encrypte
 ## Additional backup UI review
 
 A static review found that changing the selected backup file or passphrase after a successful preview could leave the previous preview eligible for restoration. The backup UI now invalidates the pending preview whenever the file or passphrase changes, and it checks for changes that occur while asynchronous decryption/validation is running. This prevents a stale preview from being restored accidentally. Source-level checks confirm these guards are present; browser interaction testing is still pending.
+
+
+## PWA shell review — 2026-12-05
+
+A static review improved the service worker and install metadata:
+
+- The shell cache is now versioned as `torro-bah-interim-shell-v7`; the cached asset list includes the app icon.
+- Installation waits for the complete app-shell cache to be populated before activating the new worker.
+- Old caches with the `torro-bah-interim-shell-` prefix are removed during activation.
+- Same-origin app-shell requests use the cache first. Offline navigation requests that do not match a cached URL fall back to the cached `index.html`; unavailable shell assets return an explicit HTTP 503 response instead of an unhandled network failure.
+- Non-GET requests and requests to other origins are not intercepted.
+- A scalable Torro Bah VDC SVG icon is now referenced in the PWA manifest.
+
+These are source-level changes only. The service worker has **not** been installed or exercised in a real browser after these changes. Confirm install, update, offline navigation, asset availability and Android home-screen appearance on localhost/HTTPS before treating PWA behaviour as tested. The SVG icon's rendering and installability must also be checked on target Android browsers.
