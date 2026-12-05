@@ -59,6 +59,20 @@ A development default is not a VDC resolution, legal determination, consent, fie
 
 **Required controls and evidence:** Enforce tenant and study scope; never use membership IDs as research IDs; separate mapping access from research access; prohibit researcher-facing reverse lookup; audit authorised mapping access; assess collision and linkability risks; fail closed when study purpose or authority is absent. Use synthetic data only for tests until required reviews and approvals exist.
 
+### G5 — Encryption key custody, lifecycle and recovery
+
+**Status:** SELECTED AS PLATFORM DEVELOPMENT DEFAULT; security architecture selection and independent security review pending.
+
+**Decision wording:** Protect sensitive research data with modern, authenticated encryption in transit and at rest. Keep cryptographic keys separate from the data they protect. Restrict key use to explicitly authorised services and workflows, with least-privilege access and auditable key lifecycle events. Support key rotation, revocation, compromise response and documented recovery procedures. Do not give administrators routine access to plaintext participant data merely because they administer the platform. Maintain cryptographic and administrative separation between VDC tenants; one VDC's keys must not decrypt another VDC's research data. Protect identity-mapping material separately from research response data so compromise of one protection domain does not automatically expose the other.
+
+**Options considered:** Shared platform-wide key; per-VDC key domains; per-study or per-data-class key separation; device-held encryption; managed key-management service or hardware security module; hybrid envelope encryption.
+
+**Selected option and rationale:** Adopt tenant-isolated key domains and separate protection domains for identity mappings and research responses, with least-privilege access, auditable lifecycle management and a tested recovery/compromise process. The exact cryptographic architecture remains open pending threat modelling and independent review. Device-held encryption may be an additional protection layer, not the sole recovery or availability mechanism for multi-user VDC workflows.
+
+**Scope and exclusions:** This is a security requirement, not approval of a particular key provider, algorithm, key hierarchy, backup design or recovery custodian. Do not place raw keys in application code, ordinary database rows, logs, exports or client-readable configuration. Recovery must not create an undocumented universal administrator decryption path. This decision does not authorise production key creation or real-data processing.
+
+**Required controls and evidence:** Document key generation, storage, access, rotation, revocation, backup/recovery, compromise response and destruction. Separate tenant and data-class cryptographic domains. Enforce authenticated encryption and context binding. Audit key lifecycle events without logging key material or plaintext. Test tenant isolation, access denial, rotation, revocation, recovery and loss scenarios with synthetic data. Complete independent security review before production use. The existing Android Keystore prototype and emulator tests are not production assurance; physical-device verification remains outstanding.
+
 ### G2 — Repeat visits, duplicate detection and cross-study linkage
 
 **Status:** SELECTED AS PLATFORM DEVELOPMENT DEFAULT; VDC-specific adoption and independent privacy/legal/statistical review pending.
@@ -97,7 +111,7 @@ Do not implement or enable production identity tokens, cross-study matching, a p
 | ID | Development decision | Status | Remaining dependency |
 |---|---|---|---|
 | G1 | Purpose-dependent protected unit; individual privacy baseline | SELECTED — development default | VDC-specific adoption; independent privacy/statistical review; G7 reporting profiles |
-| G2 | Purpose-limited linkage; within-study only where justified; cross-study off by default | SELECTED — development default | VDC-specific adoption; G3 purpose/authority; G4 identity method; G5 key design; G6 lifecycle |\n| G3 | Declared purpose, informed participation, consent default, purpose limitation and participant-rights workflows | SELECTED — development default | Applicable legal/privacy review; VDC-specific adoption; G6 retention and withdrawal rules |\n| G4 | Separate membership and research identity; study-scoped pseudonyms only when justified | SELECTED — development default | Independent security/cryptography review; G5 key design; G6 lifecycle rules |
+| G2 | Purpose-limited linkage; within-study only where justified; cross-study off by default | SELECTED — development default | VDC-specific adoption; G3 purpose/authority; G4 identity method; G5 key design; G6 lifecycle |\n| G3 | Declared purpose, informed participation, consent default, purpose limitation and participant-rights workflows | SELECTED — development default | Applicable legal/privacy review; VDC-specific adoption; G6 retention and withdrawal rules |\n| G4 | Separate membership and research identity; study-scoped pseudonyms only when justified | SELECTED — development default | Independent security/cryptography review; G5 key design; G6 lifecycle rules |\n| G5 | Tenant-isolated key domains, separate protection domains, least privilege and auditable lifecycle/recovery | SELECTED — development default | Detailed architecture and threat model; independent security review |
 | G3 | Lawful purpose, consent compatibility, proportionality and data-subject rights | OPEN | Appropriate VDC and privacy/legal review |
 | G4 | Membership evidence representation and linkability/collision analysis | OPEN | Independent security/cryptography review |
 | G5 | Key custody, non-exportability, backup, rotation, compromise and revocation | OPEN | Security owner and independent review |
@@ -115,7 +129,7 @@ For each VDC, record the tenant, policy version, authorised decision-maker(s), d
 - Questionnaire schemas drafted: 20/20.
 - Formal questionnaire approvals: 0/20 (last verified state).
 - Real-data fieldwork: not authorised (last verified state).
-- G1–G4: selected as platform development defaults only; VDC-specific adoption and required reviews pending.
+- G1–G5: selected as platform development defaults only; VDC-specific adoption and required reviews pending.
 - G4–G9: open.
 - Repeated-query production enforcement: not implemented.
 - Production migration, deployment, merge and publication enablement: not authorised by this register.
