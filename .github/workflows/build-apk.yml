@@ -102,12 +102,22 @@ jobs:
           # Keep the dedicated Research Keystore instrumentation tests above intact.
           find android/app/src/androidTest -name 'ExampleInstrumentedTest.java' -delete
 
-          # Prefer Google's Maven Central mirror to reduce transient 429 failures from repo.maven.apache.org.
-          for gradle_file in android/settings.gradle android/build.gradle android/app/build.gradle; do
-            if [ -f "$gradle_file" ]; then
-              sed -i '/mavenCentral()/i\\        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }' "$gradle_file"
-            fi
-          done
+          # Add Google's Maven Central mirror before every Maven Central repository.
+          # Use a deterministic text rewrite so pluginManagement and dependency repositories
+          # both receive the mirror; retain Maven Central as a fallback.
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ("android/settings.gradle", "android/build.gradle", "android/app/build.gradle"):
+              path = Path(name)
+              if not path.exists():
+                  continue
+              source = path.read_text()
+              marker = "mavenCentral()"
+              mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }'
+              if marker in source and mirror not in source:
+                  source = source.replace(marker, mirror + "\\n" + marker)
+                  path.write_text(source)
+          PY
 
       - name: Build APK
         run: |
