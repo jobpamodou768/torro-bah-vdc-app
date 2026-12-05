@@ -1,0 +1,107 @@
+# Questionnaire Catalogue Quality Review Log — v0.1
+
+**Review scope:** Q01–Q20 content drafts in `docs/questionnaires/`  
+**Review status:** In progress — not a VDC approval or fieldwork authorisation  
+**Branch:** `feature/research-community-intelligence-foundation`  
+**Review date:** 5 December 2026
+
+## 1. Purpose
+
+This log records the catalogue-wide quality review that follows completion of the 20 questionnaire content drafts. The review checks structural consistency, question identifiers, respondent pathways, consent and withdrawal, answer-state handling, validation, evidence, statistics, privacy, offline restrictions and readiness boundaries.
+
+A structural presence check is not a substantive validation of every question, skip condition, denominator, translation, legal basis, security control or field procedure. No questionnaire is approved for fieldwork by this review.
+
+## 2. Confirmed catalogue facts
+
+- All 20 questionnaire files were retrieved from the feature branch for review.
+- Each file contains purpose/scope, respondent or contributor guidance, a question/instrument section, data-quality or validation guidance, privacy safeguards, statistics/reporting guidance or boundaries, approval requirements, and offline/security restrictions.
+- Q01–Q05 use structured question tables with stable field IDs. A preliminary heading-only scan did not detect those IDs; direct table inspection confirmed the IDs are present. That scan result is not a defect.
+- Q01–Q05 contain 162 distinct table field IDs in the retrieved drafts, with no repeated ID detected within those five instruments by the table-ID scan.
+- Q06–Q20 use a different, largely heading-based question presentation. The two formats must be mapped consistently during app implementation; the difference alone is not evidence of a defect.
+- The catalogue tracker records 20/20 content drafts, 0/20 approved questionnaires and 0 real-data fieldwork authorisations.
+
+## 3. Changes made during this review
+
+### Q19 — Village Assets / Resources
+
+The AST-02 contributor consent and information-sharing rule was strengthened to explain:
+- a contributor may pause or withdraw before submission without penalty;
+- post-submission requests follow the VDC-approved privacy lifecycle and applicable law;
+- respondent-linked personal information and raw interview material are handled separately from independently verified, non-personal asset facts that may have a distinct lawful stewardship purpose;
+- any retained factual record should be detached from the contributor where possible, access-restricted as needed and remain open to correction or dispute; and
+- the form must not promise deletion beyond the approved process or legal requirements.
+
+This distinction prevents an interview withdrawal from being misrepresented as an automatic deletion of the authoritative, non-personal asset register.
+
+### Q20 — Development Project Impact
+
+The PRJ-02 consent and permitted-use rule was strengthened to explain:
+- a contributor may pause or withdraw before submission without penalty;
+- post-submission requests follow the VDC-approved privacy lifecycle and applicable law;
+- respondent-linked personal information/raw interview material is distinguished from authoritative financial, contractual and audit records;
+- the questionnaire cannot promise deletion of authoritative records maintained under separate lawful accountability requirements; and
+- only minimum withdrawal/audit evidence should be retained, without copying withdrawn answer content.
+
+These are draft wording improvements only. They do not implement the privacy lifecycle or establish the VDC's retention/legal decisions.
+
+## 4. Review findings and remaining work
+
+| Review area | Current finding | Required next action |
+|---|---|---|
+| Instrument identity and question IDs | Q01–Q05 have table IDs; Q06–Q20 use a different presentation style | Build one canonical instrument/question registry and map every field to stable IDs before app forms are implemented |
+| Consent and contributor authority | Present across the catalogue, but pathways differ (self-report, proxy/household summary, key-informant, observation, administrative record) | Verify each pathway has the correct consent/authority basis; consent by a respondent must not be treated as authority to disclose third-party records |
+| Withdrawal and correction | Explicitness varies by instrument and by pre-/post-submission stage | Complete a per-instrument lifecycle matrix; distinguish withdrawal of respondent-linked research data from correction/retention of independently authoritative non-personal records |
+| Missing/declined states | Multiple instruments distinguish unknown, refusal, not applicable and zero; wording and enum labels vary | Standardise canonical answer-state codes and prove they are preserved in printable forms, digital forms, storage, calculations and exports |
+| Conditional logic | Instruments define skip/branch rules with different levels of detail | Extract all conditional rules into a machine-readable registry; test no hidden question is answered, requiredness follows eligibility, and denominators exclude ineligible/not-shown records |
+| Sensitive-data controls | Q03/Q04 and other sensitive instruments contain strong restrictions and disabled-by-default provisions | Verify hard server-side gates, role access, consent version pinning, no offline capture, retention/deletion and disclosure controls; documentation alone is insufficient |
+| Evidence and verification | Evidence classes and verification requirements differ according to the subject | Standardise source/evidence metadata while preserving sector-specific competence limits and never upgrading a self-report to verified without evidence |
+| Statistics and denominators | Denominator/period/coverage rules exist but are not uniform in detail | Create indicator definitions with units, numerator/denominator, population, reference period, missing-data rules and disaggregation; test calculations against fixtures |
+| Disclosure and publication | Small-cell and privacy language is present in several instruments; thresholds and release rules are not uniformly settled | Apply the approved publication policy and adversarial disclosure review across every publication surface; do not assume a generic minimum threshold is sufficient |
+| Printable/digital parity | Required in the drafts | Generate both from the same versioned question registry and compare exact IDs, wording, options, requiredness and skip logic |
+| Offline collection | Offline restrictions and encryption prerequisites are documented | Keep disabled until device-held encryption, key lifecycle, recovery, revocation, sync integrity, deletion/backup limitations and independent review pass |
+| Governance and fieldwork | No questionnaire is approved; no real-data collection is authorised | Obtain formal VDC decisions, documented version approval, role/access assignments, controlled pilot approval and independent checks before fieldwork |
+
+## 5. Required canonical data contract
+
+Before implementing forms, define and version a shared contract with at least:
+
+1. `instrument_id`, instrument version, status and effective date;
+2. stable `question_id`, wording, language/version and response type;
+3. respondent/contributor pathway and eligibility rules;
+4. purpose, consent text/version, consent outcome and withdrawal state;
+5. allowed option codes and answer-state codes;
+6. requiredness, visibility conditions, skip target and validation rules;
+7. reference period, unit, numerator/denominator and applicable population;
+8. sensitivity classification, access class and field-level permission;
+9. evidence class, source reference, verification state and reviewer role;
+10. retention class, correction/withdrawal procedure and audit event requirements;
+11. printable/digital rendering metadata and offline eligibility (default false); and
+12. publication/disclosure classification and approval state.
+
+Do not make questionnaire content, consent wording, categories or skip rules editable by ordinary app users without versioning, approval and audit history.
+
+## 6. Proposed next review sequence
+
+1. Complete the consent/authority/withdrawal matrix for all 20 instruments.
+2. Standardise answer-state codes and field validation semantics.
+3. Extract and review all conditional/skip rules and denominator consequences.
+4. Build the canonical instrument/question registry and map all 20 drafts.
+5. Review sensitive-question gates and field-level permissions.
+6. Review indicator definitions, statistics and disclosure risks.
+7. Produce printable/digital parity fixtures from the same registry.
+8. Conduct independent subject-matter, privacy and security review.
+9. Obtain formal VDC approval before any controlled pilot or real-data fieldwork.
+
+## 7. Explicit limitations
+
+This review log does not claim that:
+- every question has been substantively approved or validated;
+- all skip logic or denominators are correct;
+- any questionnaire has been implemented as a live app form;
+- the app's production consent, withdrawal, retention or encryption controls are complete;
+- offline collection is safe or enabled;
+- any data has been collected from Torro Bah residents;
+- any VDC resolution, legal/ethics approval or fieldwork permission exists; or
+- the Research, Statistics & Community Intelligence module is complete.
+
+**Current catalogue status remains: 20/20 content drafts; 0/20 approved; 0 real-data fieldwork authorisations.**
