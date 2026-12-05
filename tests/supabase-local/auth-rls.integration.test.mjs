@@ -1031,3 +1031,152 @@ test("event ledger writes remain RPC-only for authenticated API callers", async 
   });
   assert.ok(response.status === 401 || response.status === 403, `Expected denial, got ${response.status}`);
 });
+
+
+test("external statistics lifecycle enforces manager, reviewer and approver separation through real Auth JWTs", async () => {
+  const deniedNoPermission = await rest("rpc/research_external_register_source", {
+    token: userC.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_source_code: "AUTH-DENIED",
+      p_publisher: "Synthetic publisher", p_title: "Denied source",
+      p_source_type: "official_statistical_agency",
+      p_access_classification: "public_report_table",
+      p_source_url: "https://example.test/denied"
+    }
+  });
+  assert.equal(deniedNoPermission.ok, false, "user without the manage capability must not register a source");
+
+  const deniedCrossTenant = await rest("rpc/research_external_register_source", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcB, p_source_code: "CROSS-VDC",
+      p_publisher: "Synthetic publisher", p_title: "Cross-tenant source",
+      p_source_type: "official_statistical_agency",
+      p_access_classification: "public_report_table",
+      p_source_url: "https://example.test/cross-tenant"
+    }
+  });
+  assert.equal(deniedCrossTenant.ok, false, "VDC A manager must not register a source in VDC B");
+
+  const registered = await rest("rpc/research_external_register_source", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_source_code: "AUTH-LIFECYCLE",
+      p_publisher: "Synthetic publisher", p_title: "Synthetic lifecycle source",
+      p_source_type: "official_statistical_agency",
+      p_access_classification: "public_report_table",
+      p_source_url: "https://example.test/auth-lifecycle",
+      p_metadata_url: null, p_terms_summary: null, p_terms_url: null,
+      p_update_frequency: "annual", p_coverage_notes: "Synthetic district coverage",
+      p_limitations: "Synthetic test only"
+    }
+  });
+  assert.equal(registered.status, 200);
+  const sourceId = await registered.json();
+  assert.match(sourceId, /^[0-9a-f-]{36}$/i);
+
+  const activated = await rest("rpc/research_external_transition_source", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_source_id: sourceId, p_new_status: "active", p_reason: "Synthetic test activation" }
+  });
+  assert.equal(activated.status, 204);
+
+  async function submitObservation(supersedesId = null) {
+    return rest("rpc/research_external_submit_observation", {
+      token: userA.token, method: "POST",
+      body: {
+        p_vdc_id: vdcA, p_source_id: sourceId,
+        p_indicator_code: "AUTH-POP-01", p_indicator_name: "Synthetic population",
+        p_indicator_definition: "Synthetic population count for lifecycle testing",
+        p_original_value: "42", p_numeric_value: 42, p_unit: "persons",
+        p_numerator: null, p_denominator: null,
+        p_geography_level: "district", p_source_geography_label: "Synthetic District A",
+        p_normalized_geography_name: "Synthetic District A", p_geography_code: "SYN-DIST-A",
+        p_reference_period_start: "2025-01-01", p_reference_period_end: "2025-12-31",
+        p_reference_period_label: "2025", p_release_date: "2026-01-15",
+        p_evidence_type: "official_census", p_methodology_notes: "Synthetic method",
+        p_sample_design_notes: null, p_weighting_notes: null,
+        p_source_locator: "Synthetic table 1", p_caveats: null,
+        p_quality_notes: "Synthetic test observation",
+        p_local_relevance: "context_only",
+        p_supersedes_observation_id: supersedesId
+      }
+    });
+  }
+
+  const submitted = await submitObservation();
+  assert.equal(submitted.status, 200);
+  const firstObservationId = await submitted.json();
+  assert.match(firstObservationId, /^[0-9a-f-]{36}$/i);
+
+  const reviewerStarts = await rest("rpc/research_external_begin_review", {
+    token: userI.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: firstObservationId }
+  });
+  assert.equal(reviewerStarts.status, 204);
+
+  const managerCannotReview = await rest("rpc/research_external_begin_review", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: firstObservationId }
+  });
+  assert.equal(managerCannotReview.ok, false, "manager without reviewer capability cannot take over review");
+
+  const returned = await rest("rpc/research_external_return_observation", {
+    token: userI.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_observation_id: firstObservationId,
+      p_reason: "Please clarify the synthetic source locator"
+    }
+  });
+  assert.equal(returned.status, 204);
+
+  const revised = await submitObservation(firstObservationId);
+  assert.equal(revised.status, 200);
+  const revisedObservationId = await revised.json();
+  assert.match(revisedObservationId, /^[0-9a-f-]{36}$/i);
+
+  const reviewerRestarts = await rest("rpc/research_external_begin_review", {
+    token: userI.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: revisedObservationId }
+  });
+  assert.equal(reviewerRestarts.status, 204);
+
+  const reviewed = await rest("rpc/research_external_complete_review", {
+    token: userI.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_observation_id: revisedObservationId,
+      p_review_notes: "Synthetic evidence and period checks completed"
+    }
+  });
+  assert.equal(reviewed.status, 204);
+
+  const reviewerCannotApprove = await rest("rpc/research_external_approve_observation", {
+    token: userI.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: revisedObservationId }
+  });
+  assert.equal(reviewerCannotApprove.ok, false, "reviewer must not approve their own review");
+
+  const approverCannotReview = await rest("rpc/research_external_begin_review", {
+    token: userK.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: revisedObservationId }
+  });
+  assert.equal(approverCannotReview.ok, false, "approver without reviewer capability cannot start review");
+
+  const approved = await rest("rpc/research_external_approve_observation", {
+    token: userK.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: revisedObservationId }
+  });
+  assert.equal(approved.status, 204);
+
+  const lifecycleState = querySql(
+    "select (select workflow_status || ':' || revision_number from public.research_external_observations where id='" + firstObservationId +
+    "') || '|' || (select workflow_status || ':' || revision_number from public.research_external_observations where id='" + revisedObservationId + "')"
+  );
+  assert.equal(lifecycleState, "returned:1|approved:2");
+
+  const eventCount = querySql(
+    "select count(*) from public.research_external_statistics_events where vdc_id='" + vdcA +
+    "' and (source_id='" + sourceId + "' or observation_id in ('" + firstObservationId + "','" + revisedObservationId + "'))"
+  );
+  assert.equal(Number(eventCount), 8, "source and observation transitions must append their expected audit events");
+});
