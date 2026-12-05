@@ -166,9 +166,38 @@
         throw new Error("Backup evidence reference points to a missing document register record.");
       }
     }
-    for (const version of snapshot.stores.documentVersions) {
-      if (!snapshot.stores.documents.some(document => document.id === version.documentId)) {
-        throw new Error("Backup document version points to a missing parent document record.");
+    const linkTargets = {
+      members: new Set(snapshot.stores.members.map(record => record.id)),
+      documents: new Set(snapshot.stores.documents.map(record => record.id)),
+      meetings: new Set(snapshot.stores.meetings.map(record => record.id)),
+      resolutions: new Set(snapshot.stores.resolutions.map(record => record.id)),
+      projects: new Set(snapshot.stores.projects.map(record => record.id)),
+      activities: new Set(snapshot.stores.activities.map(record => record.id)),
+      assets: new Set(snapshot.stores.assets.map(record => record.id)),
+      stakeholders: new Set(snapshot.stores.stakeholders.map(record => record.id))
+    };
+    const recordLinks = {
+      documentVersions: { documentId: "documents" },
+      officerAppointments: { memberId: "members" },
+      agendaItems: { meetingId: "meetings" },
+      attendance: { meetingId: "meetings" },
+      minutes: { meetingId: "meetings" },
+      resolutions: { meetingId: "meetings" },
+      actionItems: { sourceMeetingId: "meetings", resolutionId: "resolutions" },
+      projectMilestones: { projectId: "projects" },
+      progressUpdates: { projectId: "projects", activityId: "activities" },
+      assetMovements: { assetId: "assets" },
+      assetMaintenance: { assetId: "assets" },
+      engagements: { stakeholderId: "stakeholders" }
+    };
+    for (const [storeName, links] of Object.entries(recordLinks)) {
+      for (const record of snapshot.stores[storeName]) {
+        for (const [field, targetStore] of Object.entries(links)) {
+          const targetId = record[field];
+          if (targetId !== undefined && targetId !== null && targetId !== "" && !linkTargets[targetStore].has(targetId)) {
+            throw new Error("Backup contains a broken link: " + storeName + "." + field + " does not match an existing " + targetStore + " record.");
+          }
+        }
       }
     }
     return { exportedAt: snapshot.exportedAt || null, counts, totalRecords: total };
