@@ -2,16 +2,20 @@
 (() => {
   "use strict";
   const DB_NAME = "torro-bah-interim-records";
-  const DB_VERSION = 3;
+  const DB_VERSION = 4;
   const STORES = [
     "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
     "resolutions","actionItems","correspondence","documents","documentVersions",
     "projects","projectMilestones","activities","progressUpdates",
     "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
     "assets","assetMovements","assetMaintenance","visitors","stakeholders","engagements",
-    "auditEvents","syncQueue","appMeta","recordCorrections"
+    "auditEvents","syncQueue","appMeta","recordCorrections","evidenceLinks"
   ];
   const FINANCE_STORES = new Set(["financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods"]);
+  const EVIDENCE_TARGET_STORES = new Set(STORES.filter(name => ![
+    "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
+    "documents","documentVersions","auditEvents","syncQueue","appMeta","recordCorrections","evidenceLinks"
+  ].includes(name)));
   const CORRECTABLE_STORES = new Set(STORES.filter(name => ![
     "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
     "auditEvents","syncQueue","appMeta","recordCorrections"
@@ -55,6 +59,19 @@
     assetMaintenance: { assetId: "assets" },
     engagements: { stakeholderId: "stakeholders" }
   });
+  async function validateEvidenceLink(record) {
+    if (!EVIDENCE_TARGET_STORES.has(record.targetStore)) {
+      throw new Error("Evidence references can only be linked to an eligible non-financial record.");
+    }
+    const target = await getRecord(record.targetStore, record.targetRecordId);
+    if (!target || !target.reference || target.reference !== record.targetReference) {
+      throw new Error("Evidence reference must point to an existing record with the matching register reference.");
+    }
+    if (record.documentRecordId) {
+      const document = await getRecord("documents", record.documentRecordId);
+      if (!document) throw new Error("The linked document register record could not be found.");
+    }
+  }
   async function validateCorrectionTarget(record) {
     if (record.targetStore === "recordCorrections" || !CORRECTABLE_STORES.has(record.targetStore)) {
       throw new Error("Correction proposals can only refer to an existing non-financial record register.");
@@ -122,6 +139,18 @@
         throw new Error("Backup correction proposal does not match an original record and reference.");
       }
     }
+    for (const evidence of stores.evidenceLinks) {
+      if (!EVIDENCE_TARGET_STORES.has(evidence.targetStore) || !Array.isArray(stores[evidence.targetStore])) {
+        throw new Error("Backup evidence reference points to an unsupported target register.");
+      }
+      const target = stores[evidence.targetStore].find(item => item.id === evidence.targetRecordId);
+      if (!target || target.reference !== evidence.targetReference) {
+        throw new Error("Backup evidence reference does not match an existing target record.");
+      }
+      if (evidence.documentRecordId && !stores.documents.some(item => item.id === evidence.documentRecordId)) {
+        throw new Error("Backup evidence reference points to a missing document register record.");
+      }
+    }
     for (const [storeName, links] of Object.entries(RECORD_LINKS)) {
       for (const record of stores[storeName]) {
         for (const [field, targetStore] of Object.entries(links)) {
@@ -183,6 +212,7 @@
     if (validationErrors.length) throw new Error(validationErrors.join(" "));
     await validateRecordLinks(storeName, input);
     if (storeName === "recordCorrections") await validateCorrectionTarget(input);
+    if (storeName === "evidenceLinks") await validateEvidenceLink(input);
     const db = await openDatabase();
     const tx = db.transaction([storeName, "auditEvents"], "readwrite");
     const now = new Date().toISOString();
@@ -243,6 +273,7 @@
     if (validationErrors.length) throw new Error(validationErrors.join(" "));
     await validateRecordLinks(storeName, updated);
     if (storeName === "recordCorrections") await validateCorrectionTarget(updated);
+    if (storeName === "evidenceLinks") await validateEvidenceLink(updated);
     const db = await openDatabase();
     const tx = db.transaction([storeName, "auditEvents"], "readwrite");
     const store = tx.objectStore(storeName);
@@ -308,12 +339,15 @@
     }
     const keys = Object.keys(snapshot.stores).sort();
     const expected = STORES.slice().sort();
-    const legacyExpected = expected.filter(name => name !== "recordCorrections");
-    const isLegacySnapshot = keys.length === legacyExpected.length && keys.every((key, index) => key === legacyExpected[index]);
-    if (!isLegacySnapshot && (keys.length !== expected.length || keys.some((key, index) => key !== expected[index]))) {
+    const legacyV3 = expected.filter(name => name !== "evidenceLinks");
+    const legacyV2 = expected.filter(name => !["recordCorrections","evidenceLinks"].includes(name));
+    const isLegacyV3 = keys.length === legacyV3.length && keys.every((key, index) => key === legacyV3[index]);
+    const isLegacyV2 = keys.length === legacyV2.length && keys.every((key, index) => key === legacyV2[index]);
+    if (!isLegacyV3 && !isLegacyV2 && (keys.length !== expected.length || keys.some((key, index) => key !== expected[index]))) {
       throw new Error("Backup register list does not match this app version.");
     }
-    if (isLegacySnapshot) snapshot.stores.recordCorrections = [];
+    if (isLegacyV2) snapshot.stores.recordCorrections = [];
+    if (isLegacyV3 || isLegacyV2) snapshot.stores.evidenceLinks = [];
     for (const name of STORES) {
       if (!Array.isArray(snapshot.stores[name])) throw new Error("Backup register is missing or malformed: " + name);
       if (FINANCE_STORES.has(name) && snapshot.stores[name].length > 0) requireFinanceWorkflow();
