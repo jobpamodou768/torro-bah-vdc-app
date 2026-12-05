@@ -30,7 +30,7 @@
       source: text("Source / issuer", 180),
       documentRecordId: text("Linked document register record ID", 80),
       notes: text("Notes (not verification)", 1500),
-      confidentiality: choice("Confidentiality", ["public","internal","confidential","restricted"], true)
+      confidentiality: choice("Confidentiality", ["public","member","internal","confidential","restricted"], true)
     }},
     recordCorrections: { title: "Correction proposals", referencePrefix: "COR", fields: {
       targetStore: choice("Original record register", correctableRegisters, true),
