@@ -99,7 +99,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         request.onerror = () => reject(request.error);
       });
       assert(legacyRecord && legacyRecord.fullName === "Synthetic legacy member", "database upgrade preserves existing legacy records");
-      assert(status.stores.includes("recordCorrections"), "version 3 migration adds the correction register without removing existing registers");
+      assert(status.stores.includes("recordCorrections") && status.stores.includes("evidenceLinks"), "version 4 migration adds correction and evidence registers without removing existing registers");
       const memberIndexes = Array.from(upgradedDb.transaction("members", "readonly").objectStore("members").indexNames);
       assert(["vdcId","status","createdAt","updatedAt","reference"].every(name => memberIndexes.includes(name)), "upgrade repairs all expected member indexes", memberIndexes.join(", "));
       upgradedDb.close();
@@ -223,7 +223,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         documentRecordId: documentRecord.id, notes: "No actual file supplied",
         confidentiality: "internal"
       });
-      assert(/^EVD-2026-\\d{6}$/.test(evidenceLink.reference), "evidence reference receives its own register reference", evidenceLink.reference);
+      assert(/^EVD-2026-\d{6}$/.test(evidenceLink.reference), "evidence reference receives its own register reference", evidenceLink.reference);
       assert(evidenceLink.documentRecordId === documentRecord.id, "evidence reference links to a document register entry");
       await reject(TBRecords.addRecord("evidenceLinks", {
         targetStore: "meetings", targetRecordId: record.id, targetReference: "MTG-2026-999999",
@@ -277,6 +277,18 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       await reject(TBRecords.restoreSnapshot(rollbackSnapshot), "failed multi-store restore is rejected");
       const afterFailure = await TBRecords.listRecords("members");
       assert(afterFailure.length === 0, "failed restore leaves no partial member records");
+
+      const legacyV3Snapshot = emptySnapshot();
+      delete legacyV3Snapshot.stores.evidenceLinks;
+      const legacyV3Restore = await TBRecords.restoreSnapshot(legacyV3Snapshot);
+      assert(legacyV3Restore.restoredStores === 32, "version 3 backup structure restores with an empty evidence register");
+      const legacyV2Snapshot = emptySnapshot();
+      delete legacyV2Snapshot.stores.recordCorrections;
+      delete legacyV2Snapshot.stores.evidenceLinks;
+      const legacyV2Restore = await TBRecords.restoreSnapshot(legacyV2Snapshot);
+      assert(legacyV2Restore.restoredStores === 32, "version 2 backup structure restores with empty correction and evidence registers");
+      assert((await TBRecords.listRecords("recordCorrections")).length === 0, "legacy backup compatibility does not invent correction proposals");
+      assert((await TBRecords.listRecords("evidenceLinks")).length === 0, "legacy backup compatibility does not invent evidence references");
 
       const duplicateSnapshot = emptySnapshot();
       duplicateSnapshot.stores.members.push({ id: "duplicate-id" }, { id: "duplicate-id" });
@@ -372,13 +384,6 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         "finance records cannot be restored while the finance workflow is disabled",
         /Finance registers are locked/
       );
-
-      const legacyFormatSnapshot = emptySnapshot();
-      delete legacyFormatSnapshot.stores.recordCorrections;
-      const legacyRestore = await TBRecords.restoreSnapshot(legacyFormatSnapshot);
-      assert(legacyRestore.restoredStores === 32, "older version 2 backup format restores with empty correction and evidence registers");
-      assert((await TBRecords.listRecords("recordCorrections")).length === 0, "legacy backup compatibility does not invent correction proposals");
-      assert((await TBRecords.listRecords("evidenceLinks")).length === 0, "legacy backup compatibility does not invent evidence references");
 
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
       assert(preview.totalRecords === 9, "backup can be previewed again before restore, including audit and correction history");
