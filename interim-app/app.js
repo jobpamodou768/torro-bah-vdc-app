@@ -480,7 +480,7 @@ function buildBackupControls() {
   });
   const restoreSection = element("section", "backup-section");
   restoreSection.append(element("h3", "subheading", "Preview and restore a backup"));
-  restoreSection.append(element("p", "muted", "Select a backup file and enter its passphrase. Preview decrypts and validates the backup without changing local records. It displays register counts only, not names, contact details or narrative field values. Restore is allowed only when every local register on this device is empty. The backup itself still contains the full saved data described above."));
+  restoreSection.append(element("p", "muted", "Select a backup file and enter its passphrase. Preview decrypts and validates the backup without changing local records. It checks the embedded Torro Bah VDC identity and displays register counts only, not names, contact details or narrative field values. Restore is allowed only for a verified Torro Bah backup and only when every local register on this device is empty. Older backups without a VDC identity can be previewed but cannot be restored here."));
   const file = element("input", "field-control"); file.type = "file"; file.accept = ".tbvdcbackup,.json,application/json";
   const importPass = element("input", "field-control"); importPass.type = "password"; importPass.autocomplete = "current-password"; importPass.placeholder = "Backup passphrase";
   const previewButton = element("button", "secondary-button", "Decrypt and preview backup");
@@ -511,8 +511,11 @@ function buildBackupControls() {
       }
       pendingSerialized = serialized;
       const nonempty = Object.entries(summary.counts).filter(([,count]) => count > 0).map(([name,count]) => name + ": " + count).join(", ");
-      restoreFeedback.textContent = "Backup decrypted and structurally validated. " + summary.totalRecords + " total record(s). " + (nonempty || "No records in the backup.") + ". Export date: " + (summary.exportedAt || "unknown") + ". Counts only; no record field values are displayed. Preview only; nothing has been restored.";
-      restoreButton.disabled = false;
+      const identityStatus = summary.identityVerified
+        ? "VDC identity verified: Torro Bah VDC, Lower Baddib District, North Bank Region, The Gambia."
+        : "WARNING: this older backup has no VDC identity marker. It may belong to another VDC; restoration is blocked.";
+      restoreFeedback.textContent = identityStatus + " " + summary.totalRecords + " total record(s). " + (nonempty || "No records in the backup.") + ". Export date: " + (summary.exportedAt || "unknown") + ". Counts only; no record field values are displayed. Preview only; nothing has been restored.";
+      restoreButton.disabled = !summary.identityVerified;
     } catch (error) { restoreFeedback.textContent = error.message; }
     finally { previewButton.disabled = false; }
   });
