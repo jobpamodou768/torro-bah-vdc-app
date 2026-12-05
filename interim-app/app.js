@@ -9,7 +9,7 @@ const moduleInfo = {
   finance: ["Finance", "Finance entry is deliberately disabled in this preview. Treasurer preparation, Secretary General verification, Chairperson approval/rejection and independent Auditor review must be implemented and tested as enforceable controls before any financial records are entered."],
   assets: ["Assets & Property", "Register community assets and property. Movement and maintenance sub-registers will be added in a later stage.", "assets"],
   visitors: ["Visitors & Stakeholders", "Preview register for visits. Contact information is personal data and must not be entered until access controls and encryption are complete.", "visitors"],
-  reports: ["Reports", "Printable summaries will be built after the registers and reporting rules are complete."],
+  reports: ["Reports", "Generate a local, aggregate register summary. Personal details, document contents and finance records are excluded."],
   backup: ["Backup & Settings", "Experimental encrypted export and restore are available for testing only. They do not encrypt live browser storage, and the backup workflow has not yet passed full browser and device testing. Do not use this preview as the only copy of any record."]
 };
 
@@ -81,6 +81,103 @@ async function renderRecords(storeName, schema) {
   } catch (error) {
     listHost.append(element("p", "error-text", error.message));
   }
+}
+
+const REPORT_GROUPS = [
+  ["Membership & officers", ["members", "officerAppointments", "committees"]],
+  ["Meetings & attendance", ["meetings", "agendaItems", "attendance", "minutes"]],
+  ["Decisions & actions", ["resolutions", "actionItems"]],
+  ["Correspondence", ["correspondence"]],
+  ["Document register", ["documents", "documentVersions"]],
+  ["Projects & activities", ["projects", "projectMilestones", "activities", "progressUpdates"]],
+  ["Assets & property", ["assets", "assetMovements", "assetMaintenance"]],
+  ["Visitors & stakeholders", ["visitors", "stakeholders", "engagements"]]
+];
+const REPORT_LABELS = {
+  members: "Members", officerAppointments: "Officer appointments", committees: "Committees",
+  meetings: "Meetings", agendaItems: "Agenda items", attendance: "Attendance", minutes: "Minutes",
+  resolutions: "Resolutions", actionItems: "Action items", correspondence: "Correspondence",
+  documents: "Documents", documentVersions: "Document versions", projects: "Projects",
+  projectMilestones: "Project milestones", activities: "Activities", progressUpdates: "Progress updates",
+  assets: "Assets", assetMovements: "Asset movements", assetMaintenance: "Asset maintenance",
+  visitors: "Visitor records", stakeholders: "Stakeholders", engagements: "Engagements"
+};
+
+async function buildReportControls() {
+  const wrap = element("div", "report-workspace");
+  wrap.append(element("p", "info-strip", "Aggregate report only. It does not display names, contact details, correspondence text, document contents or finance records. Counts are read from this browser profile and may be incomplete."));
+  const toolbar = element("div", "report-toolbar");
+  const refresh = element("button", "secondary-button", "Refresh report");
+  const print = element("button", "primary-button", "Print / Save as PDF");
+  toolbar.append(refresh, print);
+  const summary = element("div", "report-summary");
+  const output = element("div", "report-output");
+  wrap.append(toolbar, summary, output);
+  async function generate() {
+    refresh.disabled = true;
+    output.replaceChildren(element("p", "muted", "Reading local registers…"));
+    summary.replaceChildren();
+    try {
+      const rows = [];
+      let total = 0;
+      let drafts = 0;
+      let latest = null;
+      for (const [group, stores] of REPORT_GROUPS) {
+        const groupRows = [];
+        for (const store of stores) {
+          const records = await TBRecords.listRecords(store);
+          const draftCount = records.filter(record => record.status === "draft").length;
+          const timestamps = records.map(record => Date.parse(record.updatedAt)).filter(Number.isFinite);
+          const storeLatest = timestamps.length ? Math.max(...timestamps) : null;
+          if (storeLatest && (!latest || storeLatest > latest)) latest = storeLatest;
+          total += records.length;
+          drafts += draftCount;
+          groupRows.push({ label: REPORT_LABELS[store] || store, count: records.length, drafts: draftCount });
+        }
+        rows.push({ group, stores: groupRows });
+      }
+      const stats = [
+        ["Records counted", String(total)],
+        ["Records marked draft", String(drafts)],
+        ["Finance registers", "Excluded / locked"],
+        ["Last record update", latest ? new Date(latest).toLocaleString() : "No records"]
+      ];
+      for (const [label, value] of stats) {
+        const card = element("div", "report-stat");
+        card.append(element("span", "muted", label), element("strong", "", value));
+        summary.append(card);
+      }
+      output.replaceChildren(element("h3", "subheading", "Register totals"));
+      for (const group of rows) {
+        const section = element("section", "report-group");
+        section.append(element("h4", "", group.group));
+        const table = element("table", "report-table");
+        const thead = element("thead");
+        const header = element("tr");
+        for (const label of ["Register", "Records", "Drafts"]) header.append(element("th", "", label));
+        thead.append(header);
+        const tbody = element("tbody");
+        for (const row of group.stores) {
+          const tr = element("tr");
+          tr.append(element("td", "", row.label), element("td", "number-cell", String(row.count)), element("td", "number-cell", String(row.drafts)));
+          tbody.append(tr);
+        }
+        table.append(thead, tbody);
+        section.append(table);
+        output.append(section);
+      }
+      output.append(element("p", "report-footnote", "Generated " + new Date().toLocaleString() + ". This report reflects local browser data only; it is not a signed, approved or independently verified VDC report. Draft counts use the app's internal record status. Module-specific fields such as meeting or project status are not treated as approval."));
+      output.append(element("p", "report-footnote", "Excluded: all financial registers, record names and personal details, correspondence summaries, document contents, visitor contact details and confidential narrative fields. Records in other browser profiles or devices are not included."));
+    } catch (error) {
+      output.replaceChildren(element("p", "error-text", "Report could not be generated: " + error.message));
+    } finally {
+      refresh.disabled = false;
+    }
+  }
+  refresh.addEventListener("click", generate);
+  print.addEventListener("click", () => window.print());
+  await generate();
+  return wrap;
 }
 
 function buildBackupControls() {
@@ -180,6 +277,11 @@ async function showModule(key) {
 
   if (key === "backup") {
     formHost.append(buildBackupControls());
+    return;
+  }
+
+  if (key === "reports") {
+    formHost.append(await buildReportControls());
     return;
   }
 
