@@ -157,3 +157,23 @@ A detailed remediation and coverage record is maintained in `docs/questionnaires
 
 
 The canonical collection-unit and provenance regression tests have now passed with the full workflow. Push run `47528744612` completed successfully for all three jobs: static security/contract tests, PostgreSQL runtime checks and isolated Supabase Auth/RLS integration. The matching pull-request run `47528748263` also completed successfully in all three jobs. These results verify the tested code and draft SQL in the disposable test environment; they do not validate field procedures or authorise production use.
+
+
+## 9. Recursive shared-contract harmonisation — 5 December 2026
+
+The first recursive normalisation pass has now mapped all 20 schemas to the shared pathway, consent/authority and answer-state policy envelopes. POP-DEM-01's legacy cross-field, validation, privacy, reporting and critical-rule fields were retained and given canonical mapping fields rather than discarded.
+
+The recursive item scan covers **714 records**: 426 registry-level source items and 288 child prompts. Every record now has explicit answer-state allowances, sensitivity, purpose limitation, access class, statistics eligibility, statistics-eligibility status, enumerator guidance, normalisation status, answer-state provenance and source provenance. Child prompts are linked to their parent source item and are not falsely marked as exact registry labels.
+
+Important fail-closed decisions:
+- 29 metadata/control records use `response_type: "none"` and have an empty `answer_states_allowed` array.
+- 685 answerable records have a non-empty answer-state allowance.
+- All 714 records currently have `statistics_eligibility: false`; no statistic is authorised for production reporting.
+- All 714 enumerator-guidance objects remain `not_approved` and explicitly prohibit administration until exact-version VDC approval and fieldwork authorisation.
+- 73 sensitivity values remain `pending_classification_non_renderable`.
+- 627 purpose limitations remain pending VDC purpose approval with no secondary use.
+- 627 access classes remain restricted pending role-access review.
+
+Canonical state policy now exposes five separate dimensions: question answer, interview lifecycle, logic/eligibility, evidence and data quality. Where an instrument did not define a state dimension, the shared contract default is explicitly marked as such and remains pending instrument review. Consent/authority references identified by text matching are labelled candidates only; they are not executable authorisation gates.
+
+A new regression test checks these mappings recursively, including the empty-state rule for metadata-only items, non-empty answer states for answerable items, and continued exclusion of statistics and field administration. An initial test run correctly caught four instruments whose metadata-only rows still had answer states; those rows were corrected. The corrected full workflow is now running. The earlier run's static failure was this test-detected metadata mismatch; its PostgreSQL and Supabase jobs passed.
