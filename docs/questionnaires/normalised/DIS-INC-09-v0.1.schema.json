@@ -98,7 +98,35 @@
             }
           ],
           "gate_only": true,
-          "substantive_payload_on_decline": false
+          "substantive_payload_on_decline": false,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_recorded"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "DIS-01",
+            "source_label": "Adult eligibility and consent",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "DIS-01.a",
+            "child_label": "Are you 18 years or older, and have you received the approved explanation and voluntarily agreed to participate?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -108,6 +136,13 @@
         "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
         "source_section_id": "DIS-01",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -130,7 +165,35 @@
           "options_source": "vdc_approved_meeting_access_barriers",
           "unconfigured_state": "non_renderable",
           "max_selections": 3,
-          "none_exclusive": true
+          "none_exclusive": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_recorded"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "DIS-02",
+            "source_label": "Accessibility of VDC meetings",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "DIS-02.a",
+            "child_label": "What, if anything, can make it difficult for community members to receive information about or participate in VDC meetings?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -140,6 +203,20 @@
         "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
         "source_section_id": "DIS-02",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_recorded"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -162,7 +239,35 @@
           "options_source": "vdc_approved_public_space_access_features",
           "unconfigured_state": "non_renderable",
           "none_exclusive": true,
-          "public_place_catalogue_only": true
+          "public_place_catalogue_only": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_recorded"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "DIS-03",
+            "source_label": "Public-space access barriers",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "DIS-03.a",
+            "child_label": "Are there general features of commonly used public places that may make access difficult for some community members?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -172,6 +277,20 @@
         "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
         "source_section_id": "DIS-03",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_recorded"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -194,7 +313,35 @@
           "options_source": "vdc_approved_information_communication_barriers",
           "unconfigured_state": "non_renderable",
           "max_selections": 3,
-          "none_exclusive": true
+          "none_exclusive": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_recorded"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "DIS-04",
+            "source_label": "Information and communication access",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "DIS-04.a",
+            "child_label": "What can make important community information difficult for some people to understand or receive?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -204,6 +351,20 @@
         "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
         "source_section_id": "DIS-04",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_recorded"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -226,7 +387,35 @@
           "options_source": "vdc_approved_community_service_access_barriers",
           "unconfigured_state": "non_renderable",
           "max_selections": 3,
-          "none_exclusive": true
+          "none_exclusive": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_recorded"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "DIS-05",
+            "source_label": "Access to community services",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "DIS-05.a",
+            "child_label": "What general barriers may make it difficult for people to use community services or facilities?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -236,6 +425,20 @@
         "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
         "source_section_id": "DIS-05",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_recorded"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -257,7 +460,35 @@
           "options": [],
           "options_source": "vdc_approved_inclusive_activity_improvements",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_recorded"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "DIS-06",
+            "source_label": "Participation in community activities",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "DIS-06.a",
+            "child_label": "What general arrangements could make community activities more inclusive?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -267,6 +498,20 @@
         "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
         "source_section_id": "DIS-06",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_recorded"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -306,7 +551,35 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_recorded"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "DIS-07",
+            "source_label": "Inclusion practices and awareness",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "DIS-07.a",
+            "child_label": "Does the community have a known way to raise an accessibility or inclusion concern with the VDC?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "DIS-07.b",
@@ -316,7 +589,35 @@
           "required": false,
           "options": [],
           "options_source": "vdc_approved_accessible_feedback_channels",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_recorded"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "DIS-07",
+            "source_label": "Inclusion practices and awareness",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "DIS-07.b",
+            "child_label": "Which communication route would be easiest to use?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -326,6 +627,20 @@
         "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
         "source_section_id": "DIS-07",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_recorded"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -350,7 +665,35 @@
           "adult_self_report_only": true,
           "no_proxy": true,
           "requires_separate_necessity_and_formal_approval": true,
-          "requires_accessible_consent_and_expert_review": true
+          "requires_accessible_consent_and_expert_review": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_recorded"
+          ],
+          "sensitivity": "highly_restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "DIS-08",
+            "source_label": "Optional adult self-reported functional-difficulty section",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "DIS-08.a",
+            "child_label": "Optional adult self-report: broad functional domains and neutral graduated response scale",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "separately_disabled_high_sensitivity",
@@ -360,6 +703,13 @@
         "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
         "source_section_id": "DIS-08",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -381,7 +731,35 @@
           "options": [],
           "options_source": "vdc_approved_inclusion_improvement_priorities",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_recorded"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "DIS-09",
+            "source_label": "Inclusion improvement priorities",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "DIS-09.a",
+            "child_label": "Which practical improvements should the VDC consider first to make community participation more inclusive?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -391,6 +769,20 @@
         "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
         "source_section_id": "DIS-09",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_recorded"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -426,7 +818,35 @@
               "value": "unable_to_confirm",
               "label": "Unable to confirm"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_recorded"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "DIS-10",
+            "source_label": "Enumerator completion and dignity check",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "DIS-10.a",
+            "child_label": "Was the interview conducted respectfully, with the respondent's chosen communication arrangements, without inference, pressure or collection of identifying disability details?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -436,6 +856,20 @@
         "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
         "source_section_id": "DIS-10",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_recorded"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     }
   ],
@@ -583,5 +1017,53 @@
   },
   "collection_units": [
     "Adult community respondent reporting general inclusion and accessibility conditions"
-  ]
+  ],
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "adult_only": true,
+      "minimum_age": 18,
+      "no_direct_minor_interviews": true,
+      "no_proxy_child_disability_information": true,
+      "no_recruitment_by_assumed_disability": true,
+      "no_inference_from_appearance_or_assistive_device": true,
+      "support_person_only_with_respondent_permission": true,
+      "respondent_answers_remain_authoritative": true
+    },
+    "consent_requirement": "not_explicitly_declared",
+    "consent_gate_source_ids": [
+      "DIS-01",
+      "DIS-01.a"
+    ],
+    "authority_gate_source_ids": [],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_recorded"
+    ],
+    "interview_lifecycle_states": [],
+    "evidence_states": [],
+    "dimensions_not_defined_in_source": [
+      "interview_lifecycle_states",
+      "evidence_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
+  }
 }
