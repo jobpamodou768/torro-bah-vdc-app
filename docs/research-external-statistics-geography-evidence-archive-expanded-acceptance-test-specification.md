@@ -541,3 +541,7 @@ No source, institution, edition, licence, crosswalk or comparison rule is approv
 ## 10. Synthetic fixture and execution evidence follow-up
 
 The supporting plan is available at `docs/research-external-statistics-geography-evidence-archive-synthetic-fixture-and-execution-evidence-plan.md`. It defines a fictional namespace and 21 fixture recipes, maps fixture families to all 30 acceptance cases, and specifies execution gates, evidence records, defect/retest handling and suite reporting. These are recipes only: no fixture files exist and no tests have been executed. Environment, build/schema/config, owners and evidence repository remain TBD. No implementation or execution is authorised by this document.
+
+## 4. Test execution readiness register
+
+The case-by-case execution readiness assessment is maintained separately at `docs/research-external-statistics-geography-evidence-archive-test-execution-readiness-and-governance-gate-register.md`. It maps all 30 case IDs to their declared dependencies and applies common environment, software identity, synthetic identity, evidence, accountability and written execution-authorisation gates. No case is currently runtime-ready. All 30 remain NOT EXECUTED; BLOCKED is a readiness state, not a test failure or pass. No implementation or execution authority is created.
