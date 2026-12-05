@@ -1,0 +1,1247 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "AGR-LIV-07",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+  "source_registry_version": "0.1",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "source_id_semantics": "AGR-01 to AGR-18 are source section IDs, not necessarily atomic questions. Parent IDs are preserved and child prompts use stable suffixes mapped to their parent.",
+  "collection_units": {
+    "individual": "Adult directly knowledgeable about their own agricultural activity",
+    "group": "Group-reported only through an authorised voluntary representative; not merged with household self-report"
+  },
+  "respondent_eligibility": {
+    "adult_only": true,
+    "minimum_age": 18,
+    "direct_knowledge_required": true,
+    "no_direct_minor_interviews": true,
+    "no_child_labour_details": true,
+    "group_authority_must_be_confirmed": true,
+    "no_member_rosters": true
+  },
+  "reference_period_policy": {
+    "must_be_explicit_and_versioned": true,
+    "current_or_most_recent_completed_season_only": true,
+    "local_season_calendar_approval_required": true,
+    "no_mixing_current_and_prior_season": true,
+    "local_production_unit_and_conversion_approval_required": true
+  },
+  "answer_states": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Respondent and activity role",
+      "enabled_by_default": false,
+      "gate": "adult_eligibility_consent_and_respondent_role_approved"
+    },
+    {
+      "code": "B",
+      "title": "Crop and garden activity",
+      "enabled_by_default": false,
+      "gate": "crop_activity_yes_and_local_categories_approved"
+    },
+    {
+      "code": "C",
+      "title": "Livestock activity",
+      "enabled_by_default": false,
+      "gate": "livestock_activity_yes_and_local_categories_approved"
+    },
+    {
+      "code": "D",
+      "title": "Seasonal patterns, constraints and support priorities",
+      "enabled_by_default": false,
+      "gate": "local_seasonal_calendar_and_priority_lists_approved"
+    },
+    {
+      "code": "E",
+      "title": "Enumerator completion and quality",
+      "enabled_by_default": false,
+      "gate": "enumerator_administered_mode"
+    }
+  ],
+  "items": [
+    {
+      "id": "AGR-01",
+      "source_item_id": "AGR-01",
+      "label": "Respondent and activity role",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "none",
+      "required": true,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Respondent eligibility and collection mode",
+      "sub_items": [
+        {
+          "id": "AGR-01.a",
+          "source_item_id": "AGR-01",
+          "label": "Which best describes your connection to the agricultural activity you are answering about?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "person_who_carries_out_activity",
+              "label": "Person who carries out the activity"
+            },
+            {
+              "value": "person_who_manages_activity",
+              "label": "Person who manages the activity"
+            },
+            {
+              "value": "household_member_with_direct_knowledge",
+              "label": "Household member with direct knowledge"
+            },
+            {
+              "value": "group_or_cooperative_representative",
+              "label": "Group or cooperative representative"
+            },
+            {
+              "value": "other_approved_role",
+              "label": "Other approved role"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            }
+          ],
+          "group_representative_no_member_names": true
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-01",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-02",
+      "source_item_id": "AGR-02",
+      "label": "Crop or garden activity",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Crop branch gate",
+      "sub_items": [
+        {
+          "id": "AGR-02.a",
+          "source_item_id": "AGR-02",
+          "label": "Did you or the group you represent undertake crop-growing activity during the stated reference period?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "Prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-02",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-03",
+      "source_item_id": "AGR-03",
+      "label": "Broad crop categories",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Locally reviewed versioned crop list required",
+      "sub_items": [
+        {
+          "id": "AGR-03.a",
+          "source_item_id": "AGR-03",
+          "label": "Which broad types of crops were cultivated?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_crop_categories",
+          "unconfigured_state": "non_renderable",
+          "visible_when": {
+            "parent_answer": "yes"
+          }
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-03",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-04",
+      "source_item_id": "AGR-04",
+      "label": "Main production purpose",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "mainly_household_use",
+          "label": "Mainly household use"
+        },
+        {
+          "value": "mainly_sale_or_exchange",
+          "label": "Mainly sale or exchange"
+        },
+        {
+          "value": "both_household_use_and_sale",
+          "label": "Both household use and sale"
+        },
+        {
+          "value": "seed_or_other_productive_use",
+          "label": "Seed or other productive use"
+        },
+        {
+          "value": "other_approved_purpose",
+          "label": "Other approved purpose"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Allow multiple purposes; no sales volume or income",
+      "sub_items": [
+        {
+          "id": "AGR-04.a",
+          "source_item_id": "AGR-04",
+          "label": "Was there a secondary production purpose?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "Prefer not to answer"
+            }
+          ],
+          "visible_when": {
+            "parent_answer": "yes"
+          }
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-04",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-05",
+      "source_item_id": "AGR-05",
+      "label": "Cultivated area (optional)",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "unresolved",
+      "required": false,
+      "options": [],
+      "normalisation_status": "disabled_or_unconfigured",
+      "technical_note": "Disabled until local units, ranges and conversions approved",
+      "sub_items": [
+        {
+          "id": "AGR-05.a",
+          "source_item_id": "AGR-05",
+          "label": "Broad cultivated-area range and locally approved unit",
+          "response_type": "unresolved",
+          "required": false,
+          "options": [],
+          "enabled_by_default": false,
+          "non_renderable": true,
+          "requires_local_unit_and_conversion_approval": true
+        }
+      ],
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-05",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-06",
+      "source_item_id": "AGR-06",
+      "label": "Land access arrangement (optional)",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "owned_or_family_land_as_reported",
+          "label": "Owned or family land (as reported)"
+        },
+        {
+          "value": "borrowed_or_shared_with_permission_as_reported",
+          "label": "Borrowed or shared with permission (as reported)"
+        },
+        {
+          "value": "rented_or_leased_as_reported",
+          "label": "Rented or leased (as reported)"
+        },
+        {
+          "value": "community_or_group_land_as_reported",
+          "label": "Community or group land (as reported)"
+        },
+        {
+          "value": "other_approved_arrangement",
+          "label": "Other approved arrangement"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Descriptive only; never legal title inference",
+      "sub_items": [],
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-06",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-07",
+      "source_item_id": "AGR-07",
+      "label": "Water and irrigation for crop activity",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Separate source/method from reliability",
+      "sub_items": [
+        {
+          "id": "AGR-07.a",
+          "source_item_id": "AGR-07",
+          "label": "Which broad water sources or methods were used?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_agricultural_water_source_and_method_list",
+          "unconfigured_state": "non_renderable",
+          "visible_when": {
+            "parent_answer": "yes"
+          }
+        },
+        {
+          "id": "AGR-07.b",
+          "source_item_id": "AGR-07",
+          "label": "How reliable was water availability during the reference period?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "usually_sufficient",
+              "label": "Usually sufficient"
+            },
+            {
+              "value": "sometimes_insufficient",
+              "label": "Sometimes insufficient"
+            },
+            {
+              "value": "often_insufficient",
+              "label": "Often insufficient"
+            },
+            {
+              "value": "not_applicable",
+              "label": "Not applicable"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "Prefer not to answer"
+            }
+          ],
+          "visible_when": {
+            "parent_answer": "yes"
+          }
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-07",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-08",
+      "source_item_id": "AGR-08",
+      "label": "Agricultural inputs and equipment",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Approved broad categories only; no pesticide brands/quantities",
+      "sub_items": [
+        {
+          "id": "AGR-08.a",
+          "source_item_id": "AGR-08",
+          "label": "Which broad inputs or equipment were used or needed?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_agricultural_inputs_and_equipment_list",
+          "unconfigured_state": "non_renderable"
+        },
+        {
+          "id": "AGR-08.b",
+          "source_item_id": "AGR-08",
+          "label": "Were any important inputs difficult to access?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "Prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-08",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-09",
+      "source_item_id": "AGR-09",
+      "label": "Crop output and losses (optional)",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "no_harvest",
+          "label": "No harvest"
+        },
+        {
+          "value": "below_expectation",
+          "label": "Below expectation"
+        },
+        {
+          "value": "about_as_expected",
+          "label": "About as expected"
+        },
+        {
+          "value": "above_expectation",
+          "label": "Above expectation"
+        },
+        {
+          "value": "not_yet_harvested",
+          "label": "Not yet harvested"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Perception only, not measured yield",
+      "sub_items": [
+        {
+          "id": "AGR-09.a",
+          "source_item_id": "AGR-09",
+          "label": "Which broad factors affected the crop result?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_crop_result_factor_list",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-09",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-10",
+      "source_item_id": "AGR-10",
+      "label": "Livestock activity",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Independent livestock branch",
+      "sub_items": [
+        {
+          "id": "AGR-10.a",
+          "source_item_id": "AGR-10",
+          "label": "Did you or the group you represent keep or raise livestock during the reference period?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "Prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-10",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-11",
+      "source_item_id": "AGR-11",
+      "label": "Broad livestock categories",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Locally reviewed versioned livestock list required",
+      "sub_items": [
+        {
+          "id": "AGR-11.a",
+          "source_item_id": "AGR-11",
+          "label": "Which broad types of livestock were kept?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_livestock_categories",
+          "unconfigured_state": "non_renderable",
+          "visible_when": {
+            "parent_answer": "yes"
+          }
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-11",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-12",
+      "source_item_id": "AGR-12",
+      "label": "Main livestock purpose",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "household_food",
+          "label": "Household food"
+        },
+        {
+          "value": "sale_or_exchange",
+          "label": "Sale or exchange"
+        },
+        {
+          "value": "breeding",
+          "label": "Breeding"
+        },
+        {
+          "value": "work_or_transport",
+          "label": "Work or transport"
+        },
+        {
+          "value": "cultural_or_community_purpose",
+          "label": "Cultural or community purpose"
+        },
+        {
+          "value": "other_approved_purpose",
+          "label": "Other approved purpose"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Multiple purposes may apply",
+      "sub_items": [],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-12",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-13",
+      "source_item_id": "AGR-13",
+      "label": "Animal care and service access",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "usually_accessible",
+          "label": "Usually accessible"
+        },
+        {
+          "value": "sometimes_difficult",
+          "label": "Sometimes difficult"
+        },
+        {
+          "value": "not_accessible",
+          "label": "Not accessible"
+        },
+        {
+          "value": "no_support_needed",
+          "label": "No support needed"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Access perception, not diagnosis",
+      "sub_items": [
+        {
+          "id": "AGR-13.a",
+          "source_item_id": "AGR-13",
+          "label": "What broad barriers affected access to animal-care services?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_animal_care_access_barriers",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-13",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-14",
+      "source_item_id": "AGR-14",
+      "label": "Livestock losses or constraints (optional)",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Approved broad constraints only; none exclusive",
+      "sub_items": [
+        {
+          "id": "AGR-14.a",
+          "source_item_id": "AGR-14",
+          "label": "Which broad challenges affected livestock?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_livestock_constraint_categories",
+          "unconfigured_state": "non_renderable",
+          "none_exclusive": true
+        }
+      ],
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-14",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-15",
+      "source_item_id": "AGR-15",
+      "label": "Seasonal activity calendar",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Versioned local calendar required",
+      "sub_items": [
+        {
+          "id": "AGR-15.a",
+          "source_item_id": "AGR-15",
+          "label": "During which locally recognised seasons or months was most work or support needed?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_local_seasonal_calendar",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-15",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-16",
+      "source_item_id": "AGR-16",
+      "label": "Main agricultural constraints",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Select up to three; none exclusive",
+      "sub_items": [
+        {
+          "id": "AGR-16.a",
+          "source_item_id": "AGR-16",
+          "label": "Select up to three main agricultural difficulties",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_agricultural_constraint_categories",
+          "unconfigured_state": "non_renderable",
+          "max_selections": 3,
+          "none_exclusive": true
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-16",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-17",
+      "source_item_id": "AGR-17",
+      "label": "Support and development priorities",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Select up to three; no promise of assistance",
+      "sub_items": [
+        {
+          "id": "AGR-17.a",
+          "source_item_id": "AGR-17",
+          "label": "Select up to three useful support or development priorities",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_agricultural_support_priorities",
+          "unconfigured_state": "non_renderable",
+          "max_selections": 3
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-17",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "AGR-18",
+      "source_item_id": "AGR-18",
+      "label": "Enumerator completion and quality check",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "confirmed",
+          "label": "Confirmed"
+        },
+        {
+          "value": "clarification_given",
+          "label": "Clarification given"
+        },
+        {
+          "value": "unable_to_confirm",
+          "label": "Unable to confirm"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Required for enumerator-administered interviews",
+      "sub_items": [
+        {
+          "id": "AGR-18.a",
+          "source_item_id": "AGR-18",
+          "label": "Has the respondent understood the reference period, crop/livestock distinction and non-legal nature of land-access answers?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "confirmed",
+              "label": "Confirmed"
+            },
+            {
+              "value": "clarification_given",
+              "label": "Clarification given"
+            },
+            {
+              "value": "unable_to_confirm",
+              "label": "Unable to confirm"
+            }
+          ]
+        }
+      ],
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+        "source_section_id": "AGR-18",
+        "registry_label_exact": true
+      }
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "AGR-LOG-001",
+      "when": {
+        "question_id": "AGR-02",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "skip_AGR_03_to_AGR_09_but_continue_livestock_branch"
+    },
+    {
+      "id": "AGR-LOG-002",
+      "when": {
+        "question_id": "AGR-02",
+        "operator": "in",
+        "value": [
+          "not_sure",
+          "prefer_not_to_answer"
+        ]
+      },
+      "action": "skip_crop_followups_without_recoding_as_no"
+    },
+    {
+      "id": "AGR-LOG-003",
+      "when": {
+        "question_id": "AGR-10",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "skip_AGR_11_to_AGR_14"
+    },
+    {
+      "id": "AGR-LOG-004",
+      "when": {
+        "question_id": "AGR-10",
+        "operator": "in",
+        "value": [
+          "not_sure",
+          "prefer_not_to_answer"
+        ]
+      },
+      "action": "skip_livestock_followups_without_recoding_as_no"
+    },
+    {
+      "id": "AGR-LOG-005",
+      "when": {
+        "question_id": "AGR-05",
+        "operator": "always"
+      },
+      "action": "keep_area_estimate_disabled_until_units_and_conversion_approved"
+    },
+    {
+      "id": "AGR-LOG-006",
+      "when": {
+        "question_id": "AGR-18.a",
+        "operator": "equals",
+        "value": "unable_to_confirm"
+      },
+      "action": "flag_supervisor_review_without_silent_recoding"
+    },
+    {
+      "id": "AGR-LOG-007",
+      "when": {
+        "question_id": "AGR-01.a",
+        "operator": "equals",
+        "value": "group_or_cooperative_representative"
+      },
+      "action": "label_group_report_and_prohibit_member_level_payload"
+    },
+    {
+      "id": "AGR-LOG-008",
+      "when": {
+        "question_id": "AGR-16.a",
+        "operator": "contains",
+        "value": "none_reported"
+      },
+      "action": "enforce_none_exclusive"
+    },
+    {
+      "id": "AGR-LOG-009",
+      "when": {
+        "question_id": "AGR-17.a",
+        "operator": "always"
+      },
+      "action": "enforce_maximum_three_priorities"
+    }
+  ],
+  "validation_rules": [
+    {
+      "id": "AGR-VAL-001",
+      "rule": "No direct minor interviews, child labour details, names, identity numbers, phone numbers, member rosters or named landowners."
+    },
+    {
+      "id": "AGR-VAL-002",
+      "rule": "Crop and livestock activity branches operate independently; no crop activity must not skip livestock questions."
+    },
+    {
+      "id": "AGR-VAL-003",
+      "rule": "All local crop/livestock categories, seasons, area units and conversion rules require documented VDC approval and versioning."
+    },
+    {
+      "id": "AGR-VAL-004",
+      "rule": "Land access is respondent-described only; never infer legal ownership, title, inheritance or agreement validity."
+    },
+    {
+      "id": "AGR-VAL-005",
+      "rule": "No exact plot boundaries, GPS, title documents, rent amounts, dispute narratives or identifying security details."
+    },
+    {
+      "id": "AGR-VAL-006",
+      "rule": "Crop result categories are perception-based; no yield calculation without approved quantities, units, area and validated conversions."
+    },
+    {
+      "id": "AGR-VAL-007",
+      "rule": "No detailed sales, revenue, costs, debt, income or asset valuations; these belong to the separate enterprise instrument where approved."
+    },
+    {
+      "id": "AGR-VAL-008",
+      "rule": "No diagnosis of animal illness or crop disease, pesticide advice, or public unverified disease claims; urgent animal-health concerns follow approved qualified referral."
+    },
+    {
+      "id": "AGR-VAL-009",
+      "rule": "Group reports are separately labelled and never silently merged with individual or household self-reports."
+    },
+    {
+      "id": "AGR-VAL-010",
+      "rule": "Unknown, refusal, not applicable, zero and missing remain distinct."
+    },
+    {
+      "id": "AGR-VAL-011",
+      "rule": "Server validates adult eligibility, consent, respondent mode, reference period, category/calendar versions, skip logic, selection limits and immutable instrument version."
+    }
+  ],
+  "privacy_controls": {
+    "no_names_or_identity_numbers": true,
+    "no_private_contact_details": true,
+    "no_exact_plot_boundaries_or_gps": true,
+    "no_land_title_or_agreement_documents": true,
+    "no_land_dispute_details": true,
+    "no_detailed_business_accounts": true,
+    "no_income_or_debt": true,
+    "no_animal_identifiers": true,
+    "no_unverified_disease_claims": true,
+    "no_sensitive_security_details": true,
+    "no_minor_interviews": true,
+    "no_member_rosters": true,
+    "free_text_default": false,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false,
+    "role_based_purpose_bound_access": true,
+    "retention_withdrawal_correction_and_deletion_policy_required": true,
+    "paper_custody_controls_required": true
+  },
+  "reporting_controls": {
+    "self_report_group_report_and_proxy_distinguished": true,
+    "no_land_ownership_or_title_inference": true,
+    "no_yield_from_qualitative_categories": true,
+    "no_income_or_wealth_inference": true,
+    "denominator_reference_period_and_category_version_required": true,
+    "multiple_response_percentages_may_exceed_100": true,
+    "perception_vs_measured_result_label_required": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true,
+    "rare_livestock_combinations_and_sensitive_locations_suppressed": true
+  },
+  "release_gates": {
+    "planning_purpose_and_indicator_approval_required": true,
+    "respondent_and_group_method_approval_required": true,
+    "consent_and_reference_period_approval_required": true,
+    "crop_and_livestock_categories_approved": true,
+    "seasonal_calendar_approved": true,
+    "local_units_and_conversion_rules_approved": true,
+    "land_access_wording_review_required": true,
+    "qualified_animal_health_referral_process_required": true,
+    "privacy_access_retention_and_paper_custody_approval_required": true,
+    "disclosure_and_sampling_review_required": true,
+    "offline_security_review_required": true,
+    "formal_vdc_approval_required": true,
+    "fieldwork_authorised": false
+  }
+}
