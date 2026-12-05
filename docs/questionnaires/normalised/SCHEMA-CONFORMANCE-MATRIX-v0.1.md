@@ -54,7 +54,7 @@ All 20 schemas now expose each canonical top-level field. The values remain deli
 | `consent_and_authority` | 20/20 canonical objects | Confirm source item gates, lawful authority, respondent consent and third-party sharing authority separately |
 | `answer_state_policy` | 20/20 canonical objects with five distinct state dimensions and provenance | Review shared defaults against each instrument and any specialised states |
 | `logic_rules` / `logic_rules_status` | 20/20; all 146 draft rules explicitly non-executable | Canonicalise operators, dependencies, conditions and server-side enforcement before any activation |
-| `validation_rules` | 20/20; POP legacy validation source fields preserved | Review type-specific and server-side enforcement |
+| `validation_rules` / `validation_rules_status` | 20/20; 260 draft validation statements; 0 executable validators | Canonicalise field-level constraints, option versions, stable error codes and server-side enforcement |
 | `privacy_controls` | 20/20; POP legacy privacy source fields preserved | Complete role matrix, retention, withdrawal and incident handling |
 | `reporting_controls` | 20/20; POP legacy limitations preserved | Confirm denominators, suppression and publication authority |
 | `release_gates` | 20/20; POP legacy critical rules preserved and collection remains false | Verify every gate is executable and fail-closed before any release |
@@ -138,3 +138,8 @@ The answer-state reference scan is now also enforced by a regression test: every
 ### Global rendering and fieldwork lock
 
 All 20 schemas now explicitly set `rendering_enabled: false`, `fieldwork_authorised: false` and `collection_authorised: false`. Every one of the 714 item/child-prompt records has `render_status: "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"`. This is an explicit technical block in addition to the draft status, non-approved VDC status, disabled sensitive fields and non-renderable option placeholders.
+
+
+### Validation execution status
+
+All 20 schemas now explicitly set `validation_rules_status.execution_enabled: false` and `server_side_enforcement_enabled: false`. The current registry contains 260 draft validation statements or legacy mapping references. These statements are useful review requirements but are not yet executable validators. They must be translated into canonical field-level validation definitions and tested server-side before any questionnaire can be activated.
