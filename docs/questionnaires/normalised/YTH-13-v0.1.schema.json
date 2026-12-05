@@ -1,0 +1,1179 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "YTH-13",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/13-youth-v0.1.md",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "collection_units": [
+    "adult_youth_self_report",
+    "adult_key_informant_programme_summary",
+    "authorised_public_aggregate_record"
+  ],
+  "respondent_eligibility": {
+    "minimum_age": 18,
+    "no_direct_minor_interviews": true,
+    "no_proxy_minor_data": true,
+    "no_minor_profiling": true,
+    "adult_youth_age_range_requires_vdc_approval": true,
+    "key_informant_must_be_authorised_adult": true,
+    "consent_required": true,
+    "if_age_uncertain_stop_without_substantive_record": true
+  },
+  "pathways": [
+    {
+      "id": "adult_youth_self_report",
+      "separate_denominator": true
+    },
+    {
+      "id": "adult_key_informant_programme_summary",
+      "authority_required": true,
+      "separate_denominator": true
+    },
+    {
+      "id": "authorised_public_aggregate_record",
+      "source_authority_required": true,
+      "separate_denominator": true
+    }
+  ],
+  "answer_states": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_assessed",
+    "not_authorised_to_share",
+    "missing_collection_error"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Eligibility and consent",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "B",
+      "title": "Adult profile",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "C",
+      "title": "Learning and livelihoods",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "D",
+      "title": "Participation and information",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "E",
+      "title": "Spaces and inclusion",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "F",
+      "title": "Programme summaries",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "G",
+      "title": "Priorities",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    },
+    {
+      "code": "H",
+      "title": "Evidence and safeguarding",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_pathway_eligibility"
+    }
+  ],
+  "items": [
+    {
+      "id": "YTH-01",
+      "source_item_id": "YTH-01",
+      "label": "Interview pathway and adult eligibility",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-01.a",
+          "source_item_id": "YTH-01",
+          "label": "Interview pathway and adult eligibility",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "adult_youth_self_report",
+              "label": "adult youth self report"
+            },
+            {
+              "value": "adult_key_informant_programme_summary",
+              "label": "adult key informant programme summary"
+            },
+            {
+              "value": "not_eligible",
+              "label": "not eligible"
+            },
+            {
+              "value": "declined",
+              "label": "declined"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-01",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-02",
+      "source_item_id": "YTH-02",
+      "label": "Consent and information",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-02.a",
+          "source_item_id": "YTH-02",
+          "label": "Consent and information",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "consented",
+              "label": "consented"
+            },
+            {
+              "value": "declined",
+              "label": "declined"
+            },
+            {
+              "value": "withdrawn",
+              "label": "withdrawn"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-02",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-03",
+      "source_item_id": "YTH-03",
+      "label": "Broad age band",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-03.a",
+          "source_item_id": "YTH-03",
+          "label": "Broad age band",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "VDC_approved_or_authorised_source",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-03",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-04",
+      "source_item_id": "YTH-04",
+      "label": "Community connection",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-04.a",
+          "source_item_id": "YTH-04",
+          "label": "Community connection",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "usual_resident",
+              "label": "usual resident"
+            },
+            {
+              "value": "temporarily_away_but_usual_resident",
+              "label": "temporarily away but usual resident"
+            },
+            {
+              "value": "recently_returned",
+              "label": "recently returned"
+            },
+            {
+              "value": "other_community_connection",
+              "label": "other community connection"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-04",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-05",
+      "source_item_id": "YTH-05",
+      "label": "Current learning or skills activity",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-05.a",
+          "source_item_id": "YTH-05",
+          "label": "Current learning or skills activity",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "formal_education",
+              "label": "formal education"
+            },
+            {
+              "value": "vocational_or_technical_training",
+              "label": "vocational or technical training"
+            },
+            {
+              "value": "apprenticeship_or_work_based_learning",
+              "label": "apprenticeship or work based learning"
+            },
+            {
+              "value": "short_course_or_community_training",
+              "label": "short course or community training"
+            },
+            {
+              "value": "self_directed_learning",
+              "label": "self directed learning"
+            },
+            {
+              "value": "none_reported",
+              "label": "none reported"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-05",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-06",
+      "source_item_id": "YTH-06",
+      "label": "Skills and training priorities",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-06.a",
+          "source_item_id": "YTH-06",
+          "label": "Skills and training priorities",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "VDC_approved_or_authorised_source",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-06",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-07",
+      "source_item_id": "YTH-07",
+      "label": "Work and livelihood opportunity access",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-07.a",
+          "source_item_id": "YTH-07",
+          "label": "Work and livelihood opportunity access",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "limited_opportunities",
+              "label": "limited opportunities"
+            },
+            {
+              "value": "skills_or_training_gap",
+              "label": "skills or training gap"
+            },
+            {
+              "value": "tools_or_equipment",
+              "label": "tools or equipment"
+            },
+            {
+              "value": "start_up_capital_or_finance",
+              "label": "start up capital or finance"
+            },
+            {
+              "value": "transport_or_distance",
+              "label": "transport or distance"
+            },
+            {
+              "value": "market_access",
+              "label": "market access"
+            },
+            {
+              "value": "care_or_time_constraints",
+              "label": "care or time constraints"
+            },
+            {
+              "value": "information_gap",
+              "label": "information gap"
+            },
+            {
+              "value": "other_approved_barrier",
+              "label": "other approved barrier"
+            },
+            {
+              "value": "no_barrier_reported",
+              "label": "no barrier reported"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-07",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-08",
+      "source_item_id": "YTH-08",
+      "label": "Enterprise and self-employment support",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-08.a",
+          "source_item_id": "YTH-08",
+          "label": "Enterprise and self-employment support",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "practical_skills",
+              "label": "practical skills"
+            },
+            {
+              "value": "mentoring",
+              "label": "mentoring"
+            },
+            {
+              "value": "business_planning",
+              "label": "business planning"
+            },
+            {
+              "value": "market_information",
+              "label": "market information"
+            },
+            {
+              "value": "tools_equipment",
+              "label": "tools equipment"
+            },
+            {
+              "value": "workspace",
+              "label": "workspace"
+            },
+            {
+              "value": "access_to_finance_information",
+              "label": "access to finance information"
+            },
+            {
+              "value": "cooperative_group_support",
+              "label": "cooperative group support"
+            },
+            {
+              "value": "digital_access",
+              "label": "digital access"
+            },
+            {
+              "value": "other",
+              "label": "other"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-08",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-09",
+      "source_item_id": "YTH-09",
+      "label": "Participation in community activities",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-09.a",
+          "source_item_id": "YTH-09",
+          "label": "Participation in community activities",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "VDC_approved_or_authorised_source",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-09",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-10",
+      "source_item_id": "YTH-10",
+      "label": "Voice in decisions",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-10.a",
+          "source_item_id": "YTH-10",
+          "label": "Voice in decisions",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "usually",
+              "label": "usually"
+            },
+            {
+              "value": "sometimes",
+              "label": "sometimes"
+            },
+            {
+              "value": "rarely",
+              "label": "rarely"
+            },
+            {
+              "value": "not_at_all",
+              "label": "not at all"
+            },
+            {
+              "value": "not_sure",
+              "label": "not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-10",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-11",
+      "source_item_id": "YTH-11",
+      "label": "Access to information",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-11.a",
+          "source_item_id": "YTH-11",
+          "label": "Access to information",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "community_meetings",
+              "label": "community meetings"
+            },
+            {
+              "value": "noticeboard",
+              "label": "noticeboard"
+            },
+            {
+              "value": "trusted_community_representatives",
+              "label": "trusted community representatives"
+            },
+            {
+              "value": "sms",
+              "label": "sms"
+            },
+            {
+              "value": "phone_call",
+              "label": "phone call"
+            },
+            {
+              "value": "messaging_service",
+              "label": "messaging service"
+            },
+            {
+              "value": "radio",
+              "label": "radio"
+            },
+            {
+              "value": "school_training_provider_notice",
+              "label": "school training provider notice"
+            },
+            {
+              "value": "other",
+              "label": "other"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-11",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-12",
+      "source_item_id": "YTH-12",
+      "label": "Digital access and capability barriers",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-12.a",
+          "source_item_id": "YTH-12",
+          "label": "Digital access and capability barriers",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "device_access",
+              "label": "device access"
+            },
+            {
+              "value": "data_or_connection_cost",
+              "label": "data or connection cost"
+            },
+            {
+              "value": "network_availability",
+              "label": "network availability"
+            },
+            {
+              "value": "digital_skills",
+              "label": "digital skills"
+            },
+            {
+              "value": "accessible_content_or_language",
+              "label": "accessible content or language"
+            },
+            {
+              "value": "electricity_or_charging",
+              "label": "electricity or charging"
+            },
+            {
+              "value": "privacy_or_safety_concern",
+              "label": "privacy or safety concern"
+            },
+            {
+              "value": "no_barrier_reported",
+              "label": "no barrier reported"
+            },
+            {
+              "value": "other",
+              "label": "other"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-12",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-13",
+      "source_item_id": "YTH-13",
+      "label": "Recreation, culture and safe shared spaces",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-13.a",
+          "source_item_id": "YTH-13",
+          "label": "Recreation, culture and safe shared spaces",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "adequate_access_reported",
+              "label": "adequate access reported"
+            },
+            {
+              "value": "some_access_with_gaps",
+              "label": "some access with gaps"
+            },
+            {
+              "value": "limited_access",
+              "label": "limited access"
+            },
+            {
+              "value": "none_known",
+              "label": "none known"
+            },
+            {
+              "value": "not_sure",
+              "label": "not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-13",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-14",
+      "source_item_id": "YTH-14",
+      "label": "Inclusion and participation barriers",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-14.a",
+          "source_item_id": "YTH-14",
+          "label": "Inclusion and participation barriers",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "timing",
+              "label": "timing"
+            },
+            {
+              "value": "transport",
+              "label": "transport"
+            },
+            {
+              "value": "cost",
+              "label": "cost"
+            },
+            {
+              "value": "inaccessible_venue",
+              "label": "inaccessible venue"
+            },
+            {
+              "value": "communication_or_information",
+              "label": "communication or information"
+            },
+            {
+              "value": "language",
+              "label": "language"
+            },
+            {
+              "value": "lack_of_invitation",
+              "label": "lack of invitation"
+            },
+            {
+              "value": "caregiving_or_time",
+              "label": "caregiving or time"
+            },
+            {
+              "value": "safety_concerns",
+              "label": "safety concerns"
+            },
+            {
+              "value": "limited_programme_availability",
+              "label": "limited programme availability"
+            },
+            {
+              "value": "other",
+              "label": "other"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-14",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-15",
+      "source_item_id": "YTH-15",
+      "label": "Youth programme availability (key-informant pathway)",
+      "source_format": "question_section",
+      "section": "F",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-15.a",
+          "source_item_id": "YTH-15",
+          "label": "Youth programme availability (key-informant pathway)",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "VDC_approved_or_authorised_source",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-15",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-16",
+      "source_item_id": "YTH-16",
+      "label": "Programme participation totals (key-informant pathway)",
+      "source_format": "question_section",
+      "section": "F",
+      "response_type": "record_reference",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-16.a",
+          "source_item_id": "YTH-16",
+          "label": "Programme participation totals (key-informant pathway)",
+          "response_type": "record_reference",
+          "required": false,
+          "options": [],
+          "options_source": "VDC_approved_or_authorised_source",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-16",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-17",
+      "source_item_id": "YTH-17",
+      "label": "Community-level youth support needs",
+      "source_format": "question_section",
+      "section": "G",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-17.a",
+          "source_item_id": "YTH-17",
+          "label": "Community-level youth support needs",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "training",
+              "label": "training"
+            },
+            {
+              "value": "employment_pathways",
+              "label": "employment pathways"
+            },
+            {
+              "value": "enterprise_support",
+              "label": "enterprise support"
+            },
+            {
+              "value": "agriculture_opportunities",
+              "label": "agriculture opportunities"
+            },
+            {
+              "value": "digital_access",
+              "label": "digital access"
+            },
+            {
+              "value": "recreation",
+              "label": "recreation"
+            },
+            {
+              "value": "community_participation",
+              "label": "community participation"
+            },
+            {
+              "value": "mentoring",
+              "label": "mentoring"
+            },
+            {
+              "value": "public_space_improvements",
+              "label": "public space improvements"
+            },
+            {
+              "value": "information_access",
+              "label": "information access"
+            },
+            {
+              "value": "other_approved_area",
+              "label": "other approved area"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-17",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-18",
+      "source_item_id": "YTH-18",
+      "label": "Respondent's suggested action",
+      "source_format": "question_section",
+      "section": "G",
+      "response_type": "text",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-18.a",
+          "source_item_id": "YTH-18",
+          "label": "Respondent's suggested action",
+          "response_type": "text",
+          "required": false,
+          "options": []
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-18",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-19",
+      "source_item_id": "YTH-19",
+      "label": "Evidence and response quality",
+      "source_format": "question_section",
+      "section": "H",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-19.a",
+          "source_item_id": "YTH-19",
+          "label": "Evidence and response quality",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "adult_self_report",
+              "label": "adult self report"
+            },
+            {
+              "value": "authorised_key_informant_report",
+              "label": "authorised key informant report"
+            },
+            {
+              "value": "official_aggregate_record",
+              "label": "official aggregate record"
+            },
+            {
+              "value": "not_verified",
+              "label": "not verified"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-19",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "YTH-20",
+      "source_item_id": "YTH-20",
+      "label": "Safeguarding and completion check",
+      "source_format": "question_section",
+      "section": "H",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "YTH-20.a",
+          "source_item_id": "YTH-20",
+          "label": "Safeguarding and completion check",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "confirmed",
+              "label": "confirmed"
+            },
+            {
+              "value": "stop_and_escalate_under_protocol",
+              "label": "stop and escalate under protocol"
+            },
+            {
+              "value": "respondent_withdrew",
+              "label": "respondent withdrew"
+            },
+            {
+              "value": "unable_to_confirm",
+              "label": "unable to confirm"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/13-youth-v0.1.md",
+        "source_section_id": "YTH-20",
+        "registry_label_exact": true
+      }
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "YTH-LOG-01",
+      "when": "YTH-01.a is not eligible",
+      "action": "stop_without_creating_record"
+    },
+    {
+      "id": "YTH-LOG-02",
+      "when": "YTH-02.a is not consented",
+      "action": "save_no_substantive_interview_payload"
+    },
+    {
+      "id": "YTH-LOG-03",
+      "when": "YTH-01.a is adult key-informant pathway",
+      "action": "restrict_to_authorised_non_personal_programme_questions"
+    },
+    {
+      "id": "YTH-LOG-04",
+      "when": "YTH-20.a is stop, withdrawn or unable to confirm",
+      "action": "stop_and_keep_safeguarding_details_outside_research_dataset"
+    }
+  ],
+  "validation_rules": [
+    "No interview, profile, observation-based profile or identifiable record about anyone under 18.",
+    "No proxy collection of a child's personal circumstances through adults, records or programme lists.",
+    "Adult self-report, key-informant reports and official aggregate records must have separate pathways and denominators.",
+    "No exact age, date of birth, names, contact details, school identifiers, social handles or precise locations.",
+    "No political, religious, ethnic, union, criminal, immigration, sexual, medical, disability-diagnosis, abuse or trauma details.",
+    "No named youth or beneficiary lists, individual attendance records, wages, debts, bank details or employer identities.",
+    "Enrolments, attendance events, unique participants and completions are distinct units.",
+    "Convenience samples cannot be generalised to all young people.",
+    "Free text optional, limited, warned, moderated and redacted; no raw quotation publication without separate permission.",
+    "No beneficiary selection, service denial, employment decision or VDC appointment based on responses."
+  ],
+  "privacy_controls": {
+    "no_minor_data": true,
+    "no_proxy_minor_data": true,
+    "no_minor_profiling": true,
+    "no_personal_identifiers": true,
+    "no_exact_birth_date_or_age": true,
+    "no_named_youth_or_beneficiary_lists": true,
+    "no_individual_programme_attendance": true,
+    "no_sensitive_personal_topics": true,
+    "no_safeguarding_case_data": true,
+    "no_personal_school_or_employment_records": true,
+    "no_photos_audio_video_or_biometrics": true,
+    "free_text_optional_limited_moderated": true,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false,
+    "role_limited_access": true,
+    "audited_access_required": true,
+    "retention_withdrawal_correction_and_deletion_policy_required": true
+  },
+  "reporting_controls": {
+    "separate_pathway_denominators_required": true,
+    "youth_definition_and_age_bands_required": true,
+    "reference_period_sampling_and_coverage_required": true,
+    "evidence_class_and_source_type_required": true,
+    "programme_count_unit_and_repeat_participant_treatment_required": true,
+    "no_generalisation_from_convenience_sample": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true
+  },
+  "release_gates": {
+    "youth_definition_and_adult_only_range_approved": true,
+    "age_bands_and_disclosure_thresholds_approved": true,
+    "legal_ethics_and_safeguarding_review_required": true,
+    "safeguarding_lead_and_referral_route_approved": true,
+    "adult_consent_and_key_informant_authority_approved": true,
+    "pathway_separation_approved": true,
+    "enumerator_training_approved": true,
+    "data_controller_access_retention_and_correction_approved": true,
+    "print_digital_parity_tested": true,
+    "offline_security_review_and_separate_authorisation_required": true,
+    "controlled_adult_only_synthetic_pilot_required": true,
+    "formal_vdc_approval_of_exact_version_required": true,
+    "fieldwork_authorised": false
+  }
+}
