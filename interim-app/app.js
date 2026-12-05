@@ -454,7 +454,7 @@ function buildBackupControls() {
   const exportSection = element("section", "backup-section");
   exportSection.append(element("h3", "subheading", "Create encrypted backup"));
   exportSection.append(element("p", "warning-strip", "IMPORTANT: this is a full local-data backup, not a privacy-filtered export. It includes every supported local register and its saved field values, including names, contact details, free-text notes, confidential content and privacy-classification labels if any have been entered. Classification labels do not exclude records. Audit history and local app metadata are included. Finance registers are locked and must remain empty. The encrypted file protects the exported copy only; live browser storage remains unencrypted and accessible to anyone with access to this browser profile. Use synthetic test data only until the app security release gates are passed."));
-  exportSection.append(element("p", "muted", "The backup file is encrypted with a passphrase you choose. The app does not store or recover that passphrase. After export, confirm the file is actually present in Downloads, then keep another copy in a separate safe location and store the passphrase separately. Do not clear browser data or reset the device until you have verified the backup file."));
+  exportSection.append(element("p", "muted", "The backup file is encrypted with a passphrase you choose. The app does not store or recover that passphrase. After export, confirm the file is actually present in Downloads, then keep at least two verified copies in separate locations (for example, the device and a separately controlled USB drive). Keep the passphrase separately from both copies. Maintain an independent backup log with the UTC filename, export date, file size, storage locations, custodian and last successful test-restore date. Do not clear browser data or reset the device until you have verified the backup file."));
   const exportPass = element("input", "field-control");
   exportPass.type = "password"; exportPass.autocomplete = "new-password"; exportPass.placeholder = "Backup passphrase (at least 12 characters)";
   const confirmPass = element("input", "field-control");
@@ -470,7 +470,8 @@ function buildBackupControls() {
       const blob = new Blob([serialized], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const link = element("a");
-      link.href = url; link.download = "torro-bah-vdc-encrypted-backup-" + new Date().toISOString().slice(0,10) + ".tbvdcbackup";
+      const backupStamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+      link.href = url; link.download = "torro-bah-vdc-encrypted-backup-" + backupStamp + ".tbvdcbackup";
       document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       exportFeedback.textContent = "Download requested. The app cannot confirm that your browser saved the file. Open Downloads and verify the backup exists and has a non-zero size before relying on it. Keep the passphrase separately; the app cannot recover it.";
