@@ -88,4 +88,209 @@ begin
  end loop;
 end
 $comparison_rpc_security$;
+
+-- Expanded adversarial matrix. Owner-level fixture mutations are confined to
+-- this disposable PostgreSQL database; the comparison RPC still evaluates the
+-- authenticated actor and VDC permission context set above.
+create or replace function pg_temp.assert_pair_blocked(
+ p_vdc uuid,p_left uuid,p_right uuid,p_expected_issue text
+) returns void language plpgsql as $assert$
+declare v_allowed boolean; v_issues text[];
+begin
+ select c.comparison_allowed,c.issue_codes into v_allowed,v_issues
+ from public.research_external_check_pairwise_comparability(p_vdc,p_left,p_right) c;
+ if v_allowed is distinct from false or not (p_expected_issue=any(coalesce(v_issues,array[]::text[]))) then
+  raise exception 'Expected comparison block issue %, got allowed=% issues=%',
+   p_expected_issue,v_allowed,v_issues;
+ end if;
+end
+$assert$;
+
+do $comparison_adversarial$
+declare
+ v_vdc uuid:='20000000-0000-4000-8000-000000000002';
+ v_other_vdc uuid:='21000000-0000-4000-8000-000000000021';
+ v_left uuid;
+ v_right uuid;
+ v_metadata_locked boolean:=false;
+begin
+ select id into v_right from public.research_external_observations
+  where vdc_id=v_vdc and indicator_code='EXT-POP-TEST'
+   and workflow_status='approved'
+  order by created_at desc limit 1;
+ select id into v_left from public.research_external_observations
+  where vdc_id=v_vdc and indicator_code='EXT-POP-TEST'
+   and workflow_status='approved' and id<>v_right
+  order by created_at asc limit 1;
+ if v_left is null or v_right is null then
+  raise exception 'Two approved synthetic comparison observations are required';
+ end if;
+
+ -- Same record cannot be compared with itself.
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_left,'SAME_OBSERVATION');
+
+ -- Indicator identity and definition must match exactly.
+ update public.research_external_observations set indicator_definition='Different synthetic definition'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'INDICATOR_DEFINITION_MISMATCH_OR_MISSING');
+ update public.research_external_observations set indicator_definition=(select indicator_definition from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set indicator_code='EXT-OTHER-INDICATOR'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'INDICATOR_DEFINITION_MISMATCH_OR_MISSING');
+ update public.research_external_observations set indicator_code=(select indicator_code from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set indicator_definition=null
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'INDICATOR_DEFINITION_MISMATCH_OR_MISSING');
+ update public.research_external_observations set indicator_definition=(select indicator_definition from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ -- Unit identity and scale are not inferred or converted.
+ update public.research_external_observations set canonical_unit_code='synthetic_other_unit'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'UNIT_OR_SCALE_MISMATCH_OR_MISSING');
+ update public.research_external_observations set canonical_unit_code=(select canonical_unit_code from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set unit_scale=2
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'UNIT_OR_SCALE_MISMATCH_OR_MISSING');
+ update public.research_external_observations set unit_scale=(select unit_scale from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set canonical_unit_code=null
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'UNIT_OR_SCALE_MISMATCH_OR_MISSING');
+ update public.research_external_observations set canonical_unit_code=(select canonical_unit_code from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ -- Geography level, code and normalized name must be compatible.
+ update public.research_external_observations set geography_level='region'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'GEOGRAPHY_MISMATCH_OR_UNVERIFIED');
+ update public.research_external_observations set geography_level=(select geography_level from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set geography_code='SYNTH-GEO-A'
+  where id=v_left and vdc_id=v_vdc;
+ update public.research_external_observations set geography_code='SYNTH-GEO-B'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'GEOGRAPHY_MISMATCH_OR_UNVERIFIED');
+ update public.research_external_observations set geography_code=null
+  where id in (v_left,v_right) and vdc_id=v_vdc;
+
+ update public.research_external_observations set normalized_geography_name='Different synthetic district'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'GEOGRAPHY_MISMATCH_OR_UNVERIFIED');
+ update public.research_external_observations set normalized_geography_name=(select normalized_geography_name from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set normalized_geography_name=null
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'GEOGRAPHY_MISMATCH_OR_UNVERIFIED');
+ update public.research_external_observations set normalized_geography_name=(select normalized_geography_name from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ -- Period type and both exact period boundaries are mandatory.
+ update public.research_external_observations set reference_period_type='interval'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'REFERENCE_PERIOD_MISMATCH_OR_MISSING');
+ update public.research_external_observations set reference_period_type=(select reference_period_type from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set reference_period_start=date '2024-01-01'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'REFERENCE_PERIOD_MISMATCH_OR_MISSING');
+ update public.research_external_observations set reference_period_start=(select reference_period_start from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set reference_period_end=null
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'REFERENCE_PERIOD_MISMATCH_OR_MISSING');
+ update public.research_external_observations set reference_period_end=(select reference_period_end from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ -- Population, evidence basis, methodology and local relevance are strict gates.
+ update public.research_external_observations set target_population='Different synthetic population'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'TARGET_POPULATION_MISMATCH_OR_MISSING');
+ update public.research_external_observations set target_population=(select target_population from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set target_population=null
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'TARGET_POPULATION_MISMATCH_OR_MISSING');
+ update public.research_external_observations set target_population=(select target_population from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set evidence_type='administrative_statistic'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'EVIDENCE_BASIS_MISMATCH');
+ update public.research_external_observations set evidence_type=(select evidence_type from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set methodology_code='different_methodology_v1'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'METHODOLOGY_MISMATCH_OR_MISSING');
+ update public.research_external_observations set methodology_code=(select methodology_code from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set methodology_code=null
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'METHODOLOGY_MISMATCH_OR_MISSING');
+ update public.research_external_observations set methodology_code=(select methodology_code from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set local_relevance='not_applicable'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'LOCAL_RELEVANCE_MISMATCH');
+ update public.research_external_observations set local_relevance=(select local_relevance from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ -- A non-approved observation cannot be compared even if all metadata match.
+ update public.research_external_observations set workflow_status='submitted'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'OBSERVATIONS_NOT_BOTH_APPROVED');
+ update public.research_external_observations set workflow_status='approved'
+  where id=v_right and vdc_id=v_vdc;
+
+ -- Metadata is locked once the record has entered review.
+ begin
+  perform public.research_external_set_comparison_metadata(
+   v_vdc,v_right,'persons',1,'annual','All usual residents of Lower Baddib District','census_de_jure_household_v1'
+  );
+ exception when object_not_in_prerequisite_state then
+  v_metadata_locked:=true;
+ end;
+ if not v_metadata_locked then
+  raise exception 'Comparison metadata was mutable after review/approval';
+ end if;
+
+ -- Cross-VDC identifiers must fail closed without exposing whether the row exists.
+ begin
+  perform * from public.research_external_check_pairwise_comparability(v_other_vdc,v_left,v_right);
+  raise exception 'Cross-VDC comparison unexpectedly succeeded';
+ exception when insufficient_privilege or no_data_found then null;
+ end;
+
+ -- A VDC member without an allowed research permission cannot call the gate.
+ perform set_config('app.test_allowed_permissions','',true);
+ begin
+  perform * from public.research_external_check_pairwise_comparability(v_vdc,v_left,v_right);
+  raise exception 'Unauthorised actor was allowed to compare observations';
+ exception when insufficient_privilege then null;
+ end;
+ perform set_config('app.test_allowed_permissions','manage_external_statistics',true);
+
+ -- The unmodified approved positive-control pair must still pass.
+ if not exists (
+  select 1 from public.research_external_check_pairwise_comparability(v_vdc,v_left,v_right)
+  where comparison_allowed and cardinality(issue_codes)=0
+ ) then raise exception 'Positive-control pair failed after adversarial tests'; end if;
+end
+$comparison_adversarial$;
+
 select 'external statistics comparison PostgreSQL runtime checks passed' as result;
