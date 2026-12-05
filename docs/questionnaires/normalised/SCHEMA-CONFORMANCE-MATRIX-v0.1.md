@@ -116,3 +116,17 @@ Q20 contains three child prompts that require structured objects: baseline/targe
 Twelve other items have unresolved response types across REL-INS-04, EDU-LIT-05, AGR-LIV-07 and DIS-INC-09. All twelve are now marked `requires_content_review` and `unconfigured_state: "non_renderable"`. No response type has been guessed to remove an unresolved status.
 
 The response-type scan currently covers 714 records: 241 non-answer rows, 473 answerable records, including 3 non-renderable structured-value extensions. All 12 unresolved items and all 3 structured-value items remain blocked from rendering/collection.
+
+
+### Answer-state separation audit
+
+The top-level `answer_states` list and every item's `answer_states_allowed` now contain only the six canonical question-answer states. The original instrument-level list is preserved in `source_answer_states_legacy` for traceability.
+
+Non-answer values found in the source lists were moved to their proper dimensions:
+- `not_assessed` → evidence state (140 item-level occurrences);
+- `not_authorised_to_share` → sharing-authority state (83 item-level occurrences);
+- `missing_collection_error` → data-quality state (158 item-level occurrences);
+- `not_recorded` → data-quality state (11 item-level occurrences);
+- `withdrawn` → interview lifecycle (61 item-level occurrences).
+
+These counts describe item-level state occurrences, not unique respondents or completed answers. Each schema's `answer_state_policy.reclassified_source_states` and affected item's `reclassified_source_states` preserve the source-to-dimension mapping. The cross-instrument test checks that each reclassified value exists in its destination dimension.
