@@ -97,6 +97,74 @@ async function renderRecords(storeName, schema) {
       }
       historyDetails.append(historyList);
       card.append(historyDetails);
+
+      if (storeName !== "recordCorrections") {
+        const correctionDetails = element("details", "record-history");
+        correctionDetails.append(element("summary", "", "Prepare a correction proposal"));
+        correctionDetails.append(element("p", "muted", "This creates a separate local draft proposal. It does not change the original record and is not submitted, reviewed or approved."));
+        const correctionForm = element("form", "record-entry-form");
+        const fields = [
+          ["reason", "Reason for proposed correction", 3],
+          ["proposedChanges", "Describe the proposed corrected information", 5],
+          ["supportingEvidenceNotes", "Supporting evidence notes (no file upload)", 3]
+        ];
+        const controls = {};
+        for (const [name, labelText, rows] of fields) {
+          const wrapper = element("div", "form-field");
+          const label = element("label", "field-label", labelText + (name !== "supportingEvidenceNotes" ? " *" : ""));
+          const control = element("textarea", "field-control");
+          control.name = name;
+          control.rows = rows;
+          control.required = name !== "supportingEvidenceNotes";
+          controls[name] = control;
+          wrapper.append(label, control);
+          correctionForm.append(wrapper);
+        }
+        const proposalButton = element("button", "primary-button", "Save correction proposal draft");
+        proposalButton.type = "submit";
+        const proposalFeedback = element("p", "form-feedback");
+        proposalFeedback.setAttribute("aria-live", "polite");
+        correctionForm.append(proposalButton, proposalFeedback);
+        correctionForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          proposalButton.disabled = true;
+          proposalFeedback.textContent = "Saving separate proposal…";
+          try {
+            await TBRecords.addRecord("recordCorrections", {
+              targetStore: storeName, targetRecordId: record.id, targetReference: record.reference,
+              reason: controls.reason.value.trim(), proposedChanges: controls.proposedChanges.value.trim(),
+              supportingEvidenceNotes: controls.supportingEvidenceNotes.value.trim(),
+              preparedOn: new Date().toISOString().slice(0, 10)
+            });
+            proposalFeedback.textContent = "Correction proposal saved separately. Original record was not changed.";
+            controls.reason.value = "";
+            controls.proposedChanges.value = "";
+            controls.supportingEvidenceNotes.value = "";
+            await renderRecords(storeName, schema);
+          } catch (error) {
+            proposalFeedback.textContent = error.message;
+          } finally {
+            proposalButton.disabled = false;
+          }
+        });
+        correctionDetails.append(correctionForm);
+        const proposals = (await TBRecords.listRecords("recordCorrections")).filter(item =>
+          item.targetStore === storeName && item.targetRecordId === record.id
+        );
+        if (proposals.length) {
+          correctionDetails.append(element("h4", "subheading", "Separate correction proposals"));
+          for (const proposal of proposals) {
+            const proposalCard = element("div", "record-card");
+            proposalCard.append(element("strong", "", proposal.reference + " · Local draft proposal"));
+            proposalCard.append(element("p", "", "Reason: " + proposal.reason));
+            proposalCard.append(element("p", "", "Proposed information: " + proposal.proposedChanges));
+            if (proposal.supportingEvidenceNotes) proposalCard.append(element("p", "muted", "Evidence notes: " + proposal.supportingEvidenceNotes));
+            proposalCard.append(element("small", "record-meta", "Prepared " + proposal.preparedOn + " · Original record remains unchanged"));
+            correctionDetails.append(proposalCard);
+          }
+        }
+        card.append(correctionDetails);
+      }
       listHost.append(card);
     }
   } catch (error) {
