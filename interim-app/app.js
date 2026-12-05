@@ -372,7 +372,7 @@ const REPORT_LABELS = {
 
 async function buildReportControls() {
   const wrap = element("div", "report-workspace");
-  wrap.append(element("p", "info-strip", "Aggregate report only. It does not display names, contact details, correspondence text, document contents or finance records. Counts are read from this browser profile and may be incomplete."));
+  wrap.append(element("p", "info-strip", "Aggregate report only. It displays register names, counts, draft counts and the latest update time; it does not display record fields, names, contact details, correspondence text, document contents, privacy classifications or finance records. Classification labels do not filter these aggregate counts. Counts are read from this browser profile and may be incomplete."));
   const toolbar = element("div", "report-toolbar");
   const refresh = element("button", "secondary-button", "Refresh report");
   const print = element("button", "primary-button", "Print / Save as PDF");
@@ -434,7 +434,7 @@ async function buildReportControls() {
         output.append(section);
       }
       output.append(element("p", "report-footnote", "Generated " + new Date().toLocaleString() + ". This report reflects local browser data only; it is not a signed, approved or independently verified VDC report. Draft counts use the app's internal record status. Module-specific fields such as meeting or project status are not treated as approval."));
-      output.append(element("p", "report-footnote", "Excluded: all financial registers, record names and personal details, correspondence summaries, document contents, visitor contact details and confidential narrative fields. Records in other browser profiles or devices are not included."));
+      output.append(element("p", "report-footnote", "Excluded from report content: all financial registers, record names and personal details, correspondence summaries, document contents, visitor contact details, privacy-classification values and confidential narrative fields. The report still counts records in classified registers; classification labels do not remove them from aggregate totals. Records in other browser profiles or devices are not included."));
     } catch (error) {
       output.replaceChildren(element("p", "error-text", "Report could not be generated: " + error.message));
     } finally {
@@ -453,6 +453,7 @@ function buildBackupControls() {
   const wrap = element("div", "backup-workspace");
   const exportSection = element("section", "backup-section");
   exportSection.append(element("h3", "subheading", "Create encrypted backup"));
+  exportSection.append(element("p", "warning-strip", "IMPORTANT: this is a full local-data backup, not a privacy-filtered export. It includes every supported local register and its saved field values, including names, contact details, free-text notes, confidential content and privacy-classification labels if any have been entered. Classification labels do not exclude records. Audit history and local app metadata are included. Finance registers are locked and must remain empty. The encrypted file protects the exported copy only; live browser storage remains unencrypted and accessible to anyone with access to this browser profile. Use synthetic test data only until the app security release gates are passed."));
   exportSection.append(element("p", "muted", "The backup file is encrypted with a passphrase you choose. The app does not store or recover that passphrase. After export, confirm the file is actually present in Downloads, then keep another copy in a separate safe location and store the passphrase separately. Do not clear browser data or reset the device until you have verified the backup file."));
   const exportPass = element("input", "field-control");
   exportPass.type = "password"; exportPass.autocomplete = "new-password"; exportPass.placeholder = "Backup passphrase (at least 12 characters)";
@@ -479,7 +480,7 @@ function buildBackupControls() {
   });
   const restoreSection = element("section", "backup-section");
   restoreSection.append(element("h3", "subheading", "Preview and restore a backup"));
-  restoreSection.append(element("p", "muted", "Select a backup file and enter its passphrase. Preview decrypts and checks the file without changing local records. Restore is allowed only when every local register on this device is empty."));
+  restoreSection.append(element("p", "muted", "Select a backup file and enter its passphrase. Preview decrypts and validates the backup without changing local records. It displays register counts only, not names, contact details or narrative field values. Restore is allowed only when every local register on this device is empty. The backup itself still contains the full saved data described above."));
   const file = element("input", "field-control"); file.type = "file"; file.accept = ".tbvdcbackup,.json,application/json";
   const importPass = element("input", "field-control"); importPass.type = "password"; importPass.autocomplete = "current-password"; importPass.placeholder = "Backup passphrase";
   const previewButton = element("button", "secondary-button", "Decrypt and preview backup");
