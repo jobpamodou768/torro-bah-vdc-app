@@ -183,7 +183,7 @@ A new regression test checks these mappings recursively, including the empty-sta
 
 The choice-list audit found that many registry-level section headings were incorrectly represented as answerable choice items despite having no parent-level options; their actual question prompts and response options were held in child items. **209** such parent records have been converted to non-answer grouping containers while preserving source IDs and labels. The previous requiredness is retained as `group_required`; the parent itself is not required and cannot persist as an answer. The child prompts retain their own response type and requiredness.
 
-The updated recursive scan reports 714 total records: 238 metadata/control or group-container records and 476 answerable records. Every non-answer record has `persisted_as_answer: false` and an empty answer-state allowance.
+The updated recursive scan reports 714 total records: 241 metadata/control or group-container records and 473 answerable records. Every non-answer record has `persisted_as_answer: false` and an empty answer-state allowance.
 
 All 115 choice prompts with empty option arrays now have an explicit option source and `unconfigured_state: "non_renderable"`. All 65 prompts containing proposed or placeholder option lists are also non-renderable. No duplicate option codes were found. No proposed category list was activated.
 
@@ -220,3 +220,8 @@ The original instrument-level answer-state lists mixed question answers with lif
 The source values have been separated into their appropriate dimensions: `not_assessed` to evidence, `not_authorised_to_share` to sharing authority, `missing_collection_error` and `not_recorded` to data quality, and `withdrawn` to interview lifecycle. Item-level reclassification metadata records the destination, and the shared policy keeps all dimensions distinct. A regression test now checks every item-level reclassification destination.
 
 The audit counted 140 `not_assessed`, 83 `not_authorised_to_share`, 158 `missing_collection_error`, 11 `not_recorded` and 61 `withdrawn` item-level occurrences. These are schema-state occurrences, not respondent counts or fieldwork records.
+
+
+## 14. Automated logic/validation reference integrity — 5 December 2026
+
+The cross-instrument regression suite now extracts item identifiers from both structured rule properties and prose rule conditions in every instrument's `logic_rules` and `validation_rules`. Each extracted identifier must resolve to a registered source item or a documented child prompt. The current source scan found no unresolved item references. This is a reference-integrity check only; the draft rules remain non-executable pending canonical operator and dependency review.
