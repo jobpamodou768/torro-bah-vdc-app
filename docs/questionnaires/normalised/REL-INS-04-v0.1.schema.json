@@ -75,7 +75,11 @@
         "registry_label_exact": true
       },
       "record_kind": "system_metadata_or_policy_gate",
-      "persisted_as_answer": false
+      "persisted_as_answer": false,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "REL-A02",
@@ -116,6 +120,10 @@
       },
       "validation": {
         "type": "allowed_option_membership"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -148,6 +156,10 @@
         "sanitise": true,
         "publication_requires_directory_consent": true,
         "no_personal_names": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -189,6 +201,10 @@
       },
       "validation": {
         "type": "allowed_option_membership"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -217,7 +233,11 @@
       },
       "options_status": "pending_vdc_category_approval",
       "options_source": "versioned_vdc_approved_broad_zone_list",
-      "unconfigured_state": "non_renderable"
+      "unconfigured_state": "non_renderable",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "REL-A06",
@@ -248,7 +268,11 @@
       },
       "options_status": "pending_vdc_category_approval",
       "options_source": "versioned_vdc_neutral_institution_classification",
-      "unconfigured_state": "non_renderable"
+      "unconfigured_state": "non_renderable",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "REL-A07",
@@ -297,6 +321,10 @@
       },
       "validation": {
         "type": "allowed_option_membership"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -325,7 +353,11 @@
       },
       "options_status": "pending_vdc_category_approval",
       "options_source": "versioned_vdc_institution_service_list",
-      "unconfigured_state": "non_renderable"
+      "unconfigured_state": "non_renderable",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "REL-A09",
@@ -374,6 +406,10 @@
       },
       "validation": {
         "type": "allowed_option_membership"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -401,7 +437,11 @@
         "registry_label_exact": true
       },
       "non_renderable": true,
-      "resolution_note": "Days/times need a reviewed structured representation."
+      "resolution_note": "Days/times need a reviewed structured representation.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "REL-A11",
@@ -428,7 +468,11 @@
         "registry_label_exact": true
       },
       "non_renderable": true,
-      "resolution_note": "Channel type and contact value are combined; personal contact data must not be collected without separate consent."
+      "resolution_note": "Channel type and contact value are combined; personal contact data must not be collected without separate consent.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "REL-A12",
@@ -469,6 +513,10 @@
       },
       "validation": {
         "type": "allowed_option_membership"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -535,6 +583,10 @@
       "validation": {
         "type": "multi_select",
         "none_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -576,6 +628,10 @@
       },
       "validation": {
         "type": "allowed_option_membership"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -617,6 +673,10 @@
       },
       "validation": {
         "type": "restricted_review_task"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -646,6 +706,10 @@
       "validation": {
         "type": "restricted_evidence_reference",
         "no_unnecessary_personal_details": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -673,7 +737,11 @@
         "registry_label_exact": true
       },
       "record_kind": "sensitive_policy_gate",
-      "persisted_as_answer": false
+      "persisted_as_answer": false,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "REL-B02",
@@ -707,6 +775,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -741,6 +813,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -775,6 +851,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -809,6 +889,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -850,6 +934,10 @@
       },
       "validation": {
         "type": "allowed_option_membership"
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -881,7 +969,11 @@
       },
       "options_status": "pending_vdc_category_approval",
       "options_source": "versioned_approved_belief_category_list",
-      "unconfigured_state": "non_renderable"
+      "unconfigured_state": "non_renderable",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "REL-B08",
@@ -915,6 +1007,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -949,6 +1045,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     }
   ],
@@ -1149,5 +1249,59 @@
     "independent_security_and_disclosure_review_required": true,
     "formal_authority_approval_required": true,
     "fieldwork_authorised": false
+  },
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": null,
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "not_explicitly_structured_pending_content_review",
+    "respondent_eligibility_source_field": null,
+    "respondent_eligibility_requirements": null,
+    "consent_requirement": "not_explicitly_declared",
+    "consent_gate_source_ids": [
+      "REL-A04",
+      "REL-B03",
+      "REL-B05"
+    ],
+    "authority_gate_source_ids": [],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_available_from_source"
+    ],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
+    "evidence_states": [],
+    "dimensions_not_defined_in_source": [
+      "evidence_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
   }
 }
