@@ -80,7 +80,7 @@ Before marking this stage tested, manually verify in a browser:
 - The service worker installs and caches `schemas.js`; after an app update, the v4 cache is used.
 - The app remains usable after a reload with network disabled, subject to browser service-worker support.
 
-**Test status:** A dependency-free Node test file has been added at `tests/interim-schema-validation.test.js` (run with `node tests/interim-schema-validation.test.js`). It has not been executed in this work session. The browser form, Android-device, offline, security and restore checks also remain unexecuted. Continue using synthetic test entries only.
+**Test status:** The actual `schemas.js` source was executed in an isolated JavaScript runtime and 17 schema/database-integrity assertions passed, including valid/invalid dates, required fields, choice validation, text length, negative amounts, whitespace-only required values, rejection of unknown/system fields, and finance workflow-field separation. A dependency-free Node test file is also committed at `tests/interim-schema-validation.test.js`, but that exact Node command has not been run under Node. Browser/IndexedDB form persistence, Android-device, offline, security and restore checks remain unexecuted. Continue using synthetic test entries only.
 
 
 ## Additional integrity hardening
