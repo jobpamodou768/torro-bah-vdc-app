@@ -448,6 +448,70 @@ test("external statistics RPCs reject cross-VDC targets through real Auth JWTs",
   assert.equal(response.ok, false, "VDC A manager must not compare VDC B observations");
 });
 
+test("external statistics lifecycle RPCs fail closed for unprivileged, inactive and self-review actors", async () => {
+  const sourceId = "9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a";
+  for (const [label, actor] of [
+    ["member without permission", userC],
+    ["inactive assignment", userD],
+    ["expired assignment", userE],
+    ["pending membership", userF],
+    ["pending account", userG],
+    ["inactive role", userH],
+    ["research reviewer without external-statistics capability", userI]
+  ]) {
+    const denied = await rest("rpc/research_external_transition_source", {
+      token: actor.token,
+      method: "POST",
+      body: {
+        p_vdc_id: vdcA,
+        p_source_id: sourceId,
+        p_new_status: "archived",
+        p_reason: "Synthetic negative authorization test"
+      }
+    });
+    assert.equal(denied.ok, false, label + " must not transition an external source");
+  }
+
+  const creatorSelfReview = await rest("rpc/research_external_begin_review", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_observation_id: "8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a"
+    }
+  });
+  assert.equal(creatorSelfReview.ok, false, "Observation creator must not review their own observation");
+});
+
+test("external statistics event ledger denies anonymous reads and direct mutation", async () => {
+  const anonymousRead = await rest("research_external_statistics_events?select=id");
+  assert.ok(
+    anonymousRead.status === 401 || anonymousRead.status === 403,
+    "Anonymous caller must not read external statistics events; got " + anonymousRead.status
+  );
+
+  const eventId = await rest(
+    "research_external_statistics_events?select=id&vdc_id=eq." + vdcA,
+    { token: userA.token }
+  );
+  assert.equal(eventId.status, 200);
+  const eventRows = await eventId.json();
+  assert.ok(eventRows.length > 0, "Synthetic VDC A event fixture must exist");
+
+  const update = await rest("research_external_statistics_events?id=eq." + eventRows[0].id, {
+    token: userA.token,
+    method: "PATCH",
+    body: { event_type: "forged_event" }
+  });
+  assert.ok(update.status === 401 || update.status === 403, "Event UPDATE must be denied; got " + update.status);
+
+  const remove = await rest("research_external_statistics_events?id=eq." + eventRows[0].id, {
+    token: userA.token,
+    method: "DELETE"
+  });
+  assert.ok(remove.status === 401 || remove.status === 403, "Event DELETE must be denied; got " + remove.status);
+});
+
 test("manager publishes the validated synthetic questionnaire version through its RPC", async () => {
   const response = await rest("rpc/research_publish_questionnaire_version", {
     token: userA.token,
