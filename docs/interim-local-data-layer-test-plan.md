@@ -110,3 +110,14 @@ Important limits:
 - Backup cryptography: a local Node.js smoke harness using synthetic records passed encrypted export/preview/restore handoff, wrong-passphrase rejection, tampered-ciphertext rejection and minimum-passphrase checks.
 - The committed scripts are `tests/interim-schema-validation.test.js` and `tests/interim-backup-crypto.test.js`.
 - These checks do not prove IndexedDB restore atomicity, real browser file-download behaviour, PWA offline operation, or Android compatibility. Those remain mandatory manual/browser integration tests.
+
+
+## Browser integration harness and draft-update correction
+
+A disposable native-browser integration test page is available at `tests/interim-browser-integration.html`. It exercises the actual app modules in a browser with IndexedDB and Web Crypto, including record create/read/list/update, audit events, protected metadata, encrypted backup preview, wrong-passphrase and tamper rejection, restore into an empty database, populated-device restore refusal, duplicate IDs and transaction rollback after a structured-clone failure.
+
+**Safety:** the harness deletes the database named `torro-bah-interim-records` before and after its run. Use only a fresh, disposable browser profile on localhost or HTTPS. Never run it in a profile containing any records you need.
+
+A code-review defect was found and corrected in `interim-app/db.js`: `updateDraft` previously passed system-managed metadata into the business-field schema validator, which would reject ordinary updates. It now validates only business fields and rejects attempts to change IDs, timestamps, internal status, VDC ownership metadata, or storage flags.
+
+The browser harness has been committed but has **not yet been executed** in this development environment. Browser persistence, real file download, offline service-worker behaviour and Android compatibility remain unverified.
