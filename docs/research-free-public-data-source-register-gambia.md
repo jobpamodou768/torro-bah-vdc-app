@@ -227,3 +227,33 @@ Official PDF: https://www.gbosdata.org/downloads-file/636-the-2024-gambia-statis
 3. Add an indicator-level geography field and prevent a national/LGA observation from being attached to a village profile as a measured local value.
 4. Poverty and labour indicators need explicit source vintage and definitions; the 2020 poverty tables and 2022–2023 labour tables are historical context, not current village measurements.
 5. Health facility counts and PHC village coverage should be modelled with their correct facility/administrative observation units, not as household-level prevalence.
+
+
+### 2024 Census settlement directory — publication-status check, 5 December 2026
+
+The GBoS preliminary report's foreword explicitly lists a **Directory of Settlements** among the thematic reports produced from the 2024 Population and Housing Census. This is a strong lead for the national/regional directory module, but it is not itself the settlement directory or a settlement-level data table.
+
+The Office of the Vice President reported that a retreat on 23–24 November 2026 reviewed 14 census thematic reports, with the stated next step being submission to Cabinet for consideration and clearance. The official notice does not announce that the settlement directory has already been cleared or publicly released.
+
+- **Confirmed:** a 2024 Census Directory of Settlements is identified as a thematic-report topic by GBoS.
+- **Confirmed:** the thematic reports were undergoing government review in November 2026.
+- **Not confirmed:** public release of the actual Directory of Settlements, its final approval status, settlement identifiers, geographic coordinates, settlement-level population tables, or its reuse/licensing terms.
+- **Safe action:** retain the settlement directory as a high-priority source to obtain from GBoS; do not create settlement population values or treat the preliminary report as the directory.
+- **Next verification request:** locate a direct GBoS download or obtain written confirmation from GBoS of publication status, available geographic fields, reference date, settlement naming/ID conventions, boundary/coordinate coverage, revision process and reuse conditions.
+
+Official references:
+- GBoS 2024 Census preliminary report and foreword: https://www.gbosdata.org/downloads-file/544-2024-gphc-preliminary-report
+- GBoS 2024 Census download category: https://www.gbosdata.org/downloads/157-2024-population-and-housing-census
+- Office of the Vice President, 2024 Census thematic-report review retreat (23–24 November 2026): https://ovp.gov.gm/vp-jallow-opens-retreat-on-2024-census-reports-calls-for-data-driven-planning/
+
+### National and Regional Community Directory — source integration rule
+
+When the official settlement directory becomes available and its use is permitted, ingest it as a versioned **geographic settlement reference dataset**, not as a register of VDCs or proof that a VDC is active.
+
+Keep these records and statuses separate:
+1. Geographic settlement record — sourced from the census or another documented geographic authority.
+2. Community organisation/VDC record — recognition or registration evidence, issuing authority and verification date.
+3. Operational status — active/functioning status supported by dated criteria and evidence.
+4. Software participation — whether the organisation has enrolled in this platform.
+
+A settlement can exist without a registered VDC; a VDC can serve more than one settlement; and more than one community organisation may be associated with a settlement. The data model must not impose a one-settlement/one-VDC assumption. Preserve source identifiers and original names, support aliases and spelling corrections, and record every change with provenance.
