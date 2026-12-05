@@ -18,7 +18,8 @@ Each instrument definition must contain:
 
 - `schema_version`, `instrument_id`, `instrument_version`, `source_document`, `source_registry_version`;
 - `status: "draft_schema_for_technical_review"`, `vdc_approval_status: "not_approved"`, and `collection_authorised: false`;
-- `collection_unit`, `respondent_pathways`, `consent_and_authority`, `answer_state_policy`, `sections`, `items`, `logic_rules`, `validation_rules`, `privacy_controls`, `reporting_controls`, and `release_gates`;
+- canonical `collection_units` (a non-empty array), `respondent_pathways`, `consent_and_authority`, `answer_state_policy`, `sections`, `items`, `logic_rules`, `validation_rules`, `privacy_controls`, `reporting_controls`, and `release_gates`;
+- legacy `collection_unit` / `unit_of_collection` fields may be retained for traceability, but `collection_units` is the shared field used by cross-instrument tooling.
 - explicit schema provenance for each item: source ID, source label, source format, source section, and any child-field mapping.
 
 No schema may set collection authorisation to true in this draft stage. No default may enable sensitive or separately gated items.
