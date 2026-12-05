@@ -125,6 +125,42 @@ No application-only UUID check substitutes for database-enforced relationship in
 
 Canonical references are optional during transition. Null means unmapped, unverified or not applicable according to an explicit status model; it never means “choose the latest” or “infer from text”.
 
+### 4.1 Relationship-level audit — current contract evidence
+
+The table below makes the intended FK paths explicit without pretending the final key names are settled. “Contract key” means the key currently named by the detailed domain contract; “reconciliation key” means the proposed all-`id` convention in section 3. A row marked **OPEN** must be resolved in the final key map before SQL.
+
+| Relationship | Child FK column(s) | Parent target | Required database proof | Current result |
+|---|---|---|---|---|
+| Publisher → release | `publisher_id` | Publisher identity PK | Release belongs to one publisher; release family/version uniqueness and same-family correction lineage | **OPEN:** publisher/release detailed contract uses `publisher_id` / `release_id`; reconciliation proposes `id` |
+| Release → superseded release | `supersedes_release_id` plus publisher/family discriminator | Earlier release in same publisher and publication family | Composite self-reference; reject self-reference and cycles; RESTRICT/NO ACTION | Family-aware rule required; exact composite key and cycle enforcement still to freeze |
+| VDC source → release | `publication_release_id` | Publication release PK | Exact approved release; preserve immutable extraction snapshot | **OPEN:** target PK name differs between detailed contract and all-`id` proposal |
+| VDC observation → source | `source_id, vdc_id` | Source `id, vdc_id` | Composite tenant FK; RESTRICT/NO ACTION | Required by existing tenant model and SQL drafts |
+| VDC observation → release | `publication_release_id` (and source link) | Publication release PK | Must equal the release selected on the linked source row | Invariant identified; exact enforcement path (composite key or trigger/transactional RPC) still to freeze |
+| Indicator identity → indicator version | `indicator_id` | Indicator identity PK | Positive version number; UNIQUE(parent identity, version number); RESTRICT/NO ACTION | **OPEN:** detailed contract uses `indicator_id` / `indicator_version_id`; reconciliation proposes `id` |
+| Indicator version → population version | `reference_population_version_id` | Exact population-version PK | Exact immutable version; no “latest” lookup; RESTRICT/NO ACTION | Version-only reference is specified; population contract must decide whether parent identity is also stored for composite proof |
+| Indicator version → unit version | `default_unit_version_id` | Exact unit-version PK | Exact immutable version; no “latest” lookup; RESTRICT/NO ACTION | Version-only reference is specified; unit contract must decide whether parent identity is also stored for composite proof |
+| Unit identity → unit version | `unit_id` | Unit identity PK | UNIQUE(unit_id, version_number), positive version; RESTRICT/NO ACTION | Detailed contract uses `id` for unit-version PK and `unit_id` for parent |
+| Unit version → base unit version | `base_unit_version_id, quantity_dimension` | Unit version `id, quantity_dimension` | Composite dimension-safe FK; reject self-reference and cycles; RESTRICT/NO ACTION | Composite target pair specified; identity/version PK naming still subject to CR-01 |
+| Geography system edition → geography version | `system_id` | Exact system-edition PK | Geography version belongs to one exact edition | **OPEN:** geography contract uses `system_id`; observation field name is `geography_system_id`; family/edition semantics remain blocked by GOV-05 |
+| Geography version → parent geography version | `parent_geography_version_id, system_id` | Geography version `id, system_id` | Composite same-edition FK; reject self-parent/cycles; RESTRICT/NO ACTION | Composite pair specified; cycle, temporal and hierarchy rules remain unresolved |
+| VDC observation → geography | `geography_system_id, geography_version_id` | Geography system + geography version | Both null or both present; version must belong to exact system edition | Composite-pair requirement specified; physical FK waits on GOV-05 and final PK map |
+| Population identity → population version | `population_id` | Population identity PK | UNIQUE(population_id, version_number), positive version; exact parent/version proof; RESTRICT/NO ACTION | **BLOCKED:** full population contract absent |
+| Methodology identity → methodology version | `methodology_id` | Methodology identity PK | UNIQUE(methodology_id, version_number), positive version; exact parent/version proof; RESTRICT/NO ACTION | **BLOCKED:** full methodology contract absent |
+| VDC event → source/observation | `source_id, vdc_id` and/or `observation_id, vdc_id` | Tenant source/observation composite keys | Exactly one event target as defined by lifecycle contract; tenant boundary enforced | Required by lifecycle draft; event nullability/target rule already specified, final FK map to freeze |
+| Comparison item → comparison | `comparison_id, vdc_id` | Comparison `id, vdc_id` | Composite tenant FK; immutable membership; RESTRICT/NO ACTION | Required by comparison design; comparison table remains absent from SQL drafts |
+| Comparison item → observation revision | `observation_id, vdc_id` plus revision discriminator | Observation `id, vdc_id` and exact immutable revision | Composite tenant FK and exact revision pin; RESTRICT/NO ACTION | **OPEN:** exact revision storage/key strategy and snapshot location need final comparison contract |
+
+#### Relationship audit conclusions
+
+1. The general version pattern is sound but not yet a complete FK specification. Each domain must name its actual PK, parent FK, unique parent/version key, composite target key (where needed), child columns and delete action.
+2. A child that stores only an exact version UUID can prove that the version exists; it cannot independently assert a second parent identity that it does not store. Do not add redundant parent columns solely by habit. Where a child stores both parent and version IDs, enforce their pairing with a composite FK.
+3. The indicator contract references exact population/unit versions from indicator-version rows. The final population/unit contracts must explicitly decide whether those references are version-only or carry parent IDs as well; the current prose asking for “composite keys” is not yet a column-level relationship map.
+4. The unit base relationship is stronger: its contract explicitly requires `(base_unit_version_id, quantity_dimension)` to reference `(id, quantity_dimension)`. This still needs cycle enforcement at write time, including concurrency.
+5. The geography contract explicitly requires same-edition composite relationships. Its exact system-family/edition meaning remains blocked by GOV-05; do not substitute the observation's system UUID with a guessed family identifier.
+6. The population and methodology pairs cannot be treated as ready merely because the blueprint lists their tables. Their full contracts must define keys, version semantics, lifecycle, dates, audit and exact-reference behaviour.
+7. Tenant relationships remain a separate layer: every tenant-to-tenant FK includes `vdc_id`; shared catalogue IDs do not replace tenant composite keys.
+8. Every historical relationship uses RESTRICT/NO ACTION rather than cascading deletion. Corrections create new versions or explicit history; they do not rewrite prior observations or comparison decisions.
+
 ## 5. Proposed table-level schema reconciliation
 
 This section records the minimum structural shape already supported by the blueprint and detailed contracts. It is not a final exhaustive column dictionary. Exact type, nullability, length, check, index and lifecycle definitions remain subject to schema freeze.
