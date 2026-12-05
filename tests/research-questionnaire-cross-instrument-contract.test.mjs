@@ -45,3 +45,51 @@ test("multi-pathway collection units remain distinct in AGR-LIV-07 and WAT-SAN-1
     assert.ok(schema.collection_units.every(unit => typeof unit === "string" && unit.trim().length > 0));
   }
 });
+
+
+test("all schemas expose canonical pathway, consent, and answer-state policy structures", async () => {
+  for (const source of registry.instruments) {
+    const schema = JSON.parse(await readFile(new URL(`docs/questionnaires/normalised/${source.instrument_id}-v0.1.schema.json`, root), "utf8"));
+    assert.equal(typeof schema.respondent_pathways?.status, "string", `${source.instrument_id}: missing pathway status`);
+    assert.ok(Array.isArray(schema.respondent_pathways.pathways), `${source.instrument_id}: pathways must be an array`);
+    assert.equal(typeof schema.consent_and_authority?.status, "string", `${source.instrument_id}: missing consent/authority status`);
+    assert.equal(schema.consent_and_authority.consent_and_authority_are_separate, true);
+    assert.equal(schema.consent_and_authority.respondent_consent_does_not_authorise_third_party_disclosure, true);
+    assert.equal(schema.consent_and_authority.candidate_gate_reference_status, "text_match_candidates_only_not_executable_authorisation");
+    assert.ok(Array.isArray(schema.consent_and_authority.candidate_consent_gate_source_ids));
+    assert.ok(Array.isArray(schema.consent_and_authority.candidate_authority_gate_source_ids));
+    assert.ok(Array.isArray(schema.answer_state_policy.question_answer_states));
+    assert.ok(Array.isArray(schema.answer_state_policy.interview_lifecycle_states));
+    assert.ok(Array.isArray(schema.answer_state_policy.evidence_states));
+    for (const field of ["logic_rules", "validation_rules", "privacy_controls", "reporting_controls", "release_gates"]) {
+      assert.notEqual(schema[field], undefined, `${source.instrument_id}: missing canonical ${field}`);
+    }
+  }
+});
+
+test("all item and child-prompt metadata is explicit and fail-closed where approval is pending", async () => {
+  for (const source of registry.instruments) {
+    const schema = JSON.parse(await readFile(new URL(`docs/questionnaires/normalised/${source.instrument_id}-v0.1.schema.json`, root), "utf8"));
+    const visit = (items, parent = null) => {
+      for (const item of items || []) {
+        assert.ok(Array.isArray(item.answer_states_allowed), `${source.instrument_id}/${item.id}: answer states must be an array`);
+        assert.equal(typeof item.sensitivity, "string");
+        assert.equal(typeof item.purpose_limitation, "string");
+        assert.equal(typeof item.access_class, "string");
+        assert.equal(typeof item.statistics_eligibility, "boolean");
+        assert.equal(typeof item.enumerator_guidance?.status, "string");
+        assert.equal(typeof item.normalisation_status, "string");
+        assert.equal(typeof item.source_provenance, "object");
+        if (parent) {
+          assert.equal(item.source_provenance.source_id, parent.source_item_id || parent.id);
+          assert.equal(item.source_provenance.registry_label_exact, false);
+        } else {
+          assert.equal(item.source_provenance.registry_label_exact, true);
+        }
+        if (item.response_type === "none") assert.deepEqual(item.answer_states_allowed, []);
+        visit(item.sub_items, item);
+      }
+    };
+    visit(schema.items);
+  }
+});
