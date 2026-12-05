@@ -89,7 +89,7 @@ function buildBackupControls() {
   const wrap = element("div", "backup-workspace");
   const exportSection = element("section", "backup-section");
   exportSection.append(element("h3", "subheading", "Create encrypted backup"));
-  exportSection.append(element("p", "muted", "The backup file is encrypted with a passphrase you choose. The app does not store or recover that passphrase. Keep the file and passphrase separately."));
+  exportSection.append(element("p", "muted", "The backup file is encrypted with a passphrase you choose. The app does not store or recover that passphrase. After export, confirm the file is actually present in Downloads, then keep another copy in a separate safe location and store the passphrase separately. Do not clear browser data or reset the device until you have verified the backup file."));
   const exportPass = element("input", "field-control");
   exportPass.type = "password"; exportPass.autocomplete = "new-password"; exportPass.placeholder = "Backup passphrase (at least 12 characters)";
   const confirmPass = element("input", "field-control");
@@ -108,7 +108,7 @@ function buildBackupControls() {
       link.href = url; link.download = "torro-bah-vdc-encrypted-backup-" + new Date().toISOString().slice(0,10) + ".tbvdcbackup";
       document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      exportFeedback.textContent = "Encrypted backup created. Store the file safely and keep its passphrase separate.";
+      exportFeedback.textContent = "Backup file prepared. Check your Downloads folder and confirm the file is present before relying on it. Keep the passphrase separately; the app cannot recover it.";
       exportPass.value = ""; confirmPass.value = "";
     } catch (error) { exportFeedback.textContent = error.message; }
     finally { exportButton.disabled = false; }
