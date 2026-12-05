@@ -1,0 +1,58 @@
+# Interim VDC register field catalogue
+
+This catalogue describes the first-pass data-entry fields for the local-only Torro Bah VDC interim app. The executable source of truth is `interim-app/schemas.js`.
+
+## General rules
+
+- Required fields are checked before a record is saved.
+- Text values have maximum lengths; enumerated values must match the allowed list.
+- Dates use the strict `YYYY-MM-DD` calendar format (invalid dates such as 31 February are rejected).
+- Monetary and numeric values must be valid and non-negative. Currency is GMD for financial records.
+- Blank optional fields are allowed.
+- The database adds local IDs, timestamps, draft status and local-only markers.
+- These validations improve data quality; they do not authenticate users, enforce role permissions, encrypt data or provide tamper-proof audit logs.
+
+## Register coverage
+
+| Register | Key required fields |
+|---|---|
+| Members | Full name |
+| Officer appointments | Member record ID, position, appointment date |
+| Committees | Committee name |
+| Meetings | Meeting title, meeting date, venue |
+| Agenda items | Meeting record ID, agenda item |
+| Attendance | Meeting record ID, person name, attendance status |
+| Minutes | Meeting record ID, prepared by, minutes date, minutes text |
+| Resolutions | Title, originating meeting ID, resolution text, adoption date |
+| Action items | Action, assigned person, status |
+| Correspondence | Direction, subject, correspondent, date, confidentiality |
+| Documents | Title, category, confidentiality |
+| Document versions | Document record ID, version, change date |
+| Projects | Project name |
+| Project milestones | Project record ID, milestone |
+| Activities | Activity title |
+| Progress updates | Update date, update text, reporter |
+| Financial entries | Entry date, type, description, amount, GMD currency, preparer |
+| Payment requests | Request date, payee, purpose, amount, GMD currency, preparer |
+| Financial verifications | Financial record ID, verifier, date, result |
+| Financial approvals | Financial record ID, decision-maker, date, decision |
+| Cashbook periods | Period start/end, opening balance, preparer |
+| Assets | Asset name, category |
+| Asset movements | Asset record ID, movement date, authoriser |
+| Asset maintenance | Asset record ID, maintenance date, work description |
+| Visitors | Visitor name, visit date, purpose |
+| Stakeholders | Stakeholder name, type |
+| Engagements | Engagement date, engagement type, summary |
+
+## Workflow and accountability notes
+
+- Finance roles remain separated: Treasurer prepares, Secretary General verifies, Chairperson approves/rejects, Auditor independently audits.
+- Secretary General must not receive approval or rejection authority through the verification role.
+- Finance status changes are not exposed through the generic draft-update function. A dedicated, independently enforced workflow is still required before real financial use.
+- Approved, posted and reversed financial records are protected from generic editing by a preliminary local check only. This is not a secure control until backed by trusted server-side enforcement.
+- Confidentiality values classify records but do not yet restrict who can read them. Access control is a later required gate.
+- Research questionnaires and research respondent data are not part of this interim record app.
+
+## Release gate
+
+Do not enter real member, personal, confidential, research or financial information until authentication, role-based access, encryption, backup/restore, recovery, audit integrity and independent finance controls have been implemented and tested.
