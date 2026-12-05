@@ -1,0 +1,175 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torro Bah VDC — Browser Integration Tests</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+.warning{padding:1rem;border:1px solid #b7791f;border-radius:8px;background:#fff8e8}
+.pass{color:#176b38}.fail{color:#a32222}li{margin:.35rem 0}code{overflow-wrap:anywhere}
+</style>
+<h1>Interim app browser integration tests</h1>
+<p class="warning"><strong>Developer test only.</strong> Run this page in a fresh, disposable browser profile on localhost. It deletes the test database named <code>torro-bah-interim-records</code> before and after the test. Never run it in a browser profile containing real VDC records.</p>
+<p id="state">Preparing tests…</p>
+<ol id="results"></ol>
+<script src="../interim-app/schemas.js"></script>
+<script src="../interim-app/db.js"></script>
+<script src="../interim-app/backup.js"></script>
+<script>
+(async () => {
+  const output = document.querySelector("#results");
+  const state = document.querySelector("#state");
+  const phaseKey = "tb-browser-test-phase";
+  const backupKey = "tb-browser-test-backup";
+  const passphrase = "synthetic-browser-test-2026";
+  let passed = 0, failed = 0;
+
+  function report(name, ok, detail = "") {
+    const item = document.createElement("li");
+    item.className = ok ? "pass" : "fail";
+    item.textContent = (ok ? "PASS — " : "FAIL — ") + name + (detail ? ": " + detail : "");
+    output.append(item);
+    if (ok) passed++; else failed++;
+  }
+  function assert(condition, name, detail = "") {
+    report(name, !!condition, detail);
+    if (!condition) throw new Error("Test failed: " + name);
+  }
+  function reject(promise, name, pattern) {
+    return promise.then(
+      () => { report(name, false, "operation unexpectedly succeeded"); throw new Error("Test failed: " + name); },
+      error => {
+        const ok = !pattern || pattern.test(String(error && error.message));
+        report(name, ok, ok ? String(error.message || "rejected") : "unexpected error: " + String(error.message));
+        if (!ok) throw error;
+      }
+    );
+  }
+  function deleteTestDatabase() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.deleteDatabase("torro-bah-interim-records");
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error || new Error("Could not delete test database"));
+      request.onblocked = () => reject(new Error("Database deletion blocked; close other tabs using this test profile"));
+    });
+  }
+  function emptySnapshot() {
+    return {
+      format: "torro-bah-vdc-local-backup", version: 1,
+      exportedAt: new Date().toISOString(), databaseVersion: 1,
+      stores: Object.fromEntries(TBRecords.stores.map(name => [name, []]))
+    };
+  }
+
+  try {
+    if (!window.isSecureContext || !crypto.subtle) throw new Error("Open this test on localhost or HTTPS with Web Crypto enabled.");
+    if (!("indexedDB" in window)) throw new Error("IndexedDB is unavailable in this browser.");
+    const phase = sessionStorage.getItem(phaseKey) || "fresh";
+
+    if (phase === "fresh") {
+      await deleteTestDatabase();
+      const status = await TBRecords.status();
+      assert(status.mode === "local-only" && status.encrypted === false && status.syncEnabled === false, "database reports local-only and unencrypted mode");
+      assert(status.stores.length === 30, "all 30 object stores initialise", String(status.stores.length));
+
+      const record = await TBRecords.addRecord("meetings", {
+        meetingTitle: "SYNTHETIC BROWSER TEST",
+        meetingDate: "2026-12-05",
+        venue: "Test venue",
+        meetingType: "ordinary",
+        meetingStatus: "scheduled"
+      });
+      const fetched = await TBRecords.getRecord("meetings", record.id);
+      assert(fetched && fetched.meetingTitle === "SYNTHETIC BROWSER TEST", "created record can be fetched");
+
+      const listed = await TBRecords.listRecords("meetings");
+      assert(listed.some(item => item.id === record.id), "created record appears in register list");
+
+      const updated = await TBRecords.updateDraft("meetings", record.id, { notes: "Synthetic edit passed" });
+      assert(updated.notes === "Synthetic edit passed" && updated.id === record.id, "draft update preserves ID and saves business-field changes");
+
+      await reject(
+        TBRecords.updateDraft("meetings", record.id, { status: "approved" }),
+        "status cannot be changed through draft update",
+        /cannot be changed/
+      );
+      await reject(
+        TBRecords.updateDraft("meetings", record.id, { vdcId: "OTHER-VDC" }),
+        "VDC ownership metadata cannot be changed through draft update",
+        /cannot be changed/
+      );
+      await reject(
+        TBRecords.updateDraft("meetings", record.id, { meetingTitle: "" }),
+        "invalid required-field edit is rejected",
+        /required/
+      );
+
+      const audit = await TBRecords.listAuditEvents();
+      assert(audit.filter(item => item.recordId === record.id).length === 2, "create and update audit events are recorded");
+
+      const encrypted = await TBBackup.createEncryptedBackup(passphrase);
+      const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
+      assert(preview.totalRecords === 1 && preview.counts.meetings === 1, "encrypted backup preview reports the synthetic record");
+      await reject(TBBackup.previewEncryptedBackup(encrypted, "incorrect synthetic passphrase"), "wrong backup passphrase is rejected");
+      const altered = JSON.parse(encrypted);
+      altered.ciphertext = altered.ciphertext.slice(0, -4) + "AAAA";
+      await reject(TBBackup.previewEncryptedBackup(JSON.stringify(altered), passphrase), "tampered encrypted backup is rejected");
+
+      sessionStorage.setItem(backupKey, encrypted);
+      sessionStorage.setItem(phaseKey, "restore");
+      const db = await TBRecords.open();
+      db.close();
+      await deleteTestDatabase();
+      state.textContent = "Initial tests passed. Reopening the disposable profile to test restore into an empty database…";
+      location.reload();
+      return;
+    }
+
+    if (phase === "restore") {
+      const encrypted = sessionStorage.getItem(backupKey);
+      if (!encrypted) throw new Error("Synthetic encrypted backup was not preserved for the restore phase.");
+      await TBRecords.status();
+
+      const rollbackSnapshot = emptySnapshot();
+      rollbackSnapshot.stores.members.push({ id: "synthetic-before-failure", fullName: "Synthetic rollback test" });
+      rollbackSnapshot.stores.meetings.push({
+        id: "synthetic-clone-failure", meetingTitle: "Clone failure",
+        unsupportedFunction: function () {}
+      });
+      await reject(TBRecords.restoreSnapshot(rollbackSnapshot), "failed multi-store restore is rejected");
+      const afterFailure = await TBRecords.listRecords("members");
+      assert(afterFailure.length === 0, "failed restore leaves no partial member records");
+
+      const duplicateSnapshot = emptySnapshot();
+      duplicateSnapshot.stores.members.push({ id: "duplicate-id" }, { id: "duplicate-id" });
+      await reject(TBRecords.restoreSnapshot(duplicateSnapshot), "duplicate IDs in restore file are rejected", /duplicate/);
+
+      const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
+      assert(preview.totalRecords === 1, "backup can be previewed again before restore");
+      const restored = await TBBackup.restoreEncryptedBackup(encrypted, passphrase);
+      assert(restored.restoredRecords === 1, "restore into empty database succeeds");
+      const records = await TBRecords.listRecords("meetings");
+      assert(records.length === 1 && records[0].notes === "Synthetic edit passed", "restored record retains its saved edit");
+
+      await reject(
+        TBBackup.restoreEncryptedBackup(encrypted, passphrase),
+        "restore into populated database is refused",
+        /already contains local records/
+      );
+      const afterBlockedRestore = await TBRecords.listRecords("meetings");
+      assert(afterBlockedRestore.length === 1 && afterBlockedRestore[0].notes === "Synthetic edit passed", "blocked restore does not alter existing data");
+
+      const db = await TBRecords.open();
+      db.close();
+      await deleteTestDatabase();
+      sessionStorage.removeItem(phaseKey);
+      sessionStorage.removeItem(backupKey);
+      state.textContent = "Browser integration tests finished: " + passed + " passed, " + failed + " failed. Disposable test database removed.";
+      return;
+    }
+    throw new Error("Unknown browser test phase.");
+  } catch (error) {
+    report("test run stopped", false, error && error.message ? error.message : String(error));
+    state.textContent = "Browser integration tests stopped: " + passed + " passed, " + failed + " failed. Inspect the failed check above.";
+  }
+})();
+</script>
