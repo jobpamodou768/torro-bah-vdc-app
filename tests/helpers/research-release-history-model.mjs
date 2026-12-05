@@ -33,14 +33,11 @@ export function evaluateSyntheticReleaseCandidate({ candidate, history }) {
     // History deliberately includes published, withdrawn, corrected and superseded
     // releases: once disclosed, a release cannot be erased from differencing history.
     if (!prior || prior.historyRetained !== true || typeof prior.scope !== "string" ||
-        !Array.isArray(prior.protectedUnitTokens) ||
+        !Array.isArray(prior.protectedUnitTokens) || prior.protectedUnitTokens.length === 0 ||
         prior.protectedUnitTokens.some((token) => typeof token !== "string" || !token.trim())) {
       return { allowed: false, reason: "INCOMPLETE_RELEASE_HISTORY" };
     }
     if (prior.scope !== scope) continue;
-    if (prior.protectedUnitTokens.length === 0) {
-      return { allowed: false, reason: "PRIOR_COHORT_EVIDENCE_UNAVAILABLE" };
-    }
     const overlap = prior.protectedUnitTokens.some((token) => candidateUnits.has(token));
     if (overlap) {
       return { allowed: false, reason: "OVERLAPPING_COHORT_BLOCKED" };
