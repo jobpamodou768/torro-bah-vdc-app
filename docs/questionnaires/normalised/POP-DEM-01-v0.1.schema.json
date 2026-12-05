@@ -744,5 +744,6 @@
     "Technical mapping of draft only; not VDC-approved.",
     "Usual-resident definition, geography, consent and optional vital-events section require decisions before field testing.",
     "No sampling design or village-wide population estimate is authorised."
-  ]
+  ],
+  "source_registry_version": "0.1"
 }
