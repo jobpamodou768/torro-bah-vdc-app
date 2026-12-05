@@ -3,13 +3,13 @@
 // Tokens in these fixtures are fictional labels, never hashes of real identifiers.
 
 function canonicalScope(candidate) {
-  const required = ["vdcId", "reportingProfile", "protectedUnitType"];
+  const required = ["vdcId", "protectedUnitType"];
   for (const key of required) {
     if (typeof candidate?.[key] !== "string" || !candidate[key].trim()) {
       throw new TypeError(`INVALID_CANDIDATE_SCOPE:${key}`);
     }
   }
-  return [candidate.vdcId, candidate.reportingProfile, candidate.protectedUnitType].join("::");
+  // Profile/study/period labels are deliberately excluded: changing them must not reset history.\n  return [candidate.vdcId, candidate.protectedUnitType].join("::");
 }
 
 export function evaluateSyntheticReleaseCandidate({ candidate, history }) {
