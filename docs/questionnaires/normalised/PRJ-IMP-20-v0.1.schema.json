@@ -2615,5 +2615,14 @@
     "unresolved_source_item_references": [],
     "reason": "Draft rule definitions are not yet canonical executable rules; operator, dependency and server-side enforcement review remains mandatory."
   },
-  "source_answer_states_legacy": []
+  "source_answer_states_legacy": [],
+  "answer_states": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ],
+  "answer_states_semantics": "canonical_question_answer_states_only"
 }
