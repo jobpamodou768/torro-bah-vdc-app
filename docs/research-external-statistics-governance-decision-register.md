@@ -85,3 +85,20 @@ Before any future migration, tests must be extended to cover the final approved 
 
 - Initial draft: consolidates the outstanding external-statistics governance decisions into traceable decision IDs and implementation gates.
 - No governance choices have been made or approved.
+
+
+## 7. GOV-05 geography authority and edition decision package
+
+A dedicated, unapproved decision package has been prepared:
+- `docs/research-external-statistics-geography-system-identity-edition-decision-proposal.md` compares three system-family/edition data models and recommends Option B for engineering consideration only.
+- `docs/research-external-statistics-geography-authority-and-edition-governance-decision-record.md` is the formal decision-record template and evidence checklist.
+
+The package deliberately separates:
+1. who has authority to approve shared catalogue policy (GOV-01/GOV-02);
+2. which geography authorities, systems, editions, countries/territories and intended uses are accepted (GOV-05);
+3. how a stable system family and its editions are represented in the schema;
+4. whether any crosswalk or geographic transformation is separately authorised (none is authorised by this package).
+
+Before a GOV-05 decision, the record requires evidence of the issuing authority's mandate, exact scheme and edition, scope and intended use, publication/effective dates, code/hierarchy rules, correction/withdrawal notices, licensing/attribution, independent verification, decision-maker mandate, quorum and conflict-of-interest handling.
+
+**Current status: OPEN — NOT SUBMITTED — NOT APPROVED.** No Gambian authority or geography edition is selected in this work. Option B remains an engineering recommendation only. No authority, edition, crosswalk, country scope, schema change or migration is approved. Migration readiness remains NOT READY.
