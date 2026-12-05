@@ -207,11 +207,13 @@ Retain `research_external_sources` as the VDC-owned source-review record. Additi
 | `local_access_checked_by` | uuid | Yes | Auth actor |
 | `local_relevance_notes` | text | Yes | Private VDC assessment |
 | `local_quality_notes` | text | Yes | Private VDC assessment |
-| `catalogue_release_snapshot` | jsonb | No after backfill | Immutable minimal release citation snapshot for provenance |
+| `catalogue_release_snapshot` | jsonb | No after backfill | Immutable release citation/rights snapshot captured when the VDC links the exact release |
+
+The JSON snapshot is a server-generated, schema-versioned evidence object, not an unvalidated client payload. Its minimum keys are: `schema_version`, `publisher_id`, `release_id`, `publisher_code`, `publisher_name_snapshot`, `publication_code`, `version_number`, `title_snapshot`, `publication_type`, `release_identifier`, `published_on`, `reference_period_start`, `reference_period_end`, `landing_page_url`, `doi`, `citation_text_snapshot`, `licence_name`, `licence_url`, `rights_basis`, `rights_evidence_reference`, `attribution_text`, and `captured_at`. A key may be null only where the source contract permits an unknown value; absent evidence must never be fabricated. The snapshot must be constructed from the exact approved release row by a trusted server-side operation. The client cannot submit or overwrite it.
 
 Existing fields `publisher`, `title`, `source_type`, `access_classification`, `source_url`, `metadata_url`, `terms_summary`, `terms_url`, `update_frequency`, `coverage_notes`, `limitations`, `status`, and local check/actor timestamps must not be dropped in the same migration. First reconcile each legacy value with the exact shared release. Unmatched values remain VDC-local and unlinked; do not fabricate a shared catalogue match.
 
-Composite tenant key remains `(id,vdc_id)`. Add an index on `(vdc_id,publication_release_id)`. Enforce immutability of the release snapshot after the first observation links to the source. Local access check changes remain tenant-scoped and evented.
+Composite tenant key remains `(id,vdc_id)`. Add an index on `(vdc_id,publication_release_id)`. Enforce immutability of `publication_release_id` and `catalogue_release_snapshot` after the first observation links to the source; later publication corrections create a new release and a new source-review selection rather than rewriting historical evidence. Legacy publisher/title/URL columns may remain for compatibility during transition, but must not silently override the canonical snapshot. Local access check changes remain tenant-scoped and evented.
 
 ### 3.8 VDC observation extension
 
@@ -219,7 +221,7 @@ Retain all source-reported fields and workflow/revision fields. Add:
 
 | Field | Type | Null? | Rule / purpose |
 |---|---|---:|---|
-| `publication_release_id` | uuid | Yes during transition; No for newly submitted records after cutover | Exact shared release FK |
+| `publication_release_id` | uuid | Yes during transition; No for newly submitted records after cutover | Exact shared release FK; must agree with the linked VDC source-review record |
 | `indicator_version_id` | uuid | Yes | Canonical indicator version; null means unmapped, never guessed |
 | `unit_version_id` | uuid | Yes | Exact unit definition version |
 | `numerator_definition_snapshot` | text | Yes | Definition used for this observation, if applicable |
@@ -239,7 +241,7 @@ Retain all source-reported fields and workflow/revision fields. Add:
 | `source_value_text_snapshot` | text | Yes | Exact display value as published |
 | `comparison_metadata_version` | integer | No | Version of comparison contract used to qualify metadata |
 
-The original `indicator_code`, `indicator_name`, `indicator_definition`, `original_value`, `numeric_value`, `unit`, `numerator`, `denominator`, geography labels/codes, period fields, evidence/methodology notes, source locator, caveats, quality notes, and source link remain as reported snapshots. Never replace them with catalogue names or values.
+The original `indicator_code`, `indicator_name`, `indicator_definition`, `original_value`, `numeric_value`, `unit`, `numerator`, `denominator`, geography labels/codes, period fields, evidence/methodology notes, source locator, caveats, quality notes, and source link remain as reported snapshots. Never replace them with catalogue names or values. The observation's `publication_release_id` must reference the same release selected by its same-`vdc_id` source record; enforce this through a composite tenant FK plus a database constraint/trigger or equivalent transactional validation. An observation must retain enough immutable citation data to reproduce the exact release evidence even if a later catalogue correction or withdrawal changes current visibility.
 
 The current comparison metadata fields `canonical_unit_code`, `unit_scale`, `reference_period_type`, `target_population`, and `methodology_code` remain during transition. A later version may reference the corresponding version IDs, but must not drop the old fields until all dependent code, historical records, and tests have been migrated.
 
