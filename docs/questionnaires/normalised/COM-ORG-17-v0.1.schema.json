@@ -1,0 +1,1431 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "COM-ORG-17",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/17-community-organisations-v0.1.md",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "sensitivity": "organisational_directory_and_relationship_information",
+  "collection_units": [
+    "authorised_organisation_representative_profile",
+    "separately_authorised_non_personal_programme_summary"
+  ],
+  "organisation_classes": [
+    "vdc_recognised_structure",
+    "independent_community_organisation",
+    "external_institution_or_development_partner"
+  ],
+  "respondent_eligibility": {
+    "minimum_age": 18,
+    "organisation_authority_required": true,
+    "authority_evidence_required_for_vdc_committee_representative": true,
+    "external_representative_scope_limited_to_authorised_non_confidential_information": true,
+    "consent_required": true,
+    "no_direct_minor_interviews": true,
+    "stop_if_authority_unclear": true,
+    "respondent_consent_does_not_authorise_third_party_data_disclosure": true
+  },
+  "directory_visibility_levels": [
+    "internal_restricted",
+    "vdc_member_visible",
+    "public_approved"
+  ],
+  "field_classifications": [
+    "directory_information",
+    "restricted_organisational_information",
+    "programme_evidence",
+    "excluded_personal_or_confidential_information"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Respondent authority and consent",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_respondent"
+    },
+    {
+      "code": "B",
+      "title": "Organisation identity, category and status",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_respondent"
+    },
+    {
+      "code": "C",
+      "title": "Purpose, activities and geographic scope",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_respondent"
+    },
+    {
+      "code": "D",
+      "title": "Governance, leadership and coordination",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_respondent"
+    },
+    {
+      "code": "E",
+      "title": "Services, resources and inclusion",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_respondent"
+    },
+    {
+      "code": "F",
+      "title": "Safe participation",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_respondent"
+    },
+    {
+      "code": "G",
+      "title": "Priorities and suggestions",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_respondent"
+    }
+  ],
+  "items": [
+    {
+      "id": "COM-01",
+      "source_item_id": "COM-01",
+      "label": "Respondent authority",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-01.a",
+          "source_item_id": "COM-01",
+          "label": "What is your authorised relationship to the organisation you are describing?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "authorised_officer_or_representative",
+              "label": "authorised officer or representative"
+            },
+            {
+              "value": "appointed_committee_representative",
+              "label": "appointed committee representative"
+            },
+            {
+              "value": "official_staff_representative",
+              "label": "official staff representative"
+            },
+            {
+              "value": "other_vdc_approved_representative_role",
+              "label": "other vdc approved representative role"
+            },
+            {
+              "value": "authority_not_confirmed",
+              "label": "authority not confirmed"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-01",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-02",
+      "source_item_id": "COM-02",
+      "label": "Consent to provide organisational information",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-02.a",
+          "source_item_id": "COM-02",
+          "label": "Has the organisation authorised you to provide the information requested, and do you freely agree to take part?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "yes",
+              "label": "yes"
+            },
+            {
+              "value": "no",
+              "label": "no"
+            },
+            {
+              "value": "authority_requires_confirmation",
+              "label": "authority requires confirmation"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-02",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-03",
+      "source_item_id": "COM-03",
+      "label": "Organisation or group name",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "text",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-03.a",
+          "source_item_id": "COM-03",
+          "label": "What is the organisation's name as it wishes to be recorded?",
+          "response_type": "text",
+          "required": true,
+          "options": [],
+          "max_length": 160,
+          "trim_whitespace": true,
+          "duplicate_review_required": true,
+          "directory_display_requires_specific_permission": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-03",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-04",
+      "source_item_id": "COM-04",
+      "label": "Organisation category",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-04.a",
+          "source_item_id": "COM-04",
+          "label": "Which broad category best describes this organisation or group?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "vdc_recognised_committee_or_structure",
+              "label": "vdc recognised committee or structure"
+            },
+            {
+              "value": "community_association_or_development_group",
+              "label": "community association or development group"
+            },
+            {
+              "value": "womens_organisation_or_group",
+              "label": "womens organisation or group"
+            },
+            {
+              "value": "youth_organisation_or_group",
+              "label": "youth organisation or group"
+            },
+            {
+              "value": "cooperative_or_producer_group",
+              "label": "cooperative or producer group"
+            },
+            {
+              "value": "savings_or_livelihood_group",
+              "label": "savings or livelihood group"
+            },
+            {
+              "value": "education_learning_or_cultural_organisation",
+              "label": "education learning or cultural organisation"
+            },
+            {
+              "value": "sports_recreation_or_social_group",
+              "label": "sports recreation or social group"
+            },
+            {
+              "value": "professional_or_trade_association",
+              "label": "professional or trade association"
+            },
+            {
+              "value": "ngo_or_civil_society_organisation",
+              "label": "ngo or civil society organisation"
+            },
+            {
+              "value": "public_institution_or_government_service",
+              "label": "public institution or government service"
+            },
+            {
+              "value": "private_sector_organisation",
+              "label": "private sector organisation"
+            },
+            {
+              "value": "diaspora_or_external_community_association",
+              "label": "diaspora or external community association"
+            },
+            {
+              "value": "other_locally_approved_category",
+              "label": "other locally approved category"
+            },
+            {
+              "value": "prefer_not_to_classify",
+              "label": "prefer not to classify"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-04",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-05",
+      "source_item_id": "COM-05",
+      "label": "VDC recognition or relationship",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-05.a",
+          "source_item_id": "COM-05",
+          "label": "What is the organisation's current relationship with the VDC?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "formal_vdc_committee_or_structure",
+              "label": "formal vdc committee or structure"
+            },
+            {
+              "value": "recognised_community_organisation",
+              "label": "recognised community organisation"
+            },
+            {
+              "value": "active_coordination_partner",
+              "label": "active coordination partner"
+            },
+            {
+              "value": "occasional_engagement",
+              "label": "occasional engagement"
+            },
+            {
+              "value": "known_relationship_not_confirmed",
+              "label": "known relationship not confirmed"
+            },
+            {
+              "value": "no_current_relationship",
+              "label": "no current relationship"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-05",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-06",
+      "source_item_id": "COM-06",
+      "label": "Main purpose and activities",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-06.a",
+          "source_item_id": "COM-06",
+          "label": "What are the organisation's main purposes or areas of work?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "community_development",
+              "label": "community development"
+            },
+            {
+              "value": "water_sanitation_or_environmental_management",
+              "label": "water sanitation or environmental management"
+            },
+            {
+              "value": "agriculture_livestock_or_livelihoods",
+              "label": "agriculture livestock or livelihoods"
+            },
+            {
+              "value": "education_skills_or_learning",
+              "label": "education skills or learning"
+            },
+            {
+              "value": "health_service_awareness_or_welfare_support",
+              "label": "health service awareness or welfare support"
+            },
+            {
+              "value": "womens_participation_or_inclusion",
+              "label": "womens participation or inclusion"
+            },
+            {
+              "value": "youth_development",
+              "label": "youth development"
+            },
+            {
+              "value": "infrastructure_or_public_services",
+              "label": "infrastructure or public services"
+            },
+            {
+              "value": "culture_recreation_or_sport",
+              "label": "culture recreation or sport"
+            },
+            {
+              "value": "business_trade_or_cooperative_activity",
+              "label": "business trade or cooperative activity"
+            },
+            {
+              "value": "other_approved_broad_area",
+              "label": "other approved broad area"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-06",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-07",
+      "source_item_id": "COM-07",
+      "label": "Operating status",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-07.a",
+          "source_item_id": "COM-07",
+          "label": "What best describes the organisation's current operating status?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "active",
+              "label": "active"
+            },
+            {
+              "value": "active_but_temporarily_paused",
+              "label": "active but temporarily paused"
+            },
+            {
+              "value": "seasonal_or_occasional",
+              "label": "seasonal or occasional"
+            },
+            {
+              "value": "newly_formed_preparing_to_start",
+              "label": "newly formed preparing to start"
+            },
+            {
+              "value": "inactive",
+              "label": "inactive"
+            },
+            {
+              "value": "closed_or_dissolved",
+              "label": "closed or dissolved"
+            },
+            {
+              "value": "status_not_confirmed",
+              "label": "status not confirmed"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-07",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-08",
+      "source_item_id": "COM-08",
+      "label": "Area of work",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-08.a",
+          "source_item_id": "COM-08",
+          "label": "Where does the organisation generally carry out its activities?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "across_whole_village",
+              "label": "across whole village"
+            },
+            {
+              "value": "one_or_more_broad_vdc_approved_zones",
+              "label": "one or more broad vdc approved zones"
+            },
+            {
+              "value": "across_several_villages",
+              "label": "across several villages"
+            },
+            {
+              "value": "district_or_wider_area",
+              "label": "district or wider area"
+            },
+            {
+              "value": "national_or_international",
+              "label": "national or international"
+            },
+            {
+              "value": "area_not_confirmed",
+              "label": "area not confirmed"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-08",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-09",
+      "source_item_id": "COM-09",
+      "label": "Aggregate membership or participation range",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-09.a",
+          "source_item_id": "COM-09",
+          "label": "If the organisation is willing and able to share, approximately how many current members does it have?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "1_to_10",
+              "label": "1 to 10"
+            },
+            {
+              "value": "11_to_25",
+              "label": "11 to 25"
+            },
+            {
+              "value": "26_to_50",
+              "label": "26 to 50"
+            },
+            {
+              "value": "51_to_100",
+              "label": "51 to 100"
+            },
+            {
+              "value": "more_than_100",
+              "label": "more than 100"
+            },
+            {
+              "value": "no_formal_membership",
+              "label": "no formal membership"
+            },
+            {
+              "value": "not_known_or_not_counted",
+              "label": "not known or not counted"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-09",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-10",
+      "source_item_id": "COM-10",
+      "label": "Governance arrangements",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-10.a",
+          "source_item_id": "COM-10",
+          "label": "Does the organisation have documented arrangements for how it makes decisions and assigns responsibilities?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "written_constitution_rules_or_terms_of_reference",
+              "label": "written constitution rules or terms of reference"
+            },
+            {
+              "value": "documented_decisions_no_formal_written_rules",
+              "label": "documented decisions no formal written rules"
+            },
+            {
+              "value": "informal_agreed_arrangements",
+              "label": "informal agreed arrangements"
+            },
+            {
+              "value": "no_known_arrangements",
+              "label": "no known arrangements"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-10",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-11",
+      "source_item_id": "COM-11",
+      "label": "Leadership continuity and accountability",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-11.a",
+          "source_item_id": "COM-11",
+          "label": "Does the organisation have a process for selecting or changing its responsible officers?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "documented_process",
+              "label": "documented process"
+            },
+            {
+              "value": "agreed_informal_process",
+              "label": "agreed informal process"
+            },
+            {
+              "value": "process_being_developed",
+              "label": "process being developed"
+            },
+            {
+              "value": "no_known_process",
+              "label": "no known process"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-11",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-12",
+      "source_item_id": "COM-12",
+      "label": "Meetings and communication",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-12.a",
+          "source_item_id": "COM-12",
+          "label": "How often does the organisation normally meet or communicate for its activities?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "weekly_or_more_often",
+              "label": "weekly or more often"
+            },
+            {
+              "value": "monthly",
+              "label": "monthly"
+            },
+            {
+              "value": "every_few_months",
+              "label": "every few months"
+            },
+            {
+              "value": "seasonally_or_when_needed",
+              "label": "seasonally or when needed"
+            },
+            {
+              "value": "rarely",
+              "label": "rarely"
+            },
+            {
+              "value": "not_currently_meeting",
+              "label": "not currently meeting"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-12",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-13",
+      "source_item_id": "COM-13",
+      "label": "Coordination with the VDC and other groups",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-13.a",
+          "source_item_id": "COM-13",
+          "label": "How does the organisation currently coordinate with the VDC or other community structures?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "regular_planned_coordination",
+              "label": "regular planned coordination"
+            },
+            {
+              "value": "activity_specific_coordination",
+              "label": "activity specific coordination"
+            },
+            {
+              "value": "occasional_information_sharing",
+              "label": "occasional information sharing"
+            },
+            {
+              "value": "no_current_coordination",
+              "label": "no current coordination"
+            },
+            {
+              "value": "coordination_being_planned",
+              "label": "coordination being planned"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-13",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-14",
+      "source_item_id": "COM-14",
+      "label": "Partnerships and external relationships",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-14.a",
+          "source_item_id": "COM-14",
+          "label": "Does the organisation work with any other organisations or institutions?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "local_community_partners",
+              "label": "local community partners"
+            },
+            {
+              "value": "public_institutions",
+              "label": "public institutions"
+            },
+            {
+              "value": "ngos_or_civil_society_partners",
+              "label": "ngos or civil society partners"
+            },
+            {
+              "value": "private_sector_partners",
+              "label": "private sector partners"
+            },
+            {
+              "value": "diaspora_or_external_partners",
+              "label": "diaspora or external partners"
+            },
+            {
+              "value": "no_current_partnerships",
+              "label": "no current partnerships"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-14",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-15",
+      "source_item_id": "COM-15",
+      "label": "Services and community contribution",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-15.a",
+          "source_item_id": "COM-15",
+          "label": "What broad services or contributions does the organisation provide?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "community_mobilisation_or_volunteer_coordination",
+              "label": "community mobilisation or volunteer coordination"
+            },
+            {
+              "value": "training_or_learning",
+              "label": "training or learning"
+            },
+            {
+              "value": "public_information_or_awareness",
+              "label": "public information or awareness"
+            },
+            {
+              "value": "shared_facility_or_resource_management",
+              "label": "shared facility or resource management"
+            },
+            {
+              "value": "livelihood_or_cooperative_support",
+              "label": "livelihood or cooperative support"
+            },
+            {
+              "value": "referral_or_connection_to_public_services",
+              "label": "referral or connection to public services"
+            },
+            {
+              "value": "community_events_or_recreation",
+              "label": "community events or recreation"
+            },
+            {
+              "value": "environmental_or_public_space_activity",
+              "label": "environmental or public space activity"
+            },
+            {
+              "value": "other_approved_contribution",
+              "label": "other approved contribution"
+            },
+            {
+              "value": "no_current_service_or_contribution",
+              "label": "no current service or contribution"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-15",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-16",
+      "source_item_id": "COM-16",
+      "label": "Resources and operational constraints",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-16.a",
+          "source_item_id": "COM-16",
+          "label": "What broad resources or support does the organisation need to carry out its work?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "meeting_or_workspace_access",
+              "label": "meeting or workspace access"
+            },
+            {
+              "value": "equipment_or_materials",
+              "label": "equipment or materials"
+            },
+            {
+              "value": "training_or_organisational_skills",
+              "label": "training or organisational skills"
+            },
+            {
+              "value": "communication_or_information_access",
+              "label": "communication or information access"
+            },
+            {
+              "value": "transport_or_logistics",
+              "label": "transport or logistics"
+            },
+            {
+              "value": "volunteer_capacity",
+              "label": "volunteer capacity"
+            },
+            {
+              "value": "technical_advice",
+              "label": "technical advice"
+            },
+            {
+              "value": "coordination_or_referral_support",
+              "label": "coordination or referral support"
+            },
+            {
+              "value": "other_approved_support",
+              "label": "other approved support"
+            },
+            {
+              "value": "no_support_need_identified",
+              "label": "no support need identified"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-16",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-17",
+      "source_item_id": "COM-17",
+      "label": "Inclusion and accessibility",
+      "source_format": "question_section",
+      "section": "F",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-17.a",
+          "source_item_id": "COM-17",
+          "label": "Are there practical barriers that make it difficult for community members to participate in the organisation's activities?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "meeting_time_or_location",
+              "label": "meeting time or location"
+            },
+            {
+              "value": "physical_access",
+              "label": "physical access"
+            },
+            {
+              "value": "communication_or_information_access",
+              "label": "communication or information access"
+            },
+            {
+              "value": "transport",
+              "label": "transport"
+            },
+            {
+              "value": "cost_or_materials",
+              "label": "cost or materials"
+            },
+            {
+              "value": "language_or_format",
+              "label": "language or format"
+            },
+            {
+              "value": "care_or_work_responsibilities",
+              "label": "care or work responsibilities"
+            },
+            {
+              "value": "no_barrier_identified",
+              "label": "no barrier identified"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-17",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-18",
+      "source_item_id": "COM-18",
+      "label": "Safeguarding and safe participation arrangements",
+      "source_format": "question_section",
+      "section": "F",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-18.a",
+          "source_item_id": "COM-18",
+          "label": "Does the organisation have a known process for raising concerns about safety, misconduct or inappropriate treatment during its activities?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "documented_process",
+              "label": "documented process"
+            },
+            {
+              "value": "informal_reporting_route",
+              "label": "informal reporting route"
+            },
+            {
+              "value": "process_being_developed",
+              "label": "process being developed"
+            },
+            {
+              "value": "no_known_process",
+              "label": "no known process"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-18",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-19",
+      "source_item_id": "COM-19",
+      "label": "Organisational priorities",
+      "source_format": "question_section",
+      "section": "G",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-19.a",
+          "source_item_id": "COM-19",
+          "label": "Which areas should the organisation and VDC consider for improved coordination or support?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "clearer_roles_and_responsibilities",
+              "label": "clearer roles and responsibilities"
+            },
+            {
+              "value": "better_information_sharing",
+              "label": "better information sharing"
+            },
+            {
+              "value": "training_or_capacity_development",
+              "label": "training or capacity development"
+            },
+            {
+              "value": "shared_community_planning",
+              "label": "shared community planning"
+            },
+            {
+              "value": "equipment_or_materials",
+              "label": "equipment or materials"
+            },
+            {
+              "value": "improved_access_to_services",
+              "label": "improved access to services"
+            },
+            {
+              "value": "stronger_partnerships",
+              "label": "stronger partnerships"
+            },
+            {
+              "value": "inclusive_participation",
+              "label": "inclusive participation"
+            },
+            {
+              "value": "improved_monitoring_and_reporting",
+              "label": "improved monitoring and reporting"
+            },
+            {
+              "value": "other_approved_priority",
+              "label": "other approved priority"
+            },
+            {
+              "value": "no_priority_identified",
+              "label": "no priority identified"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-19",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "COM-20",
+      "source_item_id": "COM-20",
+      "label": "Additional organisational suggestions",
+      "source_format": "question_section",
+      "section": "G",
+      "response_type": "text",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "COM-20.a",
+          "source_item_id": "COM-20",
+          "label": "What practical suggestion would help the organisation contribute to community development?",
+          "response_type": "text",
+          "required": false,
+          "options": [],
+          "max_length": 500,
+          "moderation_required": true,
+          "redaction_required": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/17-community-organisations-v0.1.md",
+        "source_section_id": "COM-20",
+        "registry_label_exact": true
+      }
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "COM-LOG-01",
+      "when": "COM-01.a is authority_not_confirmed or prefer_not_to_answer",
+      "action": "stop_before_restricted_organisational_details"
+    },
+    {
+      "id": "COM-LOG-02",
+      "when": "COM-02.a is no or authority_requires_confirmation",
+      "action": "stop_without_saving_verified_organisational_profile"
+    },
+    {
+      "id": "COM-LOG-03",
+      "when": "COM-03.a is supplied",
+      "action": "keep_internal_restricted_until_organisation_approves_display_name_and_visibility"
+    },
+    {
+      "id": "COM-LOG-04",
+      "when": "COM-05.a claims formal VDC committee or structure",
+      "action": "require reference_to_documented_VDC_resolution_or_appointment_record_before_marking_formally_recognised"
+    },
+    {
+      "id": "COM-LOG-05",
+      "when": "COM-18.a indicates concern or safeguarding disclosure is volunteered",
+      "action": "do_not_record_case_or_allegation_narrative; use_separate_approved_confidential_safeguarding_route"
+    },
+    {
+      "id": "COM-LOG-06",
+      "when": "programme summary pathway is selected",
+      "action": "collect_only_separately_authorised_aggregate_non_personal_fields"
+    }
+  ],
+  "evidence_classes": [
+    "authorised_respondent_self_report",
+    "vdc_appointment_or_resolution_record",
+    "public_organisational_document",
+    "authorised_administrative_or_programme_summary",
+    "independently_checked_public_information",
+    "not_yet_verified"
+  ],
+  "validation_rules": [
+    "An adult aged 18 or over must be authorised by the organisation to provide the specific information requested; if authority is unclear, stop.",
+    "Consent by a representative does not authorise disclosure of another person's personal data, confidential records or information the organisation cannot share.",
+    "Do not treat any group as legally registered, formally recognised, endorsed or authorised unless the relevant evidence supports that exact status.",
+    "The VDC-recognised structures list must be versioned and maintained through approved VDC decisions; the questionnaire itself grants no recognition or system permissions.",
+    "Organisation names are restricted until the organisation approves its preferred display name and disclosure level; apply duplicate review without automatic merging.",
+    "No individual membership, beneficiary, volunteer, supporter, attendance or participant register; membership bands are approximate organisation-level summaries only.",
+    "No personal contact details by default. Prefer public office or VDC-managed channel; any named contact or direct number requires specific purpose, permission, approved access and retention.",
+    "No political, religious, ethnic or personal-affiliation register; do not infer individual beliefs or membership from organisational category.",
+    "No bank details, passwords, individual contributions, exact balances, confidential budgets, donor credentials, private contracts or financial audit evidence.",
+    "Do not collect allegations, disciplinary matters, survivor identities, child-protection cases or safeguarding incident narratives; use separate confidential pathway.",
+    "Do not treat this questionnaire as legal registration, tax, audit, governance, financial condition or safeguarding compliance certification.",
+    "Programme figures require authorised source, reporting period, unit, status, evidence class and verification date; planned outputs are not completed outputs.",
+    "Do not equate attendance events with unique participants, referrals with services received, or self-reported totals with independently verified results.",
+    "Public directory display requires specific organisational permission, public-name confirmation, current status review, disclosure review and correction/removal route.",
+    "Do not infer funding, endorsement, partnership agreement, legal capacity, performance or eligibility from directory inclusion.",
+    "Keep internal, member-visible and public fields separate; internal data is not automatically public.",
+    "Apply minimum-cell, complementary suppression and repeated-query safeguards; avoid disclosure of small groups, sensitive affiliations, restricted informants or service locations.",
+    "Convenience or partial directories must not be represented as a definitive count of all active community organisations.",
+    "Optional free text must be short, moderated and redacted; exclude personal data, allegations, confidential partner details, bank information and beneficiary stories."
+  ],
+  "privacy_controls": {
+    "no_individual_membership_or_beneficiary_registers": true,
+    "no_personal_contact_details_by_default": true,
+    "no_identity_or_sensitive_affiliation_registers": true,
+    "no_confidential_documents_or_partner_contracts": true,
+    "no_bank_details_or_credentials": true,
+    "no_safeguarding_case_narratives": true,
+    "no_child_or_survivor_case_information": true,
+    "no_unapproved_publication": true,
+    "organisation_specific_display_permission_required": true,
+    "field_level_visibility_and_access_control_required": true,
+    "correction_and_removal_request_route_required": true,
+    "role_and_purpose_limited_access": true,
+    "access_and_disclosure_audit_required": true,
+    "retention_correction_withdrawal_and_secure_disposal_policy_required": true,
+    "minimum_cell_complementary_suppression_and_repeated_query_controls": true,
+    "free_text_optional_limited_moderated": true,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false
+  },
+  "programme_summary": {
+    "enabled": false,
+    "requires_separate_authorisation": true,
+    "allowed_fields": [
+      "approved_organisation_or_programme_identifier",
+      "reporting_period",
+      "broad_activity_category",
+      "broad_disclosable_area",
+      "status",
+      "aggregate_output_and_unit",
+      "self_reported_or_administrative_or_independently_verified_evidence_class",
+      "source_document_type",
+      "verification_date",
+      "limitations"
+    ],
+    "prohibited_fields": [
+      "beneficiary_lists",
+      "individual_case_files",
+      "private_partner_contracts",
+      "confidential_donor_reports",
+      "personal_contact_details",
+      "informant_identities"
+    ],
+    "separate_denominator_required": true
+  },
+  "reporting_controls": {
+    "unit_and_coverage_universe_required": true,
+    "reference_date_or_period_required": true,
+    "evidence_class_and_collection_method_required": true,
+    "missing_data_treatment_required": true,
+    "approximate_membership_ranges_not_precise_counts": true,
+    "overlapping_categories_not_additive_without_method": true,
+    "no_unique_beneficiary_inference": true,
+    "no_legal_or_financial_capacity_inference": true,
+    "no_performance_ranking": true,
+    "partial_directory_not_definitive_village_census": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true
+  },
+  "release_gates": {
+    "purpose_and_organisation_categories_approved": true,
+    "vdc_recognised_structures_and_appointment_evidence_confirmed": true,
+    "respondent_authority_and_consent_approved": true,
+    "organisation_correction_and_removal_process_approved": true,
+    "internal_member_public_visibility_levels_defined": true,
+    "contact_data_exception_and_permission_rules_approved": true,
+    "membership_ranges_and_disclosure_safeguards_approved": true,
+    "programme_summary_authority_and_evidence_classes_approved": true,
+    "safeguarding_referral_boundary_confirmed": true,
+    "privacy_legal_accessibility_and_disclosure_review_completed": true,
+    "retention_access_audit_and_incident_response_approved": true,
+    "statistics_and_publication_review_approved": true,
+    "print_digital_parity_and_security_review_completed": true,
+    "offline_security_review_and_separate_authorisation_required": true,
+    "controlled_synthetic_or_separately_authorised_pilot_required": true,
+    "formal_vdc_approval_of_exact_version_required": true,
+    "fieldwork_authorised": false
+  }
+}
