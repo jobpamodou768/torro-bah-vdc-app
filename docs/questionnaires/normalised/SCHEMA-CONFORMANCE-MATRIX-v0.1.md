@@ -15,7 +15,7 @@ Recent corrections:
 - Added complete source provenance metadata to POP-DEM-01 items.
 - Restricted PRJ-IMP-20's `do_not_infer_zero` marker to PRJ-10.a only.
 
-The new cross-instrument static test has passed in the latest push run. PostgreSQL and Supabase integration checks are still being completed for that run.
+The latest push run (47528744612) has passed all three jobs: static security/contract tests, PostgreSQL runtime checks and Supabase Auth/RLS integration.
 
 ## 2. Field-level conformance scan
 
