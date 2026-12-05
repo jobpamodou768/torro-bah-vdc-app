@@ -179,7 +179,9 @@
             "child_field_id": "PRJ-01.a",
             "child_label": "In what capacity are you providing information about this project?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -203,7 +205,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-02",
@@ -275,7 +279,9 @@
             "child_field_id": "PRJ-02.a",
             "child_label": "Do you agree to provide this information for the stated project monitoring, learning or planning purpose, and are you authorised to share it?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -299,7 +305,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-03",
@@ -371,7 +379,9 @@
             "child_field_id": "PRJ-03.a",
             "child_label": "Which approved project or intervention does this information relate to?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -395,7 +405,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-04",
@@ -450,7 +462,9 @@
             "child_field_id": "PRJ-04.a",
             "child_label": "What is the approved or commonly used project title, and what broad need was it intended to address?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -474,7 +488,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-05",
@@ -558,7 +574,9 @@
             "child_field_id": "PRJ-05.a",
             "child_label": "What is the documented status of the project's approval and funding?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -582,7 +600,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-06",
@@ -670,7 +690,9 @@
             "child_field_id": "PRJ-06.a",
             "child_label": "Which organisations or role-holders had documented responsibilities for this project?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -694,7 +716,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-07",
@@ -749,7 +773,9 @@
             "child_field_id": "PRJ-07.a",
             "child_label": "What objectives and intended results were formally stated for the project?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -773,7 +799,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-08",
@@ -828,7 +856,9 @@
             "child_field_id": "PRJ-08.a",
             "child_label": "What was expected to connect the project's activities and outputs to the intended outcomes?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -852,7 +882,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-09",
@@ -935,7 +967,9 @@
             "child_field_id": "PRJ-09.a",
             "child_label": "Which approved indicator is being used to track this objective or result?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -959,7 +993,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-10",
@@ -1040,7 +1076,9 @@
             "child_field_id": "PRJ-10.a",
             "child_label": "What baseline and target were formally recorded for this indicator?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1064,7 +1102,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-11",
@@ -1163,7 +1203,9 @@
             "child_field_id": "PRJ-11.a",
             "child_label": "What project resources were committed or used, according to authorised records?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1187,7 +1229,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-12",
@@ -1279,7 +1323,9 @@
             "child_field_id": "PRJ-12.a",
             "child_label": "Which planned activities were carried out, and what evidence records their completion?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1303,7 +1349,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-13",
@@ -1366,7 +1414,9 @@
             "child_field_id": "PRJ-13.a",
             "child_label": "What direct products, facilities, services or deliverables did the project produce?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1390,7 +1440,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-14",
@@ -1474,7 +1526,9 @@
             "child_field_id": "PRJ-14.a",
             "child_label": "What changes, if any, have been observed in the intended result area since the project began?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1498,7 +1552,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-15",
@@ -1559,7 +1615,9 @@
             "child_field_id": "PRJ-15.a",
             "child_label": "What approved aggregate information is available about who could access or benefit from the project?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1583,7 +1641,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-16",
@@ -1667,7 +1727,9 @@
             "child_field_id": "PRJ-16.a",
             "child_label": "Were any unintended positive or negative effects, barriers or community concerns reported?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1691,7 +1753,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-17",
@@ -1791,7 +1855,9 @@
             "child_field_id": "PRJ-17.a",
             "child_label": "What arrangements are in place to sustain the project's outputs or benefits?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1815,7 +1881,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-18",
@@ -1911,7 +1979,9 @@
             "child_field_id": "PRJ-18.a",
             "child_label": "What authorised aggregate financial information is available for the project?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1935,7 +2005,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-19",
@@ -2043,7 +2115,9 @@
             "child_field_id": "PRJ-19.a",
             "child_label": "How were the reported results assessed, and what other factors may explain the observed changes?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2067,7 +2141,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "PRJ-20",
@@ -2172,7 +2248,9 @@
             "child_field_id": "PRJ-20.a",
             "child_label": "What should happen next based on the evidence currently available?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "shared_contract_default_pending_instrument_review",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2196,7 +2274,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "shared_contract_default_pending_instrument_review",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     }
   ],
   "logic_rules": [
@@ -2400,8 +2480,30 @@
     "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation"
   },
   "answer_state_policy": {
-    "question_answer_states": [],
-    "interview_lifecycle_states": [],
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_available_from_source"
+    ],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
     "evidence_states": [
       "respondent_reported",
       "administrative_record_supported",
@@ -2413,9 +2515,28 @@
     ],
     "dimensions_not_defined_in_source": [
       "question_answer_states",
-      "interview_lifecycle_states"
+      "interview_lifecycle_states",
+      "logic_eligibility_states",
+      "data_quality_states"
     ],
     "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
-    "status": "mapped_from_existing_states_pending_review"
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version"
+    ],
+    "state_sources": {
+      "question_answer_states": "shared_contract_default_pending_instrument_review",
+      "interview_lifecycle_states": "shared_contract_default_pending_instrument_review",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "instrument_schema",
+      "data_quality_states": "shared_contract_default"
+    }
   }
 }
