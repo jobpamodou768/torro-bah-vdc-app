@@ -289,7 +289,16 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       await TBRecords.status();
 
       const rollbackSnapshot = emptySnapshot();
-      rollbackSnapshot.stores.members.push({ id: "synthetic-before-failure", fullName: "Synthetic rollback test" });
+      rollbackSnapshot.stores.members.push({
+        id: "synthetic-before-failure",
+        fullName: "Synthetic rollback test",
+        membershipStatus: "active",
+        createdAt: "2026-12-05T10:00:00.000Z",
+        updatedAt: "2026-12-05T10:00:00.000Z",
+        status: "draft",
+        localOnly: true,
+        reference: "MEM-2026-000001"
+      });
       rollbackSnapshot.stores.auditEvents.push({
         id: "synthetic-clone-failure",
         action: "record_created",
@@ -299,9 +308,9 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         localOnly: true,
         unsupportedFunction: function () {}
       });
-      await reject(TBRecords.restoreSnapshot(rollbackSnapshot), "failed multi-store restore is rejected");
+      await reject(TBRecords.restoreSnapshot(rollbackSnapshot), "valid first-store record followed by an uncloneable audit event aborts the multi-store restore");
       const afterFailure = await TBRecords.listRecords("members");
-      assert(afterFailure.length === 0, "failed restore leaves no partial member records");
+      assert(afterFailure.length === 0, "transaction abort leaves no partially restored member records");
 
       const legacyV3Snapshot = emptySnapshot();
       delete legacyV3Snapshot.stores.evidenceLinks;
