@@ -237,7 +237,9 @@
           "source_format": "table_field",
           "response_schema_status": "pending_normalisation"
         }
-      ]
+      ],
+      "response_schema_path": "docs/questionnaires/normalised/POP-DEM-01-v0.1.schema.json",
+      "response_schema_status": "draft_schema_for_technical_review"
     },
     {
       "number": 2,
