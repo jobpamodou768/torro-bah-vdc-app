@@ -131,6 +131,11 @@
         throw new Error("Backup evidence reference points to a missing document register record.");
       }
     }
+    for (const version of snapshot.stores.documentVersions) {
+      if (!snapshot.stores.documents.some(document => document.id === version.documentId)) {
+        throw new Error("Backup document version points to a missing parent document record.");
+      }
+    }
     return { exportedAt: snapshot.exportedAt || null, counts, totalRecords: total };
   }
   async function createEncryptedBackup(passphrase) {
