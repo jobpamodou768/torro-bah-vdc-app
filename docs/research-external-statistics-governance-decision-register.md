@@ -163,3 +163,11 @@ A documentation-only adversarial review is recorded at:
 The review defines 25 proposed scenarios covering conflicting legal notices, code reuse and boundary changes, duplicate/corrupt evidence, licence withdrawal, public-access versus reuse rights, mandate and geometry mismatches, authenticity, hostile GIS files, accidental public exposure, approval governance, tenant isolation, unapproved crosswalks, historical reproducibility, backup/restore and approval bypass. All scenarios are **NOT EXECUTED**; no runtime test is claimed to pass.
 
 The review identifies critical and high design gaps and recommends against operationalising the archive until controls, accountable owners, governance decisions and acceptance evidence are established. This is not a source approval, policy adoption or implementation authorisation. No archive has been provisioned and no evidence ingested. GOV-01/GOV-02/GOV-04/GOV-05 remain dependencies.
+
+
+## 13. GOV-05 critical-control remediation specification
+
+The critical/high archive findings have been translated into a proposed control specification:
+`docs/research-external-statistics-geography-evidence-archive-critical-control-remediation-specification.md`.
+
+It specifies quarantine lifecycle and triggers, action-specific rights and licence-change response, secure GIS intake, restricted-data incident handling, approval/quorum and recusal rules, tenant/shared-catalogue isolation invariants, approved geography-join binding, historical reproducibility, and backup/restore acceptance criteria. The specification does not adopt policy or create authority. All acceptance tests remain NOT EXECUTED. GOV-01/GOV-02/GOV-04/GOV-05 and the required governance approvals remain unresolved.
