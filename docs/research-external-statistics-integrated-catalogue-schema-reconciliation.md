@@ -488,3 +488,15 @@ This document:
 - 5 December 2026: initial integrated reconciliation proposal created from the current blueprint, field mapping, six domain contracts, cross-contract consistency review, governance register and migration preflight.
 - Retained the 17-table target inventory and proposed one `id` primary-key convention for future alignment.
 - Recorded exact-version, tenant, provenance, comparison and audit invariants without authoring SQL.
+
+
+## 19. Geography system identity versus edition decision proposal
+
+A separate decision proposal now documents three alternatives for GOV-05:
+- Option A: retain two geography tables and interpret each system row as one exact edition;
+- Option B: model stable system family and exact edition as separate records (preferred engineering model, not approved);
+- Option C: embed edition identity in geography entity rows (not recommended).
+
+The proposal is at `docs/research-external-statistics-geography-system-identity-edition-decision-proposal.md`. No option is approved. The existing 17-table inventory remains unchanged until an authorised decision is recorded. If Option B is approved, the target inventory would become 18 tables (13 shared, 5 tenant-owned) and the geography, observation, comparison, field-mapping, RLS/RPC and preflight contracts must all be revised together.
+
+GOV-05 remains open. The geography relationship is not ready to freeze, and migration readiness remains NOT READY.
