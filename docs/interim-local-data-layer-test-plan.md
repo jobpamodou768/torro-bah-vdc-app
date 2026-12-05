@@ -181,3 +181,21 @@ The encrypted-backup preview now also rejects a backup containing finance record
 ## Test-harness correction — 2026-12-05
 
 Review of the rollback test found that its earlier synthetic failure used an unsupported business field, which caused schema validation to reject the snapshot before the IndexedDB transaction started. That did not exercise transaction rollback. The test now places a non-cloneable function in a synthetic audit-event record, a store without a business schema, so the failure should occur during the multi-store write after earlier store writes have been queued. The test then checks that the earlier member write was rolled back. This correction makes the test meaningful in design, but it remains unexecuted in a real browser.
+
+
+## Linked-record integrity — 2026-12-05
+
+The local data layer now checks selected record relationships on create and draft update, and validates those relationships independently before restoring a snapshot.
+
+Enforced links:
+- Officer appointment → existing member
+- Agenda item, attendance, minutes, resolution → existing meeting
+- Action item → existing meeting and/or resolution when those optional IDs are supplied
+- Project milestone → existing project
+- Progress update → existing project and/or activity when those optional IDs are supplied
+- Asset movement and maintenance → existing asset
+- Stakeholder engagement → existing stakeholder
+
+The browser integration harness now includes negative tests for creating an officer appointment with a nonexistent member and restoring a snapshot with a broken meeting reference.
+
+Limitations: this is client-side IndexedDB integrity, not a server-enforced constraint or multi-user security boundary. Optional links may remain blank. Generic document linkedRecordId is not type-constrained because it can refer to several record types. Deletion/cascade behavior is not yet implemented; there is currently no public delete operation. The new browser tests have not run because the current execution environment blocks local browser access. No pass is claimed.
