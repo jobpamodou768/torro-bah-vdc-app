@@ -144,3 +144,12 @@ A draft evaluation and approval procedure has been prepared:
 It establishes proposed evidence-intake controls, source authenticity and legal-mandate checks, geography semantics, exact-edition and temporal validation, technical fitness, licence/reuse review, security and tenant-boundary review, independent reviewer roles, formal decision outcomes, edition-change handling and 30 future adversarial acceptance tests.
 
 The procedure is **not adopted** and does not create an approval authority or permission. It requires governance decisions GOV-01/GOV-02/GOV-04/GOV-05 before it can be operational. No institution reply has been received or evaluated; no source or edition is approved.
+
+## 11. GOV-05 evidence archive and review register design
+
+A draft archive and register design has been added:
+`docs/research-external-statistics-geography-evidence-archive-and-review-register.md`.
+
+It defines separate institution, system-family, edition-review, evidence-artifact, decision and change-event records; handling classifications; controlled original storage; checksum/provenance metadata; review workflow; access controls; and quality checks. It explicitly prohibits putting restricted or licence-incompatible source files in public GitHub.
+
+This is a documentation design only. No archive service or register identifiers have been provisioned, no source material is recorded as received, and no approvals are created. GOV-01/GOV-02/GOV-04/GOV-05 remain dependencies.
