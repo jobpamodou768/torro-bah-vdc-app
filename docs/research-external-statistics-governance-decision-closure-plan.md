@@ -211,3 +211,10 @@ Add the following evidence to the relevant decision packages:
 - **Technical architecture gate:** approved choice of shared audit mechanism and enforceable source metadata version/snapshot strategy; do not infer an extra table or reuse tenant events without explicit approval.
 
 These additions do not close any GOV decision. They sharpen the evidence required for closure. All GOV-01–GOV-12 remain OPEN until the relevant authorised decision records and supporting evidence exist. No SQL or migration is authorised by this plan.
+
+
+## 11. GOV-01 decision package prepared (5 December 2026)
+
+The formal GOV-01 package is now included as section 17 of `docs/research-external-statistics-governance-decision-register.md`. It distinguishes accountable owner/governing authority, operational custodian/platform operator and delegated catalogue steward; presents four governance models for the competent parties to assess without selecting one; specifies minimum charter terms and authority evidence; and includes a decision-record template and draft resolution wording.
+
+The package is **PREPARED FOR REVIEW — NOT SUBMITTED — NOT APPROVED**. No governing entity or individual is appointed. The package does not close GOV-01 or authorise GOV-02 roles, shared-catalogue writes, permissions, SQL or migration. The closure criteria in this plan remain controlling.
