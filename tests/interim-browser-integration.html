@@ -74,6 +74,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
   function emptySnapshot() {
     return {
       format: "torro-bah-vdc-local-backup", version: 1,
+      vdcIdentity: { id: "torro-bah-vdc", name: "Torro Bah VDC", district: "Lower Baddib District", region: "North Bank Region", country: "The Gambia" },
       exportedAt: new Date().toISOString(), databaseVersion: 4,
       stores: Object.fromEntries(TBRecords.stores.map(name => [name, []]))
     };
@@ -259,10 +260,25 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
 
       const encrypted = await TBBackup.createEncryptedBackup(passphrase);
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
+      assert(preview.identityVerified === true && preview.vdcName === "Torro Bah VDC", "encrypted backup preview confirms the embedded Torro Bah VDC identity");
       assert(preview.totalRecords === 11 && preview.counts.meetings === 1 && preview.counts.documents === 1 && preview.counts.documentVersions === 1 && preview.counts.auditEvents === 6 && preview.counts.recordCorrections === 1 && preview.counts.evidenceLinks === 1, "encrypted backup preview includes the linked correction proposal");
       assert(!encrypted.includes("SYNTHETIC BROWSER TEST") && !encrypted.includes("Synthetic edit passed") && !encrypted.includes("No actual file supplied"), "encrypted backup envelope does not expose synthetic record titles or narrative fields as plaintext");
       assert(!JSON.stringify(preview).includes("SYNTHETIC BROWSER TEST") && !JSON.stringify(preview).includes("Synthetic edit passed"), "backup preview exposes aggregate counts, not record field values");
       await reject(TBBackup.previewEncryptedBackup(encrypted, "incorrect synthetic passphrase"), "wrong backup passphrase is rejected");
+      const legacyWithoutIdentity = emptySnapshot();
+      delete legacyWithoutIdentity.vdcIdentity;
+      await reject(TBRecords.restoreSnapshot(legacyWithoutIdentity), "restore blocks a legacy backup with no VDC identity", /verified Torro Bah VDC identity/);
+      const mismatchedVdcSnapshot = emptySnapshot();
+      mismatchedVdcSnapshot.vdcIdentity = { id: "other-vdc", name: "Another VDC", district: "Other District", region: "Other Region", country: "The Gambia" };
+      await reject(TBRecords.restoreSnapshot(mismatchedVdcSnapshot), "restore blocks a backup labelled for another VDC", /verified Torro Bah VDC identity/);
+      const mismatchedRecordSnapshot = emptySnapshot();
+      mismatchedRecordSnapshot.stores.members.push({
+        id: "synthetic-other-vdc-member", fullName: "Synthetic other VDC member", membershipStatus: "active",
+        createdAt: "2026-12-05T10:00:00.000Z", updatedAt: "2026-12-05T10:00:00.000Z",
+        status: "draft", localOnly: true, vdcId: "other-vdc"
+      });
+      await reject(TBRecords.restoreSnapshot(mismatchedRecordSnapshot), "restore blocks records labelled for a different VDC", /labelled for a different VDC/);
+
       const altered = JSON.parse(encrypted);
       altered.ciphertext = altered.ciphertext.slice(0, -4) + "AAAA";
       await reject(TBBackup.previewEncryptedBackup(JSON.stringify(altered), passphrase), "tampered encrypted backup is rejected");
