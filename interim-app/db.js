@@ -156,6 +156,7 @@
     }
     const current = await getRecord(storeName, id);
     if (!current) throw new Error("Record not found.");
+    if (current.status !== "draft") throw new Error("Only draft records can be edited. Preserve submitted or approved records and create a traceable correction instead.");
     const updated = { ...current, ...changes, updatedAt: new Date().toISOString() };
     if (!globalThis.TBValidation) throw new Error("Record validation is not loaded. Reload the app and try again.");
     const businessData = { ...updated };
@@ -168,6 +169,7 @@
     const store = tx.objectStore(storeName);
     const latest = await requestResult(store.get(id));
     if (!latest) { tx.abort(); throw new Error("Record not found."); }
+    if (latest.status !== "draft") { tx.abort(); throw new Error("Only draft records can be edited. Preserve submitted or approved records and create a traceable correction instead."); }
     const finalRecord = { ...latest, ...changes, updatedAt: new Date().toISOString() };
     const finalBusinessData = { ...finalRecord };
     for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference"]) delete finalBusinessData[key];
