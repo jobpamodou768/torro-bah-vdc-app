@@ -2119,5 +2119,6 @@
     "not_applicable",
     "not_observed",
     "not_available_from_source"
-  ]
+  ],
+  "answer_states_semantics": "canonical_question_answer_states_only"
 }
