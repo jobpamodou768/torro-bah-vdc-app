@@ -961,5 +961,6 @@
     "controlled_synthetic_or_separately_authorised_non_sensitive_pilot_required": true,
     "formal_vdc_approval_of_exact_version_required": true,
     "fieldwork_authorised": false
-  }
+  },
+  "source_registry_version": "0.1"
 }
