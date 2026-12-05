@@ -81,7 +81,11 @@ The publisher/release section of the additive blueprint has now been aligned to 
 
 Both approaches can work, but the contracts cannot be translated together while these names remain ambiguous. Existing FK names such as `publication_release_id`, `indicator_version_id`, `unit_version_id`, `population_version_id`, `methodology_version_id` and `geography_version_id` need explicit targets.
 
-**Proposed resolution:** Adopt one consistent naming convention in a separately reviewed blueprint reconciliation. Either use `id` as each table's primary key and descriptive FK names, or use domain-specific PK names consistently. Do not rename existing live columns as part of this documentation task. Record every final FK target in a single relationship inventory. The recent publisher/release alignment is a provisional contract-level alignment only; it does not close CR-01 or authorise SQL.
+**Recommendation for decision (not yet approved):** Prefer `id` as the primary-key column on all 12 shared catalogue tables, while retaining descriptive foreign-key names such as `publisher_id`, `publication_release_id`, `indicator_version_id` and `unit_version_id`. Reasons: this matches the integrated reconciliation proposal and the majority of the current domain contracts; it also keeps generic row identity separate from the semantic role expressed by each FK column. It avoids a mixed PK convention across adjacent identity/version tables.
+
+To adopt this recommendation, the publisher/release contract must change its PK columns from `publisher_id`/`release_id` to `id`, and the indicator contract must change `indicator_id`/`indicator_version_id` PK columns to `id`; their parent FK columns remain descriptive (`publisher_id`, `indicator_id`). All unique and composite target keys must then be updated consistently. If the governance/design owner prefers domain-specific PKs, the integrated reconciliation and all FK targets must instead be revised together.
+
+Do not rename existing live columns as part of this documentation task. This recommendation is not approval to implement or author SQL. Record every final FK target in the single relationship inventory. The recent publisher/release alignment is a provisional contract-level alignment only; it does not close CR-01 or authorise SQL.
 
 ### CR-02 — Publication release FK naming and ownership need one canonical map
 
