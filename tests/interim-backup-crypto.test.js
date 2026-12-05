@@ -48,6 +48,8 @@ require("../interim-app/backup.js");
   assert.equal(restored.restoredRecords, 1);
   assert.equal(restored.restoredStores, stores.length);
   await assert.rejects(() => TBBackup.createEncryptedBackup("short"));
+  snapshot.stores.appMeta.push({ id: "synthetic-oversize-snapshot", payload: "x".repeat(38 * 1024 * 1024) });
+  await assert.rejects(() => TBBackup.createEncryptedBackup(passphrase), /safe plaintext limit/);
   console.log("Encrypted backup crypto tests passed.");
 })().catch(error => {
   console.error(error);
