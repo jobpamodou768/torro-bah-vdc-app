@@ -131,7 +131,9 @@
             "child_field_id": "HOU-01.a",
             "child_label": "Are you 18 years or older, and have you received the approved explanation and voluntarily agreed to participate?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -148,7 +150,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "HOU-02",
@@ -219,7 +223,9 @@
             "child_field_id": "HOU-02.a",
             "child_label": "Does this household usually live in this dwelling or living space?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -243,7 +249,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "HOU-03",
@@ -291,7 +299,9 @@
             "child_field_id": "HOU-03.a",
             "child_label": "Which broad description best fits the main dwelling used by this household?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -315,7 +325,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "HOU-04",
@@ -363,7 +375,9 @@
             "child_field_id": "HOU-04.a",
             "child_label": "What are the main materials used for the outer walls of the dwelling?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "HOU-04.b",
@@ -401,7 +415,9 @@
             "child_field_id": "HOU-04.b",
             "child_label": "What is the main roof material?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -425,7 +441,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "HOU-05",
@@ -497,7 +515,9 @@
             "child_field_id": "HOU-05.a",
             "child_label": "How would you describe the general condition of the dwelling, based on what the household knows?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -521,7 +541,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "HOU-06",
@@ -605,7 +627,9 @@
             "child_field_id": "HOU-06.a",
             "child_label": "Which description best reflects how this household occupies the dwelling?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -629,7 +653,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "HOU-07",
@@ -692,7 +718,9 @@
             "child_field_id": "HOU-07.a",
             "child_label": "Does the household expect to remain in this dwelling for the next 12 months?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "HOU-07.b",
@@ -734,7 +762,9 @@
             "child_field_id": "HOU-07.b",
             "child_label": "If volunteered and safe, what broad non-identifying reason best describes the expected move?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -758,7 +788,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "HOU-08",
@@ -808,7 +840,9 @@
             "child_field_id": "HOU-08.a",
             "child_label": "How many people usually live and sleep in this household's dwelling arrangement?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "HOU-08.b",
@@ -848,7 +882,9 @@
             "child_field_id": "HOU-08.b",
             "child_label": "How many rooms are usually used for sleeping by this household?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -872,7 +908,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "HOU-09",
@@ -928,7 +966,9 @@
             "child_field_id": "HOU-09.a",
             "child_label": "Which limited household facilities does the household report having access to at its dwelling or compound?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -952,7 +992,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "HOU-10",
@@ -1000,7 +1042,9 @@
             "child_field_id": "HOU-10.a",
             "child_label": "What is the household's main cooking energy source?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         },
         {
           "id": "HOU-10.b",
@@ -1038,7 +1082,9 @@
             "child_field_id": "HOU-10.b",
             "child_label": "What is the main lighting source?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1062,7 +1108,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "HOU-11",
@@ -1112,7 +1160,9 @@
             "child_field_id": "HOU-11.a",
             "child_label": "Which broad conditions does the respondent believe may affect the dwelling or its immediate living environment?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1136,7 +1186,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "HOU-12",
@@ -1185,7 +1237,9 @@
             "child_field_id": "HOU-12.a",
             "child_label": "What broad housing improvements would the household consider most important?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1209,7 +1263,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "HOU-13",
@@ -1272,7 +1328,9 @@
             "child_field_id": "HOU-13.a",
             "child_label": "Was consent obtained, were only approved household-level categories collected, and were private areas, documents, photographs and identifying details avoided?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1296,7 +1354,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     }
   ],
   "logic_rules": [
@@ -1477,13 +1537,57 @@
       "not_observed",
       "missing_collection_error"
     ],
-    "interview_lifecycle_states": [],
-    "evidence_states": [],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
+    "evidence_states": [
+      "respondent_reported",
+      "administrative_record_supported",
+      "financial_record_supported",
+      "directly_observed",
+      "technically_assessed",
+      "independently_evaluated",
+      "unverified",
+      "conflicting_evidence",
+      "not_assessed"
+    ],
     "dimensions_not_defined_in_source": [
       "interview_lifecycle_states",
-      "evidence_states"
+      "evidence_states",
+      "logic_eligibility_states",
+      "data_quality_states"
     ],
     "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
-    "status": "mapped_from_existing_states_pending_review"
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version"
+    ],
+    "state_sources": {
+      "question_answer_states": "instrument_schema",
+      "interview_lifecycle_states": "shared_contract_default_pending_instrument_review",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "shared_contract_default_pending_instrument_review",
+      "data_quality_states": "shared_contract_default"
+    }
   }
 }
