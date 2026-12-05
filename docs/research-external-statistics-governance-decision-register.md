@@ -196,3 +196,130 @@ A consolidated readiness register is now available at `docs/research-external-st
 ## 16. GOV-01–GOV-12 decision closure plan
 
 A separate closure plan is available at `docs/research-external-statistics-governance-decision-closure-plan.md`. It defines platform-wide versus VDC-specific authority boundaries, a per-decision evidence and authority matrix, closure sequence, decision-paper template, status vocabulary and stop conditions. It does not select or approve any option. GOV-01–GOV-12 remain open; the plan does not authorise implementation.
+
+
+## 17. GOV-01 formal decision package — shared catalogue accountability charter
+
+**Decision ID:** GOV-01  
+**Package status:** PREPARED FOR REVIEW — NOT SUBMITTED — NOT APPROVED  
+**Decision scope:** Platform-wide shared research catalogue used by participating VDCs and other authorised platform participants.  
+**Related decisions:** GOV-02 (stewardship and publication workflow), GOV-03 (read access), GOV-04 (rights and reuse), GOV-06 (indicator governance), GOV-10/GOV-11 (correction, withdrawal and tenant separation), GOV-12 (audit and retention).  
+**Interim control:** No shared-catalogue write authority, curator role, publication RPC or shared-catalogue approval grant.
+
+### 17.1 Decision sought
+
+Identify the legally, constitutionally, contractually or otherwise formally authorised entity that is accountable for the shared catalogue's purpose, policy, integrity, stewardship oversight, disputes, continuity and controlled delegation.
+
+The decision must distinguish three functions; they may be held by different entities:
+
+1. **Accountable owner / governing authority:** the entity with a documented mandate to set policy, appoint or delegate stewards, approve the catalogue charter, hear escalations and remain answerable for the shared catalogue.
+2. **Operational custodian / platform operator:** the entity or service responsible for hosting, security, backups, technical operations and carrying out authorised instructions. Technical possession of the database does not by itself confer editorial or policy authority.
+3. **Catalogue steward / editorial function:** persons or a team authorised under a written delegation to receive proposals, verify evidence, prepare recommendations and execute approved publication/correction workflows. Stewardship does not itself confer the right to change policy or self-approve submissions.
+
+The GOV-01 decision identifies the accountable authority and its mandate. Detailed appointment and separation of proposer, verifier, approver and publisher roles remain GOV-02 and must not be presumed closed by GOV-01.
+
+### 17.2 Governance models for the authorised parties to consider
+
+No option is selected or endorsed in this package. The deciding parties may adopt one model, combine compatible features, or submit another evidence-backed model.
+
+| Model | Structure | Advantages to assess | Risks / safeguards to assess |
+|---|---|---|---|
+| A. Platform-accountable model | A formally identified platform-owning entity is accountable under a published charter; an independent advisory/review body provides oversight | Clear legal/contractual point of accountability; operational continuity may be simpler | Avoid unilateral editorial control; define independent review, stakeholder representation, appeals and conflicts |
+| B. Independent multi-stakeholder authority | A formally constituted independent research/data governance body is accountable; the platform operator acts only as technical custodian | Separates platform commercial interests from catalogue policy; supports neutral multi-party oversight | Requires valid establishment, funding, appointments, quorum, continuity and enforceable delegation |
+| C. Participating-member consortium | Participating VDCs and other defined stakeholders establish a committee or consortium under a written agreement; a named legal host/custodian handles contracting and technical operations | Gives participating data communities a defined voice and shared accountability | Requires clear membership, representation, voting rights, disputes, liability, withdrawal and a legal/contractual host |
+| D. Transitional no-publication model | No body is appointed yet; catalogue records remain proposed/restricted and no global write or publication authority is enabled | Safest where mandate and participation are not yet established | Does not provide a route to production publication; must include a review date and conditions for re-opening |
+
+The decision paper must explain why the selected model is lawful and workable for the actual participating entities. A software developer, repository administrator, database owner or individual VDC officer is not automatically the shared catalogue's governing authority.
+
+### 17.3 Minimum charter terms required before approval
+
+The proposed accountable authority must review and expressly decide each item below. Blank or unknown items remain open; they must not be silently filled by engineering.
+
+1. **Constitution and mandate:** legal/contractual basis, purpose, geographic and subject scope, participating classes, authority limits and relationship to source publishers and competent public authorities.
+2. **Membership and representation:** who is eligible to participate; representation for VDCs, research/statistical expertise, source owners, platform operator and other affected stakeholders; appointment, term, removal, replacement and vacancies.
+3. **Decision procedure:** quorum, voting thresholds, consensus or dissent recording, written/remote decisions, emergency decisions, conflicts of interest, recusal and minutes.
+4. **Accountability and independence:** public or member-facing charter, declarations of interest, oversight, periodic reporting, independent review and complaints process.
+5. **Delegation boundary:** which policy decisions are reserved to the governing authority and which operational tasks may be delegated to a custodian or steward; no sub-delegation without written authority.
+6. **Disputes and appeals:** source-owner challenges, contested definitions, VDC objections, correction/withdrawal appeals, escalation route, response times to be determined by the authority and interim treatment while a dispute is pending.
+7. **Data and rights boundary:** the authority governs catalogue records only within rights it can demonstrate; it does not acquire ownership of source publications, raw datasets, personal data or VDC-owned records merely by cataloguing metadata.
+8. **Funding and continuity:** funding responsibility, conflicts arising from sponsorship, service continuity, custodian replacement, insolvency/termination, handover and preservation of historical audit evidence.
+9. **Transparency and review:** publication of decisions where lawful, versioned policy changes, periodic charter review, amendment procedure and effective date.
+10. **Liability and advice:** responsibility allocation, insurance/indemnity where relevant, and legal/data-protection/statistical advice required before adopting the charter.
+
+### 17.4 Evidence required to establish decision authority
+
+Before a substantive GOV-01 vote or signature is treated as valid, retain:
+
+- the proposed governing entity's exact legal or organisational name and jurisdiction;
+- constituting instrument, registration/constitutional/contractual authority or other evidence establishing its mandate;
+- evidence that the instrument covers the proposed shared-catalogue function and participating parties;
+- current appointment/delegation evidence for the persons signing or voting;
+- approved membership/representation list and conflict declarations;
+- meeting notice, agenda, versioned decision paper, attendance, quorum calculation, vote/consensus record and minutes;
+- signed resolution or approved charter, effective date, conditions, dissent and review date;
+- confirmation of the platform operator's acceptance of its distinct custodian obligations, if it is not itself the accountable authority.
+
+If the proposed authority does not yet exist, its establishment instrument and founding approvals must be completed first. A project proposal, draft constitution, GitHub PR, software ownership claim, informal discussion or single VDC resolution is not sufficient evidence of platform-wide mandate.
+
+### 17.5 Decision record template
+
+Complete this record only after the competent parties have considered the package.
+
+| Field | Required entry |
+|---|---|
+| Decision ID | GOV-01 |
+| Status | Proposed / Approved / Rejected / Deferred |
+| Selected model | A / B / C / D / Other (explain) |
+| Accountable entity | Exact legal/organisational name; do not use an individual name alone |
+| Governing instrument | Exact title, version/date and retained evidence reference |
+| Scope and mandate | Catalogue domains, participants, jurisdiction and explicit exclusions |
+| Governing membership | Approved representation, appointment basis and terms |
+| Quorum and decision rule | Exact adopted rule and authority for it |
+| Custodian | Exact entity and written operational delegation |
+| Stewardship boundary | Reserved decisions versus delegated tasks; detailed role design remains GOV-02 |
+| Conflicts and appeals | Adopted process and responsible body |
+| Funding and continuity | Approved arrangements and exit/transfer process |
+| Approval evidence | Meeting/minutes/resolution references and signatories' authority |
+| Conditions | Conditions precedent, limitations and unresolved items |
+| Effective/review dates | Exact dates adopted by the authority |
+| Independent verification | Reviewer, date, scope and findings |
+
+### 17.6 Draft resolution wording (for review, not adoption)
+
+> **Proposed resolution — GOV-01 Shared Catalogue Accountability**
+>
+> Having reviewed the GOV-01 decision paper and the supporting evidence of mandate, the [exact name of authorised body] resolves that [exact name of accountable entity] is accountable for the shared research catalogue within the scope and limitations set out in the attached charter, version [identifier/date].
+>
+> The [exact name of platform operator/custodian] is responsible only for the technical and operational duties expressly delegated in the charter and does not obtain editorial or policy authority solely through hosting or database access.
+>
+> Any catalogue stewardship or publication authority shall be appointed and bounded through the separate GOV-02 decision and written delegation. No person may approve their own proposal where independent review is required.
+>
+> This resolution does not approve any particular publisher, publication release, indicator, geography authority, dataset licence, VDC observation, comparison, database migration or deployment. Those matters remain subject to their separate governance and technical approvals.
+>
+> This resolution takes effect on [date], subject to [conditions], and will be reviewed under [adopted review process].
+
+This wording is a drafting aid. It must be adapted by the competent authority and qualified advisers where required; it is not a claim that such an authority has already been constituted.
+
+### 17.7 Dependencies and consequences
+
+- GOV-02 cannot appoint a global curator or approve publication workflow until the accountable authority and its delegation power are evidenced.
+- GOV-03 cannot enable public or anonymous catalogue reads without the authority's approved access classification and separate privacy/security review.
+- GOV-04 cannot treat a catalogue owner as the owner of third-party source rights; rights must be evidenced separately for each relevant action and release.
+- GOV-05 and GOV-06 require the authority to define the policy process, but source-specific geography and indicator decisions still require competent domain/source evidence and independent review.
+- GOV-10/GOV-11 require the authority to govern release corrections and withdrawals while preserving each VDC's independent review and approval.
+- GOV-12 requires a separate approved audit/retention policy and technical architecture; this GOV-01 package does not select an audit implementation or retention period.
+- No GOV-01 outcome alone authorises a new role, permission, RLS policy, RPC, table, migration, data ingestion, deployment or PR merge.
+
+### 17.8 Safe interim position and closure test
+
+Until a valid decision record and charter are approved and independently checked:
+- keep shared-catalogue writes and global curator permissions disabled;
+- do not publish proposed catalogue records as authoritative;
+- do not treat the platform operator or Torro Bah VDC as the shared catalogue owner without mandate evidence;
+- preserve tenant-scoped VDC source and observation workflows separately;
+- retain the current conservative authenticated-read proposal only as a design hold, not as a grant or approved policy;
+- leave GOV-01 status **OPEN — NOT SUBMITTED — NOT APPROVED**.
+
+**GOV-01 closure requires:** (a) verified mandate; (b) an adopted charter covering all mandatory terms or explicitly recording justified exclusions; (c) valid appointment/representation, quorum and signed decision evidence; (d) explicit custodian/steward boundary; and (e) independent verification that the decision is platform-wide and not merely a single-tenant resolution.
+
+**Package conclusion:** GOV-01 decision material is prepared for circulation to the competent parties. No governing authority is named or appointed by this document; no vote, signature, policy adoption or implementation approval is claimed. Migration readiness remains **NOT READY**.
