@@ -103,7 +103,35 @@
             }
           ],
           "gate_only": true,
-          "substantive_payload_on_decline": false
+          "substantive_payload_on_decline": false,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-01",
+            "source_label": "Adult eligibility and consent",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "HOU-01.a",
+            "child_label": "Are you 18 years or older, and have you received the approved explanation and voluntarily agreed to participate?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -113,6 +141,13 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-01",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -156,7 +191,35 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-02",
+            "source_label": "Household and dwelling relationship",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HOU-02.a",
+            "child_label": "Does this household usually live in this dwelling or living space?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -166,6 +229,20 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-02",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -186,7 +263,35 @@
           "required": false,
           "options": [],
           "options_source": "vdc_approved_versioned_dwelling_type_categories",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-03",
+            "source_label": "Main dwelling type",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HOU-03.a",
+            "child_label": "Which broad description best fits the main dwelling used by this household?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -196,6 +301,20 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-03",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -216,7 +335,35 @@
           "required": false,
           "options": [],
           "options_source": "vdc_approved_wall_material_categories",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-04",
+            "source_label": "Main construction materials",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HOU-04.a",
+            "child_label": "What are the main materials used for the outer walls of the dwelling?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "HOU-04.b",
@@ -226,7 +373,35 @@
           "required": false,
           "options": [],
           "options_source": "vdc_approved_roof_material_categories",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-04",
+            "source_label": "Main construction materials",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HOU-04.b",
+            "child_label": "What is the main roof material?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -236,6 +411,20 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-04",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -280,7 +469,35 @@
               "label": "Prefer not to answer"
             }
           ],
-          "perception_not_engineering_assessment": true
+          "perception_not_engineering_assessment": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-05",
+            "source_label": "General dwelling condition",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HOU-05.a",
+            "child_label": "How would you describe the general condition of the dwelling, based on what the household knows?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -290,6 +507,20 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-05",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -346,7 +577,35 @@
               "label": "Prefer not to answer"
             }
           ],
-          "not_legal_tenure_classification": true
+          "not_legal_tenure_classification": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-06",
+            "source_label": "Main occupancy arrangement",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HOU-06.a",
+            "child_label": "Which description best reflects how this household occupies the dwelling?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -356,6 +615,20 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-06",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -391,7 +664,35 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-07",
+            "source_label": "Occupancy stability (optional)",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HOU-07.a",
+            "child_label": "Does the household expect to remain in this dwelling for the next 12 months?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "HOU-07.b",
@@ -405,7 +706,35 @@
           "visible_when": {
             "parent_answer": "expects_to_move"
           },
-          "optional_and_may_be_omitted": true
+          "optional_and_may_be_omitted": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-07",
+            "source_label": "Occupancy stability (optional)",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "HOU-07.b",
+            "child_label": "If volunteered and safe, what broad non-identifying reason best describes the expected move?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -415,6 +744,20 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-07",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -437,7 +780,35 @@
           "minimum": 0,
           "whole_number": true,
           "optional": true,
-          "requires_approved_household_definition": true
+          "requires_approved_household_definition": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-08",
+            "source_label": "Household occupancy and sleeping-space summary",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "HOU-08.a",
+            "child_label": "How many people usually live and sleep in this household's dwelling arrangement?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "HOU-08.b",
@@ -449,7 +820,35 @@
           "minimum": 0,
           "whole_number": true,
           "optional": true,
-          "requires_approved_household_definition": true
+          "requires_approved_household_definition": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-08",
+            "source_label": "Household occupancy and sleeping-space summary",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "HOU-08.b",
+            "child_label": "How many rooms are usually used for sleeping by this household?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -459,6 +858,20 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-08",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -487,7 +900,35 @@
             "shared",
             "not_sure",
             "prefer_not_to_answer"
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-09",
+            "source_label": "Household facilities (limited summary)",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "HOU-09.a",
+            "child_label": "Which limited household facilities does the household report having access to at its dwelling or compound?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -497,6 +938,20 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-09",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -517,7 +972,35 @@
           "required": false,
           "options": [],
           "options_source": "vdc_approved_cooking_energy_categories",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-10",
+            "source_label": "Main household energy and cooking arrangement",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "HOU-10.a",
+            "child_label": "What is the household's main cooking energy source?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "HOU-10.b",
@@ -527,7 +1010,35 @@
           "required": false,
           "options": [],
           "options_source": "vdc_approved_lighting_source_categories",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-10",
+            "source_label": "Main household energy and cooking arrangement",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "HOU-10.b",
+            "child_label": "What is the main lighting source?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -537,6 +1048,20 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-10",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -559,7 +1084,35 @@
           "options_source": "vdc_approved_housing_environmental_exposure_categories",
           "unconfigured_state": "non_renderable",
           "none_exclusive": true,
-          "respondent_reported_not_hazard_assessment": true
+          "respondent_reported_not_hazard_assessment": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-11",
+            "source_label": "Housing-related environmental exposure",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "HOU-11.a",
+            "child_label": "Which broad conditions does the respondent believe may affect the dwelling or its immediate living environment?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -569,6 +1122,20 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-11",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -590,7 +1157,35 @@
           "options": [],
           "options_source": "vdc_approved_housing_improvement_priorities",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-12",
+            "source_label": "Maintenance and improvement needs",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "HOU-12.a",
+            "child_label": "What broad housing improvements would the household consider most important?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -600,6 +1195,20 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-12",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -635,7 +1244,35 @@
               "value": "unable_to_confirm",
               "label": "Unable to confirm"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "missing_collection_error"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "HOU-13",
+            "source_label": "Enumerator quality and privacy check",
+            "source_format": "question_section",
+            "source_section": "G",
+            "child_field_id": "HOU-13.a",
+            "child_label": "Was consent obtained, were only approved household-level categories collected, and were private areas, documents, photographs and identifying details avoided?",
+            "registry_label_exact": false
+          }
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -645,6 +1282,20 @@
         "document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
         "source_section_id": "HOU-13",
         "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "missing_collection_error"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     }
   ],
@@ -785,5 +1436,53 @@
   },
   "collection_units": [
     "Household-level summary supplied voluntarily by an eligible adult respondent"
-  ]
+  ],
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "adult_only": true,
+      "minimum_age": 18,
+      "respondent_lives_in_household_or_is_authorised": true,
+      "no_direct_minor_interviews": true,
+      "no_neighbour_or_third_party_reporting_without_separate_approval": true,
+      "no_private_room_inspection_without_explicit_permission": true,
+      "no_document_production": true
+    },
+    "consent_requirement": "not_explicitly_declared",
+    "consent_gate_source_ids": [
+      "HOU-01",
+      "HOU-01.a",
+      "HOU-13.a"
+    ],
+    "authority_gate_source_ids": [],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "missing_collection_error"
+    ],
+    "interview_lifecycle_states": [],
+    "evidence_states": [],
+    "dimensions_not_defined_in_source": [
+      "interview_lifecycle_states",
+      "evidence_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
+  }
 }
