@@ -1043,21 +1043,50 @@ begin
 
   perform set_config('request.jwt.claim.sub','15000000-0000-4000-8000-000000000015',true);
   perform set_config('app.test_allowed_permissions','publish_research_statistics',true);
-  v_status := public.research_publish_aggregate_snapshot(v_snapshot_id);
-  if v_status<>'published' then
-    raise exception 'Aggregate snapshot publication failed';
+  begin
+    v_status := public.research_publish_aggregate_snapshot(v_snapshot_id);
+    raise exception 'Aggregate publication bypassed the unapproved disclosure policy gate';
+  exception when sqlstate '55000' then
+    if sqlerrm<>'DISCLOSURE_PUBLICATION_POLICY_NOT_APPROVED' then raise; end if;
+  end;
+  if (select status from public.research_aggregate_snapshots where id=v_snapshot_id)<>'approved' then
+    raise exception 'Blocked publication changed the approved snapshot state';
   end if;
+end $;
+reset role;
 
-  if not exists (
-    select 1 from public.research_aggregate_snapshots
-    where id=v_snapshot_id and status='published'
-      and disclosure_reviewed_by='14000000-0000-4000-8000-000000000014'
-      and approved_by='13000000-0000-4000-8000-000000000013'
-      and published_by='15000000-0000-4000-8000-000000000015'
-  ) then
-    raise exception 'Aggregate publication actor separation is incorrect';
-  end if;
-end $$;
+-- Synthetic test-only policy evidence proves the gate opens only when both
+-- approval and independent enforcement-review metadata are present.
+insert into research_private.disclosure_publication_policies(
+ vdc_id,policy_version,approval_reference,approval_document_sha256,
+ approved_by,approved_at,enforcement_version,enforcement_review_reference,
+ enforcement_verified_by,enforcement_verified_at,publication_enabled
+) values (
+ '20000000-0000-4000-8000-000000000002','SYNTHETIC-POLICY-1',
+ 'SYNTHETIC-TEST-RESOLUTION',repeat('a',64),
+ '10000000-0000-4000-8000-000000000001',now(),
+ 'SYNTHETIC-ENFORCEMENT-1','SYNTHETIC-TEST-SECURITY-REVIEW',
+ '11000000-0000-4000-8000-000000000011',now(),true
+);
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','15000000-0000-4000-8000-000000000015',false);
+select set_config('app.test_allowed_permissions','publish_research_statistics',false);
+do $aggregate_publication_gate_open_test$
+declare v_status text; v_snapshot_id uuid;
+begin
+ select id into v_snapshot_id from public.research_aggregate_snapshots
+ where snapshot_code='RUNTIME-SNAPSHOT';
+ v_status:=public.research_publish_aggregate_snapshot(v_snapshot_id);
+ if v_status<>'published' then raise exception 'Approved synthetic policy did not permit publication'; end if;
+ if not exists (
+  select 1 from public.research_aggregate_snapshots
+  where id=v_snapshot_id and status='published'
+   and disclosure_reviewed_by='14000000-0000-4000-8000-000000000014'
+   and approved_by='13000000-0000-4000-8000-000000000013'
+   and published_by='15000000-0000-4000-8000-000000000015'
+ ) then raise exception 'Aggregate publication actor separation is incorrect'; end if;
+end $aggregate_publication_gate_open_test$;
 reset role;
 
 -- Add five synthetic verified interviews to exercise every supported aggregate type.
