@@ -13,7 +13,7 @@
 | 06 | `EMP-OCC-06` | Employment / Occupations | Draft v0.1: [open questionnaire](06-employment-occupations-v0.1.md); income questions disabled by default | Locked — not approved; no direct minor interviews |
 | 07 | `AGR-LIV-07` | Agriculture / Livestock | Draft v0.1: [open questionnaire](07-agriculture-livestock-v0.1.md); land-access and production details are limited and carefully qualified | Locked — not approved; no real-data collection |
 | 08 | `HLT-WEL-08` | Health / Welfare | High-sensitivity draft v0.1: [open questionnaire](08-health-welfare-v0.1.md); service-access focus, personal medical and welfare case data excluded | Locked — disabled pending necessity, legal/ethics, privacy and formal VDC approval |
-| 09 | `DIS-INC-09` | Disability / Inclusion | Not drafted; voluntary, accessible and highly restricted | Locked |
+| 09 | `DIS-INC-09` | Disability / Inclusion | High-sensitivity draft v0.1: [open questionnaire](09-disability-inclusion-v0.1.md); environmental access focus, optional adult self-report section disabled by default | Locked — pending accessible consultation, necessity, legal/ethics, privacy and formal VDC approval |
 | 10 | `HOU-LIV-10` | Housing / Living Conditions | Not drafted | Locked |
 | 11 | `WAT-SAN-11` | Water / Sanitation | Not drafted | Locked |
 | 12 | `INF-FAC-12` | Infrastructure / Facilities | Not drafted | Locked |
@@ -49,6 +49,6 @@ Each questionnaire must define:
 - **Field-tested** requires a controlled test with synthetic or separately authorised pilot data.
 - **Production-ready** requires encryption, offline sync, access controls, retention, audit, disclosure and independent security gates to pass.
 
-Current content count: **8 of 20 drafted**.  
+Current content count: **9 of 20 drafted**.  
 Current approval count: **0 of 20**.  
 Current real-data fieldwork authorisations: **0**.
