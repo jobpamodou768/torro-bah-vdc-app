@@ -112,7 +112,7 @@ declare
  v_other_vdc uuid:='21000000-0000-4000-8000-000000000021';
  v_left uuid;
  v_right uuid;
- v_metadata_locked boolean:=false;
+ v_metadata_locked boolean:=false;\n v_name text;
 begin
  select id into v_right from public.research_external_observations
   where vdc_id=v_vdc and indicator_code='EXT-POP-TEST'
@@ -161,6 +161,12 @@ begin
  update public.research_external_observations set unit_scale=(select unit_scale from public.research_external_observations where id=v_left)
   where id=v_right and vdc_id=v_vdc;
 
+ update public.research_external_observations set unit_scale=null
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'UNIT_OR_SCALE_MISMATCH_OR_MISSING');
+ update public.research_external_observations set unit_scale=(select unit_scale from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
  update public.research_external_observations set canonical_unit_code=null
   where id=v_right and vdc_id=v_vdc;
  perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'UNIT_OR_SCALE_MISMATCH_OR_MISSING');
@@ -201,7 +207,19 @@ begin
  update public.research_external_observations set reference_period_type=(select reference_period_type from public.research_external_observations where id=v_left)
   where id=v_right and vdc_id=v_vdc;
 
+ update public.research_external_observations set reference_period_type=null
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'REFERENCE_PERIOD_MISMATCH_OR_MISSING');
+ update public.research_external_observations set reference_period_type=(select reference_period_type from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
  update public.research_external_observations set reference_period_start=date '2024-01-01'
+  where id=v_right and vdc_id=v_vdc;
+ perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'REFERENCE_PERIOD_MISMATCH_OR_MISSING');
+ update public.research_external_observations set reference_period_start=(select reference_period_start from public.research_external_observations where id=v_left)
+  where id=v_right and vdc_id=v_vdc;
+
+ update public.research_external_observations set reference_period_start=null
   where id=v_right and vdc_id=v_vdc;
  perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'REFERENCE_PERIOD_MISMATCH_OR_MISSING');
  update public.research_external_observations set reference_period_start=(select reference_period_start from public.research_external_observations where id=v_left)
@@ -250,10 +268,12 @@ begin
  update public.research_external_observations set local_relevance=(select local_relevance from public.research_external_observations where id=v_left)
   where id=v_right and vdc_id=v_vdc;
 
- -- A non-approved observation cannot be compared even if all metadata match.
- update public.research_external_observations set workflow_status='submitted'
-  where id=v_right and vdc_id=v_vdc;
- perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'OBSERVATIONS_NOT_BOTH_APPROVED');
+ -- Every non-approved workflow state must block comparison, not only submitted.
+ foreach v_name in array array['draft','submitted','under_review','returned','pending_approval','rejected','archived'] loop
+  update public.research_external_observations set workflow_status=v_name
+   where id=v_right and vdc_id=v_vdc;
+  perform pg_temp.assert_pair_blocked(v_vdc,v_left,v_right,'OBSERVATIONS_NOT_BOTH_APPROVED');
+ end loop;
  update public.research_external_observations set workflow_status='approved'
   where id=v_right and vdc_id=v_vdc;
 
