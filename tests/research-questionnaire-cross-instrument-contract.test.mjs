@@ -74,6 +74,25 @@ test("all schemas expose canonical pathway, consent, and answer-state policy str
   }
 });
 
+test("item answer states are unique and remain within the instrument question-answer dimension", async () => {
+  for (const source of registry.instruments) {
+    const schema = JSON.parse(await readFile(new URL(`docs/questionnaires/normalised/${source.instrument_id}-v0.1.schema.json`, root), "utf8"));
+    const allowed = new Set(schema.answer_state_policy.question_answer_states);
+    const visit = items => {
+      for (const item of items || []) {
+        const states = item.answer_states_allowed || [];
+        assert.equal(new Set(states).size, states.length, `${source.instrument_id}/${item.id}: duplicate answer state`);
+        for (const state of states) {
+          assert.ok(allowed.has(state), `${source.instrument_id}/${item.id}: ${state} belongs outside the question-answer state dimension`);
+        }
+        assert.equal(item.reclassified_source_states, undefined, `${source.instrument_id}/${item.id}: state reclassification belongs in the instrument-level policy`);
+        visit(item.sub_items);
+      }
+    };
+    visit(schema.items);
+  }
+});
+
 test("all item and child-prompt metadata is explicit and fail-closed where approval is pending", async () => {
   for (const source of registry.instruments) {
     const schema = JSON.parse(await readFile(new URL(`docs/questionnaires/normalised/${source.instrument_id}-v0.1.schema.json`, root), "utf8"));
