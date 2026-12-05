@@ -79,3 +79,39 @@ These are proposed measurement areas, not established findings about Torro Bah. 
 ## Review note
 
 This register is a starting catalogue of free public sources, not a claim that every underlying microdata file is freely downloadable. Before integration, verify the current download, licence, geographic granularity and data dictionary on the publisher's site. The GBoS 2024 census preliminary report and GBoS downloads portal should be checked first for any detailed tables or updated releases suitable for Lower Baddib District or smaller geographies.
+
+## Verification update — 5 December 2026
+
+This update records a fresh check of the public GBoS catalogue and official government reporting. It does not mean that every listed dataset has been downloaded, independently audited or approved for local statistical use.
+
+### Confirmed catalogue and release changes
+
+| Source | Current verification | Safe use in this platform |
+|---|---|---|
+| 2024 Population and Housing Census | GBoS continues to list the **2024 GPHC Preliminary Report** on its official census download page. The preliminary report is the available census document confirmed in this check. | Cite it explicitly as preliminary. Do not silently relabel it as a final census release or assume every settlement-level table is available. |
+| 2024 Census thematic reports | The Office of the Vice President reported that a retreat on 23–24 November 2026 was reviewing 14 thematic reports before submission to Cabinet for consideration and clearance. | Treat thematic findings as under review unless an individually identified report has subsequently been formally cleared and published. |
+| 2025 Gambia Labour Force Survey | GBoS lists the GLFS 2025 findings report. The published report compares labour-market indicators with the 2022–23 round. | Add as a national labour-market source. Record the survey year, population definition, indicator definition, sampling/methodology and any geographic domain before use. Do not assign national or rural estimates to Torro Bah. |
+| 2026 Gambia Labour Force Survey | The GBoS catalogue now lists GLFS 2026 and GLFS 2026 (Q1). The catalogue listing alone does not establish that a final findings report or microdata file is publicly downloadable. | Register as a source series with access/status **catalogued — release and file access to be checked** until a specific report or dataset is opened and assessed. |
+| 2025 SDGs Monitoring Survey | GBoS lists a 2025 SDGs Monitoring Survey category. The existence of the category is not proof that every report, table or microdata file is available without restriction. | Register the survey and verify the actual report, questionnaire, metadata, geography and access terms before citing a statistic. |
+| 2024 Gambia Statistical Abstract | GBoS lists the 2024 Statistical Abstract among latest downloads. | Use as a compilation/reference source; for any key figure, trace it back to the originating table, agency, definition and reference period where possible. |
+
+### Official source links checked
+
+- GBoS 2024 Population and Housing Census: https://www.gbosdata.org/downloads/157-2024-population-and-housing-census
+- GBoS downloads catalogue: https://www.gbosdata.org/downloads
+- GBoS GLFS 2025 findings report: https://www.gbosdata.org/downloads-file/621-the-2025-gambia-labour-force-survey-findings-r
+- Office of the Vice President — 2024 Census thematic-report review retreat, 23–24 November 2026: https://ovp.gov.gm/vp-jallow-opens-retreat-on-2024-census-reports-calls-for-data-driven-planning/
+
+### Data governance decision
+
+The source register must distinguish these statuses rather than using one generic “available” label:
+
+1. **Catalogue listed** — a publisher page or series exists.
+2. **Report publicly accessible** — a specific report can be opened without payment or registration.
+3. **Dataset/microdata accessible** — the actual data file and its terms have been checked.
+4. **Methodology reviewed** — definitions, population, sample design, weights and geography have been assessed.
+5. **Approved for a stated use** — a VDC-authorised reviewer has accepted the evidence for that specific planning/reporting purpose.
+
+A source may be publicly viewable while its microdata remains registration-only, licensed or unavailable. A report may be authoritative but unsuitable for settlement-level estimates. The application should store the access status and evidence-review status separately.
+
+**No Torro Bah population, household, employment, poverty, health or service-access figure is established by this source-register update.** Village-specific claims still require a verified local source or an approved, properly designed VDC baseline.
