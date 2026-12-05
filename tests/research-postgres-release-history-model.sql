@@ -61,7 +61,9 @@ begin
   end if;
 
   -- Canonical scope is derived inside the database; callers cannot supply a scope hash.
-  v_scope := p_vdc_code || '::' || p_reporting_profile || '::' || p_protected_unit_type;
+  -- Lock and compare across reporting profiles/studies for the same VDC and
+  -- protected-unit namespace; profile/snapshot labels must not reset history.
+  v_scope := p_vdc_code || '::' || p_protected_unit_type;
 
   -- Serialize decisions for the same disclosure scope within the transaction.
   perform pg_advisory_xact_lock(hashtextextended(v_scope, 0));
@@ -70,7 +72,6 @@ begin
     select 1
     from research_release_model_test.release_history h
     where h.vdc_code = p_vdc_code
-      and h.reporting_profile = p_reporting_profile
       and h.protected_unit_type = p_protected_unit_type
       and h.protected_unit_tokens && p_protected_unit_tokens
   ) then
@@ -123,6 +124,21 @@ begin
     array['SYN-U11','SYN-U12']
   );
   if v_id is null then raise exception 'Disjoint cohort should pass the synthetic model'; end if;
+
+  -- A different reporting profile (representing another study/profile) cannot
+  -- reset history when the same protected-unit namespace is linkable.
+  v_failed := false;
+  begin
+    perform research_release_model_test.attempt_release(
+      'SYN-VDC-1','forestry-profile-v1','synthetic-household',
+      'snapshot-cross-profile',date '2026-01-01',date '2026-06-30',
+      array['SYN-U03','SYN-U21']
+    );
+  exception when sqlstate '55000' then
+    if sqlerrm <> 'OVERLAPPING_COHORT_BLOCKED' then raise; end if;
+    v_failed := true;
+  end;
+  if not v_failed then raise exception 'Cross-profile overlap was not blocked'; end if;
 
   -- Different VDC scope does not collide, even if synthetic labels match.
   v_id := research_release_model_test.attempt_release(
