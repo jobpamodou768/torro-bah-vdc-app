@@ -53,7 +53,7 @@ All 20 schemas now expose each canonical top-level field. The values remain deli
 | `respondent_pathways` | 20/20 canonical objects; 6 instruments preserve explicit source pathway arrays; 14 have an empty array with a pending status | Define and approve any additional pathways; none inferred |
 | `consent_and_authority` | 20/20 canonical objects | Confirm source item gates, lawful authority, respondent consent and third-party sharing authority separately |
 | `answer_state_policy` | 20/20 canonical objects with five distinct state dimensions and provenance | Review shared defaults against each instrument and any specialised states |
-| `logic_rules` | 20/20; POP legacy cross-field rules retained | Review rule shape, operators, dependencies and child references |
+| `logic_rules` / `logic_rules_status` | 20/20; all 146 draft rules explicitly non-executable | Canonicalise operators, dependencies, conditions and server-side enforcement before any activation |
 | `validation_rules` | 20/20; POP legacy validation source fields preserved | Review type-specific and server-side enforcement |
 | `privacy_controls` | 20/20; POP legacy privacy source fields preserved | Complete role matrix, retention, withdrawal and incident handling |
 | `reporting_controls` | 20/20; POP legacy limitations preserved | Confirm denominators, suppression and publication authority |
@@ -92,3 +92,16 @@ A further scan distinguished source-section containers from actual answerable pr
 - No metadata-only record is marked as a persisted respondent answer.
 
 This avoids presenting a parent heading with no options as a real choice field, while retaining the exact registry structure and child prompt mapping. No proposed option list has been enabled.
+
+
+### Conditional logic and rule-reference audit
+
+All 20 instruments now declare `logic_rules_status.execution_enabled: false`. The 146 draft rules break down as follows:
+
+- Q01: 3 legacy cross-field validation rule objects.
+- Q02–Q12: 92 structured condition objects.
+- Q13–Q20: 51 rules whose `when` conditions remain prose.
+
+The source-item reference scan found no unresolved item identifiers in the reviewed rules. For Q13–Q20, the references are text-based and the conditions are still prose; the scan does not turn them into executable logic. The structured rules in Q02–Q12 also remain disabled until every operator, dependency, visibility/requiredness interaction and server-side validation behaviour is reviewed against the canonical logic contract.
+
+No rule in any draft schema is authorised to execute in a live questionnaire. Canonical rule normalisation and dependency-graph validation remain open release gates.
