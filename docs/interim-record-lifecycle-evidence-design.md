@@ -13,7 +13,7 @@ The current preview has a deliberately small lifecycle:
 - Each create/update writes a local audit event in the same IndexedDB transaction.
 - A read-only per-record history view can display those creation/edit events in chronological order, including changed field names but not old/new field values.
 - The update API refuses edits when the current internal status is not `draft`.
-- There is no public delete, submit, review, approve, return, close, archive or correction API.
+- There is no public delete, submit, review, approve, return, close or archive API. A separate local correction-proposal register lets a user draft a proposed change linked to an original non-financial record; it never edits that original or records an approval.
 - Finance registers remain locked.
 - Documents are metadata-only; there is no file upload, file storage, file integrity check or document access-control layer.
 
@@ -124,13 +124,19 @@ All roles must be scoped to the correct VDC, with appointment history and revoca
 7. Run the full browser IndexedDB suite and backup/restore tests on a real secure-context origin.
 8. Only then consider an authenticated backend and real VDC data, subject to zero-cost verification and explicit user approval.
 
-## 9. Local history implementation boundary
+## 9. Local correction-proposal boundary
+
+A dedicated `recordCorrections` register stores proposed corrections separately from original records. Each proposal carries the original register, record ID and reference, a required reason, proposed replacement information, preparation date and optional evidence notes. The UI is available from each non-financial record card. Creating a proposal does not alter the original record; the original link cannot be changed through the draft update API. Proposals remain local drafts and have no submission, review, approval or acceptance workflow. Evidence notes are text only; no files are uploaded or verified.
+
+The database schema advances additively to version 3 and creates the new register without deleting or recreating existing stores. Older encrypted backups that predate this register are accepted with an empty correction register; newer backups include proposal records and their original-record links are validated before restore. Finance registers are excluded as correction targets. This is not a financial adjustment or reversal mechanism.
+
+## 10. Local history implementation boundary
 
 The interim preview reuses the existing `auditEvents` store; it does not create a second lifecycle-event store or alter the database version. The per-record history reader filters by both register name and record ID, orders events chronologically and returns only the action, timestamp and changed-field names. The register list displays this as a read-only disclosure.
 
 This history is useful for understanding app-recorded local activity, but it remains editable by someone with access to the browser profile or developer tools. It does not authenticate an actor, establish a formal lifecycle state, prove a meeting decision, or replace a server-side audit trail. Backup restore retains the existing audit events, so the same local history can be displayed after a valid restore.
 
-## 10. Release decision
+## 11. Release decision
 
 **Do not enable official submissions, approvals, evidence uploads or real-data fieldwork in the interim preview yet.** The safe next deliverable is implementation of the local event model and read-only timeline, clearly labelled as a demonstration until authenticated server-side permissions are available.
 
