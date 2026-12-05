@@ -55,3 +55,12 @@ footer p{margin:4px 0}
 .empty-state,.info-strip{padding:11px 13px;border-radius:9px;background:#f0f5f1;color:#52645c;font-size:.8rem}
 .error-text{color:#9b2c2c;font-size:.82rem}
 @media(max-width:620px){.record-entry-form{grid-template-columns:1fr}.primary-button{grid-column:auto}}
+
+.backup-workspace{display:grid;gap:18px;margin-top:14px}
+.backup-section{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fbfdfb;display:grid;gap:10px}
+.backup-section .subheading{margin:0}
+.backup-section .field-control{max-width:100%}
+.secondary-button{min-height:42px;border:1px solid #a9bcb0;border-radius:10px;background:#fff;color:var(--green);font:inherit;font-weight:700;padding:9px 14px;cursor:pointer}
+.secondary-button:disabled{opacity:.6;cursor:wait}
+.backup-section .primary-button{grid-column:auto}
+@media(max-width:620px){.backup-section{padding:12px}}
