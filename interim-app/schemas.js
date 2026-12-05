@@ -46,7 +46,7 @@
     minutes: { title: "Minutes", referencePrefix: "MIN", fields: {
       meetingId: text("Meeting record ID", 80, true), preparedBy: text("Prepared by", 160, true),
       minutesDate: date("Minutes date", true), minutesText: text("Minutes", 12000, true),
-      reviewedBy: text("Reviewed by", 160), approvalStatus: choice("Approval status", ["draft","submitted_for_review","approved","returned_for_changes"])
+      reviewedBy: text("Reviewed by", 160), approvalStatus: choice("Status stated in source (not verified as an approval)", ["draft","submitted_for_review","approved","returned_for_changes"])
     }},
     resolutions: { title: "Resolutions", referencePrefix: "RES", fields: {
       title: text("Resolution title", 220, true), meetingId: text("Originating meeting ID", 80, true),
