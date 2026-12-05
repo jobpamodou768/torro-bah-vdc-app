@@ -177,3 +177,14 @@ Important fail-closed decisions:
 Canonical state policy now exposes five separate dimensions: question answer, interview lifecycle, logic/eligibility, evidence and data quality. Where an instrument did not define a state dimension, the shared contract default is explicitly marked as such and remains pending instrument review. Consent/authority references identified by text matching are labelled candidates only; they are not executable authorisation gates.
 
 A new regression test checks these mappings recursively, including the empty-state rule for metadata-only items, non-empty answer states for answerable items, and continued exclusion of statistics and field administration. An initial test run correctly caught four instruments whose metadata-only rows still had answer states; those rows were corrected. The corrected full workflow is now running. The earlier run's static failure was this test-detected metadata mismatch; its PostgreSQL and Supabase jobs passed.
+
+
+## 10. Question-group and choice-list integrity — 5 December 2026
+
+The choice-list audit found that many registry-level section headings were incorrectly represented as answerable choice items despite having no parent-level options; their actual question prompts and response options were held in child items. **209** such parent records have been converted to non-answer grouping containers while preserving source IDs and labels. The previous requiredness is retained as `group_required`; the parent itself is not required and cannot persist as an answer. The child prompts retain their own response type and requiredness.
+
+The updated recursive scan reports 714 total records: 238 metadata/control or group-container records and 476 answerable records. Every non-answer record has `persisted_as_answer: false` and an empty answer-state allowance.
+
+All 115 choice prompts with empty option arrays now have an explicit option source and `unconfigured_state: "non_renderable"`. All 65 prompts containing proposed or placeholder option lists are also non-renderable. No duplicate option codes were found. No proposed category list was activated.
+
+A regression test now checks group-container semantics, empty choice-list fail-closed behaviour, placeholder option non-renderability, and prevention of answer persistence for metadata-only rows. The full workflow for the latest test change is in progress; results must be confirmed before this audit batch is marked fully verified.
