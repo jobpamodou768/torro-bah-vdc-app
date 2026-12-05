@@ -239,6 +239,26 @@
     all.sort((a,b) => String(b.occurredAt || "").localeCompare(String(a.occurredAt || "")));
     return all.slice(0, Math.max(1, Number(limit)));
   }
+  async function listRecordHistory(storeName, recordId) {
+    requireStore(storeName);
+    if (typeof recordId !== "string" || !recordId.trim()) {
+      throw new Error("A valid record ID is required to read its local history.");
+    }
+    const db = await openDatabase();
+    const tx = db.transaction("auditEvents", "readonly");
+    const events = await requestResult(tx.objectStore("auditEvents").getAll());
+    return events
+      .filter(event => event && event.store === storeName && event.recordId === recordId)
+      .sort((a, b) => {
+        const byTime = String(a.occurredAt || "").localeCompare(String(b.occurredAt || ""));
+        return byTime || String(a.id || "").localeCompare(String(b.id || ""));
+      })
+      .map(event => ({
+        action: event.action,
+        occurredAt: event.occurredAt,
+        changedFields: Array.isArray(event.changedFields) ? event.changedFields.slice() : []
+      }));
+  }
   async function exportSnapshot() {
     const db = await openDatabase();
     const tx = db.transaction(STORES, "readonly");
@@ -332,6 +352,7 @@
     listRecords,
     updateDraft,
     listAuditEvents,
+    listRecordHistory,
     exportSnapshot,
     restoreSnapshot
   });
