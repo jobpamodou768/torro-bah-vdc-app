@@ -2248,5 +2248,13 @@
   "answer_states_semantics": "canonical_question_answer_states_only",
   "rendering_enabled": false,
   "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
-  "fieldwork_authorised": false
+  "fieldwork_authorised": false,
+  "validation_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 16,
+    "representation": "prose_validation_requirements",
+    "review_status": "pending_canonical_validation_normalisation",
+    "server_side_enforcement_enabled": false,
+    "reason": "Draft validation notes and legacy mappings are not executable validators; field-level types, constraints, stable error codes and server-side enforcement require separate technical review."
+  }
 }
