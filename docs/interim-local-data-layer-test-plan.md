@@ -223,3 +223,16 @@ The browser integration harness now includes restore rejection cases for duplica
 The local database schema version is now 2. The version-2 upgrade is additive: it keeps existing object stores and their records, creates any missing registers, and adds any missing non-unique lookup indexes (vdcId, status, createdAt, updatedAt, reference). It does not delete or recreate existing stores. The PWA shell cache was advanced to v8 so clients do not keep using a cached pre-migration database module.
 
 The browser integration harness now seeds a synthetic version-1 database containing a legacy member record and an intentionally incomplete index set, then opens the current app and checks that the database upgrades to version 2, retains the legacy record, creates all 30 registers and repairs the expected indexes. This is a committed test case only; the browser runtime remains unexecuted in this environment. Future structural changes must use explicit, versioned, additive migrations. Never drop/recreate a register to change its structure.
+
+
+## Backup file-size consistency correction — 2026-12-05
+
+A review found that the previous export limit applied to plaintext snapshot size (50 MiB), while the import limit applied to the serialized encrypted file (approximately 51 MiB). Base64 encoding expands ciphertext, so a backup could be successfully exported and then rejected by the app's own import size guard.
+
+The limits are now aligned around the actual encrypted backup file:
+- Maximum serialized encrypted backup file: 50 MiB on both export and import.
+- Maximum plaintext snapshot before encryption: 37 MiB, leaving room for Base64 expansion and JSON envelope overhead.
+- Export checks the final serialized encrypted file size before returning it.
+- Import rejects serialized files over 50 MiB in the cryptographic module; the file picker also checks the selected file size before reading it into memory.
+
+This fixes the source-level limit mismatch. It does not prove that large-file encryption, Android memory use, browser downloads, or restore work in a real browser. The Node crypto smoke test and native-browser integration suite must be rerun against the latest committed source when an executable environment is available.
