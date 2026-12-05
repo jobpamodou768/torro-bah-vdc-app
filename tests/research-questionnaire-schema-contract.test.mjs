@@ -26,7 +26,9 @@ test("POP-DEM-01 digital schema preserves every source registry identifier and l
     assert.equal(item.label, original.label, `source wording changed for ${item.id}`);
     assert.ok(["none", "single_choice", "multiple_choice", "integer", "decimal", "short_text", "text", "date", "integer_range", "decimal_range"].includes(item.response_type), `unsupported response type for ${item.id}`);
     if (["single_choice", "multiple_choice"].includes(item.response_type)) {
-      assert.ok(Array.isArray(item.options) && item.options.length > 0, `choice item has no options: ${item.id}`);
+      const hasOptions = Array.isArray(item.options) && item.options.length > 0;
+      const safelyUnconfigured = Array.isArray(item.options) && item.options.length === 0 && typeof item.options_source === "string" && typeof item.unconfigured_state === "string" && typeof item.required_when === "string";
+      assert.ok(hasOptions || safelyUnconfigured, `choice item has neither options nor a fail-closed configuration: ${item.id}`);
       const values = item.options.map(x => x.value);
       assert.equal(new Set(values).size, values.length, `duplicate option value: ${item.id}`);
     }
