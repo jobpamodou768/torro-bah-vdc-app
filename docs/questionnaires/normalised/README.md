@@ -141,7 +141,7 @@ A schema is technically reviewable only when:
 This contract is a technical design aid. It is not a VDC resolution, ethics/legal determination, fieldwork approval, production migration or permission to collect real data. Current programme status remains 20/20 content drafts, 0/20 formal approvals and 0 real-data fieldwork authorisations.
 
 
-## 10. Canonical cross-instrument pathway, consent and item metadata mapping
+## 13. Canonical cross-instrument pathway, consent and item metadata mapping
 
 Every schema exposes these canonical fields:
 
@@ -152,5 +152,7 @@ Every schema exposes these canonical fields:
 Every item and nested sub-item has explicit metadata properties for answer-state allowances, sensitivity, purpose limitation, access class, statistics eligibility, enumerator guidance, and normalisation status. Where the source does not establish a decision, the value is fail-closed and visibly pending: classification is pending, secondary use is prohibited pending purpose approval, access is restricted pending role review, statistics eligibility is false pending review, and enumerator guidance prohibits administration until formal approval and fieldwork authorisation. These are technical safeguards, not approved operating instructions.
 
 For `response_type: "none"` metadata/control items, `answer_states_allowed` is an empty array because no respondent answer is stored. Child prompts carry provenance back to the parent registry item; their own wording is not falsely marked as an exact registry label.
+
+The canonical state policy includes all five state dimensions. Where an instrument has no source-defined state list, the shared contract list is copied with an explicit `shared_contract_default_pending_instrument_review` provenance marker; this is not silently represented as source-approved instrument policy. Item-level `answer_states_source` records whether its list came from the instrument or a shared-contract default. `statistics_eligibility_status` records that items are excluded until indicator, denominator and disclosure review.
 
 The cross-instrument test validates these fields recursively for parent items and child prompts. Passing this structural test does not replace substantive review of each classification, answer-state choice, pathway, consent gate, access matrix, statistic or enumerator instruction.
