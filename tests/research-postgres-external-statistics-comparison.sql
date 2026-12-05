@@ -293,4 +293,45 @@ begin
 end
 $comparison_adversarial$;
 
+
+-- Direct tenant-isolation checks for the external-statistics register.
+-- The synthetic VDC B actor must not read VDC A's source, observation or event rows.
+set role authenticated;
+select set_config('request.jwt.claim.sub','21000000-0000-4000-8000-000000000021',false);
+select set_config('app.test_allowed_vdc','21000000-0000-4000-8000-000000000021',false);
+select set_config('app.test_allowed_permissions','manage_external_statistics',false);
+do $external_tenant_rls$
+declare v_count integer;
+begin
+ select count(*) into v_count from public.research_external_sources
+  where vdc_id='20000000-0000-4000-8000-000000000002';
+ if v_count<>0 then raise exception 'VDC B can read VDC A external source rows'; end if;
+
+ select count(*) into v_count from public.research_external_observations
+  where vdc_id='20000000-0000-4000-8000-000000000002';
+ if v_count<>0 then raise exception 'VDC B can read VDC A external observation rows'; end if;
+
+ select count(*) into v_count from public.research_external_statistics_events
+  where vdc_id='20000000-0000-4000-8000-000000000002';
+ if v_count<>0 then raise exception 'VDC B can read VDC A external statistics events'; end if;
+
+ begin
+  insert into public.research_external_sources(vdc_id,source_code,publisher,title,source_type,access_classification)
+  values ('20000000-0000-4000-8000-000000000002','CROSS-TENANT-DIRECT-INSERT',
+   'Synthetic publisher','Synthetic publication','other_documented_source','public_report_table');
+  raise exception 'VDC B inserted a VDC A external source directly';
+ exception when insufficient_privilege then null;
+ end;
+
+ begin
+  update public.research_external_observations
+   set quality_notes='unauthorised cross-tenant mutation'
+   where vdc_id='20000000-0000-4000-8000-000000000002';
+  raise exception 'VDC B updated VDC A external observations directly';
+ exception when insufficient_privilege then null;
+ end;
+end
+$external_tenant_rls$;
+reset role;
+
 select 'external statistics comparison PostgreSQL runtime checks passed' as result;
