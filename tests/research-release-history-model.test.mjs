@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   evaluateSyntheticReleaseCandidate,
-  makeSyntheticHistoryEntry
+  makeSyntheticHistoryEntry,
+  evaluateSyntheticPublication
 } from "./helpers/research-release-history-model.mjs";
 
 const base = {
@@ -106,4 +107,55 @@ test("rejects candidates with incomplete scope", () => {
   assert.deepEqual(evaluateSyntheticReleaseCandidate({
     candidate: { protectedUnitTokens: ["SYN-U01"] }, history: []
   }), { allowed: false, reason: "INVALID_CANDIDATE_SCOPE" });
+});
+
+const publicationCandidate = {
+  source: "server_calculated",
+  candidateId: "SYN-CANDIDATE-01",
+  contentHash: "synthetic-content-digest-v1",
+  policyVersion: "synthetic-policy-v1"
+};
+const matchingDecision = {
+  allowed: true,
+  candidateId: publicationCandidate.candidateId,
+  contentHash: publicationCandidate.contentHash,
+  policyVersion: publicationCandidate.policyVersion
+};
+const matchingApproval = {
+  approved: true,
+  candidateId: publicationCandidate.candidateId,
+  contentHash: publicationCandidate.contentHash,
+  policyVersion: publicationCandidate.policyVersion
+};
+
+test("rejects caller-supplied manual aggregate payloads as publication candidates", () => {
+  assert.deepEqual(evaluateSyntheticPublication({
+    candidate: { ...publicationCandidate, source: "manual_client_payload" },
+    decision: matchingDecision,
+    approval: matchingApproval
+  }), { allowed: false, reason: "UNTRUSTED_OR_INCOMPLETE_CANDIDATE" });
+});
+
+test("rejects changed aggregate content after disclosure review", () => {
+  assert.deepEqual(evaluateSyntheticPublication({
+    candidate: { ...publicationCandidate, contentHash: "synthetic-content-digest-v2" },
+    decision: matchingDecision,
+    approval: matchingApproval
+  }), { allowed: false, reason: "MISSING_OR_STALE_DISCLOSURE_DECISION" });
+});
+
+test("rejects approval or decision from an older policy version", () => {
+  assert.equal(evaluateSyntheticPublication({
+    candidate: { ...publicationCandidate, policyVersion: "synthetic-policy-v2" },
+    decision: matchingDecision,
+    approval: matchingApproval
+  }).allowed, false);
+});
+
+test("allows publication only when candidate, decision and approval bindings match exactly", () => {
+  assert.deepEqual(evaluateSyntheticPublication({
+    candidate: publicationCandidate,
+    decision: matchingDecision,
+    approval: matchingApproval
+  }), { allowed: true, reason: "EXACT_CANDIDATE_DECISION_AND_APPROVAL_MATCH" });
 });
