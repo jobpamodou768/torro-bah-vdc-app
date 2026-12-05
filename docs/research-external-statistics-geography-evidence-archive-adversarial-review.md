@@ -117,3 +117,10 @@ All 25 scenarios are proposed and **NOT EXECUTED**. No runtime security, malware
 ## 7. Change log
 
 - 5 December 2026: initial adversarial design review; documented 25 proposed scenarios, consolidated severity findings, remediation requirements and acceptance exit criteria.
+
+
+## 8. Critical-control remediation specification
+
+The proposed response to the critical/high findings is documented in `docs/research-external-statistics-geography-evidence-archive-critical-control-remediation-specification.md`. It specifies fail-closed quarantine, action-specific rights checks and licence suspension, secure GIS intake, restricted-data incident response, approval/quorum governance, shared-catalogue and tenant-isolation invariants, explicit geography-join binding, historical reproducibility and backup/restore controls.
+
+This follow-on specification is a design proposal only. It does not resolve governance decisions, implement controls or execute tests. All acceptance tests remain NOT EXECUTED; operationalisation remains blocked pending formal approval and evidence.
