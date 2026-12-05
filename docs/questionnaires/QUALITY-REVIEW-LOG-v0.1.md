@@ -200,3 +200,14 @@ A cross-instrument scan identified **146** draft logic rules across the 20 schem
 The source-item reference scan found no unresolved item identifiers in the reviewed rules. However, prose conditions and legacy rule formats are not considered executable logic. Every schema now includes `logic_rules_status` with `execution_enabled: false`, a pending canonical-normalisation status, rule count and reference-audit status. The shared contract and regression test enforce this disabled state.
 
 Before any future activation, rules must be normalised to the canonical operators, checked for type compatibility, hidden-answer dependencies and circular references, and enforced server-side. No current draft rule may execute in a live questionnaire. This remains a release blocker, even where the source-item references resolve.
+
+
+## 12. Response-type and structured-value review — 5 December 2026
+
+The cross-instrument response-type scan found two legacy `short_text` values (POP-F03 and HH-F04); both are now canonical `text` with their existing maximum-length validation retained.
+
+PRJ-IMP-20 contains three child prompts requiring structured object values: baseline/target, outputs delivered and aggregate reach/inclusion information. A draft-only `structured_value` extension now records fixed object properties for these prompts. Property types and requiredness remain unresolved, so the three prompts are explicitly non-renderable pending content review. The extension is documented in the shared contract and covered by a regression test; it is not an enabled data-entry type.
+
+Twelve items across REL-INS-04, EDU-LIT-05, AGR-LIV-07 and DIS-INC-09 retain unresolved response types. They are now explicitly marked `requires_content_review` and non-renderable. No unsupported type was silently guessed or activated.
+
+The recursive inventory remains 714 records: 426 registry items and 288 child prompts. The current response-type structure comprises 241 non-answer rows and 473 answerable records, of which 12 unresolved items and 3 structured-value extensions are blocked from rendering/collection.
