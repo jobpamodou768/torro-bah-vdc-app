@@ -126,9 +126,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -151,7 +149,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -198,9 +206,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -223,7 +229,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         },
         {
           "id": "WAT-02.b",
@@ -240,9 +256,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -265,7 +279,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -316,9 +340,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -341,7 +363,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -422,9 +454,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -447,7 +477,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         },
         {
           "id": "WAT-04.b",
@@ -487,9 +527,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -512,7 +550,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -590,9 +638,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -615,7 +661,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         },
         {
           "id": "WAT-05.b",
@@ -647,9 +703,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -672,7 +726,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -745,9 +809,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -770,7 +832,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         },
         {
           "id": "WAT-06.b",
@@ -786,9 +858,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -811,7 +881,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -862,9 +942,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -887,7 +965,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -964,9 +1052,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "restricted",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -989,7 +1075,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         },
         {
           "id": "WAT-08.b",
@@ -1024,9 +1120,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "restricted",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1049,7 +1143,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1114,9 +1218,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1139,7 +1241,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         },
         {
           "id": "WAT-09.b",
@@ -1158,9 +1270,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1183,7 +1293,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1234,9 +1354,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1259,7 +1377,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1311,9 +1439,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "restricted",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1336,7 +1462,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1386,9 +1522,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "restricted",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1411,7 +1545,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         },
         {
           "id": "WAT-12.b",
@@ -1446,9 +1590,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "restricted",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1471,7 +1613,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1540,9 +1692,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1565,7 +1715,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         },
         {
           "id": "WAT-13.b",
@@ -1600,9 +1760,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1625,7 +1783,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1698,9 +1866,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1723,7 +1889,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         },
         {
           "id": "WAT-14.b",
@@ -1758,9 +1934,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1783,7 +1957,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1834,9 +2018,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "restricted",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1859,7 +2041,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1932,9 +2124,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -1957,7 +2147,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         },
         {
           "id": "WAT-16.b",
@@ -1976,9 +2176,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -2001,7 +2199,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "separate_authorisation_required",
@@ -2048,9 +2256,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -2073,7 +2279,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2142,9 +2358,7 @@
             "not_known",
             "prefer_not_to_answer",
             "not_applicable",
-            "not_observed",
-            "not_assessed",
-            "missing_collection_error"
+            "not_observed"
           ],
           "sensitivity": "internal",
           "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
@@ -2167,7 +2381,17 @@
             "registry_label_exact": false
           },
           "answer_states_source": "instrument_schema",
-          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "reclassified_source_states": [
+            {
+              "state": "not_assessed",
+              "target_dimension": "evidence_states"
+            },
+            {
+              "state": "missing_collection_error",
+              "target_dimension": "data_quality_states"
+            }
+          ]
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2370,7 +2594,9 @@
       "WAT-18.a"
     ],
     "candidate_authority_gate_source_ids": [],
-    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation"
+    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation",
+    "sharing_authority_states": [],
+    "sharing_authority_state_source": "not_used_in_source"
   },
   "answer_state_policy": {
     "question_answer_states": [
@@ -2378,9 +2604,7 @@
       "not_known",
       "prefer_not_to_answer",
       "not_applicable",
-      "not_observed",
-      "not_assessed",
-      "missing_collection_error"
+      "not_observed"
     ],
     "interview_lifecycle_states": [
       "not_started",
@@ -2425,15 +2649,26 @@
     "data_quality_states": [
       "not_recorded",
       "invalid_value",
-      "stale_instrument_version"
+      "stale_instrument_version",
+      "missing_collection_error"
     ],
     "state_sources": {
       "question_answer_states": "instrument_schema",
       "interview_lifecycle_states": "shared_contract_default_pending_instrument_review",
       "logic_eligibility_states": "shared_contract_default",
-      "evidence_states": "shared_contract_default_pending_instrument_review",
-      "data_quality_states": "shared_contract_default"
-    }
+      "evidence_states": "shared_contract_default_plus_reclassified_instrument_state",
+      "data_quality_states": "shared_contract_default_plus_reclassified_instrument_state"
+    },
+    "reclassified_source_states": [
+      {
+        "state": "not_assessed",
+        "target_dimension": "evidence_states"
+      },
+      {
+        "state": "missing_collection_error",
+        "target_dimension": "data_quality_states"
+      }
+    ]
   },
   "logic_rules_status": {
     "execution_enabled": false,
@@ -2443,5 +2678,14 @@
     "reference_audit_status": "source_item_references_checked_no_unresolved_item_ids",
     "unresolved_source_item_references": [],
     "reason": "Draft rule definitions are not yet canonical executable rules; operator, dependency and server-side enforcement review remains mandatory."
-  }
+  },
+  "source_answer_states_legacy": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_assessed",
+    "missing_collection_error"
+  ]
 }
