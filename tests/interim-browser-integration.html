@@ -205,7 +205,11 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       rollbackSnapshot.stores.members.push({ id: "synthetic-before-failure", fullName: "Synthetic rollback test" });
       rollbackSnapshot.stores.auditEvents.push({
         id: "synthetic-clone-failure",
-        action: "synthetic_clone_failure",
+        action: "record_created",
+        store: "members",
+        recordId: "synthetic-before-failure",
+        occurredAt: new Date().toISOString(),
+        localOnly: true,
         unsupportedFunction: function () {}
       });
       await reject(TBRecords.restoreSnapshot(rollbackSnapshot), "failed multi-store restore is rejected");
@@ -241,6 +245,20 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         TBRecords.restoreSnapshot(invalidMetadataSnapshot),
         "database restore rejects invalid system timestamps",
         /invalid updatedAt metadata/
+      );
+      const invalidAuditSnapshot = emptySnapshot();
+      invalidAuditSnapshot.stores.auditEvents.push({
+        id: "synthetic-invalid-audit",
+        action: "unrecognised_action",
+        store: "members",
+        recordId: "synthetic-member",
+        occurredAt: new Date().toISOString(),
+        localOnly: true
+      });
+      await reject(
+        TBRecords.restoreSnapshot(invalidAuditSnapshot),
+        "database restore rejects malformed or unsupported audit events",
+        /malformed or unsupported audit event/
       );
 
       const brokenLinkSnapshot = emptySnapshot();
