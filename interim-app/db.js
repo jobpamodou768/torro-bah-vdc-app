@@ -339,6 +339,10 @@
     if (!snapshot || snapshot.format !== "torro-bah-vdc-local-backup" || snapshot.version !== 1 || !snapshot.stores || typeof snapshot.stores !== "object") {
       throw new Error("Backup contents are not a supported Torro Bah VDC snapshot.");
     }
+    if (typeof snapshot.exportedAt !== "string" || !Number.isFinite(Date.parse(snapshot.exportedAt)) ||
+        !Number.isInteger(snapshot.databaseVersion) || snapshot.databaseVersion < 1) {
+      throw new Error("Restore blocked: backup export date or database version metadata is invalid.");
+    }
     const identity = snapshot.vdcIdentity;
     if (!identity || identity.id !== "torro-bah-vdc" || identity.name !== "Torro Bah VDC" ||
         identity.district !== "Lower Baddib District" || identity.region !== "North Bank Region" ||
