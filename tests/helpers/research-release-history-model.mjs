@@ -13,7 +13,12 @@ function canonicalScope(candidate) {
 }
 
 export function evaluateSyntheticReleaseCandidate({ candidate, history }) {
-  const scope = canonicalScope(candidate);
+  let scope;
+  try {
+    scope = canonicalScope(candidate);
+  } catch {
+    return { allowed: false, reason: "INVALID_CANDIDATE_SCOPE" };
+  }
   if (!Array.isArray(candidate.protectedUnitTokens) ||
       candidate.protectedUnitTokens.some((token) => typeof token !== "string" || !token.trim()) ||
       new Set(candidate.protectedUnitTokens).size !== candidate.protectedUnitTokens.length) {
