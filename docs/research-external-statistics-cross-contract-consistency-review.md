@@ -113,6 +113,8 @@ The blueprint's general unique `(identity_id, version_number)` rule is not suffi
 
 For unit base references, include the dimension discriminator in the composite relationship as required by the unit contract. For geography parent links, include the exact system-edition ID. For publication correction lineage, include publisher and publication-family identity. Do not rely on application-only UUID checks.
 
+**Relationship-audit refinement (5 December 2026):** the integrated reconciliation now contains a table-by-table relationship inventory in section 4.1. It distinguishes the detailed contract's current key names from the proposed all-`id` convention and records the intended child columns, target keys, composite proofs and delete behaviour. That audit found an important distinction: a child that stores only an exact version UUID can prove the version row exists, but cannot independently assert a parent identity it does not store. The indicator-version references to population and unit are currently version-only; the missing population/unit contracts must explicitly decide whether parent IDs are also stored. The unit base reference does require the dimension composite `(base_unit_version_id, quantity_dimension) → (id, quantity_dimension)`. Geography parent and observation references require same-edition composite relationships, but GOV-05 still blocks finalisation. Population and methodology parent/version relationships remain uncontracted. These are open design decisions, not runtime failures.
+
 ### CR-04 — Geography system identity versus edition semantics remain unresolved
 
 **Severity: Critical**
@@ -389,6 +391,8 @@ This review does not:
 The existing strict comparison gate remains a conservative screening check only. Existing CI results do not establish that these proposed cross-contract constraints or tests have been implemented.
 
 ## 10. Change log
+
+- 5 December 2026: linked CR-03 to the integrated relationship-level audit; clarified version-only versus parent-plus-version references and the remaining unit, geography, population and methodology blockers.
 
 - 5 December 2026: initial static cross-contract consistency review across the nine documents listed in section 2.
 - Recorded 16 findings: 6 critical, 8 high and 2 medium.
