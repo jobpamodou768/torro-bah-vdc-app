@@ -44,6 +44,18 @@ The PRJ-02 consent and permitted-use rule was strengthened to explain:
 
 These are draft wording improvements only. They do not implement the privacy lifecycle or establish the VDC's retention/legal decisions.
 
+
+### Question identifier reconciliation
+
+A source-aware identifier extraction was completed across all 20 draft instruments:
+
+- Q01–Q05: 162 table-field identifiers.
+- Q06–Q20: 264 question-section identifiers.
+- Total: 426 identifiers, with no duplicate identifiers detected across the two source formats.
+- The combined total is an identifier count, not a count of equivalent question units: Q01–Q05 identify table fields, while Q06–Q20 identify question sections.
+- A machine-readable draft registry now records each instrument, source document, stable identifier and source label. Response schemas remain pending normalisation; the registry does not enable collection.
+- A Node test checks registry coverage against the source documents, identifier uniqueness, source labels and draft-only status.
+
 ## 4. Review findings and remaining work
 
 | Review area | Current finding | Required next action |
