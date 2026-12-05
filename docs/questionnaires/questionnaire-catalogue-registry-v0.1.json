@@ -1501,6 +1501,637 @@
           "response_schema_status": "pending_normalisation"
         }
       ]
+    },
+    {
+      "number": 11,
+      "instrument_id": "WAT-SAN-11",
+      "title": "WAT-SAN-11 — Water and Sanitation Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "WAT-01",
+          "label": "Adult eligibility and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-02",
+          "label": "Main drinking-water source",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-03",
+          "label": "Main other-domestic water source",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-04",
+          "label": "Source location and collection arrangement",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-05",
+          "label": "Water availability and reliability",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-06",
+          "label": "Seasonal changes",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-07",
+          "label": "Collection time and access burden",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-08",
+          "label": "Water affordability and purchase",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-09",
+          "label": "Household water storage",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-10",
+          "label": "Water treatment and handling (self-reported)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-11",
+          "label": "Water quality concerns (perception only)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-12",
+          "label": "Household sanitation facility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-13",
+          "label": "Sanitation sharing and maintenance",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-14",
+          "label": "Handwashing facility and materials",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-15",
+          "label": "Drainage, wastewater and solid-waste concerns",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-16",
+          "label": "Community water-point/service observation",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-17",
+          "label": "Water and sanitation improvement priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-18",
+          "label": "Enumerator completion and safety check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "instrument_id": "INF-FAC-12",
+      "title": "INF-FAC-12 — Infrastructure and Community Facilities Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "INF-01",
+          "label": "Purpose, respondent authority and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-02",
+          "label": "Facility or infrastructure category",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-03",
+          "label": "Facility identification and general location",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-04",
+          "label": "Intended community use",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-05",
+          "label": "Access and availability",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-06",
+          "label": "General condition (evidence-qualified)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-07",
+          "label": "Service functionality and interruption",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-08",
+          "label": "Roads, paths and crossings",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-09",
+          "label": "Public buildings and community facilities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-10",
+          "label": "Electricity and public lighting",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-11",
+          "label": "Telecommunications and internet",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-12",
+          "label": "Public transport access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-13",
+          "label": "Drainage and flood-management infrastructure",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-14",
+          "label": "Accessibility features and barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-15",
+          "label": "Maintenance and service responsibility (broad)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-16",
+          "label": "Reported maintenance priority",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-17",
+          "label": "Evidence source and confidence",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-18",
+          "label": "Enumerator completion and safety check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "instrument_id": "YTH-13",
+      "title": "YTH-13 — Youth Participation, Opportunities and Priorities Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/13-youth-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "YTH-01",
+          "label": "Interview pathway and adult eligibility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-02",
+          "label": "Consent and information",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-03",
+          "label": "Broad age band",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-04",
+          "label": "Community connection",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-05",
+          "label": "Current learning or skills activity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-06",
+          "label": "Skills and training priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-07",
+          "label": "Work and livelihood opportunity access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-08",
+          "label": "Enterprise and self-employment support",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-09",
+          "label": "Participation in community activities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-10",
+          "label": "Voice in decisions",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-11",
+          "label": "Access to information",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-12",
+          "label": "Digital access and capability barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-13",
+          "label": "Recreation, culture and safe shared spaces",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-14",
+          "label": "Inclusion and participation barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-15",
+          "label": "Youth programme availability (key-informant pathway)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-16",
+          "label": "Programme participation totals (key-informant pathway)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-17",
+          "label": "Community-level youth support needs",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-18",
+          "label": "Respondent's suggested action",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-19",
+          "label": "Evidence and response quality",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-20",
+          "label": "Safeguarding and completion check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "instrument_id": "WOM-14",
+      "title": "WOM-14 — Women's Participation, Opportunities and Priorities Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "WOM-01",
+          "label": "Interview pathway and eligibility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-02",
+          "label": "Information and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-03",
+          "label": "Broad community connection",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-04",
+          "label": "Access to learning and skills opportunities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-05",
+          "label": "Skills development priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-06",
+          "label": "Livelihood and work opportunity barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-07",
+          "label": "Enterprise and self-employment support",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-08",
+          "label": "Access to markets and productive opportunities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-09",
+          "label": "Participation in community activities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-10",
+          "label": "Voice and influence in community decisions",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-11",
+          "label": "Access to VDC information",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-12",
+          "label": "Digital access barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-13",
+          "label": "Time and care-related participation barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-14",
+          "label": "Mobility and access to public opportunities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-15",
+          "label": "Access to public/community facilities and services",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-16",
+          "label": "Women's groups and collective opportunities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-17",
+          "label": "Leadership and representation opportunities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-18",
+          "label": "Programme and service availability (key-informant pathway)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-19",
+          "label": "Aggregate programme information (key-informant pathway)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-20",
+          "label": "Priorities, suggestions and completion check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "instrument_id": "BUS-ENT-15",
+      "title": "BUS-ENT-15 — Business and Entrepreneurship Questionnaire",
+      "version": "Draft v0.1",
+      "source_document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "BUS-01",
+          "label": "Interview pathway and eligibility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-02",
+          "label": "Information and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-03",
+          "label": "Broad enterprise activity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-04",
+          "label": "Enterprise operating status",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-05",
+          "label": "Business establishment and operating arrangement",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-06",
+          "label": "Broad enterprise scale",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-07",
+          "label": "Business start-up and development stage",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-08",
+          "label": "Main operating constraints",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-09",
+          "label": "Access to customers and markets",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-10",
+          "label": "Supplier and input access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-11",
+          "label": "Workspace, facilities and utilities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-12",
+          "label": "Skills and business knowledge",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-13",
+          "label": "Digital tools and information access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-14",
+          "label": "Finance information and responsible access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-15",
+          "label": "Business registration and regulatory information",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-16",
+          "label": "Cooperation and local value chains",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-17",
+          "label": "Local procurement and supplier opportunities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-18",
+          "label": "Business support programmes (key-informant pathway)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-19",
+          "label": "Aggregate programme information (key-informant pathway)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-20",
+          "label": "Priorities and completion check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
     }
   ]
 }
