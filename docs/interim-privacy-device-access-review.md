@@ -1,0 +1,92 @@
+# Privacy, device access and permissions review
+
+Review date: 2026-12-05
+Branch: `interim/torro-bah-record-keeping-app`
+
+## 1. Current security reality
+
+The interim app is a local-only browser preview. It has no user accounts, sign-in, session management, device lock, role assignments, record-level permissions, server-side authorisation, or encryption at rest. Records are held in IndexedDB in the browser profile.
+
+Anyone who can access the same unlocked device and browser profile may be able to open the app and inspect or change local records. A person with browser developer tools or access to the device profile may also bypass client-side checks or alter local storage. The existing audit events do not identify an authenticated actor and are not tamper-proof.
+
+Therefore the current app cannot safely provide separate access to the Chairperson, Secretary General, Treasurer, Auditor, Assistant Secretary, PRO, Organisers or ordinary members. Hiding controls in the interface would not solve this.
+
+## 2. Two distinct operating modes
+
+### Mode A — restricted single-device demonstration
+
+Permitted only for synthetic test records and demonstrations. Use a personally controlled device protected by its operating-system PIN/password and automatic screen lock. Keep the device physically secure. Do not share the unlocked browser profile. Do not enter real membership, contact, visitor, finance, research, disciplinary or confidential records. Keep verified encrypted backups separate from the device, but remember that backup encryption does not encrypt the live database.
+
+This mode is not an approved production operating mode for VDC records.
+
+### Mode B — authenticated multi-user VDC operation
+
+Before this mode is enabled, the app needs an authenticated identity for each officer, server-side role and permission checks on every protected read/write operation, per-VDC data isolation, session expiry and revocation, secure account recovery, protected document delivery, server-side audit events, and tested backup/restore. Client-side UI visibility must only mirror server permissions; it must never be the security boundary.
+
+Do not connect the interim app to either existing Supabase project or create a new hosted project as part of this review. A future backend choice must first be proven genuinely zero-cost, with quotas, expiry, payment-method requirements, storage limits, recovery and security reviewed. No paid-capable service may be activated without explicit user approval.
+
+## 3. Proposed permission model for a future shared system
+
+Use named user accounts and explicit permission assignments, not job-title assumptions alone. Apply least privilege and deny access by default. A VDC user must only access the VDCs to which they are assigned. Revoking an appointment or account must remove access promptly without deleting the historical records created by that person.
+
+| Role | Intended default permissions |
+|---|---|
+| Chairperson | Governance oversight and authorised review; finance approval/rejection only within delegated limits |
+| Secretary General | Membership and governance administration; independent finance verification, not finance approval |
+| Assistant Secretary | Assigned secretarial and meeting work |
+| Treasurer | Prepare and submit financial records; no self-verification or self-approval |
+| Assistant Treasurer | Assigned preparation support; no independent approval unless separately authorised |
+| Auditor | Read-only access to relevant finance and audit records; record audit findings |
+| PRO / Assistant PRO | Approved public communications; no default access to confidential membership or finance |
+| Organisers / committee officers | Only assigned group, activity and task records |
+| Ordinary approved member | Only content explicitly approved for member access |
+| System administrator | Technical maintenance; no automatic governance or finance approval rights |
+
+Permissions must be granular enough to distinguish view, create, edit-draft, submit, verify, approve, reject, export, manage users and administer system settings. Sensitive fields and documents need their own access rules. Administrative access and permission changes must be logged.
+
+## 4. Confidentiality classification
+
+Every future document and sensitive record should have a classification such as:
+
+- Public: approved for general public release.
+- Member: available to authenticated members where the VDC has approved access.
+- Internal: available only to assigned VDC officers or committees.
+- Confidential: named authorised officers only, with access logged.
+- Restricted financial: only officers whose role requires access for preparation, verification, approval or audit.
+
+Do not assume a document is public because it concerns a community project. Personal contact details, identity records, disciplinary matters, private correspondence and financial evidence need tighter access.
+
+## 5. Required technical controls before multi-user release
+
+1. Individual accounts; no shared officer password.
+2. Secure sign-in, session expiry, sign-out and account/session revocation.
+3. Server-side authorisation for every record and file request.
+4. Tenant/VDC isolation enforced by database policies and tested with negative cross-VDC tests.
+5. Least-privilege role and permission assignments with effective dates and appointment history.
+6. Strong account recovery that does not allow an unauthorised officer to take over another account.
+7. Protected document storage; private files must not be exposed through guessable or public URLs.
+8. Server-side audit events with actor identity, action, target, timestamp and relevant before/after evidence; audit access itself restricted.
+9. Encryption in transit and provider-supported encryption at rest, plus safe key and backup management.
+10. Tested backup, restore, account revocation, device loss, incident response and data export.
+11. Finance separation-of-duties tests: preparer cannot verify or approve own request; Secretary General verifies only; Chairperson approves/rejects; Auditor audits independently.
+12. Accessibility and low-connectivity behaviour tested without bypassing security when offline.
+
+## 6. Device and privacy guidance for the current preview
+
+- Keep the phone protected with a strong screen PIN/password and automatic screen lock.
+- Do not leave the device unlocked or share its browser profile with another officer.
+- Do not use public/shared phones or public computers for this preview.
+- Do not enter real personal or confidential VDC information.
+- Do not assume uninstalling the PWA deletes or securely erases IndexedDB; browser storage lifecycle depends on the browser and device.
+- Do not clear browser data until a separate backup has been created and successfully tested.
+- If the device is lost, assume local records may be accessible to whoever can unlock or extract the browser profile; the current app has no remote sign-out or remote wipe.
+
+## 7. Decision and release gate
+
+Keep the interim preview local-only and synthetic-data-only. Do not add a fake PIN screen, local role switcher or client-only access rules and call them security. Do not enable real multi-officer use until a zero-cost backend has been verified and server-side identity, authorisation, tenant isolation and audit controls have passed tests.
+
+Finance entry remains disabled in the interim app. The complete VDC Management System remains separate and must not be merged with this branch or connected to its existing database projects by this review.
+
+## 8. Outstanding verification
+
+This review is based on source inspection and design. No penetration test, account/session test, server authorisation test, device-loss test or multi-user security test has been run. No real VDC data should be entered.
