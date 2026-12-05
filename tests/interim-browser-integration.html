@@ -333,6 +333,12 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         /Finance registers are locked/
       );
 
+      const legacyFormatSnapshot = emptySnapshot();
+      delete legacyFormatSnapshot.stores.recordCorrections;
+      const legacyRestore = await TBRecords.restoreSnapshot(legacyFormatSnapshot);
+      assert(legacyRestore.restoredStores === 31, "older backup format without the correction register restores with an empty new register");
+      assert((await TBRecords.listRecords("recordCorrections")).length === 0, "legacy backup compatibility does not invent correction proposals");
+
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
       assert(preview.totalRecords === 5, "backup can be previewed again before restore, including audit and correction history");
       const restored = await TBBackup.restoreEncryptedBackup(encrypted, passphrase);
