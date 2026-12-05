@@ -73,6 +73,14 @@
     if (!snapshot || snapshot.format !== "torro-bah-vdc-local-backup" || snapshot.version !== 1 || !snapshot.stores) {
       throw new Error("Decrypted file is not a supported local VDC backup.");
     }
+    const identity = snapshot.vdcIdentity;
+    const identityVerified = !!identity && identity.id === "torro-bah-vdc" &&
+      identity.name === "Torro Bah VDC" && identity.district === "Lower Baddib District" &&
+      identity.region === "North Bank Region" && identity.country === "The Gambia";
+    const identityPresent = identity !== undefined && identity !== null;
+    if (identityPresent && !identityVerified) {
+      throw new Error("Backup VDC identity does not match Torro Bah VDC. Do not restore it here.");
+    }
     const expected = TBRecords.stores.slice().sort();
     const actual = Object.keys(snapshot.stores).sort();
     const legacyV3 = expected.filter(name => name !== "evidenceLinks");
@@ -200,7 +208,7 @@
         }
       }
     }
-    return { exportedAt: snapshot.exportedAt || null, counts, totalRecords: total };
+    return { exportedAt: snapshot.exportedAt || null, counts, totalRecords: total, identityVerified, vdcName: identityVerified ? identity.name : null };
   }
   async function createEncryptedBackup(passphrase) {
     requireCrypto();
@@ -265,6 +273,9 @@
   }
   async function restoreEncryptedBackup(serialized, passphrase) {
     const result = await decryptBackup(serialized, passphrase);
+    if (!result.summary.identityVerified) {
+      throw new Error("Restore blocked: this older backup has no verified VDC identity. It can be previewed for inspection, but cannot be restored safely into the Torro Bah VDC app.");
+    }
     const restored = await TBRecords.restoreSnapshot(result.snapshot);
     return { ...restored, exportedAt: result.summary.exportedAt };
   }
