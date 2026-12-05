@@ -74,3 +74,39 @@ Backups created before this identity marker was introduced can still be decrypte
 ## Backup metadata integrity
 
 The encrypted snapshot carries its own export timestamp and source database version. Preview and restore validate both values after decrypting and authenticating the file; the outer file envelope timestamp is not used as proof of when the data was exported. This helps identify the snapshot's own recorded export time, but does not prove that it is the newest backup available or that the device clock was correct when it was created. Compare the date and register counts with the VDC's backup log before restoring.
+
+
+## Backup rotation and independent backup log
+
+The interim app does not maintain a backup catalogue and cannot tell whether a selected file is the newest available copy. Keep the log outside the app and outside the same device as the records. A paper register is acceptable for this preview; a simple spreadsheet stored separately is also acceptable. Do not store passphrases in the log.
+
+### Minimum operating routine
+
+- Keep at least two verified copies in separate physical locations. Where practical, use two different storage media and keep one copy away from the phone used for data entry.
+- Keep three generations where storage permits: the latest backup, the previous known-good backup, and an older recovery copy. Do not delete the previous known-good copy merely because a new export was requested.
+- Create a new backup after important meetings, resolutions, officer changes or substantial register updates. If the app is used regularly, set a weekly backup day.
+- Verify that the file appears in Downloads, has a non-zero size, and can be previewed with the correct passphrase. A successful preview checks encryption, structure, VDC identity and register counts; it does not prove that all records are correct.
+- Periodically test restoration on a separate, empty browser profile or device using synthetic data or a controlled test copy. Never experiment on the only original copy.
+- Record each backup attempt. Mark it **verified** only after file presence, file size, successful preview and identity/count checks have been completed. Mark it **restore-tested** only after a separate test restore and record-count check.
+- Retain the last known-good backup until a newer copy has passed the same checks. If any copy fails, label it **failed — do not use**, preserve it for investigation if needed, and create a fresh backup from the original device if its records are still available.
+
+### Independent backup log template
+
+| Field | What to record |
+|---|---|
+| Backup reference | A unique log number, e.g. BK-2026-001 |
+| VDC | Torro Bah VDC |
+| Export filename | Exact filename including UTC timestamp |
+| Export date/time | Timestamp shown in the decrypted preview |
+| Source app/database version | Database version shown in preview |
+| File size | Exact size shown by file manager |
+| Copy locations | Separate physical locations; never record a passphrase |
+| Custodian | Person responsible for checking each copy |
+| Preview result | Pending / Verified / Failed |
+| Restore test date | Date tested on a separate empty profile/device |
+| Restore test result | Pending / Passed / Failed |
+| Notes | Issues, replacement copy, or retention decision |
+
+### Suggested rotation
+
+Keep the newest three successful generations where practical. When a new backup has passed preview and a separate restore test, it may replace the oldest generation. Do not delete or overwrite the previous known-good copy before the replacement passes. This is a manual process; the app does not automatically rotate, retain, monitor or verify copies.
