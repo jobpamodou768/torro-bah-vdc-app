@@ -176,3 +176,10 @@ It specifies quarantine lifecycle and triggers, action-specific rights and licen
 ## 14. GOV-05 control-to-test traceability matrix
 
 A design-level traceability matrix has been added at `docs/research-external-statistics-geography-evidence-archive-control-to-test-traceability-matrix.md`. It maps all 25 adversarial scenarios to proposed controls, acceptance tests, governance dependencies and accountable functions still to be designated. It identifies 10 scenarios without a dedicated test and partial mappings that require stronger fixtures. No owner or authority is assigned by the matrix. All tests remain NOT EXECUTED; this is not policy adoption or implementation approval.
+
+
+## 15. Expanded acceptance test specification
+
+The former ten dedicated-test gaps and partial mappings have been expanded in `docs/research-external-statistics-geography-evidence-archive-expanded-acceptance-test-specification.md`. The specification contains 25 dedicated scenario cases plus five cross-cutting cases (30 total), with synthetic fixture requirements, preconditions, steps, expected safe outcomes, negative assertions, evidence requirements, owner functions to be designated and governance dependencies.
+
+Coverage is now specified for all 25 GEO-ADV scenarios. This is design-level coverage only: **30/30 cases remain NOT EXECUTED**. Environment, build/schema/config identifiers, named owners and controlled evidence location remain TBD. No policies are adopted and no authority is assigned. The 17-table target remains unchanged; migration remains NOT READY.
