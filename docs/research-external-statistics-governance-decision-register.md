@@ -1,0 +1,87 @@
+# External Statistics — Governance Decision Register
+
+**Status:** Draft for governance discussion; no decisions approved by this document  
+**Scope:** Shared external-statistics catalogue and VDC-owned source reviews, observations, comparisons and audit history  
+**Related design records:**
+- `docs/research-hybrid-catalogue-rls-security-review.md`
+- `docs/research-external-statistics-field-mapping.md`
+- `docs/research-external-statistics-additive-migration-blueprint.md`
+
+## 1. Purpose and decision discipline
+
+This register converts the unresolved governance questions in the related design records into explicit decision items. It is intended to prevent engineering assumptions from becoming VDC policy or platform governance.
+
+No option below is selected or approved. The interim controls are conservative engineering holds, not policy decisions. Each item must be recorded as **proposed**, **approved**, **rejected**, or **deferred**, with the approving authority, date, rationale and any conditions before implementation.
+
+A decision affecting all VDCs must not be approved solely by one VDC. A decision affecting Torro Bah's own data or operational responsibilities must be confirmed by the authorised Torro Bah VDC governance process. Legal, licensing and data-protection questions may require qualified advice.
+
+## 2. Decision register
+
+| ID | Decision required | Options to consider (not recommendations or approvals) | Why it matters | Safe interim control |
+|---|---|---|---|---|
+| GOV-01 | Who owns and is accountable for the shared catalogue? | Platform operator; independent research-governance group; multi-party editorial body; another formally constituted authority | Establishes accountability for definitions, corrections, access and disputes | No shared-catalogue write authority or curator role |
+| GOV-02 | Who may propose, verify and approve publishers, releases and indicator definitions? | Separate proposer/verifier/approver; delegated editorial team; external authoritative publisher feed with human review | Prevents unverified or self-approved catalogue content | No catalogue publication workflow or global write RPC |
+| GOV-03 | Who may read catalogue records, and at what publication states? | Authenticated VDC users only; public access to approved records; tiered access by state | Determines exposure of metadata and whether public endpoints are needed | Authenticated-only access; no anonymous access |
+| GOV-04 | What evidence is required for copyright, licence and attribution? | Publisher licence URL and terms snapshot; explicit permission; public-domain/official open-data basis; case-by-case review | Metadata and extracted values may have different reuse conditions | Do not enable redistribution/export of catalogue content until rights are reviewed |
+| GOV-05 | Which geography systems and versions are authoritative? | Official national statistical/geographic sources; defined international systems; explicitly governed crosswalks; source-native geography only | Same-looking codes can refer to different places across systems or versions | Do not equate codes across authorities; retain source label and authority as provenance |
+| GOV-06 | Who approves canonical indicator identities, definitions and version compatibility? | Research-governance group; domain experts; source-owner mapping with independent review | Indicator names alone do not establish equivalent concepts or definitions | No automatic indicator mapping or harmonisation |
+| GOV-07 | What statistical metadata is mandatory by estimate type? | Applicability matrix for standard error, confidence interval, margin of error, weighting, sample design, suppression and precision; source-specific requirements | Prevents false precision and invalid comparison of unlike estimates | Preserve unknowns as unknown; never invent uncertainty values |
+| GOV-08 | Which VDC capabilities permit access to private notes, drafts, comparisons and audit history? | Separate capabilities for each data class; narrowly grouped capabilities; role templates subject to VDC approval | Prevents broad role access and disclosure of internal review material | No new role assignments; deny access unless existing explicit permission is validated |
+| GOV-09 | Who may persist a comparison decision and who may approve its use? | Reviewer may save a technical assessment; independent approver required; comparison remains advisory and cannot be formally approved | A technical eligibility result is not necessarily an authorised research conclusion | Treat comparison output as screening only; do not present it as approved analysis |
+| GOV-10 | How are source corrections, withdrawal and historical citations handled? | Versioned replacement; withdrawal state; correction event with preserved prior version; source-owner notice and VDC review | Preserves provenance and prevents silent changes to previously reviewed evidence | Never overwrite historical provenance; no destructive correction or deletion |
+| GOV-11 | How are VDC source reviews and observation decisions kept separate from shared publication status? | Independent state machines; tenant review references a specific immutable release; explicit notification when release changes | A publisher correction must not silently approve, invalidate or rewrite a VDC decision | Keep VDC curation status separate; no automatic propagation of approval |
+| GOV-12 | What is the approval and retention policy for comparison records and audit events? | VDC-defined retention; platform minimum audit retention; legally required retention; documented hold and disposal process | Affects privacy, accountability, backups and historical reproducibility | Keep current audit events append-only; do not invent retention periods or purge rules |
+
+## 3. Required decision record format
+
+For every item resolved, record:
+
+- Decision ID and exact question.
+- Approved outcome and rejected alternatives.
+- Approving body/person and evidence of authority.
+- Date, meeting/resolution reference and effective date.
+- Scope: platform-wide, country-specific, VDC-specific or dataset-specific.
+- Conditions, review date and change-control process.
+- Required schema, permission, RPC, UI, documentation and test consequences.
+
+An informal discussion or an engineering preference is not approval. Where authority is unclear, the item remains deferred.
+
+## 4. Dependencies and implementation gates
+
+The following order is required; it is not permission to start a live migration:
+
+1. Confirm the governance authority and decision process (GOV-01).
+2. Resolve catalogue submission, verification and publication responsibilities (GOV-02).
+3. Resolve access and rights conditions (GOV-03 and GOV-04).
+4. Approve geography and indicator authorities/versioning (GOV-05 and GOV-06).
+5. Approve estimate-type metadata requirements (GOV-07).
+6. Define VDC permission boundaries and comparison approval responsibilities (GOV-08 and GOV-09).
+7. Define correction, withdrawal, provenance and retention handling (GOV-10 through GOV-12).
+8. Translate approved decisions into a versioned schema/RPC specification.
+9. Add disposable local Supabase tests for every approved rule, including negative and cross-tenant cases.
+10. Obtain independent security/design review and explicit deployment approval before any hosted change.
+
+A decision in one area does not imply approval in another. For example, approving authenticated catalogue reads does not authorise catalogue writes, and approving a comparison workflow does not establish that two observations are statistically equivalent.
+
+## 5. Non-negotiable technical safeguards pending approval
+
+- Shared catalogue writes remain disabled.
+- VDC permissions do not grant global catalogue authority.
+- No anonymous catalogue access is enabled.
+- No cross-publisher unit conversion, geography roll-up/down, period alignment or denominator substitution is inferred.
+- No missing statistical uncertainty, source attribution or provenance is fabricated.
+- VDC-owned records remain tenant-scoped; cross-VDC reads and writes remain denied.
+- State changes remain permission-checked, actor-derived from authentication, revision-checked and recorded in append-only events.
+- Comparisons remain conservative eligibility screening, not proof of equivalence or an approved research finding.
+- No hosted database, production role, permission, policy, migration or deployment is changed by this register.
+
+## 6. Current verification boundary
+
+The repository's automated checks currently exercise the existing external-statistics register, lifecycle and comparison drafts, including disposable PostgreSQL runtime checks and local Supabase Auth/PostgREST tenant-isolation tests. They do not prove that the proposed future shared-catalogue schema, governance workflow, every proposed v2 RPC, legal/licensing compliance or statistical harmonisation is implemented.
+
+Before any future migration, tests must be extended to cover the final approved decisions and the proposed schema. A successful CI run is evidence about the tested code and fixtures only; it is not a governance resolution or production security certification.
+
+## 7. Change log
+
+- Initial draft: consolidates the outstanding external-statistics governance decisions into traceable decision IDs and implementation gates.
+- No governance choices have been made or approved.
