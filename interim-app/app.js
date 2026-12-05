@@ -472,8 +472,8 @@ function buildBackupControls() {
       const link = element("a");
       link.href = url; link.download = "torro-bah-vdc-encrypted-backup-" + new Date().toISOString().slice(0,10) + ".tbvdcbackup";
       document.body.append(link); link.click(); link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      exportFeedback.textContent = "Backup file prepared. Check your Downloads folder and confirm the file is present before relying on it. Keep the passphrase separately; the app cannot recover it.";
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      exportFeedback.textContent = "Download requested. The app cannot confirm that your browser saved the file. Open Downloads and verify the backup exists and has a non-zero size before relying on it. Keep the passphrase separately; the app cannot recover it.";
       exportPass.value = ""; confirmPass.value = "";
     } catch (error) { exportFeedback.textContent = error.message; }
     finally { exportButton.disabled = false; }
