@@ -8,7 +8,22 @@
   const choice = (label, values, required = false) => ({ label, type: "choice", values, required });
   const number = (label, min = 0, required = false) => ({ label, type: "number", min, required });
   const money = (label, required = false) => ({ label, type: "money", min: 0, required });
+  const correctableRegisters = [
+    "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
+    "resolutions","actionItems","correspondence","documents","documentVersions","projects",
+    "projectMilestones","activities","progressUpdates","assets","assetMovements","assetMaintenance",
+    "visitors","stakeholders","engagements"
+  ];
   const schemas = {
+    recordCorrections: { title: "Correction proposals", referencePrefix: "COR", fields: {
+      targetStore: choice("Original record register", correctableRegisters, true),
+      targetRecordId: text("Original record ID", 80, true),
+      targetReference: text("Original record reference", 40, true),
+      reason: text("Reason for proposed correction", 2000, true),
+      proposedChanges: text("Proposed corrected information", 12000, true),
+      supportingEvidenceNotes: text("Supporting evidence notes (no file upload)", 2000),
+      preparedOn: date("Date prepared", true)
+    }},
     members: { title: "Members", referencePrefix: "MEM", fields: {
       fullName: text("Full name", 160, true), membershipNumber: text("Membership number", 40),
       phone: text("Phone number", 40), email: text("Email address", 160),
