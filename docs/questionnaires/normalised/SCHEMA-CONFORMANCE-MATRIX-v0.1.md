@@ -61,15 +61,17 @@ All 20 schemas now expose each canonical top-level field. The values remain deli
 
 Consent/authority source-item IDs are currently text-match candidates for human review, not executable gate references. Instruments without a separately defined pathway remain visibly pending. Instruments missing source-defined lifecycle or evidence states use shared-contract defaults with explicit provenance markers; these are not misrepresented as original instrument policy.
 
-## 4. Required remediation sequence
+## 4. Remaining substantive verification sequence
 
-1. Define the canonical `respondent_pathways`, `consent_and_authority` and `answer_state_policy` structures, with draft/pending states where VDC decisions are still required.
-2. Map each instrument's actual consent, respondent-authority and administrative/observation pathways to those structures. A respondent's consent must not be treated as authority to disclose another person's or institution's records.
-3. Complete item-level answer-state allowances, sensitivity, purpose limitation, access class, statistics eligibility, enumerator guidance and normalisation status. Do not infer classifications merely to fill blanks; use an explicit pending/non-renderable status where a decision is not yet supported.
-4. Map the legacy POP-DEM-01 fields into the canonical logic, validation, privacy, reporting and release-gate fields.
-5. Extend regression tests to validate types, allowed state vocabularies, fail-closed placeholders, item-level classifications and nested child mappings.
-6. Re-run the full PostgreSQL, Supabase Auth/RLS and static test suite after each controlled batch of changes.
-7. Only then close the cross-instrument technical review and prepare the requested explanatory PDF.
+1. Review every pathway and eligibility mapping against its source questionnaire; confirm that empty pathway arrays remain pending rather than implying no eligible respondent exists.
+2. Review the candidate consent and authority source-item references manually. Replace text-match candidates with exact, reviewed rule references only where the source supports them. Keep respondent consent separate from third-party record-sharing authority.
+3. Review shared-contract state defaults for Q04–Q20 and confirm which interview lifecycle, evidence, logic/eligibility and data-quality states are appropriate to each instrument. Add specialised states only with documented rationale.
+4. Review the 73 pending sensitivity classifications, 627 pending purpose limitations and 627 pending access classes. Do not downgrade sensitivity or broaden access merely to remove a pending marker.
+5. Review all 714 statistics exclusions. Define eligible populations, numerators, denominators, missing-state treatment and disclosure rules before any item is marked statistics-eligible.
+6. Author and review actual enumerator guidance only after the exact questionnaire wording, translations, safeguarding/referral procedures and field protocols are approved. Current guidance intentionally prohibits administration.
+7. Review option lists, unconfigured categories, child-field mappings, conditional references, type-specific validation, server enforcement, versioning, correction/withdrawal and reporting controls.
+8. Re-run the full PostgreSQL, Supabase Auth/RLS and static test suite after controlled changes. A successful run verifies the tested technical implementation only.
+9. Close the cross-instrument technical review only after all substantive findings are resolved and independently checked; then prepare the requested explanatory PDF.
 
 ## 5. Governance boundary
 
