@@ -339,3 +339,10 @@ No SQL, database, RLS, RPC, grants, permissions, hosted Supabase settings, produ
 ## 16. Change log
 
 - 5 December 2026: initial draft of evidence archive layout, artefact metadata, institution/system/edition/decision/change registers, access classifications, workflow and quality controls.
+
+
+## 17. Adversarial review and critical-control remediation
+
+The archive design was challenged in `docs/research-external-statistics-geography-evidence-archive-adversarial-review.md`. Its critical/high findings are translated into a proposed control specification at `docs/research-external-statistics-geography-evidence-archive-critical-control-remediation-specification.md`.
+
+The remediation specification defines quarantine states and triggers, action-specific rights checks, licence withdrawal response, secure GIS intake, restricted-data incident response, approval separation, tenant-isolation invariants, geography-join binding, historical reproducibility and backup/restore acceptance tests. It is not adopted or implemented. All listed acceptance tests remain NOT EXECUTED. No archive service or storage bucket is provisioned; no source evidence is ingested or approved.
