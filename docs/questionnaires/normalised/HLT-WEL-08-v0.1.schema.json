@@ -153,7 +153,7 @@
       "label": "General health-service access",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -230,14 +230,7 @@
         "source_section_id": "HLT-02",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -245,7 +238,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "HLT-03",
@@ -253,7 +251,7 @@
       "label": "Broad service types",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -307,14 +305,7 @@
         "source_section_id": "HLT-03",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -322,7 +313,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "HLT-04",
@@ -330,7 +326,7 @@
       "label": "Main access barriers",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -385,14 +381,7 @@
         "source_section_id": "HLT-04",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -400,7 +389,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "HLT-05",
@@ -408,7 +402,7 @@
       "label": "Travel time band",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -461,14 +455,7 @@
         "source_section_id": "HLT-05",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -476,7 +463,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "HLT-06",
@@ -484,7 +476,7 @@
       "label": "Emergency referral and transport readiness",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -596,14 +588,7 @@
         "source_section_id": "HLT-06",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -611,7 +596,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "HLT-07",
@@ -619,7 +609,7 @@
       "label": "General health information access",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -731,14 +721,7 @@
         "source_section_id": "HLT-07",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -746,7 +729,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "HLT-08",
@@ -754,7 +742,7 @@
       "label": "Preventive and outreach service awareness",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -865,14 +853,7 @@
         "source_section_id": "HLT-08",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -880,7 +861,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "HLT-09",
@@ -888,7 +874,7 @@
       "label": "General welfare-support awareness",
       "source_format": "question_section",
       "section": "C",
-      "response_type": "single_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -960,14 +946,7 @@
         "source_section_id": "HLT-09",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -975,7 +954,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "HLT-10",
@@ -983,7 +967,7 @@
       "label": "Community welfare access barriers",
       "source_format": "question_section",
       "section": "C",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1038,14 +1022,7 @@
         "source_section_id": "HLT-10",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1053,7 +1030,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "HLT-11",
@@ -1061,7 +1043,7 @@
       "label": "Community service improvement priorities",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "sub_items": [
@@ -1115,14 +1097,7 @@
         "source_section_id": "HLT-11",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1130,7 +1105,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "HLT-12",
@@ -1209,8 +1189,8 @@
       "label": "Enumerator safety and completion check",
       "source_format": "question_section",
       "section": "F",
-      "response_type": "single_choice",
-      "required": true,
+      "response_type": "none",
+      "required": false,
       "options": [],
       "sub_items": [
         {
@@ -1277,14 +1257,7 @@
         "source_section_id": "HLT-13",
         "registry_label_exact": true
       },
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable",
-        "not_observed",
-        "not_available_from_source"
-      ],
+      "answer_states_allowed": [],
       "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
       "access_class": "restricted_pending_role_access_review",
       "enumerator_guidance": {
@@ -1292,7 +1265,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": true,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     }
   ],
   "logic_rules": [
