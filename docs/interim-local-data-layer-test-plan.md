@@ -61,3 +61,23 @@ These are test instructions, not test results. Runtime browser tests have not ye
 3. Implement encrypted backup export/import with restore preview and integrity checks.
 4. Add tests for database upgrades, malformed records, interrupted writes and restore failures.
 5. Evaluate a truly free sync service only after checking current charges, quotas and access-control guarantees. Do not activate any service without the user's explicit approval.
+
+
+## Additional checks for the register form stage
+
+The app now has schema-driven local forms for Members, Meetings, Resolutions, Correspondence, Documents, Projects, Assets and Visitors. Finance entry remains deliberately disabled. The form layer uses `TBValidation`, and the database repeats validation before accepting a write.
+
+Before marking this stage tested, manually verify in a browser:
+
+- Each enabled register displays the fields and required markers defined in `interim-app/schemas.js`.
+- Empty required fields are blocked.
+- Over-length text and invalid choice values are rejected.
+- Valid dates save; impossible calendar dates (for example, 31 February) are rejected.
+- Negative and non-numeric amounts are rejected where numeric fields exist.
+- A valid test record saves and appears in the local register list after refresh.
+- Invalid records are not written and do not create a success message.
+- Finance displays no data-entry form.
+- The service worker installs and caches `schemas.js`; after an app update, the v4 cache is used.
+- The app remains usable after a reload with network disabled, subject to browser service-worker support.
+
+**Test status:** These checks are a test plan, not evidence of execution. No browser, Android-device, offline, security or restore test has been run in this work session. Continue using synthetic test entries only.
