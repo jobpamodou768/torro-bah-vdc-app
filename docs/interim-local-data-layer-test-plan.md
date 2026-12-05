@@ -171,3 +171,6 @@ Further static review strengthened the restore boundary:
 - The browser integration harness now includes a synthetic invalid-schema restore test.
 
 These changes are source-reviewed only. They do not establish that backup/restore works in a real browser, that local IndexedDB is encrypted, or that records are protected from other scripts or users with access to the same browser profile. Full browser integration remains a release gate.
+
+
+The backup import screen also checks the selected file's reported size before reading its contents into memory. This complements the encrypted backup module's own serialized-input limit; both are still awaiting browser verification.
