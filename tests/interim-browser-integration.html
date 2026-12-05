@@ -182,6 +182,8 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       assert(history[1].changedFields.includes("notes"), "record history identifies changed field names without exposing field values");
       const unrelatedHistory = await TBRecords.listRecordHistory("members", record.id);
       assert(unrelatedHistory.length === 0, "record history is isolated by register and record ID");
+      const missingHistory = await TBRecords.listRecordHistory("meetings", "missing-synthetic-record");
+      assert(missingHistory.length === 0, "record history for an unknown ID returns an empty list");
       await reject(TBRecords.listRecordHistory("auditEvents", record.id), "protected audit store cannot be queried as a record register", /Unsupported or protected/);
       await reject(TBRecords.listRecordHistory("meetings", ""), "record history rejects a blank record ID", /valid record ID/);
 
