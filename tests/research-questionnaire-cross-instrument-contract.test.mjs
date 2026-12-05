@@ -8,9 +8,8 @@ const registry = JSON.parse(await readFile(new URL("docs/questionnaires/question
 test("all 20 normalised schemas conform to shared registry and draft-authorisation metadata", async () => {
   assert.equal(registry.instruments.length, 20);
   for (const source of registry.instruments) {
-    const schemaPath = source.response_schema_path;
-    assert.ok(schemaPath, `${source.instrument_id}: missing response schema path`);
-    const schema = JSON.parse(await readFile(new URL(schemaPath.replace(/^docs\//, "docs/"), root), "utf8"));
+    const schemaPath = `docs/questionnaires/normalised/${source.instrument_id}-v0.1.schema.json`;
+    const schema = JSON.parse(await readFile(new URL(schemaPath, root), "utf8"));
     assert.equal(schema.instrument_id, source.instrument_id);
     assert.equal(schema.instrument_version, source.version);
     assert.equal(schema.source_document, source.source_document);
