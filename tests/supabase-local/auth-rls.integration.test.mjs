@@ -95,6 +95,8 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
     from (values
       ('99999999-9999-4999-8999-999999999999'::uuid,'manage_research'),
       ('99999999-9999-4999-8999-999999999999'::uuid,'collect_research'),
+      ('99999999-9999-4999-8999-999999999999'::uuid,'manage_external_statistics'),
+      ('99999999-9999-4999-8999-999999999999'::uuid,'view_external_statistics'),
       ('88888888-8888-4888-8888-888888888888'::uuid,'manage_research'),
       ('77777777-7777-4777-8777-777777777777'::uuid,'review_research'),
       ('77777777-7777-4777-8777-777777777777'::uuid,'verify_research'),
@@ -261,6 +263,39 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
        'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
        'd3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3','4'::jsonb,'answered','${userA.id}');
 
+    insert into public.research_external_sources(
+      id,vdc_id,source_code,publisher,title,source_type,access_classification,source_url,created_by
+    ) values
+      ('9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a','\${vdcA}','EXT-A',
+       'Synthetic publisher A','Synthetic publication A','official_statistical_agency',
+       'public_report_table','https://example.test/a','\${userA.id}'),
+      ('9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b','\${vdcB}','EXT-B',
+       'Synthetic publisher B','Synthetic publication B','official_statistical_agency',
+       'public_report_table','https://example.test/b','\${userB.id}');
+
+    insert into public.research_external_observations(
+      id,vdc_id,source_id,indicator_code,indicator_name,indicator_definition,
+      original_value,numeric_value,unit,geography_level,source_geography_label,
+      normalized_geography_name,reference_period_start,reference_period_end,
+      reference_period_label,evidence_type,created_by
+    ) values
+      ('8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a','\${vdcA}',
+       '9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a','EXT-TEST-A','Synthetic indicator A',
+       'Synthetic definition A','42',42,'persons','district','Synthetic District A',
+       'Synthetic District A',date '2025-01-01',date '2025-12-31','2025',
+       'official_census','\${userA.id}'),
+      ('8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b','\${vdcB}',
+       '9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b','EXT-TEST-B','Synthetic indicator B',
+       'Synthetic definition B','24',24,'persons','district','Synthetic District B',
+       'Synthetic District B',date '2025-01-01',date '2025-12-31','2025',
+       'official_census','\${userB.id}');
+
+    insert into public.research_external_statistics_events(
+      vdc_id,observation_id,event_type,actor_user_id
+    ) values
+      ('\${vdcA}','8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a','created','\${userA.id}'),
+      ('\${vdcB}','8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b','created','\${userB.id}');
+
     create or replace function public.test_fail_research_exposure_capture()
     returns trigger language plpgsql
     as $test$
@@ -341,6 +376,77 @@ test("local GoTrue issues real Auth users and JWTs", async () => {
   seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, userI, userJ, userK, userL, userM);
 });
 
+
+test("external statistics RLS isolates source, observation and event rows between VDCs", async () => {
+  const aSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcA, { token: userA.token });
+  const bSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcB, { token: userA.token });
+  assert.equal(aSource.status, 200);
+  assert.equal(bSource.status, 200);
+  assert.deepEqual((await aSource.json()).map(row => row.id), ["9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a"]);
+  assert.deepEqual(await bSource.json(), []);
+
+  const bOwnSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcB, { token: userB.token });
+  assert.equal(bOwnSource.status, 200);
+  assert.deepEqual((await bOwnSource.json()).map(row => row.id), ["9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b"]);
+
+  const aObservation = await rest("research_external_observations?select=id&vdc_id=eq." + vdcA, { token: userA.token });
+  const bObservation = await rest("research_external_observations?select=id&vdc_id=eq." + vdcB, { token: userA.token });
+  assert.equal(aObservation.status, 200);
+  assert.equal(bObservation.status, 200);
+  assert.deepEqual((await aObservation.json()).map(row => row.id), ["8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a"]);
+  assert.deepEqual(await bObservation.json(), []);
+
+  const bOwnObservation = await rest("research_external_observations?select=id&vdc_id=eq." + vdcB, { token: userB.token });
+  assert.equal(bOwnObservation.status, 200);
+  assert.deepEqual((await bOwnObservation.json()).map(row => row.id), ["8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b"]);
+
+  const aEvents = await rest("research_external_statistics_events?select=id&vdc_id=eq." + vdcA, { token: userA.token });
+  const bEvents = await rest("research_external_statistics_events?select=id&vdc_id=eq." + vdcB, { token: userA.token });
+  assert.equal(aEvents.status, 200);
+  assert.equal(bEvents.status, 200);
+  assert.equal((await aEvents.json()).length, 1);
+  assert.deepEqual(await bEvents.json(), []);
+});
+
+test("external statistics tables reject direct authenticated writes", async () => {
+  const sourceInsert = await rest("research_external_sources", {
+    token: userA.token, method: "POST",
+    body: {
+      vdc_id: vdcA, source_code: "DIRECT-WRITE",
+      publisher: "Synthetic publisher", title: "Synthetic publication",
+      source_type: "official_statistical_agency", access_classification: "public_report_table",
+      source_url: "https://example.test/direct", created_by: userA.id
+    }
+  });
+  assert.ok(sourceInsert.status === 401 || sourceInsert.status === 403, "Expected source insert denial, got " + sourceInsert.status);
+
+  const observationUpdate = await rest("research_external_observations?id=eq.8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a", {
+    token: userA.token, method: "PATCH",
+    body: { quality_notes: "forged direct update" }
+  });
+  assert.ok(observationUpdate.status === 401 || observationUpdate.status === 403, "Expected observation update denial, got " + observationUpdate.status);
+
+  const eventInsert = await rest("research_external_statistics_events", {
+    token: userA.token, method: "POST",
+    body: {
+      vdc_id: vdcA, observation_id: "8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a",
+      event_type: "created", actor_user_id: userA.id
+    }
+  });
+  assert.ok(eventInsert.status === 401 || eventInsert.status === 403, "Expected event insert denial, got " + eventInsert.status);
+});
+
+test("external statistics RPCs reject cross-VDC targets through real Auth JWTs", async () => {
+  const response = await rest("rpc/research_external_check_pairwise_comparability", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcB,
+      p_left_observation_id: "8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a",
+      p_right_observation_id: "8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b"
+    }
+  });
+  assert.equal(response.ok, false, "VDC A manager must not compare VDC B observations");
+});
 
 test("manager publishes the validated synthetic questionnaire version through its RPC", async () => {
   const response = await rest("rpc/research_publish_questionnaire_version", {
