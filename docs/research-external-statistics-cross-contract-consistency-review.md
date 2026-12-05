@@ -113,7 +113,7 @@ The blueprint's general unique `(identity_id, version_number)` rule is not suffi
 
 For unit base references, include the dimension discriminator in the composite relationship as required by the unit contract. For geography parent links, include the exact system-edition ID. For publication correction lineage, include publisher and publication-family identity. Do not rely on application-only UUID checks.
 
-**Relationship-audit refinement (5 December 2026):** the integrated reconciliation now contains a table-by-table relationship inventory in section 4.1. It distinguishes the detailed contract's current key names from the proposed all-`id` convention and records the intended child columns, target keys, composite proofs and delete behaviour. That audit found an important distinction: a child that stores only an exact version UUID can prove the version row exists, but cannot independently assert a parent identity it does not store. The indicator-version references to population and unit are currently version-only; the missing population/unit contracts must explicitly decide whether parent IDs are also stored. The unit base reference does require the dimension composite `(base_unit_version_id, quantity_dimension) → (id, quantity_dimension)`. Geography parent and observation references require same-edition composite relationships, but GOV-05 still blocks finalisation. Population and methodology parent/version relationships remain uncontracted. These are open design decisions, not runtime failures.
+**Relationship-audit refinement (5 December 2026):** the integrated reconciliation now contains a table-by-table relationship inventory in section 4.1. It distinguishes the detailed contract's current key names from the proposed all-`id` convention and records the intended child columns, target keys, composite proofs and delete behaviour. That audit found an important distinction: a child that stores only an exact version UUID can prove the version row exists, but cannot independently assert a parent identity it does not store. The indicator-version references to population and unit are currently version-only. The population and methodology contracts now exist and each proposes a composite parent/version key for cases where a child stores both identifiers; the unit contract separately requires the dimension composite `(base_unit_version_id, quantity_dimension) → (id, quantity_dimension)`. Geography parent and observation references require same-edition composite relationships, but GOV-05 still blocks finalisation. Population and methodology are no longer missing contracts; their integration, lifecycle/date/audit decisions and final key map remain open. These are design decisions, not runtime failures.
 
 ### CR-04 — Geography system identity versus edition semantics remain unresolved
 
@@ -137,24 +137,27 @@ The blueprint adds both `geography_system_id` and `geography_version_id` to an o
 
 **Proposed resolution:** Use a composite FK from the observation's geography version and system ID to a unique pair on the geography-version table, or an equivalently strong database-enforced constraint. Nullability must be coordinated: either both fields are null (unmapped) or both are present and consistent. A version must never default to the latest system edition.
 
-### CR-06 — Population and methodology are not yet full contracts
+### CR-06 — Population and methodology contracts exist but remain unintegrated
 
 **Severity: High**
 
-The blueprint lists stable and versioned population and methodology tables, but unlike publisher, indicator, unit and geography, they do not yet have detailed schema contracts. Their current abbreviated fields do not settle:
-- stable identity lifecycle and code immutability;
-- version PK/FK names and composite parent/version keys;
-- exact definition snapshots and source evidence;
-- version validity semantics and overlap;
-- approval and correction lifecycle;
-- trusted proposer/reviewer/approver actor and timestamp provenance;
-- audit event and retention linkage;
-- JSON age-bound validation and whether structured fields are preferable;
-- applicability of population concepts to indicators, numerator/denominator and estimates;
-- distinction between methodology definition and estimate-type classification.
+Separate proposed contracts now exist:
+- `research-external-statistics-population-identity-versioning-schema-contract.md`
+- `research-external-statistics-methodology-identity-versioning-schema-contract.md`
 
-**Proposed resolution:** Create separate population and methodology contracts before SQL authoring. Keep them within the existing two-table-per-domain blueprint unless a separately reviewed requirement justifies a table-count change. No population or methodology identity should be inferred from free-text labels.
+They define stable identity rows, immutable version rows, positive per-parent version numbering, RESTRICT/NO ACTION deletion, candidate lifecycle and trusted actor fields. Both also describe a composite parent/version key pattern: population `(id, population_id)`; methodology `(id, methodology_id)`. The population contract preserves the distinction between unknown, not supplied, not applicable and withheld; it also leaves age-bound JSON versus typed columns unresolved. The methodology contract separates methodology type from estimate type and documents sampling, weighting, estimation, collection, processing, adjustment and uncertainty concepts.
 
+The contracts are meaningful progress, but they are not yet a frozen physical schema. Remaining integration points include:
+- final PK naming under CR-01 and exact FK target columns;
+- whether child rows store only exact version IDs or also parent identity IDs (the current indicator population/unit references are version-only);
+- effective-date interval, null and overlap semantics;
+- approved identity/version lifecycle vocabularies and transition authority;
+- shared catalogue audit storage, retention and access;
+- controlled vocabularies and structured missingness/applicability for population and methodology fields;
+- population/indicator numerator-denominator compatibility and methodology/estimate-type applicability;
+- exact observation and comparison snapshot relationships.
+
+**Updated resolution:** Keep both contracts in the existing two-table-per-domain target. Reconcile them into the integrated relationship map and final key matrix; do not create SQL until the above cross-contract and governance decisions are resolved. No population or methodology identity should be inferred from free-text labels.
 ### CR-07 — Lifecycle vocabularies are inconsistent across shared catalogue domains
 
 **Severity: High**
