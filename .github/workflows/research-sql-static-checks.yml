@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/research-community-intelligence-foundation
+      - feature/research-device-held-encryption-adr
       - main
     paths:
       - "docs/sql-drafts/research-*.sql"
@@ -14,6 +15,7 @@ on:
       - ".github/workflows/research-sql-static-checks.yml"
   pull_request:
     branches:
+      - feature/research-community-intelligence-foundation
       - main
     paths:
       - "docs/sql-drafts/research-community-intelligence-*.sql"
