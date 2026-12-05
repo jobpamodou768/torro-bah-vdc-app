@@ -75,9 +75,12 @@
     }
     const expected = TBRecords.stores.slice().sort();
     const actual = Object.keys(snapshot.stores).sort();
-    if (actual.length !== expected.length || actual.some((name, index) => name !== expected[index])) {
+    const legacyExpected = expected.filter(name => name !== "recordCorrections");
+    const isLegacySnapshot = actual.length === legacyExpected.length && actual.every((name, index) => name === legacyExpected[index]);
+    if (!isLegacySnapshot && (actual.length !== expected.length || actual.some((name, index) => name !== expected[index]))) {
       throw new Error("Backup register structure does not match this app version.");
     }
+    if (isLegacySnapshot) snapshot.stores.recordCorrections = [];
     let total = 0;
     const counts = {};
     const financeStores = new Set(["financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods"]);
