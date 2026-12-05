@@ -1144,6 +1144,20 @@ test("external statistics lifecycle enforces manager, reviewer and approver sepa
   const revisedObservationId = await revised.json();
   assert.match(revisedObservationId, /^[0-9a-f-]{36}$/i);
 
+  const comparisonMetadata = await rest("rpc/research_external_set_comparison_metadata", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_observation_id: revisedObservationId,
+      p_canonical_unit_code: "persons",
+      p_unit_scale: 1,
+      p_reference_period_type: "annual",
+      p_target_population: "Synthetic district resident population",
+      p_methodology_code: "SYNTHETIC-CENSUS-1"
+    }
+  });
+  assert.equal(comparisonMetadata.status, 204,
+    "Submitting manager may set comparison metadata before review begins");
+
   const reviewerRestarts = await rest("rpc/research_external_begin_review", {
     token: userI.token, method: "POST",
     body: { p_vdc_id: vdcA, p_observation_id: revisedObservationId }
@@ -1176,6 +1190,22 @@ test("external statistics lifecycle enforces manager, reviewer and approver sepa
     body: { p_vdc_id: vdcA, p_observation_id: revisedObservationId }
   });
   assert.equal(approved.status, 204);
+
+  const comparisonGate = await rest("rpc/research_external_check_pairwise_comparability", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_left_observation_id: firstObservationId,
+      p_right_observation_id: revisedObservationId
+    }
+  });
+  assert.equal(comparisonGate.status, 200,
+    "An authorised manager may invoke the same-VDC pairwise comparison gate");
+  const comparisonRows = await comparisonGate.json();
+  assert.equal(comparisonRows[0].comparison_allowed, false,
+    "A returned prior revision must not be treated as a comparable approved observation");
+  assert.ok(comparisonRows[0].issue_codes.includes("OBSERVATIONS_NOT_BOTH_APPROVED"),
+    "Comparison gate must explain that both observations are not approved");
 
   const lifecycleState = querySql(
     "select (select workflow_status || ':' || revision_number from public.research_external_observations where id='" + firstObservationId +
