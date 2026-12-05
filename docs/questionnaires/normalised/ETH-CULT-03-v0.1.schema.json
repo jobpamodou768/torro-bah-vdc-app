@@ -113,7 +113,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-A02",
@@ -141,7 +142,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-A03",
@@ -169,7 +171,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-A04",
@@ -216,7 +219,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-A05",
@@ -263,7 +267,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-A06",
@@ -310,7 +315,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-A07",
@@ -357,7 +363,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-A08",
@@ -404,7 +411,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-B01",
@@ -443,7 +451,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-B02",
@@ -495,7 +504,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-B03",
@@ -556,7 +566,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-B04",
@@ -604,7 +615,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-B05",
@@ -652,7 +664,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-C01",
@@ -702,7 +715,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-C02",
@@ -745,7 +759,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-C03",
@@ -795,7 +810,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-C04",
@@ -832,7 +848,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-D01",
@@ -882,7 +899,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-D02",
@@ -921,7 +939,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-D03",
@@ -973,7 +992,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-E01",
@@ -1017,7 +1037,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-E02",
@@ -1064,7 +1085,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-E03",
@@ -1108,7 +1130,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-E04",
@@ -1152,7 +1175,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "ETH-E05",
@@ -1186,7 +1210,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     }
   ],
   "logic_rules": [
@@ -1507,5 +1532,8 @@
     "not_observed",
     "not_available_from_source"
   ],
-  "answer_states_semantics": "canonical_question_answer_states_only"
+  "answer_states_semantics": "canonical_question_answer_states_only",
+  "rendering_enabled": false,
+  "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
+  "fieldwork_authorised": false
 }
