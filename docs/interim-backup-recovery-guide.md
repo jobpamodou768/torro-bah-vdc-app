@@ -1,0 +1,41 @@
+# Backup and recovery — operational safeguards
+
+Status: development guidance for the interim local-only preview
+
+## What is and is not protected
+
+- Live records are stored in this browser's IndexedDB and are not encrypted at rest by the current app.
+- The exported backup file is encrypted using AES-256-GCM. A passphrase of at least 12 characters is required; the app does not store or recover it.
+- There is no automatic cloud backup, cross-device synchronisation, or background backup.
+- Exporting a file does not prove that the browser or Android device completed the download. The operator must verify the file in Downloads.
+- Restore is allowed only into an empty app database. It does not merge records and must not overwrite existing local data.
+- Losing the backup passphrase makes the encrypted backup unrecoverable.
+
+## Recommended manual recovery routine (once browser testing is passed)
+
+1. Open the app while the original device and browser data are still available.
+2. Create an encrypted backup using a strong, unique passphrase.
+3. Wait for the export feedback, then open Downloads and confirm the `.tbvdcbackup` file exists and has a plausible non-zero size.
+4. Copy the encrypted file to a second, separate storage location controlled by the VDC (for example, a separate USB drive or another device). Do not rely on a single phone or one copy.
+5. Keep the passphrase separately from the backup file, in a secure place accessible to the authorised custodian. Do not put the passphrase in the filename or in the same unprotected folder.
+6. When safe to do so, test the backup by previewing it with the correct passphrase in a separate, empty browser profile/device. Do not test by restoring over the original device.
+7. Confirm the previewed register counts and export date. Only treat the backup as useful after a successful test restore and record-count check.
+8. Repeat backups after important meetings, resolutions, officer changes and other significant updates, and on a regular schedule agreed by the VDC.
+
+## Lost phone or damaged device
+
+If the original device is unavailable, install/open the same compatible app version on a replacement device or a clean browser profile, select the encrypted backup, enter the passphrase, preview it, and restore only after confirming the target app database is empty. Keep the original backup untouched. After restoration, check key registers and references before continuing work.
+
+## Browser data cleared accidentally
+
+If browser storage has already been cleared, the local records may be permanently lost unless a previously exported backup exists. Reinstalling the PWA does not recreate deleted IndexedDB records. Do not assume that browser sync, app reinstall, or the GitHub repository contains the user's local records.
+
+## Current release blockers
+
+- The app has not yet passed real-browser download, import, restore, Android, offline and device-replacement testing.
+- Live IndexedDB remains unencrypted and accessible to someone with access to the browser profile/device.
+- The app does not automatically remind the user to back up, track a verified backup date, or verify a downloaded file after browser handoff.
+- The 50 MiB cap applies to the final encrypted backup file; the plaintext snapshot is limited to 37 MiB to allow for encryption envelope and Base64 expansion.
+- Finance records remain blocked from creation and restore.
+
+Until these gates are passed, this is a recovery design and experimental feature, not a dependable production backup service. Do not enter real or sensitive VDC data and do not clear the browser profile used for any test records you need.
