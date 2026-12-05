@@ -45,6 +45,20 @@ A development default is not a VDC resolution, legal determination, consent, fie
 
 **Required controls and evidence:** Store purpose declarations, participant information/consent evidence and research responses as separate, access-controlled records. Version consent materials and record the version presented and participant choice. Enforce purpose scope on exports, analysis and reuse. Make optional questions genuinely skippable. Route correction/withdrawal requests through an auditable workflow and apply the approved retention policy. Fail closed when purpose or authority is missing.
 
+### G4 — Membership evidence and research identity separation
+
+**Status:** SELECTED AS PLATFORM DEVELOPMENT DEFAULT; independent security/cryptography review and VDC-specific adoption pending.
+
+**Decision wording:** Keep official VDC membership records separate from research response records. Do not expose membership IDs, names, telephone numbers or other direct identifiers in research datasets, and do not reuse a VDC membership number as a research identifier. Where participant matching is genuinely necessary and authorised for a specific study, use a study-scoped pseudonymous identifier. Keep any identity-to-research mapping separately protected with narrowly restricted access; ordinary researchers must not be able to reverse the pseudonym to identify a participant. Identity matching must be optional and disabled unless the study has a documented need and appropriate authority. Validate uniqueness, collision handling and access controls before any use.
+
+**Options considered:** Direct membership identifiers in research; one universal pseudonym; study-scoped pseudonyms; no participant matching.
+
+**Selected option and rationale:** Separate membership and research systems, with study-scoped pseudonyms only when necessary and authorised. This reduces unnecessary identity exposure and prevents a membership register from becoming a general research-tracking system.
+
+**Scope and exclusions:** This decision does not select a token-generation algorithm, cryptographic construction, secret/key storage method, mapping-table schema or retention period. Those require G5 and G6 plus independent security review. A pseudonym is not anonymous data; it remains sensitive where re-identification is possible. This decision does not authorise real-data matching.
+
+**Required controls and evidence:** Enforce tenant and study scope; never use membership IDs as research IDs; separate mapping access from research access; prohibit researcher-facing reverse lookup; audit authorised mapping access; assess collision and linkability risks; fail closed when study purpose or authority is absent. Use synthetic data only for tests until required reviews and approvals exist.
+
 ### G2 — Repeat visits, duplicate detection and cross-study linkage
 
 **Status:** SELECTED AS PLATFORM DEVELOPMENT DEFAULT; VDC-specific adoption and independent privacy/legal/statistical review pending.
@@ -83,7 +97,7 @@ Do not implement or enable production identity tokens, cross-study matching, a p
 | ID | Development decision | Status | Remaining dependency |
 |---|---|---|---|
 | G1 | Purpose-dependent protected unit; individual privacy baseline | SELECTED — development default | VDC-specific adoption; independent privacy/statistical review; G7 reporting profiles |
-| G2 | Purpose-limited linkage; within-study only where justified; cross-study off by default | SELECTED — development default | VDC-specific adoption; G3 purpose/authority; G4 identity method; G5 key design; G6 lifecycle |\n| G3 | Declared purpose, informed participation, consent default, purpose limitation and participant-rights workflows | SELECTED — development default | Applicable legal/privacy review; VDC-specific adoption; G6 retention and withdrawal rules |
+| G2 | Purpose-limited linkage; within-study only where justified; cross-study off by default | SELECTED — development default | VDC-specific adoption; G3 purpose/authority; G4 identity method; G5 key design; G6 lifecycle |\n| G3 | Declared purpose, informed participation, consent default, purpose limitation and participant-rights workflows | SELECTED — development default | Applicable legal/privacy review; VDC-specific adoption; G6 retention and withdrawal rules |\n| G4 | Separate membership and research identity; study-scoped pseudonyms only when justified | SELECTED — development default | Independent security/cryptography review; G5 key design; G6 lifecycle rules |
 | G3 | Lawful purpose, consent compatibility, proportionality and data-subject rights | OPEN | Appropriate VDC and privacy/legal review |
 | G4 | Membership evidence representation and linkability/collision analysis | OPEN | Independent security/cryptography review |
 | G5 | Key custody, non-exportability, backup, rotation, compromise and revocation | OPEN | Security owner and independent review |
@@ -101,7 +115,7 @@ For each VDC, record the tenant, policy version, authorised decision-maker(s), d
 - Questionnaire schemas drafted: 20/20.
 - Formal questionnaire approvals: 0/20 (last verified state).
 - Real-data fieldwork: not authorised (last verified state).
-- G1, G2 and G3: selected as platform development defaults only; VDC-specific adoption and required reviews pending.
+- G1–G4: selected as platform development defaults only; VDC-specific adoption and required reviews pending.
 - G4–G9: open.
 - Repeated-query production enforcement: not implemented.
 - Production migration, deployment, merge and publication enablement: not authorised by this register.
