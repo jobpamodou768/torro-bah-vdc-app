@@ -1373,5 +1373,14 @@
       "evidence_states": "shared_contract_default_pending_instrument_review",
       "data_quality_states": "shared_contract_default"
     }
+  },
+  "logic_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 12,
+    "representation": "structured_condition_objects",
+    "review_status": "pending_canonical_rule_normalisation",
+    "reference_audit_status": "source_item_references_checked_no_unresolved_item_ids",
+    "unresolved_source_item_references": [],
+    "reason": "Draft rule objects have not yet been normalised against the approved canonical operator set, dependency graph and server-side execution contract."
   }
 }
