@@ -276,7 +276,7 @@
       "label": "Broad crop categories",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "normalisation_status": "draft_technical_mapping",
@@ -328,12 +328,7 @@
       ],
       "sensitivity": "internal",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-03",
@@ -349,7 +344,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "AGR-04",
@@ -620,7 +620,7 @@
       "label": "Water and irrigation for crop activity",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "normalisation_status": "draft_technical_mapping",
@@ -738,12 +738,7 @@
       ],
       "sensitivity": "internal",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-07",
@@ -759,7 +754,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "AGR-08",
@@ -767,7 +767,7 @@
       "label": "Agricultural inputs and equipment",
       "source_format": "question_section",
       "section": "B",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "normalisation_status": "draft_technical_mapping",
@@ -871,12 +871,7 @@
       ],
       "sensitivity": "internal",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-08",
@@ -892,7 +887,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "AGR-09",
@@ -1111,7 +1111,7 @@
       "label": "Broad livestock categories",
       "source_format": "question_section",
       "section": "C",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "normalisation_status": "draft_technical_mapping",
@@ -1163,12 +1163,7 @@
       ],
       "sensitivity": "internal",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-11",
@@ -1184,7 +1179,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "AGR-12",
@@ -1359,7 +1359,7 @@
       "label": "Livestock losses or constraints (optional)",
       "source_format": "question_section",
       "section": "C",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "normalisation_status": "draft_technical_mapping",
@@ -1409,12 +1409,7 @@
       ],
       "sensitivity": "restricted",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-14",
@@ -1430,7 +1425,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "AGR-15",
@@ -1438,7 +1438,7 @@
       "label": "Seasonal activity calendar",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "normalisation_status": "draft_technical_mapping",
@@ -1487,12 +1487,7 @@
       ],
       "sensitivity": "internal",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-15",
@@ -1508,7 +1503,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "AGR-16",
@@ -1516,7 +1516,7 @@
       "label": "Main agricultural constraints",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "normalisation_status": "draft_technical_mapping",
@@ -1567,12 +1567,7 @@
       ],
       "sensitivity": "internal",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-16",
@@ -1588,7 +1583,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "AGR-17",
@@ -1596,7 +1596,7 @@
       "label": "Support and development priorities",
       "source_format": "question_section",
       "section": "D",
-      "response_type": "multiple_choice",
+      "response_type": "none",
       "required": false,
       "options": [],
       "normalisation_status": "draft_technical_mapping",
@@ -1646,12 +1646,7 @@
       ],
       "sensitivity": "internal",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-17",
@@ -1667,7 +1662,12 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier."
     },
     {
       "id": "AGR-18",
