@@ -1,4 +1,4 @@
-const CACHE_NAME = "torro-bah-interim-shell-v6";
+const CACHE_NAME = "torro-bah-interim-shell-v7";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -7,7 +7,8 @@ const APP_FILES = [
   "./schemas.js",
   "./db.js",
   "./backup.js",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./icon.svg"
 ];
 
 const APP_SHELL_URLS = new Set(
