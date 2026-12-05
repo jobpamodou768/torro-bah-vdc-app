@@ -157,6 +157,14 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       duplicateSnapshot.stores.members.push({ id: "duplicate-id" }, { id: "duplicate-id" });
       await reject(TBRecords.restoreSnapshot(duplicateSnapshot), "duplicate IDs in restore file are rejected", /duplicate/);
 
+      const invalidSchemaSnapshot = emptySnapshot();
+      invalidSchemaSnapshot.stores.members.push({ id: "synthetic-invalid-member", fullName: "   " });
+      await reject(
+        TBRecords.restoreSnapshot(invalidSchemaSnapshot),
+        "database restore independently rejects schema-invalid records",
+        /failed validation/
+      );
+
       const financeSnapshot = emptySnapshot();
       financeSnapshot.stores.financialEntries.push({ id: "synthetic-finance-record" });
       await reject(
