@@ -192,3 +192,7 @@ The follow-on plan is documented in `docs/research-external-statistics-geography
 ## 15. Test execution readiness and governance gate register
 
 A consolidated readiness register is now available at `docs/research-external-statistics-geography-evidence-archive-test-execution-readiness-and-governance-gate-register.md`. It retains GOV-01–GOV-12 as unresolved, adds explicit environment, software identity, fixture, evidence, accountability, recovery and execution-authorisation gates, and maps all 30 acceptance cases to their declared dependencies. All 30 remain NOT EXECUTED; zero cases are runtime-ready or authorised. No policy or authority is adopted by this addition. The 17-table target is unchanged and migration remains NOT READY.
+
+## 16. GOV-01–GOV-12 decision closure plan
+
+A separate closure plan is available at `docs/research-external-statistics-governance-decision-closure-plan.md`. It defines platform-wide versus VDC-specific authority boundaries, a per-decision evidence and authority matrix, closure sequence, decision-paper template, status vocabulary and stop conditions. It does not select or approve any option. GOV-01–GOV-12 remain open; the plan does not authorise implementation.
