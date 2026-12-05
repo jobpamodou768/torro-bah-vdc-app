@@ -1,0 +1,2172 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "EDU-LIT-05",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/05-education-literacy-v0.1.md",
+  "source_registry_version": "0.1",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "unit_of_collection": "Adult-reported household-level education summary; optional adult self-report only",
+  "respondent_eligibility": {
+    "adult_only": true,
+    "minimum_age": 18,
+    "household_proxy_summary_requires_knowledgeable_adult": true,
+    "adult_literacy_self_report_only": true,
+    "no_direct_minor_interviews": true,
+    "no_named_learner_roster": true
+  },
+  "definitions": {
+    "currently_participating": "Participation during the approved, versioned reference period.",
+    "adult_literacy": "Self-reported comfort, not a test or certification.",
+    "household_counts": "Aggregate counts only; stage counts may overlap."
+  },
+  "answer_states": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ],
+  "interview_lifecycle_states": [
+    "not_started",
+    "consent_pending",
+    "consent_declined",
+    "in_progress",
+    "paused",
+    "withdrawal_requested",
+    "withdrawn",
+    "submitted",
+    "returned_for_correction",
+    "under_review",
+    "verified",
+    "approved",
+    "rejected",
+    "closed"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Study, respondent and consent",
+      "enabled_by_default": true
+    },
+    {
+      "code": "B",
+      "title": "Household learning participation summary",
+      "enabled_by_default": false,
+      "gate": "household_summary_response_mode_and_adult_eligibility"
+    },
+    {
+      "code": "C",
+      "title": "Reasons for non-participation and access barriers",
+      "enabled_by_default": false,
+      "gate": "non_participation_or_general_access_barrier_relevant"
+    },
+    {
+      "code": "D",
+      "title": "Adult self-reported literacy and numeracy",
+      "enabled_by_default": false,
+      "gate": "adult_self_report_opt_in"
+    },
+    {
+      "code": "E",
+      "title": "Community learning environment",
+      "enabled_by_default": false,
+      "gate": "approved_respondent_response_mode"
+    },
+    {
+      "code": "F",
+      "title": "Enumerator checks and completion",
+      "enabled_by_default": true
+    }
+  ],
+  "items": [
+    {
+      "id": "EDU-A01",
+      "source_item_id": "EDU-A01",
+      "label": "VDC, study, questionnaire version, enumerator and reference period",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "record_kind": "system_metadata_or_derived_workflow",
+      "persisted_as_answer": false,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-A02",
+      "source_item_id": "EDU-A02",
+      "label": "Is the respondent an adult aged 18 or older?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-A03",
+      "source_item_id": "EDU-A03",
+      "label": "Is the respondent sufficiently familiar with the household's general education circumstances, or answering about their own learning?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes_household_familiar",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-A04",
+      "source_item_id": "EDU-A04",
+      "label": "Has the respondent been told the purpose, voluntary nature, intended use and access rules?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-A05",
+      "source_item_id": "EDU-A05",
+      "label": "Does the respondent freely consent to this questionnaire?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-A06",
+      "source_item_id": "EDU-A06",
+      "label": "Which response mode is being used?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "household_summary",
+          "label": "Household summary"
+        },
+        {
+          "value": "adult_self_report",
+          "label": "Adult self-report"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-B01",
+      "source_item_id": "EDU-B01",
+      "label": "During the approved reference period, how many household members in each approved age band are currently participating in an early-learning programme?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "unresolved",
+      "required": false,
+      "options": [],
+      "normalisation_status": "requires_content_review",
+      "sensitivity": "restricted",
+      "purpose_limitation": "aggregate_household_learning_counts",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "non_renderable": true,
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-B02",
+      "source_item_id": "EDU-B02",
+      "label": "How many household members in each approved age band are currently participating in primary-level learning?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "unresolved",
+      "required": false,
+      "options": [],
+      "normalisation_status": "requires_content_review",
+      "sensitivity": "restricted",
+      "purpose_limitation": "aggregate_household_learning_counts",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "non_renderable": true,
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-B03",
+      "source_item_id": "EDU-B03",
+      "label": "How many household members in each approved age band are currently participating in lower or upper secondary-level learning?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "unresolved",
+      "required": false,
+      "options": [],
+      "normalisation_status": "requires_content_review",
+      "sensitivity": "restricted",
+      "purpose_limitation": "aggregate_household_learning_counts",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "non_renderable": true,
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-B04",
+      "source_item_id": "EDU-B04",
+      "label": "How many household members in each approved age band are participating in post-secondary, tertiary or professional education?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "unresolved",
+      "required": false,
+      "options": [],
+      "normalisation_status": "requires_content_review",
+      "sensitivity": "restricted",
+      "purpose_limitation": "aggregate_household_learning_counts",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "non_renderable": true,
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-B05",
+      "source_item_id": "EDU-B05",
+      "label": "How many household members are currently participating in technical, vocational, apprenticeship or skills training?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "unresolved",
+      "required": false,
+      "options": [],
+      "normalisation_status": "requires_content_review",
+      "sensitivity": "restricted",
+      "purpose_limitation": "aggregate_household_learning_counts",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "non_renderable": true,
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-B06",
+      "source_item_id": "EDU-B06",
+      "label": "How many household members are participating in adult or community learning programmes?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "integer",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "aggregate_household_learning_counts",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "integer",
+        "minimum": 0,
+        "whole_number": true,
+        "not_known_and_refusal_separate_from_zero": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-B07",
+      "source_item_id": "EDU-B07",
+      "label": "Are any household members who would otherwise be expected to participate currently not participating?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_known",
+          "label": "Not known"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "aggregate_household_learning_counts",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-B08",
+      "source_item_id": "EDU-B08",
+      "label": "If Yes, how many people are not currently participating, by approved broad age band?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "unresolved",
+      "required": false,
+      "options": [],
+      "normalisation_status": "requires_content_review",
+      "sensitivity": "restricted",
+      "purpose_limitation": "aggregate_household_learning_counts",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "non_renderable": true,
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-B09",
+      "source_item_id": "EDU-B09",
+      "label": "Has participation changed during the approved reference period?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "increased",
+          "label": "Increased"
+        },
+        {
+          "value": "decreased",
+          "label": "Decreased"
+        },
+        {
+          "value": "no_major_change",
+          "label": "No major change"
+        },
+        {
+          "value": "not_known",
+          "label": "Not known"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "aggregate_household_learning_counts",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-C01",
+      "source_item_id": "EDU-C01",
+      "label": "What broad factors make it difficult for household members to participate in learning?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "cost_fees_materials",
+          "label": "Cost of fees/materials"
+        },
+        {
+          "value": "distance_transport",
+          "label": "Distance or transport"
+        },
+        {
+          "value": "limited_places",
+          "label": "Limited places"
+        },
+        {
+          "value": "timetable",
+          "label": "Timetable"
+        },
+        {
+          "value": "caring_household_responsibilities",
+          "label": "Caring or household responsibilities"
+        },
+        {
+          "value": "need_to_work",
+          "label": "Need to work"
+        },
+        {
+          "value": "language_instruction",
+          "label": "Language of instruction"
+        },
+        {
+          "value": "safety_route_concerns",
+          "label": "Safety or route concerns"
+        },
+        {
+          "value": "lack_suitable_options",
+          "label": "Lack of suitable learning options"
+        },
+        {
+          "value": "temporary_interruption",
+          "label": "Temporary interruption"
+        },
+        {
+          "value": "other_approved_coded",
+          "label": "Other approved coded category"
+        },
+        {
+          "value": "not_known",
+          "label": "Not known"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "multi_select",
+        "none_or_refusal_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-C02",
+      "source_item_id": "EDU-C02",
+      "label": "Is the main barrier different for adults and younger household members?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "adults",
+          "label": "Adults"
+        },
+        {
+          "value": "younger_members",
+          "label": "Younger members"
+        },
+        {
+          "value": "both",
+          "label": "Both"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-C03",
+      "source_item_id": "EDU-C03",
+      "label": "Are learning materials or suitable study space difficult to access?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "often",
+          "label": "Often"
+        },
+        {
+          "value": "sometimes",
+          "label": "Sometimes"
+        },
+        {
+          "value": "rarely",
+          "label": "Rarely"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_known",
+          "label": "Not known"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-C04",
+      "source_item_id": "EDU-C04",
+      "label": "Is transport or travel to a learning location a barrier?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "sometimes",
+          "label": "Sometimes"
+        },
+        {
+          "value": "not_known",
+          "label": "Not known"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-C05",
+      "source_item_id": "EDU-C05",
+      "label": "Are there language or communication barriers to participating in learning?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "sometimes",
+          "label": "Sometimes"
+        },
+        {
+          "value": "not_known",
+          "label": "Not known"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-C06",
+      "source_item_id": "EDU-C06",
+      "label": "Would flexible schedules, local classes or community learning options help?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "maybe",
+          "label": "Maybe"
+        },
+        {
+          "value": "not_known",
+          "label": "Not known"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-D01",
+      "source_item_id": "EDU-D01",
+      "label": "Would you like to answer optional questions about your own everyday reading and writing?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "adult_self_report_only",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-D02",
+      "source_item_id": "EDU-D02",
+      "label": "In a language you use, how comfortable are you reading and understanding a short everyday message?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "very_comfortable",
+          "label": "Very comfortable"
+        },
+        {
+          "value": "somewhat_comfortable",
+          "label": "Somewhat comfortable"
+        },
+        {
+          "value": "not_comfortable",
+          "label": "Not comfortable"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "adult_self_report_only",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-D03",
+      "source_item_id": "EDU-D03",
+      "label": "In a language you use, how comfortable are you writing a simple everyday message?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "very_comfortable",
+          "label": "Very comfortable"
+        },
+        {
+          "value": "somewhat_comfortable",
+          "label": "Somewhat comfortable"
+        },
+        {
+          "value": "not_comfortable",
+          "label": "Not comfortable"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "adult_self_report_only",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-D04",
+      "source_item_id": "EDU-D04",
+      "label": "How comfortable are you with everyday number tasks, such as counting or simple calculations?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "very_comfortable",
+          "label": "Very comfortable"
+        },
+        {
+          "value": "somewhat_comfortable",
+          "label": "Somewhat comfortable"
+        },
+        {
+          "value": "not_comfortable",
+          "label": "Not comfortable"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "adult_self_report_only",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-D05",
+      "source_item_id": "EDU-D05",
+      "label": "In which language or languages would you prefer adult learning materials or classes?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "adult_self_report_only",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "options_source": "versioned_vdc_approved_language_list",
+      "options_status": "pending_vdc_category_approval",
+      "unconfigured_state": "non_renderable",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-D06",
+      "source_item_id": "EDU-D06",
+      "label": "Would you be interested in an adult literacy, numeracy or continuing-learning opportunity?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "literacy",
+          "label": "Literacy"
+        },
+        {
+          "value": "numeracy",
+          "label": "Numeracy"
+        },
+        {
+          "value": "digital_skills",
+          "label": "Digital skills"
+        },
+        {
+          "value": "vocational_skills",
+          "label": "Vocational skills"
+        },
+        {
+          "value": "other_approved_learning_area",
+          "label": "Other approved learning area"
+        },
+        {
+          "value": "not_interested",
+          "label": "Not interested"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "adult_self_report_only",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "multi_select",
+        "none_or_refusal_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-D07",
+      "source_item_id": "EDU-D07",
+      "label": "What learning format would be easiest for you to access?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "community_class",
+          "label": "Community class"
+        },
+        {
+          "value": "flexible_evening_weekend",
+          "label": "Flexible evening or weekend class"
+        },
+        {
+          "value": "self_study_materials",
+          "label": "Self-study materials"
+        },
+        {
+          "value": "mobile_digital_learning",
+          "label": "Mobile or digital learning"
+        },
+        {
+          "value": "workplace_practical_learning",
+          "label": "Workplace or practical learning"
+        },
+        {
+          "value": "other_approved_option",
+          "label": "Other approved option"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "adult_self_report_only",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "multi_select",
+        "none_or_refusal_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-E01",
+      "source_item_id": "EDU-E01",
+      "label": "Are there learning opportunities in or reasonably accessible from the community?",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "some",
+          "label": "Some"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-E02",
+      "source_item_id": "EDU-E02",
+      "label": "Which types of learning opportunities would be useful to the community?",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "early_learning_support",
+          "label": "Early learning support"
+        },
+        {
+          "value": "foundational_literacy_numeracy",
+          "label": "Foundational literacy/numeracy"
+        },
+        {
+          "value": "school_learning_support",
+          "label": "School learning support"
+        },
+        {
+          "value": "adult_learning",
+          "label": "Adult learning"
+        },
+        {
+          "value": "vocational_technical_training",
+          "label": "Vocational/technical training"
+        },
+        {
+          "value": "digital_skills",
+          "label": "Digital skills"
+        },
+        {
+          "value": "language_learning",
+          "label": "Language learning"
+        },
+        {
+          "value": "inclusive_learning_support",
+          "label": "Inclusive learning support"
+        },
+        {
+          "value": "other_approved_option",
+          "label": "Other approved option"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "multi_select",
+        "none_or_refusal_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-E03",
+      "source_item_id": "EDU-E03",
+      "label": "What improvements should the VDC prioritise when discussing education with relevant authorities or partners?",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "learning_materials",
+          "label": "Learning materials"
+        },
+        {
+          "value": "access_transport",
+          "label": "Access/transport"
+        },
+        {
+          "value": "safe_access",
+          "label": "Safe access"
+        },
+        {
+          "value": "adult_learning",
+          "label": "Adult learning"
+        },
+        {
+          "value": "vocational_opportunities",
+          "label": "Vocational opportunities"
+        },
+        {
+          "value": "language_support",
+          "label": "Language support"
+        },
+        {
+          "value": "facilities_referral",
+          "label": "Facilities referral"
+        },
+        {
+          "value": "teacher_programme_availability",
+          "label": "Teacher or programme availability"
+        },
+        {
+          "value": "other_approved_priority",
+          "label": "Other approved coded priority"
+        },
+        {
+          "value": "no_suggestion",
+          "label": "No suggestion"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "multi_select",
+        "none_or_refusal_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-E04",
+      "source_item_id": "EDU-E04",
+      "label": "Is there a specific education concern the respondent wishes to raise privately with an authorised VDC officer?",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "boolean",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "restricted_follow_up_task_only",
+        "do_not_collect_case_details_here": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-F01",
+      "source_item_id": "EDU-F01",
+      "label": "Were any answers estimated rather than known by the respondent?",
+      "source_format": "table_field",
+      "section": "F",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-F02",
+      "source_item_id": "EDU-F02",
+      "label": "Were any questions skipped or declined?",
+      "source_format": "table_field",
+      "section": "F",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "record_kind": "system_derived_response_state_summary",
+      "persisted_as_answer": false,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-F03",
+      "source_item_id": "EDU-F03",
+      "label": "Was the respondent able to answer privately and without pressure?",
+      "source_format": "table_field",
+      "section": "F",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-F04",
+      "source_item_id": "EDU-F04",
+      "label": "Enumerator quality note",
+      "source_format": "table_field",
+      "section": "F",
+      "response_type": "unresolved",
+      "required": false,
+      "options": [],
+      "normalisation_status": "requires_content_review",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "non_renderable": true,
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "unconfigured_state": "non_renderable",
+      "response_type_review_status": "requires_content_review",
+      "normalisation_reason": "Source wording or response structure requires review; no response type or field structure is inferred.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EDU-F05",
+      "source_item_id": "EDU-F05",
+      "label": "Respondent confirms the interview is complete",
+      "source_format": "table_field",
+      "section": "F",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "purpose_limitation": "education_access_planning",
+      "access_class": "research_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/05-education-literacy-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "boolean_completion_confirmation",
+        "no_keeps_interview_incomplete": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "EDU-LOG-001",
+      "when": {
+        "question_id": "EDU-A02",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "stop_interview_without_substantive_payload"
+    },
+    {
+      "id": "EDU-LOG-002",
+      "when": {
+        "question_id": "EDU-A05",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "consent_declined_stop_and_do_not_persist_substantive_payload"
+    },
+    {
+      "id": "EDU-LOG-003",
+      "when": {
+        "question_id": "EDU-A06",
+        "operator": "equals",
+        "value": "household_summary"
+      },
+      "action": "enable_household_summary_if_EDU_A03_yes"
+    },
+    {
+      "id": "EDU-LOG-004",
+      "when": {
+        "question_id": "EDU-A06",
+        "operator": "equals",
+        "value": "adult_self_report"
+      },
+      "action": "enable_adult_self_report_only"
+    },
+    {
+      "id": "EDU-LOG-005",
+      "when": {
+        "question_id": "EDU-A03",
+        "operator": "in",
+        "value": [
+          "no",
+          "not_sure"
+        ]
+      },
+      "action": "disable_household_summary"
+    },
+    {
+      "id": "EDU-LOG-006",
+      "when": {
+        "question_id": "EDU-B07",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "action": "enable_section_C"
+    },
+    {
+      "id": "EDU-LOG-007",
+      "when": {
+        "question_id": "EDU-D01",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "action": "enable_EDU_D02_to_EDU_D07"
+    },
+    {
+      "id": "EDU-LOG-008",
+      "when": {
+        "question_id": "EDU-D01",
+        "operator": "in",
+        "value": [
+          "no",
+          "prefer_not_to_answer"
+        ]
+      },
+      "action": "skip_adult_literacy_and_numeracy_items"
+    },
+    {
+      "id": "EDU-LOG-009",
+      "when": {
+        "question_id": "EDU-E04",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "action": "create_restricted_follow_up_task_without_case_details"
+    },
+    {
+      "id": "EDU-LOG-010",
+      "when": {
+        "question_id": "EDU-F03",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "flag_supervisor_review_and_block_sensitive_follow_up"
+    },
+    {
+      "id": "EDU-LOG-011",
+      "when": {
+        "question_id": "EDU-F05",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "keep_interview_incomplete_and_do_not_submit"
+    }
+  ],
+  "validation_rules": [
+    {
+      "id": "EDU-VAL-001",
+      "rule": "No direct child interviews, named learner records, exact dates of birth, student IDs, grades, exam records or personal education documents."
+    },
+    {
+      "id": "EDU-VAL-002",
+      "rule": "B01-B05 and B08 remain non-renderable until approved age bands and a structured aggregate-count representation are configured."
+    },
+    {
+      "id": "EDU-VAL-003",
+      "rule": "All counts are non-negative whole numbers; zero, unknown, refusal and not-applicable remain distinct."
+    },
+    {
+      "id": "EDU-VAL-004",
+      "rule": "Education-stage counts may overlap; do not force sums to equal household population or add stages into a unique learner total."
+    },
+    {
+      "id": "EDU-VAL-005",
+      "rule": "Adult literacy and numeracy are self-reported only and never represented as tested or certified proficiency."
+    },
+    {
+      "id": "EDU-VAL-006",
+      "rule": "No cross-instrument linkage to sensitive identity, health, disability, political or named school records."
+    },
+    {
+      "id": "EDU-VAL-007",
+      "rule": "Server validates adult eligibility, consent, response mode, section logic, approved category versions, count bounds, instrument version and payload shape."
+    },
+    {
+      "id": "EDU-VAL-008",
+      "rule": "Small identifiable household or age-band cells must be suppressed after disclosure and repeated-query review."
+    }
+  ],
+  "privacy_controls": {
+    "no_named_learners": true,
+    "no_exact_dates_of_birth": true,
+    "no_student_or_exam_identifiers": true,
+    "no_individual_grades_or_assessments": true,
+    "no_school_records_or_photographs": true,
+    "no_exact_addresses_or_gps": true,
+    "no_child_interviews": true,
+    "adult_literacy_self_report_only": true,
+    "free_text_default": false,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false,
+    "household_raw_records_restricted": true,
+    "role_based_purpose_bound_access": true,
+    "retention_and_deletion_schedule_required": true
+  },
+  "reporting_controls": {
+    "household_summary_and_adult_self_report_separate": true,
+    "community_perceptions_not_verified_facts": true,
+    "stage_counts_may_overlap": true,
+    "denominator_and_reference_period_required": true,
+    "adult_literacy_labelled_self_reported_comfort": true,
+    "proxy_counts_not_individually_verified": true,
+    "disclosure_review_required": true,
+    "complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true
+  },
+  "release_gates": {
+    "vdc_purpose_and_study_owner_approval_required": true,
+    "reference_period_and_age_band_approval_required": true,
+    "education_stage_mapping_approval_required": true,
+    "consent_and_local_language_review_required": true,
+    "privacy_access_and_retention_approval_required": true,
+    "reporting_and_disclosure_approval_required": true,
+    "safeguarding_referral_process_required": true,
+    "technical_security_review_required": true,
+    "fieldwork_authorised": false
+  },
+  "collection_units": [
+    "Adult-reported household-level education summary; optional adult self-report only"
+  ],
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "adult_only": true,
+      "minimum_age": 18,
+      "household_proxy_summary_requires_knowledgeable_adult": true,
+      "adult_literacy_self_report_only": true,
+      "no_direct_minor_interviews": true,
+      "no_named_learner_roster": true
+    },
+    "consent_requirement": "not_explicitly_declared",
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true,
+    "candidate_consent_gate_source_ids": [
+      "EDU-A04",
+      "EDU-A05"
+    ],
+    "candidate_authority_gate_source_ids": [
+      "EDU-E03"
+    ],
+    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation",
+    "sharing_authority_states": [],
+    "sharing_authority_state_source": "not_used_in_source"
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_available_from_source"
+    ],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
+    "evidence_states": [
+      "respondent_reported",
+      "administrative_record_supported",
+      "financial_record_supported",
+      "directly_observed",
+      "technically_assessed",
+      "independently_evaluated",
+      "unverified",
+      "conflicting_evidence",
+      "not_assessed"
+    ],
+    "dimensions_not_defined_in_source": [
+      "evidence_states",
+      "logic_eligibility_states",
+      "data_quality_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version"
+    ],
+    "state_sources": {
+      "question_answer_states": "instrument_schema",
+      "interview_lifecycle_states": "instrument_schema",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "shared_contract_default_pending_instrument_review",
+      "data_quality_states": "shared_contract_default"
+    },
+    "reclassified_source_states": []
+  },
+  "logic_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 11,
+    "representation": "structured_condition_objects",
+    "review_status": "pending_canonical_rule_normalisation",
+    "reference_audit_status": "source_item_references_checked_no_unresolved_item_ids",
+    "unresolved_source_item_references": [],
+    "reason": "Draft rule objects have not yet been normalised against the approved canonical operator set, dependency graph and server-side execution contract."
+  },
+  "source_answer_states_legacy": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ],
+  "answer_states_semantics": "canonical_question_answer_states_only",
+  "rendering_enabled": false,
+  "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
+  "fieldwork_authorised": false,
+  "validation_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 8,
+    "representation": "prose_validation_requirements",
+    "review_status": "pending_canonical_validation_normalisation",
+    "server_side_enforcement_enabled": false,
+    "reason": "Draft validation notes and legacy mappings are not executable validators; field-level types, constraints, stable error codes and server-side enforcement require separate technical review."
+  }
+}
