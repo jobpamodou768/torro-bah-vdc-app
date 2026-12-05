@@ -309,3 +309,37 @@ The readiness assessment is documented in `docs/research-external-statistics-geo
 ## Additional governance decision closure plan
 
 The GOV-01–GOV-12 decision closure plan is documented at `docs/research-external-statistics-governance-decision-closure-plan.md`. It distinguishes platform-wide and VDC-specific authority, specifies per-decision evidence and closure criteria, and preserves the rule that governance approval is separate from technical implementation and deployment approval. It does not change the 17-table inventory or migration status. Migration remains **NOT READY**.
+
+
+## 12. Branch-verified audit infrastructure and provenance recheck (5 December 2026)
+
+A direct static inspection was completed against the current PR #14 head for:
+- `docs/sql-drafts/research-external-statistics-register-draft.sql`;
+- `docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql`;
+- `docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql`;
+- `docs/sql-drafts/research-study-management-rpc-draft.sql`;
+- the integrated catalogue reconciliation and governance decision register.
+
+Findings:
+
+1. The external-statistics draft contains a tenant-owned `research_external_statistics_events` ledger for VDC source/observation workflow. It is append-only by trigger and has VDC-scoped source/observation targets.
+2. The separate `research_study_events` ledger covers VDC study-management events. It is not a shared catalogue audit mechanism.
+3. No shared publisher/release/indicator/unit/geography/population/methodology audit ledger or global curation RPC was found in the reviewed SQL drafts. This remains a distinct blocker. Do not count the tenant event table as shared audit and do not add a table to the 17-table inventory without an explicit architecture/governance decision.
+4. `research_external_update_source_metadata` updates source metadata in place and records before/after values in the tenant event ledger. That provides an auditable mutation record but does not freeze the source row or pin the exact release and citation snapshot used by each observation.
+5. The proposed `publication_release_id` and immutable `catalogue_release_snapshot` are present in the documentation model but absent from the reviewed external-statistics SQL drafts. Historical observation attribution is therefore not physically implemented in these drafts.
+6. The future schema must preserve immutable observation-level release identity and extraction snapshot. Corrections, metadata changes and withdrawals must create new governed versions/events and must never silently rewrite historical observation citations or VDC approval decisions.
+
+### Updated stop conditions
+
+Do not proceed to executable SQL authoring or migration until:
+- the platform-wide shared catalogue owner and curator authority are evidenced (GOV-01/02);
+- a shared audit/event mechanism, trusted actor provenance, access, retention, legal hold and backup behaviour are approved;
+- source metadata versioning and immutable observation-level release snapshot strategy is frozen;
+- publisher/release correction and withdrawal semantics are approved (GOV-04/10/11);
+- exact catalogue PK/FK conventions, geography edition model, lifecycle/date semantics and comparison snapshot contracts are reconciled;
+- the complete schema dictionary, RLS/grants/RPC matrix and adversarial tests are independently reviewed;
+- local Auth/PostgREST, migration/restore rehearsal and explicit implementation approval are complete.
+
+This recheck did not execute SQL, run tests, alter a database, create a permission, modify a role, change a hosted Supabase project, deploy, or merge PR #14.
+
+**Preflight remains NOT READY FOR MIGRATION.**
