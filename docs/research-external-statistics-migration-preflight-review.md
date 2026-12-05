@@ -20,7 +20,7 @@ The proposed target blueprint inventories **17 tables**: 12 shared catalogue tab
 
 Therefore:
 - Existing CI success supports the existing tested drafts and fixtures only.
-- It does not establish that the 15 missing target tables, new foreign keys, snapshot semantics, catalogue governance, or v2 RPCs are implemented.
+- It does not establish that the 14 missing target tables (12 shared catalogue tables and two comparison-history tables), new foreign keys, snapshot semantics, catalogue governance, or v2 RPCs are implemented.
 - The migration is not ready for executable SQL authoring or hosted deployment.
 - The current pairwise comparison function remains a conservative eligibility gate, not statistical harmonisation or persisted research approval.
 
