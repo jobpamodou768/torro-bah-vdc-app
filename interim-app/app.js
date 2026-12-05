@@ -98,6 +98,82 @@ async function renderRecords(storeName, schema) {
       historyDetails.append(historyList);
       card.append(historyDetails);
 
+      if (storeName === "documents") {
+        const versionDetails = element("details", "record-history");
+        versionDetails.append(element("summary", "", "Document version history"));
+        versionDetails.append(element("p", "muted", "Version entries record a change label and description only. They do not store files, prove which file is current or verify document authenticity."));
+        const versions = (await TBRecords.listRecords("documentVersions"))
+          .filter(item => item.documentId === record.id)
+          .sort((left, right) => (left.changedOn || "").localeCompare(right.changedOn || "") || (left.createdAt || "").localeCompare(right.createdAt || ""));
+        if (!versions.length) {
+          versionDetails.append(element("p", "muted", "No version entries recorded for this document."));
+        } else {
+          const versionList = element("ol", "history-list");
+          for (const version of versions) {
+            const item = element("li", "");
+            item.append(element("strong", "", version.versionLabel + (version.changedOn ? " · " + version.changedOn : "")));
+            if (version.changeSummary) item.append(element("p", "muted", version.changeSummary));
+            if (version.fileName) item.append(element("small", "record-meta", "File name recorded: " + version.fileName + " (file not stored)"));
+            versionList.append(item);
+          }
+          versionDetails.append(versionList);
+        }
+        const versionForm = element("form", "record-entry-form");
+        const versionFields = [
+          ["versionLabel", "Version label (e.g. 1.0 or Revised copy)", "text", true, 40],
+          ["changedOn", "Change date", "date", true],
+          ["changeSummary", "What changed", "textarea", false],
+          ["fileName", "File name (metadata only)", "text", false, 240]
+        ];
+        const versionControls = {};
+        for (const [name, labelText, type, required, max] of versionFields) {
+          const wrapper = element("div", "form-field");
+          wrapper.append(element("label", "field-label", labelText + (required ? " *" : "")));
+          const control = element(type === "textarea" ? "textarea" : "input", "field-control");
+          if (type !== "textarea") control.type = type;
+          else control.rows = 3;
+          if (max) control.maxLength = max;
+          control.name = name;
+          control.required = required;
+          versionControls[name] = control;
+          wrapper.append(control);
+          versionForm.append(wrapper);
+        }
+        const versionSave = element("button", "primary-button", "Add version entry");
+        versionSave.type = "submit";
+        const versionFeedback = element("p", "form-feedback");
+        versionFeedback.setAttribute("aria-live", "polite");
+        versionForm.append(versionSave, versionFeedback);
+        versionForm.addEventListener("submit", async event => {
+          event.preventDefault();
+          const versionLabel = versionControls.versionLabel.value.trim();
+          const duplicateVersion = versions.find(item => item.versionLabel.trim().toLocaleLowerCase() === versionLabel.toLocaleLowerCase());
+          if (duplicateVersion) {
+            versionFeedback.textContent = "That version label is already recorded for this document. Use a distinct label.";
+            return;
+          }
+          versionSave.disabled = true;
+          versionFeedback.textContent = "Saving version metadata…";
+          try {
+            await TBRecords.addRecord("documentVersions", {
+              documentId: record.id,
+              versionLabel,
+              changedOn: versionControls.changedOn.value,
+              changeSummary: versionControls.changeSummary.value.trim(),
+              fileName: versionControls.fileName.value.trim()
+            });
+            versionFeedback.textContent = "Version entry saved locally. No file was uploaded or verified.";
+            await renderRecords(storeName, schema);
+          } catch (error) {
+            versionFeedback.textContent = error.message;
+          } finally {
+            versionSave.disabled = false;
+          }
+        });
+        versionDetails.append(versionForm);
+        card.append(versionDetails);
+      }
+
       if (TBValidation.getSchema("evidenceLinks").fields.targetStore.values.includes(storeName)) {
         const evidenceDetails = element("details", "record-history");
         evidenceDetails.append(element("summary", "", "Link an evidence reference"));
@@ -518,6 +594,28 @@ async function showModule(key) {
       const value = control.value.trim();
       if (value === "") continue;
       values[fieldName] = rule.type === "number" || rule.type === "money" ? Number(value) : value;
+    }
+    if (storeName === "documents") {
+      const existingDocuments = await TBRecords.listRecords("documents");
+      const normalize = value => String(value || "").trim().toLocaleLowerCase();
+      const possibleDuplicates = existingDocuments.filter(item =>
+        normalize(item.title) === normalize(values.title) &&
+        normalize(item.documentCategory) === normalize(values.documentCategory) &&
+        (!values.documentDate || !item.documentDate || item.documentDate === values.documentDate)
+      );
+      if (possibleDuplicates.length) {
+        const matches = possibleDuplicates.slice(0, 5).map(item =>
+          item.reference + " — " + item.title + (item.documentDate ? " (" + item.documentDate + ")" : "")
+        ).join("\n");
+        const proceed = window.confirm(
+          "Possible matching document record(s) already exist:\n\n" + matches +
+          "\n\nThis is only a title/category/date comparison, not file-content duplicate detection. Save another record anyway?"
+        );
+        if (!proceed) {
+          feedback.textContent = "Not saved. Review the possible matching document record(s) first.";
+          return;
+        }
+      }
     }
     save.disabled = true;
     feedback.textContent = "Saving to this device…";
