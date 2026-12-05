@@ -23,7 +23,7 @@
 | 16 | `ENV-NAT-16` | Environment / Natural Resources | Draft v0.1: [open questionnaire](16-environment-natural-resources-v0.1.md); broad environmental conditions, natural-resource concerns, community observations and priorities with separate respondent/programme pathways | Locked — not approved; no real-data collection; sensitive locations and allegations excluded |
 | 17 | `COM-ORG-17` | Community Organisations | Draft v0.1: [open questionnaire](17-community-organisations-v0.1.md); organisation directory, VDC structures, coordination, authorised programme summaries and disclosure controls | Locked — not approved; no real-data collection; no individual membership register or implied legal certification |
 | 18 | `NEE-PRI-18` | Needs / Priorities | Draft v0.1: [open questionnaire](18-needs-priorities-v0.1.md); community-level need records, evidence pathways, duplicate handling, transparent prioritisation safeguards and project-authorisation boundaries | Locked — not approved; no real-data collection |
-| 19 | `VIL-AST-19` | Village Assets / Resources | Not drafted | Locked |
+| 19 | `VIL-AST-19` | Village Assets / Resources | Draft v0.1: [open questionnaire](19-village-assets-resources-v0.1.md); asset identity, ownership/control evidence, custody, use, condition, maintenance, income-generating use and disclosure safeguards | Locked — not approved; no real-data collection |
 | 20 | `PRJ-IMP-20` | Development Project Impact | Not drafted | Locked |
 
 ## Minimum content required for each instrument
@@ -49,6 +49,6 @@ Each questionnaire must define:
 - **Field-tested** requires a controlled test with synthetic or separately authorised pilot data.
 - **Production-ready** requires encryption, offline sync, access controls, retention, audit, disclosure and independent security gates to pass.
 
-Current content count: **18 of 20 drafted**.  
+Current content count: **19 of 20 drafted**.  
 Current approval count: **0 of 20**.  
 Current real-data fieldwork authorisations: **0**.
