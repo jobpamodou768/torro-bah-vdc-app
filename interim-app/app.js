@@ -10,7 +10,7 @@ const moduleInfo = {
   assets: ["Assets & Property", "Register community assets and property. Movement and maintenance sub-registers will be added in a later stage.", "assets"],
   visitors: ["Visitors & Stakeholders", "Preview register for visits. Contact information is personal data and must not be entered until access controls and encryption are complete.", "visitors"],
   reports: ["Reports", "Printable summaries will be built after the registers and reporting rules are complete."],
-  backup: ["Backup & Settings", "Encrypted export, restore, recovery checks and device-protection guidance are not yet available. Do not use this preview as the only copy of any record."]
+  backup: ["Backup & Settings", "Experimental encrypted export and restore are available for testing only. They do not encrypt live browser storage, and the backup workflow has not yet passed full browser and device testing. Do not use this preview as the only copy of any record."]
 };
 
 const grid = document.querySelector("#module-grid");
@@ -171,7 +171,7 @@ async function showModule(key) {
     try {
       const status = await TBRecords.status();
       formHost.append(element("p", "info-strip", "Storage: " + status.mode + " · Encryption: " + (status.encrypted ? "enabled" : "not enabled") + " · Sync: " + (status.syncEnabled ? "enabled" : "off")));
-      formHost.append(element("p", "muted", "The database is local to this browser/device. Clearing browser data or losing the device may permanently remove records until encrypted backup and restore are implemented."));
+      formHost.append(element("p", "muted", "The database is local to this browser/device. Clearing browser data or losing the device may permanently remove records. Experimental encrypted backups are available for testing but are not yet a verified recovery solution."));
     } catch (error) {
       formHost.append(element("p", "error-text", error.message));
     }
