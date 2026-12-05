@@ -96,12 +96,7 @@
       "purpose_limitation": "education_access_planning",
       "access_class": "research_restricted",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
@@ -1608,12 +1603,7 @@
       "purpose_limitation": "education_access_planning",
       "access_class": "research_restricted",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
