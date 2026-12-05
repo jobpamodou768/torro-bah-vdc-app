@@ -211,3 +211,12 @@ PRJ-IMP-20 contains three child prompts requiring structured object values: base
 Twelve items across REL-INS-04, EDU-LIT-05, AGR-LIV-07 and DIS-INC-09 retain unresolved response types. They are now explicitly marked `requires_content_review` and non-renderable. No unsupported type was silently guessed or activated.
 
 The recursive inventory remains 714 records: 426 registry items and 288 child prompts. The current response-type structure comprises 241 non-answer rows and 473 answerable records, of which 12 unresolved items and 3 structured-value extensions are blocked from rendering/collection.
+
+
+## 13. Answer-state and authority-state separation — 5 December 2026
+
+The original instrument-level answer-state lists mixed question answers with lifecycle, evidence, data-quality and sharing-authority values. The schemas now expose only the six canonical question-answer states in top-level `answer_states` and item-level `answer_states_allowed`. The original instrument lists are preserved in `source_answer_states_legacy`.
+
+The source values have been separated into their appropriate dimensions: `not_assessed` to evidence, `not_authorised_to_share` to sharing authority, `missing_collection_error` and `not_recorded` to data quality, and `withdrawn` to interview lifecycle. Item-level reclassification metadata records the destination, and the shared policy keeps all dimensions distinct. A regression test now checks every item-level reclassification destination.
+
+The audit counted 140 `not_assessed`, 83 `not_authorised_to_share`, 158 `missing_collection_error`, 11 `not_recorded` and 61 `withdrawn` item-level occurrences. These are schema-state occurrences, not respondent counts or fieldwork records.
