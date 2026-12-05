@@ -420,3 +420,10 @@ The existing strict comparison gate remains a conservative screening check only.
 - No existing contract, governance decision, database object or application behaviour was changed.
 
 **Review result: ALIGNMENT INCOMPLETE — DESIGN RECONCILIATION REQUIRED BEFORE SQL AUTHORING.**
+
+
+## 11. Consolidated migration gate register reference (5 December 2026)
+
+The detailed operational closure checklist is now consolidated in section 13 of `docs/research-external-statistics-migration-preflight-review.md`. It maps governance decisions GOV-01–GOV-12, physical schema contracts CR-01–CR-16, security/RPC controls, test/environment readiness, evidence custody, recovery and implementation authorisation to explicit closure evidence and current statuses.
+
+This cross-contract review remains the source for technical findings CR-01–CR-16; the migration preflight is the source for the combined gate-by-gate readiness decision. No cross-contract finding is closed merely by inclusion in the checklist. **Migration readiness remains NOT READY.**
