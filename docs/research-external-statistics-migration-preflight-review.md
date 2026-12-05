@@ -343,3 +343,86 @@ Do not proceed to executable SQL authoring or migration until:
 This recheck did not execute SQL, run tests, alter a database, create a permission, modify a role, change a hosted Supabase project, deploy, or merge PR #14.
 
 **Preflight remains NOT READY FOR MIGRATION.**
+
+
+## 13. Consolidated final migration-readiness checklist (5 December 2026)
+
+This is the single operational checklist for deciding whether the proposed shared catalogue and tenant external-statistics extensions may advance to executable migration design. It consolidates the preflight, cross-contract review, governance register, relationship reconciliation, hybrid RLS review and geography evidence execution gates. It does not supersede the detailed source contracts.
+
+**Current decision: NOT READY — DO NOT AUTHOR OR APPLY MIGRATION SQL.**  
+A gate is closed only when its required evidence exists, the competent authority has approved it where required, and an independent reviewer has verified it. A draft, recommendation, passing test of a different scope, or verbal preference does not close a gate.
+
+### A. Governance authority and policy gates
+
+| Gate | Required closure evidence | Current status |
+|---|---|---|
+| A-01 Shared catalogue accountability (GOV-01) | Adopted charter naming the accountable platform-wide authority, mandate, membership, quorum, conflicts, appeals and continuity | OPEN — authority not evidenced |
+| A-02 Catalogue stewardship (GOV-02) | Approved proposer/verifier/reviewer/approver/publisher/correction/withdrawal matrix and transition authority | OPEN — no global write authority |
+| A-03 Catalogue read policy (GOV-03) | Approved state-to-audience matrix, privacy review and anonymous/authenticated access decision | OPEN — retain authenticated-only; no new grants |
+| A-04 Rights and reuse (GOV-04) | Action-specific rights matrix and evidence for acquire/store/transform/display/analyse/export/redistribute; attribution and withdrawal rules | OPEN — do not assume redistribution rights |
+| A-05 Geography authority and edition (GOV-05) | Competent authority, exact system/edition, country/use scope, code/hierarchy/effective-date rules, correction history and signed decision record | OPEN — no authority or edition approved |
+| A-06 Canonical indicator policy (GOV-06) | Approved identity/version criteria, mapping evidence, independent verification and explicit no-match outcome | OPEN — no automatic mapping |
+| A-07 Estimate metadata (GOV-07) | Versioned estimate-type applicability matrix for denominator, sampling, weighting, uncertainty, suppression, precision and missingness | OPEN — unknown values remain unknown |
+| A-08 VDC access policy (GOV-08) | Torro Bah capability matrix for private notes, drafts, observations, comparisons, exports and audit history; approved role mapping | OPEN — no role/permission changes |
+| A-09 Comparison use (GOV-09) | Separation between technical eligibility, independent review, persistence and formal VDC approval/use | OPEN — comparison remains screening only |
+| A-10 Correction and withdrawal (GOV-10) | Immutable release/source correction, supersession, withdrawal, historical citation and downstream impact policy | OPEN — no destructive overwrite |
+| A-11 Shared/tenant lifecycle boundary (GOV-11) | Independent state machines, notification and VDC re-review contract; no automatic transfer of approval | OPEN |
+| A-12 Audit and retention (GOV-12) | Separate shared and tenant audit classes, retention schedule, legal hold, access, backup expiry and disposal rules | OPEN |
+
+### B. Physical schema and cross-contract freeze gates
+
+| Gate | Required closure evidence | Current status |
+|---|---|---|
+| B-01 Canonical inventory | One approved table inventory and ownership matrix; resolve whether GOV-05 selects the 17-table or 18-table geography model | OPEN — 17-table proposal only; Option B would make 18 |
+| B-02 Primary-key convention (CR-01) | One PK/FK map for all shared identities and versions; reconcile publisher/release and indicator domain-specific keys with the proposed all-`id` convention | OPEN — recommendation is not approval |
+| B-03 Exact-version FK integrity (CR-02/03) | Complete parent/version composite keys, all child target columns, family/edition discriminators and RESTRICT/NO ACTION rules | OPEN — relationship inventory is a proposal |
+| B-04 Geography exact-edition model (CR-04/05) | Formal Option A/B/C decision; exact same-edition observation and hierarchy FKs; both-null-or-both-present mapping semantics | OPEN — depends on GOV-05 |
+| B-05 Population and methodology integration (CR-06) | Frozen field types, parent/version references, applicability/missingness, estimate-type distinction and numerator/denominator compatibility | OPEN |
+| B-06 Lifecycle state machines (CR-07/14/15) | Per-entity identity standing, version workflow, release state, transition evidence, historical-use and correction-lineage matrices | OPEN |
+| B-07 Effective-date semantics (CR-08) | Per-domain interval inclusivity, null endpoints, overlap, retroactive correction and approval/effective-date rules | OPEN |
+| B-08 Shared audit mechanism (CR-09/15) | Approved architecture for global catalogue events, trusted actor/service identity, append-only enforcement, transactional coupling, access, retention and recovery | OPEN — no shared ledger in reviewed drafts |
+| B-09 Source and observation provenance (CR-10) | Frozen source metadata version/snapshot strategy; immutable observation-level release/citation snapshot; source facts kept separate from canonical links and private decisions | OPEN — proposed fields not implemented |
+| B-10 Comparison persistence (CR-11) | Exact observation revision identity, exact catalogue version references, rule-set authority/version, two-item atomicity, decision snapshots and persistence permissions | OPEN — relationship design proposed; final revision/rule-set contract not frozen |
+| B-11 Statistical and unit semantics (CR-12/13) | Estimate type separated from methodology; numerator/denominator and measure bridge; dimension-safe unit relationships | OPEN |
+| B-12 Field mapping and schema dictionary (CR-16) | Reconciled dictionary of every column/type/nullability/PK/unique/FK/check/index/transition/owner/RLS/grant/RPC/test reference | OPEN |
+| B-13 Delete and historical preservation | Independently reviewed RESTRICT/NO ACTION and immutability rules for source, release, observation revisions, comparisons and audit evidence | OPEN |
+
+### C. Security, test and operational gates
+
+| Gate | Required closure evidence | Current status |
+|---|---|---|
+| C-01 Shared/tenant RLS and grants | Complete object-by-object matrix for tables, views, materialized views, functions, sequences, Storage, Realtime and exports; independent review | PARTIAL — target principles documented; future objects not implemented |
+| C-02 RPC contract | Complete function inventory, trusted actor derivation, permission checks, search_path, locking, error semantics and grant review | PARTIAL — current draft RPCs tested; future catalogue/comparison RPCs not implemented |
+| C-03 New-schema test suite | Disposable PostgreSQL and real local Auth/JWT/PostgREST tests for every future table, FK, lifecycle, provenance, RLS and negative access path | NOT WRITTEN/NOT EXECUTED for proposed future objects |
+| C-04 Geography archive acceptance | Approved environment and execution authority; execute the 30 mapped acceptance cases with evidence and independent review | 0/30 executed; all blocked |
+| C-05 Build and environment identity | Frozen application commit, schema/config/dependency/tool versions and isolated disposable environment/reset proof | NOT APPROVED for the proposed archive test programme |
+| C-06 Synthetic identities and fixtures | Approved least-privilege test identities, tenant A/B fixture manifest and reviewed fictional fixtures | Recipes/mappings exist; fixture files and identities not prepared |
+| C-07 Evidence handling | Approved evidence repository, access, classification, redaction and retention | NOT APPROVED |
+| C-08 Test accountability | Named operator, independent reviewer, defect owner and authorising authority | NOT ASSIGNED |
+| C-09 Backup and restore | Recoverable backup plus successful isolated restore, integrity and access verification | NOT PREPARED for the proposed migration |
+| C-10 Explicit implementation approval | Written approval of exact schema revision, scope, migration window, rollback and responsible operators | NOT AUTHORISED |
+
+### D. Existing evidence — scope must not be overstated
+
+1. The current external-statistics register, lifecycle and comparison drafts have been executed in disposable PostgreSQL and local Supabase test environments. The latest successful workflow checked for this review is run `47410428666`, on code commit `76998bb9d45e0b9dd8aa2ee64f714f5779d09937`: static security checks, PostgreSQL runtime checks and local Supabase Auth/RLS integration all completed successfully. The Auth/RLS job log reports 39 tests, 39 passed, 0 failed. This is evidence for that exact code commit and existing draft scope only.
+2. This does not validate the proposed 12 shared catalogue tables, the two comparison-history tables, the future shared audit mechanism, the immutable release snapshot, or the full future schema/RLS/RPC matrix.
+3. The geography archive acceptance specification maps 30 cases and 21 synthetic fixture recipes, but 0/30 cases have been executed. This is a separate programme and must not be conflated with the existing 39-test integration run.
+4. The three external-statistics SQL drafts physically create 3 of the proposed 17 target tables (17.6% of that proposed inventory). The other 14 target tables are not implemented in those drafts. This is a table-inventory measure, not an overall project completion percentage.
+5. The successful tests are synthetic and local. They do not authorise hosted Supabase access, real-data ingestion, permissions changes, migration, deployment or PR merge.
+
+### E. Mandatory sequence after this checklist
+
+1. Obtain and record the authorised GOV-01 platform governance decision and separate evidence of Torro Bah's authority for tenant-specific decisions.
+2. Resolve the remaining GOV-02 through GOV-12 decisions in their dependency order; GOV-05 must determine the geography model before the table inventory is frozen.
+3. Obtain technical-owner approval of the PK/FK map, lifecycle/date contracts, shared audit architecture, immutable source/observation provenance and comparison revision/rule-set contract.
+4. Publish one reconciled schema dictionary and update the blueprint, field mapping, RLS review, RPC matrix and preflight together.
+5. Write new disposable PostgreSQL and local Supabase Auth/RLS tests for the complete proposed schema; independently review the tests and negative cases.
+6. Complete the approved test-environment, fixture, evidence, accountability and restore gates. Execute the 30 geography archive cases only under a separately authorised test plan.
+7. Prepare a new migration proposal with backup/restore evidence, additive rollout, backfill validation, rollback/forward-recovery and monitoring.
+8. Obtain explicit implementation approval before any database change. Hosted Supabase, deployment and PR merge each remain separate approval actions.
+
+### F. Stop rule and current decision
+
+If any required authority, key relationship, historical provenance, permission boundary, rights condition, test evidence or recovery control is unknown, record it as OPEN/UNKNOWN and stop at that gate. Do not replace missing evidence with a default, guessed mapping, permissive grant, invented value or verbal assumption.
+
+**Final checklist result: 0 governance decisions closed in this review; critical schema contracts remain open; 30/30 geography archive cases remain unexecuted; migration readiness NOT READY.** This checklist is a controlled planning artifact, not an approval, executable migration, deployment instruction or change to the 17-table proposal.
