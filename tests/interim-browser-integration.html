@@ -144,7 +144,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       await reject(TBRecords.restoreSnapshot(duplicateSnapshot), "duplicate IDs in restore file are rejected", /duplicate/);
 
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
-      assert(preview.totalRecords === 1, "backup can be previewed again before restore");
+      assert(preview.totalRecords === 3, "backup can be previewed again before restore, including audit history");
       const restored = await TBBackup.restoreEncryptedBackup(encrypted, passphrase);
       assert(restored.restoredRecords === 3, "restore into empty database succeeds, including two audit events");
       const records = await TBRecords.listRecords("meetings");
