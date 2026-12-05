@@ -196,3 +196,18 @@ The readiness gate register remains the operational checklist for any future tes
 ## 10. Change history
 
 - 5 December 2026: prepared GOV-01–GOV-12 closure matrix, authority separation, evidence requirements, dependency sequence, decision-paper template, status vocabulary and stop conditions. No decisions submitted or approved.
+
+
+## 10. Additional closure gate — shared catalogue audit and immutable source provenance (5 December 2026)
+
+A branch-level static inspection of the current external-statistics SQL drafts confirms that the tenant event ledger and study-management event ledger do not provide shared-catalogue curation audit. The shared publisher/release/indicator/unit/geography/population/methodology audit mechanism remains unspecified and unimplemented in the reviewed drafts.
+
+The same inspection confirms that the source metadata RPC updates the tenant source row in place and records before/after values, while the proposed exact publication-release reference and immutable extraction snapshot are not yet present in the reviewed external-statistics SQL. Before GOV-10/GOV-11 and the technical schema can close, the decision package must specify how source metadata revisions, release corrections, withdrawals, historical observation snapshots and VDC re-review notices interact without rewriting historical evidence.
+
+Add the following evidence to the relevant decision packages:
+- **GOV-01/GOV-02:** named accountable platform-wide authority and approved shared-catalogue curator/audit responsibility matrix.
+- **GOV-10/GOV-11:** immutable source/release versioning, exact observation-level release snapshot, correction/withdrawal events, affected-tenant notification and re-review rules.
+- **GOV-12:** separate shared-catalogue and tenant audit record classes, actor provenance, read access, retention, legal hold, backup expiry and disposal policy.
+- **Technical architecture gate:** approved choice of shared audit mechanism and enforceable source metadata version/snapshot strategy; do not infer an extra table or reuse tenant events without explicit approval.
+
+These additions do not close any GOV decision. They sharpen the evidence required for closure. All GOV-01–GOV-12 remain OPEN until the relevant authorised decision records and supporting evidence exist. No SQL or migration is authorised by this plan.
