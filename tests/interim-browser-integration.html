@@ -177,6 +177,13 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
 
       const audit = await TBRecords.listAuditEvents();
       assert(audit.filter(item => item.recordId === record.id).length === 2, "create and update audit events are recorded");
+      const history = await TBRecords.listRecordHistory("meetings", record.id);
+      assert(history.length === 2 && history[0].action === "record_created" && history[1].action === "record_updated", "record history returns creation and edit events in chronological order");
+      assert(history[1].changedFields.includes("notes"), "record history identifies changed field names without exposing field values");
+      const unrelatedHistory = await TBRecords.listRecordHistory("members", record.id);
+      assert(unrelatedHistory.length === 0, "record history is isolated by register and record ID");
+      await reject(TBRecords.listRecordHistory("auditEvents", record.id), "protected audit store cannot be queried as a record register", /Unsupported or protected/);
+      await reject(TBRecords.listRecordHistory("meetings", ""), "record history rejects a blank record ID", /valid record ID/);
 
       const encrypted = await TBBackup.createEncryptedBackup(passphrase);
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
@@ -187,6 +194,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       await reject(TBBackup.previewEncryptedBackup(JSON.stringify(altered), passphrase), "tampered encrypted backup is rejected");
 
       sessionStorage.setItem(backupKey, encrypted);
+      sessionStorage.setItem("tb-browser-test-record-id", record.id);
       sessionStorage.setItem(phaseKey, "restore");
       const db = await TBRecords.open();
       db.close();
@@ -291,6 +299,8 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       assert(preview.totalRecords === 3, "backup can be previewed again before restore, including audit history");
       const restored = await TBBackup.restoreEncryptedBackup(encrypted, passphrase);
       assert(restored.restoredRecords === 3, "restore into empty database succeeds, including two audit events");
+      const restoredHistory = await TBRecords.listRecordHistory("meetings", sessionStorage.getItem("tb-browser-test-record-id") || "");
+      assert(restoredHistory.length === 2, "record history remains available after encrypted backup restoration");
       const records = await TBRecords.listRecords("meetings");
       assert(records.length === 1 && records[0].notes === "Synthetic edit passed", "restored record retains its saved edit");
       const nextRecord = await TBRecords.addRecord("meetings", {
@@ -312,6 +322,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       await deleteTestDatabase();
       sessionStorage.removeItem(phaseKey);
       sessionStorage.removeItem(backupKey);
+      sessionStorage.removeItem("tb-browser-test-record-id");
       state.textContent = "Browser integration tests finished: " + passed + " passed, " + failed + " failed. Disposable test database removed.";
       return;
     }
