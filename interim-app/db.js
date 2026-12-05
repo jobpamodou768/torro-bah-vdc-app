@@ -276,6 +276,26 @@
         }
       }
     }
+    // Audit history is operational metadata, not proof of identity or tamper resistance.
+    // Still reject malformed or unsupported audit entries at the restore boundary.
+    const allowedAuditStores = new Set(STORES.filter(name => !["auditEvents","syncQueue","appMeta"].includes(name)));
+    for (const event of snapshot.stores.auditEvents) {
+      if (!event || typeof event !== "object" || typeof event.id !== "string" || !event.id ||
+          !["record_created","record_updated"].includes(event.action) ||
+          typeof event.store !== "string" || !allowedAuditStores.has(event.store) ||
+          typeof event.recordId !== "string" || !event.recordId ||
+          typeof event.occurredAt !== "string" || !Number.isFinite(Date.parse(event.occurredAt)) ||
+          event.localOnly !== true) {
+        throw new Error("Backup contains a malformed or unsupported audit event.");
+      }
+      if (event.action === "record_updated" &&
+          (!Array.isArray(event.changedFields) || event.changedFields.some(field => typeof field !== "string" || !field))) {
+        throw new Error("Backup contains an invalid audit changed-fields list.");
+      }
+      if (event.reference !== undefined && typeof event.reference !== "string") {
+        throw new Error("Backup contains an invalid audit reference.");
+      }
+    }
     validateSnapshotLinks(snapshot.stores);
     const db = await openDatabase();
     const tx = db.transaction(STORES, "readwrite");
