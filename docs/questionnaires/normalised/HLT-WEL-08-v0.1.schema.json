@@ -1430,7 +1430,9 @@
       "HLT-01.a"
     ],
     "candidate_authority_gate_source_ids": [],
-    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation"
+    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation",
+    "sharing_authority_states": [],
+    "sharing_authority_state_source": "not_used_in_source"
   },
   "answer_state_policy": {
     "question_answer_states": [
@@ -1492,7 +1494,8 @@
       "logic_eligibility_states": "shared_contract_default",
       "evidence_states": "shared_contract_default_pending_instrument_review",
       "data_quality_states": "shared_contract_default"
-    }
+    },
+    "reclassified_source_states": []
   },
   "logic_rules_status": {
     "execution_enabled": false,
@@ -1502,5 +1505,13 @@
     "reference_audit_status": "source_item_references_checked_no_unresolved_item_ids",
     "unresolved_source_item_references": [],
     "reason": "Draft rule objects have not yet been normalised against the approved canonical operator set, dependency graph and server-side execution contract."
-  }
+  },
+  "source_answer_states_legacy": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ]
 }
