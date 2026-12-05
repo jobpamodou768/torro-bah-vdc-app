@@ -67,6 +67,9 @@
   async function addRecord(storeName, input) {
     requireStore(storeName);
     if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("A record object is required.");
+    if (!globalThis.TBValidation) throw new Error("Record validation is not loaded. Reload the app and try again.");
+    const validationErrors = globalThis.TBValidation.validate(storeName, input, false);
+    if (validationErrors.length) throw new Error(validationErrors.join(" "));
     const db = await openDatabase();
     const tx = db.transaction([storeName, "auditEvents"], "readwrite");
     const now = new Date().toISOString();
@@ -108,6 +111,9 @@
       if (FINANCE_LOCKED.has(current.status)) { tx.abort(); throw new Error("This financial record is locked. Use a traceable correction or reversal workflow."); }
     }
     const updated = { ...current, ...changes, updatedAt: new Date().toISOString() };
+    if (!globalThis.TBValidation) { tx.abort(); throw new Error("Record validation is not loaded. Reload the app and try again."); }
+    const validationErrors = globalThis.TBValidation.validate(storeName, updated, false);
+    if (validationErrors.length) { tx.abort(); throw new Error(validationErrors.join(" ")); }
     store.put(updated);
     tx.objectStore("auditEvents").add({
       id: newId(), action: "record_updated", store: storeName, recordId: id,
