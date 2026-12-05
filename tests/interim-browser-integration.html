@@ -265,6 +265,12 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       assert(!encrypted.includes("SYNTHETIC BROWSER TEST") && !encrypted.includes("Synthetic edit passed") && !encrypted.includes("No actual file supplied"), "encrypted backup envelope does not expose synthetic record titles or narrative fields as plaintext");
       assert(!JSON.stringify(preview).includes("SYNTHETIC BROWSER TEST") && !JSON.stringify(preview).includes("Synthetic edit passed"), "backup preview exposes aggregate counts, not record field values");
       await reject(TBBackup.previewEncryptedBackup(encrypted, "incorrect synthetic passphrase"), "wrong backup passphrase is rejected");
+      const invalidExportDate = emptySnapshot();
+      invalidExportDate.exportedAt = "not-a-date";
+      await reject(TBRecords.restoreSnapshot(invalidExportDate), "restore rejects invalid encrypted snapshot export date", /export date or database version metadata is invalid/);
+      const invalidDatabaseVersion = emptySnapshot();
+      invalidDatabaseVersion.databaseVersion = 0;
+      await reject(TBRecords.restoreSnapshot(invalidDatabaseVersion), "restore rejects invalid snapshot database version", /export date or database version metadata is invalid/);
       const legacyWithoutIdentity = emptySnapshot();
       delete legacyWithoutIdentity.vdcIdentity;
       await reject(TBRecords.restoreSnapshot(legacyWithoutIdentity), "restore blocks a legacy backup with no VDC identity", /verified Torro Bah VDC identity/);
