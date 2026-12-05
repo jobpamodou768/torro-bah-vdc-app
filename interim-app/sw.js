@@ -1,4 +1,4 @@
-const CACHE_NAME = "torro-bah-interim-shell-v3";
+const CACHE_NAME = "torro-bah-interim-shell-v4";
 const APP_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./schemas.js", "./db.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
