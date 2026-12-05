@@ -96,3 +96,5 @@ footer p{margin:4px 0}
   .report-table{font-size:9pt}
   .report-table th,.report-table td{padding:5px 7px}
 }
+
+.warning-strip{padding:11px 13px;border:1px solid #b7791f;border-radius:9px;background:#fff8e8;color:#6f4b12;font-size:.84rem;line-height:1.45}
