@@ -391,6 +391,13 @@ test("external statistics RLS isolates source, observation and event rows betwee
   const bOwnSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcB, { token: userB.token });
   assert.equal(bOwnSource.status, 200);
   assert.deepEqual((await bOwnSource.json()).map(row => row.id), ["9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b"]);
+  const aSourceAsB = await rest("research_external_sources?select=id&vdc_id=eq." + vdcA, { token: userB.token });
+  assert.equal(aSourceAsB.status, 200);
+  assert.deepEqual(await aSourceAsB.json(), [], "VDC B manager must not read VDC A sources");
+  const allSourcesAsB = await rest("research_external_sources?select=id", { token: userB.token });
+  assert.equal(allSourcesAsB.status, 200);
+  assert.deepEqual((await allSourcesAsB.json()).map(row => row.id), ["9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b"],
+    "Unfiltered source reads must still be restricted to the caller's VDC");
 
   const aObservation = await rest("research_external_observations?select=id&vdc_id=eq." + vdcA, { token: userA.token });
   const bObservation = await rest("research_external_observations?select=id&vdc_id=eq." + vdcB, { token: userA.token });
@@ -402,6 +409,13 @@ test("external statistics RLS isolates source, observation and event rows betwee
   const bOwnObservation = await rest("research_external_observations?select=id&vdc_id=eq." + vdcB, { token: userB.token });
   assert.equal(bOwnObservation.status, 200);
   assert.deepEqual((await bOwnObservation.json()).map(row => row.id), ["8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b"]);
+  const aObservationAsB = await rest("research_external_observations?select=id&vdc_id=eq." + vdcA, { token: userB.token });
+  assert.equal(aObservationAsB.status, 200);
+  assert.deepEqual(await aObservationAsB.json(), [], "VDC B manager must not read VDC A observations");
+  const allObservationsAsB = await rest("research_external_observations?select=id", { token: userB.token });
+  assert.equal(allObservationsAsB.status, 200);
+  assert.deepEqual((await allObservationsAsB.json()).map(row => row.id), ["8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b"],
+    "Unfiltered observation reads must still be restricted to the caller's VDC");
 
   const aEvents = await rest("research_external_statistics_events?select=id&vdc_id=eq." + vdcA, { token: userA.token });
   const bEvents = await rest("research_external_statistics_events?select=id&vdc_id=eq." + vdcB, { token: userA.token });
@@ -409,6 +423,13 @@ test("external statistics RLS isolates source, observation and event rows betwee
   assert.equal(bEvents.status, 200);
   assert.equal((await aEvents.json()).length, 1);
   assert.deepEqual(await bEvents.json(), []);
+  const aEventsAsB = await rest("research_external_statistics_events?select=id&vdc_id=eq." + vdcA, { token: userB.token });
+  assert.equal(aEventsAsB.status, 200);
+  assert.deepEqual(await aEventsAsB.json(), [], "VDC B manager must not read VDC A audit events");
+  const allEventsAsB = await rest("research_external_statistics_events?select=id", { token: userB.token });
+  assert.equal(allEventsAsB.status, 200);
+  assert.equal((await allEventsAsB.json()).length, 1,
+    "Unfiltered event reads must expose only the caller's VDC audit events");
 });
 
 test("external statistics tables reject direct authenticated writes", async () => {
