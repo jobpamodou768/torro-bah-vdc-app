@@ -232,3 +232,10 @@ The cross-instrument regression suite now extracts item identifiers from both st
 Every instrument schema now explicitly sets `rendering_enabled: false`, `fieldwork_authorised: false` and `collection_authorised: false`. All 714 top-level and child-prompt records carry the same non-renderable status pending formal VDC approval and fieldwork authorisation. This prevents a draft item from being treated as ready for display merely because its response type or options are structurally valid.
 
 The shared contract and cross-instrument regression tests now enforce the schema-level and item-level rendering blocks. These flags must only be changed after a documented VDC decision for the exact instrument version and completion of the applicable security, privacy, role, fieldwork and disclosure gates.
+
+
+## 16. Validation execution lock — 5 December 2026
+
+All 20 schemas now expose `validation_rules_status` with both `execution_enabled: false` and `server_side_enforcement_enabled: false`. The current set contains 260 validation statements or legacy validation mappings. They remain draft requirements, not executable validators.
+
+Before any use, these requirements must be converted into canonical field-level type/range/option/conditional rules, stable non-sensitive error codes, version checks and authoritative server-side validation. The shared contract and regression test enforce that no draft validator can be treated as active.
