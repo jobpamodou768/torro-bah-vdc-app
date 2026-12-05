@@ -103,7 +103,7 @@
     requireStore(storeName);
     if (!changes || typeof changes !== "object" || Array.isArray(changes)) throw new Error("A changes object is required.");
     if (["id","createdAt","updatedAt","status","localOnly","vdcId","reference"].some((key) => Object.prototype.hasOwnProperty.call(changes, key))) {
-      throw new Error("Identity, creation time, status and storage flags cannot be changed through this operation.");
+      throw new Error("Identity, timestamps, status, VDC ownership and storage metadata cannot be changed through this operation.");
     }
     const db = await openDatabase();
     const tx = db.transaction([storeName, "auditEvents"], "readwrite");
