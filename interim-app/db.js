@@ -102,7 +102,7 @@
   async function updateDraft(storeName, id, changes) {
     requireStore(storeName);
     if (!changes || typeof changes !== "object" || Array.isArray(changes)) throw new Error("A changes object is required.");
-    if ("id" in changes || "createdAt" in changes || "status" in changes || "localOnly" in changes) {
+    if (["id","createdAt","updatedAt","status","localOnly","vdcId","reference"].some((key) => Object.prototype.hasOwnProperty.call(changes, key))) {
       throw new Error("Identity, creation time, status and storage flags cannot be changed through this operation.");
     }
     const db = await openDatabase();
@@ -115,7 +115,9 @@
     }
     const updated = { ...current, ...changes, updatedAt: new Date().toISOString() };
     if (!globalThis.TBValidation) { tx.abort(); throw new Error("Record validation is not loaded. Reload the app and try again."); }
-    const validationErrors = globalThis.TBValidation.validate(storeName, updated, false);
+    const businessData = { ...updated };
+    for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference"]) delete businessData[key];
+    const validationErrors = globalThis.TBValidation.validate(storeName, businessData, false);
     if (validationErrors.length) { tx.abort(); throw new Error(validationErrors.join(" ")); }
     store.put(updated);
     tx.objectStore("auditEvents").add({
