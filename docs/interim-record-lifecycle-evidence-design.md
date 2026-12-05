@@ -1,0 +1,130 @@
+# Interim record lifecycle and evidence-management design
+
+Review date: 2026-12-05
+Target branch: `interim/torro-bah-record-keeping-app`
+
+## 1. Current implementation — verified from source
+
+The current preview has a deliberately small lifecycle:
+
+- A record is created with system-managed `status: "draft"`.
+- The record receives a generated register reference, ID, creation/update timestamps and local-only marker.
+- A draft can be edited through the controlled update API.
+- Each create/update writes a local audit event in the same IndexedDB transaction.
+- The update API refuses edits when the current internal status is not `draft`.
+- There is no public delete, submit, review, approve, return, close, archive or correction API.
+- Finance registers remain locked.
+- Documents are metadata-only; there is no file upload, file storage, file integrity check or document access-control layer.
+
+This is a draft-record foundation, not a formal approval workflow. Fields such as minutes `approvalStatus`, project `projectStatus`, meeting `meetingStatus` and resolution `resolutionStatus` are user-entered register data. They do not trigger or prove an authenticated decision. In particular, a minutes field containing the word `approved` is not a verified approval.
+
+## 2. Recommended lifecycle — future implementation
+
+Use a separate lifecycle history rather than overloading the existing internal `status` field.
+
+Proposed lifecycle states:
+
+1. **Draft** — editable working record; not an official submission.
+2. **Submitted** — a named submitter has requested review; content becomes immutable.
+3. **Under review** — assigned reviewer has acknowledged review.
+4. **Returned for correction** — reviewer records a reason; the original submission remains preserved.
+5. **Approved** — authorised decision-maker records the decision, date and scope.
+6. **Completed / closed** — operational work is finished where the register type supports completion.
+7. **Superseded / rescinded** — a later formal decision replaces or withdraws a prior record; original remains visible.
+
+Not every register needs every state. For example, a visitor log may only need draft and finalised, while minutes and resolutions need a formal review trail. Workflow profiles must be register-specific and documented.
+
+### Separation of meanings
+
+- Keep system storage state separate from business status and lifecycle state.
+- A meeting may be scheduled, held, postponed or cancelled independently of whether its minutes are submitted or approved.
+- A project may be planned or in progress independently of whether a progress report is reviewed.
+- A resolution may be adopted, in progress or completed, but its adoption must be supported by a linked meeting/minutes record and an explicit decision event.
+- Never infer approval from a free-text name, date or status field.
+
+## 3. Proposed event-history model
+
+Before implementation, introduce a versioned, append-only lifecycle event store (proposed name: `recordLifecycleEvents`) with fields:
+
+- event ID and generated event reference
+- target register name and target record ID/reference
+- event type and from/to lifecycle state
+- event date/time
+- actor display name and claimed role
+- reviewer/decision-maker name and claimed role, when applicable
+- decision reason or return/correction instructions
+- linked evidence/document record IDs
+- event schema version
+
+Events must be written transactionally with the state transition. The application should derive the current lifecycle state from the validated event history, or maintain a cached state that is checked against the event stream. It must reject invalid transitions, repeated approval, self-review where separation is required, and missing decision reasons for return/rejection.
+
+**Important limitation:** until authenticated individual accounts and server-side authorisation exist, actor names and roles entered on this local-only device are claims, not verified identities. The local event history is not tamper-proof. The interim app must not describe this as secure electronic approval or a legally authenticated signature.
+
+## 4. Supporting evidence model
+
+Keep document metadata separate from actual file bytes. A future evidence link should contain:
+
+- evidence/document record ID and reference
+- target record ID/reference
+- evidence purpose/type (for example: signed minutes, attendance sheet, receipt, quotation, photograph, completion certificate)
+- document date and source/issuer where relevant
+- confidentiality classification
+- whether the evidence is required, supplied, reviewed or missing
+- reviewer note and review date, if evidence review is implemented
+
+The current app only stores document metadata. A file name is not proof that a file exists, is authentic, is complete or can be opened. Do not offer a fake upload control or mark evidence as verified until private file storage, file-size/type limits, malware handling, access controls, integrity hashes and backup/restore behavior are designed and tested.
+
+Evidence rules should be conditional by record type. Do not force every record to have an attachment. Where evidence is expected but absent, show **Not supplied / not recorded**, never invent a document or infer that evidence exists.
+
+## 5. Correction and supersession rules
+
+- Never silently overwrite a submitted, reviewed, approved or completed record.
+- Draft corrections may use the existing draft-edit path, which records changed field names.
+- For a submitted or approved record, create a linked correction proposal containing original record ID/reference, reason, proposed change, supporting evidence and date.
+- Review the correction independently.
+- On approval, preserve the original and append a supersession/correction event linking both records.
+- Never delete the original record or its history through ordinary UI.
+- A correction does not automatically reverse a financial transaction; financial correction/reversal remains a separate controlled workflow and is outside the interim preview.
+
+## 6. Proposed transition controls
+
+| Transition | Minimum checks |
+|---|---|
+| Draft → Submitted | Required fields valid; reference exists; submitter identified; record and evidence list frozen |
+| Submitted → Under review | Reviewer assigned; reviewer not the submitter where independent review is required |
+| Under review → Returned | Reason and requested corrections required |
+| Under review → Approved | authorised decision-maker; decision date; evidence requirements satisfied; no self-approval |
+| Approved → Completed | completion evidence/status appropriate to register |
+| Approved → Superseded / rescinded | separate decision event, reason and link to replacement/withdrawal decision |
+
+The above are design requirements only. No transition is currently implemented.
+
+## 7. Permissions required before real-world use
+
+A production implementation must enforce permissions on the server, not only by hiding buttons:
+
+- Submitter can prepare and submit their assigned records, but cannot approve their own submission.
+- Secretary General can perform designated governance verification/review; this must not grant finance approval.
+- Chairperson or another formally delegated decision-maker can approve governance records within the authority granted.
+- Treasurer can prepare financial records but cannot verify or approve their own requests.
+- Auditor can inspect relevant records and event history without changing or approving them.
+- System administrator maintains the software and does not automatically gain governance or financial approval authority.
+
+All roles must be scoped to the correct VDC, with appointment history and revocation. The local preview cannot enforce these guarantees.
+
+## 8. Implementation sequence
+
+1. Confirm register-specific workflow profiles and authority matrix.
+2. Design lifecycle event schema and database version migration; migration must preserve all existing records and indexes.
+3. Add transition validation and transaction-level event writes.
+4. Add read-only lifecycle timeline and correction proposal workflow.
+5. Design evidence metadata and links; keep actual file storage disabled until security and backup design is complete.
+6. Add tests for allowed/blocked transitions, self-approval, missing reasons, tampering/malformed restore data, duplicate events, missing evidence and migration preservation.
+7. Run the full browser IndexedDB suite and backup/restore tests on a real secure-context origin.
+8. Only then consider an authenticated backend and real VDC data, subject to zero-cost verification and explicit user approval.
+
+## 9. Release decision
+
+**Do not enable official submissions, approvals, evidence uploads or real-data fieldwork in the interim preview yet.** The safe next deliverable is implementation of the local event model and read-only timeline, clearly labelled as a demonstration until authenticated server-side permissions are available.
+
+No paid services, new Supabase project, cloud storage, paid API or external subscription is required or authorised by this design.
