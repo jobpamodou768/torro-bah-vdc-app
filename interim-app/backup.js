@@ -6,6 +6,7 @@
   const FORMAT = "torro-bah-vdc-encrypted-backup";
   const VERSION = 1;
   const ITERATIONS = 600000;
+  const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
 
@@ -79,6 +80,7 @@
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const key = await deriveKey(passphrase, salt);
     const plaintext = encoder.encode(JSON.stringify(snapshot));
+    if (plaintext.byteLength > MAX_BACKUP_BYTES) throw new Error("Backup is larger than the 50 MB preview limit. Export a smaller set of records or split the archive.");
     const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
     return JSON.stringify({
       format: FORMAT,
@@ -95,6 +97,9 @@
   async function decryptBackup(serialized, passphrase) {
     requireCrypto();
     validatePassphrase(passphrase);
+    if (typeof serialized !== "string" || encoder.encode(serialized).byteLength > MAX_BACKUP_BYTES + 1024 * 1024) {
+      throw new Error("Backup file is too large or invalid. The maximum supported backup size is 50 MB.");
+    }
     let envelope;
     try { envelope = JSON.parse(serialized); } catch (_) { throw new Error("The selected backup file is not valid JSON."); }
     if (!envelope || envelope.format !== FORMAT || envelope.version !== VERSION ||
