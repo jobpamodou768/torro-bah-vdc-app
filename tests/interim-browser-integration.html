@@ -74,7 +74,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
   function emptySnapshot() {
     return {
       format: "torro-bah-vdc-local-backup", version: 1,
-      exportedAt: new Date().toISOString(), databaseVersion: 2,
+      exportedAt: new Date().toISOString(), databaseVersion: 3,
       stores: Object.fromEntries(TBRecords.stores.map(name => [name, []]))
     };
   }
@@ -88,9 +88,9 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       await deleteTestDatabase();
       await seedLegacyV1Database();
       const status = await TBRecords.status();
-      assert(status.version === 2, "legacy version 1 database upgrades to version 2", String(status.version));
+      assert(status.version === 3, "legacy version 1 database upgrades additively to version 3", String(status.version));
       assert(status.mode === "local-only" && status.encrypted === false && status.syncEnabled === false, "database reports local-only and unencrypted mode");
-      assert(status.stores.length === 30, "upgrade creates all 30 object stores", String(status.stores.length));
+      assert(status.stores.length === 31 && status.stores.includes("recordCorrections"), "upgrade creates all 31 object stores including correction proposals", String(status.stores.length));
       const upgradedDb = await TBRecords.open();
       const legacyTx = upgradedDb.transaction("members", "readonly");
       const legacyRecord = await new Promise((resolve, reject) => {
@@ -99,6 +99,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         request.onerror = () => reject(request.error);
       });
       assert(legacyRecord && legacyRecord.fullName === "Synthetic legacy member", "database upgrade preserves existing legacy records");
+      assert(status.stores.includes("recordCorrections"), "version 3 migration adds the correction register without removing existing registers");
       const memberIndexes = Array.from(upgradedDb.transaction("members", "readonly").objectStore("members").indexNames);
       assert(["vdcId","status","createdAt","updatedAt","reference"].every(name => memberIndexes.includes(name)), "upgrade repairs all expected member indexes", memberIndexes.join(", "));
       upgradedDb.close();
@@ -193,7 +194,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         proposedChanges: "Replace the venue text with the verified venue",
         supportingEvidenceNotes: "Synthetic evidence note only", preparedOn: "2026-12-05"
       });
-      assert(/^COR-2026-\\d{6}$/.test(proposal.reference), "correction proposal receives its own register reference", proposal.reference);
+      assert(/^COR-2026-\d{6}$/.test(proposal.reference), "correction proposal receives its own register reference", proposal.reference);
       const originalAfterProposal = await TBRecords.getRecord("meetings", record.id);
       assert(originalAfterProposal.notes === "Synthetic edit passed" && originalAfterProposal.venue === "Test venue", "creating a correction proposal leaves the original record unchanged");
       const proposals = await TBRecords.listRecords("recordCorrections");
@@ -212,7 +213,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
 
       const encrypted = await TBBackup.createEncryptedBackup(passphrase);
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
-      assert(preview.totalRecords === 4 && preview.counts.meetings === 1 && preview.counts.auditEvents === 2 && preview.counts.recordCorrections === 1, "encrypted backup preview includes the linked correction proposal");
+      assert(preview.totalRecords === 5 && preview.counts.meetings === 1 && preview.counts.auditEvents === 3 && preview.counts.recordCorrections === 1, "encrypted backup preview includes the linked correction proposal");
       await reject(TBBackup.previewEncryptedBackup(encrypted, "incorrect synthetic passphrase"), "wrong backup passphrase is rejected");
       const altered = JSON.parse(encrypted);
       altered.ciphertext = altered.ciphertext.slice(0, -4) + "AAAA";
@@ -321,9 +322,9 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       );
 
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
-      assert(preview.totalRecords === 4, "backup can be previewed again before restore, including audit and correction history");
+      assert(preview.totalRecords === 5, "backup can be previewed again before restore, including audit and correction history");
       const restored = await TBBackup.restoreEncryptedBackup(encrypted, passphrase);
-      assert(restored.restoredRecords === 4, "restore into empty database succeeds, including audit events and correction proposal");
+      assert(restored.restoredRecords === 5, "restore into empty database succeeds, including audit events and correction proposal");
       const restoredHistory = await TBRecords.listRecordHistory("meetings", sessionStorage.getItem("tb-browser-test-record-id") || "");
       assert(restoredHistory.length === 2, "record history remains available after encrypted backup restoration");
       const restoredProposals = await TBRecords.listRecords("recordCorrections");
