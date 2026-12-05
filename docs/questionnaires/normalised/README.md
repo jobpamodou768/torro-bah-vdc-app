@@ -18,7 +18,7 @@ Each instrument definition must contain:
 
 - `schema_version`, `instrument_id`, `instrument_version`, `source_document`, `source_registry_version`;
 - `status: "draft_schema_for_technical_review"`, `vdc_approval_status: "not_approved"`, `collection_authorised: false`, `fieldwork_authorised: false`, and `rendering_enabled: false`;
-- canonical `collection_units` (a non-empty array), `respondent_pathways`, `consent_and_authority`, `answer_state_policy`, `sections`, `items`, `logic_rules`, `logic_rules_status`, `validation_rules`, `privacy_controls`, `reporting_controls`, and `release_gates`;
+- canonical `collection_units` (a non-empty array), `respondent_pathways`, `consent_and_authority`, `answer_state_policy`, `sections`, `items`, `logic_rules`, `logic_rules_status`, `validation_rules`, `validation_rules_status`, `privacy_controls`, `reporting_controls`, and `release_gates`;
 - legacy `collection_unit` / `unit_of_collection` fields may be retained for traceability, but `collection_units` is the shared field used by cross-instrument tooling.
 - explicit schema provenance for each item: source ID, source label, source format, source section, and any child-field mapping.
 
@@ -93,7 +93,7 @@ Consent refusal is an interview-level stop condition: no substantive answer payl
 
 ## 7. Validation contract
 
-Validation must run on the server at submission and on the client for usability. Client validation is never a security boundary. Include:
+Validation must run on the server at submission and on the client for usability. Client validation is never a security boundary. Draft validation notes must carry `validation_rules_status.execution_enabled: false` and `server_side_enforcement_enabled: false` until their field-level constraints, option versions, stable error codes and server implementation have been reviewed and tested. Prose validation requirements are not executable validators. Include:
 
 - requiredness only when the item is eligible and visible;
 - option membership and option-list version;
