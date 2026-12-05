@@ -1771,5 +1771,8 @@
     "safeguarding_referral_process_required": true,
     "technical_security_review_required": true,
     "fieldwork_authorised": false
-  }
+  },
+  "collection_units": [
+    "Adult-reported household-level education summary; optional adult self-report only"
+  ]
 }
