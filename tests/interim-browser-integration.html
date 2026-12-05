@@ -299,6 +299,18 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       brokenLinkSnapshot.stores.agendaItems.push({
         id: "synthetic-broken-agenda-link", meetingId: "missing-synthetic-meeting", title: "Broken link"
       });
+      const brokenCorrectionSnapshot = emptySnapshot();
+      brokenCorrectionSnapshot.stores.recordCorrections.push({
+        id: "synthetic-broken-correction", targetStore: "meetings",
+        targetRecordId: "missing-original-meeting", targetReference: "MTG-2026-999999",
+        reason: "Synthetic invalid target", proposedChanges: "Synthetic proposed change",
+        preparedOn: "2026-12-05"
+      });
+      await reject(
+        TBRecords.restoreSnapshot(brokenCorrectionSnapshot),
+        "database restore rejects correction proposals with missing original records",
+        /does not match an original record/
+      );
       await reject(
         TBRecords.restoreSnapshot(brokenLinkSnapshot),
         "database restore independently rejects broken record links",
