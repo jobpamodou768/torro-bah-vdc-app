@@ -76,9 +76,10 @@ async function renderRecords(storeName, schema) {
       const secondField = Object.entries(schema.fields).find(([key]) => key !== (firstField && firstField[0]) && record[key] !== undefined && record[key] !== "");
       if (secondField) card.append(element("p", "muted", secondField[1].label + ": " + String(record[secondField[0]])));
       card.append(element("small", "record-meta", "Saved locally · " + new Date(record.createdAt).toLocaleString()));
-      if ((storeName === "documents" || storeName === "evidenceLinks" || storeName === "correspondence") && record.confidentiality) {
+      if (record.privacyClassification || record.confidentiality) {
         const classificationNames = { public: "Public", member: "Member", internal: "Internal", confidential: "Confidential", restricted: "Restricted" };
-        card.append(element("p", "info-strip", "Classification label: " + (classificationNames[record.confidentiality] || record.confidentiality) + ". This label does not restrict access on this device."));
+        const label = record.privacyClassification || record.confidentiality;
+        card.append(element("p", "info-strip", "Privacy classification: " + (classificationNames[label] || label) + ". This label does not restrict access on this device."));
       }
       const historyDetails = element("details", "record-history");
       const historySummary = element("summary", "", "View local change history");
@@ -577,8 +578,8 @@ async function showModule(key) {
   form.noValidate = false;
   form.append(element("h3", "subheading", "New " + schema.title.toLowerCase() + " record"));
   form.append(element("p", "info-strip", "Every record saved here remains a local draft. This preview has no formal submission, review, approval, signature or evidence-verification workflow."));
-  if (storeName === "documents" || storeName === "correspondence") {
-    form.append(element("p", "warning-strip", "Privacy warning: classification is a descriptive label only. Anyone with access to this browser profile may still view the record. Do not enter real confidential, personal, sensitive or restricted financial information."));
+  if (["members","officerAppointments","attendance","minutes","resolutions","visitors","stakeholders","engagements","documents","correspondence"].includes(storeName)) {
+    form.append(element("p", "warning-strip", "Privacy warning: this register may contain personal, confidential or sensitive community information. Classification is only a label; anyone with access to this browser profile may still view the record. Use synthetic test data only. Do not enter real names, contact details, private meeting matters or restricted financial information."));
   }
   for (const [fieldName, rule] of Object.entries(schema.fields)) {
     const wrapper = element("div", "form-field");
