@@ -185,7 +185,7 @@ A passing CI suite for current drafts does not waive any stop condition.
 
 **Preflight result: NOT READY FOR MIGRATION.** This is an expected design-stage result, not a failure of the existing tested implementation.
 
-The next safe engineering task is to produce a detailed schema contract for one bounded layer at a time, starting with shared publisher and publication-release identity/versioning, while keeping it as a non-executable design draft until governance decisions are approved. No SQL should be placed in `supabase/migrations/` at this stage.
+The next safe task is to complete governance and technical reconciliation against `docs/research-external-statistics-integrated-catalogue-schema-reconciliation.md`, then produce a frozen field/relationship dictionary and independently reviewed test plan. Do not begin executable SQL or place files in `supabase/migrations/` while any stop condition remains unresolved.
 
 ## 10. Change log
 
@@ -193,3 +193,56 @@ The next safe engineering task is to produce a detailed schema contract for one 
 - Confirmed current draft inventory: three tenant tables and ten lifecycle functions and two comparison functions, plus the event immutability trigger.
 - Identified 12 proposed shared catalogue tables and two proposed comparison-history tables not yet created by the reviewed drafts (14 proposed tables absent from the reviewed drafts in total).
 - No schema, permission, role, policy, database, deployment or governance state was changed.
+
+
+## 11. Re-preflight after integrated catalogue reconciliation
+
+**Rechecked:** 5 December 2026  
+**Reconciliation document:** `docs/research-external-statistics-integrated-catalogue-schema-reconciliation.md`
+
+The integrated reconciliation preserves the original target inventory and proposes a consistent `id uuid` primary-key convention, descriptive foreign-key names, composite exact-version parent integrity, tenant composite relationships, and separate source-reported, extraction-snapshot, canonical-reference and VDC-private decision layers.
+
+### 11.1 Inventory result
+
+| Item | Reconciled result |
+|---|---:|
+| Shared catalogue target tables | 12 |
+| VDC tenant target tables | 5 |
+| Total target tables | 17 |
+| Existing tenant tables in reviewed SQL drafts | 3 |
+| Proposed target tables absent from reviewed SQL drafts | 14 |
+| Target inventory changes | 0 |
+
+No shared catalogue table, comparison-history table or shared-catalogue audit mechanism is claimed to exist in the reviewed SQL drafts. The audit mechanism remains a separately specified blocker and is not silently added to the 17-table inventory.
+
+### 11.2 Reconciliation improvements
+
+- Primary-key naming is consolidated as a proposal: `id` on each table, with descriptive FK columns.
+- Stable identity/version relationships now have a common composite-key pattern in the design proposal.
+- Publication family lineage, unit dimension-safe base references, geography same-edition parent references, and tenant-scoped source/observation/comparison relationships are explicitly identified.
+- Observation provenance is separated into source-reported facts, extraction-time release snapshots, optional canonical version references and VDC-private decisions.
+- Comparison inputs are required to pin exact observation revisions, canonical version IDs and rule-set version.
+- Estimate type, methodology type and indicator calculation method are kept semantically distinct.
+- The geography system-family versus edition question remains unresolved and blocks implementation of its exact relationship.
+- Shared-catalogue audit storage, effective-date semantics, lifecycle transitions, full comparison snapshot layout and RLS/RPC contracts remain incomplete.
+
+### 11.3 Updated stop conditions
+
+In addition to the original stop conditions, do not author executable migration SQL until:
+- the proposed primary-key and FK map is approved and checked against every existing SQL draft and application caller;
+- GOV-05 resolves geography system-family/edition semantics;
+- every version domain has approved composite FK and deletion behaviour;
+- lifecycle and effective-date/null/overlap rules are specified per entity type;
+- shared-catalogue audit storage, trusted actor provenance, access, retention and backup are approved;
+- observation provenance and comparison input snapshot schemas are frozen;
+- GOV-07 defines estimate-type metadata applicability;
+- all shared/tenant RLS, grants, RPC signatures and bypass-path tests are independently reviewed;
+- disposable PostgreSQL and local Supabase Auth/PostgREST adversarial tests pass for the actual proposed schema;
+- backup/restore rehearsal and explicit deployment approval are documented.
+
+### 11.4 Re-preflight decision
+
+**Preflight result remains: NOT READY FOR MIGRATION.**
+
+The integrated reconciliation is a documentation proposal, not a schema freeze. No SQL was authored or executed, no database or permission state was changed, no data was backfilled, and no deployment was performed. Existing CI results for current drafts do not validate the proposed 17-table target schema.
+
