@@ -1226,7 +1226,7 @@ test("external statistics lifecycle enforces manager, reviewer and approver sepa
     "from public.research_external_statistics_events " +
     "where vdc_id='" + vdcA + "' and observation_id='" + revisedObservationId + "'"
   );
-  assert.equal(revisedEvents, "submitted,review_started,reviewed,approved",
+  assert.equal(revisedEvents, "revision_created,comparison_metadata_set,review_started,reviewed,approved",
     "The approved revision must retain its complete append-only lifecycle trail");
 
   const eventCount = querySql(
