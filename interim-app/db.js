@@ -124,9 +124,21 @@
     const db = await openDatabase();
     const tx = db.transaction([storeName, "auditEvents"], "readwrite");
     const now = new Date().toISOString();
-    const record = { ...input, id: input.id || newId(), createdAt: input.createdAt || now, updatedAt: now, status: input.status || "draft", localOnly: true };
-    const audit = { id: newId(), action: "record_created", store: storeName, recordId: record.id, occurredAt: now, localOnly: true };
-    tx.objectStore(storeName).add(record);
+    const year = now.slice(0, 4);
+    const prefix = (globalThis.TBValidation.getSchema(storeName) || {}).referencePrefix || "REC";
+    const register = tx.objectStore(storeName);
+    const existing = await requestResult(register.getAll());
+    const pattern = new RegExp("^" + prefix + "-" + year + "-(\\d+)$");
+    const highest = existing.reduce((max, item) => {
+      const match = pattern.exec(String(item.reference || ""));
+      return match ? Math.max(max, Number(match[1])) : max;
+    }, 0);
+    const record = {
+      ...input, id: newId(), reference: prefix + "-" + year + "-" + String(highest + 1).padStart(6, "0"),
+      createdAt: now, updatedAt: now, status: "draft", localOnly: true
+    };
+    const audit = { id: newId(), action: "record_created", store: storeName, recordId: record.id, reference: record.reference, occurredAt: now, localOnly: true };
+    register.add(record);
     tx.objectStore("auditEvents").add(audit);
     await transactionDone(tx);
     return record;
