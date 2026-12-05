@@ -31,6 +31,20 @@ A development default is not a VDC resolution, legal determination, consent, fie
 
 **Required controls and evidence:** Every reporting profile must declare its protected unit and rationale; small-cell and complementary-disclosure risks must be evaluated; missing or ambiguous unit configuration must fail closed. Test only with synthetic data until the required approvals exist.
 
+### G3 — Research purpose, consent compatibility and participant rights
+
+**Status:** SELECTED AS PLATFORM DEVELOPMENT DEFAULT; VDC-specific adoption and applicable legal/privacy review pending.
+
+**Decision wording:** Require every research project to declare and document its purpose before collection. Provide participants with clear, accessible information about what is collected, why, intended uses, access and relevant rights. Use informed consent as the normal default for voluntary community surveys; where another lawful basis is relied upon, document and review it rather than assuming it. Do not automatically reuse information for a different study or secondary purpose. Collect only information necessary for the declared purpose. Allow participants to decline optional questions without unfair penalty. Provide controlled, auditable processes for correction, withdrawal and handling of existing records, subject to applicable law and approved retention rules.
+
+**Options considered:** Broad reusable consent; purpose-specific consent; consent as default with documented lawful alternatives; unrestricted secondary use.
+
+**Selected option and rationale:** Purpose-specific, informed participation with consent as the normal default and documented lawful alternatives where appropriate. This gives participants understandable choices and limits unexpected reuse while allowing legitimate research where a different lawful basis is properly established.
+
+**Scope and exclusions:** This is a platform safeguard, not legal advice or a determination that consent is the lawful basis for every processing activity. It does not set retention periods or decide the consequences of withdrawal; those remain for G6 and applicable legal review. It does not authorise real-data collection.
+
+**Required controls and evidence:** Store purpose declarations, participant information/consent evidence and research responses as separate, access-controlled records. Version consent materials and record the version presented and participant choice. Enforce purpose scope on exports, analysis and reuse. Make optional questions genuinely skippable. Route correction/withdrawal requests through an auditable workflow and apply the approved retention policy. Fail closed when purpose or authority is missing.
+
 ### G2 — Repeat visits, duplicate detection and cross-study linkage
 
 **Status:** SELECTED AS PLATFORM DEVELOPMENT DEFAULT; VDC-specific adoption and independent privacy/legal/statistical review pending.
@@ -69,7 +83,7 @@ Do not implement or enable production identity tokens, cross-study matching, a p
 | ID | Development decision | Status | Remaining dependency |
 |---|---|---|---|
 | G1 | Purpose-dependent protected unit; individual privacy baseline | SELECTED — development default | VDC-specific adoption; independent privacy/statistical review; G7 reporting profiles |
-| G2 | Purpose-limited linkage; within-study only where justified; cross-study off by default | SELECTED — development default | VDC-specific adoption; G3 purpose/authority; G4 identity method; G5 key design; G6 lifecycle |
+| G2 | Purpose-limited linkage; within-study only where justified; cross-study off by default | SELECTED — development default | VDC-specific adoption; G3 purpose/authority; G4 identity method; G5 key design; G6 lifecycle |\n| G3 | Declared purpose, informed participation, consent default, purpose limitation and participant-rights workflows | SELECTED — development default | Applicable legal/privacy review; VDC-specific adoption; G6 retention and withdrawal rules |
 | G3 | Lawful purpose, consent compatibility, proportionality and data-subject rights | OPEN | Appropriate VDC and privacy/legal review |
 | G4 | Membership evidence representation and linkability/collision analysis | OPEN | Independent security/cryptography review |
 | G5 | Key custody, non-exportability, backup, rotation, compromise and revocation | OPEN | Security owner and independent review |
@@ -88,7 +102,7 @@ For each VDC, record the tenant, policy version, authorised decision-maker(s), d
 - Formal questionnaire approvals: 0/20 (last verified state).
 - Real-data fieldwork: not authorised (last verified state).
 - G1 and G2: selected as platform development defaults only; VDC-specific adoption and reviews pending.
-- G3–G9: open.
+- G4–G9: open.
 - Repeated-query production enforcement: not implemented.
 - Production migration, deployment, merge and publication enablement: not authorised by this register.
 
