@@ -9,7 +9,7 @@
 | 02 | `HH-FAM-02` | Households / Families | Draft v0.1: [open questionnaire](02-households-families-v0.1.md) | Locked — not approved |
 | 03 | `ETH-CULT-03` | Ethnic / Cultural Composition | High-sensitivity draft v0.1: [open questionnaire](03-ethnic-cultural-composition-v0.1.md) | Locked — disabled pending formal necessity, privacy and VDC approval |
 | 04 | `REL-INS-04` | Religion / Institutions | Sensitive draft v0.1: institution directory separated from disabled-by-default individual belief data | Locked — Part A pending VDC approval; Part B disabled pending exceptional necessity, privacy, ethics and formal approval |
-| 05 | `EDU-LIT-05` | Education / Literacy | Not drafted | Locked |
+| 05 | `EDU-LIT-05` | Education / Literacy | Draft v0.1: household learning summary, optional adult self-report and access barriers | Locked — not approved; no direct minor interviews |
 | 06 | `EMP-OCC-06` | Employment / Occupations | Not drafted | Locked |
 | 07 | `AGR-LIV-07` | Agriculture / Livestock | Not drafted | Locked |
 | 08 | `HLT-WEL-08` | Health / Welfare | Not drafted; health information requires separate necessity and privacy review | Locked |
@@ -49,6 +49,6 @@ Each questionnaire must define:
 - **Field-tested** requires a controlled test with synthetic or separately authorised pilot data.
 - **Production-ready** requires encryption, offline sync, access controls, retention, audit, disclosure and independent security gates to pass.
 
-Current content count: **4 of 20 drafted**.  
+Current content count: **5 of 20 drafted**.  
 Current approval count: **0 of 20**.  
 Current real-data fieldwork authorisations: **0**.
