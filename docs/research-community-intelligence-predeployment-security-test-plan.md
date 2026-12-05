@@ -22,7 +22,7 @@ This is a source-level inspection only. It is not evidence that PostgreSQL accep
 5. **Automatic calculator draft is implemented and selected tests pass, but it is not deployable.** The additive SQL draft calculates single-choice, multiple-choice, boolean, numeric and date aggregates from verified interviews using the revision-matched eligibility ledger. PostgreSQL runtime tests cover small-cell suppression, complementary suppression within one option distribution, typed calculations, multiple-response percentages, conditional hidden questions and sensitive-question omission. A separate repeated-query differencing threat review has now identified an unaddressed release blocker: the validator evaluates snapshots individually and does not compare overlapping/near-identical populations across publications. The calculator is not wired into Preview or hosted Supabase. Independent review, an approved cross-snapshot disclosure policy and adversarial tests are required before official statistics are generated.
 6. **Tenant-isolation coverage is partial, not complete.** Local Supabase Auth/RLS tests have passed selected two-VDC reads, cross-VDC RPC denials, row reassignment/insert restrictions and protected identity/table checks. Remaining cases include a systematic guessed-UUID matrix across every resource, offline replay across tenant boundaries, exports/storage/caches/background jobs, and independent adversarial review.
 
-7. **Repeated-query differencing is not controlled.** The calculator accepts caller-selected date windows, and publication validation is per-snapshot only. Two individually safe snapshots can differ by one known interview while all category counts remain at or above five. See `docs/research-statistics-disclosure-differencing-threat-review.md`. This is a P0 release blocker; aggregate publication must remain disabled until a VDC-approved query policy is enforced across all output paths and DISC-DIFF-01 through DISC-DIFF-07 pass.
+7. **Repeated-query differencing is not controlled.** The calculator accepts caller-selected date windows, and publication validation is per-snapshot only. Two individually safe snapshots can differ by one known interview while all category counts remain at or above five. See `docs/research-statistics-disclosure-differencing-threat-review.md`. A fail-closed publication release gate has now been implemented and tested: without a VDC policy record plus independent enforcement-review evidence, the database blocks publication. This gate does not itself detect differencing. This remains a P0 release blocker; aggregate publication must stay disabled until a VDC-approved query policy is implemented across all output paths and DISC-DIFF-01 through DISC-DIFF-07 pass.
 
 ### P1 — Required before field testing
 
@@ -162,3 +162,15 @@ The current PR head's GitHub Actions run passed all three jobs:
 These results close the specific test gaps described above only where the current tests exercise them. They do not close device encryption, offline client implementation, all-resource adversarial isolation, independent security review or production deployment gates.
 
 The repeated-query differencing finding is documented in `docs/research-statistics-disclosure-differencing-threat-review.md`. It is not fixed by the current per-snapshot suppression helper or publication validator. Keep aggregate publication disabled until the VDC approves the disclosure-query policy, it is enforced server-side across every output path, and DISC-DIFF-01 through DISC-DIFF-07 pass in disposable PostgreSQL and local Supabase tests.
+
+
+### Publication gate verification update (5 December 2026)
+
+A new draft patch, `docs/sql-drafts/research-disclosure-publication-gate.sql`, creates a private, non-Data-API policy record and a database trigger that blocks aggregate publication unless both VDC policy approval and independent technical enforcement-review evidence are present. No policy row is seeded or enabled. The patch is included in both disposable PostgreSQL and local Supabase CI application sequences.
+
+Verified workflow run: https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/47503049778, commit `cf8ba59e312b1df60bf4b381e45c4d67562a21b1`:
+- Static suite: 67 passed, 0 failed.
+- PostgreSQL 17 runtime/catalog/grant checks: passed, including locked-by-default and synthetic policy-authorised publication paths.
+- Local Supabase Auth/JWT/PostgREST suite: 47 passed, 0 failed, including denial before policy evidence and success after synthetic test-only evidence.
+
+The synthetic policy record exists only inside disposable CI databases. It is not a VDC approval. The gate does not solve repeated-query differencing; publication remains blocked until that separate policy and enforcement work is complete. No hosted Supabase changes, merge or deployment occurred.
