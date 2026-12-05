@@ -266,6 +266,11 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       const altered = JSON.parse(encrypted);
       altered.ciphertext = altered.ciphertext.slice(0, -4) + "AAAA";
       await reject(TBBackup.previewEncryptedBackup(JSON.stringify(altered), passphrase), "tampered encrypted backup is rejected");
+      const truncatedFile = encrypted.slice(0, -12);
+      await reject(TBBackup.previewEncryptedBackup(truncatedFile, passphrase), "incomplete or interrupted backup file is rejected");
+      const truncatedCiphertext = JSON.parse(encrypted);
+      truncatedCiphertext.ciphertext = truncatedCiphertext.ciphertext.slice(0, -8);
+      await reject(TBBackup.previewEncryptedBackup(JSON.stringify(truncatedCiphertext), passphrase), "truncated encrypted payload fails authentication");
 
       sessionStorage.setItem(backupKey, encrypted);
       sessionStorage.setItem("tb-browser-test-record-id", record.id);
