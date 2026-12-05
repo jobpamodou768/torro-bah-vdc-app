@@ -14,7 +14,24 @@
     "projectMilestones","activities","progressUpdates","assets","assetMovements","assetMaintenance",
     "visitors","stakeholders","engagements"
   ];
+  const evidenceTargetRegisters = [
+    "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
+    "resolutions","actionItems","correspondence","projects","projectMilestones","activities",
+    "progressUpdates","assets","assetMovements","assetMaintenance","visitors","stakeholders","engagements"
+  ];
   const schemas = {
+    evidenceLinks: { title: "Evidence references", referencePrefix: "EVD", fields: {
+      targetStore: choice("Related record register", evidenceTargetRegisters, true),
+      targetRecordId: text("Related record ID", 80, true),
+      targetReference: text("Related record reference", 40, true),
+      evidenceType: choice("Evidence type", ["signed_minutes","attendance_sheet","receipt","quotation","invoice","project_photo","completion_certificate","correspondence","other"], true),
+      evidenceTitle: text("Evidence title / description", 240, true),
+      evidenceDate: date("Evidence date"),
+      source: text("Source / issuer", 180),
+      documentRecordId: text("Linked document register record ID", 80),
+      notes: text("Notes (not verification)", 1500),
+      confidentiality: choice("Confidentiality", ["public","internal","confidential","restricted"], true)
+    }},
     recordCorrections: { title: "Correction proposals", referencePrefix: "COR", fields: {
       targetStore: choice("Original record register", correctableRegisters, true),
       targetRecordId: text("Original record ID", 80, true),
