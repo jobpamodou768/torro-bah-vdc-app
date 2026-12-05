@@ -6,6 +6,7 @@
 begin;
 
 create schema if not exists research_private authorization postgres;
+alter schema research_private owner to postgres;
 revoke all on schema research_private from public, anon, authenticated;
 
 create table if not exists research_private.disclosure_publication_policies (
