@@ -1,0 +1,1536 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "PRJ-IMP-20",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "sensitivity": "project_monitoring_financial_and_evaluation_evidence",
+  "collection_units": [
+    "defined_project_record",
+    "dated_implementation_or_evidence_record",
+    "separately_authorised_adult_respondent_submission",
+    "separate_programme_technical_or_administrative_summary",
+    "separate_review_or_action_event"
+  ],
+  "respondent_eligibility": {
+    "minimum_age": 18,
+    "adult_respondent_direct_experience_required": true,
+    "project_role_and_scope_authority_required": true,
+    "finance_record_custodian_authority_required": true,
+    "technical_or_evaluation_competence_and_scope_required": true,
+    "consent_required": true,
+    "no_direct_minor_interviews": true,
+    "no_proxy_child_personal_records": true,
+    "authority_uncertain_lead_only": true
+  },
+  "pathways": [
+    "adult_community_respondent_self_report",
+    "authorised_project_manager_or_implementing_partner",
+    "authorised_vdc_project_role",
+    "authorised_finance_procurement_or_administrative_custodian",
+    "competent_technical_professional",
+    "authorised_monitoring_evaluation_professional"
+  ],
+  "evidence_classes": [
+    "respondent_reported",
+    "administrative_record_supported",
+    "financial_record_supported",
+    "directly_observed",
+    "technically_assessed",
+    "independently_evaluated",
+    "unverified_or_unknown"
+  ],
+  "access_classes": [
+    "general_project_summary",
+    "internal_monitoring",
+    "restricted_source_system_records",
+    "excluded_personal_or_confidential_information"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Contributor authority, consent and project identity",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    },
+    {
+      "code": "B",
+      "title": "Project approval, roles and objectives",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    },
+    {
+      "code": "C",
+      "title": "Theory of change, indicators and baseline/target",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    },
+    {
+      "code": "D",
+      "title": "Inputs, activities and outputs",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    },
+    {
+      "code": "E",
+      "title": "Outcomes, reach and unintended effects",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    },
+    {
+      "code": "F",
+      "title": "Sustainability and financial evidence",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    },
+    {
+      "code": "G",
+      "title": "Evaluation, limitations and next action",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    }
+  ],
+  "items": [
+    {
+      "id": "PRJ-01",
+      "source_item_id": "PRJ-01",
+      "label": "Contributor pathway and authority",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-01.a",
+          "source_item_id": "PRJ-01",
+          "label": "In what capacity are you providing information about this project?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "authorised_vdc_project_officer_or_committee_representative",
+              "label": "authorised vdc project officer or committee representative"
+            },
+            {
+              "value": "authorised_implementing_partner_representative",
+              "label": "authorised implementing partner representative"
+            },
+            {
+              "value": "authorised_public_institution_or_service_provider_representative",
+              "label": "authorised public institution or service provider representative"
+            },
+            {
+              "value": "authorised_finance_procurement_or_administrative_record_custodian",
+              "label": "authorised finance procurement or administrative record custodian"
+            },
+            {
+              "value": "competent_technical_or_monitoring_evaluation_professional",
+              "label": "competent technical or monitoring evaluation professional"
+            },
+            {
+              "value": "adult_community_respondent_with_direct_experience",
+              "label": "adult community respondent with direct experience"
+            },
+            {
+              "value": "other_approved_pathway",
+              "label": "other approved pathway"
+            },
+            {
+              "value": "authority_or_role_not_confirmed",
+              "label": "authority or role not confirmed"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-01",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-02",
+      "source_item_id": "PRJ-02",
+      "label": "Consent and permitted use",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-02.a",
+          "source_item_id": "PRJ-02",
+          "label": "Do you agree to provide this information for the stated project monitoring, learning or planning purpose, and are you authorised to share it?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "yes_for_stated_purpose",
+              "label": "yes for stated purpose"
+            },
+            {
+              "value": "yes_only_specified_non_confidential_information",
+              "label": "yes only specified non confidential information"
+            },
+            {
+              "value": "permission_needs_confirmation",
+              "label": "permission needs confirmation"
+            },
+            {
+              "value": "no",
+              "label": "no"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-02",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-03",
+      "source_item_id": "PRJ-03",
+      "label": "Project identity",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "record_reference",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-03.a",
+          "source_item_id": "PRJ-03",
+          "label": "Which approved project or intervention does this information relate to?",
+          "response_type": "record_reference",
+          "required": true,
+          "options": [
+            {
+              "value": "select_existing_approved_project_reference",
+              "label": "select existing approved project reference"
+            },
+            {
+              "value": "project_reference_not_yet_assigned",
+              "label": "project reference not yet assigned"
+            },
+            {
+              "value": "project_identity_uncertain",
+              "label": "project identity uncertain"
+            },
+            {
+              "value": "not_applicable_to_this_pathway",
+              "label": "not applicable to this pathway"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-03",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-04",
+      "source_item_id": "PRJ-04",
+      "label": "Project title and broad purpose",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "text",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-04.a",
+          "source_item_id": "PRJ-04",
+          "label": "What is the approved or commonly used project title, and what broad need was it intended to address?",
+          "response_type": "text",
+          "required": false,
+          "options": [],
+          "max_length": 700,
+          "no_personal_or_confidential_narratives": true,
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-04",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-05",
+      "source_item_id": "PRJ-05",
+      "label": "Approval, authorisation and funding status",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-05.a",
+          "source_item_id": "PRJ-05",
+          "label": "What is the documented status of the project's approval and funding?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "vdc_approval_documented",
+              "label": "vdc approval documented"
+            },
+            {
+              "value": "other_competent_authority_approval_documented",
+              "label": "other competent authority approval documented"
+            },
+            {
+              "value": "funding_or_award_documented",
+              "label": "funding or award documented"
+            },
+            {
+              "value": "proposed_or_under_consideration_only",
+              "label": "proposed or under consideration only"
+            },
+            {
+              "value": "approval_or_funding_pending",
+              "label": "approval or funding pending"
+            },
+            {
+              "value": "approval_or_funding_not_confirmed",
+              "label": "approval or funding not confirmed"
+            },
+            {
+              "value": "not_applicable_or_not_known",
+              "label": "not applicable or not known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-05",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-06",
+      "source_item_id": "PRJ-06",
+      "label": "Implementing organisations and roles",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-06.a",
+          "source_item_id": "PRJ-06",
+          "label": "Which organisations or role-holders had documented responsibilities for this project?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "sponsor_or_funder",
+              "label": "sponsor or funder"
+            },
+            {
+              "value": "vdc_oversight",
+              "label": "vdc oversight"
+            },
+            {
+              "value": "implementing_partner",
+              "label": "implementing partner"
+            },
+            {
+              "value": "public_institution",
+              "label": "public institution"
+            },
+            {
+              "value": "contractor_or_service_provider",
+              "label": "contractor or service provider"
+            },
+            {
+              "value": "technical_supervisor",
+              "label": "technical supervisor"
+            },
+            {
+              "value": "community_committee",
+              "label": "community committee"
+            },
+            {
+              "value": "other_approved_role",
+              "label": "other approved role"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-06",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-07",
+      "source_item_id": "PRJ-07",
+      "label": "Objectives and intended results",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "text",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-07.a",
+          "source_item_id": "PRJ-07",
+          "label": "What objectives and intended results were formally stated for the project?",
+          "response_type": "text",
+          "required": false,
+          "options": [],
+          "max_length": 700,
+          "no_personal_or_confidential_narratives": true,
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-07",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-08",
+      "source_item_id": "PRJ-08",
+      "label": "Theory of change and assumptions",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "text",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-08.a",
+          "source_item_id": "PRJ-08",
+          "label": "What was expected to connect the project's activities and outputs to the intended outcomes?",
+          "response_type": "text",
+          "required": false,
+          "options": [],
+          "max_length": 700,
+          "no_personal_or_confidential_narratives": true,
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-08",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-09",
+      "source_item_id": "PRJ-09",
+      "label": "Indicator definition and measurement plan",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "record_reference",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-09.a",
+          "source_item_id": "PRJ-09",
+          "label": "Which approved indicator is being used to track this objective or result?",
+          "response_type": "record_reference",
+          "required": false,
+          "options": [
+            {
+              "value": "approved_indicator_reference",
+              "label": "approved indicator reference"
+            },
+            {
+              "value": "proposed_indicator_for_review",
+              "label": "proposed indicator for review"
+            },
+            {
+              "value": "no_indicator_defined",
+              "label": "no indicator defined"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "indicator_definition_required": [
+            "unique_code_and_version",
+            "unit",
+            "numerator_and_denominator",
+            "inclusion_exclusion_rules",
+            "data_source",
+            "method",
+            "frequency",
+            "responsible_role",
+            "limitations"
+          ],
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-09",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-10",
+      "source_item_id": "PRJ-10",
+      "label": "Baseline and target",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "structured_value",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-10.a",
+          "source_item_id": "PRJ-10",
+          "label": "What baseline and target were formally recorded for this indicator?",
+          "response_type": "structured_value",
+          "required": false,
+          "options": [
+            {
+              "value": "documented_baseline",
+              "label": "documented baseline"
+            },
+            {
+              "value": "no_baseline",
+              "label": "no baseline"
+            },
+            {
+              "value": "baseline_estimated_retrospectively",
+              "label": "baseline estimated retrospectively"
+            },
+            {
+              "value": "baseline_not_applicable",
+              "label": "baseline not applicable"
+            },
+            {
+              "value": "unknown",
+              "label": "unknown"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "required_dimensions": [
+            "baseline_value_date_period_unit_source_evidence_class",
+            "target_value_date_period_unit_source_evidence_class"
+          ],
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-10",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-11",
+      "source_item_id": "PRJ-11",
+      "label": "Inputs and resources",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-11.a",
+          "source_item_id": "PRJ-11",
+          "label": "What project resources were committed or used, according to authorised records?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "funding",
+              "label": "funding"
+            },
+            {
+              "value": "materials",
+              "label": "materials"
+            },
+            {
+              "value": "equipment",
+              "label": "equipment"
+            },
+            {
+              "value": "staff_or_professional_time",
+              "label": "staff or professional time"
+            },
+            {
+              "value": "training",
+              "label": "training"
+            },
+            {
+              "value": "community_contribution",
+              "label": "community contribution"
+            },
+            {
+              "value": "land_or_site_access",
+              "label": "land or site access"
+            },
+            {
+              "value": "operating_resources",
+              "label": "operating resources"
+            },
+            {
+              "value": "other_approved_input",
+              "label": "other approved input"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "status_dimensions": [
+            "planned",
+            "approved",
+            "received",
+            "spent",
+            "in_kind"
+          ],
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-11",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-12",
+      "source_item_id": "PRJ-12",
+      "label": "Activities and implementation progress",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "record_reference",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-12.a",
+          "source_item_id": "PRJ-12",
+          "label": "Which planned activities were carried out, and what evidence records their completion?",
+          "response_type": "record_reference",
+          "required": false,
+          "options": [
+            {
+              "value": "not_started",
+              "label": "not started"
+            },
+            {
+              "value": "underway",
+              "label": "underway"
+            },
+            {
+              "value": "completed",
+              "label": "completed"
+            },
+            {
+              "value": "delayed",
+              "label": "delayed"
+            },
+            {
+              "value": "cancelled",
+              "label": "cancelled"
+            },
+            {
+              "value": "changed_with_approval",
+              "label": "changed with approval"
+            },
+            {
+              "value": "status_unknown",
+              "label": "status unknown"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ],
+          "activity_fields": [
+            "activity_reference",
+            "status",
+            "date_or_period",
+            "responsible_role_or_body",
+            "evidence_reference",
+            "approved_change_reason_if_applicable"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-12",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-13",
+      "source_item_id": "PRJ-13",
+      "label": "Outputs delivered",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "structured_value",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-13.a",
+          "source_item_id": "PRJ-13",
+          "label": "What direct products, facilities, services or deliverables did the project produce?",
+          "response_type": "structured_value",
+          "required": false,
+          "options": [],
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ],
+          "output_fields": [
+            "indicator_reference",
+            "quantity",
+            "unit",
+            "completion_date",
+            "coverage",
+            "source",
+            "evidence_class",
+            "planned_vs_verified"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-13",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-14",
+      "source_item_id": "PRJ-14",
+      "label": "Outcomes and observed changes",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-14.a",
+          "source_item_id": "PRJ-14",
+          "label": "What changes, if any, have been observed in the intended result area since the project began?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "positive_change_reported_or_observed",
+              "label": "positive change reported or observed"
+            },
+            {
+              "value": "no_material_change_reported_or_observed",
+              "label": "no material change reported or observed"
+            },
+            {
+              "value": "negative_change_reported_or_observed",
+              "label": "negative change reported or observed"
+            },
+            {
+              "value": "mixed_or_uneven_change",
+              "label": "mixed or uneven change"
+            },
+            {
+              "value": "change_not_yet_measurable",
+              "label": "change not yet measurable"
+            },
+            {
+              "value": "no_suitable_evidence",
+              "label": "no suitable evidence"
+            },
+            {
+              "value": "prefer_not_to_answer_or_not_applicable",
+              "label": "prefer not to answer or not applicable"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-14",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-15",
+      "source_item_id": "PRJ-15",
+      "label": "Reach, access and inclusion",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "structured_value",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-15.a",
+          "source_item_id": "PRJ-15",
+          "label": "What approved aggregate information is available about who could access or benefit from the project?",
+          "response_type": "structured_value",
+          "required": false,
+          "options": [],
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ],
+          "aggregate_fields": [
+            "unit",
+            "period",
+            "denominator",
+            "coverage",
+            "source",
+            "evidence_class"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-15",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-16",
+      "source_item_id": "PRJ-16",
+      "label": "Unintended effects and feedback",
+      "source_format": "question_section",
+      "section": "F",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-16.a",
+          "source_item_id": "PRJ-16",
+          "label": "Were any unintended positive or negative effects, barriers or community concerns reported?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "positive_unintended_effect",
+              "label": "positive unintended effect"
+            },
+            {
+              "value": "negative_unintended_effect",
+              "label": "negative unintended effect"
+            },
+            {
+              "value": "access_or_inclusion_barrier",
+              "label": "access or inclusion barrier"
+            },
+            {
+              "value": "service_disruption_or_dependency",
+              "label": "service disruption or dependency"
+            },
+            {
+              "value": "concern_received_through_authorised_channel",
+              "label": "concern received through authorised channel"
+            },
+            {
+              "value": "no_issue_reported_in_evidence_reviewed",
+              "label": "no issue reported in evidence reviewed"
+            },
+            {
+              "value": "not_assessed_or_unknown",
+              "label": "not assessed or unknown"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-16",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-17",
+      "source_item_id": "PRJ-17",
+      "label": "Sustainability and continued operation",
+      "source_format": "question_section",
+      "section": "F",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-17.a",
+          "source_item_id": "PRJ-17",
+          "label": "What arrangements are in place to sustain the project's outputs or benefits?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "responsible_operating_body",
+              "label": "responsible operating body"
+            },
+            {
+              "value": "trained_operator_or_staff",
+              "label": "trained operator or staff"
+            },
+            {
+              "value": "maintenance_plan",
+              "label": "maintenance plan"
+            },
+            {
+              "value": "recurrent_budget_or_resource",
+              "label": "recurrent budget or resource"
+            },
+            {
+              "value": "spare_parts_or_supply_chain",
+              "label": "spare parts or supply chain"
+            },
+            {
+              "value": "service_agreement",
+              "label": "service agreement"
+            },
+            {
+              "value": "community_oversight",
+              "label": "community oversight"
+            },
+            {
+              "value": "public_institution_support",
+              "label": "public institution support"
+            },
+            {
+              "value": "handover_arrangement",
+              "label": "handover arrangement"
+            },
+            {
+              "value": "none_documented",
+              "label": "none documented"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-17",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-18",
+      "source_item_id": "PRJ-18",
+      "label": "Costs, value for money and financial evidence",
+      "source_format": "question_section",
+      "section": "F",
+      "response_type": "record_reference",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-18.a",
+          "source_item_id": "PRJ-18",
+          "label": "What authorised aggregate financial information is available for the project?",
+          "response_type": "record_reference",
+          "required": false,
+          "options": [
+            {
+              "value": "budget",
+              "label": "budget"
+            },
+            {
+              "value": "commitments",
+              "label": "commitments"
+            },
+            {
+              "value": "receipts",
+              "label": "receipts"
+            },
+            {
+              "value": "payments",
+              "label": "payments"
+            },
+            {
+              "value": "expenditure",
+              "label": "expenditure"
+            },
+            {
+              "value": "in_kind_contributions",
+              "label": "in kind contributions"
+            },
+            {
+              "value": "no_authorised_aggregate_information",
+              "label": "no authorised aggregate information"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ],
+          "financial_reference_fields": [
+            "record_type",
+            "currency",
+            "reporting_period",
+            "source_record",
+            "approval_or_reconciliation_status",
+            "method"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-18",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-19",
+      "source_item_id": "PRJ-19",
+      "label": "Evaluation design, external factors and limitations",
+      "source_format": "question_section",
+      "section": "G",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-19.a",
+          "source_item_id": "PRJ-19",
+          "label": "How were the reported results assessed, and what other factors may explain the observed changes?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "routine_monitoring",
+              "label": "routine monitoring"
+            },
+            {
+              "value": "baseline_or_endline",
+              "label": "baseline or endline"
+            },
+            {
+              "value": "repeated_measurement",
+              "label": "repeated measurement"
+            },
+            {
+              "value": "comparison_group",
+              "label": "comparison group"
+            },
+            {
+              "value": "independent_evaluation",
+              "label": "independent evaluation"
+            },
+            {
+              "value": "technical_inspection",
+              "label": "technical inspection"
+            },
+            {
+              "value": "administrative_records",
+              "label": "administrative records"
+            },
+            {
+              "value": "respondent_perception",
+              "label": "respondent perception"
+            },
+            {
+              "value": "other_documented_method",
+              "label": "other documented method"
+            },
+            {
+              "value": "no_evaluation",
+              "label": "no evaluation"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ],
+          "evaluation_fields": [
+            "design",
+            "dates",
+            "sample_and_coverage",
+            "comparator_basis",
+            "indicator_definitions",
+            "missing_data",
+            "uncertainty",
+            "external_influences",
+            "evaluator_independence",
+            "limitations"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-19",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "PRJ-20",
+      "source_item_id": "PRJ-20",
+      "label": "Review, learning and next action",
+      "source_format": "question_section",
+      "section": "G",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "PRJ-20.a",
+          "source_item_id": "PRJ-20",
+          "label": "What should happen next based on the evidence currently available?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "continue_routine_monitoring",
+              "label": "continue routine monitoring"
+            },
+            {
+              "value": "verify_missing_or_conflicting_evidence",
+              "label": "verify missing or conflicting evidence"
+            },
+            {
+              "value": "obtain_competent_technical_assessment",
+              "label": "obtain competent technical assessment"
+            },
+            {
+              "value": "conduct_or_commission_appropriate_evaluation",
+              "label": "conduct or commission appropriate evaluation"
+            },
+            {
+              "value": "prepare_sustainability_or_maintenance_action",
+              "label": "prepare sustainability or maintenance action"
+            },
+            {
+              "value": "refer_concern_through_authorised_channel",
+              "label": "refer concern through authorised channel"
+            },
+            {
+              "value": "record_lessons_and_improvement_actions",
+              "label": "record lessons and improvement actions"
+            },
+            {
+              "value": "restrict_or_correct_record_pending_review",
+              "label": "restrict or correct record pending review"
+            },
+            {
+              "value": "close_monitoring_record_after_authorised_closeout",
+              "label": "close monitoring record after authorised closeout"
+            },
+            {
+              "value": "no_further_action_currently_identified",
+              "label": "no further action currently identified"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "do_not_infer_zero": true,
+          "monetary_values_require": [
+            "amount",
+            "currency",
+            "date_or_period",
+            "source",
+            "accounting_basis"
+          ],
+          "review_fields": [
+            "reviewer_role",
+            "review_date",
+            "evidence_classification",
+            "indicator_version",
+            "record_version",
+            "decision_reason",
+            "next_review_date"
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+        "source_section_id": "PRJ-20",
+        "registry_label_exact": true
+      }
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "PRJ-LOG-01",
+      "when": "PRJ-01 authority_or_role_not_confirmed",
+      "action": "retain_non_sensitive_lead_only; prohibit_restricted_documents_and_official_verification"
+    },
+    {
+      "id": "PRJ-LOG-02",
+      "when": "PRJ-02 is no",
+      "action": "stop_respondent_collection_without_substantive_payload"
+    },
+    {
+      "id": "PRJ-LOG-03",
+      "when": "PRJ-02 permission_needs_confirmation or limited scope",
+      "action": "restrict_collection_to_explicitly_permitted_non_confidential_fields"
+    },
+    {
+      "id": "PRJ-LOG-04",
+      "when": "PRJ-03 project reference not assigned or uncertain",
+      "action": "do_not_create_official_project_from_interview; refer_for_authorised_project_register_review"
+    },
+    {
+      "id": "PRJ-LOG-05",
+      "when": "PRJ-05 approval or funding claimed",
+      "action": "require_authorised_resolution_or_award_reference_issuer_date_and_permission; proposal_is_not_approval"
+    },
+    {
+      "id": "PRJ-LOG-06",
+      "when": "indicator value or rate is entered",
+      "action": "require_versioned_indicator_definition_unit_period_source_and_denominator_where_applicable"
+    },
+    {
+      "id": "PRJ-LOG-07",
+      "when": "financial information is entered",
+      "action": "require_controlled_reference_to_authoritative_finance_record; no_transaction_entry_or_personal_financial_data"
+    },
+    {
+      "id": "PRJ-LOG-08",
+      "when": "causal impact is claimed",
+      "action": "require_credible_approved_evaluation_design_and_limitations; otherwise_label_observed_or_perceived_change_or_contribution"
+    },
+    {
+      "id": "PRJ-LOG-09",
+      "when": "safeguarding or identifiable complaint narrative is disclosed",
+      "action": "do_not_store_narrative; use_separate_approved_confidential_referral"
+    },
+    {
+      "id": "PRJ-LOG-10",
+      "when": "withdrawal request is received",
+      "action": "apply_approved_privacy_lifecycle; preserve authoritative non-personal finance_contract_audit records only under separate documented lawful basis"
+    }
+  ],
+  "project_record_model": {
+    "identity": "stable VDC-scoped project ID, title, authority, status and version",
+    "objectives_and_results": "approved objectives, theory of change, assumptions, risks and version history",
+    "indicator_dictionary": "versioned definition, unit, numerator/denominator, disaggregation, source and frequency",
+    "baseline_and_targets": "separate value, date, period, unit, source, method, evidence class and uncertainty",
+    "inputs_and_finance": "planned/approved/received/spent/in-kind with controlled references to authoritative records",
+    "activity_log": "dated activity, responsible role/body, status, approved change and evidence",
+    "outputs": "delivered quantity, unit, date, scope, verification and duplicate controls",
+    "outcomes": "indicator value, population/denominator, period, method, source, evidence class and limitations",
+    "evaluation": "design, comparator where applicable, sampling/coverage, analysis, external factors, independence and limitations",
+    "sustainability": "operator, maintenance, recurrent resources, handover, risks and closeout",
+    "feedback_and_actions": "non-identifying summary, confidential referral reference, action owner role and status",
+    "audit_history": "append-only submissions, reviews, corrections, approvals and publication decisions"
+  },
+  "validation_rules": [
+    "Monitoring is not impact evaluation; before/after difference, beneficiary opinion, completed activity or project report alone does not prove causation.",
+    "Adult respondents must be at least 18; no direct interviews with minors or proxy personal records about children. Separate child/adolescent research requires its own protocol and formal review.",
+    "Contributor consent does not grant access to confidential project files or authority to speak for a donor, contractor or public institution.",
+    "Use stable VDC-scoped project reference; do not create an official project solely from interview response or duplicate project records because multiple people describe it.",
+    "Approval, funding, proposal, announcement and application statuses must remain distinct; proposal or discussion is not proof of approval or available funding.",
+    "Objectives, approved design and revisions must retain source/version; do not invent retrospective targets.",
+    "Assumptions and external dependencies must be labelled as assumptions, not facts.",
+    "Indicators require stable code/version, definition, unit, numerator/denominator, inclusion/exclusion, disaggregation, source, method, frequency, responsible role and limitations.",
+    "Baseline, target and actual must be separate. Missing baseline is not zero; retrospective estimates must disclose method and uncertainty.",
+    "Distinguish planned, approved, received, spent and in-kind inputs. Monetary values require amount, currency, date/period, source and accounting basis; no invented cash values for unpaid contributions.",
+    "Activities, outputs, outcomes and impacts are distinct. Activity completion is not output delivery; output delivery is not outcome achievement.",
+    "Do not count attendance as improved knowledge or facility construction as functioning service without evidence.",
+    "Every output needs unit, quantity, date, coverage, source and evidence class; prevent double counting.",
+    "Separate respondent perception from measured outcome; state who/what was measured, denominator, timing and method.",
+    "Do not claim project causation without credible evaluation design, suitable comparison/counterfactual where appropriate, baseline/follow-up evidence, alternative explanation analysis and limitations.",
+    "Where attribution is not established, use reported change, observed change during period or possible contribution with evidence and limitations.",
+    "Reach categories must be approved, proportionate and non-sensitive; no named beneficiary lists, household rosters, identity numbers or identifiable small groups.",
+    "Attendance, eligibility, access, use and benefit are separate units; no inference of unique people without appropriate deduplication.",
+    "Do not collect allegations, survivor accounts, trauma histories, identifiable complainants or safeguarding case narratives; use separate confidential referral process.",
+    "Sustainability plans are not proof that staff, funds, parts or services are available; record responsible role/body, dates, evidence and dependencies.",
+    "Finance/procurement systems remain authoritative; this instrument stores controlled references and approved aggregates only, not transactions, bank details, confidential contracts or personal payment evidence.",
+    "No invented costs, assumed exchange rates or unsupported value-for-money scores; cost comparisons require approved method, scope, currency, period and source.",
+    "Evaluation methods must identify design, dates, sample/coverage, comparator, definitions, missing data, uncertainty, external factors, independence and limitations.",
+    "Report negative, mixed and unintended outcomes as well as positive findings; preserve contrary evidence and corrections.",
+    "No automatic project-performance score, causal-impact calculator, expenditure approval, procurement, contract variation, project continuation, funding or closeout decision.",
+    "Project portfolio totals, shared outputs, co-funded activities and overlapping reach must be handled without double counting.",
+    "No plaintext localStorage; offline sensitive interviews disabled pending independent security acceptance.",
+    "Public disclosure requires separate approval and small-cell/repeated-query review; internal access does not imply public permission."
+  ],
+  "privacy_controls": {
+    "no_minor_personal_records": true,
+    "no_named_beneficiary_or_household_rosters": true,
+    "no_identity_numbers_or_personal_contact_details": true,
+    "no_private_bank_or_payment_details": true,
+    "no_passwords_or_credentials": true,
+    "no_personal_health_or_trauma_histories": true,
+    "no_sensitive_identity_data": true,
+    "no_confidential_contracts_or_donor_correspondence": true,
+    "no_safeguarding_or_identifiable_complaint_narratives": true,
+    "no_sensitive_precise_locations": true,
+    "restricted_source_documents_remain_in_authorised_systems": true,
+    "role_and_field_level_access_required": true,
+    "project_scoped_permissions_required": true,
+    "tenant_isolation_required": true,
+    "append_only_audit_history_required": true,
+    "controlled_exports_and_disclosure_review_required": true,
+    "retention_withdrawal_and_downstream_copy_policy_required": true,
+    "minimum_cell_and_repeated_query_suppression_required": true,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false
+  },
+  "reporting_controls": {
+    "project_scope_and_reference_period_required": true,
+    "unit_denominator_source_evidence_class_and_method_required": true,
+    "missing_data_uncertainty_and_limitations_required": true,
+    "baseline_target_actual_separate": true,
+    "indicator_definition_version_required": true,
+    "no_causal_claim_without_credible_evaluation": true,
+    "no_unique_beneficiary_inference_without_deduplication": true,
+    "no_double_counting_shared_outputs_or_cofunded_activities": true,
+    "negative_mixed_and_unintended_outcomes_included": true,
+    "project_level_and_portfolio_level_totals_separate": true,
+    "no_unsupported_value_for_money_score": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true,
+    "public_disclosure_authorisation_required": true
+  },
+  "release_gates": {
+    "project_scope_and_unapproved_proposal_handling_approved": true,
+    "project_creation_approval_and_role_authority_approved": true,
+    "stable_project_id_status_and_version_control_approved": true,
+    "indicator_governance_baselines_targets_denominators_and_methods_approved": true,
+    "evidence_standards_for_inputs_activities_outputs_outcomes_and_evaluation_approved": true,
+    "financial_aggregate_and_finance_reference_permissions_approved": true,
+    "consent_refusal_withdrawal_retention_and_complaints_referral_approved": true,
+    "reach_categories_and_disclosure_safeguards_approved": true,
+    "restricted_records_access_and_publication_approval_approved": true,
+    "sustainability_maintenance_handover_and_closeout_authority_approved": true,
+    "independent_evaluation_and_technical_assessment_rules_approved": true,
+    "causal_claim_uncertainty_and_external_factor_rules_approved": true,
+    "duplicate_projects_shared_outputs_cofunding_and_overlap_rules_approved": true,
+    "internal_and_public_report_approval_roles_approved": true,
+    "print_digital_parity_and_independent_security_review_completed": true,
+    "offline_security_review_and_separate_authorisation_required": true,
+    "controlled_synthetic_or_separately_authorised_pilot_required": true,
+    "formal_vdc_approval_of_exact_version_required": true,
+    "fieldwork_authorised": false
+  }
+}
