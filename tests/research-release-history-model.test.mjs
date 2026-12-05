@@ -53,6 +53,9 @@ test("fails closed when history is unavailable or incomplete", () => {
   assert.equal(evaluateSyntheticReleaseCandidate({
     candidate, history: [{ scope: "other", historyRetained: false }]
   }).reason, "INCOMPLETE_RELEASE_HISTORY");
+  assert.equal(evaluateSyntheticReleaseCandidate({
+    candidate, history: [{ historyRetained: true, protectedUnitTokens: ["SYN-U02"] }]
+  }).reason, "INCOMPLETE_RELEASE_HISTORY");
 });
 
 test("fails closed for missing, duplicate or malformed cohort evidence", () => {
@@ -61,6 +64,9 @@ test("fails closed for missing, duplicate or malformed cohort evidence", () => {
   }).reason, "INVALID_OR_DUPLICATE_COHORT_EVIDENCE");
   assert.equal(evaluateSyntheticReleaseCandidate({
     candidate: { ...base, protectedUnitTokens: [" "] }, history: []
+  }).reason, "INVALID_OR_DUPLICATE_COHORT_EVIDENCE");
+  assert.equal(evaluateSyntheticReleaseCandidate({
+    candidate: { ...base, protectedUnitTokens: [] }, history: []
   }).reason, "INVALID_OR_DUPLICATE_COHORT_EVIDENCE");
   assert.equal(evaluateSyntheticReleaseCandidate({
     candidate: { ...base, protectedUnitTokens: ["SYN-U01"] }, history: [{ scope: "x", historyRetained: true }]
