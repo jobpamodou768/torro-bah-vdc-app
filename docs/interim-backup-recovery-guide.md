@@ -62,3 +62,10 @@ Restore and encrypted-backup preview now reject audit events that point to missi
 ## Restore failure handling
 
 If a restore attempt fails, the app does not display a completion message. It clears the pending preview authorization and requires the backup to be previewed again before another attempt. The operator is instructed to inspect the local registers before retrying. The restore transaction is designed to commit all supported registers together or abort, and it refuses to overwrite any non-empty local register. These are source-level safeguards until the browser integration tests have been executed on supported browsers.
+
+
+## VDC identity and wrong-VDC protection
+
+New encrypted backups include an identity marker for Torro Bah VDC (Lower Baddib District, North Bank Region, The Gambia). The marker is inside the encrypted snapshot, so the preview checks it only after successful decryption and authentication. The restore layer independently checks the same identity and rejects records explicitly labelled with a different VDC ID.
+
+Backups created before this identity marker was introduced can still be decrypted and previewed for counts, but restoration is blocked because their VDC ownership cannot be confirmed. A structurally valid backup is not, by itself, proof that it belongs to Torro Bah. This protection is specific to this single-VDC interim app; it is not a multi-tenant VDC selector or a substitute for server-side tenant isolation.
