@@ -97,6 +97,9 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
       ('99999999-9999-4999-8999-999999999999'::uuid,'collect_research'),
       ('99999999-9999-4999-8999-999999999999'::uuid,'manage_external_statistics'),
       ('99999999-9999-4999-8999-999999999999'::uuid,'view_external_statistics'),
+      ('99999999-9999-4999-8999-999999999999'::uuid,'review_external_statistics'),
+      ('77777777-7777-4777-8777-777777777777'::uuid,'review_external_statistics'),
+      ('55555555-5555-4555-8555-555555555555'::uuid,'approve_external_statistics'),
       ('88888888-8888-4888-8888-888888888888'::uuid,'manage_research'),
       ('77777777-7777-4777-8777-777777777777'::uuid,'review_research'),
       ('77777777-7777-4777-8777-777777777777'::uuid,'verify_research'),
@@ -456,8 +459,7 @@ test("external statistics lifecycle RPCs fail closed for unprivileged, inactive 
     ["expired assignment", userE],
     ["pending membership", userF],
     ["pending account", userG],
-    ["inactive role", userH],
-    ["research reviewer without external-statistics capability", userI]
+    ["inactive role", userH]
   ]) {
     const denied = await rest("rpc/research_external_transition_source", {
       token: actor.token,
@@ -481,6 +483,13 @@ test("external statistics lifecycle RPCs fail closed for unprivileged, inactive 
     }
   });
   assert.equal(creatorSelfReview.ok, false, "Observation creator must not review their own observation");
+});
+
+test("external statistics source, observation and event tables deny anonymous reads", async () => {
+  for (const table of ["research_external_sources", "research_external_observations", "research_external_statistics_events"]) {
+    const anonymousRead = await rest(table + "?select=id");
+    assert.ok(anonymousRead.status === 401 || anonymousRead.status === 403, "Anonymous caller must not read " + table + "; got " + anonymousRead.status);
+  }
 });
 
 test("external statistics event ledger denies anonymous reads and direct mutation", async () => {
@@ -510,6 +519,100 @@ test("external statistics event ledger denies anonymous reads and direct mutatio
     method: "DELETE"
   });
   assert.ok(remove.status === 401 || remove.status === 403, "Event DELETE must be denied; got " + remove.status);
+});
+
+test("external statistics workflow uses manager, independent reviewer and separate approver JWTs", async () => {
+  const sourceResponse = await rest("rpc/research_external_register_source", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_source_code: "AUTH-FLOW-01",
+      p_publisher: "Synthetic National Statistics Office",
+      p_title: "Synthetic annual district statistical release",
+      p_source_type: "official_statistical_agency",
+      p_access_classification: "public_report_table",
+      p_source_url: "https://example.test/auth-flow-source"
+    }
+  });
+  assert.equal(sourceResponse.status, 200, "Authorised manager must register a source");
+  const sourceId = await sourceResponse.json();
+  assert.match(sourceId, /^[0-9a-f-]{36}$/i);
+
+  const activated = await rest("rpc/research_external_transition_source", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_source_id: sourceId, p_new_status: "active",
+      p_reason: "Synthetic source verification completed" }
+  });
+  assert.equal(activated.status, 204, "Manager must activate the registered source");
+
+  const observationResponse = await rest("rpc/research_external_submit_observation", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_source_id: sourceId,
+      p_indicator_code: "AUTH-FLOW-POP",
+      p_indicator_name: "Synthetic district population",
+      p_indicator_definition: "Synthetic test-only population indicator",
+      p_original_value: "1234", p_numeric_value: 1234, p_unit: "persons",
+      p_numerator: null, p_denominator: null, p_geography_level: "district",
+      p_source_geography_label: "Synthetic District",
+      p_normalized_geography_name: "Synthetic District",
+      p_geography_code: "TEST-DISTRICT-01",
+      p_reference_period_start: "2025-01-01",
+      p_reference_period_end: "2025-12-31",
+      p_reference_period_label: "2025", p_release_date: "2026-01-15",
+      p_evidence_type: "official_census",
+      p_methodology_notes: "Synthetic methodology note",
+      p_sample_design_notes: null, p_weighting_notes: null,
+      p_source_locator: "Table 1, row 1",
+      p_caveats: "Synthetic data only",
+      p_quality_notes: "No real-world inference",
+      p_local_relevance: "context_only",
+      p_supersedes_observation_id: null
+    }
+  });
+  assert.equal(observationResponse.status, 200, "Authorised manager must submit an observation");
+  const observationId = await observationResponse.json();
+  assert.match(observationId, /^[0-9a-f-]{36}$/i);
+
+  const managerSelfReview = await rest("rpc/research_external_begin_review", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: observationId }
+  });
+  assert.equal(managerSelfReview.ok, false, "Submitting manager must not review their own observation");
+
+  const reviewStarted = await rest("rpc/research_external_begin_review", {
+    token: userI.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: observationId }
+  });
+  assert.equal(reviewStarted.status, 204, "Independent reviewer must begin review");
+
+  const reviewCompleted = await rest("rpc/research_external_complete_review", {
+    token: userI.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: observationId,
+      p_review_notes: "Synthetic provenance, period and unit checks completed" }
+  });
+  assert.equal(reviewCompleted.status, 204, "Assigned reviewer must complete review");
+
+  const reviewerSelfApproval = await rest("rpc/research_external_approve_observation", {
+    token: userI.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: observationId }
+  });
+  assert.equal(reviewerSelfApproval.ok, false, "Reviewer must not approve the same observation");
+
+  const approved = await rest("rpc/research_external_approve_observation", {
+    token: userK.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: observationId }
+  });
+  assert.equal(approved.status, 204, "Distinct authorised approver must approve reviewed observation");
+
+  const saved = querySql(`select workflow_status || ':' || (created_by = '${userA.id}'::uuid)::text || ':' ||
+    (reviewed_by = '${userI.id}'::uuid)::text || ':' || (approved_by = '${userK.id}'::uuid)::text
+    from public.research_external_observations where id='${observationId}'`);
+  assert.equal(saved, "approved:true:true:true", "Workflow must preserve the distinct authenticated actors");
+
+  const eventTypes = querySql(`select string_agg(event_type, ',' order by created_at, id)
+    from public.research_external_statistics_events
+    where vdc_id='${vdcA}' and observation_id='${observationId}'`);
+  assert.equal(eventTypes, "submitted,review_started,reviewed,approved");
 });
 
 test("manager publishes the validated synthetic questionnaire version through its RPC", async () => {
