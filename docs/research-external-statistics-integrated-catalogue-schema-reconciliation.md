@@ -109,7 +109,7 @@ The table does not settle CR-01. The final convention must be chosen once for al
 
 ### 3.2 Version-table common keys
 
-For each stable-identity/version pair:
+Under the **proposed all-`id` convention in this reconciliation only** (not yet approved under CR-01), each stable-identity/version pair would use:
 
 - Identity PK: `id`.
 - Version PK: `id`.
@@ -118,6 +118,8 @@ For each stable-identity/version pair:
 - Composite parent proof: `UNIQUE (id, <domain>_id)` on the version table.
 - Child exact-version relationship: FK to the composite pair when the child stores both the version ID and parent ID.
 - Deletion: RESTRICT/NO ACTION for referenced identities and versions; no cascade deletion of historical research.
+
+If the design owner rejects the all-`id` recommendation, this pattern must be translated to the chosen PK names before the dictionary is frozen.
 
 The composite key is not redundant: a simple FK to version `id` proves existence but not that the child-supplied parent identity matches that version's actual parent.
 
