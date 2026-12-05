@@ -188,3 +188,7 @@ Coverage is now specified for all 25 GEO-ADV scenarios. This is design-level cov
 ## 16. Synthetic fixture and execution evidence plan
 
 The follow-on plan is documented in `docs/research-external-statistics-geography-evidence-archive-synthetic-fixture-and-execution-evidence-plan.md`. It defines a fictional test-only namespace, 21 synthetic fixture recipes, a mapping to all 30 acceptance cases, execution prerequisites/waves, evidence-record requirements, defect/retest controls and suite reporting criteria. Fixture recipes are not generated files. **No tests have been executed.** Environment, build/schema/config, named owners and evidence repository remain unapproved/TBD. No authority or implementation approval is created.
+
+## 15. Test execution readiness and governance gate register
+
+A consolidated readiness register is now available at `docs/research-external-statistics-geography-evidence-archive-test-execution-readiness-and-governance-gate-register.md`. It retains GOV-01–GOV-12 as unresolved, adds explicit environment, software identity, fixture, evidence, accountability, recovery and execution-authorisation gates, and maps all 30 acceptance cases to their declared dependencies. All 30 remain NOT EXECUTED; zero cases are runtime-ready or authorised. No policy or authority is adopted by this addition. The 17-table target is unchanged and migration remains NOT READY.
