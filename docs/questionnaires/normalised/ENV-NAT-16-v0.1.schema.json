@@ -1874,5 +1874,14 @@
       "evidence_states": "instrument_schema",
       "data_quality_states": "shared_contract_default"
     }
+  },
+  "logic_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 6,
+    "representation": "prose_when_conditions",
+    "review_status": "pending_canonical_rule_normalisation",
+    "reference_audit_status": "text_reference_scan_only_no_unresolved_source_item_ids",
+    "unresolved_source_item_references": [],
+    "reason": "Draft rule definitions are not yet canonical executable rules; operator, dependency and server-side enforcement review remains mandatory."
   }
 }
