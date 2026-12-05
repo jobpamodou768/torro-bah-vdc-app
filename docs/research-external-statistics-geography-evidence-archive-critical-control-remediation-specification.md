@@ -245,3 +245,8 @@ Any unresolved Critical issue is a stop condition. High issues require documente
 ## 15. Change log
 
 - 5 December 2026: initial remediation specification for quarantine, rights lifecycle, secure GIS intake, restricted-data incidents, approval governance, tenant isolation, geography-join controls, historical reproducibility and backup/restore.
+
+
+## 16. Control-to-test traceability
+
+The scenario-level mapping is maintained in `docs/research-external-statistics-geography-evidence-archive-control-to-test-traceability-matrix.md`. It maps the 25 adversarial scenarios to this specification's proposed controls and acceptance tests, identifies missing dedicated tests, and lists governance dependencies and accountable functions to be designated. It does not claim implementation or execution. All tests remain NOT EXECUTED.
