@@ -1,0 +1,584 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "DIS-INC-09",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+  "source_registry_version": "0.1",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "sensitivity": "high",
+  "default_policy": "environmental_access_questions_locked_pending_review; personal_functional_self_report_separately_disabled",
+  "collection_unit": "Adult community respondent reporting general inclusion and accessibility conditions",
+  "respondent_eligibility": {
+    "adult_only": true,
+    "minimum_age": 18,
+    "no_direct_minor_interviews": true,
+    "no_proxy_child_disability_information": true,
+    "no_recruitment_by_assumed_disability": true,
+    "no_inference_from_appearance_or_assistive_device": true,
+    "support_person_only_with_respondent_permission": true,
+    "respondent_answers_remain_authoritative": true
+  },
+  "answer_states": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_recorded"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Adult eligibility and consent",
+      "enabled_by_default": false,
+      "gate": "adult_eligibility_and_consent"
+    },
+    {
+      "code": "B",
+      "title": "Environmental and service access barriers",
+      "enabled_by_default": false,
+      "gate": "all_general_inclusion_release_gates_pass"
+    },
+    {
+      "code": "C",
+      "title": "Inclusion practices and awareness",
+      "enabled_by_default": false,
+      "gate": "all_general_inclusion_release_gates_pass"
+    },
+    {
+      "code": "D",
+      "title": "Optional adult self-reported functional difficulty",
+      "enabled_by_default": false,
+      "gate": "separate_necessity_accessible_consent_expert_review_and_formal_vdc_approval"
+    },
+    {
+      "code": "E",
+      "title": "Inclusion improvement priorities",
+      "enabled_by_default": false,
+      "gate": "all_general_inclusion_release_gates_pass"
+    },
+    {
+      "code": "F",
+      "title": "Enumerator dignity and completion",
+      "enabled_by_default": false,
+      "gate": "enumerator_administered_mode"
+    }
+  ],
+  "items": [
+    {
+      "id": "DIS-01",
+      "source_item_id": "DIS-01",
+      "label": "Adult eligibility and consent",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "none",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "DIS-01.a",
+          "source_item_id": "DIS-01",
+          "label": "Are you 18 years or older, and have you received the approved explanation and voluntarily agreed to participate?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "adult_and_consented",
+              "label": "Adult and consented"
+            },
+            {
+              "value": "not_eligible",
+              "label": "Not eligible"
+            },
+            {
+              "value": "declined",
+              "label": "Declined"
+            }
+          ],
+          "gate_only": true,
+          "substantive_payload_on_decline": false
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+        "source_section_id": "DIS-01",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "DIS-02",
+      "source_item_id": "DIS-02",
+      "label": "Accessibility of VDC meetings",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "DIS-02.a",
+          "source_item_id": "DIS-02",
+          "label": "What, if anything, can make it difficult for community members to receive information about or participate in VDC meetings?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_meeting_access_barriers",
+          "unconfigured_state": "non_renderable",
+          "max_selections": 3,
+          "none_exclusive": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+        "source_section_id": "DIS-02",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "DIS-03",
+      "source_item_id": "DIS-03",
+      "label": "Public-space access barriers",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "DIS-03.a",
+          "source_item_id": "DIS-03",
+          "label": "Are there general features of commonly used public places that may make access difficult for some community members?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_public_space_access_features",
+          "unconfigured_state": "non_renderable",
+          "none_exclusive": true,
+          "public_place_catalogue_only": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+        "source_section_id": "DIS-03",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "DIS-04",
+      "source_item_id": "DIS-04",
+      "label": "Information and communication access",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "DIS-04.a",
+          "source_item_id": "DIS-04",
+          "label": "What can make important community information difficult for some people to understand or receive?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_information_communication_barriers",
+          "unconfigured_state": "non_renderable",
+          "max_selections": 3,
+          "none_exclusive": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+        "source_section_id": "DIS-04",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "DIS-05",
+      "source_item_id": "DIS-05",
+      "label": "Access to community services",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "DIS-05.a",
+          "source_item_id": "DIS-05",
+          "label": "What general barriers may make it difficult for people to use community services or facilities?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_community_service_access_barriers",
+          "unconfigured_state": "non_renderable",
+          "max_selections": 3,
+          "none_exclusive": true
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+        "source_section_id": "DIS-05",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "DIS-06",
+      "source_item_id": "DIS-06",
+      "label": "Participation in community activities",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "DIS-06.a",
+          "source_item_id": "DIS-06",
+          "label": "What general arrangements could make community activities more inclusive?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_inclusive_activity_improvements",
+          "unconfigured_state": "non_renderable",
+          "max_selections": 3
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+        "source_section_id": "DIS-06",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "DIS-07",
+      "source_item_id": "DIS-07",
+      "label": "Inclusion practices and awareness",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "DIS-07.a",
+          "source_item_id": "DIS-07",
+          "label": "Does the community have a known way to raise an accessibility or inclusion concern with the VDC?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "clear_route_known",
+              "label": "Clear route known"
+            },
+            {
+              "value": "some_route_known",
+              "label": "Some route known"
+            },
+            {
+              "value": "no_route_known",
+              "label": "No route known"
+            },
+            {
+              "value": "not_sure",
+              "label": "Not sure"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "Prefer not to answer"
+            }
+          ]
+        },
+        {
+          "id": "DIS-07.b",
+          "source_item_id": "DIS-07",
+          "label": "Which communication route would be easiest to use?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_accessible_feedback_channels",
+          "unconfigured_state": "non_renderable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+        "source_section_id": "DIS-07",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "DIS-08",
+      "source_item_id": "DIS-08",
+      "label": "Optional adult self-reported functional-difficulty section",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "DIS-08.a",
+          "source_item_id": "DIS-08",
+          "label": "Optional adult self-report: broad functional domains and neutral graduated response scale",
+          "response_type": "unresolved",
+          "required": false,
+          "options": [],
+          "enabled": false,
+          "non_renderable": true,
+          "adult_self_report_only": true,
+          "no_proxy": true,
+          "requires_separate_necessity_and_formal_approval": true,
+          "requires_accessible_consent_and_expert_review": true
+        }
+      ],
+      "normalisation_status": "separately_disabled_high_sensitivity",
+      "sensitivity": "highly_restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+        "source_section_id": "DIS-08",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "DIS-09",
+      "source_item_id": "DIS-09",
+      "label": "Inclusion improvement priorities",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "DIS-09.a",
+          "source_item_id": "DIS-09",
+          "label": "Which practical improvements should the VDC consider first to make community participation more inclusive?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_inclusion_improvement_priorities",
+          "unconfigured_state": "non_renderable",
+          "max_selections": 3
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+        "source_section_id": "DIS-09",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "DIS-10",
+      "source_item_id": "DIS-10",
+      "label": "Enumerator completion and dignity check",
+      "source_format": "question_section",
+      "section": "F",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "DIS-10.a",
+          "source_item_id": "DIS-10",
+          "label": "Was the interview conducted respectfully, with the respondent's chosen communication arrangements, without inference, pressure or collection of identifying disability details?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "confirmed",
+              "label": "Confirmed"
+            },
+            {
+              "value": "accommodation_requested_but_unavailable",
+              "label": "Accommodation requested but unavailable"
+            },
+            {
+              "value": "sensitive_detail_interrupted_not_recorded",
+              "label": "Sensitive detail interrupted and not recorded"
+            },
+            {
+              "value": "unable_to_confirm",
+              "label": "Unable to confirm"
+            }
+          ]
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+        "source_section_id": "DIS-10",
+        "registry_label_exact": true
+      }
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "DIS-LOG-001",
+      "when": {
+        "question_id": "DIS-01.a",
+        "operator": "not_equals",
+        "value": "adult_and_consented"
+      },
+      "action": "stop_without_substantive_payload"
+    },
+    {
+      "id": "DIS-LOG-002",
+      "when": {
+        "question_id": "DIS-08",
+        "operator": "always"
+      },
+      "action": "keep_personal_functional_self_report_disabled_unless_separately_approved"
+    },
+    {
+      "id": "DIS-LOG-003",
+      "when": {
+        "question_id": "DIS-10.a",
+        "operator": "equals",
+        "value": "accommodation_requested_but_unavailable"
+      },
+      "action": "stop_or_reschedule_without_pressure"
+    },
+    {
+      "id": "DIS-LOG-004",
+      "when": {
+        "question_id": "DIS-10.a",
+        "operator": "equals",
+        "value": "sensitive_detail_interrupted_not_recorded"
+      },
+      "action": "trigger_approved_incident_process_without_copying_disclosure"
+    },
+    {
+      "id": "DIS-LOG-005",
+      "when": {
+        "question_id": "DIS-02.a",
+        "operator": "contains",
+        "value": "no_barrier_noticed"
+      },
+      "action": "enforce_none_exclusive"
+    },
+    {
+      "id": "DIS-LOG-006",
+      "when": {
+        "question_id": "DIS-03.a",
+        "operator": "contains",
+        "value": "no_barrier_noticed"
+      },
+      "action": "enforce_none_exclusive"
+    }
+  ],
+  "validation_rules": [
+    {
+      "id": "DIS-VAL-001",
+      "rule": "This instrument assesses environmental and participation barriers, not medical status, diagnosis, certification or benefit eligibility."
+    },
+    {
+      "id": "DIS-VAL-002",
+      "rule": "No direct minor interviews, proxy child disability disclosures, recruitment based on assumed disability or inference from appearance, speech, movement or assistive devices."
+    },
+    {
+      "id": "DIS-VAL-003",
+      "rule": "DIS-08 is independently disabled and requires separate necessity, accessible consent, consultation, qualified review and formal VDC approval."
+    },
+    {
+      "id": "DIS-VAL-004",
+      "rule": "No names, identity numbers, contact details, household-member lists, diagnoses, certificates, medical records, treatment, causes or onset."
+    },
+    {
+      "id": "DIS-VAL-005",
+      "rule": "Support persons may assist communication only with the adult respondent's permission and may not replace or override the respondent."
+    },
+    {
+      "id": "DIS-VAL-006",
+      "rule": "Public-space observations use only an approved public-place catalogue; never record home addresses or individual routes."
+    },
+    {
+      "id": "DIS-VAL-007",
+      "rule": "No photos, audio, video, biometric data, identifiable descriptions, case management or referral tracking."
+    },
+    {
+      "id": "DIS-VAL-008",
+      "rule": "No disability prevalence estimates or legal-status inference from convenience samples or environmental observations."
+    },
+    {
+      "id": "DIS-VAL-009",
+      "rule": "Server validates consent, adult eligibility, separate DIS-08 release gate, category versions, selection limits, role access and immutable instrument version."
+    }
+  ],
+  "privacy_controls": {
+    "no_names_or_identity_numbers": true,
+    "no_private_contact_details": true,
+    "no_household_member_or_named_disabled_person_register": true,
+    "no_diagnosis_or_medical_history": true,
+    "no_certificates_or_benefit_identifiers": true,
+    "no_photos_audio_video_or_biometrics": true,
+    "no_child_disability_information": true,
+    "no_linkage_to_membership_household_health_or_other_sensitive_records": true,
+    "no_free_text_personal_case_notes": true,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false,
+    "strict_purpose_limited_role_access": true,
+    "audited_access_required": true,
+    "accessible_consent_and_communication_accommodation_required": true,
+    "retention_withdrawal_correction_and_deletion_policy_required": true,
+    "incident_response_and_secure_deletion_required": true,
+    "paper_custody_controls_required": true
+  },
+  "reporting_controls": {
+    "environmental_barrier_feedback_preferred": true,
+    "no_disability_prevalence_claims_from_convenience_samples": true,
+    "no_diagnosis_or_legal_status_inference": true,
+    "no_individual_or_household_register": true,
+    "denominator_reference_period_and_collection_method_required": true,
+    "self_report_perception_and_observation_distinguished": true,
+    "multiple_response_percentages_may_exceed_100": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true,
+    "no_small_group_or_indirect_identification": true,
+    "DIS_08_requires_separate_reporting_review": true
+  },
+  "release_gates": {
+    "specific_inclusion_planning_purpose_required": true,
+    "necessity_and_less_sensitive_alternative_assessment_required": true,
+    "persons_with_disabilities_and_representative_organisations_consulted_accessibly": true,
+    "privacy_human_rights_legal_and_ethics_review_required": true,
+    "adult_consent_refusal_withdrawal_and_accommodation_process_approved": true,
+    "public_place_and_category_catalogues_approved": true,
+    "data_controller_custodian_and_role_access_approved": true,
+    "retention_incident_response_and_deletion_approved": true,
+    "disclosure_and_repeated_query_review_required": true,
+    "independent_security_review_required": true,
+    "print_digital_accessibility_and_audit_tested": true,
+    "offline_security_review_and_separate_authorisation_required": true,
+    "DIS_08_separate_necessity_and_formal_approval_required": true,
+    "formal_vdc_approval_of_exact_version_required": true,
+    "fieldwork_authorised": false
+  }
+}
