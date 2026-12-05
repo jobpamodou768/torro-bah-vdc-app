@@ -8,10 +8,10 @@
   "vdc_approval_status": "not_approved",
   "collection_authorised": false,
   "source_id_semantics": "AGR-01 to AGR-18 are source section IDs, not necessarily atomic questions. Parent IDs are preserved and child prompts use stable suffixes mapped to their parent.",
-  "collection_units": {
-    "individual": "Adult directly knowledgeable about their own agricultural activity",
-    "group": "Group-reported only through an authorised voluntary representative; not merged with household self-report"
-  },
+  "collection_units": [
+    "Adult directly knowledgeable about their own agricultural activity",
+    "Group-reported only through an authorised voluntary representative; not merged with household self-report"
+  ],
   "respondent_eligibility": {
     "adult_only": true,
     "minimum_age": 18,
