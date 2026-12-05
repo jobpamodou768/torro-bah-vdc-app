@@ -169,7 +169,9 @@
             "child_field_id": "NEE-01.a",
             "child_label": "In what capacity is this need being submitted?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -195,7 +197,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-02",
@@ -258,7 +262,9 @@
             "child_field_id": "NEE-02.a",
             "child_label": "Are you authorised to provide this information, and do you freely agree to submit it for VDC planning review?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -284,7 +290,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-03",
@@ -364,7 +372,9 @@
             "child_field_id": "NEE-03.a",
             "child_label": "Which VDC-approved broad area or areas are affected?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -390,7 +400,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-04",
@@ -517,7 +529,9 @@
             "child_field_id": "NEE-04.a",
             "child_label": "Which broad subject best describes this need?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -543,7 +557,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-05",
@@ -594,7 +610,9 @@
             "child_field_id": "NEE-05.a",
             "child_label": "What shared community need or service gap should the VDC consider?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -620,7 +638,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-06",
@@ -699,7 +719,9 @@
             "child_field_id": "NEE-06.a",
             "child_label": "What shared service, public facility, route or community resource is affected, if known?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -725,7 +747,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-07",
@@ -809,7 +833,9 @@
             "child_field_id": "NEE-07.a",
             "child_label": "What is the basis for this description?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -835,7 +861,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-08",
@@ -910,7 +938,9 @@
             "child_field_id": "NEE-08.a",
             "child_label": "Is there a non-confidential record or report that can support this submission?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -936,7 +966,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-09",
@@ -1015,7 +1047,9 @@
             "child_field_id": "NEE-09.a",
             "child_label": "How often is the issue reported or observed, and over what period?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1041,7 +1075,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-10",
@@ -1121,7 +1157,9 @@
             "child_field_id": "NEE-10.a",
             "child_label": "Does the need become more serious at a particular time?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1147,7 +1185,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-11",
@@ -1222,7 +1262,9 @@
             "child_field_id": "NEE-11.a",
             "child_label": "From your perspective, how serious is the effect on the community?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1248,7 +1290,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-12",
@@ -1344,7 +1388,9 @@
             "child_field_id": "NEE-12.a",
             "child_label": "Which broad groups or service users may be affected?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1370,7 +1416,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-13",
@@ -1445,7 +1493,9 @@
             "child_field_id": "NEE-13.a",
             "child_label": "What service, resource or response is already available for this need?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1471,7 +1521,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-14",
@@ -1571,7 +1623,9 @@
             "child_field_id": "NEE-14.a",
             "child_label": "What type of action might help address this need?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1597,7 +1651,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-15",
@@ -1647,7 +1703,9 @@
             "child_field_id": "NEE-15.a",
             "child_label": "What improvement do you hope this action would provide?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1673,7 +1731,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-16",
@@ -1753,7 +1813,9 @@
             "child_field_id": "NEE-16.a",
             "child_label": "Is there a form of community participation that may be considered?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1779,7 +1841,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-17",
@@ -1867,7 +1931,9 @@
             "child_field_id": "NEE-17.a",
             "child_label": "Which type of institution may need to be consulted or may have a relevant mandate?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -1893,7 +1959,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-18",
@@ -1993,7 +2061,9 @@
             "child_field_id": "NEE-18.a",
             "child_label": "What would need to be checked before an action could safely proceed?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2019,7 +2089,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-19",
@@ -2094,7 +2166,9 @@
             "child_field_id": "NEE-19.a",
             "child_label": "Have alternative ways of addressing the need been considered?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2120,7 +2194,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     },
     {
       "id": "NEE-20",
@@ -2207,7 +2283,9 @@
             "child_field_id": "NEE-20.a",
             "child_label": "What should happen next, subject to the VDC's approved review process?",
             "registry_label_exact": false
-          }
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
         }
       ],
       "normalisation_status": "draft_technical_mapping",
@@ -2233,7 +2311,9 @@
       "enumerator_guidance": {
         "status": "not_approved",
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
-      }
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
     }
   ],
   "logic_rules": [
@@ -2427,7 +2507,22 @@
       "missing_collection_error",
       "withdrawn"
     ],
-    "interview_lifecycle_states": [],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
     "evidence_states": [
       "respondent_or_community_concern",
       "authorised_direct_observation",
@@ -2438,9 +2533,28 @@
       "not_yet_verified"
     ],
     "dimensions_not_defined_in_source": [
-      "interview_lifecycle_states"
+      "interview_lifecycle_states",
+      "logic_eligibility_states",
+      "data_quality_states"
     ],
     "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
-    "status": "mapped_from_existing_states_pending_review"
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version"
+    ],
+    "state_sources": {
+      "question_answer_states": "instrument_schema",
+      "interview_lifecycle_states": "shared_contract_default_pending_instrument_review",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "instrument_schema",
+      "data_quality_states": "shared_contract_default"
+    }
   }
 }
