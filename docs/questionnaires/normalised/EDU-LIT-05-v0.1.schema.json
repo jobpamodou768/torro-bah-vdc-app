@@ -107,7 +107,11 @@
         "registry_label_exact": true
       },
       "record_kind": "system_metadata_or_derived_workflow",
-      "persisted_as_answer": false
+      "persisted_as_answer": false,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "EDU-A02",
@@ -141,6 +145,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -179,6 +187,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -213,6 +225,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -247,6 +263,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -281,6 +301,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -308,7 +332,11 @@
         "registry_label_exact": true
       },
       "non_renderable": true,
-      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options."
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "EDU-B02",
@@ -335,7 +363,11 @@
         "registry_label_exact": true
       },
       "non_renderable": true,
-      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options."
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "EDU-B03",
@@ -362,7 +394,11 @@
         "registry_label_exact": true
       },
       "non_renderable": true,
-      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options."
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "EDU-B04",
@@ -389,7 +425,11 @@
         "registry_label_exact": true
       },
       "non_renderable": true,
-      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options."
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "EDU-B05",
@@ -416,7 +456,11 @@
         "registry_label_exact": true
       },
       "non_renderable": true,
-      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options."
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "EDU-B06",
@@ -447,6 +491,10 @@
         "minimum": 0,
         "whole_number": true,
         "not_known_and_refusal_separate_from_zero": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -489,6 +537,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -516,7 +568,11 @@
         "registry_label_exact": true
       },
       "non_renderable": true,
-      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options."
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "EDU-B09",
@@ -562,6 +618,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -644,6 +704,10 @@
       "validation": {
         "type": "multi_select",
         "none_or_refusal_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -690,6 +754,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -740,6 +808,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -786,6 +858,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -832,6 +908,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -878,6 +958,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -916,6 +1000,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -962,6 +1050,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1008,6 +1100,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1054,6 +1150,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1082,7 +1182,11 @@
       },
       "options_source": "versioned_vdc_approved_language_list",
       "options_status": "pending_vdc_category_approval",
-      "unconfigured_state": "non_renderable"
+      "unconfigured_state": "non_renderable",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "EDU-D06",
@@ -1144,6 +1248,10 @@
       "validation": {
         "type": "multi_select",
         "none_or_refusal_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1206,6 +1314,10 @@
       "validation": {
         "type": "multi_select",
         "none_or_refusal_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1248,6 +1360,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1314,6 +1430,10 @@
       "validation": {
         "type": "multi_select",
         "none_or_refusal_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1388,6 +1508,10 @@
       "validation": {
         "type": "multi_select",
         "none_or_refusal_exclusive": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1426,6 +1550,10 @@
       "validation": {
         "type": "restricted_follow_up_task_only",
         "do_not_collect_case_details_here": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1460,6 +1588,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1487,7 +1619,11 @@
         "registry_label_exact": true
       },
       "record_kind": "system_derived_response_state_summary",
-      "persisted_as_answer": false
+      "persisted_as_answer": false,
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "EDU-F03",
@@ -1525,6 +1661,10 @@
       "source_provenance": {
         "document": "docs/questionnaires/05-education-literacy-v0.1.md",
         "registry_label_exact": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -1552,7 +1692,11 @@
         "registry_label_exact": true
       },
       "non_renderable": true,
-      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options."
+      "resolution_note": "Requires approved age-band/response structure or coded-note taxonomy; do not invent child fields, bands or options.",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "EDU-F05",
@@ -1590,6 +1734,10 @@
       "validation": {
         "type": "boolean_completion_confirmation",
         "no_keeps_interview_incomplete": true
+      },
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     }
   ],
@@ -1774,5 +1922,67 @@
   },
   "collection_units": [
     "Adult-reported household-level education summary; optional adult self-report only"
-  ]
+  ],
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "adult_only": true,
+      "minimum_age": 18,
+      "household_proxy_summary_requires_knowledgeable_adult": true,
+      "adult_literacy_self_report_only": true,
+      "no_direct_minor_interviews": true,
+      "no_named_learner_roster": true
+    },
+    "consent_requirement": "not_explicitly_declared",
+    "consent_gate_source_ids": [
+      "EDU-A04",
+      "EDU-A05"
+    ],
+    "authority_gate_source_ids": [
+      "EDU-E03"
+    ],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_available_from_source"
+    ],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
+    "evidence_states": [],
+    "dimensions_not_defined_in_source": [
+      "evidence_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
+  }
 }
