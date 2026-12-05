@@ -183,3 +183,8 @@ A design-level traceability matrix has been added at `docs/research-external-sta
 The former ten dedicated-test gaps and partial mappings have been expanded in `docs/research-external-statistics-geography-evidence-archive-expanded-acceptance-test-specification.md`. The specification contains 25 dedicated scenario cases plus five cross-cutting cases (30 total), with synthetic fixture requirements, preconditions, steps, expected safe outcomes, negative assertions, evidence requirements, owner functions to be designated and governance dependencies.
 
 Coverage is now specified for all 25 GEO-ADV scenarios. This is design-level coverage only: **30/30 cases remain NOT EXECUTED**. Environment, build/schema/config identifiers, named owners and controlled evidence location remain TBD. No policies are adopted and no authority is assigned. The 17-table target remains unchanged; migration remains NOT READY.
+
+
+## 16. Synthetic fixture and execution evidence plan
+
+The follow-on plan is documented in `docs/research-external-statistics-geography-evidence-archive-synthetic-fixture-and-execution-evidence-plan.md`. It defines a fictional test-only namespace, 20 synthetic fixture recipes, a mapping to all 30 acceptance cases, execution prerequisites/waves, evidence-record requirements, defect/retest controls and suite reporting criteria. Fixture recipes are not generated files. **No tests have been executed.** Environment, build/schema/config, named owners and evidence repository remain unapproved/TBD. No authority or implementation approval is created.
