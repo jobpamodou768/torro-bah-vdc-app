@@ -7,10 +7,10 @@
   "status": "draft_schema_for_technical_review",
   "vdc_approval_status": "not_approved",
   "collection_authorised": false,
-  "collection_units": {
-    "part_a": "Institution-level inventory and service information only",
-    "part_b": "Optional adult self-description; highly restricted and disabled by default"
-  },
+  "collection_units": [
+    "Institution-level inventory and service information only",
+    "Optional adult self-description; highly restricted and disabled by default"
+  ],
   "answer_states": [
     "answered",
     "not_known",
