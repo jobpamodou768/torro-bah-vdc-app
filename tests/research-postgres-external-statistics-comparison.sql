@@ -112,7 +112,8 @@ declare
  v_other_vdc uuid:='21000000-0000-4000-8000-000000000021';
  v_left uuid;
  v_right uuid;
- v_metadata_locked boolean:=false;\n v_name text;
+ v_metadata_locked boolean:=false;
+ v_name text;
 begin
  select id into v_right from public.research_external_observations
   where vdc_id=v_vdc and indicator_code='EXT-POP-TEST'
