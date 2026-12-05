@@ -175,17 +175,21 @@ The contracts currently propose different identity and version state sets:
 - Indicator identity: `proposed`, `active`, `deprecated`, `withdrawn`, `disputed`.
 - Indicator version: `draft`, `pending_review`, `approved`, `deprecated`, `rejected`, `withdrawn`.
 - Unit identity: at least `active`, `deprecated`, `withdrawn`; unit version: `pending`, `approved`, `deprecated`, `rejected`.
-- Geography system: `pending`, `active`, `deprecated`, `withdrawn`; geography version: `pending`, `approved`, `deprecated`, `rejected`, `withdrawn`.
+- Geography system edition: `pending`, `active`, `deprecated`, `withdrawn`; geography version: `pending`, `approved`, `deprecated`, `rejected`, `withdrawn`.
+- Population identity: candidate `proposed`, `active`, `deprecated`, `withdrawn`, `disputed`; population version: `draft`, `pending_review`, `approved`, `rejected`, with later deprecation/withdrawal under policy.
+- Methodology identity: candidate `proposed`, `active`, `deprecated`, `withdrawn`, `disputed`; methodology version: candidate `draft`, `pending_review`, `approved`, with return/rejection and later deprecation/withdrawal.
 
-These differences may be domain-appropriate, but the meaning of identity state versus version approval state is not consistently separated. For example, a publisher's verification state is not the same as a release's publication state; a unit identity being active does not imply every unit version is approved.
+These differences may be domain-appropriate, but the meaning of identity state versus version approval state is not consistently separated. For example, a publisher's verification state is not the same as a release's publication state; a unit identity being active does not imply every unit version is approved. The vocabulary inventory is also incomplete unless population and methodology are included, and the unit/geography contracts use `pending` where other contracts use `draft` or `pending_review`.
 
 **Proposed resolution:** Define a shared lifecycle vocabulary framework with separate state dimensions:
-1. identity availability/dispute state;
-2. version workflow/approval state;
-3. published/current/historical state where relevant;
-4. withdrawal/correction state and its effect on historical references.
+1. **Identity standing** — whether a stable concept/authority may receive new mappings (for example proposed, active, deprecated, disputed, withdrawn).
+2. **Version workflow** — whether a definition is draft, pending review, approved or rejected.
+3. **Release publication state** — whether a publication snapshot is draft, pending review, published, corrected or withdrawn.
+4. **Verification state** — whether a publisher/authority identity has been verified; do not reuse this as a release or definition approval.
+5. **Historical-use rule** — whether a state blocks new links while retaining exact historical references.
+6. **Transition evidence** — trusted actor, timestamp, reason, prior/new state and audit event for every consequential transition.
 
-Do not force every domain into one identical enum. Instead document allowed states and transitions per entity type, including whether deprecated/withdrawn versions remain readable for historical observations and whether new links are blocked.
+The terms `pending` and `pending_review` should not be treated as equivalent until their allowed transitions are specified. Do not force every domain into one identical enum. Publish a per-entity state-transition matrix and a shared set of semantic definitions, including whether deprecated/withdrawn versions remain readable for historical observations and whether new links are blocked. This remains a governance/design proposal, not an approved enum set.
 
 ### CR-08 — Effective-date semantics are not uniform
 
@@ -402,6 +406,8 @@ This review does not:
 The existing strict comparison gate remains a conservative screening check only. Existing CI results do not establish that these proposed cross-contract constraints or tests have been implemented.
 
 ## 10. Change log
+
+- 5 December 2026: expanded CR-07 lifecycle inventory to include population and methodology; separated identity standing, version workflow, release publication and publisher verification semantics.
 
 - 5 December 2026: linked CR-11 to the proposed comparison-history relationship contract; clarified that documentation coverage improved but governance and final revision/rule-set decisions remain open.
 
