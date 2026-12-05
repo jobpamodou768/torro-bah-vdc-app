@@ -1753,10 +1753,10 @@
       "label": "Is there a non-identifying note about a household-arrangement counting difficulty?",
       "source_format": "table_field",
       "section": "F",
-      "response_type": "short_text",
+      "response_type": "text",
       "required": false,
       "options": [],
-      "normalisation_status": "draft_technical_mapping",
+      "normalisation_status": "draft_technical_mapping_pending_review",
       "validation": {
         "max_length": 250
       },
@@ -1790,7 +1790,8 @@
         "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       },
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "text_length_class": "short_text"
     },
     {
       "id": "HH-G01",
