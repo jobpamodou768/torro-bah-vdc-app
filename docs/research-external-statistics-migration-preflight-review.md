@@ -284,3 +284,8 @@ These findings add acceptance work; they do not add or remove database objects. 
 The proposed control response is documented in `docs/research-external-statistics-geography-evidence-archive-critical-control-remediation-specification.md`. It adds no database objects. It defines future acceptance requirements for quarantine, licensing, hostile GIS intake, restricted-data incidents, approval governance, tenant isolation, geography-join binding, historical reproducibility and backup/restore.
 
 These controls are not implemented or tested. The 17-table target inventory is unchanged. No SQL was executed and no database, RLS, RPC, grant, permission, hosted Supabase or production setting was changed. Migration readiness remains **NOT READY**.
+
+
+## Additional GOV-05 control-to-test traceability review
+
+The matrix `docs/research-external-statistics-geography-evidence-archive-control-to-test-traceability-matrix.md` maps the 25 archive adversarial scenarios to proposed controls, tests and governance dependencies. It identifies 10 scenarios with no dedicated test in the current proposed suite, plus partial test mappings requiring expansion. All tests remain NOT EXECUTED. This adds acceptance work only; the 17-table target inventory is unchanged and migration readiness remains **NOT READY**.
