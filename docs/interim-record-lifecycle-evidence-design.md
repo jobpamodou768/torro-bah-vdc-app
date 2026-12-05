@@ -146,3 +146,12 @@ This history is useful for understanding app-recorded local activity, but it rem
 **Do not enable official submissions, approvals, evidence uploads or real-data fieldwork in the interim preview yet.** The current safe deliverable is a local draft-record system with a read-only activity timeline and separately stored correction proposals. These are demonstration safeguards only; authenticated server-side permissions and tested backup/recovery are still required before official use.
 
 No paid services, new Supabase project, cloud storage, paid API or external subscription is required or authorised by this design.
+
+
+## 13. Document register improvements — metadata-only
+
+The document register now supports a local version-history disclosure on each document card. A version entry requires a version label and change date, and may include a change summary and file name. The version entry is linked to its parent document record through the database integrity map; create/update and backup restore reject a missing parent. Repeated version labels on the same document are warned against in the user interface. The version history is a register of descriptions, not a file archive, and does not assert which file is current or authentic.
+
+When a user creates a document record, the form checks for possible duplicates using a normalized title, category and compatible document date. It warns before saving a potential match and allows the user to cancel or proceed. This is a cautious metadata comparison only: it cannot compare file contents, detect renamed copies or guarantee that two records refer to the same physical document.
+
+No file upload, attachment storage, preview, malware scanning, cryptographic file hash, document download or confidentiality-based access control is implemented. File-name fields remain descriptive metadata only. These capabilities must wait until storage privacy, per-VDC access control, file type/size limits, malware handling, integrity verification and backup/recovery can be designed and tested.
