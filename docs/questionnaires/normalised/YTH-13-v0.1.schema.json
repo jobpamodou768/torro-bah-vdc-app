@@ -41,10 +41,7 @@
     "answered",
     "not_known",
     "prefer_not_to_answer",
-    "not_applicable",
-    "not_assessed",
-    "not_authorised_to_share",
-    "missing_collection_error"
+    "not_applicable"
   ],
   "sections": [
     {
@@ -2467,5 +2464,6 @@
     "not_assessed",
     "not_authorised_to_share",
     "missing_collection_error"
-  ]
+  ],
+  "answer_states_semantics": "canonical_question_answer_states_only"
 }
