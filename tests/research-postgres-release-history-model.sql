@@ -16,7 +16,7 @@ create table research_release_model_test.release_history (
   protected_unit_tokens text[] not null,
   lifecycle_status text not null check (lifecycle_status in ('published','withdrawn','corrected','superseded')),
   released_at timestamptz not null default clock_timestamp(),
-  constraint release_tokens_nonempty check (cardinality(protected_unit_tokens) > 0),
+  constraint release_tokens_nonempty check (cardinality(protected_unit_tokens) > 0)
 );
 
 create or replace function research_release_model_test.prevent_history_mutation()
