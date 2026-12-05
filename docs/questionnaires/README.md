@@ -20,7 +20,7 @@
 | 13 | `YTH-13` | Youth | Adult-only draft v0.1: [open questionnaire](13-youth-v0.1.md); adult youth self-report and separate programme-level summary pathway | Locked — no direct minor interviews; no real-data collection; child/adolescent research requires a separate approved protocol |
 | 14 | `WOM-14` | Women | Adult-only draft v0.1: [open questionnaire](14-women-participation-opportunities-v0.1.md); voluntary self-report, safe participation, opportunities and representation; separate authorised programme-summary pathway | Locked — not approved; no proxy reports or real-data collection |
 | 15 | `BUS-ENT-15` | Business / Entrepreneurship | Draft v0.1: [open questionnaire](15-business-entrepreneurship-v0.1.md); adult enterprise self-report and separate authorised programme-summary pathway; broad market, operating and support barriers | Locked — not approved; no named business census or confidential commercial data |
-| 16 | `ENV-NAT-16` | Environment / Natural Resources | Not drafted | Locked |
+| 16 | `ENV-NAT-16` | Environment / Natural Resources | Draft v0.1: [open questionnaire](16-environment-natural-resources-v0.1.md); broad environmental conditions, natural-resource concerns, community observations and priorities with separate respondent/programme pathways | Locked — not approved; no real-data collection; sensitive locations and allegations excluded |
 | 17 | `COM-ORG-17` | Community Organisations | Not drafted | Locked |
 | 18 | `NEE-PRI-18` | Needs / Priorities | Not drafted | Locked |
 | 19 | `VIL-AST-19` | Village Assets / Resources | Not drafted | Locked |
@@ -49,6 +49,6 @@ Each questionnaire must define:
 - **Field-tested** requires a controlled test with synthetic or separately authorised pilot data.
 - **Production-ready** requires encryption, offline sync, access controls, retention, audit, disclosure and independent security gates to pass.
 
-Current content count: **15 of 20 drafted**.  
+Current content count: **16 of 20 drafted**.  
 Current approval count: **0 of 20**.  
 Current real-data fieldwork authorisations: **0**.
