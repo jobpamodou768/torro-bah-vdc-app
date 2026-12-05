@@ -194,3 +194,81 @@ The test must assert both `comparison_allowed=false` and the expected issue code
 ## 9. Current implementation boundary
 
 This document maps existing draft fields to a proposed hybrid logical model. It does not create tables, alter SQL, grant permissions, activate respondent collection, write to either hosted Supabase project, change Preview, merge a pull request or authorise public release. The existing SQL remains under `docs/sql-drafts/`.
+
+
+## 10. Physical-schema reconciliation against the current SQL drafts
+
+This section records the field-by-field check against:
+- `research-external-statistics-register-draft.sql`;
+- `research-external-statistics-lifecycle-rpc-draft.sql`;
+- `research-external-statistics-comparison-rpc-draft.sql`.
+
+It distinguishes fields that physically exist today in the draft from logical target fields that are not yet implemented.
+
+### 10.1 Source table reconciliation
+
+| Physical draft field | Current meaning | Hybrid target / action |
+|---|---|---|
+| `id`, `vdc_id`, `source_code` | Tenant source identity, tenant and local code | Retain as VDC source-review identity. Add a separate nullable/required shared `publication_id` only in the future hybrid migration; do not reinterpret the current UUID. |
+| `publisher`, `title`, `source_type` | Publisher and publication data stored in one tenant row | Future split to shared publisher and publication/release records. Current columns remain VDC-local until a reviewed migration exists. |
+| `access_classification`, `source_url`, `metadata_url`, `terms_summary`, `terms_url`, `update_frequency` | Publication access, locator and terms | Future shared publication metadata. Preserve exact licence/terms evidence and a separately dated access check. |
+| `coverage_notes`, `limitations` | Unsplit notes | Split publisher-declared coverage/limitations from private VDC relevance/quality notes. |
+| `status` | VDC source lifecycle: `draft`, `active`, `archived` | Keep as tenant curation status. Do not reuse it as shared publication publication/access/withdrawal status. |
+| `last_checked_at`, `last_checked_by` | Tenant source-check stamp | Retain tenant-specific. A shared catalogue verification stamp must be separate. |
+| `created_by`, `created_at`, `updated_at` | Tenant provenance | Retain; global catalogue provenance requires a distinct curator/system identity model. |
+
+**Important:** the current SQL does not yet contain `publisher_id` or `publication_id`. The shared catalogue linkage described elsewhere in this document is a target design, not a current schema fact.
+
+### 10.2 Observation table reconciliation
+
+| Physical draft field | Current meaning | Hybrid target / action |
+|---|---|---|
+| `id`, `vdc_id`, `source_id` | Tenant observation and composite tenant source link | Retain observation identity and tenant link. Future design adds an explicit shared `publication_id`; validate that it agrees with the selected VDC source-review record. |
+| `indicator_code`, `indicator_name`, `indicator_definition` | Publisher/source indicator code, label and source definition | Preserve as source-reported snapshot. Add optional canonical `indicator_version_id` only after governed matching; do not replace source fields with canonical values. |
+| `original_value`, `numeric_value`, `unit`, `numerator`, `denominator` | Source-reported value and optional numeric components | Retain source precision and raw text. Add versioned definitions of numerator/denominator and observation unit; current numeric fields alone do not define them. |
+| `geography_level`, `source_geography_label`, `normalized_geography_name`, `geography_code` | Source geography plus local normalization | Retain. Add geography authority/code-system and reference-version identifiers before cross-publisher code equality can be trusted. |
+| `reference_period_start`, `reference_period_end`, `reference_period_label` | Source period | Retain; comparison requires explicit type and exact bounds. |
+| `release_date`, `accessed_at` | Source release date and tenant extraction time | Retain. Future publication/release FK and immutable provenance snapshot should preserve publisher, title, version, canonical URL and release date as seen at extraction, even if a source record is later corrected. |
+| `evidence_type`, `methodology_notes`, `sample_design_notes`, `weighting_notes` | Evidence classification and source methodology notes | Retain. The current evidence classification is not a substitute for an explicit estimate type or a versioned methodology definition. |
+| `source_locator`, `caveats`, `quality_notes` | Exact source locator, publisher caveats and VDC review notes | Retain but keep source caveats distinct from VDC-private quality notes. |
+| `local_relevance`, `workflow_status`, `revision_number`, `supersedes_observation_id` | Tenant relevance, workflow and revision lineage | Retain as tenant state. The lifecycle patch adds `pending_approval`; it is not part of the base table's original status check. |
+| `submitted_by/at`, `reviewed_by/at`, `approved_by/at`, `created_by/at` | Independent actor and time provenance | Retain and enforce separation of creator/submitter, reviewer and approver through RPCs. |
+
+### 10.3 Comparison-only fields added by the comparison RPC draft
+
+The comparison RPC draft adds the following columns to the tenant observation table; they are not present in the initial register table definition:
+
+| Added physical field | Current gate behaviour | Mapping limitation |
+|---|---|---|
+| `canonical_unit_code` | Required and exact-match compared | Must eventually reference a governed, versioned unit definition. |
+| `unit_scale` | Required, positive and exact-match compared | Its semantics must be fixed (source-to-canonical factor versus display scale). The current gate does not apply a conversion. |
+| `reference_period_type` | Required and exact-match compared | Must use a controlled/versioned period vocabulary. |
+| `target_population` | Required and normalized exact-match compared | Free text is not a stable population identity; replace or supplement with a governed versioned population definition. |
+| `methodology_code` | Required and exact-match compared | Must reference a versioned methodology/estimate classification, not merely repeat free-text notes. |
+
+The metadata-setting RPC currently permits setting these comparison fields only while the observation is submitted and before review begins; review-start immutability is intentional. This is a draft contract and must remain covered by mutation and actor tests.
+
+### 10.4 Event table reconciliation
+
+The register draft initially defines `observation_id` as non-null and only an observation-target foreign key. The lifecycle draft then:
+1. makes `observation_id` nullable;
+2. adds `source_id` with a composite `(source_id, vdc_id)` foreign key;
+3. adds a check requiring exactly one of `observation_id` or `source_id`;
+4. extends event types for source registration, activation, archival and metadata changes.
+
+Therefore the field mapping in section 4 describes the **combined register-plus-lifecycle draft**, not the initial register SQL in isolation. Any future migration must preserve this order-independent final invariant and test both target paths. Event rows remain append-only.
+
+### 10.5 Blocking gaps and required design decisions
+
+These are schema gaps, not permission to infer or auto-fill data:
+
+1. **Immutable source provenance:** source metadata can currently be updated on the VDC source row. Although a before/after event is written, an observation's `source_id` still points to a mutable row. The hybrid design must link to an immutable/versioned publication release and preserve an extraction-time snapshot sufficient to reproduce the citation.
+2. **Canonical indicator identity:** no canonical indicator ID/version or controlled observation-unit definition is physically linked to an observation.
+3. **Numerator/denominator semantics:** observed numeric values may exist, but their definitions, eligibility rules and calculation basis are not represented.
+4. **Geography authority:** `geography_code` has no code-system, issuing authority or reference-version field. Equal strings from different systems cannot safely be assumed to identify the same place.
+5. **Estimate quality:** estimate type, standard error/confidence interval, margin of error, suppression status and precision rules are not modelled. These should be nullable and applicability-driven, not fabricated for census or administrative values.
+6. **Comparison rule version:** comparison decisions are returned by an RPC but are not yet persisted as a tenant-owned comparison record with a rule-set version, selected observation revisions, actor, timestamp and issue-code snapshot.
+7. **Source status semantics:** the tenant source status currently describes VDC curation only. Shared publication access, verification, correction and withdrawal need separate versioned states.
+8. **Catalogue governance:** no shared-catalogue curator identity or approval process is authorised. No global write role or client RPC should be introduced until governance is approved.
+
+Until these gaps are resolved, the current strict comparison gate remains a conservative eligibility check only. It must not be represented as statistical harmonisation or as proof that two indicators are substantively equivalent.
