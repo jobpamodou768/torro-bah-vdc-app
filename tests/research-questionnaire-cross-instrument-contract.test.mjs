@@ -60,7 +60,12 @@ test("all schemas expose canonical pathway, consent, and answer-state policy str
     assert.ok(Array.isArray(schema.consent_and_authority.candidate_authority_gate_source_ids));
     assert.ok(Array.isArray(schema.answer_state_policy.question_answer_states));
     assert.ok(Array.isArray(schema.answer_state_policy.interview_lifecycle_states));
+    assert.ok(Array.isArray(schema.answer_state_policy.logic_eligibility_states));
     assert.ok(Array.isArray(schema.answer_state_policy.evidence_states));
+    assert.ok(Array.isArray(schema.answer_state_policy.data_quality_states));
+    assert.equal(typeof schema.answer_state_policy.state_sources?.question_answer_states, "string");
+    assert.equal(typeof schema.answer_state_policy.state_sources?.interview_lifecycle_states, "string");
+    assert.equal(typeof schema.answer_state_policy.state_sources?.evidence_states, "string");
     for (const field of ["logic_rules", "validation_rules", "privacy_controls", "reporting_controls", "release_gates"]) {
       assert.notEqual(schema[field], undefined, `${source.instrument_id}: missing canonical ${field}`);
     }
@@ -77,6 +82,8 @@ test("all item and child-prompt metadata is explicit and fail-closed where appro
         assert.equal(typeof item.purpose_limitation, "string");
         assert.equal(typeof item.access_class, "string");
         assert.equal(typeof item.statistics_eligibility, "boolean");
+        assert.equal(typeof item.statistics_eligibility_status, "string");
+        assert.equal(typeof item.answer_states_source, "string");
         assert.equal(typeof item.enumerator_guidance?.status, "string");
         assert.equal(typeof item.normalisation_status, "string");
         assert.equal(typeof item.source_provenance, "object");
