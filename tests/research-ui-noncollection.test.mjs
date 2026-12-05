@@ -17,6 +17,11 @@ test("research UI remains explicitly non-collecting", () => {
   assert.match(researchUi, /Calculate draft statistics/i);
   assert.match(researchUi, /researchStatsStudy[\s\S]*disabled/i);
   assert.match(researchUi, /Sensitive questions, free-text answers and exact location values are excluded/i);
+  assert.match(researchUi, /Draft questionnaire areas/);
+  assert.match(researchUi, /Draft questionnaire catalogue/);
+  assert.match(researchUi, /Draft — not approved for fieldwork/);
+  assert.doesNotMatch(researchUi, /Approved questionnaire areas/);
+  assert.doesNotMatch(researchUi, /Approved questionnaire catalogue/);
   assert.match(researchUi, /data-research-page="studies"/);
   assert.match(researchUi, /data-research-panel="studies"/);
   assert.match(researchUi, /No registered studies are connected/i);
