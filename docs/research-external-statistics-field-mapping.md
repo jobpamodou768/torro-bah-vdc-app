@@ -24,15 +24,15 @@ The current table combines publisher identity, publication metadata and a VDC's 
 | `id` | VDC source-review record ID | Retain as the tenant workspace identity; do not reuse as a global publisher/publication ID. |
 | `vdc_id` | VDC source-review `vdc_id` | Retain; required for tenant isolation. No `vdc_id` on shared catalogue records. |
 | `source_code` | VDC source-review `local_source_code` | Retain as a stable code unique within a VDC. Add separate global publisher/publication identifiers. |
-| `publisher` | Shared publisher `publisher_name` | Move to shared publisher authority record; preserve spelling as published. |
-| `title` | Shared publication `title` | Move to a publication/release record. One publisher may have many publications. |
+| `publisher` | Shared publisher `display_name`; preserve the cited publisher wording in release `publisher_name_snapshot` | Move to shared publisher authority record; preserve spelling as published. |
+| `title` | Shared release `title_snapshot` | Move to a publication/release record. One publisher may have many publications. |
 | `source_type` | Shared publisher `publisher_type` | Retain controlled classification; do not conflate publisher type with evidence type. |
-| `access_classification` | Shared publication `access_status` | Map to publication-level access state; retain exact access conditions and re-check date. |
-| `source_url` | Shared publication `canonical_url` | Preserve exact URL; publication-level rather than publisher-level. |
-| `metadata_url` | Shared publication `metadata_url` | Preserve where it points to catalogue/metadata for this publication. |
-| `terms_summary` | Shared publication `terms_summary` | Preserve source terms summary; do not infer permission from a public URL. |
-| `terms_url` | Shared publication `terms_url` | Preserve exact terms/licence URL. |
-| `update_frequency` | Shared publication `update_frequency` | Publication/series metadata; keep null if unknown. |
+| `access_classification` | VDC source-review `local_access_result`; rights and release lifecycle remain separate | Map to publication-level access state; retain exact access conditions and re-check date. |
+| `source_url` | Shared release `landing_page_url` | Preserve exact URL; publication-level rather than publisher-level. |
+| `metadata_url` | Shared release metadata evidence; no standalone column is assumed in the canonical contract | Preserve where it points to catalogue/metadata for this publication. |
+| `terms_summary` | Release-specific rights evidence; map only to explicit licence/rights fields when evidenced | Preserve source terms summary; do not infer permission from a public URL. |
+| `terms_url` | Shared release `licence_url` only when it is the actual licence/terms URL | Preserve exact terms/licence URL. |
+| `update_frequency` | Publication-series metadata is not currently a canonical release field; retain as VDC-local legacy evidence or design a separate series contract | Publication/series metadata; keep null if unknown. |
 | `coverage_notes` | Split: shared publication `coverage_notes`; VDC review `local_relevance_notes` | Separate publisher-described coverage from VDC-specific interpretation. Do not copy private notes into the catalogue. |
 | `limitations` | Split: shared publication `source_limitations`; VDC review `local_quality_notes` | Preserve source caveats separately from the VDC reviewer's own limitations. |
 | `status` | Shared publication access/availability status AND VDC review status | Do not use one status for both. Proposed separate values: publication access state and VDC curation state. |
@@ -51,7 +51,7 @@ The observation remains VDC-owned because selection, extraction, quality review,
 |---|---|---|
 | `id` | Tenant observation `id` | Retain immutable observation identity. |
 | `vdc_id` | Tenant observation `vdc_id` | Retain and include in every tenant-owned foreign key. |
-| `source_id` | Tenant observation `vdc_source_review_id` plus shared `publication_id` | Replace the ambiguous single link with explicit VDC selection/review and canonical publication references. Both links must be validated; the VDC link must belong to the same tenant. |
+| `source_id` | Tenant observation `vdc_source_review_id` plus shared `publication_release_id` | Replace the ambiguous single link with explicit VDC selection/review and canonical publication references. Both links must be validated; the VDC link must belong to the same tenant. |
 | `indicator_code` | Shared indicator dictionary `indicator_code` plus source-reported code | Keep the publisher's series/indicator code as source provenance; link to a versioned canonical indicator only after a documented match. |
 | `indicator_name` | Shared indicator-version `canonical_name`; retain source label | Preserve exact source label separately from the canonical label. |
 | `indicator_definition` | Shared indicator-version `definition`; retain source definition snapshot | Do not overwrite the source's definition with a canonical definition. Record both and their version identifiers. |
@@ -66,7 +66,7 @@ The observation remains VDC-owned because selection, extraction, quality review,
 | `geography_code` | Tenant observation `source_geography_code` | Preserve source code. Add code-system/authority field before treating codes from different publishers as equivalent. |
 | `reference_period_start`, `reference_period_end` | Tenant observation period bounds | Preserve exact dates; null bounds remain null. |
 | `reference_period_label` | Tenant observation `source_period_label` | Preserve exact period label; label alone does not establish comparability. |
-| `release_date` | Shared publication/release `release_date`; observation provenance snapshot | Link to publication metadata and retain the value used when the observation was extracted. |
+| `release_date` | Shared release `published_on`; observation provenance snapshot | Link to publication metadata and retain the value used when the observation was extracted. |
 | `accessed_at` | Tenant observation `accessed_at` | Retain extraction/access timestamp; distinct from publication release date and catalogue verification date. |
 | `evidence_type` | Tenant observation `evidence_type` | Retain as evidence-basis classification; do not treat it as a methodology code. |
 | `methodology_notes` | Tenant observation `source_methodology_notes` | Preserve source wording and details. |
@@ -209,7 +209,7 @@ It distinguishes fields that physically exist today in the draft from logical ta
 
 | Physical draft field | Current meaning | Hybrid target / action |
 |---|---|---|
-| `id`, `vdc_id`, `source_code` | Tenant source identity, tenant and local code | Retain as VDC source-review identity. Add a separate nullable/required shared `publication_id` only in the future hybrid migration; do not reinterpret the current UUID. |
+| `id`, `vdc_id`, `source_code` | Tenant source identity, tenant and local code | Retain as VDC source-review identity. Add a separate nullable/required shared `publication_release_id` only in the future hybrid migration; do not reinterpret the current UUID. |
 | `publisher`, `title`, `source_type` | Publisher and publication data stored in one tenant row | Future split to shared publisher and publication/release records. Current columns remain VDC-local until a reviewed migration exists. |
 | `access_classification`, `source_url`, `metadata_url`, `terms_summary`, `terms_url`, `update_frequency` | Publication access, locator and terms | Future shared publication metadata. Preserve exact licence/terms evidence and a separately dated access check. |
 | `coverage_notes`, `limitations` | Unsplit notes | Split publisher-declared coverage/limitations from private VDC relevance/quality notes. |
@@ -217,18 +217,18 @@ It distinguishes fields that physically exist today in the draft from logical ta
 | `last_checked_at`, `last_checked_by` | Tenant source-check stamp | Retain tenant-specific. A shared catalogue verification stamp must be separate. |
 | `created_by`, `created_at`, `updated_at` | Tenant provenance | Retain; global catalogue provenance requires a distinct curator/system identity model. |
 
-**Important:** the current SQL does not yet contain `publisher_id` or `publication_id`. The shared catalogue linkage described elsewhere in this document is a target design, not a current schema fact.
+**Important:** the current SQL does not yet contain `publisher_id` or `publication_release_id`. The shared catalogue linkage described elsewhere in this document is a target design, not a current schema fact. The canonical shared release key is `release_id`; tenant references use the column name `publication_release_id`.
 
 ### 10.2 Observation table reconciliation
 
 | Physical draft field | Current meaning | Hybrid target / action |
 |---|---|---|
-| `id`, `vdc_id`, `source_id` | Tenant observation and composite tenant source link | Retain observation identity and tenant link. Future design adds an explicit shared `publication_id`; validate that it agrees with the selected VDC source-review record. |
+| `id`, `vdc_id`, `source_id` | Tenant observation and composite tenant source link | Retain observation identity and tenant link. Future design adds an explicit shared `publication_release_id`; validate that it agrees with the selected VDC source-review record. |
 | `indicator_code`, `indicator_name`, `indicator_definition` | Publisher/source indicator code, label and source definition | Preserve as source-reported snapshot. Add optional canonical `indicator_version_id` only after governed matching; do not replace source fields with canonical values. |
 | `original_value`, `numeric_value`, `unit`, `numerator`, `denominator` | Source-reported value and optional numeric components | Retain source precision and raw text. Add versioned definitions of numerator/denominator and observation unit; current numeric fields alone do not define them. |
 | `geography_level`, `source_geography_label`, `normalized_geography_name`, `geography_code` | Source geography plus local normalization | Retain. Add geography authority/code-system and reference-version identifiers before cross-publisher code equality can be trusted. |
 | `reference_period_start`, `reference_period_end`, `reference_period_label` | Source period | Retain; comparison requires explicit type and exact bounds. |
-| `release_date`, `accessed_at` | Source release date and tenant extraction time | Retain. Future publication/release FK and immutable provenance snapshot should preserve publisher, title, version, canonical URL and release date as seen at extraction, even if a source record is later corrected. |
+| `release_date`, `accessed_at` | Source release date and tenant extraction time | Retain. Future `publication_release_id` FK to `research_catalogue_publication_releases.release_id` and immutable provenance snapshot should preserve publisher name, title snapshot, publication code/version, landing-page URL and published-on date as seen at extraction, even if a source record is later corrected. |
 | `evidence_type`, `methodology_notes`, `sample_design_notes`, `weighting_notes` | Evidence classification and source methodology notes | Retain. The current evidence classification is not a substitute for an explicit estimate type or a versioned methodology definition. |
 | `source_locator`, `caveats`, `quality_notes` | Exact source locator, publisher caveats and VDC review notes | Retain but keep source caveats distinct from VDC-private quality notes. |
 | `local_relevance`, `workflow_status`, `revision_number`, `supersedes_observation_id` | Tenant relevance, workflow and revision lineage | Retain as tenant state. The lifecycle patch adds `pending_approval`; it is not part of the base table's original status check. |
