@@ -1191,6 +1191,60 @@ test("external statistics lifecycle enforces manager, reviewer and approver sepa
   });
   assert.equal(approved.status, 204);
 
+  const compatibleSubmitted = await submitObservation();
+  assert.equal(compatibleSubmitted.status, 200);
+  const compatibleObservationId = await compatibleSubmitted.json();
+  assert.match(compatibleObservationId, /^[0-9a-f-]{36}$/i);
+
+  const compatibleMetadata = await rest("rpc/research_external_set_comparison_metadata", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_observation_id: compatibleObservationId,
+      p_canonical_unit_code: "persons",
+      p_unit_scale: 1,
+      p_reference_period_type: "annual",
+      p_target_population: "Synthetic district resident population",
+      p_methodology_code: "SYNTHETIC-CENSUS-1"
+    }
+  });
+  assert.equal(compatibleMetadata.status, 204);
+
+  const compatibleReviewStarted = await rest("rpc/research_external_begin_review", {
+    token: userI.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: compatibleObservationId }
+  });
+  assert.equal(compatibleReviewStarted.status, 204);
+
+  const compatibleReviewed = await rest("rpc/research_external_complete_review", {
+    token: userI.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_observation_id: compatibleObservationId,
+      p_review_notes: "Synthetic compatible observation independently reviewed"
+    }
+  });
+  assert.equal(compatibleReviewed.status, 204);
+
+  const compatibleApproved = await rest("rpc/research_external_approve_observation", {
+    token: userK.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: compatibleObservationId }
+  });
+  assert.equal(compatibleApproved.status, 204);
+
+  const compatibleGate = await rest("rpc/research_external_check_pairwise_comparability", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_left_observation_id: revisedObservationId,
+      p_right_observation_id: compatibleObservationId
+    }
+  });
+  assert.equal(compatibleGate.status, 200);
+  const compatibleRows = await compatibleGate.json();
+  assert.equal(compatibleRows[0].comparison_allowed, true,
+    "Two independently approved observations with matching strict metadata should pass");
+  assert.deepEqual(compatibleRows[0].issue_codes, [],
+    "A compatible approved pair must return no blocking issue codes");
+
   const comparisonGate = await rest("rpc/research_external_check_pairwise_comparability", {
     token: userA.token, method: "POST",
     body: {
