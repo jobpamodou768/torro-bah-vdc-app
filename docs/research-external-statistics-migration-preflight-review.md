@@ -255,3 +255,11 @@ A separate proposal now compares three models for GOV-05: exact-edition rows wit
 See `docs/research-external-statistics-geography-system-identity-edition-decision-proposal.md`. No option has been approved. The target inventory remains 17 tables pending a formal decision. Option B would increase the proposed target to 18 tables (13 shared, 5 tenant-owned) and requires coordinated revisions to all geography references and the migration preflight.
 
 GOV-05 remains open; no SQL or implementation work is authorised by this proposal. Migration readiness remains NOT READY.
+
+
+## Additional GOV-05 response-evaluation control
+
+A draft geography source response evaluation and approval procedure is now available at:
+`docs/research-external-statistics-geography-source-response-evaluation-and-approval-procedure.md`.
+
+It is a governance proposal only. It does not alter the migration inventory or readiness decision. Before any source ingestion or schema implementation, the authorised governance body must adopt the procedure, define approval authority and resolve the applicable ownership, licensing, exact-edition and audit controls. **Migration readiness remains NOT READY.**
