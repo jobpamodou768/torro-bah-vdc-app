@@ -64,12 +64,7 @@
       "purpose_limitation": "institution_directory_and_coordination",
       "access_class": "institution_directory_field_controlled",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
         "registry_label_exact": true
@@ -726,12 +721,7 @@
       "purpose_limitation": "optional_adult_self_description_only",
       "access_class": "research_belief_restricted",
       "statistics_eligibility": false,
-      "answer_states_allowed": [
-        "answered",
-        "not_known",
-        "prefer_not_to_answer",
-        "not_applicable"
-      ],
+      "answer_states_allowed": [],
       "source_provenance": {
         "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
         "registry_label_exact": true
