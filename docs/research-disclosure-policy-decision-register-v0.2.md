@@ -101,7 +101,7 @@ For each VDC, record the tenant, policy version, authorised decision-maker(s), d
 - Questionnaire schemas drafted: 20/20.
 - Formal questionnaire approvals: 0/20 (last verified state).
 - Real-data fieldwork: not authorised (last verified state).
-- G1 and G2: selected as platform development defaults only; VDC-specific adoption and reviews pending.
+- G1, G2 and G3: selected as platform development defaults only; VDC-specific adoption and required reviews pending.
 - G4–G9: open.
 - Repeated-query production enforcement: not implemented.
 - Production migration, deployment, merge and publication enablement: not authorised by this register.
