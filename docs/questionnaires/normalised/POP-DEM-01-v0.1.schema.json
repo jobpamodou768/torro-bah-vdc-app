@@ -109,7 +109,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-A02",
@@ -152,7 +153,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-A03",
@@ -207,7 +209,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-A04",
@@ -256,7 +259,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-A05",
@@ -307,7 +311,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-A06",
@@ -360,7 +365,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-B01",
@@ -404,7 +410,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-B02",
@@ -456,7 +463,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-B03",
@@ -505,7 +513,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-B04",
@@ -557,7 +566,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-B05",
@@ -606,7 +616,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-C01",
@@ -650,7 +661,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-C02",
@@ -694,7 +706,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-C03",
@@ -738,7 +751,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-C04",
@@ -782,7 +796,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-C05",
@@ -826,7 +841,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-C06",
@@ -870,7 +886,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-C07",
@@ -914,7 +931,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-C08",
@@ -958,7 +976,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-C09",
@@ -1002,7 +1021,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-C10",
@@ -1046,7 +1066,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-C11",
@@ -1090,7 +1111,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-D01",
@@ -1142,7 +1164,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-D02",
@@ -1190,7 +1213,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-D03",
@@ -1242,7 +1266,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-D04",
@@ -1291,7 +1316,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-D05",
@@ -1343,7 +1369,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-D06",
@@ -1392,7 +1419,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-E01",
@@ -1445,7 +1473,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-E02",
@@ -1494,7 +1523,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-E03",
@@ -1547,7 +1577,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-E04",
@@ -1597,7 +1628,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-F01",
@@ -1645,7 +1677,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-F02",
@@ -1698,7 +1731,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-F03",
@@ -1748,7 +1782,8 @@
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
       "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
-      "text_length_class": "short_text"
+      "text_length_class": "short_text",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     },
     {
       "id": "POP-F04",
@@ -1797,7 +1832,8 @@
       },
       "normalisation_status": "draft_technical_mapping_pending_review",
       "answer_states_source": "instrument_schema",
-      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review"
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
     }
   ],
   "cross_field_validations": [
@@ -2038,5 +2074,8 @@
     "not_observed",
     "not_available_from_source"
   ],
-  "answer_states_semantics": "canonical_question_answer_states_only"
+  "answer_states_semantics": "canonical_question_answer_states_only",
+  "rendering_enabled": false,
+  "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
+  "fieldwork_authorised": false
 }
