@@ -70,7 +70,7 @@ test("fails closed for missing, duplicate or malformed cohort evidence", () => {
   }).reason, "INVALID_OR_DUPLICATE_COHORT_EVIDENCE");
   assert.equal(evaluateSyntheticReleaseCandidate({
     candidate: { ...base, protectedUnitTokens: ["SYN-U01"] }, history: [{ scope: "x", historyRetained: true }]
-  }).allowed, true);
+  }).reason, "INCOMPLETE_RELEASE_HISTORY");
 });
 
 test("allows only a disjoint synthetic cohort in a complete history", () => {
