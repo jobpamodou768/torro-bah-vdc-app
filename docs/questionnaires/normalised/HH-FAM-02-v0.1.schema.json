@@ -1476,5 +1476,6 @@
     "anonymous_slot_section_requires_separate_approval": true,
     "technical_security_review_required": true,
     "fieldwork_authorised": false
-  }
+  },
+  "source_registry_version": "0.1"
 }
