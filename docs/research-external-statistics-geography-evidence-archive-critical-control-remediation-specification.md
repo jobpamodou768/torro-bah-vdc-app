@@ -250,3 +250,8 @@ Any unresolved Critical issue is a stop condition. High issues require documente
 ## 16. Control-to-test traceability
 
 The scenario-level mapping is maintained in `docs/research-external-statistics-geography-evidence-archive-control-to-test-traceability-matrix.md`. It maps the 25 adversarial scenarios to this specification's proposed controls and acceptance tests, identifies missing dedicated tests, and lists governance dependencies and accountable functions to be designated. It does not claim implementation or execution. All tests remain NOT EXECUTED.
+
+
+## 17. Expanded acceptance test specification
+
+The expanded suite is specified in `docs/research-external-statistics-geography-evidence-archive-expanded-acceptance-test-specification.md`. It defines 25 dedicated cases for GEO-ADV-01 through GEO-ADV-25 and five cross-cutting cases, for 30 proposed cases total. This resolves the prior traceability gaps at the specification level only. **All 30 cases remain NOT EXECUTED.** Test tooling/environment, exact build/schema/config identifiers, named owners and evidence repository remain TBD. No control is thereby implemented or verified. Migration remains NOT READY; no database or hosted settings were changed.
