@@ -11,7 +11,10 @@
     "assets","assetMovements","assetMaintenance","visitors","stakeholders","engagements",
     "auditEvents","syncQueue","appMeta"
   ];
-  const FINANCE_LOCKED = new Set(["approved","posted","reversed"]);
+  const FINANCE_STORES = new Set(["financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods"]);
+  function requireFinanceWorkflow() {
+    throw new Error("Finance registers are locked in this preview until independent verification, approval, rejection and audit controls are implemented and tested.");
+  }
   let openPromise;
 
   function requestResult(request) {
@@ -66,6 +69,7 @@
   }
   async function addRecord(storeName, input) {
     requireStore(storeName);
+    if (FINANCE_STORES.has(storeName)) requireFinanceWorkflow();
     if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("A record object is required.");
     for (const key of ["id", "createdAt", "updatedAt", "status", "localOnly", "vdcId", "reference"]) {
       if (Object.prototype.hasOwnProperty.call(input, key)) throw new Error("System-managed field cannot be supplied: " + key);
@@ -101,6 +105,7 @@
   }
   async function updateDraft(storeName, id, changes) {
     requireStore(storeName);
+    if (FINANCE_STORES.has(storeName)) requireFinanceWorkflow();
     if (!changes || typeof changes !== "object" || Array.isArray(changes)) throw new Error("A changes object is required.");
     if (["id","createdAt","updatedAt","status","localOnly","vdcId","reference"].some((key) => Object.prototype.hasOwnProperty.call(changes, key))) {
       throw new Error("Identity, timestamps, status, VDC ownership and storage metadata cannot be changed through this operation.");
@@ -110,9 +115,6 @@
     const store = tx.objectStore(storeName);
     const current = await requestResult(store.get(id));
     if (!current) { tx.abort(); throw new Error("Record not found."); }
-    if (storeName === "financialEntries" || storeName === "paymentRequests") {
-      if (FINANCE_LOCKED.has(current.status)) { tx.abort(); throw new Error("This financial record is locked. Use a traceable correction or reversal workflow."); }
-    }
     const updated = { ...current, ...changes, updatedAt: new Date().toISOString() };
     if (!globalThis.TBValidation) { tx.abort(); throw new Error("Record validation is not loaded. Reload the app and try again."); }
     const businessData = { ...updated };
@@ -154,6 +156,7 @@
     }
     for (const name of STORES) {
       if (!Array.isArray(snapshot.stores[name])) throw new Error("Backup register is missing or malformed: " + name);
+      if (FINANCE_STORES.has(name) && snapshot.stores[name].length > 0) requireFinanceWorkflow();
       const seen = new Set();
       for (const record of snapshot.stores[name]) {
         if (!record || typeof record !== "object" || typeof record.id !== "string" || !record.id) throw new Error("Backup contains a record without a valid ID in " + name);
