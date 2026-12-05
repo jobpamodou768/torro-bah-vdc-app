@@ -184,6 +184,33 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       duplicateSnapshot.stores.members.push({ id: "duplicate-id" }, { id: "duplicate-id" });
       await reject(TBRecords.restoreSnapshot(duplicateSnapshot), "duplicate IDs in restore file are rejected", /duplicate/);
 
+      const duplicateReferenceSnapshot = emptySnapshot();
+      const validMeetingFixture = (id) => ({
+        id, meetingTitle: "Synthetic reference fixture", meetingDate: "2026-12-05",
+        venue: "Test venue", meetingType: "ordinary", meetingStatus: "scheduled",
+        createdAt: "2026-12-05T10:00:00.000Z", updatedAt: "2026-12-05T10:00:00.000Z",
+        status: "draft", localOnly: true, reference: "MTG-2026-000001"
+      });
+      duplicateReferenceSnapshot.stores.meetings.push(
+        validMeetingFixture("duplicate-reference-a"),
+        validMeetingFixture("duplicate-reference-b")
+      );
+      await reject(
+        TBRecords.restoreSnapshot(duplicateReferenceSnapshot),
+        "database restore rejects duplicate register references",
+        /duplicate register references/
+      );
+
+      const invalidMetadataSnapshot = emptySnapshot();
+      const badMetadata = validMeetingFixture("invalid-metadata-meeting");
+      badMetadata.updatedAt = "not-a-date";
+      invalidMetadataSnapshot.stores.meetings.push(badMetadata);
+      await reject(
+        TBRecords.restoreSnapshot(invalidMetadataSnapshot),
+        "database restore rejects invalid system timestamps",
+        /invalid updatedAt metadata/
+      );
+
       const brokenLinkSnapshot = emptySnapshot();
       brokenLinkSnapshot.stores.agendaItems.push({
         id: "synthetic-broken-agenda-link", meetingId: "missing-synthetic-meeting", title: "Broken link"
