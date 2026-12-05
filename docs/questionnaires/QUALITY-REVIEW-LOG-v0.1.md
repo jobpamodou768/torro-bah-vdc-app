@@ -117,3 +117,26 @@ This review log does not claim that:
 - the Research, Statistics & Community Intelligence module is complete.
 
 **Current catalogue status remains: 20/20 content drafts; 0/20 approved; 0 real-data fieldwork authorisations.**
+
+
+## 8. Cross-instrument digital-schema review — 5 December 2026
+
+The first cross-instrument pass confirmed that 20 normalised schema files exist and that each instrument remains explicitly draft-only and unauthorised. It also identified consistency issues that individual instrument tests had not caught:
+
+- Nine schemas were missing the shared `source_registry_version` field. The field has now been aligned to registry version `0.1` in BUS-ENT-15, COM-ORG-17, ENV-NAT-16, NEE-PRI-18, POP-DEM-01, PRJ-IMP-20, VIL-AST-19, WOM-14 and YTH-13.
+- PRJ-IMP-20 had the `do_not_infer_zero` marker applied to every child prompt due to an over-broad generation assignment. It is now limited to PRJ-10.a, the baseline/target item where the safeguard is relevant.
+- A new cross-instrument regression test checks all 20 schema paths, registry version, instrument/version/source-document identity, draft-only status, exact source-ID coverage and exact source labels. It also checks the PRJ-10.a zero-protection rule.
+
+### Open conformance work
+
+The first pass also found that some schema envelopes use different names or representations for concepts that the shared contract expects to be explicit (for example, `collection_unit` versus `collection_units` / `unit_of_collection`, and instrument-specific representations of respondent pathways, consent/authority and answer-state policy). These are not automatically data-loss defects, but they prevent a claim of complete shared-contract conformance.
+
+Required before this review can close:
+
+1. Compare all 20 schemas against every required top-level contract field and document or correct each exception.
+2. Confirm that consent, respondent authority, answer states, logic, validation, privacy and reporting controls are represented in a consistent machine-readable form without inventing missing policy decisions.
+3. Confirm nested child-field mappings and all conditional references.
+4. Run the new cross-instrument regression test and the complete workflow successfully.
+5. Keep all unapproved categories non-renderable and every schema collection-authorisation flag false.
+
+**Status after this pass:** 20/20 individual schema CI checks have passed. Cross-instrument conformance review remains in progress. No questionnaire approval, production implementation, real-data collection or fieldwork authorisation is created by these technical changes.
