@@ -1,0 +1,1153 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "REL-INS-04",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+  "source_registry_version": "0.1",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "collection_units": {
+    "part_a": "Institution-level inventory and service information only",
+    "part_b": "Optional adult self-description; highly restricted and disabled by default"
+  },
+  "answer_states": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ],
+  "interview_lifecycle_states": [
+    "not_started",
+    "consent_pending",
+    "consent_declined",
+    "in_progress",
+    "paused",
+    "withdrawal_requested",
+    "withdrawn",
+    "submitted",
+    "returned_for_correction",
+    "under_review",
+    "verified",
+    "approved",
+    "rejected",
+    "closed"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Institution and service inventory",
+      "enabled_by_default": false,
+      "gate": "part_a_vdc_purpose_and_directory_controls_approved"
+    },
+    {
+      "code": "B",
+      "title": "Optional adult self-description",
+      "enabled_by_default": false,
+      "gate": "part_b_sensitive_religious_belief_approved"
+    }
+  ],
+  "items": [
+    {
+      "id": "REL-A01",
+      "source_item_id": "REL-A01",
+      "label": "VDC, study, instrument version, enumerator and reference date",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "none",
+      "required": true,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "record_kind": "system_metadata_or_policy_gate",
+      "persisted_as_answer": false
+    },
+    {
+      "id": "REL-A02",
+      "source_item_id": "REL-A02",
+      "label": "Is the respondent authorised to provide information for this institution?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "allowed_option_membership"
+      }
+    },
+    {
+      "id": "REL-A03",
+      "source_item_id": "REL-A03",
+      "label": "Institution's name as it wishes to be listed",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "text",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "institution_provided_text",
+        "max_length": 120,
+        "sanitise": true,
+        "publication_requires_directory_consent": true,
+        "no_personal_names": true
+      }
+    },
+    {
+      "id": "REL-A04",
+      "source_item_id": "REL-A04",
+      "label": "Does the institution consent to inclusion in the VDC directory?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "review_first",
+          "label": "Wants to review first"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "allowed_option_membership"
+      }
+    },
+    {
+      "id": "REL-A05",
+      "source_item_id": "REL-A05",
+      "label": "Broad village zone or commonly understood area",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "location_category",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "options_status": "pending_vdc_category_approval",
+      "options_source": "versioned_vdc_approved_broad_zone_list",
+      "unconfigured_state": "non_renderable"
+    },
+    {
+      "id": "REL-A06",
+      "source_item_id": "REL-A06",
+      "label": "What type of institution or service is this, using the VDC-approved neutral classification?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "allowed_option_membership"
+      },
+      "options_status": "pending_vdc_category_approval",
+      "options_source": "versioned_vdc_neutral_institution_classification",
+      "unconfigured_state": "non_renderable"
+    },
+    {
+      "id": "REL-A07",
+      "source_item_id": "REL-A07",
+      "label": "Is the institution currently operating or providing services?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "temporarily_inactive",
+          "label": "Temporarily inactive"
+        },
+        {
+          "value": "seasonal",
+          "label": "Seasonal"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "allowed_option_membership"
+      }
+    },
+    {
+      "id": "REL-A08",
+      "source_item_id": "REL-A08",
+      "label": "Which community-facing services does the institution choose to report?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "options_status": "pending_vdc_category_approval",
+      "options_source": "versioned_vdc_institution_service_list",
+      "unconfigured_state": "non_renderable"
+    },
+    {
+      "id": "REL-A09",
+      "source_item_id": "REL-A09",
+      "label": "Are any facilities or services accessible to people with mobility or other access needs?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "partly",
+          "label": "Partly"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "not_applicable",
+          "label": "Not applicable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "allowed_option_membership"
+      }
+    },
+    {
+      "id": "REL-A10",
+      "source_item_id": "REL-A10",
+      "label": "Are there public opening or service times the institution wishes to share?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "unresolved",
+      "required": false,
+      "options": [],
+      "normalisation_status": "requires_content_review",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "non_renderable": true,
+      "resolution_note": "Days/times need a reviewed structured representation."
+    },
+    {
+      "id": "REL-A11",
+      "source_item_id": "REL-A11",
+      "label": "Is there a public contact channel the institution authorises the VDC to list?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "unresolved",
+      "required": false,
+      "options": [],
+      "normalisation_status": "requires_content_review",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "non_renderable": true,
+      "resolution_note": "Channel type and contact value are combined; personal contact data must not be collected without separate consent."
+    },
+    {
+      "id": "REL-A12",
+      "source_item_id": "REL-A12",
+      "label": "May the VDC contact the institution for development coordination?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "ask_again_later",
+          "label": "Ask again later"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "allowed_option_membership"
+      }
+    },
+    {
+      "id": "REL-A13",
+      "source_item_id": "REL-A13",
+      "label": "Which VDC coordination topics may the institution wish to discuss?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "water",
+          "label": "Water"
+        },
+        {
+          "value": "sanitation",
+          "label": "Sanitation"
+        },
+        {
+          "value": "education",
+          "label": "Education"
+        },
+        {
+          "value": "welfare",
+          "label": "Welfare"
+        },
+        {
+          "value": "youth",
+          "label": "Youth"
+        },
+        {
+          "value": "environment",
+          "label": "Environment"
+        },
+        {
+          "value": "emergency_support",
+          "label": "Emergency support"
+        },
+        {
+          "value": "other_approved_topics",
+          "label": "Other approved topics"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "multi_select",
+        "none_exclusive": true
+      }
+    },
+    {
+      "id": "REL-A14",
+      "source_item_id": "REL-A14",
+      "label": "Has the institution reviewed the information recorded in this form?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "representative_unavailable",
+          "label": "Representative unavailable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "allowed_option_membership"
+      }
+    },
+    {
+      "id": "REL-A15",
+      "source_item_id": "REL-A15",
+      "label": "Does the institution request correction, restricted visibility or removal of any information?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "yes_restricted_follow_up",
+          "label": "Yes — record a restricted follow-up task"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "restricted_review_task"
+      }
+    },
+    {
+      "id": "REL-A16",
+      "source_item_id": "REL-A16",
+      "label": "Verification notes and evidence reference",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "record_reference",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "purpose_limitation": "institution_directory_and_coordination",
+      "access_class": "institution_directory_field_controlled",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "restricted_evidence_reference",
+        "no_unnecessary_personal_details": true
+      }
+    },
+    {
+      "id": "REL-B01",
+      "source_item_id": "REL-B01",
+      "label": "Has the approved purpose, necessity assessment and privacy review for this sensitive question been authorised?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "none",
+      "required": true,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "optional_adult_self_description_only",
+      "access_class": "research_belief_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "record_kind": "sensitive_policy_gate",
+      "persisted_as_answer": false
+    },
+    {
+      "id": "REL-B02",
+      "source_item_id": "REL-B02",
+      "label": "Is the respondent an adult aged 18 or older answering for themselves?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "optional_adult_self_description_only",
+      "access_class": "research_belief_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "REL-B03",
+      "source_item_id": "REL-B03",
+      "label": "Have you been told that answering is voluntary, refusal has no penalty, and the answer will not affect services or assistance?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "optional_adult_self_description_only",
+      "access_class": "research_belief_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "REL-B04",
+      "source_item_id": "REL-B04",
+      "label": "Have you been told who may access the answer, its retention period and the limits of confidentiality?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "optional_adult_self_description_only",
+      "access_class": "research_belief_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "REL-B05",
+      "source_item_id": "REL-B05",
+      "label": "Do you freely consent to this optional sensitive question?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "optional_adult_self_description_only",
+      "access_class": "research_belief_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "REL-B06",
+      "source_item_id": "REL-B06",
+      "label": "Would you like to describe your own religious affiliation or belief, if any?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "optional_adult_self_description_only",
+      "access_class": "research_belief_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "allowed_option_membership"
+      }
+    },
+    {
+      "id": "REL-B07",
+      "source_item_id": "REL-B07",
+      "label": "How would you describe your own religious affiliation or belief, if you choose to answer?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "optional_adult_self_description_only",
+      "access_class": "research_belief_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      },
+      "validation": {
+        "type": "allowed_option_membership"
+      },
+      "options_status": "pending_vdc_category_approval",
+      "options_source": "versioned_approved_belief_category_list",
+      "unconfigured_state": "non_renderable"
+    },
+    {
+      "id": "REL-B08",
+      "source_item_id": "REL-B08",
+      "label": "Would you prefer not to have this answer included in any aggregate analysis?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "optional_adult_self_description_only",
+      "access_class": "research_belief_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "REL-B09",
+      "source_item_id": "REL-B09",
+      "label": "Do you wish to withdraw this answer now?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "boolean",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "highly_restricted",
+      "purpose_limitation": "optional_adult_self_description_only",
+      "access_class": "research_belief_restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+        "registry_label_exact": true
+      }
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "REL-LOG-001",
+      "when": {
+        "question_id": "REL-A02",
+        "operator": "in",
+        "value": [
+          "no",
+          "not_sure"
+        ]
+      },
+      "action": "stop_institutional_claims_and_route_to_verification"
+    },
+    {
+      "id": "REL-LOG-002",
+      "when": {
+        "question_id": "REL-A04",
+        "operator": "not_equals",
+        "value": "yes"
+      },
+      "action": "do_not_publish_or_list_in_directory"
+    },
+    {
+      "id": "REL-LOG-003",
+      "when": {
+        "question_id": "REL-A12",
+        "operator": "not_equals",
+        "value": "yes"
+      },
+      "action": "do_not_contact_for_development_coordination"
+    },
+    {
+      "id": "REL-LOG-004",
+      "when": {
+        "question_id": "REL-A14",
+        "operator": "not_equals",
+        "value": "yes"
+      },
+      "action": "keep_institution_record_unverified"
+    },
+    {
+      "id": "REL-LOG-005",
+      "when": {
+        "question_id": "REL-B01",
+        "operator": "not_equals",
+        "value": "approved"
+      },
+      "action": "block_part_b_before_render"
+    },
+    {
+      "id": "REL-LOG-006",
+      "when": {
+        "question_id": "REL-B02",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "stop_part_b_without_substantive_payload"
+    },
+    {
+      "id": "REL-LOG-007",
+      "when": {
+        "question_id": "REL-B03",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "stop_part_b_without_substantive_payload"
+    },
+    {
+      "id": "REL-LOG-008",
+      "when": {
+        "question_id": "REL-B04",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "offer_respectful_stop"
+    },
+    {
+      "id": "REL-LOG-009",
+      "when": {
+        "question_id": "REL-B05",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "consent_declined_stop_and_do_not_persist_belief_response"
+    },
+    {
+      "id": "REL-LOG-010",
+      "when": {
+        "question_id": "REL-B06",
+        "operator": "in",
+        "value": [
+          "no",
+          "prefer_not_to_answer"
+        ]
+      },
+      "action": "skip_REL-B07_and_store_no_belief_category"
+    },
+    {
+      "id": "REL-LOG-011",
+      "when": {
+        "question_id": "REL-B08",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "action": "exclude_belief_answer_from_all_aggregate_analysis"
+    },
+    {
+      "id": "REL-LOG-012",
+      "when": {
+        "question_id": "REL-B09",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "action": "invoke_approved_withdrawal_and_deletion_workflow"
+    }
+  ],
+  "validation_rules": [
+    {
+      "id": "REL-VAL-001",
+      "rule": "Part A remains inaccessible until VDC approves purpose, responsible officers, institution contact process and directory privacy controls."
+    },
+    {
+      "id": "REL-VAL-002",
+      "rule": "Institution authority, representative permission, verification evidence and publication consent are separate controls."
+    },
+    {
+      "id": "REL-VAL-003",
+      "rule": "No institution listing or publication unless explicit directory consent and publication review pass."
+    },
+    {
+      "id": "REL-VAL-004",
+      "rule": "Institution counts describe institutions/services only, never adherents or population."
+    },
+    {
+      "id": "REL-VAL-005",
+      "rule": "Part B remains disabled unless every sensitive-data approval gate is evidenced and activated."
+    },
+    {
+      "id": "REL-VAL-006",
+      "rule": "Part B accepts adult self-description only; no proxy, observation, inference or minors."
+    },
+    {
+      "id": "REL-VAL-007",
+      "rule": "Consent refusal, decline or withdrawal prevents storage or continued use of belief-category payload."
+    },
+    {
+      "id": "REL-VAL-008",
+      "rule": "No cross-tabulation with ethnicity, health, political views, household vulnerability or named persons."
+    },
+    {
+      "id": "REL-VAL-009",
+      "rule": "Server validates section gates, authority, consent, category-list version, logic, immutable version and payload shape."
+    },
+    {
+      "id": "REL-VAL-010",
+      "rule": "Unresolved fields and unapproved category lists are non-renderable until reviewed."
+    }
+  ],
+  "privacy_controls": {
+    "individual_belief_collection_default": false,
+    "individual_belief_data_class": "highly_restricted_sensitive",
+    "no_belief_register": true,
+    "no_person_to_institution_membership_link": true,
+    "no_identity_inference": true,
+    "no_minors_for_part_b": true,
+    "no_names_or_private_contacts_without_specific_consent": true,
+    "no_exact_addresses_or_gps": true,
+    "free_text_default": false,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false,
+    "restricted_field_visibility": true,
+    "publication_permission_separate_from_contact_permission": true,
+    "retention_and_deletion_schedule_required": true
+  },
+  "reporting_controls": {
+    "part_a_institution_unit_only": true,
+    "no_adherent_estimates": true,
+    "no_institution_specific_adherent_estimates": true,
+    "part_b_statistics_not_approved": true,
+    "disclosure_review_required": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true,
+    "no_sensitive_cross_tabulation": true
+  },
+  "release_gates": {
+    "part_a_vdc_purpose_approval_required": true,
+    "institution_representative_authority_verification_required": true,
+    "directory_publication_consent_required": true,
+    "correction_restriction_removal_process_required": true,
+    "part_b_necessity_assessment_required": true,
+    "privacy_and_human_rights_impact_assessment_required": true,
+    "qualified_legal_and_ethics_review_required": true,
+    "community_consultation_required": true,
+    "versioned_category_approval_required": true,
+    "independent_security_and_disclosure_review_required": true,
+    "formal_authority_approval_required": true,
+    "fieldwork_authorised": false
+  }
+}
