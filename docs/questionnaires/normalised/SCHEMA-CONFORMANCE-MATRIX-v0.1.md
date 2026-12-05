@@ -84,8 +84,8 @@ A further scan distinguished source-section containers from actual answerable pr
 
 - **209** parent records are now explicit non-answer grouping containers. Their original source ID and label remain intact; the original requiredness is preserved in `group_required`; the parent has `response_type: "none"`, `required: false` and `persisted_as_answer: false`.
 - The actual child prompts retain the answerable response type and their own requiredness/options.
-- **238** records are now metadata/control or grouping-only rows; all have empty answer-state allowances and `persisted_as_answer: false`.
-- **476** records remain answerable prompts or fields.
+- **241** records are now metadata/control or grouping-only rows; all have empty answer-state allowances and `persisted_as_answer: false`.
+- **473** records remain answerable prompts or fields.
 - **115** choice prompts have empty option arrays; all 115 have an explicit option source and `unconfigured_state: "non_renderable"`.
 - **65** choice prompts contain proposed/placeholder option lists; all 65 are marked non-renderable.
 - No duplicate option codes were found in the scanned option arrays.
@@ -130,3 +130,6 @@ Non-answer values found in the source lists were moved to their proper dimension
 - `withdrawn` → interview lifecycle (61 item-level occurrences).
 
 These counts describe item-level state occurrences, not unique respondents or completed answers. Each schema's `answer_state_policy.reclassified_source_states` and affected item's `reclassified_source_states` preserve the source-to-dimension mapping. The cross-instrument test checks that each reclassified value exists in its destination dimension.
+
+
+The answer-state reference scan is now also enforced by a regression test: every item reference found in logic or validation rules must resolve to a source item or child-prompt ID. The test covers structured rules and item references embedded in prose rules; it does not claim that prose rules are executable.
