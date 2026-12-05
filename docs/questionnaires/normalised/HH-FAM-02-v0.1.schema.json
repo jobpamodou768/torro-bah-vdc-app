@@ -1,0 +1,1480 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "HH-FAM-02",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/02-households-families-v0.1.md",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "unit_of_collection": "household_level_arrangement_summary_anonymous_member_slots_if_separately_approved",
+  "respondent_eligibility": {
+    "minimum_age": 18,
+    "eligible": "adult respondent sufficiently familiar with household arrangements",
+    "direct_minor_interviews": false
+  },
+  "definitions": {
+    "household": "Proposed operational definition in source draft; requires VDC approval.",
+    "family_unit": "Proposed self-described family arrangement; requires VDC approval.",
+    "reference_period": "Current arrangements at interview date; changes during preceding 12 months."
+  },
+  "answer_states": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ],
+  "interview_lifecycle_states": [
+    "not_started",
+    "consent_pending",
+    "consent_declined",
+    "in_progress",
+    "paused",
+    "withdrawal_requested",
+    "withdrawn",
+    "submitted",
+    "returned_for_correction",
+    "under_review",
+    "verified",
+    "approved",
+    "rejected",
+    "closed"
+  ],
+  "evidence_statuses": [
+    "respondent_reported",
+    "administrative_record_supported",
+    "directly_observed",
+    "technically_assessed",
+    "independently_evaluated",
+    "unverified",
+    "conflicting_evidence",
+    "not_assessed"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Interview control and consent",
+      "enabled_by_default": true
+    },
+    {
+      "code": "B",
+      "title": "Household boundary and shared arrangements",
+      "enabled_by_default": true
+    },
+    {
+      "code": "C",
+      "title": "Anonymous household relationship structure",
+      "enabled_by_default": false,
+      "gate": "anonymous_member_slots_approved",
+      "gate_reason": "Contains household-level personal data; omit or use aggregate counts if safe implementation and separate approval are absent."
+    },
+    {
+      "code": "D",
+      "title": "Care and shared responsibilities",
+      "enabled_by_default": true
+    },
+    {
+      "code": "E",
+      "title": "Members living across more than one dwelling",
+      "enabled_by_default": true
+    },
+    {
+      "code": "F",
+      "title": "Household support and planning needs",
+      "enabled_by_default": true
+    },
+    {
+      "code": "G",
+      "title": "Completion and quality review",
+      "enabled_by_default": true
+    }
+  ],
+  "items": [
+    {
+      "id": "HH-A01",
+      "source_item_id": "HH-A01",
+      "label": "Study, VDC, instrument version, enumerator, interview date and household code",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "none",
+      "required": true,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "record_kind": "system_metadata",
+      "persisted_as_answer": false,
+      "fields": [
+        "study_id",
+        "vdc_id",
+        "instrument_version",
+        "enumerator_actor_id",
+        "interview_date",
+        "random_household_code"
+      ],
+      "immutable_after_submission": true,
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-A02",
+      "source_item_id": "HH-A02",
+      "label": "Approved broad community zone / settlement area",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "required_when": "approved_zone_list_configured",
+      "options_source": "VDC-approved broad zone list only",
+      "unconfigured_state": "not_configured",
+      "free_text_allowed": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-A03",
+      "source_item_id": "HH-A03",
+      "label": "Who is answering?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "adult_household_representative",
+          "label": "Adult household representative"
+        },
+        {
+          "value": "adult_member",
+          "label": "Adult member"
+        },
+        {
+          "value": "other_permitted_adult",
+          "label": "Other permitted adult respondent"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "minimum_age": 18,
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-A04",
+      "source_item_id": "HH-A04",
+      "label": "Has the study purpose, voluntary nature, privacy limits and withdrawal process been explained?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "if_no": "stop_interview_without_substantive_payload",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-A05",
+      "source_item_id": "HH-A05",
+      "label": "Does the respondent freely consent to this interview?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "consent_gate": true,
+      "consent_event_separate": true,
+      "if_no": "stop_and_do_not_persist_substantive_payload",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-A06",
+      "source_item_id": "HH-A06",
+      "label": "Is the respondent sufficiently familiar with the household's general arrangements?",
+      "source_format": "table_field",
+      "section": "A",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "if_no_or_unsure": "offer_respectful_stop",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-B01",
+      "source_item_id": "HH-B01",
+      "label": "Using the approved household definition, does this dwelling or compound contain one household or more than one separately organised household?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "one_household",
+          "label": "One household"
+        },
+        {
+          "value": "more_than_one",
+          "label": "More than one separately organised household"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-B02",
+      "source_item_id": "HH-B02",
+      "label": "Does this household usually share food preparation or meals?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "most_days",
+          "label": "Most days"
+        },
+        {
+          "value": "some_days",
+          "label": "Some days"
+        },
+        {
+          "value": "rarely_never",
+          "label": "Rarely/never"
+        },
+        {
+          "value": "varies",
+          "label": "Varies"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-B03",
+      "source_item_id": "HH-B03",
+      "label": "Does this household share any regular household budget or essential daily expenses?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "most_expenses",
+          "label": "Most expenses"
+        },
+        {
+          "value": "some_expenses",
+          "label": "Some expenses"
+        },
+        {
+          "value": "separate_arrangements",
+          "label": "Separate arrangements"
+        },
+        {
+          "value": "varies",
+          "label": "Varies"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-B04",
+      "source_item_id": "HH-B04",
+      "label": "Are there people living in the same compound who should be counted as a separate household under the approved definition?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-B05",
+      "source_item_id": "HH-B05",
+      "label": "If yes, how many separate households are believed to be in the compound, including this one?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "integer",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "visible_when": {
+        "question_id": "HH-B04",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "validation": {
+        "minimum": 1,
+        "whole_number": true
+      },
+      "unknown_state_allowed": true,
+      "do_not_identify_other_households": true,
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-B06",
+      "source_item_id": "HH-B06",
+      "label": "Is there any uncertainty about who belongs to this household under the proposed definition?",
+      "source_format": "table_field",
+      "section": "B",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-C01",
+      "source_item_id": "HH-C01",
+      "label": "How many anonymous member slots will be used to describe the household's current arrangement?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "integer",
+      "required": true,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "section_gate": "anonymous_member_slots_approved",
+      "validation": {
+        "minimum": 0,
+        "whole_number": true
+      },
+      "reconciliation": "quality_prompt_only_against_POP-DEM-01",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-C02",
+      "source_item_id": "HH-C02",
+      "label": "For each anonymous member slot, what is this person's relationship to the household reference person?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "spouse_partner",
+          "label": "Spouse/partner"
+        },
+        {
+          "value": "child",
+          "label": "Child"
+        },
+        {
+          "value": "parent",
+          "label": "Parent"
+        },
+        {
+          "value": "sibling",
+          "label": "Sibling"
+        },
+        {
+          "value": "grandparent",
+          "label": "Grandparent"
+        },
+        {
+          "value": "grandchild",
+          "label": "Grandchild"
+        },
+        {
+          "value": "other_relative",
+          "label": "Other relative"
+        },
+        {
+          "value": "non_relative",
+          "label": "Non-relative"
+        },
+        {
+          "value": "relationship_not_stated",
+          "label": "Relationship not stated"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "section_gate": "anonymous_member_slots_approved",
+      "repeat_group": "anonymous_member_slots",
+      "free_text_allowed": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-C03",
+      "source_item_id": "HH-C03",
+      "label": "Is this member slot part of the same family unit as the household reference person?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "section_gate": "anonymous_member_slots_approved",
+      "repeat_group": "anonymous_member_slots",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-C04",
+      "source_item_id": "HH-C04",
+      "label": "Does this household contain more than one family unit under the approved definition?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "section_gate": "anonymous_member_slots_approved",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-C05",
+      "source_item_id": "HH-C05",
+      "label": "If yes, how many family units are represented?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "integer",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "section_gate": "anonymous_member_slots_approved",
+      "visible_when": {
+        "question_id": "HH-C04",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "validation": {
+        "minimum": 1,
+        "whole_number": true
+      },
+      "unknown_state_allowed": true,
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-C06",
+      "source_item_id": "HH-C06",
+      "label": "Are there household members who are not related to the household reference person but share household arrangements?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "section_gate": "anonymous_member_slots_approved",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-C07",
+      "source_item_id": "HH-C07",
+      "label": "If yes, how many such member slots are there?",
+      "source_format": "table_field",
+      "section": "C",
+      "response_type": "integer",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "section_gate": "anonymous_member_slots_approved",
+      "visible_when": {
+        "question_id": "HH-C06",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "validation": {
+        "minimum": 0,
+        "whole_number": true
+      },
+      "unknown_state_allowed": true,
+      "cross_field_check": "must_not_exceed_anonymous_member_slots_when_reliable",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-D01",
+      "source_item_id": "HH-D01",
+      "label": "Do household members regularly share responsibility for caring for children, older relatives or other dependants?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "varies",
+          "label": "Varies"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-D02",
+      "source_item_id": "HH-D02",
+      "label": "If yes, is care generally shared by more than one adult?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "visible_when": {
+        "question_id": "HH-D01",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-D03",
+      "source_item_id": "HH-D03",
+      "label": "Does the household have a usual arrangement for helping a member who temporarily needs support with daily activities?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "varies",
+          "label": "Varies"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-D04",
+      "source_item_id": "HH-D04",
+      "label": "Are household responsibilities generally organised jointly or mainly by one adult?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "jointly",
+          "label": "Jointly"
+        },
+        {
+          "value": "mainly_one_adult",
+          "label": "Mainly one adult"
+        },
+        {
+          "value": "varies",
+          "label": "Varies"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-D05",
+      "source_item_id": "HH-D05",
+      "label": "Is there any household responsibility arrangement the respondent wants recorded for planning purposes?",
+      "source_format": "table_field",
+      "section": "D",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "yes_broad_category",
+          "label": "Yes, broad non-identifying category"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "free_text_allowed": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-E01",
+      "source_item_id": "HH-E01",
+      "label": "Are any people regarded as members of this household but currently living or staying elsewhere for part of the time?",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-E02",
+      "source_item_id": "HH-E02",
+      "label": "If yes, how many anonymous member slots are affected?",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "integer",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "visible_when": {
+        "question_id": "HH-E01",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "validation": {
+        "minimum": 0,
+        "whole_number": true
+      },
+      "unknown_state_allowed": true,
+      "cross_field_check": "must_not_exceed_anonymous_member_slots_when_section_enabled",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-E03",
+      "source_item_id": "HH-E03",
+      "label": "What is the broad reason for the arrangement?",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "work",
+          "label": "Work"
+        },
+        {
+          "value": "education",
+          "label": "Education"
+        },
+        {
+          "value": "seasonal_activity",
+          "label": "Seasonal activity"
+        },
+        {
+          "value": "family_arrangement",
+          "label": "Family arrangement"
+        },
+        {
+          "value": "temporary_travel",
+          "label": "Temporary travel"
+        },
+        {
+          "value": "other_broad_category",
+          "label": "Other broad category"
+        },
+        {
+          "value": "not_stated",
+          "label": "Not stated"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "visible_when": {
+        "question_id": "HH-E01",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-E04",
+      "source_item_id": "HH-E04",
+      "label": "Does the household still regard these people as part of its normal household under the approved definition?",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "repeat_group": "affected_member_slots_if_required",
+      "required_when": "approved_household_definition_requires_member_clarification",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-E05",
+      "source_item_id": "HH-E05",
+      "label": "Has the household arrangement changed during the previous 12 months?",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-E06",
+      "source_item_id": "HH-E06",
+      "label": "If yes, what broad type of change occurred?",
+      "source_format": "table_field",
+      "section": "E",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "household_split",
+          "label": "Household split"
+        },
+        {
+          "value": "household_joined",
+          "label": "Household joined"
+        },
+        {
+          "value": "family_unit_changed",
+          "label": "Family unit changed"
+        },
+        {
+          "value": "member_moved_in_out",
+          "label": "Member moved in/out"
+        },
+        {
+          "value": "shared_expense_arrangement_changed",
+          "label": "Shared-expense arrangement changed"
+        },
+        {
+          "value": "other",
+          "label": "Other"
+        },
+        {
+          "value": "not_stated",
+          "label": "Not stated"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "visible_when": {
+        "question_id": "HH-E05",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "free_text_allowed": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-F01",
+      "source_item_id": "HH-F01",
+      "label": "Does the household know where to seek help if it faces a serious household-related difficulty?",
+      "source_format": "table_field",
+      "section": "F",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-F02",
+      "source_item_id": "HH-F02",
+      "label": "What broad type of community support would be useful to households generally?",
+      "source_format": "table_field",
+      "section": "F",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "information",
+          "label": "Information"
+        },
+        {
+          "value": "family_support_services",
+          "label": "Family support services"
+        },
+        {
+          "value": "childcare_support",
+          "label": "Childcare support"
+        },
+        {
+          "value": "older_person_support",
+          "label": "Older-person support"
+        },
+        {
+          "value": "livelihood_support",
+          "label": "Livelihood support"
+        },
+        {
+          "value": "referral_information",
+          "label": "Referral information"
+        },
+        {
+          "value": "other_approved_category",
+          "label": "Other approved category"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "options_status": "draft_options_pending_vdc_approval",
+      "exclusive_values": [
+        "none",
+        "prefer_not_to_answer"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-F03",
+      "source_item_id": "HH-F03",
+      "label": "Would the household like information about available VDC or partner support services?",
+      "source_format": "table_field",
+      "section": "F",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "not_service_referral_consent": true,
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-F04",
+      "source_item_id": "HH-F04",
+      "label": "Is there a non-identifying note about a household-arrangement counting difficulty?",
+      "source_format": "table_field",
+      "section": "F",
+      "response_type": "short_text",
+      "required": false,
+      "options": [],
+      "normalisation_status": "draft_technical_mapping",
+      "validation": {
+        "max_length": 250
+      },
+      "free_text_allowed": true,
+      "redact_or_reject": [
+        "names",
+        "contact_details",
+        "exact_location",
+        "medical_information",
+        "allegations",
+        "identifying_narrative"
+      ],
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-G01",
+      "source_item_id": "HH-G01",
+      "label": "Were the household definition and reference-person concept explained before questions began?",
+      "source_format": "table_field",
+      "section": "G",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-G02",
+      "source_item_id": "HH-G02",
+      "label": "Were anonymous member slots used without names or direct identifiers?",
+      "source_format": "table_field",
+      "section": "G",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_applicable",
+          "label": "Not applicable"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-G03",
+      "source_item_id": "HH-G03",
+      "label": "Are any answers estimates or uncertain?",
+      "source_format": "table_field",
+      "section": "G",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "yes_some",
+          "label": "Yes — some"
+        },
+        {
+          "value": "yes_most",
+          "label": "Yes — most"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-G04",
+      "source_item_id": "HH-G04",
+      "label": "Has the respondent had an opportunity to correct or decline an answer?",
+      "source_format": "table_field",
+      "section": "G",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    },
+    {
+      "id": "HH-G05",
+      "source_item_id": "HH-G05",
+      "label": "Enumerator confirms no names, phone numbers, exact addresses, GPS coordinates or identifying narratives were entered",
+      "source_format": "table_field",
+      "section": "G",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "if_no": "block_submission_pending_correction",
+      "source_provenance": {
+        "document": "docs/questionnaires/02-households-families-v0.1.md",
+        "registry_label_exact": true
+      }
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "HH-LOG-001",
+      "when": {
+        "question_id": "HH-A04",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "stop_interview_without_substantive_payload"
+    },
+    {
+      "id": "HH-LOG-002",
+      "when": {
+        "question_id": "HH-A05",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "consent_declined_stop_and_do_not_persist_substantive_payload"
+    },
+    {
+      "id": "HH-LOG-003",
+      "when": {
+        "question_id": "HH-A06",
+        "operator": "in",
+        "value": [
+          "no",
+          "unsure"
+        ]
+      },
+      "action": "offer_respectful_stop"
+    },
+    {
+      "id": "HH-LOG-004",
+      "when": {
+        "question_id": "HH-B04",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "show": [
+        "HH-B05"
+      ]
+    },
+    {
+      "id": "HH-LOG-005",
+      "when": {
+        "section_gate": "anonymous_member_slots_approved"
+      },
+      "show": [
+        "HH-C01",
+        "HH-C02",
+        "HH-C03",
+        "HH-C04",
+        "HH-C05",
+        "HH-C06",
+        "HH-C07"
+      ]
+    },
+    {
+      "id": "HH-LOG-006",
+      "when": {
+        "question_id": "HH-D01",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "show": [
+        "HH-D02"
+      ]
+    },
+    {
+      "id": "HH-LOG-007",
+      "when": {
+        "question_id": "HH-E01",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "show": [
+        "HH-E02",
+        "HH-E03"
+      ]
+    },
+    {
+      "id": "HH-LOG-008",
+      "when": {
+        "question_id": "HH-E05",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "show": [
+        "HH-E06"
+      ]
+    },
+    {
+      "id": "HH-LOG-009",
+      "when": {
+        "question_id": "HH-G05",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "block_submission_pending_correction"
+    }
+  ],
+  "validation_rules": [
+    {
+      "id": "HH-VAL-001",
+      "rule": "All count responses are non-negative whole numbers unless a positive minimum is explicitly specified."
+    },
+    {
+      "id": "HH-VAL-002",
+      "rule": "Consent refusal prevents persistence of substantive answer payload."
+    },
+    {
+      "id": "HH-VAL-003",
+      "rule": "Anonymous member-slot IDs are system-generated and contain no identity information."
+    },
+    {
+      "id": "HH-VAL-004",
+      "rule": "Cross-instrument population comparison is a quality prompt only and never overwrites POP-DEM-01 or HH-FAM-02."
+    },
+    {
+      "id": "HH-VAL-005",
+      "rule": "Unknown, prefer-not-to-answer, not-applicable, not-observed, not-available and numeric zero remain distinct."
+    },
+    {
+      "id": "HH-VAL-006",
+      "rule": "Multi-select 'none' and 'prefer not to answer' are mutually exclusive with substantive selections."
+    },
+    {
+      "id": "HH-VAL-007",
+      "rule": "Server validates consent, item eligibility, conditional logic, options, counts, version and payload shape."
+    }
+  ],
+  "privacy_controls": {
+    "no_names": true,
+    "no_phone_numbers": true,
+    "no_identity_numbers": true,
+    "no_exact_dates_of_birth": true,
+    "no_exact_addresses": true,
+    "no_gps": true,
+    "no_named_family_histories": true,
+    "free_text_default": false,
+    "anonymous_slots_restricted": true,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false
+  },
+  "reporting_controls": {
+    "no_legal_family_status_inference": true,
+    "no_benefit_eligibility_inference": true,
+    "disclosure_review_required": true,
+    "minimum_cell_and_complementary_suppression_required": true
+  },
+  "release_gates": {
+    "vdc_approval_required": true,
+    "anonymous_slot_section_requires_separate_approval": true,
+    "technical_security_review_required": true,
+    "fieldwork_authorised": false
+  }
+}
