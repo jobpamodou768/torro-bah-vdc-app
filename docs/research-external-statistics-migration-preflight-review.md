@@ -296,3 +296,8 @@ The matrix `docs/research-external-statistics-geography-evidence-archive-control
 The expanded test plan is documented at `docs/research-external-statistics-geography-evidence-archive-expanded-acceptance-test-specification.md`. It specifies 25 dedicated GEO-ADV scenario cases and five cross-cutting cases (30 total), covering all 25 adversarial scenarios. The ten former dedicated-test gaps now have explicit case definitions.
 
 This is a specification-only improvement. **30/30 cases remain NOT EXECUTED**; no test environment or build/schema/config version has been designated, and governance/ownership prerequisites remain open. The 17-table target inventory is unchanged. No SQL, database, RLS, RPC, grants, permissions, hosted Supabase or production state was changed. Migration readiness remains **NOT READY**.
+
+
+## Synthetic fixture and execution evidence plan — 5 December 2026
+
+The follow-on plan is documented in `docs/research-external-statistics-geography-evidence-archive-synthetic-fixture-and-execution-evidence-plan.md`. It specifies 20 synthetic fixture recipes and maps them to all 30 acceptance cases, with execution gates, evidence capture, defect/retest handling and reporting. This remains documentation only: no fixture files have been generated, no test has run, and the environment/toolchain/owners/evidence location are not approved. The 17-table inventory is unchanged; migration remains **NOT READY**. No SQL, database, RLS, RPC, grants, permissions, hosted Supabase or production state was changed.
