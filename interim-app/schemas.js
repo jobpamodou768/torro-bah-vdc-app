@@ -42,6 +42,7 @@
       preparedOn: date("Date prepared", true)
     }},
     members: { title: "Members", referencePrefix: "MEM", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
       fullName: text("Full name", 160, true), membershipNumber: text("Membership number", 40),
       phone: text("Phone number", 40), email: text("Email address", 160),
       villageArea: text("Village area", 120), joinedOn: date("Date joined"),
@@ -49,6 +50,7 @@
       notes: text("Notes", 1000)
     }},
     officerAppointments: { title: "Officer appointments", referencePrefix: "OFF", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
       memberId: text("Member record ID", 80, true), position: text("Position", 100, true),
       appointedOn: date("Appointment date", true), termEnd: date("Term end"),
       appointmentStatus: choice("Appointment status", ["active","ended","suspended"]),
@@ -71,16 +73,19 @@
       itemOrder: number("Order", 1), leadPerson: text("Lead person", 160), notes: text("Notes", 1000)
     }},
     attendance: { title: "Attendance", referencePrefix: "ATT", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
       meetingId: text("Meeting record ID", 80, true), personName: text("Person name", 160, true),
       attendanceStatus: choice("Attendance", ["present","absent","apology","late","excused"], true),
       arrivalTime: text("Arrival time", 10), notes: text("Notes", 500)
     }},
     minutes: { title: "Minutes", referencePrefix: "MIN", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
       meetingId: text("Meeting record ID", 80, true), preparedBy: text("Prepared by", 160, true),
       minutesDate: date("Minutes date", true), minutesText: text("Minutes", 12000, true),
       reviewedBy: text("Reviewed by", 160), approvalStatus: choice("Status stated in source (not verified as an approval)", ["draft","submitted_for_review","approved","returned_for_changes"])
     }},
     resolutions: { title: "Resolutions", referencePrefix: "RES", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
       title: text("Resolution title", 220, true), meetingId: text("Originating meeting ID", 80, true),
       resolutionText: text("Resolution text", 4000, true), adoptedOn: date("Date adopted", true),
       resolutionStatus: choice("Status", ["adopted","in_progress","completed","superseded","rescinded"]),
@@ -178,17 +183,20 @@
       cost: money("Cost"), nextDueDate: date("Next due date")
     }},
     visitors: { title: "Visitors", referencePrefix: "VIS", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
       visitorName: text("Visitor name", 160, true), visitDate: date("Visit date", true),
       organisation: text("Organisation", 180), purpose: text("Purpose", 1000, true),
       receivedBy: text("Received by", 160), followUpRequired: choice("Follow-up required", ["yes","no"]),
       contactDetails: text("Contact details", 240)
     }},
     stakeholders: { title: "Stakeholders", referencePrefix: "STK", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
       name: text("Stakeholder name", 180, true), stakeholderType: choice("Type", ["government","ngo","community_group","business","donor","other"], true),
       organisation: text("Organisation", 180), contactPerson: text("Contact person", 160),
       contactDetails: text("Contact details", 240), engagementNotes: text("Engagement notes", 1500)
     }},
     engagements: { title: "Engagements", referencePrefix: "ENG", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
       stakeholderId: text("Stakeholder record ID", 80), engagementDate: date("Engagement date", true),
       engagementType: choice("Type", ["meeting","visit","call","letter","event","other"], true),
       summary: text("Summary", 1800, true), followUpDate: date("Follow-up date"),
