@@ -39,6 +39,8 @@ The review used the current branch versions of:
 7. `docs/research-external-statistics-governance-decision-register.md`
 8. `docs/research-hybrid-catalogue-rls-security-review.md`
 9. `docs/research-external-statistics-migration-preflight-review.md`
+10. `docs/research-external-statistics-population-identity-versioning-schema-contract.md`
+11. `docs/research-external-statistics-methodology-identity-versioning-schema-contract.md`
 
 This is a static documentation review. It is not a database introspection, migration simulation, runtime test or legal/licensing opinion.
 
@@ -50,8 +52,8 @@ This is a static documentation review. It is not a database introspection, migra
 | Indicator | Stable indicator / immutable indicator definition | Exact indicator version, plus exact population and unit versions where applicable | Conceptually aligned; key names and lifecycle vocabulary need reconciliation |
 | Unit | Stable unit / immutable unit definition | Exact unit version must belong to the intended unit; dimension-safe base reference | Conceptually aligned; field naming and parent/version key strategy need reconciliation |
 | Geography | Authority/code-system edition / geography entity version | Entity must belong to the exact system edition; parent must be in same edition | Strong safety rules; system-family versus edition identity remains unresolved |
-| Population | Stable population / immutable population definition | Exact population version | Blueprint only; needs a complete contract and compatibility keys |
-| Methodology | Stable methodology / immutable methodology definition | Exact methodology version | Blueprint only; needs a complete contract and compatibility keys |
+| Population | Stable population / immutable population definition | Exact population version | Proposed detailed contract exists; final keys, lifecycle/date/audit and applicability integration remain open |
+| Methodology | Stable methodology / immutable methodology definition | Exact methodology version | Proposed detailed contract exists; final keys, lifecycle/date/audit and estimate-type integration remain open |
 | VDC source review | Tenant-owned selection and local review | Exact shared publication release, validated within tenant source link | Ownership aligned; physical key naming and cross-link invariant need reconciliation |
 | VDC observation | Tenant-owned reported evidence and workflow | Exact release and optional exact indicator/unit/population/methodology/geography versions | Concept aligned; complete composite-FK and snapshot rules need one integrated specification |
 | Comparison | Tenant-owned immutable decision snapshot | Exact observation revisions and rule-set version; exact catalogue versions used by the decision | Incomplete: legacy comparison fields do not fully pin the new versioned definitions |
