@@ -113,7 +113,35 @@
               "label": "Not sure"
             }
           ],
-          "group_representative_no_member_names": true
+          "group_representative_no_member_names": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-01",
+            "source_label": "Respondent and activity role",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "AGR-01.a",
+            "child_label": "Which best describes your connection to the agricultural activity you are answering about?",
+            "registry_label_exact": false
+          }
         }
       ],
       "sensitivity": "internal",
@@ -128,6 +156,12 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-01",
         "registry_label_exact": true
+      },
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -182,7 +216,35 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-02",
+            "source_label": "Crop or garden activity",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AGR-02.a",
+            "child_label": "Did you or the group you represent undertake crop-growing activity during the stated reference period?",
+            "registry_label_exact": false
+          }
         }
       ],
       "sensitivity": "internal",
@@ -197,6 +259,12 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-02",
         "registry_label_exact": true
+      },
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -222,6 +290,34 @@
           "unconfigured_state": "non_renderable",
           "visible_when": {
             "parent_answer": "yes"
+          },
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-03",
+            "source_label": "Broad crop categories",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AGR-03.a",
+            "child_label": "Which broad types of crops were cultivated?",
+            "registry_label_exact": false
           }
         }
       ],
@@ -240,7 +336,13 @@
       },
       "options_source": "versioned_vdc_approved_crop_categories",
       "unconfigured_state": "non_renderable",
-      "options_status": "pending_vdc_category_approval"
+      "options_status": "pending_vdc_category_approval",
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "AGR-04",
@@ -309,6 +411,34 @@
           ],
           "visible_when": {
             "parent_answer": "yes"
+          },
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-04",
+            "source_label": "Main production purpose",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AGR-04.a",
+            "child_label": "Was there a secondary production purpose?",
+            "registry_label_exact": false
           }
         }
       ],
@@ -324,6 +454,12 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-04",
         "registry_label_exact": true
+      },
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -347,7 +483,35 @@
           "options": [],
           "enabled_by_default": false,
           "non_renderable": true,
-          "requires_local_unit_and_conversion_approval": true
+          "requires_local_unit_and_conversion_approval": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-05",
+            "source_label": "Cultivated area (optional)",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AGR-05.a",
+            "child_label": "Broad cultivated-area range and locally approved unit",
+            "registry_label_exact": false
+          }
         }
       ],
       "sensitivity": "restricted",
@@ -364,7 +528,13 @@
         "registry_label_exact": true
       },
       "non_renderable": true,
-      "options_status": "disabled_pending_local_unit_and_conversion_approval"
+      "options_status": "disabled_pending_local_unit_and_conversion_approval",
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "AGR-06",
@@ -419,6 +589,12 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-06",
         "registry_label_exact": true
+      },
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -444,6 +620,34 @@
           "unconfigured_state": "non_renderable",
           "visible_when": {
             "parent_answer": "yes"
+          },
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-07",
+            "source_label": "Water and irrigation for crop activity",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AGR-07.a",
+            "child_label": "Which broad water sources or methods were used?",
+            "registry_label_exact": false
           }
         },
         {
@@ -480,6 +684,34 @@
           ],
           "visible_when": {
             "parent_answer": "yes"
+          },
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-07",
+            "source_label": "Water and irrigation for crop activity",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AGR-07.b",
+            "child_label": "How reliable was water availability during the reference period?",
+            "registry_label_exact": false
           }
         }
       ],
@@ -498,7 +730,13 @@
       },
       "options_source": "versioned_vdc_approved_agricultural_water_source_and_method_list",
       "unconfigured_state": "non_renderable",
-      "options_status": "pending_vdc_category_approval"
+      "options_status": "pending_vdc_category_approval",
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "AGR-08",
@@ -520,7 +758,35 @@
           "required": false,
           "options": [],
           "options_source": "versioned_vdc_approved_agricultural_inputs_and_equipment_list",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-08",
+            "source_label": "Agricultural inputs and equipment",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AGR-08.a",
+            "child_label": "Which broad inputs or equipment were used or needed?",
+            "registry_label_exact": false
+          }
         },
         {
           "id": "AGR-08.b",
@@ -545,7 +811,35 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-08",
+            "source_label": "Agricultural inputs and equipment",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AGR-08.b",
+            "child_label": "Were any important inputs difficult to access?",
+            "registry_label_exact": false
+          }
         }
       ],
       "sensitivity": "internal",
@@ -563,7 +857,13 @@
       },
       "options_source": "versioned_vdc_approved_agricultural_inputs_and_equipment_list",
       "unconfigured_state": "non_renderable",
-      "options_status": "pending_vdc_category_approval"
+      "options_status": "pending_vdc_category_approval",
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "AGR-09",
@@ -614,7 +914,35 @@
           "required": false,
           "options": [],
           "options_source": "versioned_vdc_approved_crop_result_factor_list",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-09",
+            "source_label": "Crop output and losses (optional)",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "AGR-09.a",
+            "child_label": "Which broad factors affected the crop result?",
+            "registry_label_exact": false
+          }
         }
       ],
       "sensitivity": "restricted",
@@ -629,6 +957,12 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-09",
         "registry_label_exact": true
+      },
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -683,7 +1017,35 @@
               "value": "prefer_not_to_answer",
               "label": "Prefer not to answer"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-10",
+            "source_label": "Livestock activity",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "AGR-10.a",
+            "child_label": "Did you or the group you represent keep or raise livestock during the reference period?",
+            "registry_label_exact": false
+          }
         }
       ],
       "sensitivity": "internal",
@@ -698,6 +1060,12 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-10",
         "registry_label_exact": true
+      },
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -723,6 +1091,34 @@
           "unconfigured_state": "non_renderable",
           "visible_when": {
             "parent_answer": "yes"
+          },
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-11",
+            "source_label": "Broad livestock categories",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "AGR-11.a",
+            "child_label": "Which broad types of livestock were kept?",
+            "registry_label_exact": false
           }
         }
       ],
@@ -741,7 +1137,13 @@
       },
       "options_source": "versioned_vdc_approved_livestock_categories",
       "unconfigured_state": "non_renderable",
-      "options_status": "pending_vdc_category_approval"
+      "options_status": "pending_vdc_category_approval",
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "AGR-12",
@@ -800,6 +1202,12 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-12",
         "registry_label_exact": true
+      },
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -847,7 +1255,35 @@
           "required": false,
           "options": [],
           "options_source": "versioned_vdc_approved_animal_care_access_barriers",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-13",
+            "source_label": "Animal care and service access",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "AGR-13.a",
+            "child_label": "What broad barriers affected access to animal-care services?",
+            "registry_label_exact": false
+          }
         }
       ],
       "sensitivity": "internal",
@@ -862,6 +1298,12 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-13",
         "registry_label_exact": true
+      },
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     },
     {
@@ -885,7 +1327,35 @@
           "options": [],
           "options_source": "versioned_vdc_approved_livestock_constraint_categories",
           "unconfigured_state": "non_renderable",
-          "none_exclusive": true
+          "none_exclusive": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-14",
+            "source_label": "Livestock losses or constraints (optional)",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "AGR-14.a",
+            "child_label": "Which broad challenges affected livestock?",
+            "registry_label_exact": false
+          }
         }
       ],
       "sensitivity": "restricted",
@@ -903,7 +1373,13 @@
       },
       "options_source": "versioned_vdc_approved_livestock_constraint_categories",
       "unconfigured_state": "non_renderable",
-      "options_status": "pending_vdc_category_approval"
+      "options_status": "pending_vdc_category_approval",
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "AGR-15",
@@ -925,7 +1401,35 @@
           "required": false,
           "options": [],
           "options_source": "versioned_vdc_approved_local_seasonal_calendar",
-          "unconfigured_state": "non_renderable"
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-15",
+            "source_label": "Seasonal activity calendar",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "AGR-15.a",
+            "child_label": "During which locally recognised seasons or months was most work or support needed?",
+            "registry_label_exact": false
+          }
         }
       ],
       "sensitivity": "internal",
@@ -943,7 +1447,13 @@
       },
       "options_source": "versioned_vdc_approved_local_seasonal_calendar",
       "unconfigured_state": "non_renderable",
-      "options_status": "pending_vdc_category_approval"
+      "options_status": "pending_vdc_category_approval",
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "AGR-16",
@@ -967,7 +1477,35 @@
           "options_source": "versioned_vdc_approved_agricultural_constraint_categories",
           "unconfigured_state": "non_renderable",
           "max_selections": 3,
-          "none_exclusive": true
+          "none_exclusive": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-16",
+            "source_label": "Main agricultural constraints",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "AGR-16.a",
+            "child_label": "Select up to three main agricultural difficulties",
+            "registry_label_exact": false
+          }
         }
       ],
       "sensitivity": "internal",
@@ -985,7 +1523,13 @@
       },
       "options_source": "versioned_vdc_approved_agricultural_constraint_categories",
       "unconfigured_state": "non_renderable",
-      "options_status": "pending_vdc_category_approval"
+      "options_status": "pending_vdc_category_approval",
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "AGR-17",
@@ -1008,7 +1552,35 @@
           "options": [],
           "options_source": "versioned_vdc_approved_agricultural_support_priorities",
           "unconfigured_state": "non_renderable",
-          "max_selections": 3
+          "max_selections": 3,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-17",
+            "source_label": "Support and development priorities",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "AGR-17.a",
+            "child_label": "Select up to three useful support or development priorities",
+            "registry_label_exact": false
+          }
         }
       ],
       "sensitivity": "internal",
@@ -1026,7 +1598,13 @@
       },
       "options_source": "versioned_vdc_approved_agricultural_support_priorities",
       "unconfigured_state": "non_renderable",
-      "options_status": "pending_vdc_category_approval"
+      "options_status": "pending_vdc_category_approval",
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      }
     },
     {
       "id": "AGR-18",
@@ -1072,7 +1650,35 @@
               "value": "unable_to_confirm",
               "label": "Unable to confirm"
             }
-          ]
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "AGR-18",
+            "source_label": "Enumerator completion and quality check",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "AGR-18.a",
+            "child_label": "Has the respondent understood the reference period, crop/livestock distinction and non-legal nature of land-access answers?",
+            "registry_label_exact": false
+          }
         }
       ],
       "sensitivity": "internal",
@@ -1087,6 +1693,12 @@
         "document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
         "source_section_id": "AGR-18",
         "registry_label_exact": true
+      },
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
       }
     }
   ],
@@ -1269,5 +1881,51 @@
     "offline_security_review_required": true,
     "formal_vdc_approval_required": true,
     "fieldwork_authorised": false
+  },
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "adult_only": true,
+      "minimum_age": 18,
+      "direct_knowledge_required": true,
+      "no_direct_minor_interviews": true,
+      "no_child_labour_details": true,
+      "group_authority_must_be_confirmed": true,
+      "no_member_rosters": true
+    },
+    "consent_requirement": "not_explicitly_declared",
+    "consent_gate_source_ids": [],
+    "authority_gate_source_ids": [
+      "AGR-01"
+    ],
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_available_from_source"
+    ],
+    "interview_lifecycle_states": [],
+    "evidence_states": [],
+    "dimensions_not_defined_in_source": [
+      "interview_lifecycle_states",
+      "evidence_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "mapped_from_existing_states_pending_review"
   }
 }
