@@ -75,12 +75,15 @@
     }
     const expected = TBRecords.stores.slice().sort();
     const actual = Object.keys(snapshot.stores).sort();
-    const legacyExpected = expected.filter(name => name !== "recordCorrections");
-    const isLegacySnapshot = actual.length === legacyExpected.length && actual.every((name, index) => name === legacyExpected[index]);
-    if (!isLegacySnapshot && (actual.length !== expected.length || actual.some((name, index) => name !== expected[index]))) {
+    const legacyV3 = expected.filter(name => name !== "evidenceLinks");
+    const legacyV2 = expected.filter(name => !["recordCorrections","evidenceLinks"].includes(name));
+    const isLegacyV3 = actual.length === legacyV3.length && actual.every((name, index) => name === legacyV3[index]);
+    const isLegacyV2 = actual.length === legacyV2.length && actual.every((name, index) => name === legacyV2[index]);
+    if (!isLegacyV3 && !isLegacyV2 && (actual.length !== expected.length || actual.some((name, index) => name !== expected[index]))) {
       throw new Error("Backup register structure does not match this app version.");
     }
-    if (isLegacySnapshot) snapshot.stores.recordCorrections = [];
+    if (isLegacyV2) snapshot.stores.recordCorrections = [];
+    if (isLegacyV3 || isLegacyV2) snapshot.stores.evidenceLinks = [];
     let total = 0;
     const counts = {};
     const financeStores = new Set(["financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods"]);
