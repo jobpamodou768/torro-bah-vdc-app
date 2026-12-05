@@ -66,6 +66,7 @@ test("all schemas expose canonical pathway, consent, and answer-state policy str
     }
     assert.deepEqual(schema.answer_states, schema.answer_state_policy.question_answer_states, `${source.instrument_id}: top-level answer_states must contain only canonical question-answer states`);
     assert.equal(schema.answer_states_semantics, "canonical_question_answer_states_only");
+    assert.ok(Array.isArray(schema.source_answer_states_legacy), `${source.instrument_id}: original source state list must remain traceable`);
     assert.ok(Array.isArray(schema.consent_and_authority.sharing_authority_states));
     for (const stateDimension of ["question_answer_states", "interview_lifecycle_states", "logic_eligibility_states", "evidence_states", "data_quality_states"]) {
       assert.ok(Array.isArray(schema.answer_state_policy[stateDimension]) && schema.answer_state_policy[stateDimension].length > 0, `${source.instrument_id}: empty canonical ${stateDimension}`);
