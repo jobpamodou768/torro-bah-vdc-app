@@ -153,3 +153,13 @@ A draft archive and register design has been added:
 It defines separate institution, system-family, edition-review, evidence-artifact, decision and change-event records; handling classifications; controlled original storage; checksum/provenance metadata; review workflow; access controls; and quality checks. It explicitly prohibits putting restricted or licence-incompatible source files in public GitHub.
 
 This is a documentation design only. No archive service or register identifiers have been provisioned, no source material is recorded as received, and no approvals are created. GOV-01/GOV-02/GOV-04/GOV-05 remain dependencies.
+
+
+## 12. GOV-05 geography evidence archive adversarial design review
+
+A documentation-only adversarial review is recorded at:
+`docs/research-external-statistics-geography-evidence-archive-adversarial-review.md`.
+
+The review defines 25 proposed scenarios covering conflicting legal notices, code reuse and boundary changes, duplicate/corrupt evidence, licence withdrawal, public-access versus reuse rights, mandate and geometry mismatches, authenticity, hostile GIS files, accidental public exposure, approval governance, tenant isolation, unapproved crosswalks, historical reproducibility, backup/restore and approval bypass. All scenarios are **NOT EXECUTED**; no runtime test is claimed to pass.
+
+The review identifies critical and high design gaps and recommends against operationalising the archive until controls, accountable owners, governance decisions and acceptance evidence are established. This is not a source approval, policy adoption or implementation authorisation. No archive has been provisioned and no evidence ingested. GOV-01/GOV-02/GOV-04/GOV-05 remain dependencies.
