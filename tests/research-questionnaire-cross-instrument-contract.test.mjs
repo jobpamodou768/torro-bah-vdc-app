@@ -91,7 +91,10 @@ test("all item and child-prompt metadata is explicit and fail-closed where appro
         } else {
           assert.equal(item.source_provenance.registry_label_exact, true);
         }
-        if (item.response_type === "none") assert.deepEqual(item.answer_states_allowed, []);
+        if (item.response_type === "none") {
+          assert.deepEqual(item.answer_states_allowed, []);
+          assert.equal(item.persisted_as_answer, false, `${source.instrument_id}/${item.id}: metadata-only row must never persist as an answer`);
+        }
         else assert.ok(item.answer_states_allowed.length > 0, `${source.instrument_id}/${item.id}: answerable item has no answer states`);
         assert.equal(item.statistics_eligibility, false, `${source.instrument_id}/${item.id}: statistics must remain excluded pending approval`);
         assert.equal(item.statistics_eligibility_status, "excluded_pending_indicator_denominator_and_disclosure_review");
