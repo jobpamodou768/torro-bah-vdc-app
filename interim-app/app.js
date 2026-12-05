@@ -76,6 +76,27 @@ async function renderRecords(storeName, schema) {
       const secondField = Object.entries(schema.fields).find(([key]) => key !== (firstField && firstField[0]) && record[key] !== undefined && record[key] !== "");
       if (secondField) card.append(element("p", "muted", secondField[1].label + ": " + String(record[secondField[0]])));
       card.append(element("small", "record-meta", "Saved locally · " + new Date(record.createdAt).toLocaleString()));
+      const historyDetails = element("details", "record-history");
+      const historySummary = element("summary", "", "View local change history");
+      historyDetails.append(historySummary);
+      historyDetails.append(element("p", "muted", "This is an app-recorded local activity trail. It does not verify the identity or authority of a person and is not proof of submission, review or approval."));
+      const historyList = element("ol", "history-list");
+      const history = await TBRecords.listRecordHistory(storeName, record.id);
+      if (!history.length) {
+        historyList.append(element("li", "muted", "No local history events are recorded for this item."));
+      } else {
+        for (const event of history) {
+          const actionLabel = event.action === "record_created" ? "Record created as a local draft" :
+            event.action === "record_updated" ? "Draft record edited" : "Recorded local event";
+          const item = element("li", "");
+          item.append(element("strong", "", actionLabel));
+          if (event.occurredAt) item.append(element("small", "record-meta", new Date(event.occurredAt).toLocaleString()));
+          if (event.changedFields.length) item.append(element("p", "muted", "Fields changed: " + event.changedFields.join(", ")));
+          historyList.append(item);
+        }
+      }
+      historyDetails.append(historyList);
+      card.append(historyDetails);
       listHost.append(card);
     }
   } catch (error) {
