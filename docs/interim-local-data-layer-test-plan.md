@@ -86,3 +86,19 @@ Before marking this stage tested, manually verify in a browser:
 ## Additional integrity hardening
 
 The generic create operation now rejects caller-supplied system metadata (ID, timestamps, storage flags, VDC ID and generated reference). The schema validator rejects unknown/protected fields and treats whitespace-only required text as empty. Finance workflow state is represented as `workflowStatus` in the schema, separate from the database's internal draft status. This is still client-side local protection, not an enforceable finance approval workflow.
+
+
+## Encrypted backup and restore implementation (experimental)
+
+A browser-side backup module has been added. It uses PBKDF2-HMAC-SHA-256 (600,000 iterations) to derive an AES-256-GCM key from a passphrase of at least 12 characters. Each backup uses a fresh random 16-byte salt and 12-byte IV. The passphrase is not saved by the app. The encrypted envelope contains the ciphertext and cryptographic parameters; the complete local snapshot is encrypted.
+
+Restore has two stages:
+1. Decrypt and validate the selected file, showing a preview without changing local data.
+2. Restore only if every local object store is empty. Existing local records are never overwritten by this restore path. Duplicate IDs and malformed store structures are rejected.
+
+Important limits:
+- This encrypts exported backup files; it does not encrypt the live IndexedDB database at rest.
+- Losing the passphrase means the backup cannot be recovered.
+- No merge/overwrite workflow is provided.
+- Encryption, file handling, large-backup performance, interrupted restore, and empty-device restore have not yet been browser-tested. Treat this implementation as experimental; do not rely on it as the only copy of important records.
+- Browser cryptography requires a secure context (HTTPS or localhost).
