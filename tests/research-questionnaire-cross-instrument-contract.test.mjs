@@ -36,3 +36,12 @@ test("PRJ-IMP-20 applies the do-not-infer-zero rule only to its baseline and tar
   const flagged = schema.items.flatMap(item => (item.sub_items || []).filter(sub => sub.do_not_infer_zero).map(sub => sub.id));
   assert.deepEqual(flagged, ["PRJ-10.a"]);
 });
+
+test("multi-pathway collection units remain distinct in AGR-LIV-07 and WAT-SAN-11", async () => {
+  for (const id of ["AGR-LIV-07", "WAT-SAN-11"]) {
+    const schema = JSON.parse(await readFile(new URL(`docs/questionnaires/normalised/${id}-v0.1.schema.json`, root), "utf8"));
+    assert.ok(Array.isArray(schema.collection_units));
+    assert.equal(schema.collection_units.length, 2);
+    assert.ok(schema.collection_units.every(unit => typeof unit === "string" && unit.trim().length > 0));
+  }
+});
