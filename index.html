@@ -478,6 +478,7 @@
       <p class="notice">Maintain an inventory of physical assets and village property, including their source, location, condition, custody, inspections, maintenance and disposal history. Entries are stored locally on this device and are included in the app backup. This register does not establish legal ownership or authorise sale, transfer or disposal; record supporting evidence and the relevant VDC decision separately.</p>
       <form id="assetForm" class="record-form">
         <h3>New asset / property record</h3>
+        <p class="hint" id="assetEditNotice">Edits retain the original record, revision history and verified asset relationship.</p>
         <div class="form-grid">
           <div class="field"><label for="assetRecordType">Record type *</label><select id="assetRecordType" required><option value="asset">Asset register / master record</option><option value="inspection">Inspection record</option><option value="maintenance">Maintenance record</option><option value="allocation">Allocation / custody record</option><option value="disposal">Disposal / transfer history</option></select></div>
           <div class="field"><label for="assetTitle">Asset / record title *</label><input id="assetTitle" maxlength="180" required></div>
@@ -512,7 +513,7 @@
           <div class="field"><label for="assetPreparedBy">Recorded by *</label><input id="assetPreparedBy" maxlength="140" required></div>
           <div class="field full" data-asset-field="all"><label for="assetNotes">Notes / supporting document references</label><textarea id="assetNotes" rows="3"></textarea></div>
         </div>
-        <div class="form-actions"><button type="button" id="assetDraftBtn" class="secondary">Save draft</button><button type="submit" class="primary">Save asset record</button></div>
+        <div class="form-actions"><button type="button" id="cancelAssetEditBtn" class="secondary" hidden>Cancel editing</button><button type="button" id="assetDraftBtn" class="secondary">Save draft</button><button type="submit" class="primary">Save asset record</button></div>
       </form>
       <h3>Asset and property registers</h3>
       <label for="assetSearch">Find an asset or related record</label><input id="assetSearch" type="search" placeholder="Search asset, reference, location, custodian or details">
