@@ -162,3 +162,10 @@ No file upload, attachment storage, preview, malware scanning, cryptographic fil
 The restore and encrypted-backup preview validators require every schema-backed record to carry a canonical ISO 8601 UTC creation and update timestamp, with update time not earlier than creation time; the internal storage status must be the currently implemented `draft` value; and every record must carry a correctly prefixed, year-and-sequence register reference unique within its register. This matches the interim app's actual record-creation behavior and avoids treating user-entered business status fields (such as meeting or project status) as system lifecycle state.
 
 The browser integration harness includes synthetic rejection cases for missing register references, unsupported internal status values and non-canonical timestamps. Legacy backup layouts remain supported by adding only the already documented empty newer registers; no record values are invented. Browser execution is still required before these checks can be described as runtime-tested.
+
+
+## 15. Preserving legacy records without inventing metadata
+
+The backup exporter marks schema-backed records as `legacyRecord: true` in the exported snapshot when one or more system-managed metadata fields are absent. It does not invent a creation date, update date, register reference, status or local-only marker. The backup preview and restore validators allow this explicit legacy marker while validating any metadata fields that are present and continuing to validate the record's business fields. New records remain subject to the complete metadata requirements.
+
+The marker is protected from ordinary add/edit operations. A restored legacy record remains visible and its original business data is preserved, but it is not treated as a fully managed new draft record. This is a compatibility marker, not a statement that the record's historical date or provenance has been verified.
