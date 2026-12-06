@@ -464,8 +464,8 @@ $("#searchRecords").addEventListener("input",renderRecords);
 $("#correspondenceType").addEventListener("change",renderCorrespondenceFields);
 $("#correspondenceForm").addEventListener("submit",e=>{e.preventDefault();currentRecordId=null;saveCorrespondenceEntry("Submitted")});
 $("#correspondenceDraftBtn").addEventListener("click",()=>{currentRecordId=null;saveCorrespondenceEntry("Draft")});
-$("#correspondenceWorkspace").addEventListener("click",e=>{const b=e.target.closest("[data-correspondence-open]");if(b)openRecord(b.dataset.correspondenceOpen)});
-document.querySelector("#correspondenceWorkspace .correspondence-register-grid").addEventListener("click",e=>{const t=e.target.closest("[data-correspondence-print]")?.dataset.correspondencePrint;if(t)printCorrespondenceRegister(t)});
+$("#correspondence").addEventListener("click",e=>{const b=e.target.closest("[data-correspondence-open]");if(b)openRecord(b.dataset.correspondenceOpen)});
+document.querySelector("#correspondence .correspondence-register-grid").addEventListener("click",e=>{const t=e.target.closest("[data-correspondence-print]")?.dataset.correspondencePrint;if(t)printCorrespondenceRegister(t)});
 
 $("#govType").addEventListener("change",renderGovernanceFields);
 $("#governanceForm").addEventListener("submit",e=>{e.preventDefault();saveGovernanceEntry()});
