@@ -196,3 +196,22 @@ Officer appointment entries must link to an existing member record by its stable
 The generated `TBVDC-MBR-YYYY-NNN` and `TBVDC-OFF-YYYY-NNN` references identify local register entries only. They are not official membership numbers, appointment approvals, or proof of VDC authority. The workspace supports search, opening and printing the two registers, and its records are included in the existing local JSON backup/import process.
 
 This workspace does not update the existing Supabase membership tables, approve membership applications, create or activate user accounts, or enforce role-based access. It remains local-only and is not suitable for storing sensitive personal details. Verify membership status and appointment authority against the official VDC records and decisions. No existing database, account approval, finance workflow, or deployment is changed by this workspace.
+
+## 16. Cashbook and local finance safety boundary
+
+The current finance workspace is a separate, permission-controlled payment-request workflow. It is not a complete cashbook. The existing Treasurer Officer Toolkit templates (income receipt, expenditure voucher, cashbook entry, donation register, monthly financial report, budget proposal and bank reconciliation) use the general local browser record store. That store is not encrypted, shared securely, or protected by server-enforced role permissions. Classification labels and report exclusions do not make those records secure.
+
+As a safety measure, new Officer Toolkit saves are blocked whenever their core record is classified as financial or confidential, or belongs to the finance module. Existing local financial/confidential records are not deleted or modified, but are hidden from the general record list and blocked from the general record viewer and print action. This is a client-side precaution, not a substitute for secure server-side access control. Existing backup files may still contain older local records and are unencrypted; handle them accordingly.
+
+A real cashbook is deferred until a separately reviewed design provides, at minimum:
+- authenticated, server-enforced role and VDC scoping;
+- Treasurer preparation and submission;
+- independent Secretary General verification;
+- Chairperson approval where required by VDC authority;
+- independent Auditor read/audit access without posting or approval powers;
+- immutable or append-only transaction history and correction/reversal records;
+- receipt/voucher references, transaction dates, account/cashbook selection and running balances;
+- reconciliation and printable period summaries;
+- protected backup and recovery.
+
+The existing payment-request and approval workflow must not be weakened or repurposed as a cashbook. No database changes or deployment are authorised by this specification.
