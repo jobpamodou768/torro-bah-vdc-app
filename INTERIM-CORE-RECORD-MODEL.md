@@ -185,3 +185,14 @@ The interim app provides a reports workspace that filters existing standard-form
 General reports deliberately exclude the finance module and any record classified as financial or confidential. This is a conservative presentation safeguard, not a replacement for server-side role-based access controls. The finance workflow remains separate and unchanged. Reports can be printed or saved as PDF through the device/browser print function. The report workspace does not write new records or alter source records.
 
 The report filters and summaries operate on the user's current local browser record store. Results may differ between devices because general records are not synchronised. No database, authentication, financial workflow, or deployment changes are included.
+
+
+## 15. Membership and officer appointment workspace
+
+The interim app includes a local membership register and a separate officer appointment history register. Member entries capture the member's full name, optional official membership number, locally generated record reference, membership status, category as officially recorded, optional contact details and residence, joining/record date, and recorder. An official membership number is not generated or invented by the app.
+
+Officer appointment entries must link to an existing member record by its stable record ID. They capture the position title, optional committee/group, appointment date, optional term end, appointment status, and the authority or VDC decision reference where available. Each new appointment is a separate history record; it does not overwrite earlier appointments. A member record with linked appointment history cannot be deleted through the generic record dialog.
+
+The generated `TBVDC-MBR-YYYY-NNN` and `TBVDC-OFF-YYYY-NNN` references identify local register entries only. They are not official membership numbers, appointment approvals, or proof of VDC authority. The workspace supports search, opening and printing the two registers, and its records are included in the existing local JSON backup/import process.
+
+This workspace does not update the existing Supabase membership tables, approve membership applications, create or activate user accounts, or enforce role-based access. It remains local-only and is not suitable for storing sensitive personal details. Verify membership status and appointment authority against the official VDC records and decisions. No existing database, account approval, finance workflow, or deployment is changed by this workspace.
