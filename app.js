@@ -161,7 +161,7 @@ function validateCoreRecordMetadata(meta){
 function formData(status){
  const data=Object.fromEntries(new FormData($("#recordForm")).entries());
  const item=selectedTemplate();
- const record={id:currentRecordId||crypto.randomUUID(),role:$("#roleSelect").value,template:item[0],description:item[1],createdAt:new Date().toISOString(),status,...data,status:status||data.status||"Submitted"};
+ const record={id:crypto.randomUUID(),role:$("#roleSelect").value,template:item[0],description:item[1],createdAt:new Date().toISOString(),status,...data,status:status||data.status||"Submitted"};
  const existing=records.find(r=>r.id===record.id);
  record.coreRecord=makeCoreRecordMetadata(record,existing);
  return record;
