@@ -228,6 +228,23 @@ function importBackup(file){
 function renderGovernanceFields(){
  const type=$("#govType").value;
  document.querySelectorAll("[data-gov-field]").forEach(el=>{el.hidden=el.dataset.govField!==type});
+ const refField=$("#govMeetingRef");
+ refField.placeholder=type==="meeting"?"Leave blank to generate a meeting reference":"Choose a meeting reference or enter a historical reference";
+ renderGovernanceMeetingReferences();
+}
+function renderGovernanceMeetingReferences(){
+ const list=$("#govMeetingReferences");if(!list)return;
+ const meetings=records.filter(r=>r.coreRecord?.module==="governance"&&r.coreRecord?.recordType==="governance_meeting"&&r.reference);
+ const unique=[...new Set(meetings.map(r=>r.reference))];
+ list.innerHTML=unique.map(ref=>'<option value="'+escapeHtml(ref)+'"></option>').join("");
+}
+function nextGovernanceMeetingReference(date){
+ const year=String(date||today()).slice(0,4);
+ const prefix="TBVDC-MTG-"+year+"-";
+ const used=new Set(records.map(r=>r.reference).filter(v=>typeof v==="string"));
+ let sequence=1,candidate="";
+ do{candidate=prefix+String(sequence).padStart(3,"0");sequence++}while(used.has(candidate));
+ return candidate;
 }
 function saveGovernanceEntry(status){
  const type=$("#govType").value;
@@ -240,10 +257,13 @@ function saveGovernanceEntry(status){
  const data={};
  fields.forEach(id=>{const el=$("#"+id);if(el)data[id.replace(/^gov/,"").replace(/^./,c=>c.toLowerCase())]=el.value.trim()});
  data.meetingReference=$("#govMeetingRef").value.trim();
+ if(type==="meeting"&&!data.meetingReference)data.meetingReference=nextGovernanceMeetingReference(date);
  data.entryType=type;
  const recordStatus=status||$("#govRecordStatus").value;
  const now=new Date().toISOString();
  const id=crypto.randomUUID();
+ const linkedMeeting=type==="meeting"?null:records.find(r=>r.coreRecord?.recordType==="governance_meeting"&&r.reference===data.meetingReference);
+ const relatedRecordIds=linkedMeeting?[linkedMeeting.id]:[];
  const record={
   id,role:"Secretary General",template:labels[type],description:"Dedicated VDC governance register entry",
   recordTitle:title,recordDate:date,preparedBy,reference:data.meetingReference,
@@ -253,13 +273,13 @@ function saveGovernanceEntry(status){
    schemaVersion:1,vdcCode:"TORRO-BAH",module:"governance",recordType:"governance_"+type,
    title,recordDate:date,summary:"",details:$("#govNotes").value.trim(),
    workflowStatus:recordStatus.toLowerCase(),preparedBy:{memberId:currentUser?.id||null,displayName:preparedBy,role:"Secretary General"},
-   responsibleOfficer:data.responsible||null,relatedRecordIds:[],attachments:[],
+   responsibleOfficer:data.responsible||null,relatedRecordIds,attachments:[],
    classification:"internal",data,createdAt:now,updatedAt:now,version:1,
    history:[{event:"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:"Governance register entry created locally"}]
   }
  };
  if(!validateCoreRecordMetadata(record.coreRecord)){toast("Entry validation failed. Nothing was saved.");return}
- records.unshift(record);persist();renderRecords();renderGovernanceRegisters();
+ records.unshift(record);persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();
  $("#governanceForm").reset();$("#govDate").value=today();$("#govRecordStatus").value="Submitted";renderGovernanceFields();
  toast(recordStatus==="Draft"?"Governance draft saved on this device":"Governance entry saved on this device");
 }
@@ -301,7 +321,7 @@ $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true});
 populateRoles();updateCounts();renderRecords();
-$("#govDate").value=today();renderGovernanceFields();renderGovernanceRegisters();
+$("#govDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
 // SUPABASE LOGIN AND ACCOUNT ACCESS
