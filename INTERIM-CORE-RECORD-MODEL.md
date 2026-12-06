@@ -1,0 +1,159 @@
+# Interim VDC Record-Keeping App — Core Record Model
+
+Status: foundation specification  
+Scope: interim Torro Bah VDC Record-Keeping App only  
+Branch: `interim/torro-bah-record-keeping-app`
+
+## 1. Scope boundary
+
+This specification covers the practical record-keeping app. It does not include the separate Research & Statistics development track or the full multi-VDC VDC Management System. It does not import research questionnaires, research identifiers, research datasets, or research workflows.
+
+This specification does not authorize changes to either existing Supabase project, existing VDC records, authentication, finance approvals, or deployment.
+
+## 2. Design objectives
+
+Every record should be:
+- uniquely identifiable and traceable;
+- associated with a record module and record type;
+- dated and attributable to its preparer;
+- searchable and printable;
+- capable of being linked to related records;
+- versioned so later edits can be tracked;
+- portable for future migration to a properly isolated server database.
+
+The model must work with the current local-only prototype while clearly identifying that local browser storage is not secure multi-user storage.
+
+## 3. Standard record envelope
+
+The future canonical record shape is:
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "UUID",
+  "vdcCode": "TORRO-BAH",
+  "module": "governance",
+  "recordType": "meeting_minutes",
+  "reference": "VDC/MIN/2026/001",
+  "title": "Monthly VDC meeting",
+  "recordDate": "2026-12-06",
+  "summary": "Short non-sensitive summary",
+  "details": "Full record content",
+  "status": "draft",
+  "preparedBy": {
+    "memberId": null,
+    "displayName": "Name entered by authorised officer",
+    "role": "Secretary General"
+  },
+  "responsibleOfficer": null,
+  "relatedRecordIds": [],
+  "attachments": [],
+  "classification": "internal",
+  "createdAt": "ISO-8601 timestamp",
+  "updatedAt": "ISO-8601 timestamp",
+  "version": 1,
+  "history": [
+    {
+      "event": "created",
+      "at": "ISO-8601 timestamp",
+      "actorMemberId": null,
+      "actorDisplayName": "Name",
+      "note": "Record created"
+    }
+  ],
+  "data": {}
+}
+```
+
+The example is a design template, not a real VDC record. The app must generate UUIDs and timestamps rather than reuse the example values.
+
+## 4. Controlled module identifiers
+
+Use stable machine identifiers and human-readable labels:
+
+| Module ID | Label | Initial record types |
+|---|---|---|
+| `membership` | Membership & officers | member_register_entry, officer_appointment |
+| `governance` | Meetings & governance | meeting, meeting_minutes, attendance_register, resolution, action_item |
+| `correspondence` | Correspondence & documents | incoming_correspondence, outgoing_correspondence, document_register_entry |
+| `projects` | Projects & activities | project, activity, progress_report, completion_report |
+| `finance` | Basic financial records | cashbook_entry, income_receipt, expenditure_record, financial_summary |
+| `assets` | Assets & village property | asset_register_entry, inspection, maintenance_record |
+| `stakeholders` | Visitors & stakeholders | visitor_entry, stakeholder_contact, engagement_record |
+| `reports` | Reports | periodic_report, record_summary |
+
+These identifiers do not by themselves grant access. Access must be enforced separately before confidential or financial records are exposed.
+
+## 5. Status lifecycle
+
+The common lifecycle is:
+
+- `draft`: saved but not submitted;
+- `submitted`: submitted by its preparer;
+- `under_review`: awaiting an authorised review;
+- `approved`: approved by the designated authority, where approval is required;
+- `rejected`: rejected with a recorded reason, where review applies;
+- `completed`: work or follow-up is complete;
+- `closed`: administratively closed;
+- `archived`: retained as a historical record.
+
+Not every record type needs every status. The module workflow must define allowed transitions. A generic record status must never be treated as proof of financial authorisation or payment.
+
+## 6. History and edit rules
+
+- Creation and each material update should add a history event.
+- Each update should increment `version` and refresh `updatedAt`.
+- A history event should identify the actor where a verified account is available.
+- Rejection events must retain the reason.
+- Financial postings, approvals and audit evidence must not be silently overwritten or deleted. Their controls remain governed by the dedicated financial workflow and separation-of-duties rules.
+- The current local prototype cannot guarantee tamper-proof history. That guarantee requires server-side enforcement and protected audit storage.
+
+## 7. Classification and privacy
+
+Initial classification values:
+- `public`: approved for public release;
+- `internal`: routine VDC working record;
+- `confidential`: restricted to specifically authorised officers;
+- `financial`: restricted financial information.
+
+Classification is metadata only until real access controls are implemented. Do not enter confidential welfare details, sensitive personal information, bank credentials, passwords, or other high-risk information into the current local-only prototype.
+
+## 8. Attachments and relationships
+
+Attachment metadata should include an identifier, filename, media type, size, upload timestamp, uploader identity, and storage reference. Actual file storage must be designed separately; do not put large files or private file URLs into generic record fields.
+
+Related records should be linked by stable record IDs, not by matching titles. Examples include:
+- meeting → attendance register → minutes → resolutions → action items;
+- project → work plan → progress reports → completion report;
+- incoming letter → response letter;
+- asset → inspection → maintenance record.
+
+## 9. Storage and migration boundary
+
+For the current prototype:
+- general records remain in browser localStorage;
+- backups remain user-exported JSON files;
+- localStorage is device/browser-specific and is not encrypted or synchronised;
+- imported backups must be treated as untrusted input and validated before acceptance.
+
+Do not connect this generic record store to either existing Supabase project. Both contain existing VDC data and are not approved as isolated interim-app storage. A future cloud implementation requires a separately reviewed schema, access policies, backup/restore plan, migration plan, and explicit approval before any database changes.
+
+## 10. Acceptance checks before integration
+
+1. Every saved record has a valid UUID, schema version, module, type, title, record date, status, and timestamps.
+2. Invalid or unknown module/status values are rejected or safely flagged.
+3. Search and print continue to work for existing legacy records.
+4. Existing localStorage records are not discarded or silently rewritten.
+5. Backup export includes both legacy and new-format records without data loss.
+6. Backup import validates records, handles duplicate IDs deliberately, and reports rejected entries.
+7. A record marked confidential or financial is not represented as protected until access controls are actually enforced.
+8. No change is made to existing Supabase projects, financial workflows, authentication, or deployment as part of this foundation stage.
+
+## 11. Next implementation sequence
+
+1. Add a backward-compatible record normalisation and validation layer.
+2. Preserve and display legacy records without destructive migration.
+3. Add dedicated governance registers: meetings, attendance, minutes, resolutions, and action tracking.
+4. Add membership/officer, correspondence/document, project/activity, asset, and stakeholder registers.
+5. Add reports and a tested backup/restore process.
+6. Only after review, design isolated secure multi-user storage and role enforcement.
