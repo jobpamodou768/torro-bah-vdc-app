@@ -295,7 +295,9 @@ function saveMembershipEntry(kind,status){
   title=$("#memberFullName").value.trim();
   if(!title){toast("Enter the member's full name.");return}
   reference=$("#memberRecordReference").value.trim()||nextMembershipReference("member",date);
-  data={membershipNumber:$("#memberOfficialNumber").value.trim(),memberStatus:$("#memberStatus").value,category:$("#memberCategory").value.trim(),phone:$("#memberPhone").value.trim(),email:$("#memberEmail").value.trim(),residence:$("#memberResidence").value.trim(),joinedDate:date,notes:$("#memberNotes").value.trim()};
+  const officialNumber=$("#memberOfficialNumber").value.trim();
+  if(officialNumber&&membershipEntries("member_register_entry").some(r=>r.coreRecord?.data?.membershipNumber===officialNumber)){toast("That official membership number is already recorded.");return}
+  data={membershipNumber:officialNumber,memberStatus:$("#memberStatus").value,category:$("#memberCategory").value.trim(),phone:$("#memberPhone").value.trim(),email:$("#memberEmail").value.trim(),residence:$("#memberResidence").value.trim(),joinedDate:date,notes:$("#memberNotes").value.trim()};
  }else{
   const memberReference=$("#officerMemberReference").value;
   const member=membershipEntries("member_register_entry").find(r=>r.reference===memberReference);
@@ -901,8 +903,11 @@ $("#closeDialog").addEventListener("click",()=>$("#recordDialog").close());
 $("#printRecordBtn").addEventListener("click",printRecord);
 $("#deleteRecordBtn").addEventListener("click",()=>{
  if(!currentRecordId)return;
+ const selected=records.find(r=>r.id===currentRecordId);
+ const linked=records.some(r=>(r.coreRecord?.relatedRecordIds||[]).includes(currentRecordId));
+ if(selected?.coreRecord?.recordType==="member_register_entry"&&linked){toast("This member has linked officer appointment history. Preserve the member record; end or update appointments instead of deleting it.");return}
  if(confirm("Delete this record from this device? Export a backup first if you may need it.")){
-  records=records.filter(r=>r.id!==currentRecordId);persist();renderRecords();$("#recordDialog").close();toast("Record deleted from this device");
+  records=records.filter(r=>r.id!==currentRecordId);persist();renderRecords();renderMembershipRegisters();$("#recordDialog").close();toast("Record deleted from this device");
  }
 });
 $("#exportBtn").addEventListener("click",exportBackup);
