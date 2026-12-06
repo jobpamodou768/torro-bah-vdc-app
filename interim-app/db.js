@@ -145,7 +145,7 @@
     };
     const versionKeys = new Set();
     for (const version of stores.documentVersions) {
-      const key = String(version.documentId) + "\\u0000" + String(version.versionLabel || "").trim().toLocaleLowerCase();
+      const key = JSON.stringify([version.documentId, String(version.versionLabel || "").trim().toLocaleLowerCase()]);
       if (versionKeys.has(key)) throw new Error("Backup contains duplicate version labels for the same document.");
       versionKeys.add(key);
     }
