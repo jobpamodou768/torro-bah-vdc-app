@@ -80,6 +80,7 @@
       <button class="tab" data-tab="correspondence">Correspondence & documents</button>
       <button class="tab" data-tab="projects">Projects & activities</button>
       <button class="tab" data-tab="assets">Assets & property</button>
+      <button class="tab" data-tab="stakeholders">Visitors & stakeholders</button>
       <button class="tab" data-tab="workspace">Officer toolkit</button>
       <button class="tab" data-tab="records">Saved records</button>
       <button class="tab" data-tab="about">About & backup</button>
@@ -458,6 +459,59 @@
         <section><h4>Maintenance</h4><button type="button" class="secondary" data-asset-print="maintenance">Print register</button><div id="assetRegister_maintenance" class="records-list"></div></section>
         <section><h4>Allocation / custody</h4><button type="button" class="secondary" data-asset-print="allocation">Print register</button><div id="assetRegister_allocation" class="records-list"></div></section>
         <section><h4>Disposal / transfer history</h4><button type="button" class="secondary" data-asset-print="disposal">Print register</button><div id="assetRegister_disposal" class="records-list"></div></section>
+      </div>
+    </section>
+
+    <section id="stakeholders" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">COMMUNITY CONTACTS & ENGAGEMENT</p><h2>Visitors & stakeholders</h2></div></div>
+      <p class="notice">Keep a practical directory of organisations and community stakeholders, a visitor log, records of consultations or engagement, and follow-up actions. Record only contact information needed for VDC work and obtain permission before storing personal contact details. Entries are saved locally on this device and included in the app backup; this is not a secure shared contact database.</p>
+      <form id="stakeholderForm" class="record-form">
+        <h3>New visitor / stakeholder record</h3>
+        <div class="form-grid">
+          <div class="field"><label for="stakeholderRecordType">Record type *</label><select id="stakeholderRecordType" required><option value="stakeholder">Stakeholder directory entry</option><option value="visitor">Visitor log entry</option><option value="engagement">Engagement / consultation</option><option value="followup">Follow-up action</option></select></div>
+          <div class="field"><label for="stakeholderTitle">Person / organisation / record title *</label><input id="stakeholderTitle" maxlength="180" required></div>
+          <div class="field"><label for="stakeholderDate">Record date *</label><input id="stakeholderDate" type="date" required></div>
+          <div class="field"><label for="stakeholderReference">Record reference</label><input id="stakeholderReference" maxlength="100" placeholder="Generated if left blank"></div>
+          <div class="field" data-stakeholder-field="child"><label for="stakeholderParentReference">Related stakeholder reference *</label><input id="stakeholderParentReference" list="stakeholderReferenceOptions" maxlength="100" placeholder="Select an existing stakeholder"><datalist id="stakeholderReferenceOptions"></datalist></div>
+          <div class="field" data-stakeholder-field="stakeholder"><label for="stakeholderCategory">Stakeholder category</label><select id="stakeholderCategory"><option>Government / public institution</option><option>NGO / civil society organisation</option><option>Donor / development partner</option><option>Traditional / community leadership</option><option>Community group / association</option><option>Business / service provider</option><option>Educational institution</option><option>Health / social service</option><option>Individual community contact</option><option>Other</option></select></div>
+          <div class="field" data-stakeholder-field="stakeholder"><label for="stakeholderContactName">Contact person</label><input id="stakeholderContactName" maxlength="160"></div>
+          <div class="field" data-stakeholder-field="stakeholder"><label for="stakeholderRole">Contact person's role / position</label><input id="stakeholderRole" maxlength="160"></div>
+          <div class="field" data-stakeholder-field="stakeholder"><label for="stakeholderOrganisation">Organisation / group</label><input id="stakeholderOrganisation" maxlength="180"></div>
+          <div class="field" data-stakeholder-field="stakeholder"><label for="stakeholderPhone">Work / contact phone (with permission)</label><input id="stakeholderPhone" type="tel" maxlength="50"></div>
+          <div class="field" data-stakeholder-field="stakeholder"><label for="stakeholderEmail">Work / contact email (with permission)</label><input id="stakeholderEmail" type="email" maxlength="180"></div>
+          <div class="field" data-stakeholder-field="stakeholder"><label for="stakeholderAddress">Office / contact location</label><input id="stakeholderAddress" maxlength="180"></div>
+          <div class="field" data-stakeholder-field="stakeholder"><label for="stakeholderInterest">Area of work / potential support</label><textarea id="stakeholderInterest" rows="3"></textarea></div>
+          <div class="field" data-stakeholder-field="visitor"><label for="visitorName">Visitor name</label><input id="visitorName" maxlength="160"></div>
+          <div class="field" data-stakeholder-field="visitor"><label for="visitorOrganisation">Organisation / community</label><input id="visitorOrganisation" maxlength="180"></div>
+          <div class="field" data-stakeholder-field="visitor"><label for="visitorPurpose">Purpose of visit</label><textarea id="visitorPurpose" rows="3"></textarea></div>
+          <div class="field" data-stakeholder-field="visitor"><label for="visitorHost">VDC officer / person visited</label><input id="visitorHost" maxlength="160"></div>
+          <div class="field" data-stakeholder-field="visitor"><label for="visitorCheckIn">Arrival time</label><input id="visitorCheckIn" type="time"></div>
+          <div class="field" data-stakeholder-field="visitor"><label for="visitorCheckOut">Departure time</label><input id="visitorCheckOut" type="time"></div>
+          <div class="field" data-stakeholder-field="engagement"><label for="engagementType">Engagement type</label><select id="engagementType"><option>Consultation</option><option>Community meeting</option><option>Partner coordination</option><option>Courtesy visit</option><option>Site / monitoring visit</option><option>Information sharing</option><option>Other</option></select></div>
+          <div class="field" data-stakeholder-field="engagement"><label for="engagementVenue">Venue / location</label><input id="engagementVenue" maxlength="180"></div>
+          <div class="field" data-stakeholder-field="engagement"><label for="engagementParticipants">Participants / organisations represented</label><textarea id="engagementParticipants" rows="3"></textarea></div>
+          <div class="field" data-stakeholder-field="engagement"><label for="engagementPurpose">Purpose / agenda</label><textarea id="engagementPurpose" rows="3"></textarea></div>
+          <div class="field" data-stakeholder-field="engagement"><label for="engagementOutcome">Discussion summary / outcome</label><textarea id="engagementOutcome" rows="4"></textarea></div>
+          <div class="field" data-stakeholder-field="engagement"><label for="engagementCommitments">Commitments stated by participants (record only what was agreed)</label><textarea id="engagementCommitments" rows="3"></textarea></div>
+          <div class="field" data-stakeholder-field="followup"><label for="followupAction">Follow-up action required *</label><textarea id="followupAction" rows="3"></textarea></div>
+          <div class="field" data-stakeholder-field="followup"><label for="followupOwner">Responsible officer / group</label><input id="followupOwner" maxlength="160"></div>
+          <div class="field" data-stakeholder-field="followup"><label for="followupDueDate">Target follow-up date</label><input id="followupDueDate" type="date"></div>
+          <div class="field" data-stakeholder-field="followup"><label for="followupStatus">Follow-up status</label><select id="followupStatus"><option>Not started</option><option>In progress</option><option>Completed</option><option>On hold</option><option>Cancelled</option></select></div>
+          <div class="field" data-stakeholder-field="followup"><label for="followupOutcome">Outcome / completion note</label><textarea id="followupOutcome" rows="3"></textarea></div>
+          <div class="field" data-stakeholder-field="all"><label for="stakeholderResponsible">Recorded / responsible VDC officer</label><input id="stakeholderResponsible" maxlength="160"></div>
+          <div class="field"><label for="stakeholderStatus">Record status *</label><select id="stakeholderStatus" required><option>Submitted</option><option>Draft</option><option>Under Review</option><option>Completed</option><option>Closed</option><option>Archived</option></select></div>
+          <div class="field"><label for="stakeholderPreparedBy">Recorded by *</label><input id="stakeholderPreparedBy" maxlength="140" required></div>
+          <div class="field full" data-stakeholder-field="all"><label for="stakeholderNotes">Notes / supporting reference</label><textarea id="stakeholderNotes" rows="3"></textarea></div>
+        </div>
+        <div class="form-actions"><button type="button" id="stakeholderDraftBtn" class="secondary">Save draft</button><button type="submit" class="primary">Save visitor / stakeholder record</button></div>
+      </form>
+      <h3>Visitors and stakeholder registers</h3>
+      <label for="stakeholderSearch">Find a visitor, stakeholder or engagement</label><input id="stakeholderSearch" type="search" placeholder="Search name, organisation, reference, purpose or follow-up">
+      <div class="stakeholder-register-grid">
+        <section><h4>Stakeholder directory</h4><button type="button" class="secondary" data-stakeholder-print="stakeholder">Print register</button><div id="stakeholderRegister_stakeholder" class="records-list"></div></section>
+        <section><h4>Visitor log</h4><button type="button" class="secondary" data-stakeholder-print="visitor">Print register</button><div id="stakeholderRegister_visitor" class="records-list"></div></section>
+        <section><h4>Engagements / consultations</h4><button type="button" class="secondary" data-stakeholder-print="engagement">Print register</button><div id="stakeholderRegister_engagement" class="records-list"></div></section>
+        <section><h4>Follow-up actions</h4><button type="button" class="secondary" data-stakeholder-print="followup">Print register</button><div id="stakeholderRegister_followup" class="records-list"></div></section>
       </div>
     </section>
 
