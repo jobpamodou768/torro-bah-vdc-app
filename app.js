@@ -64,6 +64,7 @@ const commonFields = [
 ];
 let records = [];
 let currentRecordId = null;
+let currentGovernanceRecordId = null;
 let deferredInstall = null;
 let currentUser = null;
 let currentVdcId = null;
@@ -193,9 +194,30 @@ function isOfficerToolkitRecord(r){
  return Object.keys(r.coreRecord.data||{}).every(key=>allowed.has(key))&&
   typeof r.role==="string"&&templates.some(group=>group.role===r.role&&group.items.some(item=>item[0]===r.template));
 }
+function editGovernanceRecord(r){
+ const type=String(r.coreRecord?.recordType||"").replace(/^governance_/,"");
+ const allowed=new Set(["meeting","attendance","minutes","resolution","action"]);
+ if(!allowed.has(type)){toast("This Meeting Workspace note or officer contribution remains read-only in this editing stage.");return false}
+ const d=r.coreRecord?.data||{};
+ currentGovernanceRecordId=r.id;
+ $("#govType").value=type;renderGovernanceFields();
+ $("#govTitle").value=r.recordTitle||r.coreRecord?.title||"";
+ $("#govDate").value=r.recordDate||r.coreRecord?.recordDate||"";
+ $("#govMeetingRef").value=d.meetingReference||r.reference||"";
+ $("#govPreparedBy").value=r.preparedBy||r.coreRecord?.preparedBy?.displayName||"";
+ $("#govRecordStatus").value=r.status||"Submitted";
+ const keys=["meetingType","venue","chair","attendees","discussion","decisions","resolutionText","movedBy","secondedBy","responsible","deadline","actionStatus","notes"];
+ keys.forEach(key=>{const field=$("#gov"+key.charAt(0).toUpperCase()+key.slice(1));if(field)field.value=d[key]??""});
+ $("#governanceForm").querySelector("h3").textContent="Edit governance entry";
+ $("#recordDialog").close();switchTab("governance");
+ toast("Governance entry loaded. Review carefully and save to retain its record ID and update history.");
+ return true;
+}
 function editCurrentRecord(){
  const r=records.find(x=>x.id===currentRecordId);
- if(!r||!isOfficerToolkitRecord(r)){toast("This record type needs its own workspace editing form. No changes were made.");return}
+ if(!r){toast("The selected record could not be found.");return}
+ if(r.coreRecord?.module==="governance"){editGovernanceRecord(r);return}
+ if(!isOfficerToolkitRecord(r)){toast("This record type needs its own workspace editing form. No changes were made.");return}
  const group=templates.find(t=>t.role===r.role);
  const index=group.items.findIndex(item=>item[0]===r.template);
  if(index<0){toast("The original record template could not be found.");return}
@@ -224,7 +246,7 @@ function openRecord(id){
  currentRecordId=id;
  $("#dialogTitle").textContent=r.recordTitle||r.template;
  $("#dialogBody").innerHTML=recordPrintRows(r).map(item=>'<div class="detail-row"><small>'+escapeHtml(item.label)+'</small><div>'+escapeHtml(item.value||"—")+"</div></div>").join("");
- const editable=isOfficerToolkitRecord(r);
+ const editable=isOfficerToolkitRecord(r)||(["governance_meeting","governance_attendance","governance_minutes","governance_resolution","governance_action"].includes(r.coreRecord?.recordType));
  $("#editRecordBtn").hidden=!editable;
  $("#editRecordBtn").textContent="Edit record";
  $("#recordDialog").showModal();
@@ -412,29 +434,42 @@ function saveGovernanceEntry(status){
  data.entryType=type;
  const recordStatus=status||$("#govRecordStatus").value;
  const now=new Date().toISOString();
- const id=crypto.randomUUID();
+ const existing=currentGovernanceRecordId?records.find(r=>r.id===currentGovernanceRecordId):null;
+ if(currentGovernanceRecordId&&!existing){toast("The record being edited could not be found. Nothing was saved.");return}
+ if(existing&&existing.coreRecord?.recordType!=="governance_"+type){toast("The register type cannot be changed while editing an existing record.");return}
+ if(records.some(r=>r.id!==existing?.id&&r.reference===data.meetingReference&&data.meetingReference&&type==="meeting")){toast("That meeting reference is already in use.");return}
+ if(existing&&type==="meeting"&&existing.reference!==data.meetingReference){
+  const linked=records.some(r=>r.id!==existing.id&&(r.coreRecord?.relatedRecordIds||[]).includes(existing.id));
+  if(linked){toast("This meeting has linked records. Its meeting reference cannot be changed here; existing links have been protected.");return}
+ }
  const linkedMeeting=type==="meeting"?null:records.find(r=>r.coreRecord?.recordType==="governance_meeting"&&r.reference===data.meetingReference);
- const relatedRecordIds=linkedMeeting?[linkedMeeting.id]:[];
+ if(type!=="meeting"&&data.meetingReference&& !linkedMeeting && existing?.coreRecord?.relatedRecordIds?.length){
+  toast("The existing linked meeting could not be verified. No changes were saved.");return;
+ }
+ const relatedRecordIds=type==="meeting"?[...(existing?.coreRecord?.relatedRecordIds||[])]:linkedMeeting?[linkedMeeting.id]:[];
+ const history=[...(existing?.coreRecord?.history||[]),{event:existing?"updated":"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:existing?"Governance register entry updated locally":"Governance register entry created locally"}];
  const record={
-  id,role:"Secretary General",template:labels[type],description:"Dedicated VDC governance register entry",
+  ...(existing||{}),id:existing?.id||crypto.randomUUID(),role:existing?.role||"Secretary General",template:labels[type],description:"Dedicated VDC governance register entry",
   recordTitle:title,recordDate:date,preparedBy,reference:data.meetingReference,
   details:$("#govNotes").value.trim(),actionRequired:type==="action"?data.responsible||"": "",
-  relatedDocuments:"",status:recordStatus,createdAt:now,updatedAt:now,
+  relatedDocuments:existing?.relatedDocuments||"",status:recordStatus,createdAt:existing?.createdAt||now,updatedAt:now,
   coreRecord:{
-   schemaVersion:1,vdcCode:"TORRO-BAH",module:"governance",recordType:"governance_"+type,
-   title,recordDate:date,summary:"",details:$("#govNotes").value.trim(),
+   ...(existing?.coreRecord||{}),schemaVersion:1,vdcCode:"TORRO-BAH",module:"governance",recordType:"governance_"+type,
+   title,recordDate:date,summary:existing?.coreRecord?.summary||"",details:$("#govNotes").value.trim(),
    workflowStatus:recordStatus.toLowerCase(),preparedBy:{memberId:currentUser?.id||null,displayName:preparedBy,role:"Secretary General"},
-   responsibleOfficer:data.responsible||null,relatedRecordIds,attachments:[],
-   classification:"internal",data,createdAt:now,updatedAt:now,version:1,
-   history:[{event:"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:"Governance register entry created locally"}]
+   responsibleOfficer:data.responsible||null,relatedRecordIds,attachments:[...(existing?.coreRecord?.attachments||[])],
+   classification:existing?.coreRecord?.classification||"internal",data,createdAt:existing?.coreRecord?.createdAt||existing?.createdAt||now,updatedAt:now,
+   version:(Number(existing?.coreRecord?.version)||0)+1,history
   }
  };
  if(!validateCoreRecordMetadata(record.coreRecord)){toast("Entry validation failed. Nothing was saved.");return}
- records.unshift(record);persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();
- $("#governanceForm").reset();$("#govDate").value=today();$("#govRecordStatus").value="Submitted";renderGovernanceFields();
- toast(recordStatus==="Draft"?"Governance draft saved on this device":"Governance entry saved on this device");
+ const index=records.findIndex(r=>r.id===record.id);
+ if(index>=0)records[index]=record;else records.unshift(record);
+ currentGovernanceRecordId=null;
+ persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();renderReports();
+ $("#governanceForm").reset();$("#govDate").value=today();$("#govRecordStatus").value="Submitted";$("#governanceForm").querySelector("h3").textContent="New governance entry";renderGovernanceFields();
+ toast(existing?"Governance entry updated on this device with history preserved":recordStatus==="Draft"?"Governance draft saved on this device":"Governance entry saved on this device");
 }
-
 function organiseMeetingNotes(raw, agenda, authorLabel){
  const entries=String(raw||"").split(/\r?\n+/).map(line=>line.trim()).filter(Boolean);
  const paragraphs=entries.length?entries.map((line,index)=>(index+1)+". "+line).join("\n"):"No notes have been entered yet.";
