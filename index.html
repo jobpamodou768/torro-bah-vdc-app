@@ -78,6 +78,7 @@
       <button class="tab" data-tab="finance" id="financeTab" hidden>Finance</button>
       <button class="tab" data-tab="governance">Meetings & governance</button>
       <button class="tab" data-tab="correspondence">Correspondence & documents</button>
+      <button class="tab" data-tab="projects">Projects & activities</button>
       <button class="tab" data-tab="workspace">Officer toolkit</button>
       <button class="tab" data-tab="records">Saved records</button>
       <button class="tab" data-tab="about">About & backup</button>
@@ -352,6 +353,58 @@
         <section><h4>Incoming correspondence</h4><button type="button" class="secondary gov-print-btn" data-correspondence-print="incoming">Print incoming register</button><div id="correspondenceIncoming" class="records-list"></div></section>
         <section><h4>Outgoing correspondence</h4><button type="button" class="secondary gov-print-btn" data-correspondence-print="outgoing">Print outgoing register</button><div id="correspondenceOutgoing" class="records-list"></div></section>
         <section><h4>Document register</h4><button type="button" class="secondary gov-print-btn" data-correspondence-print="document">Print document register</button><div id="correspondenceDocuments" class="records-list"></div></section>
+      </div>
+    </section>
+
+
+    <section id="projects" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">COMMUNITY DEVELOPMENT & IMPLEMENTATION</p><h2>Projects & community activities</h2></div></div>
+      <p class="notice">Keep a traceable record of VDC projects from proposal to completion. Add supporting records under the project reference. Entries are saved locally on this device; this workspace does not approve funding, certify expenditure or replace community decisions.</p>
+      <form id="projectForm" class="record-form">
+        <h3>New project / activity record</h3>
+        <div class="form-grid">
+          <div class="field"><label for="projectRecordType">Record type *</label><select id="projectRecordType" required><option value="project">Project register / master record</option><option value="proposal">Project proposal</option><option value="workplan">Project work plan</option><option value="activity">Community activity</option><option value="progress">Progress update</option><option value="inspection">Site inspection</option><option value="completion">Completion report</option></select></div>
+          <div class="field"><label for="projectTitle">Project / record title *</label><input id="projectTitle" required maxlength="180"></div>
+          <div class="field"><label for="projectDate">Record date *</label><input id="projectDate" type="date" required></div>
+          <div class="field"><label for="projectReference">Record reference</label><input id="projectReference" maxlength="100" placeholder="Leave blank to generate a reference"></div>
+          <div class="field" data-project-field="all"><label for="projectParentReference">Parent project reference *</label><input id="projectParentReference" list="projectReferenceOptions" maxlength="100" placeholder="Select or enter the project reference"><datalist id="projectReferenceOptions"></datalist></div>
+          <div class="field" data-project-field="all"><label for="projectLocation">Village / project location</label><input id="projectLocation" maxlength="180"></div>
+          <div class="field" data-project-field="project"><label for="projectLead">Lead officer / committee</label><input id="projectLead" maxlength="160"></div>
+          <div class="field" data-project-field="project"><label for="projectPartners">Supporting partners / stakeholders</label><input id="projectPartners" maxlength="220"></div>
+          <div class="field" data-project-field="project"><label for="projectObjective">Project objective</label><textarea id="projectObjective" rows="3"></textarea></div>
+          <div class="field" data-project-field="proposal"><label for="projectObjective">Proposal objective</label><textarea id="projectObjectiveProposal" rows="3"></textarea></div>
+          <div class="field" data-project-field="project"><label for="projectScope">Scope / main components</label><textarea id="projectScope" rows="3"></textarea></div>
+          <div class="field" data-project-field="workplan"><label for="projectScopeWorkplan">Planned activities / scope</label><textarea id="projectScopeWorkplan" rows="3"></textarea></div>
+          <div class="field" data-project-field="all"><label for="projectStartDate">Planned start date</label><input id="projectStartDate" type="date"></div>
+          <div class="field" data-project-field="all"><label for="projectTargetEnd">Target end date</label><input id="projectTargetEnd" type="date"></div>
+          <div class="field" data-project-field="completion"><label for="projectActualEnd">Actual completion date</label><input id="projectActualEnd" type="date"></div>
+          <div class="field" data-project-field="activity"><label for="projectActivityDate">Activity date</label><input id="projectActivityDate" type="date"></div>
+          <div class="field" data-project-field="activity"><label for="projectActivityType">Activity type</label><select id="projectActivityType"><option>Community work</option><option>Meeting / consultation</option><option>Training / awareness</option><option>Distribution / support</option><option>Monitoring visit</option><option>Other</option></select></div>
+          <div class="field" data-project-field="all"><label for="projectMilestone">Milestone / stage reached</label><input id="projectMilestone" maxlength="220"></div>
+          <div class="field" data-project-field="all"><label for="projectWorkCompleted">Work completed / progress observed</label><textarea id="projectWorkCompleted" rows="3"></textarea></div>
+          <div class="field" data-project-field="progress"><label for="projectProgressPercent">Estimated progress (%)</label><input id="projectProgressPercent" type="number" min="0" max="100" step="1"></div>
+          <div class="field" data-project-field="inspection"><label for="projectInspectionFindings">Inspection findings / observations</label><textarea id="projectInspectionFindings" rows="3"></textarea></div>
+          <div class="field" data-project-field="inspection"><label for="projectCorrectiveActions">Corrective actions / follow-up</label><textarea id="projectCorrectiveActions" rows="3"></textarea></div>
+          <div class="field" data-project-field="completion"><label for="projectCompletionOutcome">Completion outcome / handover notes</label><textarea id="projectCompletionOutcome" rows="3"></textarea></div>
+          <div class="field" data-project-field="completion"><label for="projectLessonsLearned">Lessons learned</label><textarea id="projectLessonsLearned" rows="3"></textarea></div>
+          <div class="field" data-project-field="all"><label for="projectNextSteps">Next steps / action required</label><textarea id="projectNextSteps" rows="3"></textarea></div>
+          <div class="field"><label for="projectStatus">Record status *</label><select id="projectStatus" required><option>Draft</option><option>Submitted</option><option>Under Review</option><option>Approved</option><option>Rejected</option><option>In Progress</option><option>Completed</option><option>Closed</option><option>Archived</option></select></div>
+          <div class="field"><label for="projectPreparedBy">Recorded by *</label><input id="projectPreparedBy" required maxlength="140"></div>
+          <div class="field" data-project-field="all"><label for="projectLeadResponsible">Responsible officer / group</label><input id="projectLeadResponsible" maxlength="160"></div>
+          <div class="field full" data-project-field="all"><label for="projectNotes">Notes / supporting details</label><textarea id="projectNotes" rows="4"></textarea></div>
+        </div>
+        <div class="form-actions"><button type="button" id="projectDraftBtn" class="secondary">Save draft</button><button type="submit" class="primary">Save project record</button></div>
+      </form>
+      <h3>Project registers</h3>
+      <label for="projectSearch">Find a project or supporting record</label><input id="projectSearch" type="search" placeholder="Search title, project reference, officer or details">
+      <div class="project-register-grid">
+        <section><h4>Projects</h4><button type="button" class="secondary" data-project-print="project">Print register</button><div id="projectRegister_project" class="records-list"></div></section>
+        <section><h4>Proposals</h4><button type="button" class="secondary" data-project-print="proposal">Print register</button><div id="projectRegister_proposal" class="records-list"></div></section>
+        <section><h4>Work plans</h4><button type="button" class="secondary" data-project-print="workplan">Print register</button><div id="projectRegister_workplan" class="records-list"></div></section>
+        <section><h4>Community activities</h4><button type="button" class="secondary" data-project-print="activity">Print register</button><div id="projectRegister_activity" class="records-list"></div></section>
+        <section><h4>Progress updates</h4><button type="button" class="secondary" data-project-print="progress">Print register</button><div id="projectRegister_progress" class="records-list"></div></section>
+        <section><h4>Site inspections</h4><button type="button" class="secondary" data-project-print="inspection">Print register</button><div id="projectRegister_inspection" class="records-list"></div></section>
+        <section><h4>Completion reports</h4><button type="button" class="secondary" data-project-print="completion">Print register</button><div id="projectRegister_completion" class="records-list"></div></section>
       </div>
     </section>
 
