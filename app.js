@@ -255,7 +255,7 @@ function importBackup(file){
     map.set(candidate.id,candidate);imported++;
    }
    records=[...map.values()].sort((a,b)=>(String(b.createdAt||"")).localeCompare(String(a.createdAt||"")));
-   persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();
+   persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderCorrespondenceRegisters();
    toast(`Backup import: ${imported} added, ${skipped} skipped`);
   }catch{toast("Could not read that backup file. No records were imported.")}
  };reader.readAsText(file);
@@ -498,7 +498,7 @@ $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true});
 populateRoles();updateCounts();renderRecords();
-$("#govDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();renderCorrespondenceFields();renderCorrespondenceRegisters();
+$("#govDate").value=today();$("#correspondenceDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();renderCorrespondenceFields();renderCorrespondenceRegisters();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
 // SUPABASE LOGIN AND ACCOUNT ACCESS
