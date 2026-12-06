@@ -466,10 +466,16 @@
       if (creations.length > 1) throw new Error("Backup contains multiple creation events for one record.");
       const updates = events.filter(event => event.action === "record_updated")
         .sort((left, right) => left.occurredAt.localeCompare(right.occurredAt));
-      for (let index = 1; index < updates.length; index++) {
-        if (updates[index].occurredAt < updates[index - 1].occurredAt) {
-          throw new Error("Backup record update history is not chronological.");
-        }
+      const creation = creations[0];
+      if (updates.length && creation && updates[0].occurredAt < creation.occurredAt) {
+        throw new Error("Backup record update history predates its creation event.");
+      }
+      const target = snapshot.stores[events[0].store].find(record => record.id === events[0].recordId);
+      if (updates.length && updates[updates.length - 1].occurredAt !== target.updatedAt) {
+        throw new Error("Backup latest audit update does not match the saved record update time.");
+      }
+      if (!updates.length && creation && target.updatedAt !== undefined && target.updatedAt !== creation.occurredAt) {
+        throw new Error("Backup record update time has no matching edit event.");
       }
     }
     validateSnapshotLinks(snapshot.stores);
