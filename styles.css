@@ -288,3 +288,14 @@ body>*{position:relative;z-index:1}
 
 /* Visitors and stakeholder registers */
 .stakeholder-register-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}.stakeholder-register-grid>section{min-width:0;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff}.stakeholder-register-grid h4{margin:0 0 8px;font-size:14px}[data-stakeholder-field][hidden]{display:none!important}@media(max-width:560px){.stakeholder-register-grid{grid-template-columns:1fr}}
+
+/* Reports and record summaries */
+.report-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.report-breakdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.report-breakdown-grid>section{min-width:0;border:1px solid var(--line);border-radius:11px;padding:13px;background:#fff}
+.report-breakdown-grid h3{margin:0 0 10px;font-size:15px}
+.report-summary-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.report-summary-row:last-child{border-bottom:0}
+.report-filter-grid{margin:12px 0}
+@media(max-width:560px){.report-stat-grid{grid-template-columns:1fr 1fr}.report-breakdown-grid{grid-template-columns:1fr}}
+@media print{.report-filter-grid,.report-stat-grid{display:none!important}}
