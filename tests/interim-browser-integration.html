@@ -250,6 +250,14 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       });
       assert(documentVersion.documentId === documentRecord.id, "document version links to its parent document record");
       await reject(TBRecords.addRecord("documentVersions", {
+        documentId: documentRecord.id, versionLabel: " 1.0 ", changedOn: "2026-12-06"
+      }), "document version labels are unique per document regardless of case or surrounding spaces", /unique within the same document/);
+      const secondDocumentVersion = await TBRecords.addRecord("documentVersions", {
+        documentId: documentRecord.id, versionLabel: "2.0", changedOn: "2026-12-06"
+      });
+      await reject(TBRecords.updateDraft("documentVersions", secondDocumentVersion.id, { versionLabel: "1.0" }),
+        "editing a document version cannot duplicate another label on the same document", /unique within the same document/);
+      await reject(TBRecords.addRecord("documentVersions", {
         documentId: "missing-document", versionLabel: "2.0", changedOn: "2026-12-06"
       }), "document version rejects a missing parent document", /must refer to an existing documents record/);
 
@@ -512,6 +520,16 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         "database restore rejects document versions with missing parent documents",
         /does not match an existing documents record/
       );
+      const duplicateDocumentVersionsSnapshot = emptySnapshot();
+      duplicateDocumentVersionsSnapshot.stores.documents.push(validRecordFixture("documents", "synthetic-version-parent", {
+        title: "Synthetic version parent", documentCategory: "minutes", confidentiality: "internal"
+      }));
+      duplicateDocumentVersionsSnapshot.stores.documentVersions.push(
+        validRecordFixture("documentVersions", "synthetic-version-a", { documentId: "synthetic-version-parent", versionLabel: "1.0", changedOn: "2026-12-05" }),
+        validRecordFixture("documentVersions", "synthetic-version-b", { documentId: "synthetic-version-parent", versionLabel: " 1.0 ", changedOn: "2026-12-06" })
+      );
+      await reject(TBRecords.restoreSnapshot(duplicateDocumentVersionsSnapshot),
+        "database restore rejects duplicate document version labels for one parent document", /duplicate version labels/);
       const brokenEvidenceSnapshot = emptySnapshot();
       brokenEvidenceSnapshot.stores.evidenceLinks.push(validRecordFixture("evidenceLinks", "synthetic-broken-evidence", {
         targetStore: "meetings", targetRecordId: "missing-meeting", targetReference: "MTG-2026-999999",
