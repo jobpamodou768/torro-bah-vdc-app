@@ -47,6 +47,10 @@
     if (record.legacyRecord !== undefined && !legacy) {
       throw new Error("Backup record has an invalid legacy metadata marker in " + storeName + ".");
     }
+    if (legacy && ["createdAt", "updatedAt", "status", "localOnly", "reference"].every(field =>
+      record[field] !== undefined && record[field] !== null && record[field] !== "")) {
+      throw new Error("Backup record is incorrectly marked as legacy despite complete system metadata in " + storeName + ".");
+    }
     for (const field of ["createdAt", "updatedAt"]) {
       if (record[field] === undefined && legacy) continue;
       if (typeof record[field] !== "string" || !Number.isFinite(Date.parse(record[field])) ||
