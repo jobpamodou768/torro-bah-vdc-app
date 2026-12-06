@@ -703,7 +703,8 @@ function getReportRecords(){
  return records.filter(r=>{
   const meta=r.coreRecord;
   if(!meta||!REPORTABLE_MODULES.has(meta.module))return false;
-  if(meta.classification==="confidential"||meta.classification==="financial"||meta.module==="finance")return false;
+  const classification=String(meta.classification||"").toLowerCase();
+  if(classification==="confidential"||classification==="financial"||meta.module==="finance")return false;
   const date=String(meta.recordDate||r.recordDate||"");
   if(from&&(!date||date<from))return false;
   if(to&&(!date||date>to))return false;
