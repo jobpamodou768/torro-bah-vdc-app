@@ -208,7 +208,7 @@ function editGovernanceRecord(r){
  $("#govRecordStatus").value=r.status||"Submitted";
  const keys=["meetingType","venue","chair","attendees","discussion","decisions","resolutionText","movedBy","secondedBy","responsible","deadline","actionStatus","notes"];
  keys.forEach(key=>{const field=$("#gov"+key.charAt(0).toUpperCase()+key.slice(1));if(field)field.value=d[key]??""});
- $("#governanceForm").querySelector("h3").textContent="Edit governance entry";
+ $("#governanceForm").querySelector("h3").textContent="Edit governance entry";$("#cancelGovernanceEditBtn").hidden=false;
  $("#recordDialog").close();switchTab("governance");
  toast("Governance entry loaded. Review carefully and save to retain its record ID and update history.");
  return true;
@@ -467,7 +467,7 @@ function saveGovernanceEntry(status){
  if(index>=0)records[index]=record;else records.unshift(record);
  currentGovernanceRecordId=null;
  persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();renderReports();
- $("#governanceForm").reset();$("#govDate").value=today();$("#govRecordStatus").value="Submitted";$("#governanceForm").querySelector("h3").textContent="New governance entry";renderGovernanceFields();
+ $("#governanceForm").reset();$("#govDate").value=today();$("#govRecordStatus").value="Submitted";$("#governanceForm").querySelector("h3").textContent="New governance entry";$("#cancelGovernanceEditBtn").hidden=true;renderGovernanceFields();
  toast(existing?"Governance entry updated on this device with history preserved":recordStatus==="Draft"?"Governance draft saved on this device":"Governance entry saved on this device");
 }
 function organiseMeetingNotes(raw, agenda, authorLabel){
@@ -955,6 +955,13 @@ $("#membership").addEventListener("click",e=>{
  if(printType)printMembershipRegister(printType);
 });
 
+$("#cancelGovernanceEditBtn").addEventListener("click",()=>{
+ currentGovernanceRecordId=null;
+ $("#governanceForm").reset();$("#govDate").value=today();$("#govRecordStatus").value="Submitted";
+ $("#governanceForm").querySelector("h3").textContent="New governance entry";
+ $("#cancelGovernanceEditBtn").hidden=true;renderGovernanceFields();
+ toast("Editing cancelled. The saved record was not changed.");
+});
 $("#govType").addEventListener("change",renderGovernanceFields);
 $("#governanceForm").addEventListener("submit",e=>{e.preventDefault();saveGovernanceEntry()});
 $("#govDraftBtn").addEventListener("click",()=>saveGovernanceEntry("Draft"));
