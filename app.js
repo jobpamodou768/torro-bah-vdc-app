@@ -151,7 +151,7 @@ function makeCoreRecordMetadata(data, existing){
 }
 function validateCoreRecordMetadata(meta){
  const modules=new Set(["membership","governance","correspondence","projects","finance","assets","stakeholders","reports"]);
- const statuses=new Set(["draft","submitted","under_review","approved","rejected","completed","closed","archived"]);
+ const statuses=new Set(["draft","submitted","under_review","approved","rejected","in_progress","completed","closed","archived"]);
  return !!meta&&meta.schemaVersion===1&&meta.vdcCode==="TORRO-BAH"&&modules.has(meta.module)&&
   typeof meta.recordType==="string"&&meta.recordType.length>0&&typeof meta.title==="string"&&
   typeof meta.recordDate==="string"&&typeof meta.details==="string"&&statuses.has(meta.workflowStatus)&&
@@ -550,7 +550,7 @@ $("#searchRecords").addEventListener("input",renderRecords);
 $("#correspondenceSearch").addEventListener("input",renderCorrespondenceRegisters);
 
 $("#projectRecordType").addEventListener("change",renderProjectFields);
-$("#projectForm").addEventListener("submit",e=>{e.preventDefault();currentProjectRecordId=null;saveProjectEntry("Submitted")});
+$("#projectForm").addEventListener("submit",e=>{e.preventDefault();currentProjectRecordId=null;saveProjectEntry()});
 $("#projectDraftBtn").addEventListener("click",()=>{currentProjectRecordId=null;saveProjectEntry("Draft")});
 $("#projectSearch").addEventListener("input",renderProjectRegisters);
 $("#projects").addEventListener("click",e=>{const open=e.target.closest("[data-project-open]");if(open)openRecord(open.dataset.projectOpen);const print=e.target.closest("[data-project-print]")?.dataset.projectPrint;if(print)printProjectRegister(print)});
