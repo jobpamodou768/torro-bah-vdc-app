@@ -231,11 +231,11 @@
       </form>
       <h3>Governance registers</h3>
       <div class="gov-register-grid">
-        <section><h4>Meetings</h4><div id="govMeetings" class="records-list"></div></section>
-        <section><h4>Attendance</h4><div id="govAttendance" class="records-list"></div></section>
-        <section><h4>Minutes</h4><div id="govMinutes" class="records-list"></div></section>
-        <section><h4>Resolutions & decisions</h4><div id="govResolutions" class="records-list"></div></section>
-        <section><h4>Action tracking</h4><div id="govActions" class="records-list"></div></section>
+        <section><h4>Meetings</h4><button type="button" class="secondary gov-print-btn" data-gov-print="meeting">Print meetings register</button><div id="govMeetings" class="records-list"></div></section>
+        <section><h4>Attendance</h4><button type="button" class="secondary gov-print-btn" data-gov-print="attendance">Print attendance register</button><div id="govAttendance" class="records-list"></div></section>
+        <section><h4>Minutes</h4><button type="button" class="secondary gov-print-btn" data-gov-print="minutes">Print minutes register</button><div id="govMinutes" class="records-list"></div></section>
+        <section><h4>Resolutions & decisions</h4><button type="button" class="secondary gov-print-btn" data-gov-print="resolution">Print resolutions & decisions register</button><div id="govResolutions" class="records-list"></div></section>
+        <section><h4>Action tracking</h4><button type="button" class="secondary gov-print-btn" data-gov-print="action">Print action tracking register</button><div id="govActions" class="records-list"></div></section>
       </div>
     </section>
 
@@ -348,6 +348,7 @@
     </div>
   </dialog>
 
+  <div id="printArea" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
