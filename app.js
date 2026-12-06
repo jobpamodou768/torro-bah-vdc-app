@@ -213,7 +213,7 @@ function recordPrintRows(r){
  ];
  const data=r.coreRecord?.data;
  if(data&&typeof data==="object"){
-  const labels={sender:"Sender / from",recipient:"Recipient / to",subject:"Subject",receivedSentDate:"Date received / sent",channel:"Communication channel",documentType:"Document type",documentFormat:"Document format",copyLocation:"Copy location / storage reference",actionRequired:"Action required",responsibleOfficer:"Responsible officer",responseDueDate:"Response due date",relatedReference:"Related correspondence / document reference",notes:"Notes",projectReference:"Parent project reference",projectName:"Project name",location:"Project / activity location",leadOfficer:"Lead officer",supportingPartners:"Supporting partners",objective:"Project objective",scope:"Scope of work",startDate:"Planned start date",targetEndDate:"Target end date",actualEndDate:"Actual end date",activityDate:"Activity date",activityType:"Activity type",milestone:"Milestone",workCompleted:"Work completed",progressPercent:"Progress percentage",inspectionFindings:"Inspection findings",correctiveActions:"Corrective actions",completionOutcome:"Completion outcome",lessonsLearned:"Lessons learned",nextSteps:"Next steps",notes:"Notes",entryType:"Entry type",meetingReference:"Meeting reference",meetingDate:"Meeting date",meetingType:"Meeting type",startTime:"Start time",endTime:"End time",venue:"Venue",presidingOfficer:"Presiding officer / chair",minuteTaker:"Minute-taker",attendees:"Participants present",apologies:"Apologies / absentees",agendaItem:"Agenda item / subject",officerName:"Officer name",officerRole:"Officer role / committee",rawNotes:"Original notes (preserved)",organisedDraft:"Suggested structured draft",report:"Original contribution notes",discussion:"Discussion summary",contributions:"Important contributions",decisions:"Decisions made",resolutions:"Formal resolutions",actions:"Actions noted",otherMatters:"Other matters",closing:"Closing remarks",observations:"Observations / challenges",recommendations:"Recommendations / proposals",followUp:"Follow-up requested",meetingType:"Meeting type",venue:"Venue",chair:"Chair / presiding officer",attendees:"Attendance details",resolutionText:"Resolution / decision text",movedBy:"Moved / proposed by",secondedBy:"Seconded by",responsible:"Responsible officer / group",deadline:"Target completion date",actionStatus:"Action status",notes:"Additional notes / follow-up"};
+  const labels={sender:"Sender / from",recipient:"Recipient / to",subject:"Subject",receivedSentDate:"Date received / sent",channel:"Communication channel",documentType:"Document type",documentFormat:"Document format",copyLocation:"Copy location / storage reference",actionRequired:"Action required",responsibleOfficer:"Responsible officer",responseDueDate:"Response due date",relatedReference:"Related correspondence / document reference",notes:"Notes",projectReference:"Parent project reference",supportingPartners:"Supporting partners / stakeholders",projectName:"Project name",location:"Project / activity location",leadOfficer:"Lead officer / committee",objective:"Project objective",scope:"Scope / main components",startDate:"Planned start date",targetEndDate:"Target end date",actualEndDate:"Actual completion date",activityDate:"Activity date",activityType:"Activity type",milestone:"Milestone / stage",workCompleted:"Work completed / progress observed",progressPercent:"Estimated progress (%)",inspectionFindings:"Inspection findings",correctiveActions:"Corrective actions",completionOutcome:"Completion outcome / handover notes",lessonsLearned:"Lessons learned",nextSteps:"Next steps / action required",notes:"Notes / supporting details",projectName:"Project name",location:"Project / activity location",leadOfficer:"Lead officer",supportingPartners:"Supporting partners",objective:"Project objective",scope:"Scope of work",startDate:"Planned start date",targetEndDate:"Target end date",actualEndDate:"Actual end date",activityDate:"Activity date",activityType:"Activity type",milestone:"Milestone",workCompleted:"Work completed",progressPercent:"Progress percentage",inspectionFindings:"Inspection findings",correctiveActions:"Corrective actions",completionOutcome:"Completion outcome",lessonsLearned:"Lessons learned",nextSteps:"Next steps",notes:"Notes",entryType:"Entry type",meetingReference:"Meeting reference",meetingDate:"Meeting date",meetingType:"Meeting type",startTime:"Start time",endTime:"End time",venue:"Venue",presidingOfficer:"Presiding officer / chair",minuteTaker:"Minute-taker",attendees:"Participants present",apologies:"Apologies / absentees",agendaItem:"Agenda item / subject",officerName:"Officer name",officerRole:"Officer role / committee",rawNotes:"Original notes (preserved)",organisedDraft:"Suggested structured draft",report:"Original contribution notes",discussion:"Discussion summary",contributions:"Important contributions",decisions:"Decisions made",resolutions:"Formal resolutions",actions:"Actions noted",otherMatters:"Other matters",closing:"Closing remarks",observations:"Observations / challenges",recommendations:"Recommendations / proposals",followUp:"Follow-up requested",meetingType:"Meeting type",venue:"Venue",chair:"Chair / presiding officer",attendees:"Attendance details",resolutionText:"Resolution / decision text",movedBy:"Moved / proposed by",secondedBy:"Seconded by",responsible:"Responsible officer / group",deadline:"Target completion date",actionStatus:"Action status",notes:"Additional notes / follow-up"};
   Object.entries(data).forEach(([key,value])=>{if(value!==null&&value!==undefined&&String(value).trim()!=="")items.push({label:labels[key]||key,value:String(value)})});
  }
  items.push({label:"Record classification",value:r.coreRecord?.classification||"Not recorded"});
@@ -465,7 +465,7 @@ function nextProjectReference(kind,date){
 function renderProjectFields(){
  const type=$("#projectRecordType").value;
  document.querySelectorAll("[data-project-field]").forEach(el=>{
-  el.hidden=el.dataset.projectField!=="all"&&el.dataset.projectField!==type;
+  el.hidden=el.dataset.projectField!=="all"&&el.dataset.projectField!==(type==="project"?"project":type);
   if(el.hidden){const control=el.querySelector("input,textarea,select");if(control){if(control.tagName==="SELECT")control.selectedIndex=0;else control.value=""}}
  });
  const link=$("#projectParentReference");
@@ -483,14 +483,15 @@ function saveProjectEntry(status){
  const parentRef=type==="project"?"":$("#projectParentReference").value.trim();
  if(type!=="project"&&!parentRef){toast("Select or enter the parent project reference for this record.");return}
  const parent=parentRef?records.find(r=>r.coreRecord?.module==="projects"&&r.coreRecord?.recordType==="project"&&r.reference===parentRef):null;
+ const ref=$("#projectReference").value.trim()||nextProjectReference(type,date);
  const data={
-  projectReference:parentRef,
+  projectReference:type==="project"?ref:parentRef,
   projectName:type==="project"?title:(parent?.recordTitle||""),
   location:$("#projectLocation").value.trim(),
-  leadOfficer:$("#projectLead").value.trim(),
+  leadOfficer:$("#projectLead").value.trim()||$("#projectLeadResponsible").value.trim(),
   supportingPartners:$("#projectPartners").value.trim(),
-  objective:$("#projectObjective").value.trim(),
-  scope:$("#projectScope").value.trim(),
+  objective:$("#projectObjective").value.trim()||$("#projectObjectiveProposal").value.trim(),
+  scope:$("#projectScope").value.trim()||$("#projectScopeWorkplan").value.trim(),
   startDate:$("#projectStartDate").value,
   targetEndDate:$("#projectTargetEnd").value,
   actualEndDate:$("#projectActualEnd").value,
@@ -506,7 +507,7 @@ function saveProjectEntry(status){
   nextSteps:$("#projectNextSteps").value.trim(),
   notes:$("#projectNotes").value.trim()
  };
- const ref=$("#projectReference").value.trim()||nextProjectReference(type,date),recordStatus=status||$("#projectStatus").value,now=new Date().toISOString();
+ const recordStatus=status||$("#projectStatus").value,now=new Date().toISOString();
  if(records.some(r=>r.id!==currentProjectRecordId&&r.reference===ref)){toast("That reference number is already in use. Enter a different reference.");return}
  const existing=records.find(r=>r.id===currentProjectRecordId);
  const recordType={project:"project",proposal:"project_proposal",workplan:"project_work_plan",activity:"project_activity",progress:"project_progress_update",inspection:"project_site_inspection",completion:"project_completion_report"}[type];
