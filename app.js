@@ -188,13 +188,48 @@ function openRecord(id){
  currentRecordId=id;
  $("#dialogTitle").textContent=r.recordTitle||r.template;
  const skip=new Set(["id","createdAt","updatedAt","description"]);
- $("#dialogBody").innerHTML=Object.entries(r).filter(([k])=>!skip.has(k)).map(([k,v])=>`<div class="detail-row"><small>${escapeHtml(k.replace(/([A-Z])/g," $1").replace(/^./,s=>s.toUpperCase()))}</small><div>${escapeHtml(v||"—")}</div></div>`).join("");
+ $("#dialogBody").innerHTML=recordPrintRows(r).map(item=>'<div class="detail-row"><small>'+escapeHtml(item.label)+'</small><div>'+escapeHtml(item.value||"—")+"</div></div>").join("");
  $("#recordDialog").showModal();
+}
+function printRows(rows){
+ const area=$("#printArea");if(!area)return;
+ area.innerHTML='<header class="print-header"><h1>Torro Bah Village Development Committee</h1><p>Lower Baddib District • North Bank Region • The Gambia</p><h2>'+escapeHtml(rows.title||"VDC Record")+'</h2></header>'+
+  '<div class="print-meta"><span>Printed: '+escapeHtml(new Date().toLocaleString())+'</span></div>'+
+  rows.items.map(item=>'<section class="print-row"><h3>'+escapeHtml(item.label)+'</h3><div>'+escapeHtml(item.value||"—")+'</div></section>').join("")+
+  '<footer class="print-footer">Torro Bah VDC • Administrative record • Verify against the official approved record where required</footer>';
+ window.print();
+}
+function recordPrintRows(r){
+ const items=[
+  {label:"Record title",value:r.recordTitle||r.template},
+  {label:"Register / template",value:r.template},
+  {label:"Reference",value:r.reference||"Not recorded"},
+  {label:"Date",value:r.recordDate||"Not recorded"},
+  {label:"Prepared by",value:r.preparedBy||"Not recorded"},
+  {label:"Status",value:r.status||"Not recorded"},
+  {label:"Details",value:r.details||"Not recorded"},
+  {label:"Action required / next steps",value:r.actionRequired||"Not recorded"},
+  {label:"Supporting documents / receipt references",value:r.relatedDocuments||"Not recorded"}
+ ];
+ const data=r.coreRecord?.data;
+ if(data&&typeof data==="object"){
+  const labels={entryType:"Entry type",meetingReference:"Meeting reference",meetingType:"Meeting type",venue:"Venue",chair:"Chair / presiding officer",attendees:"Attendance details",discussion:"Discussion summary",decisions:"Decisions made",resolutionText:"Resolution / decision text",movedBy:"Moved / proposed by",secondedBy:"Seconded by",responsible:"Responsible officer / group",deadline:"Target completion date",actionStatus:"Action status",notes:"Additional notes / follow-up"};
+  Object.entries(data).forEach(([key,value])=>{if(value!==null&&value!==undefined&&String(value).trim()!=="")items.push({label:labels[key]||key,value:String(value)})});
+ }
+ items.push({label:"Record classification",value:r.coreRecord?.classification||"Not recorded"});
+ return items;
 }
 function printRecord(){
  const r=records.find(x=>x.id===currentRecordId);if(!r)return;
- $("#dialogBody").dataset.printTitle=r.recordTitle||r.template;
- window.print();
+ printRows({title:r.recordTitle||r.template||"VDC record",items:recordPrintRows(r)});
+}
+function printGovernanceRegister(type){
+ const names={meeting:"Meetings register",attendance:"Attendance register",minutes:"Meeting minutes register",resolution:"Resolutions and decisions register",action:"Action-point register"};
+ const items=records.filter(r=>r.coreRecord?.module==="governance"&&r.coreRecord?.recordType==="governance_"+type).sort((a,b)=>String(a.recordDate||"").localeCompare(String(b.recordDate||"")));
+ if(!items.length){toast("There are no entries in this register to print.");return}
+ const rows=[];
+ items.forEach((r,index)=>{rows.push({label:"Entry "+(index+1)+" — "+(r.recordTitle||r.template),value:""});recordPrintRows(r).forEach(item=>rows.push(item))});
+ printRows({title:names[type]||"Governance register",items:rows});
 }
 function exportBackup(){
  const blob=new Blob([JSON.stringify({app:"Torro Bah VDC",version:1,exportedAt:new Date().toISOString(),records},null,2)],{type:"application/json"});
@@ -306,7 +341,12 @@ $("#searchRecords").addEventListener("input",renderRecords);
 $("#govType").addEventListener("change",renderGovernanceFields);
 $("#governanceForm").addEventListener("submit",e=>{e.preventDefault();saveGovernanceEntry()});
 $("#govDraftBtn").addEventListener("click",()=>saveGovernanceEntry("Draft"));
-document.querySelector(".gov-register-grid").addEventListener("click",e=>{const id=e.target.dataset.govOpen;if(id)openRecord(id)});
+document.querySelector(".gov-register-grid").addEventListener("click",e=>{
+ const printType=e.target.closest("[data-gov-print]")?.dataset.govPrint;
+ if(printType){printGovernanceRegister(printType);return}
+ const openButton=e.target.closest("[data-gov-open]");
+ if(openButton)openRecord(openButton.dataset.govOpen);
+});
 $("#recordsList").addEventListener("click",e=>{const id=e.target.dataset.open;if(id)openRecord(id)});
 $("#closeDialog").addEventListener("click",()=>$("#recordDialog").close());
 $("#printRecordBtn").addEventListener("click",printRecord);
