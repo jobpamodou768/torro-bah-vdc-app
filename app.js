@@ -213,7 +213,7 @@ function recordPrintRows(r){
  ];
  const data=r.coreRecord?.data;
  if(data&&typeof data==="object"){
-  const labels={assetReference:"Master asset reference",assetCategory:"Asset category",assetSource:"Source / acquisition method",assetOwnership:"Ownership / title status as recorded",ownershipEvidence:"Ownership / acquisition evidence reference",location:"Location",condition:"Condition",custodian:"Custodian / responsible officer",acquiredDate:"Date acquired / received",serialNumber:"Serial / identifying number",description:"Description / identifying features",inspectionType:"Inspection type",inspector:"Inspected by",inspectionFindings:"Inspection findings",maintenanceType:"Maintenance / repair type",workDone:"Work carried out / parts replaced",serviceProvider:"Service provider / responsible person",nextServiceDate:"Next inspection / maintenance date",allocatedTo:"Allocated to / receiving officer",allocationPurpose:"Purpose / terms of use",returnDate:"Expected return date",disposalMethod:"Disposal / transfer method",disposalAuthority:"VDC decision / authority reference",disposalRecipient:"Recipient / destination",responsibleOfficer:"Responsible officer / group",notes:"Notes / supporting document references",sender:"Sender / from",recipient:"Recipient / to",subject:"Subject",receivedSentDate:"Date received / sent",channel:"Communication channel",documentType:"Document type",documentFormat:"Document format",copyLocation:"Copy location / storage reference",actionRequired:"Action required",responsibleOfficer:"Responsible officer",responseDueDate:"Response due date",relatedReference:"Related correspondence / document reference",notes:"Notes",projectReference:"Parent project reference",supportingPartners:"Supporting partners / stakeholders",projectName:"Project name",location:"Project / activity location",leadOfficer:"Lead officer / committee",objective:"Project objective",scope:"Scope / main components",startDate:"Planned start date",targetEndDate:"Target end date",actualEndDate:"Actual completion date",activityDate:"Activity date",activityType:"Activity type",milestone:"Milestone / stage",workCompleted:"Work completed / progress observed",progressPercent:"Estimated progress (%)",inspectionFindings:"Inspection findings",correctiveActions:"Corrective actions",completionOutcome:"Completion outcome / handover notes",lessonsLearned:"Lessons learned",nextSteps:"Next steps / action required",notes:"Notes / supporting details",projectName:"Project name",location:"Project / activity location",leadOfficer:"Lead officer",supportingPartners:"Supporting partners",objective:"Project objective",scope:"Scope of work",startDate:"Planned start date",targetEndDate:"Target end date",actualEndDate:"Actual end date",activityDate:"Activity date",activityType:"Activity type",milestone:"Milestone",workCompleted:"Work completed",progressPercent:"Progress percentage",inspectionFindings:"Inspection findings",correctiveActions:"Corrective actions",completionOutcome:"Completion outcome",lessonsLearned:"Lessons learned",nextSteps:"Next steps",notes:"Notes",entryType:"Entry type",meetingReference:"Meeting reference",meetingDate:"Meeting date",meetingType:"Meeting type",startTime:"Start time",endTime:"End time",venue:"Venue",presidingOfficer:"Presiding officer / chair",minuteTaker:"Minute-taker",attendees:"Participants present",apologies:"Apologies / absentees",agendaItem:"Agenda item / subject",officerName:"Officer name",officerRole:"Officer role / committee",rawNotes:"Original notes (preserved)",organisedDraft:"Suggested structured draft",report:"Original contribution notes",discussion:"Discussion summary",contributions:"Important contributions",decisions:"Decisions made",resolutions:"Formal resolutions",actions:"Actions noted",otherMatters:"Other matters",closing:"Closing remarks",observations:"Observations / challenges",recommendations:"Recommendations / proposals",followUp:"Follow-up requested",meetingType:"Meeting type",venue:"Venue",chair:"Chair / presiding officer",attendees:"Attendance details",resolutionText:"Resolution / decision text",movedBy:"Moved / proposed by",secondedBy:"Seconded by",responsible:"Responsible officer / group",deadline:"Target completion date",actionStatus:"Action status",notes:"Additional notes / follow-up"};
+  const labels={stakeholderReference:"Related stakeholder reference",category:"Stakeholder category",contactName:"Contact person",contactRole:"Contact person role",organisation:"Organisation / group",phone:"Contact phone",email:"Contact email",address:"Office / contact location",interest:"Area of work / potential support",visitorName:"Visitor name",visitorOrganisation:"Visitor organisation / community",visitorPurpose:"Purpose of visit",visitorHost:"VDC officer / person visited",arrivalTime:"Arrival time",departureTime:"Departure time",engagementType:"Engagement type",venue:"Venue / location",participants:"Participants / organisations represented",purpose:"Purpose / agenda",outcome:"Discussion summary / outcome",commitments:"Commitments stated",followupAction:"Follow-up action",followupOwner:"Responsible officer / group",dueDate:"Target follow-up date",followupStatus:"Follow-up status",followupOutcome:"Outcome / completion note",stakeholderReference:"Related stakeholder reference",assetReference:"Master asset reference",assetCategory:"Asset category",assetSource:"Source / acquisition method",assetOwnership:"Ownership / title status as recorded",ownershipEvidence:"Ownership / acquisition evidence reference",location:"Location",condition:"Condition",custodian:"Custodian / responsible officer",acquiredDate:"Date acquired / received",serialNumber:"Serial / identifying number",description:"Description / identifying features",inspectionType:"Inspection type",inspector:"Inspected by",inspectionFindings:"Inspection findings",maintenanceType:"Maintenance / repair type",workDone:"Work carried out / parts replaced",serviceProvider:"Service provider / responsible person",nextServiceDate:"Next inspection / maintenance date",allocatedTo:"Allocated to / receiving officer",allocationPurpose:"Purpose / terms of use",returnDate:"Expected return date",disposalMethod:"Disposal / transfer method",disposalAuthority:"VDC decision / authority reference",disposalRecipient:"Recipient / destination",responsibleOfficer:"Responsible officer / group",notes:"Notes / supporting document references",sender:"Sender / from",recipient:"Recipient / to",subject:"Subject",receivedSentDate:"Date received / sent",channel:"Communication channel",documentType:"Document type",documentFormat:"Document format",copyLocation:"Copy location / storage reference",actionRequired:"Action required",responsibleOfficer:"Responsible officer",responseDueDate:"Response due date",relatedReference:"Related correspondence / document reference",notes:"Notes",projectReference:"Parent project reference",supportingPartners:"Supporting partners / stakeholders",projectName:"Project name",location:"Project / activity location",leadOfficer:"Lead officer / committee",objective:"Project objective",scope:"Scope / main components",startDate:"Planned start date",targetEndDate:"Target end date",actualEndDate:"Actual completion date",activityDate:"Activity date",activityType:"Activity type",milestone:"Milestone / stage",workCompleted:"Work completed / progress observed",progressPercent:"Estimated progress (%)",inspectionFindings:"Inspection findings",correctiveActions:"Corrective actions",completionOutcome:"Completion outcome / handover notes",lessonsLearned:"Lessons learned",nextSteps:"Next steps / action required",notes:"Notes / supporting details",projectName:"Project name",location:"Project / activity location",leadOfficer:"Lead officer",supportingPartners:"Supporting partners",objective:"Project objective",scope:"Scope of work",startDate:"Planned start date",targetEndDate:"Target end date",actualEndDate:"Actual end date",activityDate:"Activity date",activityType:"Activity type",milestone:"Milestone",workCompleted:"Work completed",progressPercent:"Progress percentage",inspectionFindings:"Inspection findings",correctiveActions:"Corrective actions",completionOutcome:"Completion outcome",lessonsLearned:"Lessons learned",nextSteps:"Next steps",notes:"Notes",entryType:"Entry type",meetingReference:"Meeting reference",meetingDate:"Meeting date",meetingType:"Meeting type",startTime:"Start time",endTime:"End time",venue:"Venue",presidingOfficer:"Presiding officer / chair",minuteTaker:"Minute-taker",attendees:"Participants present",apologies:"Apologies / absentees",agendaItem:"Agenda item / subject",officerName:"Officer name",officerRole:"Officer role / committee",rawNotes:"Original notes (preserved)",organisedDraft:"Suggested structured draft",report:"Original contribution notes",discussion:"Discussion summary",contributions:"Important contributions",decisions:"Decisions made",resolutions:"Formal resolutions",actions:"Actions noted",otherMatters:"Other matters",closing:"Closing remarks",observations:"Observations / challenges",recommendations:"Recommendations / proposals",followUp:"Follow-up requested",meetingType:"Meeting type",venue:"Venue",chair:"Chair / presiding officer",attendees:"Attendance details",resolutionText:"Resolution / decision text",movedBy:"Moved / proposed by",secondedBy:"Seconded by",responsible:"Responsible officer / group",deadline:"Target completion date",actionStatus:"Action status",notes:"Additional notes / follow-up"};
   Object.entries(data).forEach(([key,value])=>{if(value!==null&&value!==undefined&&String(value).trim()!=="")items.push({label:labels[key]||key,value:String(value)})});
  }
  items.push({label:"Record classification",value:r.coreRecord?.classification||"Not recorded"});
@@ -255,7 +255,7 @@ function importBackup(file){
     map.set(candidate.id,candidate);imported++;
    }
    records=[...map.values()].sort((a,b)=>(String(b.createdAt||"")).localeCompare(String(a.createdAt||"")));
-   persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderCorrespondenceRegisters();renderProjectRegisters();renderAssetRegisters();
+   persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderCorrespondenceRegisters();renderProjectRegisters();renderAssetRegisters();renderStakeholderRegisters();
    toast(`Backup import: ${imported} added, ${skipped} skipped`);
   }catch{toast("Could not read that backup file. No records were imported.")}
  };reader.readAsText(file);
@@ -613,6 +613,88 @@ function printAssetRegister(type){
 }
 
 
+function renderStakeholderFields(){
+ const type=$("#stakeholderRecordType").value;
+ document.querySelectorAll("[data-stakeholder-field]").forEach(el=>{
+  el.hidden=el.dataset.stakeholderField!=="all"&&el.dataset.stakeholderField!==(type==="stakeholder"?"stakeholder":type)&&!(el.dataset.stakeholderField==="child"&&type!=="stakeholder");
+  if(el.hidden){const control=el.querySelector("input,textarea,select");if(control){if(control.tagName==="SELECT")control.selectedIndex=0;else control.value=""}}
+ });
+ const parent=$("#stakeholderParentReference");if(parent){parent.required=type==="engagement"||type==="followup";if(type==="stakeholder")parent.value=""}
+ const action=$("#followupAction");if(action)action.required=type==="followup";
+ renderStakeholderReferenceOptions();
+}
+function renderStakeholderReferenceOptions(){
+ const list=$("#stakeholderReferenceOptions");if(!list)return;
+ const items=records.filter(r=>r.coreRecord?.module==="stakeholders"&&r.coreRecord?.recordType==="stakeholder_directory_entry"&&r.reference);
+ list.innerHTML=items.map(r=>'<option value="'+escapeHtml(r.reference)+'">'+escapeHtml(r.recordTitle||r.template)+'</option>').join("");
+}
+function nextStakeholderReference(kind,date){
+ const year=String(date||today()).slice(0,4),prefix="TBVDC-"+kind.toUpperCase()+"-"+year+"-";
+ const used=new Set(records.map(r=>r.reference).filter(v=>typeof v==="string"));let n=1,candidate="";
+ do{candidate=prefix+String(n).padStart(3,"0");n++}while(used.has(candidate));return candidate;
+}
+let currentStakeholderRecordId=null;
+function saveStakeholderEntry(status){
+ const type=$("#stakeholderRecordType").value,title=$("#stakeholderTitle").value.trim(),date=$("#stakeholderDate").value,preparedBy=$("#stakeholderPreparedBy").value.trim();
+ if(!title||!date||!preparedBy){toast("Complete the title, date and recorded-by fields.");return}
+ if(type==="followup"&&!$("#followupAction").value.trim()){toast("Describe the follow-up action before saving.");return}
+ const parentRef=$("#stakeholderParentReference").value.trim();
+ const parentRequired=type==="engagement"||type==="followup";
+ if(parentRequired&&!parentRef){toast("Select the related stakeholder reference for this record.");return}
+ const parent=parentRef?records.find(r=>r.coreRecord?.module==="stakeholders"&&r.coreRecord?.recordType==="stakeholder_directory_entry"&&r.reference===parentRef):null;
+ if(parentRequired&&!parent){toast("The stakeholder reference was not found. Select an existing directory entry.");return}
+ const kind={stakeholder:"STK",visitor:"VST",engagement:"ENG",followup:"FUP"}[type];
+ const ref=$("#stakeholderReference").value.trim()||nextStakeholderReference(kind,date);
+ if(records.some(r=>r.id!==currentStakeholderRecordId&&r.reference===ref)){toast("That reference is already in use. Enter a unique reference.");return}
+ const data={
+  stakeholderReference:parentRef,category:$("#stakeholderCategory").value,contactName:$("#stakeholderContactName").value.trim(),
+  contactRole:$("#stakeholderRole").value.trim(),organisation:$("#stakeholderOrganisation").value.trim(),phone:$("#stakeholderPhone").value.trim(),
+  email:$("#stakeholderEmail").value.trim(),address:$("#stakeholderAddress").value.trim(),interest:$("#stakeholderInterest").value.trim(),
+  visitorName:$("#visitorName").value.trim(),visitorOrganisation:$("#visitorOrganisation").value.trim(),visitorPurpose:$("#visitorPurpose").value.trim(),
+  visitorHost:$("#visitorHost").value.trim(),arrivalTime:$("#visitorCheckIn").value,departureTime:$("#visitorCheckOut").value,
+  engagementType:$("#engagementType").value,venue:$("#engagementVenue").value.trim(),participants:$("#engagementParticipants").value.trim(),
+  purpose:$("#engagementPurpose").value.trim(),outcome:$("#engagementOutcome").value.trim(),commitments:$("#engagementCommitments").value.trim(),
+  followupAction:$("#followupAction").value.trim(),followupOwner:$("#followupOwner").value.trim(),dueDate:$("#followupDueDate").value,
+  followupStatus:$("#followupStatus").value,followupOutcome:$("#followupOutcome").value.trim(),
+  responsibleOfficer:$("#stakeholderResponsible").value.trim(),notes:$("#stakeholderNotes").value.trim()
+ };
+ const typeMap={stakeholder:"stakeholder_directory_entry",visitor:"visitor_log_entry",engagement:"stakeholder_engagement_record",followup:"stakeholder_followup_action"};
+ const templateMap={stakeholder:"Stakeholder directory entry",visitor:"Visitor log entry",engagement:"Stakeholder engagement / consultation",followup:"Stakeholder follow-up action"};
+ const summary={stakeholder:data.organisation||data.interest,visitor:data.visitorPurpose,engagement:data.outcome||data.purpose,followup:data.followupAction}[type]||"";
+ const existing=records.find(r=>r.id===currentStakeholderRecordId);
+ const workflow=String(status||$("#stakeholderStatus").value).toLowerCase().replace(/ /g,"_");
+ const record={id:currentStakeholderRecordId||crypto.randomUUID(),role:"Stakeholders",template:templateMap[type],recordTitle:title,reference:ref,recordDate:date,preparedBy,details:summary,status:status||$("#stakeholderStatus").value,createdAt:existing?.createdAt||new Date().toISOString(),coreRecord:{
+  schemaVersion:1,vdcCode:"TORRO-BAH",module:"stakeholders",recordType:typeMap[type],title,recordDate:date,summary,details:summary,workflowStatus:workflow,
+  preparedBy:{memberId:currentUser?.id||null,displayName:preparedBy,role:"Stakeholders"},responsibleOfficer:data.responsibleOfficer||data.followupOwner||null,
+  relatedRecordIds:parent?[parent.id]:[],attachments:[],classification:"internal",data:{...data,stakeholderReference:type==="stakeholder"?ref:parentRef},
+  createdAt:existing?.coreRecord?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),version:(Number(existing?.coreRecord?.version)||0)+1,
+  history:[...(existing?.coreRecord?.history||[]),{event:existing?"updated":"created",at:new Date().toISOString(),actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:"Visitor / stakeholder record saved locally"}]
+ }};
+ if(!validateCoreRecordMetadata(record.coreRecord)){toast("Record validation failed. Nothing was saved.");return}
+ const index=records.findIndex(r=>r.id===record.id);if(index>=0)records[index]={...records[index],...record};else records.unshift(record);
+ persist();renderRecords();renderStakeholderRegisters();toast(record.status==="Draft"?"Draft saved on this device":"Record saved on this device");
+ $("#stakeholderForm").reset();$("#stakeholderDate").value=today();currentStakeholderRecordId=null;renderStakeholderFields();
+}
+function renderStakeholderRegisters(){
+ const query=($("#stakeholderSearch")?.value||"").trim().toLowerCase();
+ const types={stakeholder:"stakeholder_directory_entry",visitor:"visitor_log_entry",engagement:"stakeholder_engagement_record",followup:"stakeholder_followup_action"};
+ Object.entries(types).forEach(([key,recordType])=>{
+  const list=$("#stakeholderRegister_"+key);if(!list)return;
+  const items=records.filter(r=>r.coreRecord?.module==="stakeholders"&&r.coreRecord?.recordType===recordType&&(!query||[r.recordTitle,r.reference,r.recordDate,r.preparedBy,JSON.stringify(r.coreRecord?.data||{})].join(" ").toLowerCase().includes(query)));
+  list.innerHTML=items.length?items.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.recordTitle||r.template)+'</strong><small>'+escapeHtml(r.recordDate||"No date")+' • '+escapeHtml(r.reference||"No reference")+' • '+escapeHtml(r.status||"")+'</small></div><button type="button" data-stakeholder-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No records yet.</p>';
+ });
+ renderStakeholderReferenceOptions();
+}
+function printStakeholderRegister(type){
+ const labels={stakeholder:"Stakeholder directory",visitor:"Visitor log",engagement:"Stakeholder engagements and consultations",followup:"Stakeholder follow-up actions"};
+ const types={stakeholder:"stakeholder_directory_entry",visitor:"visitor_log_entry",engagement:"stakeholder_engagement_record",followup:"stakeholder_followup_action"};
+ const items=records.filter(r=>r.coreRecord?.module==="stakeholders"&&r.coreRecord?.recordType===types[type]).sort((x,y)=>String(x.recordDate||"").localeCompare(String(y.recordDate||"")));
+ if(!items.length){toast("There are no records in this register to print.");return}
+ const rows=[];items.forEach((r,i)=>{rows.push({label:"Record "+(i+1)+" — "+(r.recordTitle||r.template),value:""});recordPrintRows(r).forEach(x=>rows.push(x))});printRows({title:labels[type],items:rows});
+}
+
+
+
 function switchTab(tab){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===tab));
@@ -631,6 +713,12 @@ $("#projectForm").addEventListener("submit",e=>{e.preventDefault();currentProjec
 $("#projectDraftBtn").addEventListener("click",()=>{currentProjectRecordId=null;saveProjectEntry("Draft")});
 $("#projectSearch").addEventListener("input",renderProjectRegisters);
 $("#assetRecordType").addEventListener("change",renderAssetFields);
+$("#stakeholderRecordType").addEventListener("change",renderStakeholderFields);
+$("#stakeholderForm").addEventListener("submit",e=>{e.preventDefault();currentStakeholderRecordId=null;saveStakeholderEntry()});
+$("#stakeholderDraftBtn").addEventListener("click",()=>{currentStakeholderRecordId=null;saveStakeholderEntry("Draft")});
+$("#stakeholderSearch").addEventListener("input",renderStakeholderRegisters);
+$("#stakeholders").addEventListener("click",e=>{const open=e.target.closest("[data-stakeholder-open]");if(open)openRecord(open.dataset.stakeholderOpen);const print=e.target.closest("[data-stakeholder-print]")?.dataset.stakeholderPrint;if(print)printStakeholderRegister(print)});
+
 $("#assetForm").addEventListener("submit",e=>{e.preventDefault();currentAssetRecordId=null;saveAssetEntry()});
 $("#assetDraftBtn").addEventListener("click",()=>{currentAssetRecordId=null;saveAssetEntry("Draft")});
 $("#assetSearch").addEventListener("input",renderAssetRegisters);
@@ -721,6 +809,9 @@ async function openUserAccount(user) {
   renderAssetRegisters();
   $("#assetDate").value=today();
   renderAssetFields();
+  renderStakeholderRegisters();
+  $("#stakeholderDate").value=today();
+  renderStakeholderFields();
 
   $("#loginScreen").hidden = true;
   $("#appShell").hidden = false;
