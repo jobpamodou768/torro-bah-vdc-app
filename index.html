@@ -76,6 +76,7 @@
       <button class="tab active" data-tab="dashboard">Dashboard</button>
       <button class="tab" data-tab="approvals" id="approvalsTab" hidden>Account approvals</button>
       <button class="tab" data-tab="finance" id="financeTab" hidden>Finance</button>
+      <button class="tab" data-tab="membership">Membership & officers</button>
       <button class="tab" data-tab="governance">Meetings & governance</button>
       <button class="tab" data-tab="correspondence">Correspondence & documents</button>
       <button class="tab" data-tab="projects">Projects & activities</button>
@@ -193,6 +194,65 @@
 
       <h3>VDC payment request register</h3>
       <div id="financeRequestsList" class="records-list"></div>
+    </section>
+
+    <section id="membership" class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">VDC PEOPLE & LEADERSHIP</p><h2>Membership & officers</h2></div>
+      </div>
+      <div class="notice warning">
+        <strong>Local record register only.</strong> These entries are stored on this device and do not update the existing membership database, approve applications, or activate login accounts. Verify official membership details against the VDC's approved records. Do not store sensitive personal information here.
+      </div>
+      <div class="stats membership-stats">
+        <div class="stat"><span id="membershipMemberCount">0</span><small>Registered members on this device</small></div>
+        <div class="stat"><span id="membershipOfficerCount">0</span><small>Officer appointment records</small></div>
+      </div>
+      <div class="membership-form-grid">
+        <section class="meeting-form-section">
+          <h3>1. Add a member</h3>
+          <p class="hint">The generated reference identifies this local record. It is not an official membership number.</p>
+          <form id="membershipMemberForm">
+            <div class="form-grid">
+              <div class="field full"><label for="memberFullName">Full name *</label><input id="memberFullName" maxlength="160" required></div>
+              <div class="field"><label for="memberRecordReference">Local record reference</label><input id="memberRecordReference" readonly></div>
+              <div class="field"><label for="memberOfficialNumber">Official membership number (if known)</label><input id="memberOfficialNumber" maxlength="80"></div>
+              <div class="field"><label for="memberJoinedDate">Date joined / recorded *</label><input id="memberJoinedDate" type="date" required></div>
+              <div class="field"><label for="memberStatus">Membership status</label><select id="memberStatus"><option>Active</option><option>Inactive</option><option>Resigned</option></select></div>
+              <div class="field"><label for="memberCategory">Member category (as officially recorded)</label><input id="memberCategory" maxlength="100" placeholder="Optional"></div>
+              <div class="field"><label for="memberPhone">Phone (optional)</label><input id="memberPhone" type="tel" maxlength="40"></div>
+              <div class="field"><label for="memberEmail">Email (optional)</label><input id="memberEmail" type="email" maxlength="160"></div>
+              <div class="field full"><label for="memberResidence">Residence / area (optional)</label><input id="memberResidence" maxlength="160"></div>
+              <div class="field full"><label for="memberNotes">Notes (avoid sensitive personal details)</label><textarea id="memberNotes" rows="3" maxlength="2000"></textarea></div>
+              <div class="field full"><label for="memberRecordedBy">Recorded by *</label><input id="memberRecordedBy" maxlength="160" required></div>
+            </div>
+            <div class="button-row"><button type="submit" class="primary">Save member record</button><button type="button" id="memberDraftBtn" class="secondary">Save draft</button></div>
+          </form>
+        </section>
+        <section class="meeting-form-section">
+          <h3>2. Record an officer appointment</h3>
+          <p class="hint">Appointments are separate history entries linked to a member. Record a new appointment when an officer changes position; do not overwrite an earlier appointment.</p>
+          <form id="officerAppointmentForm">
+            <div class="form-grid">
+              <div class="field full"><label for="officerMemberReference">Registered member *</label><select id="officerMemberReference" required><option value="">Add a member first</option></select></div>
+              <div class="field"><label for="officerRecordReference">Appointment reference</label><input id="officerRecordReference" readonly></div>
+              <div class="field"><label for="officerPosition">Position / role *</label><input id="officerPosition" maxlength="120" required placeholder="Use the VDC-approved title"></div>
+              <div class="field"><label for="officerCommittee">Committee / group (optional)</label><input id="officerCommittee" maxlength="120"></div>
+              <div class="field"><label for="officerAppointedDate">Appointment date *</label><input id="officerAppointedDate" type="date" required></div>
+              <div class="field"><label for="officerTermEnd">Term end date (if applicable)</label><input id="officerTermEnd" type="date"></div>
+              <div class="field"><label for="officerAppointmentStatus">Appointment status</label><select id="officerAppointmentStatus"><option>Current</option><option>Ended</option><option>Resigned</option><option>Revoked by VDC decision</option></select></div>
+              <div class="field full"><label for="officerAuthority">Appointment authority / decision reference</label><input id="officerAuthority" maxlength="180" placeholder="Meeting or resolution reference, if available"></div>
+              <div class="field full"><label for="officerNotes">Notes</label><textarea id="officerNotes" rows="3" maxlength="2000"></textarea></div>
+              <div class="field full"><label for="officerRecordedBy">Recorded by *</label><input id="officerRecordedBy" maxlength="160" required></div>
+            </div>
+            <div class="button-row"><button type="submit" class="primary">Save appointment</button><button type="button" id="officerDraftBtn" class="secondary">Save draft</button></div>
+          </form>
+        </section>
+      </div>
+      <div class="section-heading"><div><h3>Membership register</h3><p class="hint">Search and open member records.</p></div><button type="button" class="secondary" data-membership-print="member_register_entry">Print register</button></div>
+      <input id="membershipSearch" type="search" placeholder="Search member name, reference, number or contact">
+      <div id="membershipMembersList" class="records-list"></div>
+      <div class="section-heading"><div><h3>Officer appointment history</h3><p class="hint">Appointments remain separate records linked to their members.</p></div><button type="button" class="secondary" data-membership-print="officer_appointment">Print history</button></div>
+      <div id="membershipOfficersList" class="records-list"></div>
     </section>
 
     <section id="governance" class="panel">
