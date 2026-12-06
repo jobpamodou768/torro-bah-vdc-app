@@ -89,6 +89,15 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       stores: Object.fromEntries(TBRecords.stores.map(name => [name, []]))
     };
   }
+  function legacyCompatibleRecord(storeName, id, fields = {}) {
+    const record = validRecordFixture(storeName, id, fields);
+    delete record.createdAt;
+    delete record.updatedAt;
+    delete record.status;
+    delete record.localOnly;
+    record.legacyRecord = true;
+    return record;
+  }
 
   try {
     if (!window.isSecureContext || !crypto.subtle) throw new Error("Open this test on localhost or HTTPS with Web Crypto enabled.");
@@ -338,7 +347,49 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       return;
     }
 
-    if (phase === "restore") {
+    if (phase === "legacy-v2") {
+      const legacyV2Snapshot = emptySnapshot();
+      legacyV2Snapshot.databaseVersion = 2;
+      delete legacyV2Snapshot.stores.recordCorrections;
+      delete legacyV2Snapshot.stores.evidenceLinks;
+      const legacyV2Member = legacyCompatibleRecord("members", "synthetic-v2-member", {
+        fullName: "Synthetic V2 legacy member", membershipStatus: "active", privacyClassification: "internal"
+      });
+      const legacyV2Meeting = legacyCompatibleRecord("meetings", "synthetic-v2-meeting", {
+        meetingTitle: "Synthetic V2 legacy meeting", meetingDate: "2026-10-15",
+        venue: "Synthetic community venue", meetingType: "ordinary", meetingStatus: "completed",
+        notes: "Preserved V2 meeting narrative"
+      });
+      legacyV2Snapshot.stores.members.push(legacyV2Member);
+      legacyV2Snapshot.stores.meetings.push(legacyV2Meeting);
+      legacyV2Snapshot.stores.attendance.push(validRecordFixture("attendance", "synthetic-v2-attendance", {
+        meetingId: legacyV2Meeting.id, personName: "Synthetic attendee", attendanceStatus: "present"
+      }));
+      const legacyV2Restore = await TBRecords.restoreSnapshot(legacyV2Snapshot);
+      assert(legacyV2Restore.restoredRecords === 3 && legacyV2Restore.restoredStores === 32,
+        "populated version 2 backup restores all historical records and accounts for 32 registers");
+      const restoredV2Member = (await TBRecords.listRecords("members"))[0];
+      const restoredV2Meeting = (await TBRecords.listRecords("meetings"))[0];
+      const restoredV2Attendance = (await TBRecords.listRecords("attendance"))[0];
+      assert(restoredV2Member.id === legacyV2Member.id && restoredV2Member.reference === legacyV2Member.reference &&
+        restoredV2Member.fullName === "Synthetic V2 legacy member" && restoredV2Member.legacyRecord === true &&
+        restoredV2Member.privacyClassification === "internal", "V2 restore preserves legacy member identity, reference, classification and business fields");
+      assert(restoredV2Meeting.id === legacyV2Meeting.id && restoredV2Meeting.reference === legacyV2Meeting.reference &&
+        restoredV2Meeting.notes === "Preserved V2 meeting narrative", "V2 restore preserves legacy meeting narrative and reference");
+      assert(restoredV2Attendance.meetingId === restoredV2Meeting.id, "V2 restore preserves attendance-to-meeting relationship");
+      assert((await TBRecords.listRecords("recordCorrections")).length === 0 &&
+        (await TBRecords.listRecords("evidenceLinks")).length === 0,
+        "V2 compatibility adds empty correction and evidence registers without inventing records");
+      const v2Db = await TBRecords.open();
+      v2Db.close();
+      await deleteTestDatabase();
+      sessionStorage.setItem(phaseKey, "restore-final");
+      state.textContent = "Populated version 2 compatibility checks passed. Continuing the encrypted restore tests…";
+      location.reload();
+      return;
+    }
+
+    if (phase === "restore-final") {
       const encrypted = sessionStorage.getItem(backupKey);
       if (!encrypted) throw new Error("Synthetic encrypted backup was not preserved for the restore phase.");
       await TBRecords.status();
@@ -369,16 +420,49 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       assert(afterFailure.length === 0, "transaction abort leaves no partially restored member records");
 
       const legacyV3Snapshot = emptySnapshot();
+      legacyV3Snapshot.databaseVersion = 3;
       delete legacyV3Snapshot.stores.evidenceLinks;
+      const legacyV3Member = legacyCompatibleRecord("members", "synthetic-v3-member", {
+        fullName: "Synthetic V3 legacy member", membershipStatus: "active", privacyClassification: "member"
+      });
+      const legacyV3Meeting = legacyCompatibleRecord("meetings", "synthetic-v3-meeting", {
+        meetingTitle: "Synthetic V3 legacy meeting", meetingDate: "2026-11-20",
+        venue: "Village Bantaba", meetingType: "ordinary", meetingStatus: "completed",
+        notes: "Preserved V3 legacy meeting notes"
+      });
+      legacyV3Snapshot.stores.members.push(legacyV3Member);
+      legacyV3Snapshot.stores.meetings.push(legacyV3Meeting);
+      legacyV3Snapshot.stores.officerAppointments.push(validRecordFixture("officerAppointments", "synthetic-v3-appointment", {
+        memberId: legacyV3Member.id, position: "Synthetic legacy officer", appointedOn: "2026-11-20"
+      }));
+      legacyV3Snapshot.stores.recordCorrections.push(validRecordFixture("recordCorrections", "synthetic-v3-correction", {
+        targetStore: "meetings", targetRecordId: legacyV3Meeting.id, targetReference: legacyV3Meeting.reference,
+        reason: "Synthetic V3 correction reason", proposedChanges: "Preserve the V3 correction proposal",
+        preparedOn: "2026-11-21"
+      }));
       const legacyV3Restore = await TBRecords.restoreSnapshot(legacyV3Snapshot);
-      assert(legacyV3Restore.restoredStores === 32, "version 3 backup structure restores with an empty evidence register");
-      const legacyV2Snapshot = emptySnapshot();
-      delete legacyV2Snapshot.stores.recordCorrections;
-      delete legacyV2Snapshot.stores.evidenceLinks;
-      const legacyV2Restore = await TBRecords.restoreSnapshot(legacyV2Snapshot);
-      assert(legacyV2Restore.restoredStores === 32, "version 2 backup structure restores with empty correction and evidence registers");
-      assert((await TBRecords.listRecords("recordCorrections")).length === 0, "legacy backup compatibility does not invent correction proposals");
-      assert((await TBRecords.listRecords("evidenceLinks")).length === 0, "legacy backup compatibility does not invent evidence references");
+      assert(legacyV3Restore.restoredRecords === 4 && legacyV3Restore.restoredStores === 32, "populated version 3 backup restores all historical records and accounts for 32 registers");
+      const restoredV3Member = (await TBRecords.listRecords("members"))[0];
+      const restoredV3Meeting = (await TBRecords.listRecords("meetings"))[0];
+      const restoredV3Appointment = (await TBRecords.listRecords("officerAppointments"))[0];
+      const restoredV3Correction = (await TBRecords.listRecords("recordCorrections"))[0];
+      assert(restoredV3Member.id === legacyV3Member.id && restoredV3Member.reference === legacyV3Member.reference &&
+        restoredV3Member.fullName === "Synthetic V3 legacy member" && restoredV3Member.legacyRecord === true &&
+        restoredV3Member.privacyClassification === "member", "V3 restore preserves legacy member identity, reference, classification and business fields");
+      assert(restoredV3Meeting.id === legacyV3Meeting.id && restoredV3Meeting.reference === legacyV3Meeting.reference &&
+        restoredV3Meeting.notes === "Preserved V3 legacy meeting notes" && restoredV3Meeting.legacyRecord === true,
+        "V3 restore preserves legacy meeting notes and its register reference");
+      assert(restoredV3Appointment.memberId === restoredV3Member.id, "V3 restore preserves the officer-to-member relationship");
+      assert(restoredV3Correction.targetRecordId === restoredV3Meeting.id &&
+        restoredV3Correction.targetReference === restoredV3Meeting.reference, "V3 restore preserves correction proposal linkage to the original meeting");
+      assert((await TBRecords.listRecords("evidenceLinks")).length === 0, "V3 compatibility adds an empty evidence register without inventing evidence records");
+      const v3Db = await TBRecords.open();
+      v3Db.close();
+      await deleteTestDatabase();
+      sessionStorage.setItem(phaseKey, "legacy-v2");
+      state.textContent = "Populated version 3 compatibility checks passed. Reopening the disposable profile for version 2 compatibility…";
+      location.reload();
+      return;
 
       const orphanAuditSnapshot = emptySnapshot();
       orphanAuditSnapshot.stores.auditEvents.push({
