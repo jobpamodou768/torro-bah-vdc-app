@@ -426,6 +426,7 @@
       <p class="notice">Keep a traceable record of VDC projects from proposal to completion. Add supporting records under the project reference. Entries are saved locally on this device; this workspace does not approve funding or certify expenditure. Mark a project approved only after an official VDC decision has been recorded. It does not replace community consultation or required permissions.</p>
       <form id="projectForm" class="record-form">
         <h3>New project / activity record</h3>
+        <p class="hint" id="projectEditNotice">Edits retain the original record, revision history and verified project relationship.</p>
         <div class="form-grid">
           <div class="field"><label for="projectRecordType">Record type *</label><select id="projectRecordType" required><option value="project">Project register / master record</option><option value="proposal">Project proposal</option><option value="workplan">Project work plan</option><option value="activity">Community activity</option><option value="progress">Progress update</option><option value="inspection">Site inspection</option><option value="completion">Completion report</option></select></div>
           <div class="field"><label for="projectTitle">Project / record title *</label><input id="projectTitle" required maxlength="180"></div>
@@ -457,7 +458,7 @@
           <div class="field" data-project-field="all"><label for="projectLeadResponsible">Responsible officer / group</label><input id="projectLeadResponsible" maxlength="160"></div>
           <div class="field full" data-project-field="all"><label for="projectNotes">Notes / supporting details</label><textarea id="projectNotes" rows="4"></textarea></div>
         </div>
-        <div class="form-actions"><button type="button" id="projectDraftBtn" class="secondary">Save draft</button><button type="submit" class="primary">Save project record</button></div>
+        <div class="form-actions"><button type="button" id="cancelProjectEditBtn" class="secondary" hidden>Cancel editing</button><button type="button" id="projectDraftBtn" class="secondary">Save draft</button><button type="submit" class="primary">Save project record</button></div>
       </form>
       <h3>Project registers</h3>
       <label for="projectSearch">Find a project or supporting record</label><input id="projectSearch" type="search" placeholder="Search title, project reference, officer or details">
