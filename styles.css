@@ -307,3 +307,22 @@ body>*{position:relative;z-index:1}
 #membershipSearch{margin:10px 0 14px}
 #membership [data-membership-print]{white-space:normal}
 @media(max-width:700px){.membership-form-grid{grid-template-columns:1fr}}
+
+
+/* Signed-in member identity and private photograph */
+.signed-in-identity{margin:18px 0 22px;padding:18px 20px;border:2px solid var(--vdc-primary,#174b38);border-left-width:7px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 5px 18px rgba(20,55,38,.08)}
+.signed-in-identity-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.signed-in-identity-heading .eyebrow{margin:0;font-weight:800;letter-spacing:.09em}
+.signed-in-status{font-size:12px;font-weight:800;color:var(--vdc-primary-dark,#174b38);background:#eaf3ed;border-radius:999px;padding:5px 9px}
+.signed-in-member-summary{display:flex;align-items:center;gap:15px;margin-top:13px;min-width:0}
+.signed-in-photo-wrap{width:76px;height:76px;flex:0 0 76px;border-radius:50%;overflow:hidden;border:2px solid var(--vdc-primary,#174b38);background:#edf4ee;display:grid;place-items:center}
+.signed-in-member-photo{width:100%;height:100%;object-fit:cover;display:block}
+.signed-in-member-photo-placeholder{font-size:34px;line-height:1;color:#537565}
+.signed-in-member-copy{min-width:0;flex:1}
+.signed-in-member-copy .signed-in-name{display:block;overflow-wrap:anywhere}
+.signed-in-member-copy .signed-in-role-line{margin-top:5px}
+.signed-in-role-label{font-size:13px;font-weight:800;color:var(--muted,#52645a)}
+.signed-in-roles{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.signed-in-role-chip{display:inline-flex;align-items:center;padding:7px 11px;border-radius:8px;background:#eaf3ed;color:#174b38;font-size:14px;font-weight:850;border:1px solid #c9dfd0}
+.signed-in-no-role{font-size:13px;font-weight:700;color:var(--muted,#52645a)}
+@media(max-width:560px){.signed-in-identity{padding:15px}.signed-in-member-summary{gap:12px}.signed-in-photo-wrap{width:64px;height:64px;flex-basis:64px}}
