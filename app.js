@@ -237,6 +237,7 @@ function editCurrentRecord(){
  if(r.coreRecord?.module==="governance"){editGovernanceRecord(r);return}
  if(r.coreRecord?.module==="correspondence"){editCorrespondenceRecord(r);return}
  if(r.coreRecord?.module==="projects"){editProjectRecord(r);return}
+ if(r.coreRecord?.module==="assets"){editAssetRecord(r);return}
  if(!isOfficerToolkitRecord(r)){toast("This record type needs its own workspace editing form. No changes were made.");return}
  const group=templates.find(t=>t.role===r.role);
  const index=group.items.findIndex(item=>item[0]===r.template);
@@ -266,7 +267,7 @@ function openRecord(id){
  currentRecordId=id;
  $("#dialogTitle").textContent=r.recordTitle||r.template;
  $("#dialogBody").innerHTML=recordPrintRows(r).map(item=>'<div class="detail-row"><small>'+escapeHtml(item.label)+'</small><div>'+escapeHtml(item.value||"—")+"</div></div>").join("");
- const editable=isOfficerToolkitRecord(r)||(["incoming_correspondence","outgoing_correspondence","document_register_entry"].includes(r.coreRecord?.recordType)&&!isRestrictedLocalRecord(r))||(["governance_meeting","governance_attendance","governance_minutes","governance_resolution","governance_action"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="projects"&&["project","project_proposal","project_work_plan","project_activity","project_progress_update","project_site_inspection","project_completion_report"].includes(r.coreRecord?.recordType));
+ const editable=isOfficerToolkitRecord(r)||(["incoming_correspondence","outgoing_correspondence","document_register_entry"].includes(r.coreRecord?.recordType)&&!isRestrictedLocalRecord(r))||(["governance_meeting","governance_attendance","governance_minutes","governance_resolution","governance_action"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="projects"&&["project","project_proposal","project_work_plan","project_activity","project_progress_update","project_site_inspection","project_completion_report"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="assets"&&["asset_register_entry","asset_inspection","asset_maintenance_record","asset_allocation_record","asset_disposal_record"].includes(r.coreRecord?.recordType));
  $("#editRecordBtn").hidden=!editable;
  $("#editRecordBtn").textContent="Edit record";
  $("#recordDialog").showModal();
@@ -767,13 +768,34 @@ function nextAssetReference(kind,date){
  do{candidate=prefix+String(n).padStart(3,"0");n++}while(used.has(candidate));return candidate;
 }
 let currentAssetRecordId=null;
+function resetAssetForm(){
+ currentAssetRecordId=null;$("#assetForm").reset();$("#assetDate").value=today();
+ $("#assetForm").querySelector("h3").textContent="New asset / property record";
+ $("#assetRecordType").disabled=false;$("#cancelAssetEditBtn").hidden=true;renderAssetFields();
+}
+function editAssetRecord(r){
+ const typeMap={asset_register_entry:"asset",asset_inspection:"inspection",asset_maintenance_record:"maintenance",asset_allocation_record:"allocation",asset_disposal_record:"disposal"};
+ const type=typeMap[r.coreRecord?.recordType];
+ if(r.coreRecord?.module!=="assets"||!type){toast("This asset record type cannot be edited here.");return false}
+ const d=r.coreRecord?.data||{};
+ currentAssetRecordId=r.id;$("#assetRecordType").value=type;renderAssetFields();
+ const values={assetTitle:r.recordTitle||r.coreRecord?.title||"",assetDate:r.recordDate||r.coreRecord?.recordDate||"",assetReference:r.reference||"",assetParentReference:type==="asset"?"":(d.assetReference||""),assetCategory:d.assetCategory||"Other",assetSource:d.assetSource||"Other / not established",assetOwnership:d.assetOwnership||"Ownership not verified",assetEvidence:d.ownershipEvidence||"",assetLocation:d.location||"",assetCondition:d.condition||"Not inspected",assetCustodian:d.custodian||"",assetAcquiredDate:d.acquiredDate||"",assetSerial:d.serialNumber||"",assetDescription:d.description||"",assetInspectionType:d.inspectionType||"Routine inspection",assetInspector:d.inspector||"",assetInspectionFindings:d.inspectionFindings||"",assetMaintenanceType:d.maintenanceType||"",assetWorkDone:d.workDone||"",assetServiceProvider:d.serviceProvider||"",assetNextService:d.nextServiceDate||"",assetAllocatedTo:d.allocatedTo||"",assetAllocationPurpose:d.allocationPurpose||"",assetReturnDate:d.returnDate||"",assetDisposalMethod:d.disposalMethod||"Other",assetDisposalAuthority:d.disposalAuthority||"",assetDisposalRecipient:d.disposalRecipient||"",assetResponsible:d.responsibleOfficer||"",assetStatus:r.status||"Submitted",assetPreparedBy:r.preparedBy||r.coreRecord?.preparedBy?.displayName||"",assetNotes:d.notes||""};
+ Object.entries(values).forEach(([id,value])=>{const el=$("#"+id);if(el)el.value=value});
+ $("#assetRecordType").disabled=true;$("#assetForm").querySelector("h3").textContent="Edit asset / property record";$("#cancelAssetEditBtn").hidden=false;
+ $("#recordDialog").close();switchTab("assets");toast("Asset record loaded. Its type and existing asset link are protected during editing.");return true;
+}
 function saveAssetEntry(status){
  const type=$("#assetRecordType").value,title=$("#assetTitle").value.trim(),date=$("#assetDate").value,preparedBy=$("#assetPreparedBy").value.trim();
  if(!title||!date||!preparedBy){toast("Complete the title, date and recorded-by fields.");return}
+ const existing=records.find(r=>r.id===currentAssetRecordId);
+ if(existing&&(existing.coreRecord?.module!=="assets"||!["asset_register_entry","asset_inspection","asset_maintenance_record","asset_allocation_record","asset_disposal_record"].includes(existing.coreRecord?.recordType))){toast("This is not an editable asset workspace record.");return}
  const parentRef=type==="asset"?"":$("#assetParentReference").value.trim();
  if(type!=="asset"&&!parentRef){toast("Select or enter the master asset reference for this record.");return}
  const parent=parentRef?records.find(r=>r.coreRecord?.module==="assets"&&r.coreRecord?.recordType==="asset_register_entry"&&r.reference===parentRef):null;
- if(type!=="asset"&&!parent){toast("The master asset reference was not found. Select an existing asset or check the reference.");return}
+ const oldParentRef=existing?.coreRecord?.data?.assetReference||"";
+ if(type!=="asset"&&!parent&&!(existing&&parentRef===oldParentRef)){toast("The master asset reference was not found. Select an existing asset; the previous saved relationship has not been changed.");return}
+ const typeMap={asset:"asset_register_entry",inspection:"asset_inspection",maintenance:"asset_maintenance_record",allocation:"asset_allocation_record",disposal:"asset_disposal_record"};
+ if(existing&&existing.coreRecord?.recordType!==typeMap[type]){toast("The register type cannot be changed while editing.");return}
  const kind={asset:"REG",inspection:"INS",maintenance:"MNT",allocation:"ALC",disposal:"DSP"}[type];
  const ref=$("#assetReference").value.trim()||nextAssetReference(kind,date);
  if(records.some(r=>r.id!==currentAssetRecordId&&r.reference===ref)){toast("That reference is already in use. Enter a unique reference.");return}
@@ -790,19 +812,21 @@ function saveAssetEntry(status){
   disposalRecipient:$("#assetDisposalRecipient").value.trim(),responsibleOfficer:$("#assetResponsible").value.trim(),
   notes:$("#assetNotes").value.trim()
  };
- const record={id:currentAssetRecordId||crypto.randomUUID(),role:"Asset Register",template:{asset:"Asset register entry",inspection:"Asset inspection",maintenance:"Asset maintenance",allocation:"Asset allocation / custody",disposal:"Asset disposal / transfer"}[type],recordTitle:title,reference:ref,recordDate:date,preparedBy,details:data.description||data.notes||data.inspectionFindings||data.workDone||"",status:status||$("#assetStatus").value,createdAt:new Date().toISOString(),coreRecord:{
-  schemaVersion:1,vdcCode:"TORRO-BAH",module:"assets",recordType:{asset:"asset_register_entry",inspection:"asset_inspection",maintenance:"asset_maintenance_record",allocation:"asset_allocation_record",disposal:"asset_disposal_record"}[type],
-  title,recordDate:date,summary:"",details:data.description||data.notes||data.inspectionFindings||data.workDone||"",workflowStatus:String(status||$("#assetStatus").value).toLowerCase().replace(/ /g,"_"),
-  preparedBy:{memberId:currentUser?.id||null,displayName:preparedBy,role:"Asset Register"},responsibleOfficer:data.responsibleOfficer||data.custodian||null,
-  relatedRecordIds:parent?[parent.id]:[],attachments:[],classification:"internal",data:{...data,assetReference:type==="asset"?ref:parentRef},
-  createdAt:records.find(r=>r.id===currentAssetRecordId)?.coreRecord?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),
-  version:(Number(records.find(r=>r.id===currentAssetRecordId)?.coreRecord?.version)||0)+1,
-  history:[...(records.find(r=>r.id===currentAssetRecordId)?.coreRecord?.history||[]),{event:currentAssetRecordId?"updated":"created",at:new Date().toISOString(),actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:"Asset record saved locally"}]
+ const previousCore=existing?.coreRecord||null,now=new Date().toISOString();
+ const relatedIds=type==="asset"?[]:parent?[parent.id]:(previousCore?.relatedRecordIds||[]);
+ const preservedData={...(previousCore?.data||{}),...data,assetReference:type==="asset"?ref:parentRef};
+ const record={id:currentAssetRecordId||crypto.randomUUID(),role:"Asset Register",template:{asset:"Asset register entry",inspection:"Asset inspection",maintenance:"Asset maintenance",allocation:"Asset allocation / custody",disposal:"Asset disposal / transfer"}[type],description:existing?.description||"Asset and village property record",recordTitle:title,reference:ref,recordDate:date,preparedBy,details:data.description||data.notes||data.inspectionFindings||data.workDone||"",status:status||$("#assetStatus").value,createdAt:existing?.createdAt||now,updatedAt:now,coreRecord:{
+  schemaVersion:previousCore?.schemaVersion||1,vdcCode:previousCore?.vdcCode||"TORRO-BAH",module:"assets",recordType:{asset:"asset_register_entry",inspection:"asset_inspection",maintenance:"asset_maintenance_record",allocation:"asset_allocation_record",disposal:"asset_disposal_record"}[type],
+  title,recordDate:date,summary:previousCore?.summary||"",details:data.description||data.notes||data.inspectionFindings||data.workDone||"",workflowStatus:String(status||$("#assetStatus").value).toLowerCase().replace(/ /g,"_"),
+  preparedBy:{memberId:currentUser?.id||previousCore?.preparedBy?.memberId||null,displayName:preparedBy,role:previousCore?.preparedBy?.role||"Asset Register"},responsibleOfficer:data.responsibleOfficer||data.custodian||null,
+  relatedRecordIds:relatedIds,attachments:previousCore?.attachments||[],classification:previousCore?.classification||"internal",data:preservedData,
+  createdAt:previousCore?.createdAt||existing?.createdAt||now,updatedAt:now,version:(Number(previousCore?.version)||0)+1,
+  history:[...(previousCore?.history||[]),{event:existing?"updated":"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:existing?"Asset record updated locally":"Asset record created locally"}]
  }};
  if(!validateCoreRecordMetadata(record.coreRecord)){toast("Asset record validation failed. Nothing was saved.");return}
  const index=records.findIndex(r=>r.id===record.id);if(index>=0)records[index]={...records[index],...record};else records.unshift(record);
- persist();renderRecords();renderAssetRegisters();toast(record.status==="Draft"?"Asset draft saved on this device":"Asset record saved on this device");
- $("#assetForm").reset();$("#assetDate").value=today();currentAssetRecordId=null;renderAssetFields();
+ persist();renderRecords();renderAssetRegisters();toast(existing?"Asset record updated on this device; its history and links were preserved":record.status==="Draft"?"Asset draft saved on this device":"Asset record saved on this device");
+ resetAssetForm();
 }
 function renderAssetRegisters(){
  const query=($("#assetSearch")?.value||"").trim().toLowerCase();
@@ -990,8 +1014,9 @@ $("#stakeholderDraftBtn").addEventListener("click",()=>{currentStakeholderRecord
 $("#stakeholderSearch").addEventListener("input",renderStakeholderRegisters);
 $("#stakeholders").addEventListener("click",e=>{const open=e.target.closest("[data-stakeholder-open]");if(open)openRecord(open.dataset.stakeholderOpen);const print=e.target.closest("[data-stakeholder-print]")?.dataset.stakeholderPrint;if(print)printStakeholderRegister(print)});
 
-$("#assetForm").addEventListener("submit",e=>{e.preventDefault();currentAssetRecordId=null;saveAssetEntry()});
-$("#assetDraftBtn").addEventListener("click",()=>{currentAssetRecordId=null;saveAssetEntry("Draft")});
+$("#assetForm").addEventListener("submit",e=>{e.preventDefault();saveAssetEntry()});
+$("#assetDraftBtn").addEventListener("click",()=>saveAssetEntry("Draft"));
+$("#cancelAssetEditBtn").addEventListener("click",()=>{resetAssetForm();toast("Editing cancelled. The saved asset record was not changed.")});
 $("#assetSearch").addEventListener("input",renderAssetRegisters);
 $("#assets").addEventListener("click",e=>{const open=e.target.closest("[data-asset-open]");if(open)openRecord(open.dataset.assetOpen);const print=e.target.closest("[data-asset-print]")?.dataset.assetPrint;if(print)printAssetRegister(print)});
 
