@@ -963,6 +963,9 @@ async function openUserAccount(user) {
   $("#assetDate").value=today();
   renderAssetFields();
   renderStakeholderRegisters();
+  renderMembershipRegisters();
+  $("#memberJoinedDate").value=today();$("#officerAppointedDate").value=today();
+  $("#memberRecordReference").value=nextMembershipReference("member",today());$("#officerRecordReference").value=nextMembershipReference("officer",today());
   renderReports();
   $("#stakeholderDate").value=today();
   renderStakeholderFields();
