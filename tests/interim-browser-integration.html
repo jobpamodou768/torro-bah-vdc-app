@@ -71,6 +71,15 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       request.onerror = () => reject(request.error || new Error("Could not open legacy database"));
     });
   }
+  function validRecordFixture(storeName, id, fields = {}) {
+    const schema = TBValidation.getSchema(storeName);
+    const timestamp = "2026-12-05T10:00:00.000Z";
+    return {
+      ...fields, id, createdAt: timestamp, updatedAt: timestamp,
+      status: "draft", localOnly: true,
+      reference: schema.referencePrefix + "-2026-000001"
+    };
+  }
   function emptySnapshot() {
     return {
       format: "torro-bah-vdc-local-backup", version: 1,
@@ -402,6 +411,36 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         "database restore rejects invalid system timestamps",
         /invalid updatedAt metadata/
       );
+      const missingReferenceSnapshot = emptySnapshot();
+      const missingReferenceRecord = validRecordFixture("meetings", "synthetic-missing-reference", {
+        meetingTitle: "Synthetic missing reference", meetingDate: "2026-12-05", venue: "Test venue"
+      });
+      delete missingReferenceRecord.reference;
+      missingReferenceSnapshot.stores.meetings.push(missingReferenceRecord);
+      await reject(
+        TBRecords.restoreSnapshot(missingReferenceSnapshot),
+        "database restore rejects records without a register reference",
+        /missing or invalid register reference/
+      );
+      const unsupportedStatusSnapshot = emptySnapshot();
+      unsupportedStatusSnapshot.stores.meetings.push(validRecordFixture("meetings", "synthetic-invalid-status", {
+        meetingTitle: "Synthetic invalid status", meetingDate: "2026-12-05", venue: "Test venue", status: "approved"
+      }));
+      await reject(
+        TBRecords.restoreSnapshot(unsupportedStatusSnapshot),
+        "database restore rejects unsupported internal lifecycle status values",
+        /unsupported internal status/
+      );
+      const nonCanonicalTimestampSnapshot = emptySnapshot();
+      nonCanonicalTimestampSnapshot.stores.meetings.push(validRecordFixture("meetings", "synthetic-noncanonical-time", {
+        meetingTitle: "Synthetic timestamp", meetingDate: "2026-12-05", venue: "Test venue", createdAt: "12/05/2026"
+      }));
+      await reject(
+        TBRecords.restoreSnapshot(nonCanonicalTimestampSnapshot),
+        "database restore requires canonical ISO timestamps",
+        /invalid createdAt metadata/
+      );
+
       const invalidAuditSnapshot = emptySnapshot();
       invalidAuditSnapshot.stores.auditEvents.push({
         id: "synthetic-invalid-audit",
@@ -418,38 +457,35 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       );
 
       const brokenLinkSnapshot = emptySnapshot();
-      brokenLinkSnapshot.stores.agendaItems.push({
-        id: "synthetic-broken-agenda-link", meetingId: "missing-synthetic-meeting", title: "Broken link"
-      });
+      brokenLinkSnapshot.stores.agendaItems.push(validRecordFixture("agendaItems", "synthetic-broken-agenda-link", {
+        meetingId: "missing-synthetic-meeting", title: "Broken link"
+      }));
       const brokenDocumentVersionSnapshot = emptySnapshot();
-      brokenDocumentVersionSnapshot.stores.documentVersions.push({
-        id: "synthetic-broken-document-version", documentId: "missing-document",
-        versionLabel: "1.0", changedOn: "2026-12-05"
-      });
+      brokenDocumentVersionSnapshot.stores.documentVersions.push(validRecordFixture("documentVersions", "synthetic-broken-document-version", {
+        documentId: "missing-document", versionLabel: "1.0", changedOn: "2026-12-05"
+      }));
       await reject(
         TBRecords.restoreSnapshot(brokenDocumentVersionSnapshot),
         "database restore rejects document versions with missing parent documents",
         /does not match an existing documents record/
       );
       const brokenEvidenceSnapshot = emptySnapshot();
-      brokenEvidenceSnapshot.stores.evidenceLinks.push({
-        id: "synthetic-broken-evidence", targetStore: "meetings",
-        targetRecordId: "missing-meeting", targetReference: "MTG-2026-999999",
+      brokenEvidenceSnapshot.stores.evidenceLinks.push(validRecordFixture("evidenceLinks", "synthetic-broken-evidence", {
+        targetStore: "meetings", targetRecordId: "missing-meeting", targetReference: "MTG-2026-999999",
         evidenceType: "receipt", evidenceTitle: "Broken synthetic evidence reference",
         confidentiality: "internal"
-      });
+      }));
       await reject(
         TBRecords.restoreSnapshot(brokenEvidenceSnapshot),
         "database restore rejects evidence references with missing targets",
         /does not match an existing target record/
       );
       const brokenCorrectionSnapshot = emptySnapshot();
-      brokenCorrectionSnapshot.stores.recordCorrections.push({
-        id: "synthetic-broken-correction", targetStore: "meetings",
-        targetRecordId: "missing-original-meeting", targetReference: "MTG-2026-999999",
+      brokenCorrectionSnapshot.stores.recordCorrections.push(validRecordFixture("recordCorrections", "synthetic-broken-correction", {
+        targetStore: "meetings", targetRecordId: "missing-original-meeting", targetReference: "MTG-2026-999999",
         reason: "Synthetic invalid target", proposedChanges: "Synthetic proposed change",
         preparedOn: "2026-12-05"
-      });
+      }));
       await reject(
         TBRecords.restoreSnapshot(brokenCorrectionSnapshot),
         "database restore rejects correction proposals with missing original records",
@@ -462,7 +498,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       );
 
       const invalidSchemaSnapshot = emptySnapshot();
-      invalidSchemaSnapshot.stores.members.push({ id: "synthetic-invalid-member", fullName: "   " });
+      invalidSchemaSnapshot.stores.members.push(validRecordFixture("members", "synthetic-invalid-member", { fullName: "   " }));
       await reject(
         TBRecords.restoreSnapshot(invalidSchemaSnapshot),
         "database restore independently rejects schema-invalid records",
