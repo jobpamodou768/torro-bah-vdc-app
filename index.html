@@ -79,6 +79,7 @@
       <button class="tab" data-tab="governance">Meetings & governance</button>
       <button class="tab" data-tab="correspondence">Correspondence & documents</button>
       <button class="tab" data-tab="projects">Projects & activities</button>
+      <button class="tab" data-tab="assets">Assets & property</button>
       <button class="tab" data-tab="workspace">Officer toolkit</button>
       <button class="tab" data-tab="records">Saved records</button>
       <button class="tab" data-tab="about">About & backup</button>
@@ -405,6 +406,58 @@
         <section><h4>Progress updates</h4><button type="button" class="secondary" data-project-print="progress">Print register</button><div id="projectRegister_progress" class="records-list"></div></section>
         <section><h4>Site inspections</h4><button type="button" class="secondary" data-project-print="inspection">Print register</button><div id="projectRegister_inspection" class="records-list"></div></section>
         <section><h4>Completion reports</h4><button type="button" class="secondary" data-project-print="completion">Print register</button><div id="projectRegister_completion" class="records-list"></div></section>
+      </div>
+    </section>
+
+    <section id="assets" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">VILLAGE PROPERTY & PHYSICAL RESOURCES</p><h2>Assets & village property</h2></div></div>
+      <p class="notice">Maintain an inventory of physical assets and village property, including their source, location, condition, custody, inspections, maintenance and disposal history. Entries are stored locally on this device and are included in the app backup. This register does not establish legal ownership or authorise sale, transfer or disposal; record supporting evidence and the relevant VDC decision separately.</p>
+      <form id="assetForm" class="record-form">
+        <h3>New asset / property record</h3>
+        <div class="form-grid">
+          <div class="field"><label for="assetRecordType">Record type *</label><select id="assetRecordType" required><option value="asset">Asset register / master record</option><option value="inspection">Inspection record</option><option value="maintenance">Maintenance record</option><option value="allocation">Allocation / custody record</option><option value="disposal">Disposal / transfer history</option></select></div>
+          <div class="field"><label for="assetTitle">Asset / record title *</label><input id="assetTitle" maxlength="180" required></div>
+          <div class="field"><label for="assetDate">Record date *</label><input id="assetDate" type="date" required></div>
+          <div class="field"><label for="assetReference">Asset / record reference</label><input id="assetReference" maxlength="100" placeholder="Generated if left blank"></div>
+          <div class="field" data-asset-field="child"><label for="assetParentReference">Master asset reference *</label><input id="assetParentReference" list="assetReferenceOptions" maxlength="100" placeholder="Select or enter asset reference"><datalist id="assetReferenceOptions"></datalist></div>
+          <div class="field" data-asset-field="asset"><label for="assetCategory">Asset category</label><select id="assetCategory"><option>Land / building</option><option>Water infrastructure</option><option>Vehicle / transport</option><option>Equipment / machinery</option><option>Furniture / fittings</option><option>Tools</option><option>ICT / electronics</option><option>Other</option></select></div>
+          <div class="field" data-asset-field="asset"><label for="assetSource">Source / acquisition method</label><select id="assetSource"><option>Purchased</option><option>Donated</option><option>Community contribution</option><option>Transferred to VDC</option><option>Constructed / developed</option><option>Other / not established</option></select></div>
+          <div class="field" data-asset-field="asset"><label for="assetOwnership">Ownership / title status as recorded</label><select id="assetOwnership"><option>VDC-owned (evidence recorded)</option><option>Community-owned</option><option>Government / public property</option><option>Partner / donor-owned</option><option>Borrowed / leased</option><option>Ownership not verified</option></select></div>
+          <div class="field" data-asset-field="asset"><label for="assetEvidence">Ownership / acquisition evidence reference</label><input id="assetEvidence" maxlength="180"></div>
+          <div class="field" data-asset-field="all"><label for="assetLocation">Location</label><input id="assetLocation" maxlength="180"></div>
+          <div class="field" data-asset-field="asset"><label for="assetCondition">Current condition</label><select id="assetCondition"><option>Good</option><option>Fair</option><option>Needs repair</option><option>Unserviceable</option><option>Not inspected</option></select></div>
+          <div class="field" data-asset-field="asset"><label for="assetCustodian">Custodian / responsible officer or group</label><input id="assetCustodian" maxlength="160"></div>
+          <div class="field" data-asset-field="asset"><label for="assetAcquiredDate">Date acquired / received</label><input id="assetAcquiredDate" type="date"></div>
+          <div class="field" data-asset-field="asset"><label for="assetSerial">Serial / identifying number</label><input id="assetSerial" maxlength="120"></div>
+          <div class="field" data-asset-field="asset"><label for="assetDescription">Description / identifying features</label><textarea id="assetDescription" rows="3"></textarea></div>
+          <div class="field" data-asset-field="inspection"><label for="assetInspectionType">Inspection type</label><select id="assetInspectionType"><option>Routine inspection</option><option>Condition assessment</option><option>Damage / incident inspection</option><option>Handover inspection</option><option>Other</option></select></div>
+          <div class="field" data-asset-field="inspection"><label for="assetInspector">Inspected by</label><input id="assetInspector" maxlength="160"></div>
+          <div class="field" data-asset-field="inspection"><label for="assetInspectionFindings">Inspection findings</label><textarea id="assetInspectionFindings" rows="3"></textarea></div>
+          <div class="field" data-asset-field="maintenance"><label for="assetMaintenanceType">Maintenance / repair type</label><input id="assetMaintenanceType" maxlength="160"></div>
+          <div class="field" data-asset-field="maintenance"><label for="assetWorkDone">Work carried out / parts replaced</label><textarea id="assetWorkDone" rows="3"></textarea></div>
+          <div class="field" data-asset-field="maintenance"><label for="assetServiceProvider">Service provider / person responsible</label><input id="assetServiceProvider" maxlength="160"></div>
+          <div class="field" data-asset-field="maintenance"><label for="assetNextService">Next inspection / maintenance date</label><input id="assetNextService" type="date"></div>
+          <div class="field" data-asset-field="allocation"><label for="assetAllocatedTo">Allocated to / receiving officer or group</label><input id="assetAllocatedTo" maxlength="160"></div>
+          <div class="field" data-asset-field="allocation"><label for="assetAllocationPurpose">Purpose / terms of use</label><textarea id="assetAllocationPurpose" rows="3"></textarea></div>
+          <div class="field" data-asset-field="allocation"><label for="assetReturnDate">Expected return date (if applicable)</label><input id="assetReturnDate" type="date"></div>
+          <div class="field" data-asset-field="disposal"><label for="assetDisposalMethod">Disposal / transfer method</label><select id="assetDisposalMethod"><option>Sale</option><option>Donation / transfer</option><option>Write-off</option><option>Return to owner</option><option>Other</option></select></div>
+          <div class="field" data-asset-field="disposal"><label for="assetDisposalAuthority">VDC decision / authority reference</label><input id="assetDisposalAuthority" maxlength="180"></div>
+          <div class="field" data-asset-field="disposal"><label for="assetDisposalRecipient">Recipient / destination</label><input id="assetDisposalRecipient" maxlength="160"></div>
+          <div class="field" data-asset-field="all"><label for="assetResponsible">Responsible officer / group</label><input id="assetResponsible" maxlength="160"></div>
+          <div class="field"><label for="assetStatus">Record status *</label><select id="assetStatus" required><option>Submitted</option><option>Draft</option><option>Under Review</option><option>Approved</option><option>Completed</option><option>Closed</option><option>Archived</option></select></div>
+          <div class="field"><label for="assetPreparedBy">Recorded by *</label><input id="assetPreparedBy" maxlength="140" required></div>
+          <div class="field full" data-asset-field="all"><label for="assetNotes">Notes / supporting document references</label><textarea id="assetNotes" rows="3"></textarea></div>
+        </div>
+        <div class="form-actions"><button type="button" id="assetDraftBtn" class="secondary">Save draft</button><button type="submit" class="primary">Save asset record</button></div>
+      </form>
+      <h3>Asset and property registers</h3>
+      <label for="assetSearch">Find an asset or related record</label><input id="assetSearch" type="search" placeholder="Search asset, reference, location, custodian or details">
+      <div class="asset-register-grid">
+        <section><h4>Asset register</h4><button type="button" class="secondary" data-asset-print="asset">Print register</button><div id="assetRegister_asset" class="records-list"></div></section>
+        <section><h4>Inspections</h4><button type="button" class="secondary" data-asset-print="inspection">Print register</button><div id="assetRegister_inspection" class="records-list"></div></section>
+        <section><h4>Maintenance</h4><button type="button" class="secondary" data-asset-print="maintenance">Print register</button><div id="assetRegister_maintenance" class="records-list"></div></section>
+        <section><h4>Allocation / custody</h4><button type="button" class="secondary" data-asset-print="allocation">Print register</button><div id="assetRegister_allocation" class="records-list"></div></section>
+        <section><h4>Disposal / transfer history</h4><button type="button" class="secondary" data-asset-print="disposal">Print register</button><div id="assetRegister_disposal" class="records-list"></div></section>
       </div>
     </section>
 
