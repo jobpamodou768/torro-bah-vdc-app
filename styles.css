@@ -235,3 +235,10 @@ body>*{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){
   .quick-card{transition:none}
 }
+
+/* Dedicated governance registers */
+.gov-register-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.gov-register-grid>section{min-width:0;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff}
+.gov-register-grid h4{margin:0 0 8px;font-size:14px}
+[data-gov-field][hidden]{display:none!important}
+@media(max-width:560px){.gov-register-grid{grid-template-columns:1fr}}
