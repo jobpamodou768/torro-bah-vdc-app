@@ -78,7 +78,7 @@ Use stable machine identifiers and human-readable labels:
 | `correspondence` | Correspondence & documents | incoming_correspondence, outgoing_correspondence, document_register_entry |
 | `projects` | Projects & activities | project, project_proposal, project_work_plan, project_activity, project_progress_update, project_site_inspection, project_completion_report |
 | `finance` | Basic financial records | cashbook_entry, income_receipt, expenditure_record, financial_summary |
-| `assets` | Assets & village property | asset_register_entry, inspection, maintenance_record |
+| `assets` | Assets & village property | asset_register_entry, asset_inspection, asset_maintenance_record, asset_allocation_record, asset_disposal_record |
 | `stakeholders` | Visitors & stakeholders | visitor_entry, stakeholder_contact, engagement_record |
 | `reports` | Reports | periodic_report, record_summary |
 
@@ -158,3 +158,12 @@ Do not connect this generic record store to either existing Supabase project. Bo
 4. Add membership/officer, correspondence/document, project/activity, asset, and stakeholder registers.
 5. Add reports and a tested backup/restore process.
 6. Only after review, design isolated secure multi-user storage and role enforcement.
+
+
+## 12. Assets and village property workspace
+
+The interim assets workspace maintains a local register for physical assets and village property. It includes a master asset entry and linked supporting registers for inspections, maintenance, allocation/custody, and disposal/transfer history. Each master asset receives a generated reference; each supporting record must identify an existing master asset reference and stores its stable record ID in `relatedRecordIds`. Supporting records also retain the master asset reference in their structured data for human-readable exports.
+
+The workspace captures category, source/acquisition method, ownership or title status as recorded, evidence reference, location, condition, custodian, acquisition date, serial/identifying number, inspection findings, maintenance work, next service date, allocation recipient/purpose, and disposal authority/destination where relevant. It does not determine legal ownership, authorise expenditure, or approve sale/transfer/disposal. Users should record the supporting evidence and official decision reference rather than treat an entry as proof of title or authority.
+
+All asset entries remain in the existing browser localStorage store and backup JSON. No database, authentication, finance workflow, or deployment changes are part of this workspace. The same local-only and access-control limitations in Sections 7 and 9 apply.
