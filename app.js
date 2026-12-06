@@ -206,7 +206,7 @@ function editCurrentRecord(){
  const values={recordTitle:r.recordTitle||"",reference:r.reference||"",recordDate:r.recordDate||"",preparedBy:r.preparedBy||"",details:r.details||"",actionRequired:r.actionRequired||"",relatedDocuments:r.relatedDocuments||"",status:r.status||"Submitted",templateSpecific:r.coreRecord?.data?.templateSpecific||""};
  Object.entries(values).forEach(([key,value])=>{const field=$("#"+key);if(field)field.value=value});
  $("#recordDialog").close();
- switchTab("toolkit");
+ switchTab("workspace");
  toast("Record loaded for editing. Review the fields and save to preserve its history.");
 }
 function isRestrictedLocalRecord(r){
