@@ -4,7 +4,7 @@ Status: development guidance for the interim local-only preview
 
 ## What is and is not protected
 
-- The encrypted backup is a **full local-data archive**, not a privacy-filtered export. It includes all supported registers, saved field values, privacy-classification labels, correction proposals, evidence-reference metadata, document-version metadata, local audit events and app metadata. Any names, contact details, notes or confidential narrative entered into the preview are included in the encrypted archive.
+- The encrypted backup is a **full local-data archive**, not a privacy-filtered export. It includes all supported registers, saved field values, privacy-classification labels, correction proposals, evidence-reference metadata, document-version metadata and local audit events. Finance registers are disabled and must be empty; the reserved `syncQueue` and `appMeta` registers must also be empty because this preview has no supported sync-queue or app-metadata payload format. Any names, contact details, notes or confidential narrative entered into supported registers are included in the encrypted archive.
 - Classification labels do not exclude records from backup. They are descriptive only and do not provide access control.
 - The preview screen displays register counts and export date only; it does not display record names, contact details or narrative field values. This does not mean those values are absent from the encrypted file.
 - Finance registers are locked and must remain empty. The backup validator rejects non-empty finance registers.
@@ -54,6 +54,8 @@ If a backup file is cut off, truncated or altered, AES-GCM authentication should
 ## Backup preview relationship checks
 
 The encrypted-backup preview validates the same supported cross-register relationships as restore before presenting counts. This includes officer appointments linked to members, meeting records linked to meetings, project records linked to projects, asset records linked to assets, and document versions linked to their parent documents. A broken relationship is rejected before restoration is attempted.
+
+The current relationship map is mirrored in the database restore validator and encrypted-backup preview validator. It checks document versions → documents; officer appointments → members; agenda items, attendance, minutes and resolutions → meetings; action items → meetings and/or resolutions when those links are supplied; project milestones → projects; progress updates → projects and/or activities when those links are supplied; asset movements and maintenance → assets; and engagements → stakeholders. Correction proposals must point to an eligible original register record and matching reference. Evidence references must point to an eligible target record and matching reference, and any linked document-register record must exist. Version labels must be unique within each document after trimming spaces and ignoring case. These checks validate register references only: they do not prove that a physical document exists or that evidence is genuine.
 
 ## Additional restore validation
 
