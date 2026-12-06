@@ -319,6 +319,30 @@ function saveGovernanceEntry(status){
  toast(recordStatus==="Draft"?"Governance draft saved on this device":"Governance entry saved on this device");
 }
 
+function organiseMeetingNotes(raw, agenda, authorLabel){
+ const entries=String(raw||"").split(/\\r?\\n+/).map(line=>line.trim()).filter(Boolean);
+ const paragraphs=entries.length?entries.map((line,index)=>(index+1)+". "+line).join("\\n"):"No notes have been entered yet.";
+ return "WORKING DRAFT — "+authorLabel+"\\n"+
+  "Agenda item: "+(agenda||"Not specified")+"\\n\\n"+
+  "Notes captured (formatted only; original wording retained):\\n"+paragraphs+
+  "\\n\\nSECRETARY REVIEW REQUIRED\\n"+
+  "• Confirm whether any decisions were actually reached.\\n"+
+  "• Confirm whether any formal resolution was adopted.\\n"+
+  "• Confirm action owners and deadlines from the meeting record.\\n"+
+  "• Correct names, dates and wording before preparing official minutes.\\n"+
+  "No decisions, resolutions, responsibilities or deadlines have been inferred by the app.";
+}
+function showOrganisedNotes(kind){
+ const isSecretary=kind==="minutes";
+ const prefix=isSecretary?"minute":"contrib";
+ const get=id=>$("#"+prefix+id);
+ const raw=get(isSecretary?"Discussion":"Report").value;
+ const agenda=get("AgendaItem").value.trim();
+ const output=get("OrganisedDraft");
+ output.value=organiseMeetingNotes(raw,agenda,isSecretary?"Secretary's notes":"Officer contribution");
+ output.hidden=false;
+ toast("Formatted draft prepared. Please review it against the original notes.");
+}
 function saveMeetingWorkspaceEntry(kind,status){
  const isSecretary=kind==="minutes";
  const prefix=isSecretary?"minute":"contrib";
@@ -328,16 +352,16 @@ function saveMeetingWorkspaceEntry(kind,status){
  const date=get("Date").value;
  const name=get("RecordedBy").value.trim();
  const subject=get("AgendaItem").value.trim();
- if(!meetingRef||!date||!name||!subject){toast("Complete the meeting reference, date, name and agenda item.");return}
+ const rawNotes=get(isSecretary?"Discussion":"Report").value.trim();
+ const organisedDraft=get("OrganisedDraft").value.trim();
+ if(!meetingRef||!date||!name||!subject||!rawNotes){toast("Complete the meeting reference, date, name, agenda item and notes.");return}
  const data=isSecretary?{
-  meetingReference:meetingRef,agendaItem:subject,discussion:get("Discussion").value.trim(),
-  contributions:get("Contributions").value.trim(),decisions:get("Decisions").value.trim(),
-  resolutions:get("Resolutions").value.trim(),actions:get("Actions").value.trim(),
-  otherMatters:get("OtherMatters").value.trim(),closing:get("Closing").value.trim()
+  meetingReference:meetingRef,agendaItem:subject,rawNotes,organisedDraft,
+  discussion:rawNotes,contributions:"",decisions:"",resolutions:"",actions:"",
+  otherMatters:"",closing:""
  }:{
   meetingReference:meetingRef,officerRole:get("Role").value,agendaItem:subject,
-  report:get("Report").value.trim(),observations:get("Observations").value.trim(),
-  recommendations:get("Recommendations").value.trim(),followUp:get("FollowUp").value.trim()
+  rawNotes,organisedDraft,report:rawNotes,observations:"",recommendations:"",followUp:""
  };
  const now=new Date().toISOString(), recordStatus=status||"Submitted";
  const title=isSecretary?"Secretary meeting notes — "+subject:"Officer contribution — "+subject;
@@ -346,13 +370,12 @@ function saveMeetingWorkspaceEntry(kind,status){
   template:isSecretary?"Meeting notes (working draft)":"Officer meeting contribution",
   description:isSecretary?"Working notes prepared during a VDC meeting":"Officer contribution to a VDC meeting",
   recordTitle:title,recordDate:date,preparedBy:name,reference:meetingRef,
-  details:isSecretary?data.discussion:data.report,
-  actionRequired:isSecretary?data.actions:data.followUp,relatedDocuments:"",
+  details:rawNotes,actionRequired:"",relatedDocuments:"",
   status:recordStatus,createdAt:now,updatedAt:now,
   coreRecord:{
    schemaVersion:1,vdcCode:"TORRO-BAH",module:"governance",
    recordType:isSecretary?"governance_meeting_notes":"governance_officer_contribution",
-   title,recordDate:date,summary:subject,details:isSecretary?data.discussion:data.report,
+   title,recordDate:date,summary:subject,details:rawNotes,
    workflowStatus:recordStatus.toLowerCase(),
    preparedBy:{memberId:currentUser?.id||null,displayName:name,role:isSecretary?"Secretary General":data.officerRole},
    responsibleOfficer:isSecretary?"Secretary General":data.officerRole,
@@ -366,6 +389,7 @@ function saveMeetingWorkspaceEntry(kind,status){
  records.unshift(record);persist();renderRecords();renderMeetingWorkspaceRecords();renderGovernanceMeetingReferences();
  $("#"+(isSecretary?"secretaryNotesForm":"officerContributionForm")).reset();
  get("Date").value=today();
+ get("OrganisedDraft").hidden=true;
  toast(recordStatus==="Draft"?"Meeting notes draft saved on this device":"Meeting notes saved on this device");
 }
 function renderMeetingWorkspaceRecords(){
@@ -405,8 +429,10 @@ $("#governanceForm").addEventListener("submit",e=>{e.preventDefault();saveGovern
 $("#govDraftBtn").addEventListener("click",()=>saveGovernanceEntry("Draft"));
 $("#secretaryNotesForm").addEventListener("submit",e=>{e.preventDefault();saveMeetingWorkspaceEntry("minutes","Submitted")});
 $("#secretaryNotesDraftBtn").addEventListener("click",()=>saveMeetingWorkspaceEntry("minutes","Draft"));
+$("#organiseSecretaryNotesBtn").addEventListener("click",()=>showOrganisedNotes("minutes"));
 $("#officerContributionForm").addEventListener("submit",e=>{e.preventDefault();saveMeetingWorkspaceEntry("contribution","Submitted")});
 $("#officerContributionDraftBtn").addEventListener("click",()=>saveMeetingWorkspaceEntry("contribution","Draft"));
+$("#organiseOfficerNotesBtn").addEventListener("click",()=>showOrganisedNotes("contribution"));
 $("#meetingWorkspace").addEventListener("click",e=>{const b=e.target.closest("[data-gov-open]");if(b)openRecord(b.dataset.govOpen)});
 
 document.querySelector(".gov-register-grid").addEventListener("click",e=>{
