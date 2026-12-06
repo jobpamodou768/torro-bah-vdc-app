@@ -23,10 +23,24 @@ assert.ok(validate("financialEntries", {
   entryDate: "2026-12-05", entryType: "income", description: "Test",
   amount: -1, currency: "GMD", preparedBy: "Synthetic test"
 }).some(x => x.includes("Amount must be a valid number")));
+assert.ok(validate("financialEntries", {
+  entryDate: "2026-12-05", entryType: "income", description: "Test",
+  amount: true, currency: "GMD", preparedBy: "Synthetic test"
+}).some(x => x.includes("Amount must be a valid number")));
+assert.ok(validate("financialEntries", {
+  entryDate: "2026-12-05", entryType: "income", description: "Test",
+  amount: "12.50", currency: "GMD", preparedBy: "Synthetic test"
+}).length === 0);
+assert.ok(validate("agendaItems", {
+  meetingId: "synthetic-meeting", title: "Test agenda item", itemOrder: 1.5
+}).some(x => x.includes("whole number")));
+assert.ok(validate("agendaItems", {
+  meetingId: "synthetic-meeting", title: "Test agenda item", itemOrder: true
+}).some(x => x.includes("whole number")));
 assert.deepEqual(validate("meetings", { meetingTitle: "Partial" }, true), []);
 assert.ok(validate("meetings", { ...validMeeting, meetingTitle: "   " }).some(x => x.includes("Meeting title is required")));
 assert.ok(validate("meetings", { ...validMeeting, status: "approved" }).some(x => x.includes("Unknown or protected field")));
 assert.equal(Object.hasOwn(globalThis.TBValidation.getSchema("financialEntries").fields, "status"), false);
 assert.equal(Object.hasOwn(globalThis.TBValidation.getSchema("financialEntries").fields, "workflowStatus"), true);
-assert.equal(Object.keys(globalThis.TBValidation.schemas).length, 27);
+assert.equal(Object.keys(globalThis.TBValidation.schemas).length, 29);
 console.log("Interim register schema validation tests passed.");
