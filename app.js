@@ -236,6 +236,7 @@ function editCurrentRecord(){
  if(!r){toast("The selected record could not be found.");return}
  if(r.coreRecord?.module==="governance"){editGovernanceRecord(r);return}
  if(r.coreRecord?.module==="correspondence"){editCorrespondenceRecord(r);return}
+ if(r.coreRecord?.module==="projects"){editProjectRecord(r);return}
  if(!isOfficerToolkitRecord(r)){toast("This record type needs its own workspace editing form. No changes were made.");return}
  const group=templates.find(t=>t.role===r.role);
  const index=group.items.findIndex(item=>item[0]===r.template);
@@ -265,7 +266,7 @@ function openRecord(id){
  currentRecordId=id;
  $("#dialogTitle").textContent=r.recordTitle||r.template;
  $("#dialogBody").innerHTML=recordPrintRows(r).map(item=>'<div class="detail-row"><small>'+escapeHtml(item.label)+'</small><div>'+escapeHtml(item.value||"—")+"</div></div>").join("");
- const editable=isOfficerToolkitRecord(r)||(["incoming_correspondence","outgoing_correspondence","document_register_entry"].includes(r.coreRecord?.recordType)&&!isRestrictedLocalRecord(r))||(["governance_meeting","governance_attendance","governance_minutes","governance_resolution","governance_action"].includes(r.coreRecord?.recordType));
+ const editable=isOfficerToolkitRecord(r)||(["incoming_correspondence","outgoing_correspondence","document_register_entry"].includes(r.coreRecord?.recordType)&&!isRestrictedLocalRecord(r))||(["governance_meeting","governance_attendance","governance_minutes","governance_resolution","governance_action"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="projects"&&["project","project_proposal","project_work_plan","project_activity","project_progress_update","project_site_inspection","project_completion_report"].includes(r.coreRecord?.recordType));
  $("#editRecordBtn").hidden=!editable;
  $("#editRecordBtn").textContent="Edit record";
  $("#recordDialog").showModal();
@@ -666,9 +667,14 @@ function renderProjectReferenceOptions(){
 function saveProjectEntry(status){
  const type=$("#projectRecordType").value,title=$("#projectTitle").value.trim(),date=$("#projectDate").value,preparedBy=$("#projectPreparedBy").value.trim();
  if(!title||!date||!preparedBy){toast("Complete the title, date and recorded-by fields.");return}
+ const existing=records.find(r=>r.id===currentProjectRecordId);
+ if(existing&&(existing.coreRecord?.module!=="projects"||!["project","project_proposal","project_work_plan","project_activity","project_progress_update","project_site_inspection","project_completion_report"].includes(existing.coreRecord?.recordType))){toast("This is not an editable project workspace record.");return}
  const parentRef=type==="project"?"":$("#projectParentReference").value.trim();
  if(type!=="project"&&!parentRef){toast("Select or enter the parent project reference for this record.");return}
  const parent=parentRef?records.find(r=>r.coreRecord?.module==="projects"&&r.coreRecord?.recordType==="project"&&r.reference===parentRef):null;
+ const oldParentRef=existing?.coreRecord?.data?.projectReference||"";
+ if(type!=="project"&&!parent&&!(existing&&parentRef===oldParentRef)){toast("The parent project reference was not found. Select an existing project; the previous saved relationship has not been changed.");return}
+ if(existing&&existing.coreRecord?.recordType!==({project:"project",proposal:"project_proposal",workplan:"project_work_plan",activity:"project_activity",progress:"project_progress_update",inspection:"project_site_inspection",completion:"project_completion_report"}[type])){toast("The register type cannot be changed while editing.");return}
  const ref=$("#projectReference").value.trim()||nextProjectReference(type,date);
  const data={
   projectReference:type==="project"?ref:parentRef,
@@ -695,15 +701,33 @@ function saveProjectEntry(status){
  };
  const recordStatus=status||$("#projectStatus").value,now=new Date().toISOString();
  if(records.some(r=>r.id!==currentProjectRecordId&&r.reference===ref)){toast("That reference number is already in use. Enter a different reference.");return}
- const existing=records.find(r=>r.id===currentProjectRecordId);
  const recordType={project:"project",proposal:"project_proposal",workplan:"project_work_plan",activity:"project_activity",progress:"project_progress_update",inspection:"project_site_inspection",completion:"project_completion_report"}[type];
- const record={id:currentProjectRecordId||crypto.randomUUID(),role:"Projects & Community Activities workspace",template:{project:"Project register entry",proposal:"Project proposal",workplan:"Project work plan",activity:"Community activity",progress:"Project progress update",inspection:"Project site inspection",completion:"Project completion report"}[type],description:"Dedicated project and community activity record",recordTitle:title,reference:ref,recordDate:date,preparedBy,details:data.objective||data.workCompleted||data.notes||title,actionRequired:data.nextSteps,status:recordStatus,createdAt:existing?.createdAt||now,updatedAt:now,coreRecord:{schemaVersion:1,vdcCode:"TORRO-BAH",module:"projects",recordType,title,recordDate:date,summary:data.objective||data.milestone||"",details:data.notes||data.workCompleted||data.objective||title,workflowStatus:recordStatus.toLowerCase().replace(/ /g,"_"),preparedBy:{memberId:currentUser?.id||null,displayName:preparedBy,role:"Recorded by officer"},responsibleOfficer:data.leadOfficer||null,relatedRecordIds:parent?[parent.id]:[],attachments:[],classification:"internal",data,createdAt:existing?.coreRecord?.createdAt||now,updatedAt:now,version:(Number(existing?.coreRecord?.version)||0)+1,history:[...(existing?.coreRecord?.history||[]),{event:existing?"updated":"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:"Project record saved locally"}]}}
+ const previousCore=existing?.coreRecord||null;
+ const relatedIds=type==="project"?[]:parent?[parent.id]:(existing?.coreRecord?.relatedRecordIds||[]);
+ const preservedData={...(previousCore?.data||{}),...data,projectReference:type==="project"?ref:parentRef,projectName:type==="project"?title:(parent?.recordTitle||previousCore?.data?.projectName||"")};
+ const record={id:currentProjectRecordId||crypto.randomUUID(),role:"Projects & Community Activities workspace",template:{project:"Project register entry",proposal:"Project proposal",workplan:"Project work plan",activity:"Community activity",progress:"Project progress update",inspection:"Project site inspection",completion:"Project completion report"}[type],description:existing?.description||"Dedicated project and community activity record",recordTitle:title,reference:ref,recordDate:date,preparedBy,details:data.objective||data.workCompleted||data.notes||title,actionRequired:data.nextSteps,status:recordStatus,createdAt:existing?.createdAt||now,updatedAt:now,coreRecord:{schemaVersion:previousCore?.schemaVersion||1,vdcCode:previousCore?.vdcCode||"TORRO-BAH",module:"projects",recordType,title,recordDate:date,summary:data.objective||data.milestone||"",details:data.notes||data.workCompleted||data.objective||title,workflowStatus:recordStatus.toLowerCase().replace(/ /g,"_"),preparedBy:{memberId:currentUser?.id||previousCore?.preparedBy?.memberId||null,displayName:preparedBy,role:previousCore?.preparedBy?.role||"Recorded by officer"},responsibleOfficer:data.leadOfficer||null,relatedRecordIds:relatedIds,attachments:previousCore?.attachments||[],classification:previousCore?.classification||"internal",data:preservedData,createdAt:previousCore?.createdAt||existing?.createdAt||now,updatedAt:now,version:(Number(previousCore?.version)||0)+1,history:[...(previousCore?.history||[]),{event:existing?"updated":"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:existing?"Project record updated locally":"Project record created locally"}]}}
  if(!validateCoreRecordMetadata(record.coreRecord)){toast("Project record validation failed. Nothing was saved.");return}
  const index=records.findIndex(r=>r.id===record.id);if(index>=0)records[index]={...records[index],...record};else records.unshift(record);
- persist();renderRecords();renderProjectRegisters();toast(status==="Draft"?"Project draft saved on this device":"Project record saved on this device");
- $("#projectForm").reset();$("#projectDate").value=today();currentProjectRecordId=null;renderProjectFields();
+ persist();renderRecords();renderProjectRegisters();toast(existing?"Project record updated on this device; its history and links were preserved":status==="Draft"?"Project draft saved on this device":"Project record saved on this device");
+ resetProjectForm();
 }
 let currentProjectRecordId=null;
+function resetProjectForm(){
+ currentProjectRecordId=null;$("#projectForm").reset();$("#projectDate").value=today();
+ $("#projectForm").querySelector("h3").textContent="New project / activity record";
+ $("#projectRecordType").disabled=false;$("#cancelProjectEditBtn").hidden=true;renderProjectFields();
+}
+function editProjectRecord(r){
+ const typeMap={project:"project",project_proposal:"proposal",project_work_plan:"workplan",project_activity:"activity",project_progress_update:"progress",project_site_inspection:"inspection",project_completion_report:"completion"};
+ const type=typeMap[r.coreRecord?.recordType];
+ if(r.coreRecord?.module!=="projects"||!type){toast("This project record type cannot be edited here.");return false}
+ const d=r.coreRecord?.data||{};
+ currentProjectRecordId=r.id;$("#projectRecordType").value=type;renderProjectFields();
+ const values={projectTitle:r.recordTitle||r.coreRecord?.title||"",projectDate:r.recordDate||r.coreRecord?.recordDate||"",projectReference:r.reference||"",projectParentReference:type==="project"?"":(d.projectReference||""),projectLocation:d.location||"",projectLead:d.leadOfficer||"",projectPartners:d.supportingPartners||"",projectObjective:d.objective||"",projectObjectiveProposal:d.objective||"",projectScope:d.scope||"",projectScopeWorkplan:d.scope||"",projectStartDate:d.startDate||"",projectTargetEnd:d.targetEndDate||"",projectActualEnd:d.actualEndDate||"",projectActivityDate:d.activityDate||"",projectActivityType:d.activityType||"Community work",projectMilestone:d.milestone||"",projectWorkCompleted:d.workCompleted||"",projectProgressPercent:d.progressPercent||"",projectInspectionFindings:d.inspectionFindings||"",projectCorrectiveActions:d.correctiveActions||"",projectCompletionOutcome:d.completionOutcome||"",projectLessonsLearned:d.lessonsLearned||"",projectNextSteps:d.nextSteps||"",projectStatus:r.status||"Submitted",projectPreparedBy:r.preparedBy||r.coreRecord?.preparedBy?.displayName||"",projectLeadResponsible:d.leadOfficer||d.responsibleOfficer||"",projectNotes:d.notes||""};
+ Object.entries(values).forEach(([id,value])=>{const el=$("#"+id);if(el)el.value=value});
+ $("#projectRecordType").disabled=true;$("#projectForm").querySelector("h3").textContent="Edit project / activity record";$("#cancelProjectEditBtn").hidden=false;
+ $("#recordDialog").close();switchTab("projects");toast("Project record loaded. Its type and existing project link are protected during editing.");return true;
+}
 function renderProjectRegisters(){
  const query=($("#projectSearch")?.value||"").trim().toLowerCase();
  const types={project:"project",proposal:"project_proposal",workplan:"project_work_plan",activity:"project_activity",progress:"project_progress_update",inspection:"project_site_inspection",completion:"project_completion_report"};
@@ -955,8 +979,9 @@ $("#resetReportFiltersBtn").addEventListener("click",()=>{$("#reportFrom").value
 $("#correspondenceSearch").addEventListener("input",renderCorrespondenceRegisters);
 
 $("#projectRecordType").addEventListener("change",renderProjectFields);
-$("#projectForm").addEventListener("submit",e=>{e.preventDefault();currentProjectRecordId=null;saveProjectEntry()});
-$("#projectDraftBtn").addEventListener("click",()=>{currentProjectRecordId=null;saveProjectEntry("Draft")});
+$("#projectForm").addEventListener("submit",e=>{e.preventDefault();saveProjectEntry()});
+$("#projectDraftBtn").addEventListener("click",()=>saveProjectEntry("Draft"));
+$("#cancelProjectEditBtn").addEventListener("click",()=>{resetProjectForm();toast("Editing cancelled. The saved project record was not changed.")});
 $("#projectSearch").addEventListener("input",renderProjectRegisters);
 $("#assetRecordType").addEventListener("change",renderAssetFields);
 $("#stakeholderRecordType").addEventListener("change",renderStakeholderFields);
