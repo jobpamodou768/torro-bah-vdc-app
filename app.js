@@ -225,6 +225,53 @@ function importBackup(file){
   }catch{toast("Could not read that backup file. No records were imported.")}
  };reader.readAsText(file);
 }
+function renderGovernanceFields(){
+ const type=$("#govType").value;
+ document.querySelectorAll("[data-gov-field]").forEach(el=>{el.hidden=el.dataset.govField!==type});
+}
+function saveGovernanceEntry(status){
+ const type=$("#govType").value;
+ const title=$("#govTitle").value.trim();
+ const date=$("#govDate").value;
+ const preparedBy=$("#govPreparedBy").value.trim();
+ if(!title||!date||!preparedBy){toast("Complete the title, date and recorded-by fields.");return}
+ const labels={meeting:"Meeting record",attendance:"Attendance register",minutes:"Meeting minutes",resolution:"Resolution / decision",action:"Action point"};
+ const fields=["govMeetingType","govVenue","govChair","govAttendees","govDiscussion","govDecisions","govResolutionText","govMovedBy","govSecondedBy","govResponsible","govDeadline","govActionStatus","govNotes"];
+ const data={};
+ fields.forEach(id=>{const el=$("#"+id);if(el)data[id.replace(/^gov/,"").replace(/^./,c=>c.toLowerCase())]=el.value.trim()});
+ data.meetingReference=$("#govMeetingRef").value.trim();
+ data.entryType=type;
+ const recordStatus=status||$("#govRecordStatus").value;
+ const now=new Date().toISOString();
+ const id=crypto.randomUUID();
+ const record={
+  id,role:"Secretary General",template:labels[type],description:"Dedicated VDC governance register entry",
+  recordTitle:title,recordDate:date,preparedBy,reference:data.meetingReference,
+  details:$("#govNotes").value.trim(),actionRequired:type==="action"?data.responsibleOfficer||"": "",
+  relatedDocuments:"",status:recordStatus,createdAt:now,updatedAt:now,
+  coreRecord:{
+   schemaVersion:1,vdcCode:"TORRO-BAH",module:"governance",recordType:"governance_"+type,
+   title,recordDate:date,summary:"",details:$("#govNotes").value.trim(),
+   workflowStatus:recordStatus.toLowerCase(),preparedBy:{memberId:currentUser?.id||null,displayName:preparedBy,role:"Secretary General"},
+   responsibleOfficer:data.responsible||null,relatedRecordIds:[],attachments:[],
+   classification:"internal",data,createdAt:now,updatedAt:now,version:1,
+   history:[{event:"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:"Governance register entry created locally"}]
+  }
+ };
+ if(!validateCoreRecordMetadata(record.coreRecord)){toast("Entry validation failed. Nothing was saved.");return}
+ records.unshift(record);persist();renderRecords();renderGovernanceRegisters();
+ $("#governanceForm").reset();$("#govDate").value=today();$("#govRecordStatus").value="Submitted";renderGovernanceFields();
+ toast(recordStatus==="Draft"?"Governance draft saved on this device":"Governance entry saved on this device");
+}
+function renderGovernanceRegisters(){
+ const groups={meeting:"govMeetings",attendance:"govAttendance",minutes:"govMinutes",resolution:"govResolutions",action:"govActions"};
+ Object.entries(groups).forEach(([type,id])=>{
+  const list=$("#"+id);if(!list)return;
+  const items=records.filter(r=>r.coreRecord?.module==="governance"&&r.coreRecord?.recordType==="governance_"+type);
+  list.innerHTML=items.length?items.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.recordTitle||r.template)+'</strong><small>'+escapeHtml(r.recordDate||"No date")+' • '+escapeHtml(r.status||"")+'</small></div><button type="button" data-gov-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No entries recorded yet.</p>';
+ });
+}
+
 function switchTab(tab){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===tab));
@@ -236,6 +283,10 @@ $("#recordForm").addEventListener("submit",e=>{e.preventDefault();save("Submitte
 $("#saveDraftBtn").addEventListener("click",()=>save("Draft"));
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 $("#searchRecords").addEventListener("input",renderRecords);
+$("#govType").addEventListener("change",renderGovernanceFields);
+$("#governanceForm").addEventListener("submit",e=>{e.preventDefault();saveGovernanceEntry()});
+$("#govDraftBtn").addEventListener("click",()=>saveGovernanceEntry("Draft"));
+document.querySelector(".gov-register-grid").addEventListener("click",e=>{const id=e.target.dataset.govOpen;if(id)openRecord(id)});
 $("#recordsList").addEventListener("click",e=>{const id=e.target.dataset.open;if(id)openRecord(id)});
 $("#closeDialog").addEventListener("click",()=>$("#recordDialog").close());
 $("#printRecordBtn").addEventListener("click",printRecord);
@@ -250,6 +301,7 @@ $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true});
 populateRoles();updateCounts();renderRecords();
+$("#govDate").value=today();renderGovernanceFields();renderGovernanceRegisters();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
 // SUPABASE LOGIN AND ACCOUNT ACCESS
@@ -287,6 +339,7 @@ async function openUserAccount(user) {
   records = loadRecords();
   updateCounts();
   renderRecords();
+  renderGovernanceRegisters();
 
   $("#loginScreen").hidden = true;
   $("#appShell").hidden = false;
