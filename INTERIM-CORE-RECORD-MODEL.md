@@ -76,7 +76,7 @@ Use stable machine identifiers and human-readable labels:
 | `membership` | Membership & officers | member_register_entry, officer_appointment |
 | `governance` | Meetings & governance | meeting, meeting_minutes, attendance_register, resolution, action_item |
 | `correspondence` | Correspondence & documents | incoming_correspondence, outgoing_correspondence, document_register_entry |
-| `projects` | Projects & activities | project, activity, progress_report, completion_report |
+| `projects` | Projects & activities | project, project_proposal, project_work_plan, project_activity, project_progress_update, project_site_inspection, project_completion_report |
 | `finance` | Basic financial records | cashbook_entry, income_receipt, expenditure_record, financial_summary |
 | `assets` | Assets & village property | asset_register_entry, inspection, maintenance_record |
 | `stakeholders` | Visitors & stakeholders | visitor_entry, stakeholder_contact, engagement_record |
