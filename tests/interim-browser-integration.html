@@ -600,6 +600,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       assert(preview.totalRecords === 14, "backup can be previewed again before restore, including both document versions, all audit events and correction history");
       const restored = await TBBackup.restoreEncryptedBackup(encrypted, passphrase);
       assert(restored.restoredRecords === 14, "restore record total matches the 14-record encrypted backup, including preserved legacy member, both document versions, all audit events and correction proposal");
+      assert(restored.restoredRecords === preview.totalRecords, "restored record count exactly matches the previously previewed encrypted backup total");
       const legacyMembers = await TBRecords.listRecords("members");
       assert(legacyMembers.length === 1 && legacyMembers[0].legacyRecord === true && legacyMembers[0].fullName === "Synthetic legacy member", "legacy record data is preserved and explicitly marked without inventing missing metadata");
       const restoredHistory = await TBRecords.listRecordHistory("meetings", sessionStorage.getItem("tb-browser-test-record-id") || "");
