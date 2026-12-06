@@ -44,15 +44,16 @@
   function validateRecordMetadata(storeName, record, references) {
     if (!TBValidation.getSchema(storeName)) return;
     for (const field of ["createdAt", "updatedAt"]) {
-      if (typeof record[field] !== "string" || !Number.isFinite(Date.parse(record[field]))) {
+      if (typeof record[field] !== "string" || !Number.isFinite(Date.parse(record[field])) ||
+          new Date(record[field]).toISOString() !== record[field]) {
         throw new Error("Backup record has invalid " + field + " metadata in " + storeName + ".");
       }
     }
     if (Date.parse(record.updatedAt) < Date.parse(record.createdAt)) {
       throw new Error("Backup record updatedAt precedes createdAt in " + storeName + ".");
     }
-    if (typeof record.status !== "string" || !record.status.trim() || record.status.length > 40) {
-      throw new Error("Backup record has invalid status metadata in " + storeName + ".");
+    if (record.status !== "draft") {
+      throw new Error("Backup record has an unsupported internal status in " + storeName + ".");
     }
     if (record.localOnly !== true) {
       throw new Error("Backup record has invalid localOnly metadata in " + storeName + ".");
@@ -60,14 +61,12 @@
     if (record.vdcId !== undefined && record.vdcId !== null && typeof record.vdcId !== "string") {
       throw new Error("Backup record has invalid VDC metadata in " + storeName + ".");
     }
-    if (record.reference !== undefined) {
-      const prefix = TBValidation.getSchema(storeName).referencePrefix || "REC";
-      if (typeof record.reference !== "string" || !new RegExp("^" + prefix + "-\\d{4}-\\d{6}$").test(record.reference)) {
-        throw new Error("Backup record has an invalid register reference in " + storeName + ".");
-      }
-      if (references.has(record.reference)) throw new Error("Backup contains duplicate register references in " + storeName + ".");
-      references.add(record.reference);
+    const prefix = TBValidation.getSchema(storeName).referencePrefix || "REC";
+    if (typeof record.reference !== "string" || !new RegExp("^" + prefix + "-\\d{4}-\\d{6}$").test(record.reference)) {
+      throw new Error("Backup record has a missing or invalid register reference in " + storeName + ".");
     }
+    if (references.has(record.reference)) throw new Error("Backup contains duplicate register references in " + storeName + ".");
+    references.add(record.reference);
   }
   function validateSnapshot(snapshot) {
     if (!snapshot || snapshot.format !== "torro-bah-vdc-local-backup" || snapshot.version !== 1 || !snapshot.stores) {
