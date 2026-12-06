@@ -176,3 +176,12 @@ The interim app includes four locally stored registers: stakeholder directory en
 The directory captures stakeholder category, organisation/group, contact person and role, contact phone/email (only with permission), office/location, and area of work or potential support. Visitor records capture visitor, organisation/community, purpose, VDC host, and arrival/departure times. Engagement records capture type, venue, participants, agenda, discussion outcomes and commitments actually stated. Follow-up records capture action, responsible officer/group, target date, status and outcome. The app does not infer commitments or follow-up owners from meeting notes.
 
 Contact details should be limited to what is needed for VDC work, collected with permission, and not treated as a secure shared directory. Records remain in browser localStorage and unencrypted JSON backups. No database, authentication, finance workflow, or deployment changes are included.
+
+
+## 14. Reports and record summaries workspace
+
+The interim app provides a reports workspace that filters existing standard-format records by date range, record module, and status. It summarises record counts by module and status and lists the records included in the report. Reports are derived from stored records only; the app does not estimate missing values, infer outcomes, or generate unsupported statistics. Records without standard core metadata are not included in the summary.
+
+General reports deliberately exclude the finance module and any record classified as financial or confidential. This is a conservative presentation safeguard, not a replacement for server-side role-based access controls. The finance workflow remains separate and unchanged. Reports can be printed or saved as PDF through the device/browser print function. The report workspace does not write new records or alter source records.
+
+The report filters and summaries operate on the user's current local browser record store. Results may differ between devices because general records are not synchronised. No database, authentication, financial workflow, or deployment changes are included.
