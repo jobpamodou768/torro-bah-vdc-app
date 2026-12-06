@@ -126,8 +126,8 @@ function makeCoreRecordMetadata(data, existing){
  return {
   schemaVersion:1,
   vdcCode:"TORRO-BAH",
-  module:recordModuleFor(role),
-  recordType:recordTypeFor(data.template),
+  module:previous?.module||recordModuleFor(role),
+  recordType:previous?.recordType||recordTypeFor(data.template),
   title:data.recordTitle||data.template||"Untitled record",
   recordDate:data.recordDate||null,
   summary:"",
@@ -137,8 +137,9 @@ function makeCoreRecordMetadata(data, existing){
   responsibleOfficer:null,
   relatedRecordIds:[],
   attachments:[],
-  classification:role==="Welfare Officer"?"confidential":role==="Treasurer"||role==="Auditor"?"financial":"internal",
+  classification:previous?.classification||(role==="Welfare Officer"?"confidential":role==="Treasurer"||role==="Auditor"?"financial":"internal"),
   data:{
+   ...(previous?.data||{}),
    templateSpecific:data.templateSpecific||"",
    actionRequired:data.actionRequired||"",
    relatedDocuments:data.relatedDocuments||""
@@ -161,8 +162,8 @@ function validateCoreRecordMetadata(meta){
 function formData(status){
  const data=Object.fromEntries(new FormData($("#recordForm")).entries());
  const item=selectedTemplate();
- const record={id:crypto.randomUUID(),role:$("#roleSelect").value,template:item[0],description:item[1],createdAt:new Date().toISOString(),status,...data,status:status||data.status||"Submitted"};
- const existing=records.find(r=>r.id===record.id);
+ const existing=records.find(r=>r.id===currentRecordId);
+ const record={id:currentRecordId||crypto.randomUUID(),role:$("#roleSelect").value,template:item[0],description:item[1],createdAt:existing?.createdAt||new Date().toISOString(),status,...data,status:status||data.status||"Submitted"};
  record.coreRecord=makeCoreRecordMetadata(record,existing);
  return record;
 }
@@ -178,9 +179,35 @@ function save(status){
   return;
  }
  const idx=records.findIndex(r=>r.id===data.id);
- if(idx>=0)records[idx]={...records[idx],...data,updatedAt:new Date().toISOString()};
+ const existing=idx>=0?records[idx]:null;
+ if(existing&&isRestrictedLocalRecord(existing)){toast("Restricted records cannot be edited here.");return}
+ if(existing&&existing.reference!==data.reference&&records.some(r=>r.id!==existing.id&&r.reference===data.reference&&data.reference)){toast("That reference is already used by another record.");return}
+ if(idx>=0)records[idx]={...existing,...data,createdAt:existing.createdAt,updatedAt:new Date().toISOString()};
  else records.unshift(data);
- persist();renderRecords();toast(status==="Draft"?"Draft saved on this device":"Record saved on this device");resetForm();
+ persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderCorrespondenceRegisters();renderProjectRegisters();renderAssetRegisters();renderStakeholderRegisters();renderMembershipRegisters();renderReports();
+ toast(idx>=0?"Record updated on this device with its history preserved":status==="Draft"?"Draft saved on this device":"Record saved on this device");resetForm();
+}
+function isOfficerToolkitRecord(r){
+ if(!r||isRestrictedLocalRecord(r)||!r.coreRecord)return false;
+ const allowed=new Set(["templateSpecific","actionRequired","relatedDocuments"]);
+ return Object.keys(r.coreRecord.data||{}).every(key=>allowed.has(key))&&
+  typeof r.role==="string"&&templates.some(group=>group.role===r.role&&group.items.some(item=>item[0]===r.template));
+}
+function editCurrentRecord(){
+ const r=records.find(x=>x.id===currentRecordId);
+ if(!r||!isOfficerToolkitRecord(r)){toast("This record type needs its own workspace editing form. No changes were made.");return}
+ const group=templates.find(t=>t.role===r.role);
+ const index=group.items.findIndex(item=>item[0]===r.template);
+ if(index<0){toast("The original record template could not be found.");return}
+ $("#roleSelect").value=r.role;
+ populateTemplates();
+ $("#templateSelect").value=String(index);
+ renderFields();
+ const values={recordTitle:r.recordTitle||"",reference:r.reference||"",recordDate:r.recordDate||"",preparedBy:r.preparedBy||"",details:r.details||"",actionRequired:r.actionRequired||"",relatedDocuments:r.relatedDocuments||"",status:r.status||"Submitted",templateSpecific:r.coreRecord?.data?.templateSpecific||""};
+ Object.entries(values).forEach(([key,value])=>{const field=$("#"+key);if(field)field.value=value});
+ $("#recordDialog").close();
+ switchTab("toolkit");
+ toast("Record loaded for editing. Review the fields and save to preserve its history.");
 }
 function isRestrictedLocalRecord(r){
  const classification=String(r?.coreRecord?.classification||"").toLowerCase();
@@ -196,8 +223,10 @@ function openRecord(id){
  if(isRestrictedLocalRecord(r)){toast("This financial or confidential local record is not available in the general record viewer.");return}
  currentRecordId=id;
  $("#dialogTitle").textContent=r.recordTitle||r.template;
- const skip=new Set(["id","createdAt","updatedAt","description"]);
  $("#dialogBody").innerHTML=recordPrintRows(r).map(item=>'<div class="detail-row"><small>'+escapeHtml(item.label)+'</small><div>'+escapeHtml(item.value||"—")+"</div></div>").join("");
+ const editable=isOfficerToolkitRecord(r);
+ $("#editRecordBtn").hidden=!editable;
+ $("#editRecordBtn").textContent="Edit record";
  $("#recordDialog").showModal();
 }
 function printRows(rows){
@@ -910,6 +939,7 @@ document.querySelector(".gov-register-grid").addEventListener("click",e=>{
 });
 $("#recordsList").addEventListener("click",e=>{const id=e.target.dataset.open;if(id)openRecord(id)});
 $("#closeDialog").addEventListener("click",()=>$("#recordDialog").close());
+$("#editRecordBtn").addEventListener("click",editCurrentRecord);
 $("#printRecordBtn").addEventListener("click",printRecord);
 $("#deleteRecordBtn").addEventListener("click",()=>{
  if(!currentRecordId)return;
