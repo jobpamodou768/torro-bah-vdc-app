@@ -260,6 +260,81 @@ function importBackup(file){
   }catch{toast("Could not read that backup file. No records were imported.")}
  };reader.readAsText(file);
 }
+function nextMembershipReference(kind,date){
+ const year=String(date||today()).slice(0,4),prefix=kind==="member"?"TBVDC-MBR-":"TBVDC-OFF-";
+ const nums=records.map(r=>String(r.reference||"")).filter(ref=>ref.startsWith(prefix+year+"-")).map(ref=>Number(ref.split("-").at(-1))).filter(Number.isFinite);
+ return prefix+year+"-"+String(Math.max(0,...nums)+1).padStart(3,"0");
+}
+function membershipEntries(type){
+ return records.filter(r=>r.coreRecord?.module==="membership"&&(!type||r.coreRecord?.recordType===type));
+}
+function renderMembershipMemberOptions(){
+ const select=$("#officerMemberReference");if(!select)return;
+ const current=select.value;
+ const members=membershipEntries("member_register_entry");
+ select.innerHTML='<option value="">Select a registered member</option>'+members.map(r=>'<option value="'+escapeHtml(r.reference)+'">'+escapeHtml((r.recordTitle||r.coreRecord.title)+" • "+r.reference)+'</option>').join("");
+ if(members.some(r=>r.reference===current))select.value=current;
+}
+function renderMembershipRegisters(){
+ const query=($("#membershipSearch")?.value||"").trim().toLowerCase();
+ const members=membershipEntries("member_register_entry").filter(r=>[r.recordTitle,r.reference,r.coreRecord?.data?.membershipNumber,r.coreRecord?.data?.phone,r.coreRecord?.data?.residence].join(" ").toLowerCase().includes(query));
+ const officers=membershipEntries("officer_appointment").filter(r=>[r.recordTitle,r.reference,r.coreRecord?.data?.memberReference,r.coreRecord?.data?.position,r.coreRecord?.data?.committee].join(" ").toLowerCase().includes(query));
+ $("#membershipMemberCount").textContent=String(membershipEntries("member_register_entry").length);
+ $("#membershipOfficerCount").textContent=String(membershipEntries("officer_appointment").length);
+ $("#membershipMembersList").innerHTML=members.length?members.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.recordTitle)+'</strong><small>'+escapeHtml(r.reference)+' • '+escapeHtml(r.coreRecord?.data?.memberStatus||"Status not recorded")+' • '+escapeHtml(r.coreRecord?.data?.membershipNumber||"No official membership number entered")+'</small></div><button type="button" data-membership-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No matching members. Add a member using the form above.</p>';
+ $("#membershipOfficersList").innerHTML=officers.length?officers.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.coreRecord?.data?.position||r.recordTitle)+'</strong><small>'+escapeHtml(r.coreRecord?.data?.memberName||"Member not recorded")+' • '+escapeHtml(r.coreRecord?.data?.memberReference||"No member reference")+' • '+escapeHtml(r.coreRecord?.data?.appointmentStatus||"Status not recorded")+'</small></div><button type="button" data-membership-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No officer appointments have been recorded yet.</p>';
+ renderMembershipMemberOptions();
+}
+function saveMembershipEntry(kind,status){
+ const isMember=kind==="member";
+ const date=isMember?$("#memberJoinedDate").value:$("#officerAppointedDate").value;
+ const preparedBy=isMember?$("#memberRecordedBy").value.trim():$("#officerRecordedBy").value.trim();
+ if(!date||!preparedBy){toast("Complete the date and recorded-by fields.");return}
+ let title="",reference="",data={},relatedRecordIds=[];
+ if(isMember){
+  title=$("#memberFullName").value.trim();
+  if(!title){toast("Enter the member's full name.");return}
+  reference=$("#memberRecordReference").value.trim()||nextMembershipReference("member",date);
+  data={membershipNumber:$("#memberOfficialNumber").value.trim(),memberStatus:$("#memberStatus").value,category:$("#memberCategory").value.trim(),phone:$("#memberPhone").value.trim(),email:$("#memberEmail").value.trim(),residence:$("#memberResidence").value.trim(),joinedDate:date,notes:$("#memberNotes").value.trim()};
+ }else{
+  const memberReference=$("#officerMemberReference").value;
+  const member=membershipEntries("member_register_entry").find(r=>r.reference===memberReference);
+  if(!member){toast("Select an existing member before recording an appointment.");return}
+  const position=$("#officerPosition").value.trim();
+  if(!position){toast("Enter the officer position or committee role.");return}
+  title=position+" — "+member.recordTitle;
+  reference=$("#officerRecordReference").value.trim()||nextMembershipReference("officer",date);
+  data={memberReference,memberName:member.recordTitle,position,committee:$("#officerCommittee").value.trim(),appointmentDate:date,termEndDate:$("#officerTermEnd").value,appointmentStatus:$("#officerAppointmentStatus").value,appointmentAuthority:$("#officerAuthority").value.trim(),notes:$("#officerNotes").value.trim()};
+  relatedRecordIds=[member.id];
+ }
+ if(records.some(r=>r.reference===reference)){toast("That reference is already in use. Generate a new reference or check the register.");return}
+ const now=new Date().toISOString(),recordType=isMember?"member_register_entry":"officer_appointment";
+ const record={id:crypto.randomUUID(),role:isMember?"Membership register":"Officer appointments",template:isMember?"Member register entry":"Officer appointment",description:isMember?"Local VDC membership register entry":"Local officer appointment history entry",recordTitle:title,reference,recordDate:date,preparedBy,details:isMember?data.notes:data.notes,status:status||"Submitted",createdAt:now,updatedAt:now,coreRecord:{schemaVersion:1,vdcCode:"TORRO-BAH",module:"membership",recordType,title,recordDate:date,summary:isMember?data.category:data.position,details:data.notes||title,workflowStatus:String(status||"Submitted").toLowerCase(),preparedBy:{memberId:currentUser?.id||null,displayName:preparedBy,role:isMember?"Membership register":"Officer appointments"},responsibleOfficer:isMember?null:data.memberName,relatedRecordIds,attachments:[],classification:"internal",data,createdAt:now,updatedAt:now,version:1,history:[{event:"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:isMember?"Membership entry created locally":"Officer appointment recorded locally"}]}};
+ if(!validateCoreRecordMetadata(record.coreRecord)){toast("Membership record validation failed. Nothing was saved.");return}
+ records.unshift(record);persist();renderRecords();renderMembershipRegisters();renderReports();
+ if(isMember){$("#membershipMemberForm").reset();$("#memberJoinedDate").value=today();$("#memberRecordReference").value=nextMembershipReference("member",today())}
+ else{$("#officerAppointmentForm").reset();$("#officerAppointedDate").value=today();$("#officerRecordReference").value=nextMembershipReference("officer",today())}
+ toast(status==="Draft"?"Membership draft saved on this device":"Membership record saved on this device");
+}
+function printMembershipRegister(type){
+ const rows=membershipEntries(type);
+ if(!rows.length){toast("There are no entries in this register to print.");return}
+ const items=[];
+ rows.forEach((r,i)=>{
+  const d=r.coreRecord.data||{};
+  items.push({label:(i+1)+". "+(r.recordTitle||r.coreRecord.title),value:[
+   "Reference: "+(r.reference||"—"),
+   type==="member_register_entry"?"Official membership number: "+(d.membershipNumber||"Not entered"):"Member: "+(d.memberName||"—"),
+   type==="member_register_entry"?"Membership status: "+(d.memberStatus||"—"):"Position: "+(d.position||"—"),
+   type==="member_register_entry"?"Category: "+(d.category||"—"):"Committee/group: "+(d.committee||"—"),
+   type==="member_register_entry"?"Joined: "+(d.joinedDate||"—"):"Appointment date: "+(d.appointmentDate||"—"),
+   type==="member_register_entry"?"Phone: "+(d.phone||"Not entered"):"Term end: "+(d.termEndDate||"Not recorded"),
+   "Recorded by: "+(r.preparedBy||"—")
+  ].join("\n")});
+ });
+ printRows({title:type==="member_register_entry"?"VDC Membership Register":"VDC Officer Appointment Register",items});
+}
+
 function renderGovernanceFields(){
  const type=$("#govType").value;
  document.querySelectorAll("[data-gov-field]").forEach(el=>{el.hidden=el.dataset.govField!==type});
