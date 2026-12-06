@@ -288,3 +288,6 @@ The interim app includes a separate, permission-gated membership-card workspace 
 
 
 Card issue UI safeguards: the Issue button is blocked until the selected member's private photograph has actually loaded. If the server records a card issue but QR rendering fails afterward, the interface reports that the card was issued and directs the operator to reopen card history; it does not imply that issuance failed or encourage a duplicate retry.
+
+
+Card reissue guard: issuing is disabled unless both the selected member's private photograph and the card-issue history have loaded successfully. This prevents a history retrieval failure from being mistaken for a first issue and bypassing the written reissue-reason requirement. A new member preview clears any QR left from the previously viewed card.
