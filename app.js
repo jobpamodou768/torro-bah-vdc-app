@@ -1119,7 +1119,7 @@ $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true});
 populateRoles();updateCounts();renderRecords();
-$("#govDate").value=today();$("#correspondenceDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();renderCorrespondenceFields();renderCorrespondenceRegisters();renderProjectFields();renderProjectRegisters();renderAssetRegisters();renderEnterpriseRegisters();renderMembershipRegisters();
+$("#govDate").value=today();$("#correspondenceDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();renderCorrespondenceFields();renderCorrespondenceRegisters();renderProjectFields();renderProjectRegisters();renderAssetRegisters();renderEnterpriseFields();$("#enterpriseDate").value=today();renderEnterpriseRegisters();renderMembershipRegisters();
 $("#memberJoinedDate").value=today();$("#officerAppointedDate").value=today();$("#memberRecordReference").value=nextMembershipReference("member",today());$("#officerRecordReference").value=nextMembershipReference("officer",today());
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
@@ -1164,6 +1164,8 @@ async function openUserAccount(user) {
   renderCorrespondenceRegisters();
   renderProjectRegisters();
   renderAssetRegisters();
+  renderEnterpriseFields();
+  $("#enterpriseDate").value=today();
   renderEnterpriseRegisters();
   $("#assetDate").value=today();
   renderAssetFields();
