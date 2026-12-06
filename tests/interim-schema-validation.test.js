@@ -37,6 +37,22 @@ assert.ok(validate("agendaItems", {
 assert.ok(validate("agendaItems", {
   meetingId: "synthetic-meeting", title: "Test agenda item", itemOrder: true
 }).some(x => x.includes("whole number")));
+const validProjectDates = {
+  name: "Synthetic project", startDate: "2026-01-01", targetEndDate: "2026-12-31"
+};
+assert.deepEqual(validate("projects", validProjectDates), []);
+assert.ok(validate("projects", { ...validProjectDates, targetEndDate: "2025-12-31" }).some(x => x.includes("Target end date cannot be earlier than Start date")));
+assert.ok(validate("projects", { name: "Historical project", targetEndDate: "1998-01-01" }).length === 0);
+assert.ok(validate("cashbookPeriods", {
+  periodStart: "2026-12-01", periodEnd: "2026-11-30", openingBalance: 0, preparedBy: "Synthetic"
+}).some(x => x.includes("Period end cannot be earlier than Period start")));
+assert.ok(validate("officerAppointments", {
+  memberId: "synthetic-member", position: "Test role", appointedOn: "2026-06-01", termEnd: "2026-05-31"
+}).some(x => x.includes("Term end cannot be earlier than Appointment date")));
+assert.ok(validate("correspondence", {
+  direction: "incoming", subject: "Test", correspondent: "Synthetic", correspondenceDate: "2026-12-10",
+  followUpDate: "2026-12-09", confidentiality: "internal"
+}).some(x => x.includes("Follow-up date cannot be earlier than Date")));
 assert.deepEqual(validate("meetings", { meetingTitle: "Partial" }, true), []);
 assert.ok(validate("meetings", { ...validMeeting, meetingTitle: "   " }).some(x => x.includes("Meeting title is required")));
 assert.ok(validate("meetings", { ...validMeeting, status: "approved" }).some(x => x.includes("Unknown or protected field")));
