@@ -204,6 +204,12 @@
         throw new Error("Backup record update time has no matching edit event.");
       }
     }
+    const versionKeys = new Set();
+    for (const version of snapshot.stores.documentVersions) {
+      const key = String(version.documentId) + "\\u0000" + String(version.versionLabel || "").trim().toLocaleLowerCase();
+      if (versionKeys.has(key)) throw new Error("Backup contains duplicate version labels for the same document.");
+      versionKeys.add(key);
+    }
     const correctableRegisters = new Set(TBValidation.getSchema("recordCorrections").fields.targetStore.values);
     for (const proposal of snapshot.stores.recordCorrections) {
       const original = correctableRegisters.has(proposal.targetStore)
