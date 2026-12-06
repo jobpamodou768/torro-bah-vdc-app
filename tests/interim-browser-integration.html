@@ -195,6 +195,14 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         "submitted records cannot be edited through the draft editor",
         /Only draft records can be edited/
       );
+      const cleanupStatusDb = await TBRecords.open();
+      const cleanupStatusTx = cleanupStatusDb.transaction("meetings", "readwrite");
+      cleanupStatusTx.objectStore("meetings").delete("synthetic-submitted-meeting");
+      await new Promise((resolve, reject) => {
+        cleanupStatusTx.oncomplete = resolve;
+        cleanupStatusTx.onerror = cleanupStatusTx.onabort = () => reject(cleanupStatusTx.error || new Error("Could not remove submitted-record test fixture"));
+      });
+      cleanupStatusDb.close();
 
       const audit = await TBRecords.listAuditEvents();
       assert(audit.filter(item => item.recordId === record.id).length === 2, "create and update audit events are recorded");
