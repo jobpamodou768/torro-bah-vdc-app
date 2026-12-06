@@ -93,6 +93,7 @@ The common lifecycle is:
 - `under_review`: awaiting an authorised review;
 - `approved`: approved by the designated authority, where approval is required;
 - `rejected`: rejected with a recorded reason, where review applies;
+- `in_progress`: work is actively being implemented; use only for project/activity records that need this additional operational status;
 - `completed`: work or follow-up is complete;
 - `closed`: administratively closed;
 - `archived`: retained as a historical record.
