@@ -291,6 +291,8 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       const encrypted = await TBBackup.createEncryptedBackup(passphrase);
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
       assert(preview.identityVerified === true && preview.vdcName === "Torro Bah VDC", "encrypted backup preview confirms the embedded Torro Bah VDC identity");
+      assert(TBRecords.stores.length === 32 && TBRecords.stores.every(name => Object.prototype.hasOwnProperty.call(preview.counts, name)), "encrypted backup preview accounts for all 32 registers, including empty protected registers");
+      assert(["financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods","syncQueue","appMeta"].every(name => preview.counts[name] === 0), "finance and reserved registers remain empty in this interim backup");
       assert(/^torro-bah-vdc-local-backup$/.test((await TBRecords.exportSnapshot()).format), "backup snapshot format remains stable for backup log and recovery compatibility");
       assert(preview.totalRecords === 14 && preview.counts.members === 1 && preview.counts.meetings === 1 && preview.counts.documents === 1 && preview.counts.documentVersions === 2 && preview.counts.auditEvents === 7 && preview.counts.recordCorrections === 1 && preview.counts.evidenceLinks === 1, "encrypted backup preview includes the linked correction proposal");
       assert(!encrypted.includes("SYNTHETIC BROWSER TEST") && !encrypted.includes("Synthetic edit passed") && !encrypted.includes("No actual file supplied"), "encrypted backup envelope does not expose synthetic record titles or narrative fields as plaintext");
@@ -605,6 +607,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       const restored = await TBBackup.restoreEncryptedBackup(encrypted, passphrase);
       assert(restored.restoredRecords === 14, "restore record total matches the 14-record encrypted backup, including preserved legacy member, both document versions, all audit events and correction proposal");
       assert(restored.restoredRecords === preview.totalRecords, "restored record count exactly matches the previously previewed encrypted backup total");
+      assert(restored.restoredStores === 32, "restore accounts for all 32 registers, including empty protected registers");
       const legacyMembers = await TBRecords.listRecords("members");
       assert(legacyMembers.length === 1 && legacyMembers[0].legacyRecord === true && legacyMembers[0].fullName === "Synthetic legacy member", "legacy record data is preserved and explicitly marked without inventing missing metadata");
       const restoredHistory = await TBRecords.listRecordHistory("meetings", sessionStorage.getItem("tb-browser-test-record-id") || "");
