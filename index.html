@@ -76,6 +76,7 @@
       <button class="tab active" data-tab="dashboard">Dashboard</button>
       <button class="tab" data-tab="approvals" id="approvalsTab" hidden>Account approvals</button>
       <button class="tab" data-tab="finance" id="financeTab" hidden>Finance</button>
+      <button class="tab" data-tab="governance">Meetings & governance</button>
       <button class="tab" data-tab="workspace">Officer toolkit</button>
       <button class="tab" data-tab="records">Saved records</button>
       <button class="tab" data-tab="about">About & backup</button>
@@ -187,6 +188,55 @@
 
       <h3>VDC payment request register</h3>
       <div id="financeRequestsList" class="records-list"></div>
+    </section>
+
+    <section id="governance" class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">VDC GOVERNANCE RECORDS</p><h2>Meetings & governance registers</h2></div>
+      </div>
+      <p class="notice">Create separate entries for meetings, attendance, minutes, resolutions and action points. Entries are saved only in this signed-in browser profile on this device. This prototype does not yet provide role-based access or secure multi-user sharing.</p>
+      <form id="governanceForm" class="record-form">
+        <h3>New governance entry</h3>
+        <div class="form-grid">
+          <div class="field full"><label for="govType">Register type *</label>
+            <select id="govType" required>
+              <option value="meeting">Meeting record</option>
+              <option value="attendance">Attendance register</option>
+              <option value="minutes">Meeting minutes</option>
+              <option value="resolution">Resolution / decision</option>
+              <option value="action">Action point</option>
+            </select>
+          </div>
+          <div class="field full"><label for="govTitle">Title / subject *</label><input id="govTitle" required maxlength="180"></div>
+          <div class="field"><label for="govDate">Date *</label><input id="govDate" type="date" required></div>
+          <div class="field"><label for="govMeetingRef">Meeting reference (if applicable)</label><input id="govMeetingRef" maxlength="100" placeholder="e.g. TBVDC-MTG-2026-001"></div>
+          <div class="field" data-gov-field="meeting"><label for="govMeetingType">Meeting type</label><select id="govMeetingType"><option>General VDC meeting</option><option>Executive Committee meeting</option><option>Committee meeting</option><option>Community consultation</option><option>Other</option></select></div>
+          <div class="field" data-gov-field="meeting"><label for="govVenue">Venue</label><input id="govVenue" maxlength="180"></div>
+          <div class="field" data-gov-field="meeting"><label for="govChair">Chair / presiding officer</label><input id="govChair" maxlength="140"></div>
+          <div class="field" data-gov-field="attendance"><label for="govAttendees">Attendance details</label><textarea id="govAttendees" placeholder="Record names or member references and attendance status."></textarea></div>
+          <div class="field" data-gov-field="minutes"><label for="govDiscussion">Discussion summary</label><textarea id="govDiscussion"></textarea></div>
+          <div class="field" data-gov-field="minutes"><label for="govDecisions">Decisions made</label><textarea id="govDecisions"></textarea></div>
+          <div class="field" data-gov-field="resolution"><label for="govResolutionText">Resolution / decision text</label><textarea id="govResolutionText"></textarea></div>
+          <div class="field" data-gov-field="resolution"><label for="govMovedBy">Moved / proposed by</label><input id="govMovedBy" maxlength="140"></div>
+          <div class="field" data-gov-field="resolution"><label for="govSecondedBy">Seconded by (if applicable)</label><input id="govSecondedBy" maxlength="140"></div>
+          <div class="field" data-gov-field="action"><label for="govResponsible">Responsible officer / group</label><input id="govResponsible" maxlength="140"></div>
+          <div class="field" data-gov-field="action"><label for="govDeadline">Target completion date</label><input id="govDeadline" type="date"></div>
+          <div class="field" data-gov-field="action"><label for="govActionStatus">Action status</label><select id="govActionStatus"><option>Not started</option><option>In progress</option><option>Completed</option><option>On hold</option><option>Referred</option></select></div>
+          <div class="field full"><label for="govNotes">Additional notes / follow-up</label><textarea id="govNotes"></textarea></div>
+          <div class="field"><label for="govPreparedBy">Prepared / recorded by *</label><input id="govPreparedBy" required maxlength="140"></div>
+          <div class="field"><label for="govRecordStatus">Record status</label><select id="govRecordStatus"><option>Draft</option><option>Submitted</option><option>Completed</option><option>Closed</option></select></div>
+        </div>
+        <div class="form-actions"><button type="button" id="govDraftBtn" class="secondary">Save draft</button><button type="submit" class="primary">Save governance entry</button></div>
+        <p class="hint">A resolution is recorded as a documented decision; saving it here does not itself constitute VDC approval. Use the meeting minutes and the VDC's adopted procedures as the authoritative record.</p>
+      </form>
+      <h3>Governance registers</h3>
+      <div class="gov-register-grid">
+        <section><h4>Meetings</h4><div id="govMeetings" class="records-list"></div></section>
+        <section><h4>Attendance</h4><div id="govAttendance" class="records-list"></div></section>
+        <section><h4>Minutes</h4><div id="govMinutes" class="records-list"></div></section>
+        <section><h4>Resolutions & decisions</h4><div id="govResolutions" class="records-list"></div></section>
+        <section><h4>Action tracking</h4><div id="govActions" class="records-list"></div></section>
+      </div>
     </section>
 
     <section id="workspace" class="panel">
