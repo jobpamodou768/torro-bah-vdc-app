@@ -72,6 +72,7 @@ let currentVdcId = null;
 let currentMemberFullName = "";
 let currentRoleCodes = new Set();
 let signedInPhotoRequest = 0;
+let canIssueMembershipCards=false,membershipCardMembers=[],membershipCardAppointments=[],selectedCardMemberId=null,selectedCardIssueCount=0;
 
 function loadRecords(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return []}}
 function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));updateCounts()}
@@ -1176,6 +1177,7 @@ async function openUserAccount(user) {
   $("#appShell").hidden = false;
   $("#signOutBtn").hidden = false;
   await initializeUserContext(user);
+  await initializeMembershipCardPanel();
   await initializeApprovalPanel(user);
   await initializeFinancePanel();
 }
@@ -1215,6 +1217,50 @@ async function initializeUserContext(user) {
  const {data:roleRows,error:roleError}=await supabaseClient.rpc("get_my_vdc_role_codes",{target_vdc_id:currentVdcId});
  currentRoleCodes=new Set(!roleError&&Array.isArray(roleRows)?roleRows.map(row=>row.role_code).filter(Boolean):[]);
  renderSignedInIdentity();
+}
+
+
+async function initializeMembershipCardPanel(){
+ const section=$("#membershipCardsSection"),message=$("#membershipCardsMessage");if(!section||!message)return;section.hidden=true;canIssueMembershipCards=false;
+ if(!currentVdcId){message.textContent="Your VDC could not be identified.";return}
+ const {data:permissions,error}=await supabaseClient.rpc("get_my_vdc_permissions",{target_vdc_id:currentVdcId});
+ if(error){message.textContent="Membership card permissions could not be checked.";return}
+ const granted=new Set((permissions||[]).map(x=>x.permission_code));if(!granted.has("issue_membership_cards")){message.textContent="This account does not have permission to issue or view membership cards.";return}
+ canIssueMembershipCards=true;section.hidden=false;message.textContent="Loading approved members...";
+ const {data:members,error:memberError}=await supabaseClient.from("members").select("id,full_name,membership_id,status,photo_path").eq("vdc_id",currentVdcId).eq("status","approved").order("membership_id");
+ if(memberError){message.textContent="Approved members could not be loaded.";return}membershipCardMembers=members||[];
+ const {data:appointments,error:appointmentError}=await supabaseClient.from("vdc_officer_appointments").select("member_id,start_date,end_date,status,record_scope,roles(role_name),vdc_custom_positions(position_name)").eq("vdc_id",currentVdcId);
+ membershipCardAppointments=!appointmentError&&Array.isArray(appointments)?appointments:[];renderMembershipCardList();
+ message.textContent=membershipCardMembers.length?"Only approved members are listed. A photograph and membership number are required.":"No approved members are available.";
+}
+function getMemberCardPosition(memberId){const d=today(),x=membershipCardAppointments.find(a=>a.member_id===memberId&&a.record_scope==="official"&&a.status==="approved"&&(!a.start_date||a.start_date<=d)&&(!a.end_date||a.end_date>=d));return x?.roles?.role_name||x?.vdc_custom_positions?.position_name||"VDC Member"}
+function renderMembershipCardList(){const list=$("#membershipCardsList");if(!list)return;const rows=membershipCardMembers.filter(m=>m.status==="approved");list.innerHTML=rows.length?rows.map(m=>{const ready=!!m.photo_path&&!!m.membership_id;return '<article class="record-card membership-card-choice"><div><strong>'+escapeHtml(m.full_name)+'</strong><small>'+escapeHtml(m.membership_id||"Membership number missing")+' • Approved</small><span class="membership-card-meta">'+(m.photo_path?"Photograph recorded":"Photograph required")+'</span></div><button type="button" class="secondary" data-preview-membership-card="'+escapeHtml(m.id)+'" '+(ready?"":"disabled")+'>'+(ready?"Preview card":"Not ready")+'</button></article>'}).join(""):'<p class="hint">No approved members are available.</p>'}
+async function previewMembershipCard(id){
+ if(!canIssueMembershipCards)return;const m=membershipCardMembers.find(x=>x.id===id);if(!m||m.status!=="approved"||!m.membership_id||!m.photo_path)return;
+ selectedCardMemberId=id;selectedCardIssueCount=0;$("#membershipCardPreview").hidden=false;$("#printMembershipCardBtn").hidden=true;$("#issueMembershipCardBtn").hidden=false;$("#membershipCardIssueReason").closest(".field").hidden=false;$("#membershipCardIssueReason").value="";
+ $("#cardVdcName").textContent="TORRO BAH VILLAGE DEVELOPMENT COMMITTEE";$("#cardVdcLocation").textContent="LOWER BADDIB DISTRICT • NORTH BANK REGION • THE GAMBIA";$("#cardMemberName").textContent=m.full_name;$("#cardMemberNumber").textContent=m.membership_id;$("#cardMemberPosition").textContent=getMemberCardPosition(id);$("#cardMemberStatus").textContent="APPROVED MEMBER";$("#cardSerialFront").textContent="PREVIEW — NOT ISSUED";$("#cardSerialBack").textContent="To be assigned";$("#cardIssueDate").textContent="After issue";$("#cardExpiry").textContent="Not set";$("#cardSampleWatermark").hidden=false;
+ const photo=await supabaseClient.storage.from("vdc-member-photos").createSignedUrl(m.photo_path,600);if(photo.error||!photo.data?.signedUrl){$("#membershipCardsMessage").textContent="The private member photograph could not be loaded. No card was issued.";return}$("#cardMemberPhoto").src=photo.data.signedUrl;
+ const history=await supabaseClient.rpc("get_vdc_membership_card_history",{target_member_id:id});if(history.error){$("#membershipCardHistory").textContent="Card history could not be loaded.";return}const rows=history.data||[];selectedCardIssueCount=rows.length;renderMembershipCardHistory(rows);$("#membershipCardsMessage").textContent=rows.some(x=>x.card_status==="active")?"An active card exists. A written reason is required for reissue.":"Preview only. The card is not valid until issued.";
+}
+function renderMembershipCardHistory(rows){const box=$("#membershipCardHistory");box.replaceChildren();if(!rows.length){const p=document.createElement("p");p.className="hint";p.textContent="No card has been issued yet.";box.append(p);return}rows.forEach(x=>{const a=document.createElement("article");a.className="record-card membership-card-history-item";const d=document.createElement("div");d.className="membership-card-history-details";const s=document.createElement("strong");s.textContent=x.card_serial||"Card serial unavailable";const m=document.createElement("small");m.textContent=String(x.card_status||"").toUpperCase()+" • "+(x.issued_at?new Date(x.issued_at).toLocaleString():"Issue date unavailable");const p=document.createElement("p");p.className="hint";p.textContent=x.issue_reason||"No reason recorded";d.append(s,m,p);const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent="View issued card";b.dataset.viewIssuedCard=String(x.issue_id||x.id||"");b.disabled=!b.dataset.viewIssuedCard;a.append(d,b);box.append(a)})}
+async function issueMembershipCard(){
+ const m=membershipCardMembers.find(x=>x.id===selectedCardMemberId),reason=$("#membershipCardIssueReason").value.trim(),msg=$("#membershipCardsMessage"),btn=$("#issueMembershipCardBtn");
+ if(!canIssueMembershipCards||!m||m.status!=="approved"||!m.membership_id||!m.photo_path){msg.textContent="The selected member is not eligible or card issuance is not authorised. No card was issued.";return}
+ if(typeof QRCode==="undefined"){msg.textContent="QR generator unavailable. No card was issued.";return}if(selectedCardIssueCount>0&&!reason){msg.textContent="Enter a reason before reissuing this card.";$("#membershipCardIssueReason").focus();return}
+ if(!window.confirm("Issue an official VDC membership card for "+m.full_name+" ("+m.membership_id+")? "+(reason?"Reissue reason: "+reason:"This is the first recorded issue.")))return;
+ btn.disabled=true;msg.textContent="Recording card in the official register...";
+ try{const result=await supabaseClient.rpc("issue_vdc_membership_card",{target_member_id:m.id,issue_reason:reason||null});if(result.error)throw result.error;const issued=Array.isArray(result.data)?result.data[0]:result.data;if(!issued?.verification_token)throw new Error("The card register did not return verification details.");$("#cardSerialFront").textContent=issued.card_serial;$("#cardSerialBack").textContent=issued.card_serial;$("#cardIssueDate").textContent=new Date(issued.issued_at).toLocaleDateString();$("#cardExpiry").textContent="No expiry policy set";$("#cardSampleWatermark").hidden=true;const url=new URL("index.html",window.location.href);url.searchParams.set("verify-card",issued.verification_token);await QRCode.toCanvas($("#membershipCardQrCanvas"),url.toString(),{width:132,margin:1,errorCorrectionLevel:"M"});$("#cardQrCaption").textContent="Scan to verify membership";$("#printMembershipCardBtn").hidden=false;msg.textContent="Card issued and recorded successfully. You can print it or save it as PDF.";await refreshMembershipCardHistory(m.id)}catch(error){msg.textContent="Card could not be issued: "+(error?.message||String(error))+". Check card history before retrying."}finally{btn.disabled=false}
+}
+async function refreshMembershipCardHistory(id){const r=await supabaseClient.rpc("get_vdc_membership_card_history",{target_member_id:id});if(!r.error){const rows=r.data||[];selectedCardIssueCount=rows.length;renderMembershipCardHistory(rows)}}
+async function viewIssuedMembershipCard(id){
+ const msg=$("#membershipCardsMessage");msg.textContent="Loading issued card...";
+ try{const r=await supabaseClient.rpc("get_vdc_membership_card_details",{target_issue_id:id});if(r.error)throw r.error;const card=Array.isArray(r.data)?r.data[0]:r.data;if(!card)throw new Error("Issued card not found.");const p=await supabaseClient.storage.from("vdc-member-photos").createSignedUrl(card.member_photo_path,600);if(p.error||!p.data?.signedUrl)throw new Error("Private member photograph unavailable.");
+ $("#membershipCardPreview").hidden=false;$("#cardVdcName").textContent=card.vdc_name||"TORRO BAH VILLAGE DEVELOPMENT COMMITTEE";$("#cardVdcLocation").textContent=[card.vdc_district,card.vdc_region,card.vdc_country].filter(Boolean).join(" • ").toUpperCase();$("#cardMemberName").textContent=card.member_name;$("#cardMemberNumber").textContent=card.membership_number;$("#cardMemberPosition").textContent=getMemberCardPosition(card.member_id);$("#cardMemberStatus").textContent=String(card.member_status||"").toUpperCase()+" MEMBER";$("#cardMemberPhoto").src=p.data.signedUrl;$("#cardSerialFront").textContent=card.card_serial;$("#cardSerialBack").textContent=card.card_serial;$("#cardIssueDate").textContent=new Date(card.issued_at).toLocaleDateString();$("#cardExpiry").textContent="No expiry policy set";$("#cardSampleWatermark").hidden=true;$("#membershipCardIssueReason").closest(".field").hidden=true;$("#issueMembershipCardBtn").hidden=true;$("#printMembershipCardBtn").hidden=false;const url=new URL("index.html",window.location.href);url.searchParams.set("verify-card",card.verification_token);await QRCode.toCanvas($("#membershipCardQrCanvas"),url.toString(),{width:132,margin:1,errorCorrectionLevel:"M"});$("#cardQrCaption").textContent=card.card_status==="active"?"Scan to verify membership":"Card status: "+String(card.card_status||"unknown");msg.textContent="Issued card loaded. You can print or save it as PDF."}catch(error){msg.textContent="Issued card could not be displayed: "+(error?.message||String(error))}
+}
+function printMembershipCard(){document.body.classList.add("printing-membership-card");window.addEventListener("afterprint",()=>document.body.classList.remove("printing-membership-card"),{once:true});window.print()}
+async function verifyPublicMembershipCard(token){
+ $("#publicCardVerification").hidden=false;$("#loginScreen").hidden=true;$("#appShell").hidden=true;const box=$("#publicCardVerificationResult");box.textContent="Checking card...";
+ try{const r=await supabaseClient.rpc("verify_vdc_membership_card",{card_token:token});if(r.error)throw r.error;const x=Array.isArray(r.data)?r.data[0]:r.data;if(!x){box.innerHTML='<p class="membership-verification-invalid">CARD NOT FOUND</p><p>This verification code is not recognised. Contact the VDC for confirmation.</p>';return}const valid=x.verification_status==="VALID";box.innerHTML='<p class="'+(valid?"membership-verification-valid":"membership-verification-invalid")+'">'+(valid?"VALID MEMBERSHIP CARD":"CARD NOT VALID")+'</p><dl class="public-verification-details"><dt>VDC</dt><dd>'+escapeHtml(x.vdc_name)+'</dd><dt>Member</dt><dd>'+escapeHtml(x.member_name)+'</dd><dt>Membership number</dt><dd>'+escapeHtml(x.membership_number)+'</dd><dt>Membership status</dt><dd>'+escapeHtml(x.membership_status)+'</dd><dt>Card serial</dt><dd>'+escapeHtml(x.card_serial)+'</dd><dt>Issued</dt><dd>'+escapeHtml(new Date(x.issued_at).toLocaleDateString())+'</dd></dl>'}catch(error){box.textContent="Verification could not be completed. Please try again later."}
 }
 
 async function initializeApprovalPanel(user) {
@@ -1661,6 +1707,8 @@ $("#signOutBtn").addEventListener("click", async () => {
 });
 
 async function restoreLoginSession() {
+  const cardToken=new URLSearchParams(window.location.search).get("verify-card");
+  if(cardToken){await verifyPublicMembershipCard(cardToken);return;}
   const { data, error } = await supabaseClient.auth.getSession();
 
   if (error) {
@@ -1702,6 +1750,10 @@ $("#forgotPasswordLink").addEventListener("click", async event => {
 
   showLoginMessage("Password reset instructions have been sent to your email.");
 });
+$("#membershipCardsSection").addEventListener("click",e=>{const p=e.target.closest("[data-preview-membership-card]");if(p)previewMembershipCard(p.dataset.previewMembershipCard);const v=e.target.closest("[data-view-issued-card]");if(v)viewIssuedMembershipCard(v.dataset.viewIssuedCard)});
+$("#issueMembershipCardBtn").addEventListener("click",issueMembershipCard);
+$("#printMembershipCardBtn").addEventListener("click",printMembershipCard);
+
 $("#resetPasswordForm").addEventListener("submit", async event => {
   event.preventDefault();
 
