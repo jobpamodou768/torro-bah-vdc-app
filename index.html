@@ -243,13 +243,8 @@
                 <div class="field"><label for="minuteDate">Meeting date *</label><input id="minuteDate" type="date" required></div>
                 <div class="field"><label for="minuteRecordedBy">Minute-taker *</label><input id="minuteRecordedBy" required maxlength="140" placeholder="Name of Secretary / minute-taker"></div>
                 <div class="field full"><label for="minuteAgendaItem">Agenda item / subject *</label><input id="minuteAgendaItem" required maxlength="180"></div>
-                <div class="field full"><label for="minuteDiscussion">Discussion and proceedings</label><textarea id="minuteDiscussion" placeholder="Summarise the discussion accurately."></textarea></div>
-                <div class="field full"><label for="minuteContributions">Important contributions / reports</label><textarea id="minuteContributions" placeholder="Note relevant contributions and who made them."></textarea></div>
-                <div class="field full"><label for="minuteDecisions">Decisions reached</label><textarea id="minuteDecisions"></textarea></div>
-                <div class="field full"><label for="minuteResolutions">Formal resolutions adopted</label><textarea id="minuteResolutions"></textarea></div>
-                <div class="field full"><label for="minuteActions">Actions, responsible persons and deadlines</label><textarea id="minuteActions"></textarea></div>
-                <div class="field full"><label for="minuteOtherMatters">Other matters</label><textarea id="minuteOtherMatters"></textarea></div>
-                <div class="field full"><label for="minuteClosing">Closing remarks / adjournment</label><textarea id="minuteClosing"></textarea></div>
+                <div class="field full"><label for="minuteDiscussion">Quick meeting notes *</label><textarea id="minuteDiscussion" rows="9" required placeholder="Write naturally in short phrases or sentences as the meeting progresses. You do not need to organise them. Keep one point per line where convenient."></textarea></div>
+                <div class="field full"><button type="button" id="organiseSecretaryNotesBtn" class="secondary">Organise notes into a draft</button><p class="hint">This free, built-in organiser formats your original notes into a review draft. It does not interpret or invent decisions, resolutions, names or deadlines.</p><label for="minuteOrganisedDraft">Suggested structured draft — verify before use</label><textarea id="minuteOrganisedDraft" rows="9" hidden placeholder="Your formatted draft will appear here. The original notes remain unchanged."></textarea></div>
               </div>
               <div class="form-actions"><button type="button" id="secretaryNotesDraftBtn" class="secondary">Save notes draft</button><button type="submit" class="primary">Save meeting notes</button></div>
             </form>
@@ -265,10 +260,8 @@
                 <div class="field"><label for="contribRecordedBy">Officer's name *</label><input id="contribRecordedBy" required maxlength="140"></div>
                 <div class="field full"><label for="contribRole">Officer role / committee *</label><select id="contribRole" required><option value="">Select role</option><option>Chairperson</option><option>Vice Chairperson</option><option>Assistant Secretary</option><option>Treasurer</option><option>Assistant Treasurer</option><option>Auditor</option><option>Project Officer</option><option>Procurement Officer</option><option>Mobilisation Officer</option><option>Welfare Officer</option><option>PRO</option><option>Assistant PRO</option><option>Committee representative</option><option>Other VDC officer</option></select></div>
                 <div class="field full"><label for="contribAgendaItem">Agenda item / subject *</label><input id="contribAgendaItem" required maxlength="180"></div>
-                <div class="field full"><label for="contribReport">Report / information presented</label><textarea id="contribReport"></textarea></div>
-                <div class="field full"><label for="contribObservations">Observations / challenges</label><textarea id="contribObservations"></textarea></div>
-                <div class="field full"><label for="contribRecommendations">Recommendations / proposals</label><textarea id="contribRecommendations"></textarea></div>
-                <div class="field full"><label for="contribFollowUp">Follow-up requested / action required</label><textarea id="contribFollowUp"></textarea></div>
+                <div class="field full"><label for="contribReport">Quick contribution notes *</label><textarea id="contribReport" rows="9" required placeholder="Write your report, observations, suggestions or concerns in simple phrases or sentences. You do not need to use formal headings."></textarea></div>
+                <div class="field full"><button type="button" id="organiseOfficerNotesBtn" class="secondary">Organise contribution into a draft</button><p class="hint">The organiser only formats what you wrote. It does not turn suggestions into decisions or assign actions.</p><label for="contribOrganisedDraft">Suggested structured draft — verify before use</label><textarea id="contribOrganisedDraft" rows="9" hidden placeholder="Your formatted draft will appear here. The original notes remain unchanged."></textarea></div>
               </div>
               <div class="form-actions"><button type="button" id="officerContributionDraftBtn" class="secondary">Save contribution draft</button><button type="submit" class="primary">Submit contribution</button></div>
             </form>
