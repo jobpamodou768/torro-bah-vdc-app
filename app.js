@@ -1220,7 +1220,19 @@ async function initializeUserContext(user) {
 }
 
 
+
+function resetMembershipCardWorkspace(){
+ selectedCardMemberId=null;selectedCardIssueCount=0;selectedCardPhotoReady=false;selectedCardHistoryLoaded=false;
+ const preview=$("#membershipCardPreview"),photo=$("#cardMemberPhoto"),canvas=$("#membershipCardQrCanvas"),history=$("#membershipCardHistory");
+ if(preview)preview.hidden=true;if(photo){photo.removeAttribute("src");photo.hidden=false}
+ if(canvas)canvas.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);
+ if(history)history.replaceChildren();
+ if($("#issueMembershipCardBtn"))$("#issueMembershipCardBtn").hidden=true;
+ if($("#printMembershipCardBtn"))$("#printMembershipCardBtn").hidden=true;
+}
+
 async function initializeMembershipCardPanel(){
+ resetMembershipCardWorkspace();
  const section=$("#membershipCardsSection"),message=$("#membershipCardsMessage");if(!section||!message)return;section.hidden=true;canIssueMembershipCards=false;
  if(!currentVdcId){message.textContent="Your VDC could not be identified.";return}
  const {data:permissions,error}=await supabaseClient.rpc("get_my_vdc_permissions",{target_vdc_id:currentVdcId});
@@ -1698,7 +1710,7 @@ $("#signOutBtn").addEventListener("click", async () => {
   }
 
   records = [];
-  currentMemberFullName="";currentRoleCodes=new Set();currentVdcId=null;resetSignedInPhoto();renderSignedInIdentity();
+  currentMemberFullName="";currentRoleCodes=new Set();currentVdcId=null;resetSignedInPhoto();renderSignedInIdentity();resetMembershipCardWorkspace();
   $("#appShell").hidden = true;
   $("#loginScreen").hidden = false;
   $("#signOutBtn").hidden = true;
