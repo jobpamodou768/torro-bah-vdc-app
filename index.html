@@ -81,6 +81,7 @@
       <button class="tab" data-tab="projects">Projects & activities</button>
       <button class="tab" data-tab="assets">Assets & property</button>
       <button class="tab" data-tab="stakeholders">Visitors & stakeholders</button>
+      <button class="tab" data-tab="reports">Reports & summaries</button>
       <button class="tab" data-tab="workspace">Officer toolkit</button>
       <button class="tab" data-tab="records">Saved records</button>
       <button class="tab" data-tab="about">About & backup</button>
@@ -513,6 +514,29 @@
         <section><h4>Engagements / consultations</h4><button type="button" class="secondary" data-stakeholder-print="engagement">Print register</button><div id="stakeholderRegister_engagement" class="records-list"></div></section>
         <section><h4>Follow-up actions</h4><button type="button" class="secondary" data-stakeholder-print="followup">Print register</button><div id="stakeholderRegister_followup" class="records-list"></div></section>
       </div>
+    </section>
+
+    <section id="reports" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">VDC RECORD OVERVIEW</p><h2>Reports & record summaries</h2></div></div>
+      <p class="notice">Build a summary from records already saved in this app. Reports do not create or estimate missing information. General reports exclude financial and confidential records. Records without standard record metadata are not included.</p>
+      <div class="form-grid report-filter-grid">
+        <div class="field"><label for="reportFrom">From date</label><input id="reportFrom" type="date"></div>
+        <div class="field"><label for="reportTo">To date</label><input id="reportTo" type="date"></div>
+        <div class="field"><label for="reportModule">Record area</label><select id="reportModule"><option value="all">All reportable areas</option><option value="membership">Membership & officers</option><option value="governance">Meetings & governance</option><option value="correspondence">Correspondence & documents</option><option value="projects">Projects & activities</option><option value="assets">Assets & property</option><option value="stakeholders">Visitors & stakeholders</option></select></div>
+        <div class="field"><label for="reportStatus">Record status</label><select id="reportStatus"><option value="all">All statuses</option><option value="draft">Draft</option><option value="submitted">Submitted</option><option value="under review">Under review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="in progress">In progress</option><option value="completed">Completed</option><option value="closed">Closed</option><option value="archived">Archived</option></select></div>
+      </div>
+      <div class="button-row"><button type="button" class="primary" id="printReportsBtn">Print / Save report as PDF</button><button type="button" class="secondary" id="resetReportFiltersBtn">Clear filters</button></div>
+      <p class="hint">Reporting period: <strong id="reportRangeLabel">Start not set to End not set</strong></p>
+      <div class="report-stat-grid">
+        <div class="stat"><span id="reportTotal">0</span><small>Matching records</small></div>
+        <div class="stat"><span id="reportModules">0</span><small>Areas represented</small></div>
+        <div class="stat"><span id="reportStatuses">0</span><small>Statuses represented</small></div>
+      </div>
+      <div class="report-breakdown-grid">
+        <section><h3>Records by area</h3><div id="reportModuleBreakdown"></div></section>
+        <section><h3>Records by status</h3><div id="reportStatusBreakdown"></div></section>
+      </div>
+      <h3>Included records</h3><div id="reportResults" class="records-list"><p class="hint">Reports will appear after sign-in.</p></div>
     </section>
 
     <section id="workspace" class="panel">
