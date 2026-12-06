@@ -465,7 +465,7 @@ function nextProjectReference(kind,date){
 function renderProjectFields(){
  const type=$("#projectRecordType").value;
  document.querySelectorAll("[data-project-field]").forEach(el=>{
-  el.hidden=el.dataset.projectField!=="all"&&el.dataset.projectField!==(type==="project"?"project":type);
+  el.hidden=el.dataset.projectField!=="all"&&el.dataset.projectField!==(type==="project"?"project":type)&&!(el.dataset.projectField==="child"&&type!=="project");
   if(el.hidden){const control=el.querySelector("input,textarea,select");if(control){if(control.tagName==="SELECT")control.selectedIndex=0;else control.value=""}}
  });
  const link=$("#projectParentReference");
