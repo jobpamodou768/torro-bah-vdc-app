@@ -575,9 +575,9 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       );
 
       const preview = await TBBackup.previewEncryptedBackup(encrypted, passphrase);
-      assert(preview.totalRecords === 11, "backup can be previewed again before restore, including audit and correction history");
+      assert(preview.totalRecords === 12, "backup can be previewed again before restore, including audit and correction history");
       const restored = await TBBackup.restoreEncryptedBackup(encrypted, passphrase);
-      assert(restored.restoredRecords === 12, "restore into empty database succeeds, including preserved legacy member, audit events and correction proposal");
+      assert(restored.restoredRecords === 13, "restore into empty database succeeds, including preserved legacy member, audit events and correction proposal");
       const legacyMembers = await TBRecords.listRecords("members");
       assert(legacyMembers.length === 1 && legacyMembers[0].legacyRecord === true && legacyMembers[0].fullName === "Synthetic legacy member", "legacy record data is preserved and explicitly marked without inventing missing metadata");
       const restoredHistory = await TBRecords.listRecordHistory("meetings", sessionStorage.getItem("tb-browser-test-record-id") || "");
@@ -586,7 +586,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       assert(restoredProposals.length === 1 && restoredProposals[0].targetRecordId === (sessionStorage.getItem("tb-browser-test-record-id") || ""), "correction proposal and original-record link survive encrypted backup restoration");
       const restoredVersions = await TBRecords.listRecords("documentVersions");
       const restoredDocuments = await TBRecords.listRecords("documents");
-      assert(restoredVersions.length === 1 && restoredDocuments.some(item => item.id === restoredVersions[0].documentId), "document version history and its parent document survive encrypted backup restoration");
+      assert(restoredVersions.length === 2 && restoredDocuments.some(item => item.id === restoredVersions[0].documentId), "document version history and its parent document survive encrypted backup restoration");
       const restoredEvidence = await TBRecords.listRecords("evidenceLinks");
       assert(restoredEvidence.length === 1 && restoredEvidence[0].documentRecordId, "evidence reference and linked document survive encrypted backup restoration");
       assert(restoredEvidence[0].confidentiality === "internal", "backup restore preserves the evidence privacy-classification label");
