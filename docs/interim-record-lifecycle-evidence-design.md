@@ -155,3 +155,10 @@ The document register now supports a local version-history disclosure on each do
 When a user creates a document record, the form checks for possible duplicates using a normalized title, category and compatible document date. It warns before saving a potential match and allows the user to cancel or proceed. This is a cautious metadata comparison only: it cannot compare file contents, detect renamed copies or guarantee that two records refer to the same physical document.
 
 No file upload, attachment storage, preview, malware scanning, cryptographic file hash, document download or confidentiality-based access control is implemented. File-name fields remain descriptive metadata only. These capabilities must wait until storage privacy, per-VDC access control, file type/size limits, malware handling, integrity verification and backup/recovery can be designed and tested.
+
+
+## 14. Data-integrity review — backup metadata
+
+The restore and encrypted-backup preview validators require every schema-backed record to carry a canonical ISO 8601 UTC creation and update timestamp, with update time not earlier than creation time; the internal storage status must be the currently implemented `draft` value; and every record must carry a correctly prefixed, year-and-sequence register reference unique within its register. This matches the interim app's actual record-creation behavior and avoids treating user-entered business status fields (such as meeting or project status) as system lifecycle state.
+
+The browser integration harness includes synthetic rejection cases for missing register references, unsupported internal status values and non-canonical timestamps. Legacy backup layouts remain supported by adding only the already documented empty newer registers; no record values are invented. Browser execution is still required before these checks can be described as runtime-tested.
