@@ -205,7 +205,7 @@ function editCorrespondenceRecord(r){
  $("#correspondenceType").value=type;renderCorrespondenceFields();
  const values={correspondenceTitle:r.recordTitle||r.coreRecord?.title||"",correspondenceDate:r.recordDate||"",correspondenceReference:r.reference||"",correspondenceSender:d.sender||"",correspondenceRecipient:d.recipient||"",correspondenceSubject:d.subject||"",correspondenceReceivedSentDate:d.receivedSentDate||"",correspondenceChannel:d.channel||"Physical letter",correspondenceDocumentType:d.documentType||"Other",correspondenceDocumentFormat:d.documentFormat||"Other / not specified",correspondenceCopyLocation:d.copyLocation||"",correspondenceActionRequired:d.actionRequired||"",correspondenceResponsible:d.responsibleOfficer||"",correspondenceResponseDue:d.responseDueDate||"",correspondenceRelatedReference:d.relatedReference||"",correspondenceClassification:r.coreRecord?.classification||"internal",correspondenceStatus:r.status||"Submitted",correspondencePreparedBy:r.preparedBy||r.coreRecord?.preparedBy?.displayName||"",correspondenceNotes:d.notes||""};
  Object.entries(values).forEach(([id,value])=>{const el=$("#"+id);if(el)el.value=value});
- $("#correspondenceType").disabled=true;
+ $("#correspondenceType").disabled=true;$("#correspondenceClassification").disabled=true;
  $("#correspondenceForm").querySelector("h3").textContent="Edit correspondence / document entry";
  $("#cancelCorrespondenceEditBtn").hidden=false;
  $("#recordDialog").close();switchTab("correspondence");
@@ -619,7 +619,7 @@ function saveCorrespondenceEntry(status){
  const index=records.findIndex(r=>r.id===record.id);if(index>=0)records[index]=record;else records.unshift(record);
  currentCorrespondenceRecordId=null;
  persist();renderRecords();renderCorrespondenceRegisters();
- $("#correspondenceForm").reset();$("#correspondenceDate").value=today();$("#correspondenceForm").querySelector("h3").textContent="New correspondence / document entry";$("#cancelCorrespondenceEditBtn").hidden=true;$("#correspondenceType").disabled=false;renderCorrespondenceFields();
+ $("#correspondenceForm").reset();$("#correspondenceDate").value=today();$("#correspondenceForm").querySelector("h3").textContent="New correspondence / document entry";$("#cancelCorrespondenceEditBtn").hidden=true;$("#correspondenceType").disabled=false;$("#correspondenceClassification").disabled=false;renderCorrespondenceFields();
  toast(existing?"Correspondence/document entry updated with history preserved":recordStatus==="Draft"?"Correspondence draft saved on this device":"Correspondence/document entry saved on this device");
 }
 function renderCorrespondenceFields(){
@@ -975,7 +975,7 @@ $("#projects").addEventListener("click",e=>{const open=e.target.closest("[data-p
 $("#correspondenceType").addEventListener("change",renderCorrespondenceFields);
 $("#correspondenceForm").addEventListener("submit",e=>{e.preventDefault();saveCorrespondenceEntry("Submitted")});
 $("#correspondenceDraftBtn").addEventListener("click",()=>saveCorrespondenceEntry("Draft"));
-$("#cancelCorrespondenceEditBtn").addEventListener("click",()=>{currentCorrespondenceRecordId=null;$("#correspondenceForm").reset();$("#correspondenceDate").value=today();$("#correspondenceForm").querySelector("h3").textContent="New correspondence / document entry";$("#cancelCorrespondenceEditBtn").hidden=true;$("#correspondenceType").disabled=false;renderCorrespondenceFields();toast("Editing cancelled. The saved correspondence record was not changed.")});
+$("#cancelCorrespondenceEditBtn").addEventListener("click",()=>{currentCorrespondenceRecordId=null;$("#correspondenceForm").reset();$("#correspondenceDate").value=today();$("#correspondenceForm").querySelector("h3").textContent="New correspondence / document entry";$("#cancelCorrespondenceEditBtn").hidden=true;$("#correspondenceType").disabled=false;$("#correspondenceClassification").disabled=false;renderCorrespondenceFields();toast("Editing cancelled. The saved correspondence record was not changed.")});
 $("#correspondence").addEventListener("click",e=>{const b=e.target.closest("[data-correspondence-open]");if(b)openRecord(b.dataset.correspondenceOpen)});
 document.querySelector("#correspondence .correspondence-register-grid").addEventListener("click",e=>{const t=e.target.closest("[data-correspondence-print]")?.dataset.correspondencePrint;if(t)printCorrespondenceRegister(t)});
 
