@@ -77,6 +77,7 @@
       <button class="tab" data-tab="approvals" id="approvalsTab" hidden>Account approvals</button>
       <button class="tab" data-tab="finance" id="financeTab" hidden>Finance</button>
       <button class="tab" data-tab="governance">Meetings & governance</button>
+      <button class="tab" data-tab="correspondence">Correspondence & documents</button>
       <button class="tab" data-tab="workspace">Officer toolkit</button>
       <button class="tab" data-tab="records">Saved records</button>
       <button class="tab" data-tab="about">About & backup</button>
@@ -312,6 +313,44 @@
         <section><h4>Minutes</h4><button type="button" class="secondary gov-print-btn" data-gov-print="minutes">Print minutes register</button><div id="govMinutes" class="records-list"></div></section>
         <section><h4>Resolutions & decisions</h4><button type="button" class="secondary gov-print-btn" data-gov-print="resolution">Print resolutions & decisions register</button><div id="govResolutions" class="records-list"></div></section>
         <section><h4>Action tracking</h4><button type="button" class="secondary gov-print-btn" data-gov-print="action">Print action tracking register</button><div id="govActions" class="records-list"></div></section>
+      </div>
+    </section>
+
+
+    <section id="correspondence" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">OFFICIAL COMMUNICATIONS & DOCUMENT CONTROL</p><h2>Correspondence & document management</h2></div></div>
+      <p class="notice">Register letters, notices and important VDC documents. Entries are saved locally on this device. Classification is a label only: this prototype does not enforce confidential access or securely store uploaded files.</p>
+      <form id="correspondenceForm" class="record-form">
+        <h3>New correspondence / document entry</h3>
+        <div class="form-grid">
+          <div class="field"><label for="correspondenceType">Register type *</label><select id="correspondenceType" required><option value="incoming">Incoming correspondence</option><option value="outgoing">Outgoing correspondence</option><option value="document">Document register</option></select></div>
+          <div class="field"><label for="correspondenceTitle">Title / document name *</label><input id="correspondenceTitle" required maxlength="180"></div>
+          <div class="field"><label for="correspondenceDate">Record date *</label><input id="correspondenceDate" type="date" required></div>
+          <div class="field"><label for="correspondenceReference">Reference number</label><input id="correspondenceReference" maxlength="100" placeholder="Leave blank to generate a reference"></div>
+          <div class="field" data-correspondence-field="incoming"><label for="correspondenceSender">Sender / from</label><input id="correspondenceSender" maxlength="180"></div>
+          <div class="field" data-correspondence-field="outgoing"><label for="correspondenceRecipient">Recipient / to</label><input id="correspondenceRecipient" maxlength="180"></div>
+          <div class="field" data-correspondence-field="all"><label for="correspondenceSubject">Subject / summary</label><input id="correspondenceSubject" maxlength="240"></div>
+          <div class="field" data-correspondence-field="all"><label for="correspondenceReceivedSentDate">Date received / sent / issued</label><input id="correspondenceReceivedSentDate" type="date"></div>
+          <div class="field" data-correspondence-field="all"><label for="correspondenceChannel">Channel</label><select id="correspondenceChannel"><option>Physical letter</option><option>Email</option><option>WhatsApp</option><option>Telephone</option><option>Hand delivery</option><option>Other</option></select></div>
+          <div class="field" data-correspondence-field="document"><label for="correspondenceDocumentType">Document type</label><select id="correspondenceDocumentType"><option>Constitution / policy</option><option>Meeting record</option><option>Official letter</option><option>Agreement / MoU</option><option>Project document</option><option>Receipt / supporting evidence</option><option>Report</option><option>Other</option></select></div>
+          <div class="field" data-correspondence-field="document"><label for="correspondenceDocumentFormat">Format</label><select id="correspondenceDocumentFormat"><option>Paper original</option><option>Paper copy</option><option>PDF</option><option>Image / scan</option><option>Digital file</option><option>Other / not specified</option></select></div>
+          <div class="field" data-correspondence-field="document"><label for="correspondenceCopyLocation">Copy location / storage reference</label><input id="correspondenceCopyLocation" maxlength="220" placeholder="Example: Secretary's physical file cabinet"></div>
+          <div class="field" data-correspondence-field="all"><label for="correspondenceActionRequired">Action required</label><input id="correspondenceActionRequired" maxlength="220"></div>
+          <div class="field" data-correspondence-field="all"><label for="correspondenceResponsible">Responsible officer / group</label><input id="correspondenceResponsible" maxlength="160"></div>
+          <div class="field" data-correspondence-field="all"><label for="correspondenceResponseDue">Response / action due date</label><input id="correspondenceResponseDue" type="date"></div>
+          <div class="field" data-correspondence-field="all"><label for="correspondenceRelatedReference">Related correspondence / document reference</label><input id="correspondenceRelatedReference" maxlength="100" placeholder="Optional existing reference"></div>
+          <div class="field"><label for="correspondenceClassification">Classification *</label><select id="correspondenceClassification" required><option value="internal">Internal</option><option value="public">Public (approved for release)</option><option value="confidential">Confidential</option><option value="financial">Financial</option></select></div>
+          <div class="field"><label for="correspondenceStatus">Record status *</label><select id="correspondenceStatus" required><option>Draft</option><option>Submitted</option><option>Under Review</option><option>Completed</option><option>Closed</option><option>Archived</option></select></div>
+          <div class="field"><label for="correspondencePreparedBy">Recorded by *</label><input id="correspondencePreparedBy" required maxlength="140"></div>
+          <div class="field full"><label for="correspondenceNotes">Notes / handling details</label><textarea id="correspondenceNotes" rows="5"></textarea></div>
+        </div>
+        <div class="form-actions"><button type="button" id="correspondenceDraftBtn" class="secondary">Save draft</button><button type="submit" class="primary">Save register entry</button></div>
+      </form>
+      <h3>Registers</h3>
+      <div class="correspondence-register-grid">
+        <section><h4>Incoming correspondence</h4><button type="button" class="secondary gov-print-btn" data-correspondence-print="incoming">Print incoming register</button><div id="correspondenceIncoming" class="records-list"></div></section>
+        <section><h4>Outgoing correspondence</h4><button type="button" class="secondary gov-print-btn" data-correspondence-print="outgoing">Print outgoing register</button><div id="correspondenceOutgoing" class="records-list"></div></section>
+        <section><h4>Document register</h4><button type="button" class="secondary gov-print-btn" data-correspondence-print="document">Print document register</button><div id="correspondenceDocuments" class="records-list"></div></section>
       </div>
     </section>
 
