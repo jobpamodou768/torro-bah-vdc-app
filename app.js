@@ -271,7 +271,7 @@ function membershipEntries(type){
 function renderMembershipMemberOptions(){
  const select=$("#officerMemberReference");if(!select)return;
  const current=select.value;
- const members=membershipEntries("member_register_entry");
+ const members=membershipEntries("member_register_entry").filter(r=>r.coreRecord?.workflowStatus!=="draft"&&r.coreRecord?.data?.memberStatus==="Active");
  select.innerHTML='<option value="">Select a registered member</option>'+members.map(r=>'<option value="'+escapeHtml(r.reference)+'">'+escapeHtml((r.recordTitle||r.coreRecord.title)+" • "+r.reference)+'</option>').join("");
  if(members.some(r=>r.reference===current))select.value=current;
 }
@@ -300,8 +300,8 @@ function saveMembershipEntry(kind,status){
   data={membershipNumber:officialNumber,memberStatus:$("#memberStatus").value,category:$("#memberCategory").value.trim(),phone:$("#memberPhone").value.trim(),email:$("#memberEmail").value.trim(),residence:$("#memberResidence").value.trim(),joinedDate:date,notes:$("#memberNotes").value.trim()};
  }else{
   const memberReference=$("#officerMemberReference").value;
-  const member=membershipEntries("member_register_entry").find(r=>r.reference===memberReference);
-  if(!member){toast("Select an existing member before recording an appointment.");return}
+  const member=membershipEntries("member_register_entry").find(r=>r.reference===memberReference&&r.coreRecord?.workflowStatus!=="draft"&&r.coreRecord?.data?.memberStatus==="Active");
+  if(!member){toast("Select an active, submitted member record before recording an appointment.");return}
   const position=$("#officerPosition").value.trim();
   if(!position){toast("Enter the officer position or committee role.");return}
   title=position+" — "+member.recordTitle;
