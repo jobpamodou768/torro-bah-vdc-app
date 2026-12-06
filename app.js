@@ -213,7 +213,7 @@ function recordPrintRows(r){
  ];
  const data=r.coreRecord?.data;
  if(data&&typeof data==="object"){
-  const labels={entryType:"Entry type",meetingReference:"Meeting reference",meetingDate:"Meeting date",meetingType:"Meeting type",startTime:"Start time",endTime:"End time",venue:"Venue",presidingOfficer:"Presiding officer / chair",minuteTaker:"Minute-taker",attendees:"Participants present",apologies:"Apologies / absentees",agendaItem:"Agenda item / subject",officerName:"Officer name",officerRole:"Officer role / committee",rawNotes:"Original notes (preserved)",organisedDraft:"Suggested structured draft",report:"Original contribution notes",discussion:"Discussion summary",contributions:"Important contributions",decisions:"Decisions made",resolutions:"Formal resolutions",actions:"Actions noted",otherMatters:"Other matters",closing:"Closing remarks",observations:"Observations / challenges",recommendations:"Recommendations / proposals",followUp:"Follow-up requested",meetingType:"Meeting type",venue:"Venue",chair:"Chair / presiding officer",attendees:"Attendance details",resolutionText:"Resolution / decision text",movedBy:"Moved / proposed by",secondedBy:"Seconded by",responsible:"Responsible officer / group",deadline:"Target completion date",actionStatus:"Action status",notes:"Additional notes / follow-up"};
+  const labels={sender:"Sender / from",recipient:"Recipient / to",subject:"Subject",receivedSentDate:"Date received / sent",channel:"Communication channel",documentType:"Document type",documentFormat:"Document format",copyLocation:"Copy location / storage reference",actionRequired:"Action required",responsibleOfficer:"Responsible officer",responseDueDate:"Response due date",relatedReference:"Related correspondence / document reference",notes:"Notes",entryType:"Entry type",meetingReference:"Meeting reference",meetingDate:"Meeting date",meetingType:"Meeting type",startTime:"Start time",endTime:"End time",venue:"Venue",presidingOfficer:"Presiding officer / chair",minuteTaker:"Minute-taker",attendees:"Participants present",apologies:"Apologies / absentees",agendaItem:"Agenda item / subject",officerName:"Officer name",officerRole:"Officer role / committee",rawNotes:"Original notes (preserved)",organisedDraft:"Suggested structured draft",report:"Original contribution notes",discussion:"Discussion summary",contributions:"Important contributions",decisions:"Decisions made",resolutions:"Formal resolutions",actions:"Actions noted",otherMatters:"Other matters",closing:"Closing remarks",observations:"Observations / challenges",recommendations:"Recommendations / proposals",followUp:"Follow-up requested",meetingType:"Meeting type",venue:"Venue",chair:"Chair / presiding officer",attendees:"Attendance details",resolutionText:"Resolution / decision text",movedBy:"Moved / proposed by",secondedBy:"Seconded by",responsible:"Responsible officer / group",deadline:"Target completion date",actionStatus:"Action status",notes:"Additional notes / follow-up"};
   Object.entries(data).forEach(([key,value])=>{if(value!==null&&value!==undefined&&String(value).trim()!=="")items.push({label:labels[key]||key,value:String(value)})});
  }
  items.push({label:"Record classification",value:r.coreRecord?.classification||"Not recorded"});
@@ -418,6 +418,38 @@ function renderGovernanceRegisters(){
  });
 }
 
+
+function nextCorrespondenceReference(kind,date){
+ const year=String(date||today()).slice(0,4),prefix=kind==="incoming"?"TBVDC-COR-IN-"+year+"-":kind==="outgoing"?"TBVDC-COR-OUT-"+year+"-":"TBVDC-DOC-"+year+"-";
+ const used=new Set(records.map(r=>r.reference).filter(v=>typeof v==="string"));let n=1,ref="";
+ do{ref=prefix+String(n).padStart(3,"0");n++}while(used.has(ref));return ref;
+}
+function saveCorrespondenceEntry(status){
+ const type=$("#correspondenceType").value,title=$("#correspondenceTitle").value.trim(),date=$("#correspondenceDate").value,preparedBy=$("#correspondencePreparedBy").value.trim();
+ if(!title||!date||!preparedBy){toast("Complete the title, date and recorded-by fields.");return}
+ const data={entryType:type,sender:$("#correspondenceSender").value.trim(),recipient:$("#correspondenceRecipient").value.trim(),subject:$("#correspondenceSubject").value.trim(),receivedSentDate:$("#correspondenceReceivedSentDate").value,channel:$("#correspondenceChannel").value,documentType:$("#correspondenceDocumentType").value,documentFormat:$("#correspondenceDocumentFormat").value,copyLocation:$("#correspondenceCopyLocation").value.trim(),actionRequired:$("#correspondenceActionRequired").value.trim(),responsibleOfficer:$("#correspondenceResponsible").value.trim(),responseDueDate:$("#correspondenceResponseDue").value,relatedReference:$("#correspondenceRelatedReference").value.trim(),notes:$("#correspondenceNotes").value.trim()};
+ const kind=type==="incoming"?"incoming":type==="outgoing"?"outgoing":"document",reference=$("#correspondenceReference").value.trim()||nextCorrespondenceReference(kind,date),recordStatus=status||$("#correspondenceStatus").value,now=new Date().toISOString();
+ const existing=records.find(r=>r.id===currentRecordId),linked=records.find(r=>r.id!==currentRecordId&&r.reference===data.relatedReference&&data.relatedReference);
+ const record={id:currentRecordId||crypto.randomUUID(),role:"Correspondence & Documents workspace",template:type==="incoming"?"Incoming correspondence":type==="outgoing"?"Outgoing correspondence":"Document register entry",description:"Dedicated correspondence and document register entry",recordTitle:title,reference,recordDate:date,preparedBy,details:data.notes||data.subject||title,actionRequired:data.actionRequired,relatedDocuments:data.relatedReference,status:recordStatus,createdAt:existing?.createdAt||now,updatedAt:now,coreRecord:{schemaVersion:1,vdcCode:"TORRO-BAH",module:"correspondence",recordType:type==="incoming"?"incoming_correspondence":type==="outgoing"?"outgoing_correspondence":"document_register_entry",title,recordDate:date,summary:data.subject,details:data.notes||data.subject||title,workflowStatus:recordStatus.toLowerCase().replace(/ /g,"_"),preparedBy:{memberId:currentUser?.id||null,displayName:preparedBy,role:"Recorded by officer"},responsibleOfficer:data.responsibleOfficer||null,relatedRecordIds:linked?[linked.id]:[],attachments:[],classification:$("#correspondenceClassification").value,data,createdAt:existing?.coreRecord?.createdAt||now,updatedAt:now,version:(Number(existing?.coreRecord?.version)||0)+1,history:[...(existing?.coreRecord?.history||[]),{event:existing?"updated":"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:"Correspondence/document entry saved locally"}]}};
+ if(!validateCoreRecordMetadata(record.coreRecord)){toast("Entry validation failed. Nothing was saved.");return}
+ const index=records.findIndex(r=>r.id===record.id);if(index>=0)records[index]={...records[index],...record};else records.unshift(record);
+ persist();renderRecords();renderCorrespondenceRegisters();toast(status==="Draft"?"Correspondence draft saved on this device":"Correspondence/document entry saved on this device");
+ $("#correspondenceForm").reset();$("#correspondenceDate").value=today();currentRecordId=null;renderCorrespondenceFields();
+}
+function renderCorrespondenceFields(){
+ const type=$("#correspondenceType").value;document.querySelectorAll("[data-correspondence-field]").forEach(el=>{el.hidden=el.dataset.correspondenceField!=="all"&&el.dataset.correspondenceField!==type});
+}
+function renderCorrespondenceRegisters(){
+ const groups={incoming:"correspondenceIncoming",outgoing:"correspondenceOutgoing",document:"correspondenceDocuments"};
+ Object.entries(groups).forEach(([type,id])=>{const list=$("#"+id);if(!list)return;const rt=type==="incoming"?"incoming_correspondence":type==="outgoing"?"outgoing_correspondence":"document_register_entry";const items=records.filter(r=>r.coreRecord?.module==="correspondence"&&r.coreRecord?.recordType===rt);list.innerHTML=items.length?items.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.recordTitle||r.template)+'</strong><small>'+escapeHtml(r.recordDate||"No date")+' • '+escapeHtml(r.reference||"No reference")+' • '+escapeHtml(r.status||"")+'</small></div><button type="button" data-correspondence-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No entries recorded yet.</p>'});
+}
+function printCorrespondenceRegister(type){
+ const names={incoming:"Incoming correspondence register",outgoing:"Outgoing correspondence register",document:"Document register"},rt=type==="incoming"?"incoming_correspondence":type==="outgoing"?"outgoing_correspondence":"document_register_entry";
+ const items=records.filter(r=>r.coreRecord?.module==="correspondence"&&r.coreRecord?.recordType===rt).sort((a,b)=>String(a.recordDate||"").localeCompare(String(b.recordDate||"")));
+ if(!items.length){toast("There are no entries in this register to print.");return}
+ const rows=[];items.forEach((r,i)=>{rows.push({label:"Entry "+(i+1)+" — "+(r.recordTitle||r.template),value:""});recordPrintRows(r).forEach(x=>rows.push(x))});printRows({title:names[type],items:rows});
+}
+
 function switchTab(tab){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===tab));
@@ -429,6 +461,12 @@ $("#recordForm").addEventListener("submit",e=>{e.preventDefault();save("Submitte
 $("#saveDraftBtn").addEventListener("click",()=>save("Draft"));
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 $("#searchRecords").addEventListener("input",renderRecords);
+$("#correspondenceType").addEventListener("change",renderCorrespondenceFields);
+$("#correspondenceForm").addEventListener("submit",e=>{e.preventDefault();currentRecordId=null;saveCorrespondenceEntry("Submitted")});
+$("#correspondenceDraftBtn").addEventListener("click",()=>{currentRecordId=null;saveCorrespondenceEntry("Draft")});
+$("#correspondenceWorkspace").addEventListener("click",e=>{const b=e.target.closest("[data-correspondence-open]");if(b)openRecord(b.dataset.correspondenceOpen)});
+document.querySelector("#correspondenceWorkspace .correspondence-register-grid").addEventListener("click",e=>{const t=e.target.closest("[data-correspondence-print]")?.dataset.correspondencePrint;if(t)printCorrespondenceRegister(t)});
+
 $("#govType").addEventListener("change",renderGovernanceFields);
 $("#governanceForm").addEventListener("submit",e=>{e.preventDefault();saveGovernanceEntry()});
 $("#govDraftBtn").addEventListener("click",()=>saveGovernanceEntry("Draft"));
@@ -460,7 +498,7 @@ $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true});
 populateRoles();updateCounts();renderRecords();
-$("#govDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();
+$("#govDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();renderCorrespondenceFields();renderCorrespondenceRegisters();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
 // SUPABASE LOGIN AND ACCOUNT ACCESS
