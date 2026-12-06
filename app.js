@@ -539,6 +539,7 @@ async function openUserAccount(user) {
   renderGovernanceRegisters();
   renderGovernanceMeetingReferences();
   renderMeetingWorkspaceRecords();
+  renderCorrespondenceRegisters();
 
   $("#loginScreen").hidden = true;
   $("#appShell").hidden = false;
