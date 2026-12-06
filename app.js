@@ -213,7 +213,7 @@ function recordPrintRows(r){
  ];
  const data=r.coreRecord?.data;
  if(data&&typeof data==="object"){
-  const labels={entryType:"Entry type",meetingReference:"Meeting reference",meetingType:"Meeting type",venue:"Venue",chair:"Chair / presiding officer",attendees:"Attendance details",discussion:"Discussion summary",decisions:"Decisions made",resolutionText:"Resolution / decision text",movedBy:"Moved / proposed by",secondedBy:"Seconded by",responsible:"Responsible officer / group",deadline:"Target completion date",actionStatus:"Action status",notes:"Additional notes / follow-up"};
+  const labels={entryType:"Entry type",meetingReference:"Meeting reference",agendaItem:"Agenda item / subject",officerRole:"Officer role / committee",rawNotes:"Original notes (preserved)",organisedDraft:"Suggested structured draft",report:"Original contribution notes",discussion:"Discussion summary",contributions:"Important contributions",decisions:"Decisions made",resolutions:"Formal resolutions",actions:"Actions noted",otherMatters:"Other matters",closing:"Closing remarks",observations:"Observations / challenges",recommendations:"Recommendations / proposals",followUp:"Follow-up requested",meetingType:"Meeting type",venue:"Venue",chair:"Chair / presiding officer",attendees:"Attendance details",resolutionText:"Resolution / decision text",movedBy:"Moved / proposed by",secondedBy:"Seconded by",responsible:"Responsible officer / group",deadline:"Target completion date",actionStatus:"Action status",notes:"Additional notes / follow-up"};
   Object.entries(data).forEach(([key,value])=>{if(value!==null&&value!==undefined&&String(value).trim()!=="")items.push({label:labels[key]||key,value:String(value)})});
  }
  items.push({label:"Record classification",value:r.coreRecord?.classification||"Not recorded"});
@@ -320,16 +320,16 @@ function saveGovernanceEntry(status){
 }
 
 function organiseMeetingNotes(raw, agenda, authorLabel){
- const entries=String(raw||"").split(/\\r?\\n+/).map(line=>line.trim()).filter(Boolean);
- const paragraphs=entries.length?entries.map((line,index)=>(index+1)+". "+line).join("\\n"):"No notes have been entered yet.";
- return "WORKING DRAFT — "+authorLabel+"\\n"+
-  "Agenda item: "+(agenda||"Not specified")+"\\n\\n"+
-  "Notes captured (formatted only; original wording retained):\\n"+paragraphs+
-  "\\n\\nSECRETARY REVIEW REQUIRED\\n"+
-  "• Confirm whether any decisions were actually reached.\\n"+
-  "• Confirm whether any formal resolution was adopted.\\n"+
-  "• Confirm action owners and deadlines from the meeting record.\\n"+
-  "• Correct names, dates and wording before preparing official minutes.\\n"+
+ const entries=String(raw||"").split(/\r?\n+/).map(line=>line.trim()).filter(Boolean);
+ const paragraphs=entries.length?entries.map((line,index)=>(index+1)+". "+line).join("\n"):"No notes have been entered yet.";
+ return "WORKING DRAFT — "+authorLabel+"\n"+
+  "Agenda item: "+(agenda||"Not specified")+"\n\n"+
+  "Notes captured (formatted only; original wording retained):\n"+paragraphs+
+  "\n\nSECRETARY REVIEW REQUIRED\n"+
+  "• Confirm whether any decisions were actually reached.\n"+
+  "• Confirm whether any formal resolution was adopted.\n"+
+  "• Confirm action owners and deadlines from the meeting record.\n"+
+  "• Correct names, dates and wording before preparing official minutes.\n"+
   "No decisions, resolutions, responsibilities or deadlines have been inferred by the app.";
 }
 function showOrganisedNotes(kind){
