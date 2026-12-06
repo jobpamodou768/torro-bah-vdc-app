@@ -242,3 +242,20 @@ body>*{position:relative;z-index:1}
 .gov-register-grid h4{margin:0 0 8px;font-size:14px}
 [data-gov-field][hidden]{display:none!important}
 @media(max-width:560px){.gov-register-grid{grid-template-columns:1fr}}
+
+/* Dedicated VDC governance print reports */
+.gov-print-btn{width:100%;margin:0 0 8px;text-align:center;font-size:12px;padding:8px}
+#printArea{display:none}
+.print-header{text-align:center;border-bottom:2px solid #176b45;padding-bottom:12px;margin-bottom:14px}
+.print-header h1{font-size:19pt;margin:0}
+.print-header h2{font-size:16pt;margin:12px 0 3px}
+.print-header p,.print-meta{font-size:10pt;color:#44534a;margin:4px 0}
+.print-row{padding:8px 0;border-bottom:1px solid #d8ded9;break-inside:avoid}
+.print-row h3{font-size:10pt;margin:0 0 3px;color:#42564a}
+.print-row div{font-size:11pt;white-space:pre-wrap;overflow-wrap:anywhere}
+.print-footer{margin-top:22px;padding-top:8px;border-top:1px solid #aaa;font-size:9pt;color:#555}
+@media print{
+ body>*{display:none!important}
+ #printArea{display:block!important;position:static!important;z-index:auto!important;width:100%;padding:0 8mm;color:#111;background:#fff;font-family:Arial,sans-serif}
+ .print-row{break-inside:avoid}
+}
