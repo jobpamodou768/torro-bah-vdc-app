@@ -65,6 +65,7 @@ const commonFields = [
 let records = [];
 let currentRecordId = null;
 let currentGovernanceRecordId = null;
+let currentCorrespondenceRecordId = null;
 let deferredInstall = null;
 let currentUser = null;
 let currentVdcId = null;
@@ -194,6 +195,23 @@ function isOfficerToolkitRecord(r){
  return Object.keys(r.coreRecord.data||{}).every(key=>allowed.has(key))&&
   typeof r.role==="string"&&templates.some(group=>group.role===r.role&&group.items.some(item=>item[0]===r.template));
 }
+function editCorrespondenceRecord(r){
+ const types={incoming:"incoming",outgoing:"outgoing",document:"document_register_entry"};
+ const type=r.coreRecord?.recordType==="incoming_correspondence"?"incoming":r.coreRecord?.recordType==="outgoing_correspondence"?"outgoing":r.coreRecord?.recordType==="document_register_entry"?"document":null;
+ if(!type||r.coreRecord?.module!=="correspondence"){toast("This is not an editable correspondence register entry.");return false}
+ if(isRestrictedLocalRecord(r)){toast("Restricted records cannot be edited in this local-only workspace.");return false}
+ const d=r.coreRecord?.data||{};
+ currentCorrespondenceRecordId=r.id;
+ $("#correspondenceType").value=type;renderCorrespondenceFields();
+ const values={correspondenceTitle:r.recordTitle||r.coreRecord?.title||"",correspondenceDate:r.recordDate||"",correspondenceReference:r.reference||"",correspondenceSender:d.sender||"",correspondenceRecipient:d.recipient||"",correspondenceSubject:d.subject||"",correspondenceReceivedSentDate:d.receivedSentDate||"",correspondenceChannel:d.channel||"Physical letter",correspondenceDocumentType:d.documentType||"Other",correspondenceDocumentFormat:d.documentFormat||"Other / not specified",correspondenceCopyLocation:d.copyLocation||"",correspondenceActionRequired:d.actionRequired||"",correspondenceResponsible:d.responsibleOfficer||"",correspondenceResponseDue:d.responseDueDate||"",correspondenceRelatedReference:d.relatedReference||"",correspondenceClassification:r.coreRecord?.classification||"internal",correspondenceStatus:r.status||"Submitted",correspondencePreparedBy:r.preparedBy||r.coreRecord?.preparedBy?.displayName||"",correspondenceNotes:d.notes||""};
+ Object.entries(values).forEach(([id,value])=>{const el=$("#"+id);if(el)el.value=value});
+ $("#correspondenceType").disabled=true;
+ $("#correspondenceForm").querySelector("h3").textContent="Edit correspondence / document entry";
+ $("#cancelCorrespondenceEditBtn").hidden=false;
+ $("#recordDialog").close();switchTab("correspondence");
+ toast("Entry loaded for editing. Its reference, classification, relationships and history will be checked when saved.");
+ return true;
+}
 function editGovernanceRecord(r){
  const type=String(r.coreRecord?.recordType||"").replace(/^governance_/,"");
  const allowed=new Set(["meeting","attendance","minutes","resolution","action"]);
@@ -217,6 +235,7 @@ function editCurrentRecord(){
  const r=records.find(x=>x.id===currentRecordId);
  if(!r){toast("The selected record could not be found.");return}
  if(r.coreRecord?.module==="governance"){editGovernanceRecord(r);return}
+ if(r.coreRecord?.module==="correspondence"){editCorrespondenceRecord(r);return}
  if(!isOfficerToolkitRecord(r)){toast("This record type needs its own workspace editing form. No changes were made.");return}
  const group=templates.find(t=>t.role===r.role);
  const index=group.items.findIndex(item=>item[0]===r.template);
@@ -246,7 +265,7 @@ function openRecord(id){
  currentRecordId=id;
  $("#dialogTitle").textContent=r.recordTitle||r.template;
  $("#dialogBody").innerHTML=recordPrintRows(r).map(item=>'<div class="detail-row"><small>'+escapeHtml(item.label)+'</small><div>'+escapeHtml(item.value||"—")+"</div></div>").join("");
- const editable=isOfficerToolkitRecord(r)||(["governance_meeting","governance_attendance","governance_minutes","governance_resolution","governance_action"].includes(r.coreRecord?.recordType));
+ const editable=isOfficerToolkitRecord(r)||(["incoming_correspondence","outgoing_correspondence","document_register_entry"].includes(r.coreRecord?.recordType)&&!isRestrictedLocalRecord(r))||(["governance_meeting","governance_attendance","governance_minutes","governance_resolution","governance_action"].includes(r.coreRecord?.recordType));
  $("#editRecordBtn").hidden=!editable;
  $("#editRecordBtn").textContent="Edit record";
  $("#recordDialog").showModal();
@@ -578,14 +597,30 @@ function nextCorrespondenceReference(kind,date){
 function saveCorrespondenceEntry(status){
  const type=$("#correspondenceType").value,title=$("#correspondenceTitle").value.trim(),date=$("#correspondenceDate").value,preparedBy=$("#correspondencePreparedBy").value.trim();
  if(!title||!date||!preparedBy){toast("Complete the title, date and recorded-by fields.");return}
+ const existing=currentCorrespondenceRecordId?records.find(r=>r.id===currentCorrespondenceRecordId):null;
+ if(currentCorrespondenceRecordId&&!existing){toast("The correspondence record being edited could not be found. Nothing was saved.");return}
+ if(existing&&existing.coreRecord?.module!=="correspondence"){toast("The selected record is not a correspondence record.");return}
+ const typeToRecord={incoming:"incoming_correspondence",outgoing:"outgoing_correspondence",document:"document_register_entry"};
+ if(existing&&existing.coreRecord?.recordType!==typeToRecord[type]){toast("The register type cannot be changed while editing. Nothing was saved.");return}
+ const classification=existing?String(existing.coreRecord?.classification||"internal").toLowerCase():$("#correspondenceClassification").value;
+ if(classification==="confidential"||classification==="financial"){toast("Confidential and financial correspondence cannot be stored or edited in this local-only workspace. Use an approved secure record process.");return}
  const data={entryType:type,sender:$("#correspondenceSender").value.trim(),recipient:$("#correspondenceRecipient").value.trim(),subject:$("#correspondenceSubject").value.trim(),receivedSentDate:$("#correspondenceReceivedSentDate").value,channel:$("#correspondenceChannel").value,documentType:$("#correspondenceDocumentType").value,documentFormat:$("#correspondenceDocumentFormat").value,copyLocation:$("#correspondenceCopyLocation").value.trim(),actionRequired:$("#correspondenceActionRequired").value.trim(),responsibleOfficer:$("#correspondenceResponsible").value.trim(),responseDueDate:$("#correspondenceResponseDue").value,relatedReference:$("#correspondenceRelatedReference").value.trim(),notes:$("#correspondenceNotes").value.trim()};
- const kind=type==="incoming"?"incoming":type==="outgoing"?"outgoing":"document",reference=$("#correspondenceReference").value.trim()||nextCorrespondenceReference(kind,date),recordStatus=status||$("#correspondenceStatus").value,now=new Date().toISOString();
- const existing=records.find(r=>r.id===currentRecordId),linked=records.find(r=>r.id!==currentRecordId&&r.reference===data.relatedReference&&data.relatedReference);
- const record={id:currentRecordId||crypto.randomUUID(),role:"Correspondence & Documents workspace",template:type==="incoming"?"Incoming correspondence":type==="outgoing"?"Outgoing correspondence":"Document register entry",description:"Dedicated correspondence and document register entry",recordTitle:title,reference,recordDate:date,preparedBy,details:data.notes||data.subject||title,actionRequired:data.actionRequired,relatedDocuments:data.relatedReference,status:recordStatus,createdAt:existing?.createdAt||now,updatedAt:now,coreRecord:{schemaVersion:1,vdcCode:"TORRO-BAH",module:"correspondence",recordType:type==="incoming"?"incoming_correspondence":type==="outgoing"?"outgoing_correspondence":"document_register_entry",title,recordDate:date,summary:data.subject,details:data.notes||data.subject||title,workflowStatus:recordStatus.toLowerCase().replace(/ /g,"_"),preparedBy:{memberId:currentUser?.id||null,displayName:preparedBy,role:"Recorded by officer"},responsibleOfficer:data.responsibleOfficer||null,relatedRecordIds:linked?[linked.id]:[],attachments:[],classification:$("#correspondenceClassification").value,data,createdAt:existing?.coreRecord?.createdAt||now,updatedAt:now,version:(Number(existing?.coreRecord?.version)||0)+1,history:[...(existing?.coreRecord?.history||[]),{event:existing?"updated":"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:"Correspondence/document entry saved locally"}]}};
+ const kind=type==="incoming"?"incoming":type==="outgoing"?"outgoing":"document";
+ const reference=$("#correspondenceReference").value.trim()||(existing?.reference||nextCorrespondenceReference(kind,date));
+ const recordStatus=status||$("#correspondenceStatus").value,now=new Date().toISOString();
+ if(records.some(r=>r.id!==existing?.id&&r.reference===reference&&reference)){toast("That reference number is already in use. Enter a different reference.");return}
+ const linked=data.relatedReference?records.find(r=>r.id!==existing?.id&&r.coreRecord?.module==="correspondence"&&["incoming_correspondence","outgoing_correspondence","document_register_entry"].includes(r.coreRecord?.recordType)&&r.reference===data.relatedReference):null;
+ if(data.relatedReference&&!linked&&data.relatedReference!==existing?.coreRecord?.data?.relatedReference){toast("The related reference does not match an existing correspondence or document record. Check it or leave it blank.");return}
+ if(data.relatedReference&&!linked&&!existing?.coreRecord?.relatedRecordIds?.length){toast("The related record could not be verified. Nothing was saved.");return}
+ const relatedRecordIds=linked?[linked.id]:[...(existing?.coreRecord?.relatedRecordIds||[])];
+ const history=[...(existing?.coreRecord?.history||[]),{event:existing?"updated":"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:existing?"Correspondence/document entry updated locally":"Correspondence/document entry created locally"}];
+ const record={...(existing||{}),id:existing?.id||crypto.randomUUID(),role:existing?.role||"Correspondence & Documents workspace",template:existing?.template||(type==="incoming"?"Incoming correspondence":type==="outgoing"?"Outgoing correspondence":"Document register entry"),description:"Dedicated correspondence and document register entry",recordTitle:title,reference,recordDate:date,preparedBy,details:data.notes||data.subject||title,actionRequired:data.actionRequired,relatedDocuments:data.relatedReference,status:recordStatus,createdAt:existing?.createdAt||now,updatedAt:now,coreRecord:{...(existing?.coreRecord||{}),schemaVersion:1,vdcCode:"TORRO-BAH",module:"correspondence",recordType:typeToRecord[type],title,recordDate:date,summary:data.subject,details:data.notes||data.subject||title,workflowStatus:recordStatus.toLowerCase().replace(/ /g,"_"),preparedBy:{memberId:currentUser?.id||null,displayName:preparedBy,role:"Recorded by officer"},responsibleOfficer:data.responsibleOfficer||null,relatedRecordIds,attachments:[...(existing?.coreRecord?.attachments||[])],classification,data,createdAt:existing?.coreRecord?.createdAt||existing?.createdAt||now,updatedAt:now,version:(Number(existing?.coreRecord?.version)||0)+1,history}};
  if(!validateCoreRecordMetadata(record.coreRecord)){toast("Entry validation failed. Nothing was saved.");return}
- const index=records.findIndex(r=>r.id===record.id);if(index>=0)records[index]={...records[index],...record};else records.unshift(record);
- persist();renderRecords();renderCorrespondenceRegisters();toast(status==="Draft"?"Correspondence draft saved on this device":"Correspondence/document entry saved on this device");
- $("#correspondenceForm").reset();$("#correspondenceDate").value=today();currentRecordId=null;renderCorrespondenceFields();
+ const index=records.findIndex(r=>r.id===record.id);if(index>=0)records[index]=record;else records.unshift(record);
+ currentCorrespondenceRecordId=null;
+ persist();renderRecords();renderCorrespondenceRegisters();
+ $("#correspondenceForm").reset();$("#correspondenceDate").value=today();$("#correspondenceForm").querySelector("h3").textContent="New correspondence / document entry";$("#cancelCorrespondenceEditBtn").hidden=true;$("#correspondenceType").disabled=false;renderCorrespondenceFields();
+ toast(existing?"Correspondence/document entry updated with history preserved":recordStatus==="Draft"?"Correspondence draft saved on this device":"Correspondence/document entry saved on this device");
 }
 function renderCorrespondenceFields(){
  const type=$("#correspondenceType").value;
@@ -596,7 +631,7 @@ function renderCorrespondenceFields(){
 }
 function renderCorrespondenceRegisters(){
  const groups={incoming:"correspondenceIncoming",outgoing:"correspondenceOutgoing",document:"correspondenceDocuments"};
- Object.entries(groups).forEach(([type,id])=>{const list=$("#"+id);if(!list)return;const rt=type==="incoming"?"incoming_correspondence":type==="outgoing"?"outgoing_correspondence":"document_register_entry";const query=($("#correspondenceSearch")?.value||"").trim().toLowerCase();const items=records.filter(r=>r.coreRecord?.module==="correspondence"&&r.coreRecord?.recordType===rt&&(!query||[r.recordTitle,r.reference,r.recordDate,r.preparedBy,JSON.stringify(r.coreRecord?.data||{})].join(" ").toLowerCase().includes(query)));list.innerHTML=items.length?items.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.recordTitle||r.template)+'</strong><small>'+escapeHtml(r.recordDate||"No date")+' • '+escapeHtml(r.reference||"No reference")+' • '+escapeHtml(r.status||"")+'</small></div><button type="button" data-correspondence-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No entries recorded yet.</p>'});
+ Object.entries(groups).forEach(([type,id])=>{const list=$("#"+id);if(!list)return;const rt=type==="incoming"?"incoming_correspondence":type==="outgoing"?"outgoing_correspondence":"document_register_entry";const query=($("#correspondenceSearch")?.value||"").trim().toLowerCase();const items=records.filter(r=>r.coreRecord?.module==="correspondence"&&r.coreRecord?.recordType===rt&&!isRestrictedLocalRecord(r)&&(!query||[r.recordTitle,r.reference,r.recordDate,r.preparedBy,JSON.stringify(r.coreRecord?.data||{})].join(" ").toLowerCase().includes(query)));list.innerHTML=items.length?items.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.recordTitle||r.template)+'</strong><small>'+escapeHtml(r.recordDate||"No date")+' • '+escapeHtml(r.reference||"No reference")+' • '+escapeHtml(r.status||"")+'</small></div><button type="button" data-correspondence-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No entries recorded yet.</p>'});
 }
 function printCorrespondenceRegister(type){
  const names={incoming:"Incoming correspondence register",outgoing:"Outgoing correspondence register",document:"Document register"},rt=type==="incoming"?"incoming_correspondence":type==="outgoing"?"outgoing_correspondence":"document_register_entry";
@@ -938,8 +973,9 @@ $("#assets").addEventListener("click",e=>{const open=e.target.closest("[data-ass
 $("#projects").addEventListener("click",e=>{const open=e.target.closest("[data-project-open]");if(open)openRecord(open.dataset.projectOpen);const print=e.target.closest("[data-project-print]")?.dataset.projectPrint;if(print)printProjectRegister(print)});
 
 $("#correspondenceType").addEventListener("change",renderCorrespondenceFields);
-$("#correspondenceForm").addEventListener("submit",e=>{e.preventDefault();currentRecordId=null;saveCorrespondenceEntry("Submitted")});
-$("#correspondenceDraftBtn").addEventListener("click",()=>{currentRecordId=null;saveCorrespondenceEntry("Draft")});
+$("#correspondenceForm").addEventListener("submit",e=>{e.preventDefault();saveCorrespondenceEntry("Submitted")});
+$("#correspondenceDraftBtn").addEventListener("click",()=>saveCorrespondenceEntry("Draft"));
+$("#cancelCorrespondenceEditBtn").addEventListener("click",()=>{currentCorrespondenceRecordId=null;$("#correspondenceForm").reset();$("#correspondenceDate").value=today();$("#correspondenceForm").querySelector("h3").textContent="New correspondence / document entry";$("#cancelCorrespondenceEditBtn").hidden=true;$("#correspondenceType").disabled=false;renderCorrespondenceFields();toast("Editing cancelled. The saved correspondence record was not changed.")});
 $("#correspondence").addEventListener("click",e=>{const b=e.target.closest("[data-correspondence-open]");if(b)openRecord(b.dataset.correspondenceOpen)});
 document.querySelector("#correspondence .correspondence-register-grid").addEventListener("click",e=>{const t=e.target.closest("[data-correspondence-print]")?.dataset.correspondencePrint;if(t)printCorrespondenceRegister(t)});
 
