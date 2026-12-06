@@ -143,6 +143,12 @@
       assets: new Set(stores.assets.map(record => record.id)),
       stakeholders: new Set(stores.stakeholders.map(record => record.id))
     };
+    const versionKeys = new Set();
+    for (const version of stores.documentVersions) {
+      const key = String(version.documentId) + "\\u0000" + String(version.versionLabel || "").trim().toLocaleLowerCase();
+      if (versionKeys.has(key)) throw new Error("Backup contains duplicate version labels for the same document.");
+      versionKeys.add(key);
+    }
     for (const proposal of stores.recordCorrections) {
       const targetStore = proposal.targetStore;
       if (!CORRECTABLE_STORES.has(targetStore) || !Array.isArray(stores[targetStore])) {
@@ -234,6 +240,13 @@
     const prefix = (globalThis.TBValidation.getSchema(storeName) || {}).referencePrefix || "REC";
     const register = tx.objectStore(storeName);
     const existing = await requestResult(register.getAll());
+    if (storeName === "documentVersions") {
+      const label = String(input.versionLabel || "").trim().toLocaleLowerCase();
+      if (existing.some(item => item.documentId === input.documentId && String(item.versionLabel || "").trim().toLocaleLowerCase() === label)) {
+        tx.abort();
+        throw new Error("Version labels must be unique within the same document.");
+      }
+    }
     const pattern = new RegExp("^" + prefix + "-" + year + "-(\\d+)$");
     const highest = existing.reduce((max, item) => {
       const match = pattern.exec(String(item.reference || ""));
@@ -299,6 +312,14 @@
     for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference","legacyRecord"]) delete finalBusinessData[key];
     const finalErrors = globalThis.TBValidation.validate(storeName, finalBusinessData, false);
     if (finalErrors.length) { tx.abort(); throw new Error(finalErrors.join(" ")); }
+    if (storeName === "documentVersions") {
+      const label = String(finalRecord.versionLabel || "").trim().toLocaleLowerCase();
+      const existingVersions = await requestResult(store.getAll());
+      if (existingVersions.some(item => item.id !== id && item.documentId === finalRecord.documentId && String(item.versionLabel || "").trim().toLocaleLowerCase() === label)) {
+        tx.abort();
+        throw new Error("Version labels must be unique within the same document.");
+      }
+    }
     store.put(finalRecord);
     tx.objectStore("auditEvents").add({
       id: newId(), action: "record_updated", store: storeName, recordId: id,
