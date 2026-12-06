@@ -255,7 +255,7 @@ function importBackup(file){
     map.set(candidate.id,candidate);imported++;
    }
    records=[...map.values()].sort((a,b)=>(String(b.createdAt||"")).localeCompare(String(a.createdAt||"")));
-   persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderCorrespondenceRegisters();renderProjectRegisters();renderAssetRegisters();renderStakeholderRegisters();
+   persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderCorrespondenceRegisters();renderProjectRegisters();renderAssetRegisters();renderStakeholderRegisters();renderReports();
    toast(`Backup import: ${imported} added, ${skipped} skipped`);
   }catch{toast("Could not read that backup file. No records were imported.")}
  };reader.readAsText(file);
