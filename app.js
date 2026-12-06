@@ -255,7 +255,7 @@ function importBackup(file){
     map.set(candidate.id,candidate);imported++;
    }
    records=[...map.values()].sort((a,b)=>(String(b.createdAt||"")).localeCompare(String(a.createdAt||"")));
-   persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderCorrespondenceRegisters();renderProjectRegisters();renderAssetRegisters();renderStakeholderRegisters();renderReports();
+   persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderCorrespondenceRegisters();renderProjectRegisters();renderAssetRegisters();renderStakeholderRegisters();renderMembershipRegisters();renderReports();
    toast(`Backup import: ${imported} added, ${skipped} skipped`);
   }catch{toast("Could not read that backup file. No records were imported.")}
  };reader.readAsText(file);
@@ -867,6 +867,18 @@ $("#correspondenceDraftBtn").addEventListener("click",()=>{currentRecordId=null;
 $("#correspondence").addEventListener("click",e=>{const b=e.target.closest("[data-correspondence-open]");if(b)openRecord(b.dataset.correspondenceOpen)});
 document.querySelector("#correspondence .correspondence-register-grid").addEventListener("click",e=>{const t=e.target.closest("[data-correspondence-print]")?.dataset.correspondencePrint;if(t)printCorrespondenceRegister(t)});
 
+$("#membershipMemberForm").addEventListener("submit",e=>{e.preventDefault();saveMembershipEntry("member","Submitted")});
+$("#memberDraftBtn").addEventListener("click",()=>saveMembershipEntry("member","Draft"));
+$("#officerAppointmentForm").addEventListener("submit",e=>{e.preventDefault();saveMembershipEntry("officer","Submitted")});
+$("#officerDraftBtn").addEventListener("click",()=>saveMembershipEntry("officer","Draft"));
+$("#membershipSearch").addEventListener("input",renderMembershipRegisters);
+$("#membership").addEventListener("click",e=>{
+ const open=e.target.closest("[data-membership-open]");
+ if(open){openRecord(open.dataset.membershipOpen);return}
+ const printType=e.target.closest("[data-membership-print]")?.dataset.membershipPrint;
+ if(printType)printMembershipRegister(printType);
+});
+
 $("#govType").addEventListener("change",renderGovernanceFields);
 $("#governanceForm").addEventListener("submit",e=>{e.preventDefault();saveGovernanceEntry()});
 $("#govDraftBtn").addEventListener("click",()=>saveGovernanceEntry("Draft"));
@@ -898,7 +910,8 @@ $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true});
 populateRoles();updateCounts();renderRecords();
-$("#govDate").value=today();$("#correspondenceDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();renderCorrespondenceFields();renderCorrespondenceRegisters();renderProjectFields();renderProjectRegisters();renderAssetRegisters();
+$("#govDate").value=today();$("#correspondenceDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();renderCorrespondenceFields();renderCorrespondenceRegisters();renderProjectFields();renderProjectRegisters();renderAssetRegisters();renderMembershipRegisters();
+$("#memberJoinedDate").value=today();$("#officerAppointedDate").value=today();$("#memberRecordReference").value=nextMembershipReference("member",today());$("#officerRecordReference").value=nextMembershipReference("officer",today());
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
 // SUPABASE LOGIN AND ACCOUNT ACCESS
