@@ -416,22 +416,32 @@
       }
     }
     const allowedAuditStores = new Set(STORES.filter(name => !["auditEvents","syncQueue","appMeta"].includes(name)));
+    const auditIds = new Set();
+    const auditByRecord = new Map();
     for (const event of snapshot.stores.auditEvents) {
       if (!event || typeof event !== "object" || typeof event.id !== "string" || !event.id ||
           !["record_created","record_updated"].includes(event.action) ||
           typeof event.store !== "string" || !allowedAuditStores.has(event.store) ||
           typeof event.recordId !== "string" || !event.recordId ||
           typeof event.occurredAt !== "string" || !Number.isFinite(Date.parse(event.occurredAt)) ||
+          new Date(event.occurredAt).toISOString() !== event.occurredAt ||
           event.localOnly !== true) {
         throw new Error("Backup contains a malformed or unsupported audit event.");
       }
+      if (auditIds.has(event.id)) throw new Error("Backup contains duplicate audit event IDs.");
+      auditIds.add(event.id);
       const target = snapshot.stores[event.store].find(record => record.id === event.recordId);
       if (!target) throw new Error("Backup audit event points to a missing original record.");
       if (event.reference !== undefined && event.reference !== target.reference) {
         throw new Error("Backup audit event reference does not match its original record.");
       }
-      if (event.action === "record_created" && event.reference !== target.reference) {
-        throw new Error("Backup creation audit event is missing its matching record reference.");
+      if (event.action === "record_created") {
+        if (event.reference !== target.reference) {
+          throw new Error("Backup creation audit event is missing its matching record reference.");
+        }
+        if (target.createdAt !== undefined && event.occurredAt !== target.createdAt) {
+          throw new Error("Backup creation audit timestamp does not match the original record creation time.");
+        }
       }
       if (event.action === "record_updated") {
         const schema = globalThis.TBValidation.getSchema(event.store);
@@ -439,6 +449,26 @@
         if (!Array.isArray(event.changedFields) || !event.changedFields.length ||
             event.changedFields.some(field => typeof field !== "string" || !allowedFields.has(field))) {
           throw new Error("Backup contains an invalid audit changed-fields list.");
+        }
+        if (target.createdAt !== undefined && Date.parse(event.occurredAt) < Date.parse(target.createdAt)) {
+          throw new Error("Backup audit update predates its original record.");
+        }
+        if (target.updatedAt !== undefined && Date.parse(event.occurredAt) > Date.parse(target.updatedAt)) {
+          throw new Error("Backup audit update occurs after the saved record update time.");
+        }
+      }
+      const key = event.store + "::" + event.recordId;
+      if (!auditByRecord.has(key)) auditByRecord.set(key, []);
+      auditByRecord.get(key).push(event);
+    }
+    for (const events of auditByRecord.values()) {
+      const creations = events.filter(event => event.action === "record_created");
+      if (creations.length > 1) throw new Error("Backup contains multiple creation events for one record.");
+      const updates = events.filter(event => event.action === "record_updated")
+        .sort((left, right) => left.occurredAt.localeCompare(right.occurredAt));
+      for (let index = 1; index < updates.length; index++) {
+        if (updates[index].occurredAt < updates[index - 1].occurredAt) {
+          throw new Error("Backup record update history is not chronological.");
         }
       }
     }
