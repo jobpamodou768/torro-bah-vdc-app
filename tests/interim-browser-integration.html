@@ -388,6 +388,39 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         occurredAt: new Date().toISOString(), localOnly: true
       });
       await reject(TBRecords.restoreSnapshot(badAuditFieldSnapshot), "restore rejects unsupported audit changed-field names", /changed-fields list/);
+      const auditTimeMismatchSnapshot = emptySnapshot();
+      auditTimeMismatchSnapshot.stores.meetings.push(validMeetingFixture("synthetic-audit-time-mismatch"));
+      auditTimeMismatchSnapshot.stores.auditEvents.push({
+        id: "synthetic-audit-created", action: "record_created", store: "meetings",
+        recordId: "synthetic-audit-time-mismatch", reference: "MTG-2026-000001",
+        occurredAt: "2026-12-05T10:00:00.000Z", localOnly: true
+      }, {
+        id: "synthetic-audit-update-after-saved-time", action: "record_updated", store: "meetings",
+        recordId: "synthetic-audit-time-mismatch", changedFields: ["notes"],
+        occurredAt: "2026-12-05T11:00:00.000Z", localOnly: true
+      });
+      await reject(TBRecords.restoreSnapshot(auditTimeMismatchSnapshot), "restore rejects an audit update later than the saved record timestamp", /after the saved record update time/);
+      const auditCreationMismatchSnapshot = emptySnapshot();
+      auditCreationMismatchSnapshot.stores.meetings.push(validMeetingFixture("synthetic-audit-creation-mismatch"));
+      auditCreationMismatchSnapshot.stores.auditEvents.push({
+        id: "synthetic-audit-wrong-created-time", action: "record_created", store: "meetings",
+        recordId: "synthetic-audit-creation-mismatch", reference: "MTG-2026-000001",
+        occurredAt: "2026-12-05T10:01:00.000Z", localOnly: true
+      });
+      await reject(TBRecords.restoreSnapshot(auditCreationMismatchSnapshot), "restore rejects a creation audit timestamp that differs from record creation time", /does not match the original record creation time/);
+      const duplicateAuditIdSnapshot = emptySnapshot();
+      duplicateAuditIdSnapshot.stores.meetings.push(validMeetingFixture("synthetic-duplicate-audit-id"));
+      duplicateAuditIdSnapshot.stores.auditEvents.push({
+        id: "synthetic-duplicate-event-id", action: "record_created", store: "meetings",
+        recordId: "synthetic-duplicate-audit-id", reference: "MTG-2026-000001",
+        occurredAt: "2026-12-05T10:00:00.000Z", localOnly: true
+      }, {
+        id: "synthetic-duplicate-event-id", action: "record_updated", store: "meetings",
+        recordId: "synthetic-duplicate-audit-id", changedFields: ["notes"],
+        occurredAt: "2026-12-05T10:00:00.000Z", localOnly: true
+      });
+      await reject(TBRecords.restoreSnapshot(duplicateAuditIdSnapshot), "restore rejects duplicate audit event IDs", /duplicate audit event IDs/);
+
 
       const opaqueQueueSnapshot = emptySnapshot();
       opaqueQueueSnapshot.stores.syncQueue.push({ id: "synthetic-opaque-queue", payload: "unsupported" });
