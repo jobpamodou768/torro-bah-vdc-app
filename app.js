@@ -69,6 +69,9 @@ let currentCorrespondenceRecordId = null;
 let deferredInstall = null;
 let currentUser = null;
 let currentVdcId = null;
+let currentMemberFullName = "";
+let currentRoleCodes = new Set();
+let signedInPhotoRequest = 0;
 
 function loadRecords(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return []}}
 function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));updateCounts()}
@@ -1177,33 +1180,41 @@ async function openUserAccount(user) {
   await initializeFinancePanel();
 }
 
+
+function resetSignedInPhoto(){
+ signedInPhotoRequest++;
+ const image=$("#signedInPhoto"),placeholder=$("#signedInPhotoPlaceholder");
+ if(image){image.hidden=true;image.removeAttribute("src")}
+ if(placeholder)placeholder.hidden=false;
+}
+async function loadSignedInPhoto(photoPath){
+ resetSignedInPhoto();const request=signedInPhotoRequest;if(!photoPath)return;
+ try{
+  const {data,error}=await supabaseClient.storage.from("vdc-member-photos").createSignedUrl(photoPath,3600);
+  if(error||!data?.signedUrl||request!==signedInPhotoRequest)return;
+  const image=$("#signedInPhoto"),placeholder=$("#signedInPhotoPlaceholder");if(!image||!placeholder)return;
+  image.onload=()=>{if(request!==signedInPhotoRequest)return;image.hidden=false;placeholder.hidden=true};
+  image.onerror=()=>{if(request!==signedInPhotoRequest)return;image.hidden=true;placeholder.hidden=false;image.removeAttribute("src")};
+  image.src=data.signedUrl;
+ }catch(error){console.warn("Signed-in member photograph is unavailable.",error)}
+}
+function renderSignedInIdentity(){
+ const name=$("#signedInName"),roles=$("#signedInRoles");if(!name||!roles)return;
+ name.textContent=currentMemberFullName||"Member name unavailable";
+ const roleNames=[...new Set([...currentRoleCodes].map(code=>String(code||"").trim()).filter(Boolean).map(value=>value.toLowerCase()==="pro"?"PRO":value.toLowerCase().endsWith("_pro")?value.split("_").map((part,index,parts)=>index===parts.length-1?"PRO":part.charAt(0).toUpperCase()+part.slice(1)).join(" "):value.split("_").map(part=>part.charAt(0).toUpperCase()+part.slice(1)).join(" ")))].sort((x,y)=>x.localeCompare(y));
+ roles.innerHTML=roleNames.length?roleNames.map(value=>'<span class="signed-in-role-chip">'+escapeHtml(value)+'</span>').join(""):'<span class="signed-in-no-role">No active VDC role assignment is recorded.</span>';
+}
+
 async function initializeUserContext(user) {
-  currentVdcId = null;
-  const { data: ownAccount, error: accountError } = await supabaseClient
-    .from("user_accounts")
-    .select("member_id")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (accountError || !ownAccount?.member_id) {
-    const message = $("#financeMessage");
-    if (message) message.textContent = "Your VDC membership could not be identified. Finance access is unavailable.";
-    return;
-  }
-
-  const { data: ownMember, error: memberError } = await supabaseClient
-    .from("members")
-    .select("vdc_id")
-    .eq("id", ownAccount.member_id)
-    .maybeSingle();
-
-  if (memberError || !ownMember?.vdc_id) {
-    const message = $("#financeMessage");
-    if (message) message.textContent = "Your VDC could not be identified. Finance access is unavailable.";
-    return;
-  }
-
-  currentVdcId = ownMember.vdc_id;
+ currentVdcId=null;currentMemberFullName="";currentRoleCodes=new Set();resetSignedInPhoto();renderSignedInIdentity();
+ const {data:ownAccount,error:accountError}=await supabaseClient.from("user_accounts").select("member_id").eq("id",user.id).maybeSingle();
+ if(accountError||!ownAccount?.member_id){const message=$("#financeMessage");if(message)message.textContent="Your VDC membership could not be identified. Finance access is unavailable.";return}
+ const {data:ownMember,error:memberError}=await supabaseClient.from("members").select("vdc_id,full_name,photo_path").eq("id",ownAccount.member_id).maybeSingle();
+ if(memberError||!ownMember?.vdc_id){const message=$("#financeMessage");if(message)message.textContent="Your VDC could not be identified. Finance access is unavailable.";return}
+ currentVdcId=ownMember.vdc_id;currentMemberFullName=ownMember.full_name||"";loadSignedInPhoto(ownMember.photo_path);
+ const {data:roleRows,error:roleError}=await supabaseClient.rpc("get_my_vdc_role_codes",{target_vdc_id:currentVdcId});
+ currentRoleCodes=new Set(!roleError&&Array.isArray(roleRows)?roleRows.map(row=>row.role_code).filter(Boolean):[]);
+ renderSignedInIdentity();
 }
 
 async function initializeApprovalPanel(user) {
@@ -1641,6 +1652,7 @@ $("#signOutBtn").addEventListener("click", async () => {
   }
 
   records = [];
+  currentMemberFullName="";currentRoleCodes=new Set();currentVdcId=null;resetSignedInPhoto();renderSignedInIdentity();
   $("#appShell").hidden = true;
   $("#loginScreen").hidden = false;
   $("#signOutBtn").hidden = true;
