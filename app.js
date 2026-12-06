@@ -153,7 +153,7 @@ function makeCoreRecordMetadata(data, existing){
  };
 }
 function validateCoreRecordMetadata(meta){
- const modules=new Set(["membership","governance","correspondence","projects","finance","assets","stakeholders","reports"]);
+ const modules=new Set(["membership","governance","correspondence","projects","finance","assets","stakeholders","reports","enterprise"]);
  const statuses=new Set(["draft","submitted","under_review","approved","rejected","in_progress","completed","closed","archived"]);
  return !!meta&&meta.schemaVersion===1&&meta.vdcCode==="TORRO-BAH"&&modules.has(meta.module)&&
   typeof meta.recordType==="string"&&meta.recordType.length>0&&typeof meta.title==="string"&&
@@ -238,6 +238,7 @@ function editCurrentRecord(){
  if(r.coreRecord?.module==="correspondence"){editCorrespondenceRecord(r);return}
  if(r.coreRecord?.module==="projects"){editProjectRecord(r);return}
  if(r.coreRecord?.module==="assets"){editAssetRecord(r);return}
+ if(r.coreRecord?.module==="enterprise"){editEnterpriseRecord(r);return}
  if(!isOfficerToolkitRecord(r)){toast("This record type needs its own workspace editing form. No changes were made.");return}
  const group=templates.find(t=>t.role===r.role);
  const index=group.items.findIndex(item=>item[0]===r.template);
@@ -267,7 +268,7 @@ function openRecord(id){
  currentRecordId=id;
  $("#dialogTitle").textContent=r.recordTitle||r.template;
  $("#dialogBody").innerHTML=recordPrintRows(r).map(item=>'<div class="detail-row"><small>'+escapeHtml(item.label)+'</small><div>'+escapeHtml(item.value||"—")+"</div></div>").join("");
- const editable=isOfficerToolkitRecord(r)||(["incoming_correspondence","outgoing_correspondence","document_register_entry"].includes(r.coreRecord?.recordType)&&!isRestrictedLocalRecord(r))||(["governance_meeting","governance_attendance","governance_minutes","governance_resolution","governance_action"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="projects"&&["project","project_proposal","project_work_plan","project_activity","project_progress_update","project_site_inspection","project_completion_report"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="assets"&&["asset_register_entry","asset_inspection","asset_maintenance_record","asset_allocation_record","asset_disposal_record"].includes(r.coreRecord?.recordType));
+ const editable=isOfficerToolkitRecord(r)||(["incoming_correspondence","outgoing_correspondence","document_register_entry"].includes(r.coreRecord?.recordType)&&!isRestrictedLocalRecord(r))||(["governance_meeting","governance_attendance","governance_minutes","governance_resolution","governance_action"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="projects"&&["project","project_proposal","project_work_plan","project_activity","project_progress_update","project_site_inspection","project_completion_report"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="assets"&&["asset_register_entry","asset_inspection","asset_maintenance_record","asset_allocation_record","asset_disposal_record"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="enterprise"&&["income_generating_asset","income_generating_activity","income_performance_update"].includes(r.coreRecord?.recordType));
  $("#editRecordBtn").hidden=!editable;
  $("#editRecordBtn").textContent="Edit record";
  $("#recordDialog").showModal();
@@ -930,8 +931,37 @@ function printStakeholderRegister(type){
 
 
 
-const REPORTABLE_MODULES = new Set(["membership","governance","correspondence","projects","assets","stakeholders"]);
-const REPORT_MODULE_LABELS = {membership:"Membership & officers",governance:"Meetings & governance",correspondence:"Correspondence & documents",projects:"Projects & activities",assets:"Assets & property",stakeholders:"Visitors & stakeholders"};
+
+let currentEnterpriseRecordId=null;
+function resetEnterpriseForm(){currentEnterpriseRecordId=null;$("#enterpriseForm").reset();$("#enterpriseDate").value=today();$("#enterpriseRecordType").disabled=false;$("#enterpriseForm").querySelector("h3").textContent="New income-generating record";$("#cancelEnterpriseEditBtn").hidden=true;renderEnterpriseFields()}
+function renderEnterpriseFields(){const t=$("#enterpriseRecordType").value;document.querySelectorAll("[data-enterprise-field]").forEach(e=>{e.hidden=e.dataset.enterpriseField!=="all"&&e.dataset.enterpriseField!==(t==="income_asset"?"master":t==="income_activity"?"master":t)&&!(e.dataset.enterpriseField==="child"&&t==="performance");if(e.hidden){const c=e.querySelector("input,textarea,select");if(c)c.value=""}});const p=$("#enterpriseParentReference");p.required=t==="performance";if(t!=="performance")p.value="";renderEnterpriseRefs()}
+function renderEnterpriseRefs(){const l=$("#enterpriseReferenceOptions");if(!l)return;l.innerHTML=records.filter(r=>r.coreRecord?.module==="enterprise"&&["income_generating_asset","income_generating_activity"].includes(r.coreRecord?.recordType)).map(r=>'<option value="'+escapeHtml(r.reference||"")+'">'+escapeHtml(r.recordTitle||r.template)+'</option>').join("")}
+function nextEnterpriseRef(t,d){const y=String(d||today()).slice(0,4),p="TBVDC-"+({income_asset:"IGA",income_activity:"IACT",performance:"IPR"}[t]||"IGA")+"-"+y+"-",used=new Set(records.map(r=>r.reference));let n=1,x;do{x=p+String(n++).padStart(3,"0")}while(used.has(x));return x}
+function saveEnterpriseEntry(status){
+ const t=$("#enterpriseRecordType").value,title=$("#enterpriseTitle").value.trim(),date=$("#enterpriseDate").value,by=$("#enterprisePreparedBy").value.trim(),existing=records.find(r=>r.id===currentEnterpriseRecordId);
+ if(!title||!date||!by){toast("Complete the title, date and recorded-by fields.");return}
+ const tm={income_asset:"income_generating_asset",income_activity:"income_generating_activity",performance:"income_performance_update"};
+ if(existing&&(existing.coreRecord?.module!=="enterprise"||existing.coreRecord?.recordType!==tm[t])){toast("The record type cannot be changed while editing.");return}
+ const parentRef=t==="performance"?$("#enterpriseParentReference").value.trim():"";
+ if(t==="performance"&&!parentRef){toast("Select the asset or activity being reviewed.");return}
+ const parent=parentRef?records.find(r=>r.coreRecord?.module==="enterprise"&&["income_generating_asset","income_generating_activity"].includes(r.coreRecord?.recordType)&&r.reference===parentRef):null;
+ const oldRef=existing?.coreRecord?.data?.linkedReference||"";
+ if(t==="performance"&&!parent&&!(existing&&parentRef===oldRef)){toast("The related asset/activity reference was not found. No changes were saved.");return}
+ const ref=$("#enterpriseReference").value.trim()||existing?.reference||nextEnterpriseRef(t,date);
+ if(records.some(r=>r.id!==existing?.id&&r.reference===ref)){toast("That reference is already in use.");return}
+ const d={category:$("#enterpriseCategory").value,location:$("#enterpriseLocation").value.trim(),ownershipOrControl:$("#enterpriseOwnership").value.trim(),operator:$("#enterpriseOperator").value.trim(),purpose:$("#enterprisePurpose").value.trim(),startDate:$("#enterpriseStartDate").value,operatingStatus:$("#enterpriseOperatingStatus").value,productiveUse:$("#enterpriseUse").value.trim(),maintenanceNeeds:$("#enterpriseMaintenance").value.trim(),period:$("#enterprisePeriod").value.trim(),outputs:$("#enterpriseOutputs").value.trim(),challenges:$("#enterpriseChallenges").value.trim(),nextSteps:$("#enterpriseNextSteps").value.trim(),incomeRecordReference:$("#enterpriseIncomeRef").value.trim(),expenseRecordReference:$("#enterpriseExpenseRef").value.trim(),financeReference:$("#enterpriseFinanceRef").value.trim(),responsibleOfficer:$("#enterpriseResponsible").value.trim(),notes:$("#enterpriseNotes").value.trim(),linkedReference:parentRef};
+ const now=new Date().toISOString(),previous=existing?.coreRecord||null,st=status||$("#enterpriseStatus").value,summary=t==="performance"?(d.outputs||d.challenges||title):(d.purpose||d.productiveUse||title);
+ const r={...(existing||{}),id:existing?.id||crypto.randomUUID(),role:"Income-generating assets & activities",template:{income_asset:"Income-generating asset",income_activity:"Income-generating activity",performance:"Income-generating performance review"}[t],description:"Productive VDC resource record",recordTitle:title,reference:ref,recordDate:date,preparedBy:by,details:summary,status:st,createdAt:existing?.createdAt||now,updatedAt:now,coreRecord:{schemaVersion:1,vdcCode:"TORRO-BAH",module:"enterprise",recordType:tm[t],title,recordDate:date,summary,details:summary,workflowStatus:st.toLowerCase().replace(/ /g,"_"),preparedBy:{memberId:currentUser?.id||previous?.preparedBy?.memberId||null,displayName:by,role:"Recorded by officer"},responsibleOfficer:d.responsibleOfficer||d.operator||null,relatedRecordIds:t==="performance"?(parent?[parent.id]:(previous?.relatedRecordIds||[])):[],attachments:previous?.attachments||[],classification:previous?.classification||"internal",data:{...(previous?.data||{}),...d},createdAt:previous?.createdAt||existing?.createdAt||now,updatedAt:now,version:(Number(previous?.version)||0)+1,history:[...(previous?.history||[]),{event:existing?"updated":"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:by,note:"Income-generating register entry saved locally"}]}};
+ if(!validateCoreRecordMetadata(r.coreRecord)){toast("Record validation failed. Nothing was saved.");return}
+ const i=records.findIndex(x=>x.id===r.id);if(i>=0)records[i]=r;else records.unshift(r);
+ persist();renderRecords();renderEnterpriseRegisters();toast(existing?"Record updated; history and links preserved":st==="Draft"?"Draft saved on this device":"Record saved on this device");resetEnterpriseForm()
+}
+function editEnterpriseRecord(r){const map={income_generating_asset:"income_asset",income_generating_activity:"income_activity",income_performance_update:"performance"};const t=map[r.coreRecord?.recordType];if(r.coreRecord?.module!=="enterprise"||!t){toast("This record cannot be edited here.");return false}const d=r.coreRecord?.data||{};currentEnterpriseRecordId=r.id;$("#enterpriseRecordType").value=t;renderEnterpriseFields();const v={enterpriseTitle:r.recordTitle||"",enterpriseDate:r.recordDate||"",enterpriseReference:r.reference||"",enterpriseParentReference:d.linkedReference||"",enterpriseCategory:d.category||"Other",enterpriseLocation:d.location||"",enterpriseOwnership:d.ownershipOrControl||"",enterpriseOperator:d.operator||"",enterprisePurpose:d.purpose||"",enterpriseStartDate:d.startDate||"",enterpriseOperatingStatus:d.operatingStatus||"Operating",enterpriseUse:d.productiveUse||"",enterpriseMaintenance:d.maintenanceNeeds||"",enterprisePeriod:d.period||"",enterpriseOutputs:d.outputs||"",enterpriseChallenges:d.challenges||"",enterpriseNextSteps:d.nextSteps||"",enterpriseIncomeRef:d.incomeRecordReference||"",enterpriseExpenseRef:d.expenseRecordReference||"",enterpriseFinanceRef:d.financeReference||"",enterpriseResponsible:d.responsibleOfficer||"",enterpriseNotes:d.notes||"",enterpriseStatus:r.status||"Submitted",enterprisePreparedBy:r.preparedBy||""};Object.entries(v).forEach(([k,x])=>{const e=$("#"+k);if(e)e.value=x});$("#enterpriseRecordType").disabled=true;$("#enterpriseForm").querySelector("h3").textContent="Edit income-generating record";$("#cancelEnterpriseEditBtn").hidden=false;$("#recordDialog").close();switchTab("enterprise");return true}
+function renderEnterpriseRegisters(){const q=($("#enterpriseSearch")?.value||"").toLowerCase();const types={asset:"income_generating_asset",activity:"income_generating_activity",performance:"income_performance_update"};Object.entries(types).forEach(([k,t])=>{const l=$("#enterpriseRegister_"+k);if(!l)return;const a=records.filter(r=>r.coreRecord?.module==="enterprise"&&r.coreRecord?.recordType===t&&(!q||[r.recordTitle,r.reference,JSON.stringify(r.coreRecord?.data||{})].join(" ").toLowerCase().includes(q)));l.innerHTML=a.length?a.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.recordTitle||r.template)+'</strong><small>'+escapeHtml(r.recordDate||"No date")+' • '+escapeHtml(r.reference||"")+' • '+escapeHtml(r.status||"")+'</small></div><button type="button" data-enterprise-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No records yet.</p>'});renderEnterpriseRefs()}
+function printEnterpriseRegister(k){const m={asset:["Income-generating asset register","income_generating_asset"],activity:["Income-generating activity register","income_generating_activity"],performance:["Income-generating performance reviews","income_performance_update"]}[k];const a=records.filter(r=>r.coreRecord?.module==="enterprise"&&r.coreRecord?.recordType===m[1]);if(!a.length){toast("No entries to print.");return}const rows=[];a.forEach((r,i)=>{rows.push({label:"Entry "+(i+1)+" — "+r.recordTitle,value:""});recordPrintRows(r).forEach(x=>rows.push(x))});printRows({title:m[0],items:rows})}
+
+const REPORTABLE_MODULES = new Set(["membership","governance","correspondence","projects","assets","stakeholders","enterprise"]);
+const REPORT_MODULE_LABELS = {membership:"Membership & officers",governance:"Meetings & governance",correspondence:"Correspondence & documents",projects:"Projects & activities",assets:"Assets & property",stakeholders:"Visitors & stakeholders",enterprise:"Income-generating assets & activities"};
 function getReportRecords(){
  const from=$("#reportFrom")?.value||"",to=$("#reportTo")?.value||"",module=$("#reportModule")?.value||"all",status=$("#reportStatus")?.value||"all";
  return records.filter(r=>{
@@ -1008,6 +1038,12 @@ $("#projectDraftBtn").addEventListener("click",()=>saveProjectEntry("Draft"));
 $("#cancelProjectEditBtn").addEventListener("click",()=>{resetProjectForm();toast("Editing cancelled. The saved project record was not changed.")});
 $("#projectSearch").addEventListener("input",renderProjectRegisters);
 $("#assetRecordType").addEventListener("change",renderAssetFields);
+$("#enterpriseRecordType").addEventListener("change",renderEnterpriseFields);
+$("#enterpriseForm").addEventListener("submit",e=>{e.preventDefault();saveEnterpriseEntry()});
+$("#enterpriseDraftBtn").addEventListener("click",()=>saveEnterpriseEntry("Draft"));
+$("#cancelEnterpriseEditBtn").addEventListener("click",()=>{resetEnterpriseForm();toast("Editing cancelled. The saved record was not changed.")});
+$("#enterpriseSearch").addEventListener("input",renderEnterpriseRegisters);
+$("#enterprise").addEventListener("click",e=>{const b=e.target.closest("[data-enterprise-open]");if(b)openRecord(b.dataset.enterpriseOpen);const k=e.target.closest("[data-enterprise-print]")?.dataset.enterprisePrint;if(k)printEnterpriseRegister(k)});
 $("#stakeholderRecordType").addEventListener("change",renderStakeholderFields);
 $("#stakeholderForm").addEventListener("submit",e=>{e.preventDefault();currentStakeholderRecordId=null;saveStakeholderEntry()});
 $("#stakeholderDraftBtn").addEventListener("click",()=>{currentStakeholderRecordId=null;saveStakeholderEntry("Draft")});
@@ -1083,7 +1119,7 @@ $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true});
 populateRoles();updateCounts();renderRecords();
-$("#govDate").value=today();$("#correspondenceDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();renderCorrespondenceFields();renderCorrespondenceRegisters();renderProjectFields();renderProjectRegisters();renderAssetRegisters();renderMembershipRegisters();
+$("#govDate").value=today();$("#correspondenceDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();renderCorrespondenceFields();renderCorrespondenceRegisters();renderProjectFields();renderProjectRegisters();renderAssetRegisters();renderEnterpriseRegisters();renderMembershipRegisters();
 $("#memberJoinedDate").value=today();$("#officerAppointedDate").value=today();$("#memberRecordReference").value=nextMembershipReference("member",today());$("#officerRecordReference").value=nextMembershipReference("officer",today());
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
@@ -1128,6 +1164,7 @@ async function openUserAccount(user) {
   renderCorrespondenceRegisters();
   renderProjectRegisters();
   renderAssetRegisters();
+  renderEnterpriseRegisters();
   $("#assetDate").value=today();
   renderAssetFields();
   renderStakeholderRegisters();
