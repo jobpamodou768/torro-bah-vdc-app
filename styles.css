@@ -282,3 +282,6 @@ body>*{position:relative;z-index:1}
 
 /* Projects and community activities registers */
 .project-register-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}.project-register-grid>section{min-width:0;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff}.project-register-grid h4{margin:0 0 8px;font-size:14px}[data-project-field][hidden]{display:none!important}@media(max-width:560px){.project-register-grid{grid-template-columns:1fr}}
+
+/* Assets and village property registers */
+.asset-register-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}.asset-register-grid>section{min-width:0;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff}.asset-register-grid h4{margin:0 0 8px;font-size:14px}[data-asset-field][hidden]{display:none!important}@media(max-width:560px){.asset-register-grid{grid-template-columns:1fr}}
