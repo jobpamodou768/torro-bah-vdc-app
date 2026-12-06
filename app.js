@@ -169,6 +169,10 @@ function formData(status){
 function resetForm(){currentRecordId=null;$("#recordForm").reset();$("#recordDate").value=today();$("#status").value="Submitted"}
 function save(status){
  const data=formData(status);
+ if(data.coreRecord?.module==="finance"||data.coreRecord?.classification==="financial"||data.coreRecord?.classification==="confidential"){
+  toast("This local-only Officer Toolkit cannot store financial or confidential records. Use only the separately permission-controlled finance workflow; no cashbook entry was saved.");
+  return;
+ }
  if(!validateCoreRecordMetadata(data.coreRecord)){
   toast("Record validation failed. Nothing was saved.");
   return;
@@ -178,13 +182,18 @@ function save(status){
  else records.unshift(data);
  persist();renderRecords();toast(status==="Draft"?"Draft saved on this device":"Record saved on this device");resetForm();
 }
+function isRestrictedLocalRecord(r){
+ const classification=String(r?.coreRecord?.classification||"").toLowerCase();
+ return classification==="financial"||classification==="confidential"||r?.coreRecord?.module==="finance";
+}
 function renderRecords(){
  const q=$("#searchRecords").value.toLowerCase();
- const filtered=records.filter(r=>[r.recordTitle,r.role,r.template,r.reference].join(" ").toLowerCase().includes(q));
+ const filtered=records.filter(r=>!isRestrictedLocalRecord(r)&&[r.recordTitle,r.role,r.template,r.reference].join(" ").toLowerCase().includes(q));
  $("#recordsList").innerHTML=filtered.length?filtered.map(r=>`<article class="record-card"><div class="meta"><strong>${escapeHtml(r.recordTitle||r.template)}</strong><small>${escapeHtml(r.role)} • ${escapeHtml(r.recordDate||"No date")} • ${escapeHtml(r.status)}</small></div><button data-open="${r.id}">Open</button></article>`).join(""):`<p class="hint">No saved records yet. Create a record in the Officer Toolkit.</p>`;
 }
 function openRecord(id){
  const r=records.find(x=>x.id===id);if(!r)return;
+ if(isRestrictedLocalRecord(r)){toast("This financial or confidential local record is not available in the general record viewer.");return}
  currentRecordId=id;
  $("#dialogTitle").textContent=r.recordTitle||r.template;
  const skip=new Set(["id","createdAt","updatedAt","description"]);
@@ -221,6 +230,7 @@ function recordPrintRows(r){
 }
 function printRecord(){
  const r=records.find(x=>x.id===currentRecordId);if(!r)return;
+ if(isRestrictedLocalRecord(r)){toast("Financial or confidential local records cannot be printed from the general record viewer.");return}
  printRows({title:r.recordTitle||r.template||"VDC record",items:recordPrintRows(r)});
 }
 function printGovernanceRegister(type){
