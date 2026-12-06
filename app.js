@@ -130,12 +130,19 @@ function makeCoreRecordMetadata(data, existing){
   recordType:recordTypeFor(data.template),
   title:data.recordTitle||data.template||"Untitled record",
   recordDate:data.recordDate||null,
+  summary:"",
+  details:data.details||"",
   workflowStatus:String(data.status||"Submitted").toLowerCase(),
   preparedBy:{memberId:currentUser?.id||null,displayName:actor,role},
   responsibleOfficer:null,
   relatedRecordIds:[],
   attachments:[],
   classification:role==="Welfare Officer"?"confidential":role==="Treasurer"||role==="Auditor"?"financial":"internal",
+  data:{
+   templateSpecific:data.templateSpecific||"",
+   actionRequired:data.actionRequired||"",
+   relatedDocuments:data.relatedDocuments||""
+  },
   createdAt:previous?.createdAt||data.createdAt||now,
   updatedAt:now,
   version:(Number(previous?.version)||0)+1,
@@ -147,8 +154,9 @@ function validateCoreRecordMetadata(meta){
  const statuses=new Set(["draft","submitted","under_review","approved","rejected","completed","closed","archived"]);
  return !!meta&&meta.schemaVersion===1&&meta.vdcCode==="TORRO-BAH"&&modules.has(meta.module)&&
   typeof meta.recordType==="string"&&meta.recordType.length>0&&typeof meta.title==="string"&&
-  typeof meta.recordDate==="string"&&statuses.has(meta.workflowStatus)&&
-  Number.isInteger(meta.version)&&meta.version>0&&Array.isArray(meta.history);
+  typeof meta.recordDate==="string"&&typeof meta.details==="string"&&statuses.has(meta.workflowStatus)&&
+  Number.isInteger(meta.version)&&meta.version>0&&Array.isArray(meta.history)&&
+  Array.isArray(meta.relatedRecordIds)&&Array.isArray(meta.attachments)&&typeof meta.data==="object";
 }
 function formData(status){
  const data=Object.fromEntries(new FormData($("#recordForm")).entries());
