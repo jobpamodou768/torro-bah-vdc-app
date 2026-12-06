@@ -1,6 +1,6 @@
 # Interim record lifecycle and evidence-management design
 
-Review date: 2026-12-05
+Review date: 2026-12-06
 Target branch: `interim/torro-bah-record-keeping-app`
 
 ## 1. Current implementation — verified from source
