@@ -75,9 +75,10 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
     const schema = TBValidation.getSchema(storeName);
     const timestamp = "2026-12-05T10:00:00.000Z";
     return {
-      ...fields, id, createdAt: timestamp, updatedAt: timestamp,
+      id, createdAt: timestamp, updatedAt: timestamp,
       status: "draft", localOnly: true,
-      reference: schema.referencePrefix + "-2026-000001"
+      reference: schema.referencePrefix + "-2026-000001",
+      ...fields
     };
   }
   function emptySnapshot() {
