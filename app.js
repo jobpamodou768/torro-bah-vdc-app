@@ -718,6 +718,9 @@ async function openUserAccount(user) {
   renderMeetingWorkspaceRecords();
   renderCorrespondenceRegisters();
   renderProjectRegisters();
+  renderAssetRegisters();
+  $("#assetDate").value=today();
+  renderAssetFields();
 
   $("#loginScreen").hidden = true;
   $("#appShell").hidden = false;
