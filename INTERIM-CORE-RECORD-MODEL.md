@@ -248,3 +248,11 @@ The interim Projects & Community Activities workspace supports form-based editin
 Supporting records remain linked to their parent project by stable record ID. The editor accepts a changed parent reference only when it resolves to an existing project master record. If an unchanged historical parent reference no longer resolves, the prior relationship is retained rather than silently discarded. An unverified changed relationship blocks saving. Cancelling editing leaves the saved record unchanged.
 
 The workspace remains a local record-keeping tool. Editing does not approve funding, authorise expenditure, certify completion, or establish project permissions. Existing financial workflows, authentication, Supabase data, the separate Research & Statistics track, deployments, and the main branch are not changed. No runtime browser or Android test is implied by static source checks.
+
+## 21. Assets and village property editing
+
+The interim Assets & Village Property workspace supports form-based editing of the five asset record types: master asset register entries, inspections, maintenance records, allocation/custody records, and disposal/transfer history. Editing retains the record ID and original creation timestamp, fixes the register type, preserves existing classification and attachment metadata, increments the version, and appends a local history event. Duplicate references are rejected.
+
+Supporting records remain linked to their master asset by stable record ID. A changed parent reference is accepted only when it resolves to an existing master asset. An unchanged historical reference that no longer resolves retains its previous relationship; an unverified changed relationship blocks saving. Cancelling editing leaves the saved record unchanged.
+
+This workspace records asset information; it does not establish legal ownership, authorise sale, disposal or transfer, or prove that an approval was validly granted. The local record history is not tamper-proof and there are no server-enforced permissions or secure multi-user controls. No Supabase, finance workflow, research track, deployment, or main branch changes are made.
