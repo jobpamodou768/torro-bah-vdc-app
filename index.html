@@ -209,7 +209,7 @@
           </div>
           <div class="field full"><label for="govTitle">Title / subject *</label><input id="govTitle" required maxlength="180"></div>
           <div class="field"><label for="govDate">Date *</label><input id="govDate" type="date" required></div>
-          <div class="field"><label for="govMeetingRef">Meeting reference (if applicable)</label><input id="govMeetingRef" maxlength="100" placeholder="e.g. TBVDC-MTG-2026-001"></div>
+          <div class="field"><label for="govMeetingRef">Meeting reference (if applicable)</label><input id="govMeetingRef" list="govMeetingReferences" maxlength="100" placeholder="Select an existing meeting or enter a reference"><datalist id="govMeetingReferences"></datalist></div>
           <div class="field" data-gov-field="meeting"><label for="govMeetingType">Meeting type</label><select id="govMeetingType"><option>General VDC meeting</option><option>Executive Committee meeting</option><option>Committee meeting</option><option>Community consultation</option><option>Other</option></select></div>
           <div class="field" data-gov-field="meeting"><label for="govVenue">Venue</label><input id="govVenue" maxlength="180"></div>
           <div class="field" data-gov-field="meeting"><label for="govChair">Chair / presiding officer</label><input id="govChair" maxlength="140"></div>
