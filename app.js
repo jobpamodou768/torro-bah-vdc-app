@@ -695,9 +695,64 @@ function printStakeholderRegister(type){
 
 
 
+
+const REPORTABLE_MODULES = new Set(["membership","governance","correspondence","projects","assets","stakeholders"]);
+const REPORT_MODULE_LABELS = {membership:"Membership & officers",governance:"Meetings & governance",correspondence:"Correspondence & documents",projects:"Projects & activities",assets:"Assets & property",stakeholders:"Visitors & stakeholders"};
+function getReportRecords(){
+ const from=$("#reportFrom")?.value||"",to=$("#reportTo")?.value||"",module=$("#reportModule")?.value||"all",status=$("#reportStatus")?.value||"all";
+ return records.filter(r=>{
+  const meta=r.coreRecord;
+  if(!meta||!REPORTABLE_MODULES.has(meta.module))return false;
+  if(meta.classification==="confidential"||meta.classification==="financial"||meta.module==="finance")return false;
+  const date=String(meta.recordDate||r.recordDate||"");
+  if(from&&(!date||date<from))return false;
+  if(to&&(!date||date>to))return false;
+  if(module!=="all"&&meta.module!==module)return false;
+  const currentStatus=String(r.status||meta.workflowStatus||"").toLowerCase().replace(/_/g," ");
+  if(status!=="all"&&currentStatus!==status)return false;
+  return true;
+ }).sort((x,y)=>String(x.coreRecord?.recordDate||"").localeCompare(String(y.coreRecord?.recordDate||"")));
+}
+function renderReports(){
+ const list=$("#reportResults");if(!list)return;
+ const items=getReportRecords();
+ const byModule={},byStatus={};
+ items.forEach(r=>{
+  const m=r.coreRecord.module,s=String(r.status||r.coreRecord.workflowStatus||"Not stated").replace(/_/g," ");
+  byModule[m]=(byModule[m]||0)+1;byStatus[s]=(byStatus[s]||0)+1;
+ });
+ $("#reportTotal").textContent=String(items.length);
+ $("#reportModules").textContent=String(Object.keys(byModule).length);
+ $("#reportStatuses").textContent=String(Object.keys(byStatus).length);
+ const range=[$("#reportFrom").value||"Start not set",$("#reportTo").value||"End not set"].join(" to ");
+ $("#reportRangeLabel").textContent=range;
+ const moduleRows=Object.entries(REPORT_MODULE_LABELS).filter(([key])=>byModule[key]).map(([key,label])=>'<div class="report-summary-row"><span>'+escapeHtml(label)+'</span><strong>'+byModule[key]+'</strong></div>').join("");
+ const statusRows=Object.entries(byStatus).sort((x,y)=>x[0].localeCompare(y[0])).map(([label,count])=>'<div class="report-summary-row"><span>'+escapeHtml(label)+'</span><strong>'+count+'</strong></div>').join("");
+ $("#reportModuleBreakdown").innerHTML=moduleRows||'<p class="hint">No matching records.</p>';
+ $("#reportStatusBreakdown").innerHTML=statusRows||'<p class="hint">No matching records.</p>';
+ list.innerHTML=items.length?items.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.coreRecord.title||r.recordTitle||r.template||"Untitled record")+'</strong><small>'+escapeHtml(REPORT_MODULE_LABELS[r.coreRecord.module]||r.coreRecord.module)+' • '+escapeHtml(r.coreRecord.recordDate||"No date")+' • '+escapeHtml(r.reference||"No reference")+' • '+escapeHtml(r.status||r.coreRecord.workflowStatus||"Status not stated")+'</small></div><button type="button" data-report-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No reportable records match these filters. Records without the standard record metadata are not counted.</p>';
+}
+function printReports(){
+ const items=getReportRecords();if(!items.length){toast("There are no matching reportable records to print.");return}
+ const rows=[
+  {label:"Reporting period",value:($("#reportFrom").value||"Not set")+" to "+($("#reportTo").value||"Not set")},
+  {label:"Report area",value:$("#reportModule").selectedOptions[0]?.textContent||"All reportable areas"},
+  {label:"Status filter",value:$("#reportStatus").selectedOptions[0]?.textContent||"All statuses"},
+  {label:"Records included",value:String(items.length)},
+  {label:"Confidentiality boundary",value:"Financial and confidential records are excluded from this general report."}
+ ];
+ const modules={},statuses={};
+ items.forEach(r=>{const m=r.coreRecord.module,s=String(r.status||r.coreRecord.workflowStatus||"Not stated").replace(/_/g," ");modules[m]=(modules[m]||0)+1;statuses[s]=(statuses[s]||0)+1});
+ Object.entries(REPORT_MODULE_LABELS).forEach(([key,label])=>{if(modules[key])rows.push({label:"Module — "+label,value:String(modules[key])})});
+ Object.entries(statuses).sort((x,y)=>x[0].localeCompare(y[0])).forEach(([label,count])=>rows.push({label:"Status — "+label,value:String(count)}));
+ items.forEach((r,i)=>rows.push({label:"Record "+(i+1)+" — "+(r.coreRecord.title||r.recordTitle||r.template||"Untitled"),value:[r.coreRecord.recordDate||"No date",REPORT_MODULE_LABELS[r.coreRecord.module],r.reference||"No reference",r.status||r.coreRecord.workflowStatus||"Status not stated"].filter(Boolean).join(" • ")}));
+ printRows({title:"VDC Record Summary Report",items:rows});
+}
+
 function switchTab(tab){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===tab));
+ if(tab==="reports")renderReports();
 }
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>document.querySelector(`.tab[data-tab="${b.dataset.go}"]`)?.click()));
 $("#roleSelect").addEventListener("change",populateTemplates);
@@ -706,6 +761,10 @@ $("#recordForm").addEventListener("submit",e=>{e.preventDefault();save("Submitte
 $("#saveDraftBtn").addEventListener("click",()=>save("Draft"));
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 $("#searchRecords").addEventListener("input",renderRecords);
+["#reportFrom","#reportTo","#reportModule","#reportStatus"].forEach(selector=>$(selector).addEventListener("change",renderReports));
+$("#reports").addEventListener("click",e=>{const b=e.target.closest("[data-report-open]");if(b)openRecord(b.dataset.reportOpen)});
+$("#printReportsBtn").addEventListener("click",printReports);
+$("#resetReportFiltersBtn").addEventListener("click",()=>{$("#reportFrom").value="";$("#reportTo").value="";$("#reportModule").value="all";$("#reportStatus").value="all";renderReports()});
 $("#correspondenceSearch").addEventListener("input",renderCorrespondenceRegisters);
 
 $("#projectRecordType").addEventListener("change",renderProjectFields);
@@ -810,6 +869,7 @@ async function openUserAccount(user) {
   $("#assetDate").value=today();
   renderAssetFields();
   renderStakeholderRegisters();
+  renderReports();
   $("#stakeholderDate").value=today();
   renderStakeholderFields();
 
