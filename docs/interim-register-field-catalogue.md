@@ -7,7 +7,7 @@ This catalogue describes the first-pass data-entry fields for the local-only Tor
 - Required fields are checked before a record is saved.
 - Text values have maximum lengths; enumerated values must match the allowed list.
 - Dates use the strict `YYYY-MM-DD` calendar format (invalid dates such as 31 February are rejected).
-- Monetary and numeric values must be valid and non-negative. Currency is GMD for financial records.
+- Numeric values reject booleans and non-numeric text; count/order fields must be whole numbers, while money fields may contain decimals. Values must be non-negative. Currency is GMD for financial records.
 - Blank optional fields are allowed.
 - The database adds local IDs, timestamps, draft status and local-only markers.
 - These validations improve data quality; they do not authenticate users, enforce role permissions, encrypt data or provide tamper-proof audit logs.
