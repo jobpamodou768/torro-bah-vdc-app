@@ -247,7 +247,7 @@ function saveGovernanceEntry(status){
  const record={
   id,role:"Secretary General",template:labels[type],description:"Dedicated VDC governance register entry",
   recordTitle:title,recordDate:date,preparedBy,reference:data.meetingReference,
-  details:$("#govNotes").value.trim(),actionRequired:type==="action"?data.responsibleOfficer||"": "",
+  details:$("#govNotes").value.trim(),actionRequired:type==="action"?data.responsible||"": "",
   relatedDocuments:"",status:recordStatus,createdAt:now,updatedAt:now,
   coreRecord:{
    schemaVersion:1,vdcCode:"TORRO-BAH",module:"governance",recordType:"governance_"+type,
