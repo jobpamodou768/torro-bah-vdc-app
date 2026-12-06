@@ -99,14 +99,72 @@ function renderFields(){
   return `<div class="field ${type==="textarea"?"full":""}"><label for="${name}">${escapeHtml(label)}${required?" *":""}</label>${input}</div>`;
  }).join("");
 }
+function recordModuleFor(role){
+ if(["Chairperson","Vice Chairperson","Secretary General","Assistant Secretary"].includes(role))return "governance";
+ if(["Treasurer","Auditor"].includes(role))return "finance";
+ if(["Project Officer","Procurement Officer","Mobilisation Officer"].includes(role))return "projects";
+ if(["Welfare Officer"].includes(role))return "stakeholders";
+ if(["PRO","Assistant PRO"].includes(role))return "correspondence";
+ return "governance";
+}
+function recordTypeFor(template){
+ return String(template||"record").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+}
+function makeCoreRecordMetadata(data, existing){
+ const now=new Date().toISOString();
+ const role=data.role||"";
+ const actor=data.preparedBy||role||"Not specified";
+ const previous=existing?.coreRecord;
+ const history=Array.isArray(previous?.history)?[...previous.history]:[];
+ history.push({
+  event:existing?"updated":"created",
+  at:now,
+  actorMemberId:currentUser?.id||null,
+  actorDisplayName:actor,
+  note:existing?"Record updated in the local prototype":"Record created in the local prototype"
+ });
+ return {
+  schemaVersion:1,
+  vdcCode:"TORRO-BAH",
+  module:recordModuleFor(role),
+  recordType:recordTypeFor(data.template),
+  title:data.recordTitle||data.template||"Untitled record",
+  recordDate:data.recordDate||null,
+  workflowStatus:String(data.status||"Submitted").toLowerCase(),
+  preparedBy:{memberId:currentUser?.id||null,displayName:actor,role},
+  responsibleOfficer:null,
+  relatedRecordIds:[],
+  attachments:[],
+  classification:role==="Welfare Officer"?"confidential":role==="Treasurer"||role==="Auditor"?"financial":"internal",
+  createdAt:previous?.createdAt||data.createdAt||now,
+  updatedAt:now,
+  version:(Number(previous?.version)||0)+1,
+  history
+ };
+}
+function validateCoreRecordMetadata(meta){
+ const modules=new Set(["membership","governance","correspondence","projects","finance","assets","stakeholders","reports"]);
+ const statuses=new Set(["draft","submitted","under_review","approved","rejected","completed","closed","archived"]);
+ return !!meta&&meta.schemaVersion===1&&meta.vdcCode==="TORRO-BAH"&&modules.has(meta.module)&&
+  typeof meta.recordType==="string"&&meta.recordType.length>0&&typeof meta.title==="string"&&
+  typeof meta.recordDate==="string"&&statuses.has(meta.workflowStatus)&&
+  Number.isInteger(meta.version)&&meta.version>0&&Array.isArray(meta.history);
+}
 function formData(status){
  const data=Object.fromEntries(new FormData($("#recordForm")).entries());
  const item=selectedTemplate();
- return {id:currentRecordId||crypto.randomUUID(),role:$("#roleSelect").value,template:item[0],description:item[1],createdAt:new Date().toISOString(),status,...data,status:status||data.status||"Submitted"};
+ const record={id:currentRecordId||crypto.randomUUID(),role:$("#roleSelect").value,template:item[0],description:item[1],createdAt:new Date().toISOString(),status,...data,status:status||data.status||"Submitted"};
+ const existing=records.find(r=>r.id===record.id);
+ record.coreRecord=makeCoreRecordMetadata(record,existing);
+ return record;
 }
 function resetForm(){currentRecordId=null;$("#recordForm").reset();$("#recordDate").value=today();$("#status").value="Submitted"}
 function save(status){
  const data=formData(status);
+ if(!validateCoreRecordMetadata(data.coreRecord)){
+  toast("Record validation failed. Nothing was saved.");
+  return;
+ }
  const idx=records.findIndex(r=>r.id===data.id);
  if(idx>=0)records[idx]={...records[idx],...data,updatedAt:new Date().toISOString()};
  else records.unshift(data);
