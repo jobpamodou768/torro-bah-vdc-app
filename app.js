@@ -194,10 +194,27 @@ function exportBackup(){
 }
 function importBackup(file){
  const reader=new FileReader();reader.onload=()=>{
-  try{const parsed=JSON.parse(reader.result);if(!Array.isArray(parsed.records))throw Error("Invalid backup");
-   const map=new Map(records.map(r=>[r.id,r]));parsed.records.forEach(r=>{if(r.id)map.set(r.id,r)});
-   records=[...map.values()].sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));persist();renderRecords();toast("Backup imported");
-  }catch{toast("Could not read that backup file")}
+  try{
+   const parsed=JSON.parse(reader.result);
+   if(!parsed||!Array.isArray(parsed.records))throw Error("Invalid backup");
+   const map=new Map(records.map(r=>[r.id,r]));
+   let imported=0,skipped=0;
+   for(const candidate of parsed.records){
+    if(!candidate||typeof candidate!=="object"||Array.isArray(candidate)||
+       typeof candidate.id!=="string"||!candidate.id.trim()||candidate.id.length>128){
+     skipped++;continue;
+    }
+    if(candidate.coreRecord&&!validateCoreRecordMetadata(candidate.coreRecord)){
+     skipped++;continue;
+    }
+    // Never overwrite an existing local record during restore/import.
+    if(map.has(candidate.id)){skipped++;continue;}
+    map.set(candidate.id,candidate);imported++;
+   }
+   records=[...map.values()].sort((a,b)=>(String(b.createdAt||"")).localeCompare(String(a.createdAt||"")));
+   persist();renderRecords();
+   toast(`Backup import: ${imported} added, ${skipped} skipped`);
+  }catch{toast("Could not read that backup file. No records were imported.")}
  };reader.readAsText(file);
 }
 function switchTab(tab){
