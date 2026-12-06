@@ -220,7 +220,7 @@ function importBackup(file){
     map.set(candidate.id,candidate);imported++;
    }
    records=[...map.values()].sort((a,b)=>(String(b.createdAt||"")).localeCompare(String(a.createdAt||"")));
-   persist();renderRecords();
+   persist();renderRecords();renderGovernanceRegisters();renderGovernanceMeetingReferences();
    toast(`Backup import: ${imported} added, ${skipped} skipped`);
   }catch{toast("Could not read that backup file. No records were imported.")}
  };reader.readAsText(file);
@@ -288,7 +288,7 @@ function renderGovernanceRegisters(){
  Object.entries(groups).forEach(([type,id])=>{
   const list=$("#"+id);if(!list)return;
   const items=records.filter(r=>r.coreRecord?.module==="governance"&&r.coreRecord?.recordType==="governance_"+type);
-  list.innerHTML=items.length?items.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.recordTitle||r.template)+'</strong><small>'+escapeHtml(r.recordDate||"No date")+' • '+escapeHtml(r.status||"")+'</small></div><button type="button" data-gov-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No entries recorded yet.</p>';
+  list.innerHTML=items.length?items.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.recordTitle||r.template)+'</strong><small>'+escapeHtml(r.recordDate||"No date")+' • '+escapeHtml(r.reference||r.coreRecord?.data?.meetingReference||"No meeting ref")+' • '+escapeHtml(r.status||"")+'</small></div><button type="button" data-gov-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No entries recorded yet.</p>';
  });
 }
 
@@ -360,6 +360,7 @@ async function openUserAccount(user) {
   updateCounts();
   renderRecords();
   renderGovernanceRegisters();
+  renderGovernanceMeetingReferences();
 
   $("#loginScreen").hidden = true;
   $("#appShell").hidden = false;
