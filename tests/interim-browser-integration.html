@@ -345,7 +345,8 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         action: "record_created",
         store: "members",
         recordId: "synthetic-before-failure",
-        occurredAt: new Date().toISOString(),
+        reference: "MEM-2026-000001",
+        occurredAt: "2026-12-05T10:00:00.000Z",
         localOnly: true,
         unsupportedFunction: function () {}
       });
@@ -385,7 +386,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       badAuditFieldSnapshot.stores.auditEvents.push({
         id: "synthetic-invalid-audit-field", action: "record_updated", store: "meetings",
         recordId: "synthetic-audit-target", changedFields: ["systemAdminOverride"],
-        occurredAt: new Date().toISOString(), localOnly: true
+        occurredAt: "2026-12-05T10:00:00.000Z", localOnly: true
       });
       await reject(TBRecords.restoreSnapshot(badAuditFieldSnapshot), "restore rejects unsupported audit changed-field names", /changed-fields list/);
       const auditTimeMismatchSnapshot = emptySnapshot();
