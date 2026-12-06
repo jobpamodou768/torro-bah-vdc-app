@@ -81,6 +81,7 @@
       <button class="tab" data-tab="correspondence">Correspondence & documents</button>
       <button class="tab" data-tab="projects">Projects & activities</button>
       <button class="tab" data-tab="assets">Assets & property</button>
+      <button class="tab" data-tab="enterprise">Income-generating assets & activities</button>
       <button class="tab" data-tab="stakeholders">Visitors & stakeholders</button>
       <button class="tab" data-tab="reports">Reports & summaries</button>
       <button class="tab" data-tab="workspace">Officer toolkit</button>
@@ -526,6 +527,48 @@
       </div>
     </section>
 
+
+    <section id="enterprise" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">PRODUCTIVE VDC RESOURCES</p><h2>Income-generating assets & activities</h2></div></div>
+      <p class="notice">Register productive assets, income-generating activities and linked operating reviews. This prototype stores records locally on this device. Do not enter cash amounts, balances, bank details or personal financial data here. Record the relevant receipt, cashbook, expense-voucher or payment reference only. Monetary figures belong in an approved access-controlled finance system and must follow Treasurer preparation, independent Secretary General verification, Chairperson approval where required, and Auditor review.</p>
+      <form id="enterpriseForm" class="record-form">
+        <h3>New income-generating record</h3><div class="form-grid">
+          <div class="field"><label for="enterpriseRecordType">Record type *</label><select id="enterpriseRecordType"><option value="income_asset">Income-generating asset</option><option value="income_activity">Income-generating activity / venture</option><option value="performance">Performance / operating review</option></select></div>
+          <div class="field"><label for="enterpriseTitle">Title *</label><input id="enterpriseTitle" maxlength="180" required></div>
+          <div class="field"><label for="enterpriseDate">Record date *</label><input id="enterpriseDate" type="date" required></div>
+          <div class="field"><label for="enterpriseReference">Reference</label><input id="enterpriseReference" maxlength="100" placeholder="Generated if blank"></div>
+          <div class="field" data-enterprise-field="child"><label for="enterpriseParentReference">Related asset / activity *</label><input id="enterpriseParentReference" list="enterpriseReferenceOptions" maxlength="100"><datalist id="enterpriseReferenceOptions"></datalist></div>
+          <div class="field" data-enterprise-field="master"><label for="enterpriseCategory">Asset / activity category</label><select id="enterpriseCategory"><option>Building / rental property</option><option>Shop / market stall</option><option>Agricultural land / garden</option><option>Farming / gardening</option><option>Farm equipment / machinery</option><option>Vehicle / transport</option><option>Livestock</option><option>Processing / milling</option><option>Trading / retail</option><option>Rentals / leasing</option><option>Transport / services</option><option>Other</option></select></div>
+          <div class="field" data-enterprise-field="master"><label for="enterpriseOwnership">Ownership / control as recorded</label><input id="enterpriseOwnership" maxlength="180"></div>
+          <div class="field" data-enterprise-field="all"><label for="enterpriseLocation">Location</label><input id="enterpriseLocation" maxlength="180"></div>
+          <div class="field" data-enterprise-field="all"><label for="enterpriseOperator">Operator / managing group</label><input id="enterpriseOperator" maxlength="160"></div>
+          <div class="field" data-enterprise-field="all"><label for="enterpriseResponsible">Responsible officer / committee</label><input id="enterpriseResponsible" maxlength="160"></div>
+          <div class="field" data-enterprise-field="all"><label for="enterprisePurpose">Purpose / business objective</label><textarea id="enterprisePurpose" rows="2"></textarea></div>
+          <div class="field" data-enterprise-field="all"><label for="enterpriseStartDate">Start / acquisition date</label><input id="enterpriseStartDate" type="date"></div>
+          <div class="field" data-enterprise-field="all"><label for="enterpriseOperatingStatus">Operating status</label><select id="enterpriseOperatingStatus"><option>Operating</option><option>Seasonal</option><option>Temporarily stopped</option><option>Under maintenance</option><option>Proposed / not started</option><option>Closed</option></select></div>
+          <div class="field full" data-enterprise-field="all"><label for="enterpriseUse">Product / service / productive use</label><textarea id="enterpriseUse" rows="2"></textarea></div>
+          <div class="field full" data-enterprise-field="all"><label for="enterpriseMaintenance">Maintenance / operating requirements</label><textarea id="enterpriseMaintenance" rows="2"></textarea></div>
+          <div class="field" data-enterprise-field="performance"><label for="enterprisePeriod">Review period</label><input id="enterprisePeriod" maxlength="100" placeholder="Month / quarter / season"></div>
+          <div class="field full" data-enterprise-field="performance"><label for="enterpriseOutputs">Outputs / services delivered / results</label><textarea id="enterpriseOutputs" rows="3"></textarea></div>
+          <div class="field full" data-enterprise-field="performance"><label for="enterpriseChallenges">Challenges / downtime / maintenance issues</label><textarea id="enterpriseChallenges" rows="2"></textarea></div>
+          <div class="field full" data-enterprise-field="performance"><label for="enterpriseNextSteps">Corrective actions / next steps</label><textarea id="enterpriseNextSteps" rows="2"></textarea></div>
+          <div class="field" data-enterprise-field="performance"><label for="enterpriseIncomeRef">Income receipt / cashbook reference</label><input id="enterpriseIncomeRef" maxlength="100"></div>
+          <div class="field" data-enterprise-field="performance"><label for="enterpriseExpenseRef">Expense voucher / payment reference</label><input id="enterpriseExpenseRef" maxlength="100"></div>
+          <div class="field full" data-enterprise-field="all"><label for="enterpriseFinanceRef">Related finance / reconciliation reference</label><input id="enterpriseFinanceRef" maxlength="140"></div>
+          <div class="field"><label for="enterpriseStatus">Record status</label><select id="enterpriseStatus"><option>Draft</option><option>Submitted</option><option>Under review</option><option>Approved</option><option>In progress</option><option>Completed</option><option>Closed</option><option>Archived</option></select></div>
+          <div class="field"><label for="enterprisePreparedBy">Recorded by *</label><input id="enterprisePreparedBy" maxlength="140" required></div>
+          <div class="field full"><label for="enterpriseNotes">Notes / evidence / VDC decision reference</label><textarea id="enterpriseNotes" rows="3"></textarea></div>
+        </div>
+        <div class="form-actions"><button type="button" id="enterpriseDraftBtn" class="secondary">Save draft</button><button type="submit" class="primary">Save record</button><button type="button" id="cancelEnterpriseEditBtn" class="secondary" hidden>Cancel editing</button></div>
+      </form>
+      <h3>Income-generating registers</h3><label for="enterpriseSearch">Search records</label><input id="enterpriseSearch" type="search" placeholder="Search title, reference, operator or activity">
+      <div class="stakeholder-register-grid">
+        <section><h4>Productive assets</h4><button type="button" class="secondary" data-enterprise-print="asset">Print register</button><div id="enterpriseRegister_asset" class="records-list"></div></section>
+        <section><h4>Income-generating activities</h4><button type="button" class="secondary" data-enterprise-print="activity">Print register</button><div id="enterpriseRegister_activity" class="records-list"></div></section>
+        <section><h4>Performance reviews</h4><button type="button" class="secondary" data-enterprise-print="performance">Print register</button><div id="enterpriseRegister_performance" class="records-list"></div></section>
+      </div>
+    </section>
+
     <section id="stakeholders" class="panel">
       <div class="section-heading"><div><p class="eyebrow">COMMUNITY CONTACTS & ENGAGEMENT</p><h2>Visitors & stakeholders</h2></div></div>
       <p class="notice">Keep a practical directory of organisations and community stakeholders, a visitor log, records of consultations or engagement, and follow-up actions. Record only contact information needed for VDC work and obtain permission before storing personal contact details. Entries are saved locally on this device and included in the app backup; this is not a secure shared contact database.</p>
@@ -585,7 +628,7 @@
       <div class="form-grid report-filter-grid">
         <div class="field"><label for="reportFrom">From date</label><input id="reportFrom" type="date"></div>
         <div class="field"><label for="reportTo">To date</label><input id="reportTo" type="date"></div>
-        <div class="field"><label for="reportModule">Record area</label><select id="reportModule"><option value="all">All reportable areas</option><option value="membership">Membership & officers</option><option value="governance">Meetings & governance</option><option value="correspondence">Correspondence & documents</option><option value="projects">Projects & activities</option><option value="assets">Assets & property</option><option value="stakeholders">Visitors & stakeholders</option></select></div>
+        <div class="field"><label for="reportModule">Record area</label><select id="reportModule"><option value="all">All reportable areas</option><option value="membership">Membership & officers</option><option value="governance">Meetings & governance</option><option value="correspondence">Correspondence & documents</option><option value="projects">Projects & activities</option><option value="assets">Assets & property</option><option value="enterprise">Income-generating assets & activities</option><option value="stakeholders">Visitors & stakeholders</option></select></div>
         <div class="field"><label for="reportStatus">Record status</label><select id="reportStatus"><option value="all">All statuses</option><option value="draft">Draft</option><option value="submitted">Submitted</option><option value="under review">Under review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="in progress">In progress</option><option value="completed">Completed</option><option value="closed">Closed</option><option value="archived">Archived</option></select></div>
       </div>
       <div class="button-row"><button type="button" class="primary" id="printReportsBtn">Print / Save report as PDF</button><button type="button" class="secondary" id="resetReportFiltersBtn">Clear filters</button></div>
