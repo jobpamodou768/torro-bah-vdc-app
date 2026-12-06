@@ -234,6 +234,21 @@
       }
       if (rule.type === "date" && !isValidDate(value)) errors.push(rule.label + " must be a valid YYYY-MM-DD date.");
     }
+    const orderedDatePairs = {
+      officerAppointments: [["appointedOn", "termEnd", "Term end"]],
+      resolutions: [["adoptedOn", "dueDate", "Due date"]],
+      correspondence: [["correspondenceDate", "followUpDate", "Follow-up date"]],
+      projects: [["startDate", "targetEndDate", "Target end date"]],
+      cashbookPeriods: [["periodStart", "periodEnd", "Period end"]],
+      assetMaintenance: [["maintenanceDate", "nextDueDate", "Next due date"]]
+    };
+    for (const [startField, endField, endLabel] of orderedDatePairs[storeName] || []) {
+      const startValue = record[startField];
+      const endValue = record[endField];
+      if (isValidDate(startValue) && isValidDate(endValue) && endValue < startValue) {
+        errors.push(endLabel + " cannot be earlier than " + schemas[storeName].fields[startField].label + ".");
+      }
+    }
     return errors;
   }
   globalThis.TBValidation = Object.freeze({
