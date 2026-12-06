@@ -318,6 +318,68 @@ function saveGovernanceEntry(status){
  $("#governanceForm").reset();$("#govDate").value=today();$("#govRecordStatus").value="Submitted";renderGovernanceFields();
  toast(recordStatus==="Draft"?"Governance draft saved on this device":"Governance entry saved on this device");
 }
+
+function saveMeetingWorkspaceEntry(kind,status){
+ const isSecretary=kind==="minutes";
+ const prefix=isSecretary?"minute":"contrib";
+ const get=id=>$("#"+prefix+id);
+ const meetingRef=get("MeetingRef").value.trim();
+ const meeting=records.find(r=>r.coreRecord?.recordType==="governance_meeting"&&r.reference===meetingRef);
+ const date=get("Date").value;
+ const name=get("RecordedBy").value.trim();
+ const subject=get("AgendaItem").value.trim();
+ if(!meetingRef||!date||!name||!subject){toast("Complete the meeting reference, date, name and agenda item.");return}
+ const data=isSecretary?{
+  meetingReference:meetingRef,agendaItem:subject,discussion:get("Discussion").value.trim(),
+  contributions:get("Contributions").value.trim(),decisions:get("Decisions").value.trim(),
+  resolutions:get("Resolutions").value.trim(),actions:get("Actions").value.trim(),
+  otherMatters:get("OtherMatters").value.trim(),closing:get("Closing").value.trim()
+ }:{
+  meetingReference:meetingRef,officerRole:get("Role").value,agendaItem:subject,
+  report:get("Report").value.trim(),observations:get("Observations").value.trim(),
+  recommendations:get("Recommendations").value.trim(),followUp:get("FollowUp").value.trim()
+ };
+ const now=new Date().toISOString(), recordStatus=status||"Submitted";
+ const title=isSecretary?"Secretary meeting notes — "+subject:"Officer contribution — "+subject;
+ const record={
+  id:crypto.randomUUID(),role:isSecretary?"Secretary General":data.officerRole,
+  template:isSecretary?"Meeting notes (working draft)":"Officer meeting contribution",
+  description:isSecretary?"Working notes prepared during a VDC meeting":"Officer contribution to a VDC meeting",
+  recordTitle:title,recordDate:date,preparedBy:name,reference:meetingRef,
+  details:isSecretary?data.discussion:data.report,
+  actionRequired:isSecretary?data.actions:data.followUp,relatedDocuments:"",
+  status:recordStatus,createdAt:now,updatedAt:now,
+  coreRecord:{
+   schemaVersion:1,vdcCode:"TORRO-BAH",module:"governance",
+   recordType:isSecretary?"governance_meeting_notes":"governance_officer_contribution",
+   title,recordDate:date,summary:subject,details:isSecretary?data.discussion:data.report,
+   workflowStatus:recordStatus.toLowerCase(),
+   preparedBy:{memberId:currentUser?.id||null,displayName:name,role:isSecretary?"Secretary General":data.officerRole},
+   responsibleOfficer:isSecretary?"Secretary General":data.officerRole,
+   relatedRecordIds:meeting?[meeting.id]:[],attachments:[],classification:"internal",
+   data:{...data,entryType:isSecretary?"meeting_notes":"officer_contribution"},
+   createdAt:now,updatedAt:now,version:1,
+   history:[{event:"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:name,note:"Meeting workspace entry saved locally"}]
+  }
+ };
+ if(!validateCoreRecordMetadata(record.coreRecord)){toast("Meeting note validation failed. Nothing was saved.");return}
+ records.unshift(record);persist();renderRecords();renderMeetingWorkspaceRecords();renderGovernanceMeetingReferences();
+ $("#"+(isSecretary?"secretaryNotesForm":"officerContributionForm")).reset();
+ get("Date").value=today();
+ toast(recordStatus==="Draft"?"Meeting notes draft saved on this device":"Meeting notes saved on this device");
+}
+function renderMeetingWorkspaceRecords(){
+ const groups=[
+  {type:"governance_meeting_notes",id:"secretaryNotesList"},
+  {type:"governance_officer_contribution",id:"officerContributionsList"}
+ ];
+ groups.forEach(group=>{
+  const target=$("#"+group.id);if(!target)return;
+  const items=records.filter(r=>r.coreRecord?.recordType===group.type);
+  target.innerHTML=items.length?items.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.recordTitle||r.template)+'</strong><small>'+escapeHtml(r.recordDate||"No date")+' • '+escapeHtml(r.reference||"No meeting reference")+' • '+escapeHtml(r.status||"")+'</small></div><button type="button" data-gov-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No notes submitted yet.</p>';
+ });
+}
+
 function renderGovernanceRegisters(){
  const groups={meeting:"govMeetings",attendance:"govAttendance",minutes:"govMinutes",resolution:"govResolutions",action:"govActions"};
  Object.entries(groups).forEach(([type,id])=>{
@@ -341,6 +403,12 @@ $("#searchRecords").addEventListener("input",renderRecords);
 $("#govType").addEventListener("change",renderGovernanceFields);
 $("#governanceForm").addEventListener("submit",e=>{e.preventDefault();saveGovernanceEntry()});
 $("#govDraftBtn").addEventListener("click",()=>saveGovernanceEntry("Draft"));
+$("#secretaryNotesForm").addEventListener("submit",e=>{e.preventDefault();saveMeetingWorkspaceEntry("minutes","Submitted")});
+$("#secretaryNotesDraftBtn").addEventListener("click",()=>saveMeetingWorkspaceEntry("minutes","Draft"));
+$("#officerContributionForm").addEventListener("submit",e=>{e.preventDefault();saveMeetingWorkspaceEntry("contribution","Submitted")});
+$("#officerContributionDraftBtn").addEventListener("click",()=>saveMeetingWorkspaceEntry("contribution","Draft"));
+$("#meetingWorkspace").addEventListener("click",e=>{const b=e.target.closest("[data-gov-open]");if(b)openRecord(b.dataset.govOpen)});
+
 document.querySelector(".gov-register-grid").addEventListener("click",e=>{
  const printType=e.target.closest("[data-gov-print]")?.dataset.govPrint;
  if(printType){printGovernanceRegister(printType);return}
@@ -361,7 +429,7 @@ $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true});
 populateRoles();updateCounts();renderRecords();
-$("#govDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();
+$("#govDate").value=today();renderGovernanceFields();renderGovernanceRegisters();renderGovernanceMeetingReferences();renderMeetingWorkspaceRecords();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
 // SUPABASE LOGIN AND ACCOUNT ACCESS
@@ -401,6 +469,7 @@ async function openUserAccount(user) {
   renderRecords();
   renderGovernanceRegisters();
   renderGovernanceMeetingReferences();
+  renderMeetingWorkspaceRecords();
 
   $("#loginScreen").hidden = true;
   $("#appShell").hidden = false;
