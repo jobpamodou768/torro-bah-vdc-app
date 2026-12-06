@@ -229,6 +229,54 @@
         <div class="form-actions"><button type="button" id="govDraftBtn" class="secondary">Save draft</button><button type="submit" class="primary">Save governance entry</button></div>
         <p class="hint">A resolution is recorded as a documented decision; saving it here does not itself constitute VDC approval. Use the meeting minutes and the VDC's adopted procedures as the authoritative record.</p>
       </form>
+
+      <section id="meetingWorkspace" class="meeting-workspace">
+        <h3>Meeting Workspace</h3>
+        <p class="hint">Use these forms while a meeting is taking place. The Secretary's notes are working notes for preparing the official minutes. Other officers submit separate contributions; they do not replace or amend the official minutes.</p>
+        <div class="meeting-workspace-grid">
+          <section class="meeting-note-card">
+            <h4>Secretary General — meeting notes</h4>
+            <p class="hint">Record the proceedings as the meeting progresses. Save a draft at any time and complete it after the meeting.</p>
+            <form id="secretaryNotesForm" class="record-form">
+              <div class="form-grid">
+                <div class="field full"><label for="minuteMeetingRef">Meeting reference *</label><input id="minuteMeetingRef" list="govMeetingReferences" required maxlength="100" placeholder="Select the meeting reference"></div>
+                <div class="field"><label for="minuteDate">Meeting date *</label><input id="minuteDate" type="date" required></div>
+                <div class="field"><label for="minuteRecordedBy">Minute-taker *</label><input id="minuteRecordedBy" required maxlength="140" placeholder="Name of Secretary / minute-taker"></div>
+                <div class="field full"><label for="minuteAgendaItem">Agenda item / subject *</label><input id="minuteAgendaItem" required maxlength="180"></div>
+                <div class="field full"><label for="minuteDiscussion">Discussion and proceedings</label><textarea id="minuteDiscussion" placeholder="Summarise the discussion accurately."></textarea></div>
+                <div class="field full"><label for="minuteContributions">Important contributions / reports</label><textarea id="minuteContributions" placeholder="Note relevant contributions and who made them."></textarea></div>
+                <div class="field full"><label for="minuteDecisions">Decisions reached</label><textarea id="minuteDecisions"></textarea></div>
+                <div class="field full"><label for="minuteResolutions">Formal resolutions adopted</label><textarea id="minuteResolutions"></textarea></div>
+                <div class="field full"><label for="minuteActions">Actions, responsible persons and deadlines</label><textarea id="minuteActions"></textarea></div>
+                <div class="field full"><label for="minuteOtherMatters">Other matters</label><textarea id="minuteOtherMatters"></textarea></div>
+                <div class="field full"><label for="minuteClosing">Closing remarks / adjournment</label><textarea id="minuteClosing"></textarea></div>
+              </div>
+              <div class="form-actions"><button type="button" id="secretaryNotesDraftBtn" class="secondary">Save notes draft</button><button type="submit" class="primary">Save meeting notes</button></div>
+            </form>
+            <h5>Secretary's saved notes</h5><div id="secretaryNotesList" class="records-list"></div>
+          </section>
+          <section class="meeting-note-card">
+            <h4>Other officers — meeting contribution</h4>
+            <p class="hint">Officers can submit their reports, observations and recommendations for the Secretary to consider when preparing the minutes.</p>
+            <form id="officerContributionForm" class="record-form">
+              <div class="form-grid">
+                <div class="field full"><label for="contribMeetingRef">Meeting reference *</label><input id="contribMeetingRef" list="govMeetingReferences" required maxlength="100" placeholder="Select the meeting reference"></div>
+                <div class="field"><label for="contribDate">Meeting date *</label><input id="contribDate" type="date" required></div>
+                <div class="field"><label for="contribRecordedBy">Officer's name *</label><input id="contribRecordedBy" required maxlength="140"></div>
+                <div class="field full"><label for="contribRole">Officer role / committee *</label><select id="contribRole" required><option value="">Select role</option><option>Chairperson</option><option>Vice Chairperson</option><option>Assistant Secretary</option><option>Treasurer</option><option>Assistant Treasurer</option><option>Auditor</option><option>Project Officer</option><option>Procurement Officer</option><option>Mobilisation Officer</option><option>Welfare Officer</option><option>PRO</option><option>Assistant PRO</option><option>Committee representative</option><option>Other VDC officer</option></select></div>
+                <div class="field full"><label for="contribAgendaItem">Agenda item / subject *</label><input id="contribAgendaItem" required maxlength="180"></div>
+                <div class="field full"><label for="contribReport">Report / information presented</label><textarea id="contribReport"></textarea></div>
+                <div class="field full"><label for="contribObservations">Observations / challenges</label><textarea id="contribObservations"></textarea></div>
+                <div class="field full"><label for="contribRecommendations">Recommendations / proposals</label><textarea id="contribRecommendations"></textarea></div>
+                <div class="field full"><label for="contribFollowUp">Follow-up requested / action required</label><textarea id="contribFollowUp"></textarea></div>
+              </div>
+              <div class="form-actions"><button type="button" id="officerContributionDraftBtn" class="secondary">Save contribution draft</button><button type="submit" class="primary">Submit contribution</button></div>
+            </form>
+            <h5>Officer contributions received</h5><div id="officerContributionsList" class="records-list"></div>
+          </section>
+        </div>
+      </section>
+
       <h3>Governance registers</h3>
       <div class="gov-register-grid">
         <section><h4>Meetings</h4><button type="button" class="secondary gov-print-btn" data-gov-print="meeting">Print meetings register</button><div id="govMeetings" class="records-list"></div></section>
