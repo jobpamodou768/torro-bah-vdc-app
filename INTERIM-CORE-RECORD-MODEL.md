@@ -167,3 +167,12 @@ The interim assets workspace maintains a local register for physical assets and 
 The workspace captures category, source/acquisition method, ownership or title status as recorded, evidence reference, location, condition, custodian, acquisition date, serial/identifying number, inspection findings, maintenance work, next service date, allocation recipient/purpose, and disposal authority/destination where relevant. It does not determine legal ownership, authorise expenditure, or approve sale/transfer/disposal. Users should record the supporting evidence and official decision reference rather than treat an entry as proof of title or authority.
 
 All asset entries remain in the existing browser localStorage store and backup JSON. No database, authentication, finance workflow, or deployment changes are part of this workspace. The same local-only and access-control limitations in Sections 7 and 9 apply.
+
+
+## 13. Visitors and stakeholders workspace
+
+The interim app includes four locally stored registers: stakeholder directory entries, visitor log entries, stakeholder engagement/consultation records, and follow-up actions. Stakeholder directory entries receive generated references. Engagement and follow-up records require a matching existing stakeholder directory reference and retain the linked record ID. Visitor records may optionally refer to an existing stakeholder. The registers support search, opening individual records, printing, and inclusion in the existing JSON backup/import process.
+
+The directory captures stakeholder category, organisation/group, contact person and role, contact phone/email (only with permission), office/location, and area of work or potential support. Visitor records capture visitor, organisation/community, purpose, VDC host, and arrival/departure times. Engagement records capture type, venue, participants, agenda, discussion outcomes and commitments actually stated. Follow-up records capture action, responsible officer/group, target date, status and outcome. The app does not infer commitments or follow-up owners from meeting notes.
+
+Contact details should be limited to what is needed for VDC work, collected with permission, and not treated as a secure shared directory. Records remain in browser localStorage and unencrypted JSON backups. No database, authentication, finance workflow, or deployment changes are included.
