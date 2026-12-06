@@ -18,7 +18,7 @@
   ].includes(name)));
   const CORRECTABLE_STORES = new Set(STORES.filter(name => ![
     "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
-    "auditEvents","syncQueue","appMeta","recordCorrections"
+    "auditEvents","syncQueue","appMeta","recordCorrections","evidenceLinks"
   ].includes(name)));
   function requireFinanceWorkflow() {
     throw new Error("Finance registers are locked in this preview until independent verification, approval, rejection and audit controls are implemented and tested.");
