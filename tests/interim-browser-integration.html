@@ -238,6 +238,10 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         targetStore: "financialEntries", targetRecordId: "finance-record", targetReference: "FIN-2026-000001",
         reason: "Finance is out of scope", proposedChanges: "No", preparedOn: "2026-12-05"
       }), "finance registers cannot be correction targets in the interim preview");
+      await reject(TBRecords.addRecord("recordCorrections", {
+        targetStore: "evidenceLinks", targetRecordId: "evidence-record", targetReference: "EVD-2026-000001",
+        reason: "Evidence register is not an original correction target", proposedChanges: "No", preparedOn: "2026-12-05"
+      }), "evidence-reference records cannot themselves be correction targets");
 
       const documentRecord = await TBRecords.addRecord("documents", {
         title: "Synthetic signed minutes reference", documentCategory: "minutes",
