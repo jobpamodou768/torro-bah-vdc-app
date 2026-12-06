@@ -511,6 +511,28 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       brokenLinkSnapshot.stores.agendaItems.push(validRecordFixture("agendaItems", "synthetic-broken-agenda-link", {
         meetingId: "missing-synthetic-meeting", title: "Broken link"
       }));
+      const brokenLinkCases = [
+        ["officerAppointments", { memberId: "missing-member", position: "Synthetic officer", appointedOn: "2026-12-05" }, "memberId"],
+        ["agendaItems", { meetingId: "missing-meeting", title: "Synthetic agenda item" }, "meetingId"],
+        ["attendance", { meetingId: "missing-meeting", personName: "Synthetic attendee", attendanceStatus: "present" }, "meetingId"],
+        ["minutes", { meetingId: "missing-meeting", preparedBy: "Synthetic secretary", minutesDate: "2026-12-05", minutesText: "Synthetic minutes" }, "meetingId"],
+        ["resolutions", { meetingId: "missing-meeting", title: "Synthetic resolution", resolutionText: "Synthetic text", adoptedOn: "2026-12-05" }, "meetingId"],
+        ["actionItems", { sourceMeetingId: "missing-meeting", title: "Synthetic action", assignedTo: "Synthetic officer", actionStatus: "open" }, "sourceMeetingId"],
+        ["actionItems", { resolutionId: "missing-resolution", title: "Synthetic action", assignedTo: "Synthetic officer", actionStatus: "open" }, "resolutionId"],
+        ["projectMilestones", { projectId: "missing-project", title: "Synthetic milestone" }, "projectId"],
+        ["progressUpdates", { projectId: "missing-project", updateDate: "2026-12-05", updateText: "Synthetic progress", reportedBy: "Synthetic officer" }, "projectId"],
+        ["progressUpdates", { activityId: "missing-activity", updateDate: "2026-12-05", updateText: "Synthetic progress", reportedBy: "Synthetic officer" }, "activityId"],
+        ["assetMovements", { assetId: "missing-asset", movementDate: "2026-12-05", authorisedBy: "Synthetic officer" }, "assetId"],
+        ["assetMaintenance", { assetId: "missing-asset", maintenanceDate: "2026-12-05", workDescription: "Synthetic maintenance" }, "assetId"],
+        ["engagements", { stakeholderId: "missing-stakeholder", engagementDate: "2026-12-05", engagementType: "meeting", summary: "Synthetic engagement" }, "stakeholderId"]
+      ];
+      for (const [storeName, fields, linkField] of brokenLinkCases) {
+        const snapshot = emptySnapshot();
+        snapshot.stores[storeName].push(validRecordFixture(storeName, "synthetic-broken-" + storeName + "-" + linkField, fields));
+        await reject(TBRecords.restoreSnapshot(snapshot),
+          "restore rejects a missing parent for " + storeName + "." + linkField, /broken link/);
+      }
+
       const brokenDocumentVersionSnapshot = emptySnapshot();
       brokenDocumentVersionSnapshot.stores.documentVersions.push(validRecordFixture("documentVersions", "synthetic-broken-document-version", {
         documentId: "missing-document", versionLabel: "1.0", changedOn: "2026-12-05"
