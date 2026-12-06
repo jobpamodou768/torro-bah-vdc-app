@@ -441,7 +441,7 @@ function renderCorrespondenceFields(){
 }
 function renderCorrespondenceRegisters(){
  const groups={incoming:"correspondenceIncoming",outgoing:"correspondenceOutgoing",document:"correspondenceDocuments"};
- Object.entries(groups).forEach(([type,id])=>{const list=$("#"+id);if(!list)return;const rt=type==="incoming"?"incoming_correspondence":type==="outgoing"?"outgoing_correspondence":"document_register_entry";const items=records.filter(r=>r.coreRecord?.module==="correspondence"&&r.coreRecord?.recordType===rt);list.innerHTML=items.length?items.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.recordTitle||r.template)+'</strong><small>'+escapeHtml(r.recordDate||"No date")+' • '+escapeHtml(r.reference||"No reference")+' • '+escapeHtml(r.status||"")+'</small></div><button type="button" data-correspondence-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No entries recorded yet.</p>'});
+ Object.entries(groups).forEach(([type,id])=>{const list=$("#"+id);if(!list)return;const rt=type==="incoming"?"incoming_correspondence":type==="outgoing"?"outgoing_correspondence":"document_register_entry";const query=($("#correspondenceSearch")?.value||"").trim().toLowerCase();const items=records.filter(r=>r.coreRecord?.module==="correspondence"&&r.coreRecord?.recordType===rt&&(!query||[r.recordTitle,r.reference,r.recordDate,r.preparedBy,JSON.stringify(r.coreRecord?.data||{})].join(" ").toLowerCase().includes(query)));list.innerHTML=items.length?items.map(r=>'<article class="record-card"><div class="meta"><strong>'+escapeHtml(r.recordTitle||r.template)+'</strong><small>'+escapeHtml(r.recordDate||"No date")+' • '+escapeHtml(r.reference||"No reference")+' • '+escapeHtml(r.status||"")+'</small></div><button type="button" data-correspondence-open="'+escapeHtml(r.id)+'">Open</button></article>').join(""):'<p class="hint">No entries recorded yet.</p>'});
 }
 function printCorrespondenceRegister(type){
  const names={incoming:"Incoming correspondence register",outgoing:"Outgoing correspondence register",document:"Document register"},rt=type==="incoming"?"incoming_correspondence":type==="outgoing"?"outgoing_correspondence":"document_register_entry";
@@ -461,6 +461,7 @@ $("#recordForm").addEventListener("submit",e=>{e.preventDefault();save("Submitte
 $("#saveDraftBtn").addEventListener("click",()=>save("Draft"));
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 $("#searchRecords").addEventListener("input",renderRecords);
+$("#correspondenceSearch").addEventListener("input",renderCorrespondenceRegisters);
 $("#correspondenceType").addEventListener("change",renderCorrespondenceFields);
 $("#correspondenceForm").addEventListener("submit",e=>{e.preventDefault();currentRecordId=null;saveCorrespondenceEntry("Submitted")});
 $("#correspondenceDraftBtn").addEventListener("click",()=>{currentRecordId=null;saveCorrespondenceEntry("Draft")});
