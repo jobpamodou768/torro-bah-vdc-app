@@ -355,10 +355,18 @@ function saveMeetingWorkspaceEntry(kind,status){
  const rawNotes=get(isSecretary?"Discussion":"Report").value.trim();
  const organisedDraft=get("OrganisedDraft").value.trim();
  if(!meetingRef||!date||!name||!subject||!rawNotes){toast("Complete the meeting reference, date, name, agenda item and notes.");return}
+ const meetingInfo={
+  meetingReference:meetingRef,meetingDate:date,
+  meetingType:get("MeetingType").value,startTime:get("StartTime").value,
+  endTime:get("EndTime").value,venue:get("Venue").value.trim(),
+  presidingOfficer:get("PresidingOfficer").value.trim(),
+  minuteTaker:(isSecretary?name:get("MinuteTaker").value.trim()),
+  attendees:get("Attendees").value.trim(),apologies:get("Apologies").value.trim()
+ };
  const data=isSecretary?{
-  meetingReference:meetingRef,agendaItem:subject,organisedDraft
+  ...meetingInfo,agendaItem:subject,minuteTaker:name,organisedDraft
  }:{
-  meetingReference:meetingRef,officerRole:get("Role").value,agendaItem:subject,organisedDraft
+  ...meetingInfo,officerRole:get("Role").value,officerName:name,agendaItem:subject,organisedDraft
  };
  const now=new Date().toISOString(), recordStatus=status||"Submitted";
  const title=isSecretary?"Secretary meeting notes — "+subject:"Officer contribution — "+subject;
