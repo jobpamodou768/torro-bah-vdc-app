@@ -224,7 +224,14 @@
       }
       if (rule.type === "text" && (typeof value !== "string" || value.length > rule.max)) errors.push(rule.label + " must be text up to " + rule.max + " characters.");
       if (rule.type === "choice" && !rule.values.includes(value)) errors.push(rule.label + " must be one of: " + rule.values.join(", ") + ".");
-      if ((rule.type === "number" || rule.type === "money") && (!Number.isFinite(Number(value)) || Number(value) < rule.min)) errors.push(rule.label + " must be a valid number not below " + rule.min + ".");
+      if (rule.type === "number" || rule.type === "money") {
+        const numericText = typeof value === "string" && /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value.trim());
+        const numericValue = typeof value === "number" ? value : numericText ? Number(value) : NaN;
+        if (!Number.isFinite(numericValue) || numericValue < rule.min ||
+            (rule.type === "number" && !Number.isInteger(numericValue))) {
+          errors.push(rule.label + " must be a valid " + (rule.type === "number" ? "whole number" : "number") + " not below " + rule.min + ".");
+        }
+      }
       if (rule.type === "date" && !isValidDate(value)) errors.push(rule.label + " must be a valid YYYY-MM-DD date.");
     }
     return errors;
