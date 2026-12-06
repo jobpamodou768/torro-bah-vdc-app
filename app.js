@@ -437,7 +437,11 @@ function saveCorrespondenceEntry(status){
  $("#correspondenceForm").reset();$("#correspondenceDate").value=today();currentRecordId=null;renderCorrespondenceFields();
 }
 function renderCorrespondenceFields(){
- const type=$("#correspondenceType").value;document.querySelectorAll("[data-correspondence-field]").forEach(el=>{el.hidden=el.dataset.correspondenceField!=="all"&&el.dataset.correspondenceField!==type});
+ const type=$("#correspondenceType").value;
+ document.querySelectorAll("[data-correspondence-field]").forEach(el=>{
+  el.hidden=el.dataset.correspondenceField!=="all"&&el.dataset.correspondenceField!==type;
+  if(el.hidden){const control=el.querySelector("input,textarea,select");if(control){if(control.tagName==="SELECT")control.selectedIndex=0;else control.value=""}}
+ });
 }
 function renderCorrespondenceRegisters(){
  const groups={incoming:"correspondenceIncoming",outgoing:"correspondenceOutgoing",document:"correspondenceDocuments"};
