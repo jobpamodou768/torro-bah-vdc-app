@@ -239,6 +239,7 @@ function editCurrentRecord(){
  if(r.coreRecord?.module==="projects"){editProjectRecord(r);return}
  if(r.coreRecord?.module==="assets"){editAssetRecord(r);return}
  if(r.coreRecord?.module==="enterprise"){editEnterpriseRecord(r);return}
+ if(r.coreRecord?.module==="stakeholders"){editStakeholderRecord(r);return}
  if(!isOfficerToolkitRecord(r)){toast("This record type needs its own workspace editing form. No changes were made.");return}
  const group=templates.find(t=>t.role===r.role);
  const index=group.items.findIndex(item=>item[0]===r.template);
@@ -268,7 +269,7 @@ function openRecord(id){
  currentRecordId=id;
  $("#dialogTitle").textContent=r.recordTitle||r.template;
  $("#dialogBody").innerHTML=recordPrintRows(r).map(item=>'<div class="detail-row"><small>'+escapeHtml(item.label)+'</small><div>'+escapeHtml(item.value||"—")+"</div></div>").join("");
- const editable=isOfficerToolkitRecord(r)||(["incoming_correspondence","outgoing_correspondence","document_register_entry"].includes(r.coreRecord?.recordType)&&!isRestrictedLocalRecord(r))||(["governance_meeting","governance_attendance","governance_minutes","governance_resolution","governance_action"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="projects"&&["project","project_proposal","project_work_plan","project_activity","project_progress_update","project_site_inspection","project_completion_report"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="assets"&&["asset_register_entry","asset_inspection","asset_maintenance_record","asset_allocation_record","asset_disposal_record"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="enterprise"&&["income_generating_asset","income_generating_activity","income_performance_update"].includes(r.coreRecord?.recordType));
+ const editable=isOfficerToolkitRecord(r)||(["incoming_correspondence","outgoing_correspondence","document_register_entry"].includes(r.coreRecord?.recordType)&&!isRestrictedLocalRecord(r))||(["governance_meeting","governance_attendance","governance_minutes","governance_resolution","governance_action"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="projects"&&["project","project_proposal","project_work_plan","project_activity","project_progress_update","project_site_inspection","project_completion_report"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="assets"&&["asset_register_entry","asset_inspection","asset_maintenance_record","asset_allocation_record","asset_disposal_record"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="enterprise"&&["income_generating_asset","income_generating_activity","income_performance_update"].includes(r.coreRecord?.recordType))||(r.coreRecord?.module==="stakeholders"&&["stakeholder_directory_entry","visitor_log_entry","stakeholder_engagement_record","stakeholder_followup_action"].includes(r.coreRecord?.recordType));
  $("#editRecordBtn").hidden=!editable;
  $("#editRecordBtn").textContent="Edit record";
  $("#recordDialog").showModal();
@@ -869,47 +870,37 @@ function nextStakeholderReference(kind,date){
  do{candidate=prefix+String(n).padStart(3,"0");n++}while(used.has(candidate));return candidate;
 }
 let currentStakeholderRecordId=null;
+
 function saveStakeholderEntry(status){
- const type=$("#stakeholderRecordType").value,title=$("#stakeholderTitle").value.trim(),date=$("#stakeholderDate").value,preparedBy=$("#stakeholderPreparedBy").value.trim();
+ const type=$("#stakeholderRecordType").value,title=$("#stakeholderTitle").value.trim(),date=$("#stakeholderDate").value,preparedBy=$("#stakeholderPreparedBy").value.trim(),existing=records.find(r=>r.id===currentStakeholderRecordId);
+ const tm={stakeholder:"stakeholder_directory_entry",visitor:"visitor_log_entry",engagement:"stakeholder_engagement_record",followup:"stakeholder_followup_action"},templatesMap={stakeholder:"Stakeholder directory entry",visitor:"Visitor log entry",engagement:"Stakeholder engagement / consultation",followup:"Stakeholder follow-up action"};
  if(!title||!date||!preparedBy){toast("Complete the title, date and recorded-by fields.");return}
+ if(existing&&(existing.coreRecord?.module!=="stakeholders"||existing.coreRecord?.recordType!==tm[type])){toast("The register type cannot be changed while editing.");return}
  if(type==="followup"&&!$("#followupAction").value.trim()){toast("Describe the follow-up action before saving.");return}
- const parentRef=$("#stakeholderParentReference").value.trim();
- const parentRequired=type==="engagement"||type==="followup";
- if(parentRequired&&!parentRef){toast("Select the related stakeholder reference for this record.");return}
- const parent=parentRef?records.find(r=>r.coreRecord?.module==="stakeholders"&&r.coreRecord?.recordType==="stakeholder_directory_entry"&&r.reference===parentRef):null;
- if(parentRef&&!parent){toast("The stakeholder reference was not found. Select an existing directory entry or clear the optional reference.");return}
- const kind={stakeholder:"STK",visitor:"VST",engagement:"ENG",followup:"FUP"}[type];
- const ref=$("#stakeholderReference").value.trim()||nextStakeholderReference(kind,date);
- if(records.some(r=>r.id!==currentStakeholderRecordId&&r.reference===ref)){toast("That reference is already in use. Enter a unique reference.");return}
- const data={
-  stakeholderReference:parentRef,category:$("#stakeholderCategory").value,contactName:$("#stakeholderContactName").value.trim(),
-  contactRole:$("#stakeholderRole").value.trim(),organisation:$("#stakeholderOrganisation").value.trim(),phone:$("#stakeholderPhone").value.trim(),
-  email:$("#stakeholderEmail").value.trim(),address:$("#stakeholderAddress").value.trim(),interest:$("#stakeholderInterest").value.trim(),
-  visitorName:$("#visitorName").value.trim(),visitorOrganisation:$("#visitorOrganisation").value.trim(),visitorPurpose:$("#visitorPurpose").value.trim(),
-  visitorHost:$("#visitorHost").value.trim(),arrivalTime:$("#visitorCheckIn").value,departureTime:$("#visitorCheckOut").value,
-  engagementType:$("#engagementType").value,venue:$("#engagementVenue").value.trim(),participants:$("#engagementParticipants").value.trim(),
-  purpose:$("#engagementPurpose").value.trim(),outcome:$("#engagementOutcome").value.trim(),commitments:$("#engagementCommitments").value.trim(),
-  followupAction:$("#followupAction").value.trim(),followupOwner:$("#followupOwner").value.trim(),dueDate:$("#followupDueDate").value,
-  followupStatus:$("#followupStatus").value,followupOutcome:$("#followupOutcome").value.trim(),
-  responsibleOfficer:$("#stakeholderResponsible").value.trim(),notes:$("#stakeholderNotes").value.trim()
- };
- const typeMap={stakeholder:"stakeholder_directory_entry",visitor:"visitor_log_entry",engagement:"stakeholder_engagement_record",followup:"stakeholder_followup_action"};
- const templateMap={stakeholder:"Stakeholder directory entry",visitor:"Visitor log entry",engagement:"Stakeholder engagement / consultation",followup:"Stakeholder follow-up action"};
- const summary={stakeholder:data.organisation||data.interest,visitor:data.visitorPurpose,engagement:data.outcome||data.purpose,followup:data.followupAction}[type]||"";
- const existing=records.find(r=>r.id===currentStakeholderRecordId);
- const workflow=String(status||$("#stakeholderStatus").value).toLowerCase().replace(/ /g,"_");
- const record={id:currentStakeholderRecordId||crypto.randomUUID(),role:"Stakeholders",template:templateMap[type],recordTitle:title,reference:ref,recordDate:date,preparedBy,details:summary,status:status||$("#stakeholderStatus").value,createdAt:existing?.createdAt||new Date().toISOString(),coreRecord:{
-  schemaVersion:1,vdcCode:"TORRO-BAH",module:"stakeholders",recordType:typeMap[type],title,recordDate:date,summary,details:summary,workflowStatus:workflow,
-  preparedBy:{memberId:currentUser?.id||null,displayName:preparedBy,role:"Stakeholders"},responsibleOfficer:data.responsibleOfficer||data.followupOwner||null,
-  relatedRecordIds:parent?[parent.id]:[],attachments:[],classification:"internal",data:{...data,stakeholderReference:type==="stakeholder"?ref:parentRef},
-  createdAt:existing?.coreRecord?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),version:(Number(existing?.coreRecord?.version)||0)+1,
-  history:[...(existing?.coreRecord?.history||[]),{event:existing?"updated":"created",at:new Date().toISOString(),actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:"Visitor / stakeholder record saved locally"}]
- }};
+ const parentRef=type==="stakeholder"?"":$("#stakeholderParentReference").value.trim(),required=type==="engagement"||type==="followup";
+ if(required&&!parentRef){toast("Select the related stakeholder reference for this record.");return}
+ const parent=parentRef?records.find(r=>r.coreRecord?.module==="stakeholders"&&r.coreRecord?.recordType==="stakeholder_directory_entry"&&r.reference===parentRef):null,oldRef=existing?.coreRecord?.data?.stakeholderReference||"";
+ if(parentRef&&!parent&&!(existing&&parentRef===oldRef)){toast("The stakeholder reference was not found. The saved relationship has not been changed.");return}
+ const kind={stakeholder:"STK",visitor:"VST",engagement:"ENG",followup:"FUP"}[type],ref=$("#stakeholderReference").value.trim()||existing?.reference||nextStakeholderReference(kind,date);
+ if(records.some(r=>r.id!==existing?.id&&r.reference===ref)){toast("That reference is already in use. Enter a unique reference.");return}
+ const data={stakeholderReference:type==="stakeholder"?ref:parentRef,category:$("#stakeholderCategory").value,contactName:$("#stakeholderContactName").value.trim(),contactRole:$("#stakeholderRole").value.trim(),organisation:$("#stakeholderOrganisation").value.trim(),phone:$("#stakeholderPhone").value.trim(),email:$("#stakeholderEmail").value.trim(),address:$("#stakeholderAddress").value.trim(),interest:$("#stakeholderInterest").value.trim(),visitorName:$("#visitorName").value.trim(),visitorOrganisation:$("#visitorOrganisation").value.trim(),visitorPurpose:$("#visitorPurpose").value.trim(),visitorHost:$("#visitorHost").value.trim(),arrivalTime:$("#visitorCheckIn").value,departureTime:$("#visitorCheckOut").value,engagementType:$("#engagementType").value,venue:$("#engagementVenue").value.trim(),participants:$("#engagementParticipants").value.trim(),purpose:$("#engagementPurpose").value.trim(),outcome:$("#engagementOutcome").value.trim(),commitments:$("#engagementCommitments").value.trim(),followupAction:$("#followupAction").value.trim(),followupOwner:$("#followupOwner").value.trim(),dueDate:$("#followupDueDate").value,followupStatus:$("#followupStatus").value,followupOutcome:$("#followupOutcome").value.trim(),responsibleOfficer:$("#stakeholderResponsible").value.trim(),notes:$("#stakeholderNotes").value.trim()};
+ const summary={stakeholder:data.organisation||data.interest,visitor:data.visitorPurpose,engagement:data.outcome||data.purpose,followup:data.followupAction}[type]||"",now=new Date().toISOString(),previous=existing?.coreRecord||null,st=status||$("#stakeholderStatus").value;
+ const related=type==="stakeholder"?[]:parent?[parent.id]:(existing&&parentRef===oldRef?(previous?.relatedRecordIds||[]):[]);
+ const record={...(existing||{}),id:existing?.id||crypto.randomUUID(),role:"Stakeholders",template:templatesMap[type],recordTitle:title,reference:ref,recordDate:date,preparedBy,details:summary,status:st,createdAt:existing?.createdAt||now,updatedAt:now,coreRecord:{...(previous||{}),schemaVersion:previous?.schemaVersion||1,vdcCode:previous?.vdcCode||"TORRO-BAH",module:"stakeholders",recordType:tm[type],title,recordDate:date,summary,details:summary,workflowStatus:String(st).toLowerCase().replace(/ /g,"_"),preparedBy:{memberId:currentUser?.id||previous?.preparedBy?.memberId||null,displayName:preparedBy,role:previous?.preparedBy?.role||"Stakeholders"},responsibleOfficer:data.responsibleOfficer||data.followupOwner||null,relatedRecordIds:related,attachments:previous?.attachments||[],classification:previous?.classification||"internal",data:{...(previous?.data||{}),...data},createdAt:previous?.createdAt||existing?.createdAt||now,updatedAt:now,version:(Number(previous?.version)||0)+1,history:[...(previous?.history||[]),{event:existing?"updated":"created",at:now,actorMemberId:currentUser?.id||null,actorDisplayName:preparedBy,note:"Visitor / stakeholder record saved locally"}]}};
  if(!validateCoreRecordMetadata(record.coreRecord)){toast("Record validation failed. Nothing was saved.");return}
- const index=records.findIndex(r=>r.id===record.id);if(index>=0)records[index]={...records[index],...record};else records.unshift(record);
- persist();renderRecords();renderStakeholderRegisters();toast(record.status==="Draft"?"Draft saved on this device":"Record saved on this device");
- $("#stakeholderForm").reset();$("#stakeholderDate").value=today();currentStakeholderRecordId=null;renderStakeholderFields();
+ const idx=records.findIndex(r=>r.id===record.id);if(idx>=0)records[idx]=record;else records.unshift(record);
+ persist();renderRecords();renderStakeholderRegisters();toast(existing?"Record updated; history and linked stakeholder preserved":st==="Draft"?"Draft saved on this device":"Record saved on this device");resetStakeholderForm();
 }
+function editStakeholderRecord(r){
+ const map={stakeholder_directory_entry:"stakeholder",visitor_log_entry:"visitor",stakeholder_engagement_record:"engagement",stakeholder_followup_action:"followup"},type=map[r.coreRecord?.recordType];
+ if(r.coreRecord?.module!=="stakeholders"||!type){toast("This is not an editable visitor / stakeholder record.");return false}
+ const d=r.coreRecord?.data||{};currentStakeholderRecordId=r.id;$("#stakeholderRecordType").value=type;renderStakeholderFields();
+ const v={stakeholderTitle:r.recordTitle||r.coreRecord?.title||"",stakeholderDate:r.recordDate||"",stakeholderReference:r.reference||"",stakeholderParentReference:type==="stakeholder"?"":(d.stakeholderReference||""),stakeholderCategory:d.category||"Other",stakeholderContactName:d.contactName||"",stakeholderRole:d.contactRole||"",stakeholderOrganisation:d.organisation||"",stakeholderPhone:d.phone||"",stakeholderEmail:d.email||"",stakeholderAddress:d.address||"",stakeholderInterest:d.interest||"",visitorName:d.visitorName||"",visitorOrganisation:d.visitorOrganisation||"",visitorPurpose:d.visitorPurpose||"",visitorHost:d.visitorHost||"",visitorCheckIn:d.arrivalTime||"",visitorCheckOut:d.departureTime||"",engagementType:d.engagementType||"Consultation",engagementVenue:d.venue||"",engagementParticipants:d.participants||"",engagementPurpose:d.purpose||"",engagementOutcome:d.outcome||"",engagementCommitments:d.commitments||"",followupAction:d.followupAction||"",followupOwner:d.followupOwner||"",followupDueDate:d.dueDate||"",followupStatus:d.followupStatus||"Not started",followupOutcome:d.followupOutcome||"",stakeholderResponsible:d.responsibleOfficer||"",stakeholderStatus:r.status||"Submitted",stakeholderPreparedBy:r.preparedBy||r.coreRecord?.preparedBy?.displayName||"",stakeholderNotes:d.notes||""};
+ Object.entries(v).forEach(([id,value])=>{const el=$("#"+id);if(el)el.value=value});
+ $("#stakeholderRecordType").disabled=true;$("#stakeholderForm").querySelector("h3").textContent="Edit visitor / stakeholder record";$("#cancelStakeholderEditBtn").hidden=false;$("#recordDialog").close();switchTab("stakeholders");toast("Record loaded. Its type, history, attachments and saved stakeholder link are protected.");return true;
+}
+function resetStakeholderForm(){currentStakeholderRecordId=null;$("#stakeholderForm").reset();$("#stakeholderRecordType").disabled=false;$("#stakeholderDate").value=today();$("#stakeholderForm").querySelector("h3").textContent="New visitor / stakeholder record";$("#cancelStakeholderEditBtn").hidden=true;renderStakeholderFields()}
+
 function renderStakeholderRegisters(){
  const query=($("#stakeholderSearch")?.value||"").trim().toLowerCase();
  const types={stakeholder:"stakeholder_directory_entry",visitor:"visitor_log_entry",engagement:"stakeholder_engagement_record",followup:"stakeholder_followup_action"};
@@ -1045,8 +1036,9 @@ $("#cancelEnterpriseEditBtn").addEventListener("click",()=>{resetEnterpriseForm(
 $("#enterpriseSearch").addEventListener("input",renderEnterpriseRegisters);
 $("#enterprise").addEventListener("click",e=>{const b=e.target.closest("[data-enterprise-open]");if(b)openRecord(b.dataset.enterpriseOpen);const k=e.target.closest("[data-enterprise-print]")?.dataset.enterprisePrint;if(k)printEnterpriseRegister(k)});
 $("#stakeholderRecordType").addEventListener("change",renderStakeholderFields);
-$("#stakeholderForm").addEventListener("submit",e=>{e.preventDefault();currentStakeholderRecordId=null;saveStakeholderEntry()});
-$("#stakeholderDraftBtn").addEventListener("click",()=>{currentStakeholderRecordId=null;saveStakeholderEntry("Draft")});
+$("#stakeholderForm").addEventListener("submit",e=>{e.preventDefault();saveStakeholderEntry()});
+$("#stakeholderDraftBtn").addEventListener("click",()=>saveStakeholderEntry("Draft"));
+$("#cancelStakeholderEditBtn").addEventListener("click",()=>{resetStakeholderForm();toast("Editing cancelled. The saved visitor / stakeholder record was not changed.")});
 $("#stakeholderSearch").addEventListener("input",renderStakeholderRegisters);
 $("#stakeholders").addEventListener("click",e=>{const open=e.target.closest("[data-stakeholder-open]");if(open)openRecord(open.dataset.stakeholderOpen);const print=e.target.closest("[data-stakeholder-print]")?.dataset.stakeholderPrint;if(print)printStakeholderRegister(print)});
 
