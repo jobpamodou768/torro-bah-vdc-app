@@ -215,3 +215,9 @@ A real cashbook is deferred until a separately reviewed design provides, at mini
 - protected backup and recovery.
 
 The existing payment-request and approval workflow must not be weakened or repurposed as a cashbook. No database changes or deployment are authorised by this specification.
+
+## 17. General Officer Toolkit record editing
+
+The first editing stage is limited to records created from the standard Officer Toolkit templates, whose editable fields are the shared record title, reference, date, preparer, details, action-required note, supporting-document references, status and template-specific value. Records created by dedicated membership, governance, correspondence, project, asset and stakeholder workspaces continue to open as read-only in the general record viewer until their own form-specific edit workflows are implemented.
+
+When a supported Officer Toolkit record is edited, the app retains its original record ID and creation timestamp, retains its reference unless the user changes it, checks changed references for duplicates, preserves existing module/type/classification metadata and existing data keys, increments the core-record version and appends an update event to history. Linked records are not rewritten. Financial and confidential records remain blocked from general editing. This is a local prototype history trail and is not tamper-proof or a substitute for server-side audit controls.
