@@ -1,0 +1,669 @@
+const moduleInfo = {
+  dashboard: ["Overview", "The local record foundation is available for preview. Do not enter real or sensitive VDC information until the security and recovery release gates are passed."],
+  members: ["Members & Officers", "Preview register for member details. Real personal information must not be entered until authentication, access controls and encryption are complete.", "members"],
+  meetings: ["Meetings", "Save meeting records as local drafts. Submission, review and approval workflows are not yet implemented.", "meetings"],
+  decisions: ["Decisions & Actions", "Save resolution records as local drafts. A saved resolution is not proof of formal adoption; decision verification is not yet implemented.", "resolutions"],
+  correspondence: ["Correspondence", "Register incoming and outgoing correspondence, including follow-up and confidentiality classification.", "correspondence"],
+  documents: ["Documents", "Register document metadata and link document-register entries to related records as evidence references. Classification labels are descriptive only; this local preview does not enforce who can view them. Do not enter real confidential or restricted material. File upload and evidence verification are disabled.", "documents"],
+  projects: ["Projects & Activities", "Create project records. Milestones, activity logs and progress reporting will be expanded in later stages.", "projects"],
+  finance: ["Finance", "Finance entry is deliberately disabled in this preview. Treasurer preparation, Secretary General verification, Chairperson approval/rejection and independent Auditor review must be implemented and tested as enforceable controls before any financial records are entered."],
+  assets: ["Assets & Property", "Register community assets and property. Movement and maintenance sub-registers will be added in a later stage.", "assets"],
+  visitors: ["Visitors", "Maintain a dated visit log, purpose, VDC officers receiving visitors, outcomes and follow-up actions. Contact details are optional personal data; use synthetic test data until authentication, access controls and encryption are complete.", "visitors"],
+  stakeholders: ["Stakeholder Directory", "Maintain a directory of government institutions, NGOs, donors, businesses, community groups and other partners, including relationship status, areas of interest and responsible VDC officer. Contact details are personal data; use synthetic test data only.", "stakeholders"],
+  engagements: ["Stakeholder Engagements", "Record meetings, village and site visits, calls, correspondence, consultations, outcomes, commitments and follow-up responsibilities. These entries remain local drafts and do not prove a formal VDC commitment or approval.", "engagements"],
+  reports: ["Reports", "Generate a local, aggregate register summary. Personal details, document contents and finance records are excluded."],
+  backup: ["Backup & Settings", "Experimental encrypted export and restore are available for testing only. They do not encrypt live browser storage, and the backup workflow has not yet passed full browser and device testing. Do not use this preview as the only copy of any record."]
+};
+
+const grid = document.querySelector("#module-grid");
+const title = document.querySelector("#detail-title");
+const description = document.querySelector("#detail-description");
+const formHost = document.querySelector("#record-form");
+const listHost = document.querySelector("#record-list");
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function fieldControl(key, rule) {
+  let control;
+  if (rule.type === "choice") {
+    control = element("select", "field-control");
+    const blank = element("option", "", "Choose " + rule.label.toLowerCase());
+    blank.value = "";
+    control.append(blank);
+    for (const value of rule.values) {
+      const option = element("option", "", value.replaceAll("_", " "));
+      option.value = value;
+      control.append(option);
+    }
+  } else if (rule.type === "text" && rule.max > 500) {
+    control = element("textarea", "field-control");
+    control.rows = 3;
+  } else {
+    control = element("input", "field-control");
+    control.type = rule.type === "date" ? "date" : (rule.type === "number" || rule.type === "money" ? "number" : "text");
+    if (control.type === "number") {
+      control.min = String(rule.min ?? 0);
+      control.step = rule.type === "money" ? "0.01" : "1";
+      if (rule.type === "money") control.inputMode = "decimal";
+    }
+  }
+  control.name = key;
+  control.id = "field-" + key;
+  control.required = Boolean(rule.required);
+  if (rule.max) control.maxLength = rule.max;
+  control.autocomplete = "off";
+  return control;
+}
+
+async function renderRecords(storeName, schema) {
+  listHost.replaceChildren();
+  const heading = element("h3", "subheading", "Saved preview records");
+  listHost.append(heading);
+  try {
+    const records = await TBRecords.listRecords(storeName, { limit: 20 });
+    listHost.append(element("p", "muted", records.length + " record(s) on this device. This list is local to this browser."));
+    if (!records.length) {
+      listHost.append(element("p", "empty-state", "No records saved in this register yet."));
+      return;
+    }
+    for (const record of records) {
+      const card = element("article", "record-card");
+      const firstField = Object.entries(schema.fields).find(([key]) => record[key] !== undefined && record[key] !== "");
+      card.append(element("strong", "", firstField ? String(record[firstField[0]]) : "Saved record"));
+      const secondField = Object.entries(schema.fields).find(([key]) => key !== (firstField && firstField[0]) && record[key] !== undefined && record[key] !== "");
+      if (secondField) card.append(element("p", "muted", secondField[1].label + ": " + String(record[secondField[0]])));
+      card.append(element("small", "record-meta", "Saved locally · " + new Date(record.createdAt).toLocaleString()));
+      if (record.privacyClassification || record.confidentiality) {
+        const classificationNames = { public: "Public", member: "Member", internal: "Internal", confidential: "Confidential", restricted: "Restricted" };
+        const label = record.privacyClassification || record.confidentiality;
+        card.append(element("p", "info-strip", "Privacy classification: " + (classificationNames[label] || label) + ". This label does not restrict access on this device."));
+      }
+      const historyDetails = element("details", "record-history");
+      const historySummary = element("summary", "", "View local change history");
+      historyDetails.append(historySummary);
+      historyDetails.append(element("p", "muted", "This is an app-recorded local activity trail. It does not verify the identity or authority of a person and is not proof of submission, review or approval."));
+      const historyList = element("ol", "history-list");
+      const history = await TBRecords.listRecordHistory(storeName, record.id);
+      if (!history.length) {
+        historyList.append(element("li", "muted", "No local history events are recorded for this item."));
+      } else {
+        for (const event of history) {
+          const actionLabel = event.action === "record_created" ? "Record created as a local draft" :
+            event.action === "record_updated" ? "Draft record edited" : "Recorded local event";
+          const item = element("li", "");
+          item.append(element("strong", "", actionLabel));
+          if (event.occurredAt) item.append(element("small", "record-meta", new Date(event.occurredAt).toLocaleString()));
+          if (event.changedFields.length) item.append(element("p", "muted", "Fields changed: " + event.changedFields.join(", ")));
+          historyList.append(item);
+        }
+      }
+      historyDetails.append(historyList);
+      card.append(historyDetails);
+
+      if (storeName === "documents") {
+        const versionDetails = element("details", "record-history");
+        versionDetails.append(element("summary", "", "Document version history"));
+        versionDetails.append(element("p", "muted", "Version entries record a change label and description only. They do not store files, prove which file is current or verify document authenticity."));
+        const versions = (await TBRecords.listRecords("documentVersions"))
+          .filter(item => item.documentId === record.id)
+          .sort((left, right) => (left.changedOn || "").localeCompare(right.changedOn || "") || (left.createdAt || "").localeCompare(right.createdAt || ""));
+        if (!versions.length) {
+          versionDetails.append(element("p", "muted", "No version entries recorded for this document."));
+        } else {
+          const versionList = element("ol", "history-list");
+          for (const version of versions) {
+            const item = element("li", "");
+            item.append(element("strong", "", version.versionLabel + (version.changedOn ? " · " + version.changedOn : "")));
+            if (version.changeSummary) item.append(element("p", "muted", version.changeSummary));
+            if (version.fileName) item.append(element("small", "record-meta", "File name recorded: " + version.fileName + " (file not stored)"));
+            versionList.append(item);
+          }
+          versionDetails.append(versionList);
+        }
+        const versionForm = element("form", "record-entry-form");
+        const versionFields = [
+          ["versionLabel", "Version label (e.g. 1.0 or Revised copy)", "text", true, 40],
+          ["changedOn", "Change date", "date", true],
+          ["changeSummary", "What changed", "textarea", false],
+          ["fileName", "File name (metadata only)", "text", false, 240]
+        ];
+        const versionControls = {};
+        for (const [name, labelText, type, required, max] of versionFields) {
+          const wrapper = element("div", "form-field");
+          wrapper.append(element("label", "field-label", labelText + (required ? " *" : "")));
+          const control = element(type === "textarea" ? "textarea" : "input", "field-control");
+          if (type !== "textarea") control.type = type;
+          else control.rows = 3;
+          if (max) control.maxLength = max;
+          control.name = name;
+          control.required = required;
+          versionControls[name] = control;
+          wrapper.append(control);
+          versionForm.append(wrapper);
+        }
+        const versionSave = element("button", "primary-button", "Add version entry");
+        versionSave.type = "submit";
+        const versionFeedback = element("p", "form-feedback");
+        versionFeedback.setAttribute("aria-live", "polite");
+        versionForm.append(versionSave, versionFeedback);
+        versionForm.addEventListener("submit", async event => {
+          event.preventDefault();
+          const versionLabel = versionControls.versionLabel.value.trim();
+          const duplicateVersion = versions.find(item => item.versionLabel.trim().toLocaleLowerCase() === versionLabel.toLocaleLowerCase());
+          if (duplicateVersion) {
+            versionFeedback.textContent = "That version label is already recorded for this document. Use a distinct label.";
+            return;
+          }
+          versionSave.disabled = true;
+          versionFeedback.textContent = "Saving version metadata…";
+          try {
+            await TBRecords.addRecord("documentVersions", {
+              documentId: record.id,
+              versionLabel,
+              changedOn: versionControls.changedOn.value,
+              changeSummary: versionControls.changeSummary.value.trim(),
+              fileName: versionControls.fileName.value.trim()
+            });
+            versionFeedback.textContent = "Version entry saved locally. No file was uploaded or verified.";
+            await renderRecords(storeName, schema);
+          } catch (error) {
+            versionFeedback.textContent = error.message;
+          } finally {
+            versionSave.disabled = false;
+          }
+        });
+        versionDetails.append(versionForm);
+        card.append(versionDetails);
+      }
+
+      if (TBValidation.getSchema("evidenceLinks").fields.targetStore.values.includes(storeName)) {
+        const evidenceDetails = element("details", "record-history");
+        evidenceDetails.append(element("summary", "", "Link an evidence reference"));
+        evidenceDetails.append(element("p", "warning-strip", "Record an evidence description only. Classification is a label, not access control. Do not include confidential details or restricted financial information. No file is uploaded, inspected, authenticated or verified."));
+        const evidenceForm = element("form", "record-entry-form");
+        const docs = await TBRecords.listRecords("documents");
+        const evidenceFields = [
+          ["evidenceType", "Evidence type", "choice", ["signed_minutes","attendance_sheet","receipt","quotation","invoice","project_photo","completion_certificate","correspondence","other"], true],
+          ["evidenceTitle", "Evidence title / description", "text", null, true],
+          ["evidenceDate", "Evidence date", "date", null, false],
+          ["source", "Source / issuer", "text", null, false],
+          ["documentRecordId", "Linked document register entry (optional)", "document", docs, false],
+          ["confidentiality", "Classification label", "choice", ["public","member","internal","confidential","restricted"], true],
+          ["notes", "Notes (not verification)", "textarea", null, false]
+        ];
+        const evidenceControls = {};
+        for (const [name, labelText, type, values, required] of evidenceFields) {
+          const wrapper = element("div", "form-field");
+          wrapper.append(element("label", "field-label", labelText + (required ? " *" : "")));
+          let control;
+          if (type === "choice" || type === "document") {
+            control = element("select", "field-control");
+            const blank = element("option", "", type === "document" ? "No document register entry linked" : "Choose " + labelText.toLowerCase());
+            blank.value = "";
+            control.append(blank);
+            const options = type === "document" ? values.map(item => ({value:item.id,label:item.reference+" · "+item.title})) : values.map(value => ({value,label:value.replaceAll("_"," ")}));
+            for (const optionData of options) {
+              const option = element("option", "", optionData.label);
+              option.value = optionData.value;
+              control.append(option);
+            }
+          } else if (type === "textarea") {
+            control = element("textarea", "field-control");
+            control.rows = 3;
+          } else {
+            control = element("input", "field-control");
+            control.type = type;
+            if (type === "text") control.maxLength = name === "evidenceTitle" ? 240 : 180;
+          }
+          control.name = name;
+          control.required = required;
+          evidenceControls[name] = control;
+          wrapper.append(control);
+          evidenceForm.append(wrapper);
+        }
+        const evidenceSave = element("button", "primary-button", "Save evidence reference");
+        evidenceSave.type = "submit";
+        const evidenceFeedback = element("p", "form-feedback");
+        evidenceFeedback.setAttribute("aria-live", "polite");
+        evidenceForm.append(evidenceSave, evidenceFeedback);
+        evidenceForm.addEventListener("submit", async event => {
+          event.preventDefault();
+          evidenceSave.disabled = true;
+          evidenceFeedback.textContent = "Saving metadata-only evidence reference…";
+          try {
+            await TBRecords.addRecord("evidenceLinks", {
+              targetStore: storeName, targetRecordId: record.id, targetReference: record.reference,
+              evidenceType: evidenceControls.evidenceType.value,
+              evidenceTitle: evidenceControls.evidenceTitle.value.trim(),
+              evidenceDate: evidenceControls.evidenceDate.value,
+              source: evidenceControls.source.value.trim(),
+              documentRecordId: evidenceControls.documentRecordId.value,
+              notes: evidenceControls.notes.value.trim(),
+              confidentiality: evidenceControls.confidentiality.value
+            });
+            evidenceFeedback.textContent = "Evidence reference saved locally. No file was uploaded or verified.";
+            await renderRecords(storeName, schema);
+          } catch (error) {
+            evidenceFeedback.textContent = error.message;
+          } finally {
+            evidenceSave.disabled = false;
+          }
+        });
+        evidenceDetails.append(evidenceForm);
+        const linkedEvidence = (await TBRecords.listRecords("evidenceLinks")).filter(item =>
+          item.targetStore === storeName && item.targetRecordId === record.id
+        );
+        if (linkedEvidence.length) {
+          evidenceDetails.append(element("h4", "subheading", "Recorded evidence references"));
+          for (const evidence of linkedEvidence) {
+            const evidenceCard = element("div", "record-card");
+            evidenceCard.append(element("strong", "", evidence.reference + " · " + evidence.evidenceTitle));
+            evidenceCard.append(element("p", "", "Type: " + evidence.evidenceType.replaceAll("_", " ")));
+            if (evidence.evidenceDate) evidenceCard.append(element("p", "muted", "Evidence date: " + evidence.evidenceDate));
+            if (evidence.source) evidenceCard.append(element("p", "muted", "Source / issuer: " + evidence.source));
+            if (evidence.documentRecordId) {
+              const linkedDoc = docs.find(item => item.id === evidence.documentRecordId);
+              evidenceCard.append(element("p", "muted", linkedDoc ? "Document register: " + linkedDoc.reference + " · " + linkedDoc.title : "Linked document register entry is unavailable"));
+            }
+            evidenceCard.append(element("p", "info-strip", "Classification label: " + evidence.confidentiality + " · This label does not restrict access · File not uploaded or verified"));
+            if (evidence.notes) evidenceCard.append(element("p", "muted", "Notes: " + evidence.notes));
+            evidenceDetails.append(evidenceCard);
+          }
+        }
+        card.append(evidenceDetails);
+      }
+
+      if (storeName !== "recordCorrections") {
+        const correctionDetails = element("details", "record-history");
+        correctionDetails.append(element("summary", "", "Prepare a correction proposal"));
+        correctionDetails.append(element("p", "muted", "This creates a separate local draft proposal. It does not change the original record and is not submitted, reviewed or approved."));
+        const correctionForm = element("form", "record-entry-form");
+        const fields = [
+          ["reason", "Reason for proposed correction", 3],
+          ["proposedChanges", "Describe the proposed corrected information", 5],
+          ["supportingEvidenceNotes", "Supporting evidence notes (no file upload)", 3]
+        ];
+        const controls = {};
+        for (const [name, labelText, rows] of fields) {
+          const wrapper = element("div", "form-field");
+          const label = element("label", "field-label", labelText + (name !== "supportingEvidenceNotes" ? " *" : ""));
+          const control = element("textarea", "field-control");
+          control.name = name;
+          control.rows = rows;
+          control.required = name !== "supportingEvidenceNotes";
+          controls[name] = control;
+          wrapper.append(label, control);
+          correctionForm.append(wrapper);
+        }
+        const proposalButton = element("button", "primary-button", "Save correction proposal draft");
+        proposalButton.type = "submit";
+        const proposalFeedback = element("p", "form-feedback");
+        proposalFeedback.setAttribute("aria-live", "polite");
+        correctionForm.append(proposalButton, proposalFeedback);
+        correctionForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          proposalButton.disabled = true;
+          proposalFeedback.textContent = "Saving separate proposal…";
+          try {
+            await TBRecords.addRecord("recordCorrections", {
+              targetStore: storeName, targetRecordId: record.id, targetReference: record.reference,
+              reason: controls.reason.value.trim(), proposedChanges: controls.proposedChanges.value.trim(),
+              supportingEvidenceNotes: controls.supportingEvidenceNotes.value.trim(),
+              preparedOn: new Date().toISOString().slice(0, 10)
+            });
+            proposalFeedback.textContent = "Correction proposal saved separately. Original record was not changed.";
+            controls.reason.value = "";
+            controls.proposedChanges.value = "";
+            controls.supportingEvidenceNotes.value = "";
+            await renderRecords(storeName, schema);
+          } catch (error) {
+            proposalFeedback.textContent = error.message;
+          } finally {
+            proposalButton.disabled = false;
+          }
+        });
+        correctionDetails.append(correctionForm);
+        const proposals = (await TBRecords.listRecords("recordCorrections")).filter(item =>
+          item.targetStore === storeName && item.targetRecordId === record.id
+        );
+        if (proposals.length) {
+          correctionDetails.append(element("h4", "subheading", "Separate correction proposals"));
+          for (const proposal of proposals) {
+            const proposalCard = element("div", "record-card");
+            proposalCard.append(element("strong", "", proposal.reference + " · Local draft proposal"));
+            proposalCard.append(element("p", "", "Reason: " + proposal.reason));
+            proposalCard.append(element("p", "", "Proposed information: " + proposal.proposedChanges));
+            if (proposal.supportingEvidenceNotes) proposalCard.append(element("p", "muted", "Evidence notes: " + proposal.supportingEvidenceNotes));
+            proposalCard.append(element("small", "record-meta", "Prepared " + proposal.preparedOn + " · Original record remains unchanged"));
+            correctionDetails.append(proposalCard);
+          }
+        }
+        card.append(correctionDetails);
+      }
+      listHost.append(card);
+    }
+  } catch (error) {
+    listHost.append(element("p", "error-text", error.message));
+  }
+}
+
+const REPORT_GROUPS = [
+  ["Membership & officers", ["members", "officerAppointments", "committees"]],
+  ["Meetings & attendance", ["meetings", "agendaItems", "attendance", "minutes"]],
+  ["Decisions & actions", ["resolutions", "actionItems", "recordCorrections"]],
+  ["Correspondence", ["correspondence"]],
+  ["Documents & evidence", ["documents", "documentVersions", "evidenceLinks"]],
+  ["Projects & activities", ["projects", "projectMilestones", "activities", "progressUpdates"]],
+  ["Assets & property", ["assets", "assetMovements", "assetMaintenance"]],
+  ["Visitors & stakeholders", ["visitors", "stakeholders", "engagements"]]
+];
+const REPORT_LABELS = {
+  members: "Members", officerAppointments: "Officer appointments", committees: "Committees",
+  meetings: "Meetings", agendaItems: "Agenda items", attendance: "Attendance", minutes: "Minutes",
+  resolutions: "Resolutions", actionItems: "Action items", recordCorrections: "Correction proposals", correspondence: "Correspondence",
+  documents: "Documents", documentVersions: "Document versions", evidenceLinks: "Evidence references", projects: "Projects",
+  projectMilestones: "Project milestones", activities: "Activities", progressUpdates: "Progress updates",
+  assets: "Assets", assetMovements: "Asset movements", assetMaintenance: "Asset maintenance",
+  visitors: "Visitor records", stakeholders: "Stakeholders", engagements: "Engagements"
+};
+
+async function buildReportControls() {
+  const wrap = element("div", "report-workspace");
+  wrap.append(element("p", "info-strip", "Aggregate report only. It displays register names, counts, draft counts and the latest update time; it does not display record fields, names, contact details, correspondence text, document contents, privacy classifications or finance records. Classification labels do not filter these aggregate counts. Counts are read from this browser profile and may be incomplete."));
+  const toolbar = element("div", "report-toolbar");
+  const refresh = element("button", "secondary-button", "Refresh report");
+  const print = element("button", "primary-button", "Print / Save as PDF");
+  toolbar.append(refresh, print);
+  const summary = element("div", "report-summary");
+  const output = element("div", "report-output");
+  wrap.append(toolbar, summary, output);
+  async function generate() {
+    refresh.disabled = true;
+    output.replaceChildren(element("p", "muted", "Reading local registers…"));
+    summary.replaceChildren();
+    try {
+      const rows = [];
+      let total = 0;
+      let drafts = 0;
+      let latest = null;
+      for (const [group, stores] of REPORT_GROUPS) {
+        const groupRows = [];
+        for (const store of stores) {
+          const records = await TBRecords.listRecords(store);
+          const draftCount = records.filter(record => record.status === "draft").length;
+          const timestamps = records.map(record => Date.parse(record.updatedAt)).filter(Number.isFinite);
+          const storeLatest = timestamps.length ? Math.max(...timestamps) : null;
+          if (storeLatest && (!latest || storeLatest > latest)) latest = storeLatest;
+          total += records.length;
+          drafts += draftCount;
+          groupRows.push({ label: REPORT_LABELS[store] || store, count: records.length, drafts: draftCount });
+        }
+        rows.push({ group, stores: groupRows });
+      }
+      const stats = [
+        ["Records counted", String(total)],
+        ["Records marked draft", String(drafts)],
+        ["Finance registers", "Excluded / locked"],
+        ["Last record update", latest ? new Date(latest).toLocaleString() : "No records"]
+      ];
+      for (const [label, value] of stats) {
+        const card = element("div", "report-stat");
+        card.append(element("span", "muted", label), element("strong", "", value));
+        summary.append(card);
+      }
+      output.replaceChildren(element("h3", "subheading", "Register totals"));
+      for (const group of rows) {
+        const section = element("section", "report-group");
+        section.append(element("h4", "", group.group));
+        const table = element("table", "report-table");
+        const thead = element("thead");
+        const header = element("tr");
+        for (const label of ["Register", "Records", "Drafts"]) header.append(element("th", "", label));
+        thead.append(header);
+        const tbody = element("tbody");
+        for (const row of group.stores) {
+          const tr = element("tr");
+          tr.append(element("td", "", row.label), element("td", "number-cell", String(row.count)), element("td", "number-cell", String(row.drafts)));
+          tbody.append(tr);
+        }
+        table.append(thead, tbody);
+        section.append(table);
+        output.append(section);
+      }
+      output.append(element("p", "report-footnote", "Generated " + new Date().toLocaleString() + ". This report reflects local browser data only; it is not a signed, approved or independently verified VDC report. Draft counts use the app's internal record status. Module-specific fields such as meeting or project status are not treated as approval."));
+      output.append(element("p", "report-footnote", "Excluded from report content: all financial registers, record names and personal details, correspondence summaries, document contents, visitor contact details, privacy-classification values and confidential narrative fields. The report still counts records in classified registers; classification labels do not remove them from aggregate totals. Records in other browser profiles or devices are not included."));
+    } catch (error) {
+      output.replaceChildren(element("p", "error-text", "Report could not be generated: " + error.message));
+    } finally {
+      refresh.disabled = false;
+    }
+  }
+  refresh.addEventListener("click", generate);
+  print.addEventListener("click", () => window.print());
+  await generate();
+  return wrap;
+}
+
+function buildBackupControls() {
+  let pendingSerialized = null;
+  let previewGeneration = 0;
+  const wrap = element("div", "backup-workspace");
+  const exportSection = element("section", "backup-section");
+  exportSection.append(element("h3", "subheading", "Create encrypted backup"));
+  exportSection.append(element("p", "warning-strip", "IMPORTANT: this is a full local-data backup, not a privacy-filtered export. It includes every supported local register and its saved field values, including names, contact details, free-text notes, confidential content and privacy-classification labels if any have been entered. Classification labels do not exclude records. Audit history and local app metadata are included. Finance registers are locked and must remain empty. The encrypted file protects the exported copy only; live browser storage remains unencrypted and accessible to anyone with access to this browser profile. Use synthetic test data only until the app security release gates are passed."));
+  exportSection.append(element("p", "muted", "The backup file is encrypted with a passphrase you choose. The app does not store or recover that passphrase. After export, confirm the file is actually present in Downloads, then keep at least two verified copies in separate locations (for example, the device and a separately controlled USB drive). Keep the passphrase separately from both copies. Maintain an independent backup log with the UTC filename, export date, file size, storage locations, custodian and last successful test-restore date. Do not clear browser data or reset the device until you have verified the backup file."));
+  const exportPass = element("input", "field-control");
+  exportPass.type = "password"; exportPass.autocomplete = "new-password"; exportPass.placeholder = "Backup passphrase (at least 12 characters)";
+  const confirmPass = element("input", "field-control");
+  confirmPass.type = "password"; confirmPass.autocomplete = "new-password"; confirmPass.placeholder = "Confirm backup passphrase";
+  const exportButton = element("button", "primary-button", "Create and download encrypted backup");
+  const exportFeedback = element("p", "form-feedback"); exportFeedback.setAttribute("aria-live", "polite");
+  exportSection.append(exportPass, confirmPass, exportButton, exportFeedback);
+  exportButton.addEventListener("click", async () => {
+    exportButton.disabled = true; exportFeedback.textContent = "Encrypting local records…";
+    try {
+      if (exportPass.value !== confirmPass.value) throw new Error("The two passphrases do not match.");
+      const serialized = await TBBackup.createEncryptedBackup(exportPass.value);
+      const blob = new Blob([serialized], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = element("a");
+      const backupStamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+      link.href = url; link.download = "torro-bah-vdc-encrypted-backup-" + backupStamp + ".tbvdcbackup";
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      exportFeedback.textContent = "Download requested. The app cannot confirm that your browser saved the file. Open Downloads and verify the backup exists and has a non-zero size before relying on it. Keep the passphrase separately; the app cannot recover it.";
+      exportPass.value = ""; confirmPass.value = "";
+    } catch (error) { exportFeedback.textContent = error.message; }
+    finally { exportButton.disabled = false; }
+  });
+  const restoreSection = element("section", "backup-section");
+  restoreSection.append(element("h3", "subheading", "Preview and restore a backup"));
+  restoreSection.append(element("p", "muted", "Select a backup file and enter its passphrase. Preview decrypts and validates the backup without changing local records. It checks the embedded Torro Bah VDC identity and displays register counts only, not names, contact details or narrative field values. Restore is allowed only for a verified Torro Bah backup and only when every local register on this device is empty. Older backups without a VDC identity can be previewed but cannot be restored here."));
+  const file = element("input", "field-control"); file.type = "file"; file.accept = ".tbvdcbackup,.json,application/json";
+  const importPass = element("input", "field-control"); importPass.type = "password"; importPass.autocomplete = "current-password"; importPass.placeholder = "Backup passphrase";
+  const previewButton = element("button", "secondary-button", "Decrypt and preview backup");
+  const restoreButton = element("button", "primary-button", "Restore into empty device"); restoreButton.disabled = true;
+  const restoreFeedback = element("p", "form-feedback"); restoreFeedback.setAttribute("aria-live", "polite");
+  restoreSection.append(file, importPass, previewButton, restoreButton, restoreFeedback);
+  function invalidatePendingPreview() {
+    previewGeneration += 1;
+    pendingSerialized = null;
+    restoreButton.disabled = true;
+    restoreFeedback.textContent = "The selected file or passphrase changed. Preview the backup again before restoring.";
+  }
+  file.addEventListener("change", invalidatePendingPreview);
+  importPass.addEventListener("input", invalidatePendingPreview);
+  previewButton.addEventListener("click", async () => {
+    const generation = ++previewGeneration;
+    previewButton.disabled = true; restoreButton.disabled = true; pendingSerialized = null;
+    restoreFeedback.textContent = "Decrypting and checking backup…";
+    try {
+      if (!file.files || !file.files[0]) throw new Error("Choose a backup file first.");
+      const selectedFile = file.files[0];
+      if (selectedFile.size > 50 * 1024 * 1024) throw new Error("Backup file is too large. The maximum supported encrypted backup file size is 50 MB.");
+      const passphrase = importPass.value;
+      const serialized = await selectedFile.text();
+      const summary = await TBBackup.previewEncryptedBackup(serialized, passphrase);
+      if (generation !== previewGeneration || file.files[0] !== selectedFile || importPass.value !== passphrase) {
+        throw new Error("The selected file or passphrase changed during preview. Preview the backup again.");
+      }
+      pendingSerialized = serialized;
+      const nonempty = Object.entries(summary.counts).filter(([,count]) => count > 0).map(([name,count]) => name + ": " + count).join(", ");
+      const identityStatus = summary.identityVerified
+        ? "VDC identity verified: Torro Bah VDC, Lower Baddib District, North Bank Region, The Gambia."
+        : "WARNING: this older backup has no VDC identity marker. It may belong to another VDC; restoration is blocked.";
+      restoreFeedback.textContent = identityStatus + " " + summary.totalRecords + " total record(s). " + (nonempty || "No records in the backup.") + ". Export date: " + summary.exportedAt + "; source database version: " + summary.databaseVersion + ". Counts only; no record field values are displayed. Preview only; nothing has been restored.";
+      restoreButton.disabled = !summary.identityVerified;
+    } catch (error) { restoreFeedback.textContent = error.message; }
+    finally { previewButton.disabled = false; }
+  });
+  restoreButton.addEventListener("click", async () => {
+    if (!pendingSerialized) return;
+    if (!window.confirm("Restore these records only if this browser/device is empty? Existing local records will not be overwritten.")) return;
+    restoreButton.disabled = true; restoreFeedback.textContent = "Restoring records…";
+    try {
+      const result = await TBBackup.restoreEncryptedBackup(pendingSerialized, importPass.value);
+      restoreFeedback.textContent = "Restore complete: " + result.restoredRecords + " record(s) across " + result.restoredStores + " registers.";
+      pendingSerialized = null; previewGeneration += 1; importPass.value = ""; file.value = "";
+    } catch (error) {
+      pendingSerialized = null;
+      previewGeneration += 1;
+      restoreButton.disabled = true;
+      restoreFeedback.textContent = "Restore did not complete: " + error.message + " No successful restoration is being reported. Check the device's local registers before trying again; preview the backup again before any retry.";
+    }
+  });
+  wrap.append(exportSection, restoreSection);
+  return wrap;
+}
+
+async function showModule(key) {
+  const detail = moduleInfo[key];
+  if (!detail) return;
+  grid.querySelectorAll("button").forEach((item) => {
+    const selected = item.dataset.module === key;
+    item.classList.toggle("active", selected);
+    item.setAttribute("aria-pressed", String(selected));
+  });
+  title.textContent = detail[0];
+  description.textContent = detail[1];
+  formHost.replaceChildren();
+  listHost.replaceChildren();
+
+  if (key === "backup") {
+    formHost.append(buildBackupControls());
+    return;
+  }
+
+  if (key === "reports") {
+    formHost.append(await buildReportControls());
+    return;
+  }
+
+  if (key === "dashboard") {
+    try {
+      const status = await TBRecords.status();
+      formHost.append(element("p", "info-strip", "Storage: " + status.mode + " · Encryption: " + (status.encrypted ? "enabled" : "not enabled") + " · Sync: " + (status.syncEnabled ? "enabled" : "off")));
+      formHost.append(element("p", "muted", "The database is local to this browser/device. Clearing browser data or losing the device may permanently remove records. Experimental encrypted backups are available for testing but are not yet a verified recovery solution."));
+    } catch (error) {
+      formHost.append(element("p", "error-text", error.message));
+    }
+    return;
+  }
+
+  const storeName = detail[2];
+  if (!storeName) {
+    formHost.append(element("p", "muted", key === "finance" ? "No finance data-entry form is available in this preview." : "This section is not yet connected to a record register."));
+    return;
+  }
+  const schema = TBValidation.getSchema(storeName);
+  if (!schema) {
+    formHost.append(element("p", "error-text", "The register schema is not available."));
+    return;
+  }
+
+  const form = element("form", "record-entry-form");
+  form.noValidate = false;
+  form.append(element("h3", "subheading", "New " + schema.title.toLowerCase() + " record"));
+  form.append(element("p", "info-strip", "Every record saved here remains a local draft. This preview has no formal submission, review, approval, signature or evidence-verification workflow."));
+  if (["members","officerAppointments","attendance","minutes","resolutions","visitors","stakeholders","engagements","documents","correspondence"].includes(storeName)) {
+    form.append(element("p", "warning-strip", "Privacy warning: this register may contain personal, confidential or sensitive community information. Classification is only a label; anyone with access to this browser profile may still view the record. Use synthetic test data only. Do not enter real names, contact details, private meeting matters or restricted financial information."));
+  }
+  for (const [fieldName, rule] of Object.entries(schema.fields)) {
+    const wrapper = element("div", "form-field");
+    const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
+    label.htmlFor = "field-" + fieldName;
+    wrapper.append(label, fieldControl(fieldName, rule));
+    form.append(wrapper);
+  }
+  const save = element("button", "primary-button", "Save local draft");
+  save.type = "submit";
+  form.append(save);
+  const feedback = element("p", "form-feedback");
+  feedback.setAttribute("aria-live", "polite");
+  form.append(feedback);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const values = {};
+    for (const [fieldName, rule] of Object.entries(schema.fields)) {
+      const control = form.elements.namedItem(fieldName);
+      const value = control.value.trim();
+      if (value === "") continue;
+      values[fieldName] = rule.type === "number" || rule.type === "money" ? Number(value) : value;
+    }
+    if (storeName === "documents") {
+      const existingDocuments = await TBRecords.listRecords("documents");
+      const normalize = value => String(value || "").trim().toLocaleLowerCase();
+      const possibleDuplicates = existingDocuments.filter(item =>
+        normalize(item.title) === normalize(values.title) &&
+        normalize(item.documentCategory) === normalize(values.documentCategory) &&
+        (!values.documentDate || !item.documentDate || item.documentDate === values.documentDate)
+      );
+      if (possibleDuplicates.length) {
+        const matches = possibleDuplicates.slice(0, 5).map(item =>
+          item.reference + " — " + item.title + (item.documentDate ? " (" + item.documentDate + ")" : "")
+        ).join("\n");
+        const proceed = window.confirm(
+          "Possible matching document record(s) already exist:\n\n" + matches +
+          "\n\nThis is only a title/category/date comparison, not file-content duplicate detection. Save another record anyway?"
+        );
+        if (!proceed) {
+          feedback.textContent = "Not saved. Review the possible matching document record(s) first.";
+          return;
+        }
+      }
+    }
+    save.disabled = true;
+    feedback.textContent = "Saving to this device…";
+    try {
+      await TBRecords.addRecord(storeName, values);
+      feedback.textContent = "Saved on this device. This is not a secure backup.";
+      form.reset();
+      await renderRecords(storeName, schema);
+    } catch (error) {
+      feedback.textContent = error.message;
+    } finally {
+      save.disabled = false;
+    }
+  });
+  formHost.append(form);
+  await renderRecords(storeName, schema);
+}
+
+grid.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-module]");
+  if (button) showModule(button.dataset.module);
+});
+showModule("dashboard");
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {
+      // Offline caching is optional during this development preview.
+    });
+  });
+}
