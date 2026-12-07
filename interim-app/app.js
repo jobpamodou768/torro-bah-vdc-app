@@ -36,6 +36,13 @@ function escapePrintText(value) {
   })[character]);
 }
 
+function printRecordMetadata(record, referenceLabel) {
+  const reference = escapePrintText(record.reference || "Local draft — no reference recorded");
+  const generated = escapePrintText(new Date().toLocaleString());
+  return "<p class=\"print-meta\"><strong>" + escapePrintText(referenceLabel || "Record reference") +
+    ":</strong> " + reference + " &nbsp; <strong>Print generated:</strong> " + generated + "</p>";
+}
+
 function printHandoverRecord(record, schema) {
   const printWindow = window.open("", "_blank");
   if (!printWindow) {
@@ -59,7 +66,7 @@ function printHandoverRecord(record, schema) {
     "@media print{body{margin:0 auto;padding:0}@page{margin:16mm}}" +
     "</style></head><body><header><img src=\"./assets/torro-bah-vdc-icon.svg\" alt=\"Torro Bah VDC emblem\"><div><p>TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</p><h1>Handover &amp; Transition Record</h1><p>Torro Bah · Lower Baddib District · North Bank Region · The Gambia</p></div></header>" +
     "<p class=\"draft\">LOCAL DRAFT — NOT A VERIFIED SIGNATURE, FORMAL APPROVAL OR PROOF THAT THE HANDOVER WAS COMPLETED</p>" +
-    "<p><strong>Record reference:</strong> " + reference + " &nbsp; <strong>Saved:</strong> " + created + "</p>" +
+    printRecordMetadata(record, "Record reference") + "<p><strong>Saved:</strong> " + created + "</p>" +
     rows + "<p class=\"foot\">Generated from the Torro Bah VDC interim record-keeping app. Verify the details, supporting documents and acknowledgements through the VDC's proper process before treating this as an official handover instrument.</p>" +
     "<script>window.addEventListener('load',function(){window.print();});<\/script></body></html>";
   printWindow.document.open();
@@ -100,7 +107,7 @@ async function printMeetingMinutes(record) {
     ".foot{margin-top:22px;padding-top:10px;border-top:1px solid #dfe7e0;font-size:11px;color:#68786e}@media print{body{margin:0 auto;padding:0}@page{margin:16mm}}" +
     "</style></head><body><header><img src=\"./assets/torro-bah-vdc-icon.svg\" alt=\"Torro Bah VDC emblem\"><div><p>TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</p><h1>Meeting Minutes &amp; Attendance</h1><p>Torro Bah · Lower Baddib District · North Bank Region · The Gambia</p></div></header>" +
     "<p class=\"draft\">LOCAL DRAFT — NOT A SIGNED, APPROVED OR VERIFIED COPY OF THE OFFICIAL MINUTES</p>" +
-    "<p><strong>Minutes reference:</strong> " + e(record.reference || "Local draft") + " &nbsp; <strong>Prepared by:</strong> " + e(record.preparedBy || "Not recorded") + " &nbsp; <strong>Minutes date:</strong> " + e(record.minutesDate || "Not recorded") + "</p>" +
+    printRecordMetadata(record, "Minutes reference") + "<p><strong>Prepared by:</strong> " + e(record.preparedBy || "Not recorded") + " &nbsp; <strong>Minutes date:</strong> " + e(record.minutesDate || "Not recorded") + "</p>" +
     "<h2>Meeting details</h2>" + (meetingHtml || "<p>No linked meeting details were found. Check the meeting record ID.</p>") +
     "<h2>Minutes</h2><div class=\"body\">" + e(record.minutesText || "") + "</div>" +
     attendanceHtml +
@@ -131,7 +138,7 @@ async function printAttendanceSheet(record) {
     "table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #dfe7e0;padding:9px;text-align:left}th{background:#eef3ee}.foot{margin-top:22px;font-size:11px;color:#68786e}@media print{body{margin:0 auto;padding:0}@page{margin:16mm}}" +
     "</style></head><body><header><img src=\"./assets/torro-bah-vdc-icon.svg\" alt=\"Torro Bah VDC emblem\"><div><p>TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</p><h1>Meeting Attendance Sheet</h1><p>Torro Bah · Lower Baddib District · North Bank Region · The Gambia</p></div></header>" +
     "<p class=\"draft\">LOCAL DRAFT — SIGNATURES AND ATTENDANCE HAVE NOT BEEN VERIFIED BY THIS APP</p>" +
-    "<p><strong>Meeting:</strong> " + e(record.meetingTitle) + " &nbsp; <strong>Date:</strong> " + e(record.meetingDate) +
+    printRecordMetadata(record, "Meeting reference") + "<p><strong>Meeting:</strong> " + e(record.meetingTitle) + " &nbsp; <strong>Date:</strong> " + e(record.meetingDate) +
     " &nbsp; <strong>Venue:</strong> " + e(record.venue) + "</p><table><thead><tr><th>Person name</th><th>Attendance</th><th>Arrival time</th><th>Notes</th></tr></thead><tbody>" +
     (rows || "<tr><td colspan=\"4\">No attendance entries have been saved for this meeting.</td></tr>") +
     "</tbody></table><p class=\"foot\">Generated from local preview records. This sheet is not a signed attendance register.</p>" +
@@ -150,13 +157,13 @@ function printRegisterEntry(record, kind) {
   const e = escapePrintText;
   const correspondence = kind === "correspondence";
   const fields = correspondence ? [
-    ["Record reference", record.reference], ["Direction", record.direction],
+    ["Direction", record.direction],
     ["Subject", record.subject], ["From / To", record.correspondent],
     ["Correspondence date", record.correspondenceDate], ["External reference number", record.referenceNumber],
     ["Responsible officer", record.assignedTo], ["Follow-up date", record.followUpDate],
     ["Summary", record.summary]
   ] : [
-    ["Record reference", record.reference], ["Document title", record.title],
+    ["Document title", record.title],
     ["Category", record.documentCategory], ["Document date", record.documentDate],
     ["Description", record.description], ["File name (metadata only)", record.fileName],
     ["Linked record ID", record.linkedRecordId]
@@ -178,7 +185,7 @@ function printRegisterEntry(record, kind) {
     ".foot{margin-top:22px;padding-top:10px;border-top:1px solid #dfe7e0;font-size:11px;color:#68786e}@media print{body{margin:0 auto;padding:0}@page{margin:16mm}}" +
     "</style></head><body><header><img src=\"./assets/torro-bah-vdc-icon.svg\" alt=\"Torro Bah VDC emblem\"><div><p>TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</p><h1>" + titleText + "</h1><p>Torro Bah · Lower Baddib District · North Bank Region · The Gambia</p></div></header>" +
     "<p class=\"draft\">" + warning + "</p><p class=\"classification\">CONFIDENTIALITY CLASSIFICATION: " + classification.toUpperCase() + " — LABEL ONLY; THIS APP DOES NOT ENFORCE PRINT OR VIEW ACCESS.</p>" +
-    content + "<p class=\"foot\">Generated from the Torro Bah VDC interim record-keeping app. Local record only. Check the source record and follow VDC handling rules before relying on or distributing this printout.</p>" +
+    printRecordMetadata(record, "Record reference") + content + "<p class=\"foot\">Generated from the Torro Bah VDC interim record-keeping app. Local record only. Check the source record and follow VDC handling rules before relying on or distributing this printout.</p>" +
     "<script>window.addEventListener('load',function(){window.print();});<\/script></body></html>";
   printWindow.document.open();
   printWindow.document.write(html);
@@ -212,7 +219,7 @@ function printBrandedRegisterRecord(record, schema, storeName) {
     "</style></head><body><header><img src=\"./assets/torro-bah-vdc-icon.svg\" alt=\"Torro Bah VDC emblem\"><div><p>TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</p><h1>" + escapePrintText(titleText) + "</h1><p>Torro Bah · Lower Baddib District · North Bank Region · The Gambia</p></div></header>" +
     "<p class=\"draft\">LOCAL DRAFT — THIS PRINT IS GENERATED FROM A LOCAL PREVIEW RECORD. IT DOES NOT PROVE FORMAL ADOPTION, APPROVAL, COMPLETION, RECEIPT OR INDEPENDENT VERIFICATION.</p>" +
     "<p class=\"classification\">PRIVACY CLASSIFICATION: " + escapePrintText(label) + " — LABEL ONLY; THE APP DOES NOT ENFORCE VIEW OR PRINT ACCESS.</p>" +
-    "<p><strong>Record reference:</strong> " + escapePrintText(record.reference || "Local draft") + "</p>" + rows +
+    printRecordMetadata(record, "Record reference") + rows +
     "<p class=\"foot\">Personal contact fields (phone, email and contact details) are deliberately omitted from this printout. Generated by the Torro Bah VDC interim record-keeping app. Verify source records and follow VDC procedures before relying on or distributing this copy.</p>" +
     "<script>window.addEventListener('load',function(){window.print();});<\/script></body></html>";
   printWindow.document.open();
