@@ -14,6 +14,15 @@ const validMeeting = {
   meetingStatus: "scheduled"
 };
 assert.deepEqual(validate("meetings", validMeeting), []);
+const validHandover = {
+  handoverType: "change_of_office", handoverDate: "2026-12-07", venue: "Village Bantaba",
+  outgoingOfficer: "Synthetic outgoing officer", outgoingPosition: "Outgoing Chairperson",
+  incomingOfficer: "Synthetic incoming officer", incomingPosition: "Incoming Chairperson",
+  handoverScope: "Synthetic test of handover register"
+};
+assert.deepEqual(validate("handovers", validHandover), []);
+assert.ok(validate("handovers", { ...validHandover, incomingPosition: "" }).some(x => x.includes("Incoming position is required")));
+assert.ok(validate("handovers", { ...validHandover, handoverDate: "2026-02-31" }).some(x => x.includes("valid YYYY-MM-DD")));
 assert.ok(validate("meetings", { ...validMeeting, meetingTitle: "" }).some(x => x.includes("Meeting title is required")));
 assert.ok(validate("meetings", { ...validMeeting, meetingDate: "2026-02-31" }).some(x => x.includes("valid YYYY-MM-DD")));
 assert.ok(validate("meetings", { ...validMeeting, meetingDate: "05/12/2026" }).length > 0);
@@ -58,5 +67,5 @@ assert.ok(validate("meetings", { ...validMeeting, meetingTitle: "   " }).some(x 
 assert.ok(validate("meetings", { ...validMeeting, status: "approved" }).some(x => x.includes("Unknown or protected field")));
 assert.equal(Object.hasOwn(globalThis.TBValidation.getSchema("financialEntries").fields, "status"), false);
 assert.equal(Object.hasOwn(globalThis.TBValidation.getSchema("financialEntries").fields, "workflowStatus"), true);
-assert.equal(Object.keys(globalThis.TBValidation.schemas).length, 29);
+assert.equal(Object.keys(globalThis.TBValidation.schemas).length, 30);
 console.log("Interim register schema validation tests passed.");
