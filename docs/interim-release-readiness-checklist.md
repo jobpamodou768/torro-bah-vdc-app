@@ -10,7 +10,7 @@ This checklist applies only to the standalone interim record-keeping PWA in `int
 
 | Area | Current finding | Release status |
 |---|---|---|
-| Register coverage | 33 local object stores are defined, including handovers; finance and reserved stores remain locked/empty | Source reviewed |
+| Register coverage | 33 local object stores are defined, including handovers; finance and reserved stores remain locked/empty | Source reviewed |\n| Torro Bah identity | Official crest is used for the interim app icon, header and printable aggregate reports | Source reviewed; Android launcher display pending |
 | Record validation | Schema validation and protected system metadata are implemented | Source reviewed |
 | Cross-register integrity | Supported parent/child links are checked during create/update and restore | Source reviewed |
 | Draft editing | Only records with internal `draft` status can be edited through the draft API | Source reviewed |
@@ -29,14 +29,14 @@ This checklist applies only to the standalone interim record-keeping PWA in `int
 ## 2. Required tests before any pilot
 
 - [ ] Execute the browser integration harness on a supported HTTPS or localhost origin in a **fresh disposable browser profile**.
-- [ ] Confirm the harness completes all phases, including populated version-2 and version-3 historical backup restore scenarios.
+- [ ] Confirm the harness completes all phases, including populated version-2, version-3 and prior version-4 historical backup restore scenarios.
 - [ ] Confirm the test harness removes only its disposable test database at completion. Never run it in a profile containing records that must be kept.
 - [ ] Test encrypted backup creation, actual file download, non-zero file size, preview, wrong passphrase, tampered file and interrupted/truncated file.
 - [ ] Test restore on a separate empty browser profile and compare record counts, key fields, IDs, references and linked-record relationships.
 - [ ] Test restore failure/transaction rollback and confirm no partial records remain.
 - [ ] Test migration from representative older IndexedDB versions with populated synthetic records and confirm all existing records/indexes remain.
 - [ ] Test on the supported Android browser/device matrix, including app installation, relaunch, storage persistence, offline shell and recovery after device/browser restart.
-- [ ] Test small-screen layout, keyboard navigation, readable error messages and all save/validation feedback.
+- [ ] Test the handover register create/list/validation path using synthetic records.\n- [ ] Test small-screen layout, keyboard navigation, readable error messages and all save/validation feedback.
 - [ ] Verify that no finance write or restore path is available and that the interface consistently describes finance as locked.
 
 **Execution note:** source syntax checks are not browser tests. Until the boxes above are completed and results recorded, no browser, Android, encrypted-file round-trip or real-world recovery claim may be made.
