@@ -54,6 +54,33 @@ The repository inventory records 13 checked-in files in the root `supabase/migra
 
 PR #14 does not add or change root application migrations. Its research SQL remains separate from the root migration chain.
 
+
+### Name-based candidate matches in the Preview ledger
+
+A second comparison found 13 Preview ledger entries whose recorded names match the semantic names of the 13 checked-in root migration files. This is a **candidate filename/name correspondence only**, not proof of SQL identity:
+
+| Preview applied version | Preview ledger name | Candidate checked-in file |
+|---|---|---|
+| `20261202120848` | `officer_reporting_foundation` | `supabase/migrations/202612020001_officer_reporting_foundation.sql` |
+| `20261202121220` | `officer_reporting_workflow_separation` | `supabase/migrations/202612020002_officer_reporting_workflow_separation.sql` |
+| `20261202121339` | `officer_reporting_version_snapshots` | `supabase/migrations/202612020003_officer_reporting_version_snapshots.sql` |
+| `20261202135210` | `officer_report_duplicate_guard` | `supabase/migrations/202612020002_officer_report_duplicate_guard.sql` |
+| `20261202143509` | `require_resubmission_before_review` | `supabase/migrations/202612020003_require_resubmission_before_review.sql` |
+| `20261202160137` | `shared_officer_toolkit_records_foundation` | `supabase/migrations/202612020004_shared_officer_toolkit_records_foundation.sql` |
+| `20261202160243` | `shared_officer_records_active_account_read_policy` | `supabase/migrations/202612020005_shared_officer_records_active_account_read_policy.sql` |
+| `20261202161602` | `secretary_general_read_only_finance_visibility` | `supabase/migrations/202612020006_secretary_general_read_only_finance_visibility.sql` |
+| `20261202165155` | `officer_vacancies_and_member_applications` | `supabase/migrations/20261202170000_officer_vacancies_and_member_applications.sql` |
+| `20261202165602` | `secure_officer_vacancy_workflow` | `supabase/migrations/20261202173000_secure_officer_vacancy_workflow.sql` |
+| `20261203011914` | `approved_member_vacancy_access_and_notifications` | `supabase/migrations/20261203120000_approved_member_vacancy_access_and_notifications.sql` |
+| `20261203154854` | `document_view_only_chairperson` | `supabase/migrations/20261203160000_document_view_only_chairperson.sql` |
+| `20261203160539` | `member_governance_document_access` | `supabase/migrations/20261203180000_member_governance_document_access.sql` |
+
+The Preview ledger therefore has **13 name-based candidate matches and 66 entries without a same-named file in the current root migration directory**. The generic project's 13 ledger entries have no same-named candidate among those 13 current root files. Some unmatched entries may have source on historical or feature branches, or may have been applied from another source; that must be established rather than assumed.
+
+The checked-in filenames reuse the `202612020002` prefix for two different files and the `202612020003` prefix for two different files. This is an additional reason not to infer ordering or migration identity from filenames alone.
+
+For every candidate match, the next step is to fetch the exact SQL file and compare its statements and resulting object definitions with the hosted schema evidence. Record the source blob SHA and content hash. A same-named ledger entry must remain **candidate/unverified** until that comparison is complete.
+
 ## 3. Migration reconciliation conclusion
 
 **The checked-in migration history and both hosted migration ledgers are not yet reconciled.** In particular:
