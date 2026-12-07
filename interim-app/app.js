@@ -1,6 +1,7 @@
 const moduleInfo = {
   dashboard: ["Overview", "The local record foundation is available for preview. Do not enter real or sensitive VDC information until the security and recovery release gates are passed."],
   members: ["Members & Officers", "Preview register for member details. Real personal information must not be entered until authentication, access controls and encryption are complete.", "members"],
+  handovers: ["Handover & Transition", "Record outgoing and incoming officers, registers and documents transferred, assets and keys, finance record references, pending projects, unresolved matters, acknowledgements, witnesses and follow-up. This is a local draft record only; it is not a verified signature or formal approval.", "handovers"],
   meetings: ["Meetings", "Save meeting records as local drafts. Submission, review and approval workflows are not yet implemented.", "meetings"],
   decisions: ["Decisions & Actions", "Save resolution records as local drafts. A saved resolution is not proof of formal adoption; decision verification is not yet implemented.", "resolutions"],
   correspondence: ["Correspondence", "Register incoming and outgoing correspondence, including follow-up and confidentiality classification.", "correspondence"],
@@ -705,7 +706,7 @@ async function showModule(key) {
   form.noValidate = false;
   form.append(element("h3", "subheading", "New " + schema.title.toLowerCase() + " record"));
   form.append(element("p", "info-strip", "Every record saved here remains a local draft. This preview has no formal submission, review, approval, signature or evidence-verification workflow."));
-  if (["members","officerAppointments","attendance","minutes","resolutions","visitors","stakeholders","engagements","documents","correspondence"].includes(storeName)) {
+  if (["members","officerAppointments","attendance","minutes","handovers","resolutions","visitors","stakeholders","engagements","documents","correspondence"].includes(storeName)) {
     form.append(element("p", "warning-strip", "Privacy warning: this register may contain personal, confidential or sensitive community information. Classification is only a label; anyone with access to this browser profile may still view the record. Use synthetic test data only. Do not enter real names, contact details, private meeting matters or restricted financial information."));
   }
   for (const [fieldName, rule] of Object.entries(schema.fields)) {
@@ -731,6 +732,7 @@ async function showModule(key) {
       values[fieldName] = rule.type === "number" || rule.type === "money" ? Number(value) : value;
     }
     const duplicateRules = {
+      handovers: { fields: ["handoverDate","venue","outgoingChairperson","incomingChairperson"], label: "handover date, venue and leadership transition" },
       members: { fields: ["fullName"], date: "joinedOn", label: "member name" },
       officerAppointments: { fields: ["memberId", "position"], date: "appointedOn", label: "officer appointment" },
       meetings: { fields: ["meetingTitle", "venue"], date: "meetingDate", label: "meeting title and venue" },
