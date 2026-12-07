@@ -265,6 +265,44 @@ function printBrandedRegisterRecord(record, schema, storeName) {
   printWindow.document.close();
 }
 
+const engagementRecordLinkTargets = Object.freeze({
+  linkedProjectId: { store: "projects", blank: "No linked project (optional)", label: item => item.name || "Project", date: item => item.startDate || "" },
+  correspondenceRecordId: { store: "correspondence", blank: "No linked correspondence (optional)", label: item => (item.subject || "Correspondence") + (item.direction ? " · " + item.direction : ""), date: item => item.correspondenceDate || "" },
+  visitorRecordId: { store: "visitors", blank: "No linked visitor record (optional)", label: item => item.visitorName || "Visitor", date: item => item.visitDate || "" },
+  documentRecordId: { store: "documents", blank: "No linked document register entry (optional)", label: item => item.title || "Document", date: item => item.documentDate || "" }
+});
+
+async function engagementRecordLinkControl(fieldName, selectedId = "") {
+  const config = engagementRecordLinkTargets[fieldName];
+  if (!config) throw new Error("Unsupported engagement record link field.");
+  const control = element("select", "field-control");
+  control.name = fieldName;
+  control.id = "field-" + fieldName;
+  control.autocomplete = "off";
+  const blank = element("option", "", config.blank);
+  blank.value = "";
+  control.append(blank);
+  const records = await TBRecords.listRecords(config.store, { includeArchived: true });
+  for (const record of records) {
+    const archived = Boolean(record.archivedAt);
+    const title = config.label(record);
+    const date = config.date(record);
+    const label = title + (record.reference ? " · " + record.reference : "") +
+      (date ? " · " + date : "") + (archived ? " · archived" : "");
+    const option = element("option", "", label);
+    option.value = record.id;
+    option.disabled = archived && record.id !== selectedId;
+    control.append(option);
+  }
+  if (selectedId && !records.some(item => item.id === selectedId)) {
+    const missing = element("option", "", "Previously linked record (unavailable)");
+    missing.value = selectedId;
+    control.append(missing);
+  }
+  control.value = selectedId || "";
+  return control;
+}
+
 async function stakeholderLinkControl(selectedId = "") {
   const control = element("select", "field-control");
   control.name = "stakeholderId";
@@ -436,7 +474,9 @@ async function renderRecords(storeName, schema) {
           const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
           const control = storeName === "engagements" && fieldName === "stakeholderId"
             ? await stakeholderLinkControl(record[fieldName] || "")
-            : fieldControl(fieldName, rule);
+            : storeName === "engagements" && Object.prototype.hasOwnProperty.call(engagementRecordLinkTargets, fieldName)
+              ? await engagementRecordLinkControl(fieldName, record[fieldName] || "")
+              : fieldControl(fieldName, rule);
           label.htmlFor = control.id;
           if (!(storeName === "engagements" && fieldName === "stakeholderId")) {
             control.value = record[fieldName] === undefined || record[fieldName] === null ? "" : String(record[fieldName]);
@@ -1074,7 +1114,9 @@ async function showModule(key) {
     label.htmlFor = "field-" + fieldName;
     const control = storeName === "engagements" && fieldName === "stakeholderId"
       ? await stakeholderLinkControl()
-      : fieldControl(fieldName, rule);
+      : storeName === "engagements" && Object.prototype.hasOwnProperty.call(engagementRecordLinkTargets, fieldName)
+        ? await engagementRecordLinkControl(fieldName)
+        : fieldControl(fieldName, rule);
     wrapper.append(label, control);
     form.append(wrapper);
   }
