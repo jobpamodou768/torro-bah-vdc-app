@@ -12,7 +12,7 @@ const moduleInfo = {
   visitors: ["Visitors", "Maintain a dated visit log, purpose, VDC officers receiving visitors, outcomes and follow-up actions. Contact details are optional personal data; use synthetic test data until authentication, access controls and encryption are complete.", "visitors"],
   stakeholders: ["Stakeholder Directory", "Maintain a directory of government institutions, NGOs, donors, businesses, community groups and other partners, including relationship status, areas of interest and responsible VDC officer. Contact details are personal data; use synthetic test data only.", "stakeholders"],
   engagements: ["Stakeholder Engagements", "Record meetings, village and site visits, calls, correspondence, consultations, outcomes, commitments and follow-up responsibilities. These entries remain local drafts and do not prove a formal VDC commitment or approval.", "engagements"],
-  reports: ["Reports", "Generate a local, aggregate register summary. Personal details, document contents and finance records are excluded."],
+  reports: ["Reports", "Generate local aggregate register summaries with optional creation-date filters and print/save as PDF. Personal details, document contents and finance records are excluded."],
   backup: ["Backup & Settings", "Experimental encrypted export and restore are available for testing only. They do not encrypt live browser storage, and the backup workflow has not yet passed full browser and device testing. Do not use this preview as the only copy of any record."]
 };
 
