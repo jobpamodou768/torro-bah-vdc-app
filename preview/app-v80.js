@@ -3776,6 +3776,23 @@ function lockProtectedSession(message = "Your session has ended. Please sign in 
   });
   const recordsList = $("#recordsList");
   if (recordsList) recordsList.replaceChildren();
+  // Remove rendered data and unsaved form values before another account can enter.
+  document.querySelectorAll("#appShell .records-list").forEach(list => list.replaceChildren());
+  document.querySelectorAll("#appShell form").forEach(form => {
+    try { form.reset(); } catch {}
+  });
+  const membershipPrint = $("#membershipRegisterPrint");
+  if (membershipPrint) { membershipPrint.replaceChildren(); membershipPrint.hidden = true; }
+  const dialogBody = $("#dialogBody");
+  if (dialogBody) dialogBody.replaceChildren();
+  [
+    "#membershipTab", "#officerOpportunitiesTab", "#approvalsTab",
+    "#financeTab", "#reportsTab", "#documentsTab", "#membershipCardsTab",
+    "#reportsQuickCard", "#dashboardVacancyNotificationsCard"
+  ].forEach(selector => {
+    const node = $(selector);
+    if (node) node.hidden = true;
+  });
   const signedInName = $("#signedInName");
   const signedInRoles = $("#signedInRoles");
   if (signedInName) signedInName.textContent = "Not signed in";
