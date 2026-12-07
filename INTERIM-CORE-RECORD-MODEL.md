@@ -291,3 +291,8 @@ Card issue UI safeguards: the Issue button is blocked until the selected member'
 
 
 Card reissue guard: issuing is disabled unless both the selected member's private photograph and the card-issue history have loaded successfully. This prevents a history retrieval failure from being mistaken for a first issue and bypassing the written reissue-reason requirement. A new member preview clears any QR left from the previously viewed card.
+
+
+## 27. Handover records
+
+The interim app includes a dedicated handover register for change-of-office, committee transition, project handover, asset custody and other documented transfers. Each record captures the handover date and venue, outgoing and incoming representatives and positions, start/end times where recorded, scope, records/documents transferred, keys/equipment/property transferred, outstanding matters, acknowledgements, witnesses and the related meeting/resolution reference where available. Handover records are local draft evidence only; they do not constitute a legal release, financial clearance, proof of title, approval, or verified signature. Do not record account passwords, bank credentials, cash balances or other restricted financial details in this register. Any financial reconciliation must remain in the separately authorised finance process. Records remain in local browser storage and unencrypted backup files, with no secure multi-user permissions or tamper-proof audit history. The register is added through an additive IndexedDB version upgrade; existing stores and records are retained.
