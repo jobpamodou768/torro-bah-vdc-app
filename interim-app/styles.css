@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-width:320px}
 .topbar{display:flex;align-items:center;gap:14px;padding:20px max(18px,calc((100vw - 1080px)/2));background:var(--green);color:#fff}
-.brand-mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid #ffffff80;border-radius:14px;font-weight:800;letter-spacing:.04em}
+.brand-mark{width:54px;height:54px;flex:0 0 54px;display:block;object-fit:contain;border:1px solid #ffffff80;border-radius:14px;background:#0b3525;padding:2px}
 .brand-copy h1{font-size:1.12rem;margin:2px 0;font-weight:700}
 .brand-copy p{margin:0}
 .eyebrow{text-transform:uppercase;letter-spacing:.11em;font-size:.68rem;font-weight:750;color:var(--green2);margin:0 0 7px}
@@ -98,3 +98,6 @@ footer p{margin:4px 0}
 }
 
 .warning-strip{padding:11px 13px;border:1px solid #b7791f;border-radius:9px;background:#fff8e8;color:#6f4b12;font-size:.84rem;line-height:1.45}
+
+.print-brand{display:none}
+@media print{.print-brand{display:flex;align-items:center;gap:14px;padding:0 0 14px;margin-bottom:14px;border-bottom:2px solid #173f35}.print-brand img{width:76px;height:76px;object-fit:contain}.print-brand h1{font-size:17pt;margin:0;color:#173f35}.print-brand p{font-size:9pt;margin:4px 0 0;color:#52645c}}
