@@ -52,8 +52,11 @@
     officerAppointments: { title: "Officer appointments", referencePrefix: "OFF", fields: {
       privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
       memberId: text("Member record ID", 80, true), position: text("Position", 100, true),
-      appointedOn: date("Appointment date", true), termEnd: date("Term end"),
+      appointedOn: date("Appointment date", true), termEnd: date("Scheduled term end date"),
       appointmentStatus: choice("Appointment status", ["active","ended","suspended"]),
+      endedOn: date("Effective end date"),
+      endReason: choice("Reason appointment ended", ["term_completed","resignation","removal","replacement","death","other"]),
+      endReasonDetails: text("End reason details", 1000),
       appointedBy: text("Appointed by", 160), notes: text("Notes", 1000)
     }},
     committees: { title: "Committees", referencePrefix: "COM", fields: {
@@ -330,7 +333,7 @@
       if (rule.type === "date" && !isValidDate(value)) errors.push(rule.label + " must be a valid YYYY-MM-DD date.");
     }
     const orderedDatePairs = {
-      officerAppointments: [["appointedOn", "termEnd", "Term end"]],
+      officerAppointments: [["appointedOn", "termEnd", "Scheduled term end date"], ["appointedOn", "endedOn", "Effective end date"]],
       resolutions: [["adoptedOn", "dueDate", "Due date"]],
       correspondence: [["correspondenceDate", "followUpDate", "Follow-up date"]],
       projects: [["startDate", "targetEndDate", "Target end date"]],
@@ -351,6 +354,19 @@
       const endValue = record[endField];
       if (isValidDate(startValue) && isValidDate(endValue) && endValue < startValue) {
         errors.push(endLabel + " cannot be earlier than " + schemas[storeName].fields[startField].label + ".");
+      }
+    }
+    if (storeName === "officerAppointments") {
+      const ended = record.appointmentStatus === "ended";
+      const hasEndDetails = Boolean(record.endedOn || record.endReason || record.endReasonDetails);
+      if (ended) {
+        if (!isValidDate(record.endedOn)) errors.push("Effective end date is required when an appointment is ended.");
+        if (!record.endReason) errors.push("Reason appointment ended is required when an appointment is ended.");
+      } else if (hasEndDetails) {
+        errors.push("Effective end date and end-reason details may only be recorded when appointment status is ended. Use suspended for a temporary suspension.");
+      }
+      if (record.endReason === "other" && !(typeof record.endReasonDetails === "string" && record.endReasonDetails.trim())) {
+        errors.push("Explain the end reason when 'other' is selected.");
       }
     }
     if (storeName === "visitors") {
