@@ -328,6 +328,23 @@
         errors.push(endLabel + " cannot be earlier than " + schemas[storeName].fields[startField].label + ".");
       }
     }
+    const followUpRequirements = {
+      visitors: { trigger: "followUpRequired", date: "followUpDate", officer: "followUpResponsible" },
+      engagements: { trigger: "followUpRequired", date: "followUpDate", officer: "responsibleOfficer" }
+    };
+    const followUpRule = followUpRequirements[storeName];
+    if (followUpRule && record[followUpRule.trigger] === "yes") {
+      if (typeof record[followUpRule.date] !== "string" || !isValidDate(record[followUpRule.date])) {
+        errors.push(schemas[storeName].fields[followUpRule.date].label + " is required when follow-up is marked yes.");
+      }
+      if (typeof record[followUpRule.officer] !== "string" || !record[followUpRule.officer].trim()) {
+        errors.push(schemas[storeName].fields[followUpRule.officer].label + " is required when follow-up is marked yes.");
+      }
+    }
+    if (storeName === "stakeholders" && record.nextFollowUpDate &&
+        (typeof record.responsibleOfficer !== "string" || !record.responsibleOfficer.trim())) {
+      errors.push("VDC officer responsible is required when a next follow-up date is recorded.");
+    }
     return errors;
   }
   globalThis.TBValidation = Object.freeze({
