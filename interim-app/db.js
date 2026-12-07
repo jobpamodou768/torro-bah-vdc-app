@@ -350,11 +350,15 @@
         .sort((a,b) => String(b.effectiveDate || "").localeCompare(String(a.effectiveDate || "")));
       const latestHistory = memberHistory[0];
       if (latestHistory && latestHistory.newStatus !== member.membershipStatus) throw new Error("The current member status does not match the latest status-history entry. Resolve the discrepancy through the correction and verification process first.");
+      if (input.changeReason === "reinstatement" && !["inactive","suspended","pending"].includes(member.membershipStatus)) throw new Error("Reinstatement is only available from inactive, suspended or pending status.");
+      if (input.changeReason === "temporary_suspension" && member.membershipStatus !== "active") throw new Error("Temporary suspension can only be recorded from active membership status.");
+      if (input.changeReason === "voluntary_withdrawal" && member.membershipStatus !== "active") throw new Error("Voluntary withdrawal can only be recorded from active membership status.");
       const effectiveDate = input.effectiveDate;
       if (typeof effectiveDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate) ||
           !Number.isFinite(Date.parse(effectiveDate + "T00:00:00Z")) ||
           new Date(effectiveDate + "T00:00:00Z").toISOString().slice(0,10) !== effectiveDate) throw new Error("Enter a valid effective date in YYYY-MM-DD format.");
       if (member.joinedOn && effectiveDate < member.joinedOn) throw new Error("The effective date cannot be earlier than the member's joining date.");
+      if (member.statusEffectiveDate && effectiveDate < member.statusEffectiveDate) throw new Error("A new status transition cannot predate the member's current recorded status date.");
       if (latestHistory && effectiveDate < latestHistory.effectiveDate) throw new Error("A new status transition cannot predate the latest recorded transition.");
       const historyInput = {
         memberId, effectiveDate, previousStatus: member.membershipStatus, newStatus: input.newStatus,
