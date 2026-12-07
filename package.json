@@ -4,6 +4,7 @@
   "private": true,
   "description": "Automated browser quality checks for the VDC Nexus multi-VDC application",
   "scripts": {
+    "test:security": "node --test tests/security/*.test.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
