@@ -81,6 +81,20 @@ The checked-in filenames reuse the `202612020002` prefix for two different files
 
 For every candidate match, the next step is to fetch the exact SQL file and compare its statements and resulting object definitions with the hosted schema evidence. Record the source blob SHA and content hash. A same-named ledger entry must remain **candidate/unverified** until that comparison is complete.
 
+
+### Current schema-footprint corroboration
+
+A read-only catalog query against Finance Preview also found the following objects associated with the 13 candidate migration themes:
+
+- Tables: `vdc_officer_reports`, `vdc_officer_report_events`, `vdc_officer_toolkit_records`, `vdc_officer_vacancies`, `vdc_officer_position_applications`, `vdc_officer_vacancy_notifications`, and `vdc_documents`.
+- Report and toolkit policies: authenticated SELECT/INSERT and draft-update policies on the expected report/toolkit tables.
+- Vacancy/application policies: authenticated SELECT/INSERT policies on the expected vacancy and application tables; the current application table did not show the original UPDATE policy, consistent with later hardening migrations having replaced the initial policy set.
+- Document policies: authenticated SELECT and INSERT policies on `vdc_documents`.
+- Functions: the expected report submit/resubmit/review/event functions, duplicate-report guard, vacancy publication/review functions, approved-member helper(s), permission-list helper, and vacancy-notification function were present.
+- Triggers: `trg_log_vdc_officer_report_event`, `trg_prevent_duplicate_vdc_officer_report`, and `trg_notify_approved_members_officer_vacancy` were present on the expected tables.
+
+This object footprint **corroborates that the related feature families exist in the current Preview schema**. It still does not prove that the hosted applied SQL is byte-for-byte identical to the candidate files, that all intermediate migrations ran in the same order, or that the current policies/functions have no later modifications. Preserve the status **candidate/unverified** until function definitions, policy expressions, grants, triggers, constraints and file content hashes have been compared.
+
 ## 3. Migration reconciliation conclusion
 
 **The checked-in migration history and both hosted migration ledgers are not yet reconciled.** In particular:
