@@ -131,6 +131,13 @@ The checked-in public approved-member helper migration likewise revokes from `PU
 
 This is a concrete source-level hardening gap: for Supabase API roles, explicitly revoke from `anon` as well as `PUBLIC` when a function is not intended to be anonymously callable. The separate draft SQL allowlist in `docs/sql-drafts/preview-security-definer-execute-allowlist.draft.sql` records a signature-specific remediation proposal. It has not been applied or promoted into the root migration chain.
 
+
+### 4.3 The generic project uses a different membership-card verification model
+
+The generic Supabase project has only one SECURITY DEFINER function with anonymous EXECUTE in the inspected catalog: `verify_vdc_membership_card(text)`. Its current definition looks up a SHA-256 hash of the supplied token and rejects tokens outside a 32–256 character length range. The active Finance Preview project instead stores a UUID verification token with a `gen_random_uuid()` default and compares its text form directly.
+
+The function return columns and card table model also differ between projects. This is further evidence that the two projects are not interchangeable environments. Do not copy the Preview ACL migration or card-verification changes to the generic project without a separate schema and privacy review.
+
 ## 5. Other advisor findings
 
 The current Preview advisor also reports:
