@@ -943,8 +943,11 @@ async function buildReportControls() {
       let drafts = 0;
       let latest = null;
       let visitorFollowUps = 0;
+      let visitorFollowUpsCompleted = 0;
       let engagementFollowUps = 0;
+      let engagementFollowUpsCompleted = 0;
       let stakeholderNextReviews = 0;
+      let stakeholderReviewsCompleted = 0;
       const visitorCategories = new Map();
       const stakeholderTypes = new Map();
       const stakeholderStatuses = new Map();
@@ -967,11 +970,13 @@ async function buildReportControls() {
           });
           const draftCount = records.filter(record => record.status === "draft").length;
           if (store === "visitors") {
-            visitorFollowUps += records.filter(record => record.followUpRequired === "yes").length;
+            visitorFollowUps += records.filter(record => record.followUpRequired === "yes" && record.followUpStatus !== "completed").length;
+            visitorFollowUpsCompleted += records.filter(record => record.followUpRequired === "yes" && record.followUpStatus === "completed").length;
             records.forEach(record => increment(visitorCategories, record.visitorCategory));
           }
           if (store === "engagements") {
-            engagementFollowUps += records.filter(record => record.followUpRequired === "yes").length;
+            engagementFollowUps += records.filter(record => record.followUpRequired === "yes" && record.followUpStatus !== "completed").length;
+            engagementFollowUpsCompleted += records.filter(record => record.followUpRequired === "yes" && record.followUpStatus === "completed").length;
             records.forEach(record => {
               increment(engagementTypes, record.engagementType);
               if (record.commitments && record.commitments.trim()) engagementsWithCommitments++;
@@ -983,7 +988,8 @@ async function buildReportControls() {
             });
           }
           if (store === "stakeholders") {
-            stakeholderNextReviews += records.filter(record => Boolean(record.nextFollowUpDate)).length;
+            stakeholderNextReviews += records.filter(record => Boolean(record.nextFollowUpDate) && record.nextFollowUpStatus !== "completed").length;
+            stakeholderReviewsCompleted += records.filter(record => Boolean(record.nextFollowUpDate) && record.nextFollowUpStatus === "completed").length;
             records.forEach(record => {
               increment(stakeholderTypes, record.stakeholderType);
               increment(stakeholderStatuses, record.relationshipStatus);
@@ -1006,9 +1012,12 @@ async function buildReportControls() {
         ["Records marked draft", String(drafts)],
         ["Reporting period", period],
         ["Finance registers", "Excluded / locked"],
-        ["Visitor follow-ups marked required", String(visitorFollowUps)],
-        ["Engagement follow-ups marked required", String(engagementFollowUps)],
-        ["Stakeholder entries with a next follow-up date", String(stakeholderNextReviews)],
+        ["Visitor follow-ups still outstanding", String(visitorFollowUps)],
+        ["Visitor follow-ups recorded completed", String(visitorFollowUpsCompleted)],
+        ["Engagement follow-ups still outstanding", String(engagementFollowUps)],
+        ["Engagement follow-ups recorded completed", String(engagementFollowUpsCompleted)],
+        ["Stakeholder reviews still outstanding", String(stakeholderNextReviews)],
+        ["Stakeholder reviews recorded completed", String(stakeholderReviewsCompleted)],
         ["Latest update in period", latest ? new Date(latest).toLocaleString() : "No matching records"]
       ];
       for (const [label, value] of stats) {
