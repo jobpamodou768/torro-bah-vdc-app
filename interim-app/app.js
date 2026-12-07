@@ -1578,14 +1578,20 @@ function buildBackupControls() {
     try {
       if (exportPass.value !== confirmPass.value) throw new Error("The two passphrases do not match.");
       const serialized = await TBBackup.createEncryptedBackup(exportPass.value);
-      const blob = new Blob([serialized], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = element("a");
       const backupStamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-      link.href = url; link.download = "torro-bah-vdc-encrypted-backup-" + backupStamp + ".tbvdcbackup";
-      document.body.append(link); link.click(); link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      exportFeedback.textContent = "Download requested. The app cannot confirm that your browser saved the file. Open Downloads, check the file size, and run a fresh preview with the passphrase to verify that it decrypts before relying on it. Keep the passphrase separately; the app cannot recover it.";
+      const fileName = "torro-bah-vdc-encrypted-backup-" + backupStamp + ".tbvdcbackup";
+      if (window.TorroBahBackupExport && typeof window.TorroBahBackupExport.saveBackup === "function") {
+        await window.TorroBahBackupExport.saveBackup({ fileName, data: serialized });
+        exportFeedback.textContent = "Encrypted backup saved using Android's file picker. Check the selected folder and file size, then preview the backup with your passphrase before relying on it. Keep the passphrase separately.";
+      } else {
+        const blob = new Blob([serialized], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = element("a");
+        link.href = url; link.download = fileName;
+        document.body.append(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        exportFeedback.textContent = "Download requested. The app cannot confirm that your browser saved the file. Open Downloads, check the file size, and run a fresh preview with the passphrase to verify that it decrypts before relying on it. Keep the passphrase separately; the app cannot recover it.";
+      }
       exportPass.value = ""; confirmPass.value = "";
     } catch (error) { exportFeedback.textContent = error.message; }
     finally { exportButton.disabled = false; }
