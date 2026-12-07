@@ -67,7 +67,7 @@ function classifyOperationMessage(message) {
     setOperationStatus("failed", "Action failed", value);
   } else if (/\b(validating|saving|encrypting|decrypting|restoring|reviewing|loading|checking|generating|preparing|building|verifying)\b/i.test(value)) {
     setOperationStatus("in-progress", "Action in progress", value);
-  } else if (//\\b(saved|restore complete|restored|generated|verified|preview only|report ready|no issues were detected|review complete)\\b/i/i.test(value)) {
+  } else if (/\b(saved|restore complete|restored|generated|verified|preview only|report ready|no issues were detected|review complete)\b/i.test(value)) {
     setOperationStatus("completed", "Action completed", value);
   }
 }
