@@ -2,10 +2,10 @@
 (() => {
   "use strict";
   const DB_NAME = "torro-bah-interim-records";
-  const DB_VERSION = 6;
+  const DB_VERSION = 7;
   const STORES = [
     "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
-    "resolutions","actionItems","correspondence","documents","documentVersions",
+    "resolutions","actionItems","correspondence","documents","documentVersions","handovers",
     "projects","projectMilestones","activities","progressUpdates",
     "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
     "assets","assetMovements","assetMaintenance","incomeActivities","visitors","stakeholders","engagements",
@@ -190,7 +190,7 @@
         request.onupgradeneeded = (event) => {
           const db = request.result;
           const upgradeTx = request.transaction;
-          // Version 5 remains additive: retain all existing stores and records, create
+          // Version 7 remains additive: retain all existing stores and records, create
           // missing registers, and repair missing non-unique lookup indexes.
           for (const name of STORES) {
             const store = db.objectStoreNames.contains(name)
