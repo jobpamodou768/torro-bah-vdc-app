@@ -233,6 +233,7 @@
   async function addRecord(storeName, input) {
     requireStore(storeName);
     if (FINANCE_STORES.has(storeName)) requireFinanceWorkflow();
+    if (storeName === "memberStatusHistory") throw new Error("Membership status history entries are created only by the atomic Membership Lifecycle workflow.");
     if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("A record object is required.");
     for (const key of ["id", "createdAt", "updatedAt", "status", "localOnly", "vdcId", "reference", "legacyRecord"]) {
       if (Object.prototype.hasOwnProperty.call(input, key)) throw new Error("System-managed field cannot be supplied: " + key);
@@ -287,6 +288,7 @@
   async function updateDraft(storeName, id, changes) {
     requireStore(storeName);
     if (FINANCE_STORES.has(storeName)) requireFinanceWorkflow();
+    if (storeName === "memberStatusHistory") throw new Error("Membership status history is immutable. Record a new transition through Membership Lifecycle instead.");
     if (!changes || typeof changes !== "object" || Array.isArray(changes)) throw new Error("A changes object is required.");
     if (["id","createdAt","updatedAt","status","localOnly","vdcId","reference","legacyRecord"].some((key) => Object.prototype.hasOwnProperty.call(changes, key))) {
       throw new Error("Identity, timestamps, status, VDC ownership and storage metadata cannot be changed through this operation.");
@@ -397,6 +399,7 @@
     requireStore(storeName);
     if (FINANCE_STORES.has(storeName)) requireFinanceWorkflow();
     if (storeName === "members") throw new Error("Member records are retained as permanent identity records. Use the membership status workflow instead of archiving a member.");
+    if (storeName === "memberStatusHistory") throw new Error("Membership status history is retained permanently and cannot be archived.");
     if (["recordCorrections","evidenceLinks"].includes(storeName)) {
       throw new Error("Correction and evidence-reference records cannot be archived in this preview.");
     }
