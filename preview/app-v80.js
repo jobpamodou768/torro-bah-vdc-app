@@ -490,7 +490,8 @@ function renderSignedInIdentity() {
 }
 
 async function openUserAccount(user) {
-  const generation = authLifecycleGeneration;
+  // A new account bootstrap supersedes any older asynchronous account load.
+  const generation = ++authLifecycleGeneration;
   const { data: account, error } = await supabaseClient
     .from("user_accounts")
     .select("account_status")
