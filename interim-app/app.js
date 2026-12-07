@@ -304,6 +304,34 @@ async function engagementRecordLinkControl(fieldName, selectedId = "") {
   return control;
 }
 
+async function memberAppointmentLinkControl(selectedId = "") {
+  const control = element("select", "field-control");
+  control.name = "memberId";
+  control.id = "field-memberId";
+  control.autocomplete = "off";
+  const blank = element("option", "", "Choose a member");
+  blank.value = "";
+  control.append(blank);
+  const members = await TBRecords.listRecords("members", { includeArchived: true });
+  for (const member of members) {
+    const archived = Boolean(member.archivedAt);
+    const label = (member.fullName || "Unnamed member") +
+      (member.membershipNumber ? " · " + member.membershipNumber : "") +
+      (member.reference ? " · " + member.reference : "") + (archived ? " · archived" : "");
+    const option = element("option", "", label);
+    option.value = member.id;
+    option.disabled = archived && member.id !== selectedId;
+    control.append(option);
+  }
+  if (selectedId && !members.some(item => item.id === selectedId)) {
+    const missing = element("option", "", "Previously linked member (record unavailable)");
+    missing.value = selectedId;
+    control.append(missing);
+  }
+  control.value = selectedId || "";
+  return control;
+}
+
 async function stakeholderLinkControl(selectedId = "") {
   const control = element("select", "field-control");
   control.name = "stakeholderId";
@@ -419,6 +447,9 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
     const relatedEngagements = storeName === "stakeholders"
       ? await TBRecords.listRecords("engagements", { includeArchived: true })
       : [];
+    const relatedAppointments = storeName === "members"
+      ? await TBRecords.listRecords("officerAppointments", { includeArchived: true })
+      : [];
     const engagementLinkRecords = storeName === "engagements" ? {
       stakeholders: await TBRecords.listRecords("stakeholders", { includeArchived: true }),
       projects: await TBRecords.listRecords("projects", { includeArchived: true }),
@@ -442,6 +473,32 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
       const secondField = Object.entries(schema.fields).find(([key]) => key !== (firstField && firstField[0]) && record[key] !== undefined && record[key] !== "");
       if (secondField) card.append(element("p", "muted", secondField[1].label + ": " + String(record[secondField[0]])));
       appendFollowUpReview(card, storeName, record);
+      if (storeName === "members") {
+        const appointments = relatedAppointments
+          .filter(item => item.memberId === record.id)
+          .sort((left, right) => String(right.appointedOn || "").localeCompare(String(left.appointedOn || "")));
+        const appointmentPanel = element("details", "record-history");
+        appointmentPanel.append(element("summary", "", "Officer appointment history (" + appointments.length + ")"));
+        appointmentPanel.append(element("p", "muted", "Appointment records are retained separately from the member record. Ending or archiving an appointment does not erase the member's history."));
+        if (!appointments.length) {
+          appointmentPanel.append(element("p", "empty-state", "No officer appointments are linked to this member."));
+        } else {
+          const appointmentList = element("ol", "history-list");
+          for (const appointment of appointments) {
+            const item = element("li", "");
+            item.append(element("strong", "", (appointment.position || "Officer position") +
+              (appointment.archivedAt ? " · ARCHIVED" : "") +
+              (appointment.appointmentStatus ? " · " + appointment.appointmentStatus.replaceAll("_", " ").toUpperCase() : "")));
+            item.append(element("p", "muted", "Appointed: " + (appointment.appointedOn || "Not recorded") +
+              " · Term end: " + (appointment.termEnd || "Not recorded") +
+              " · Reference: " + (appointment.reference || "No reference")));
+            if (appointment.appointedBy) item.append(element("p", "muted", "Appointed by: " + appointment.appointedBy));
+            appointmentList.append(item);
+          }
+          appointmentPanel.append(appointmentList);
+        }
+        card.append(appointmentPanel);
+      }
       if (storeName === "engagements") {
         const links = [
           ["stakeholderId", "stakeholders", "Stakeholder", item => item.name],
@@ -531,11 +588,13 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
         for (const [fieldName, rule] of Object.entries(schema.fields)) {
           const wrapper = element("div", "form-field");
           const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
-          const control = storeName === "engagements" && fieldName === "stakeholderId"
-            ? await stakeholderLinkControl(record[fieldName] || "")
-            : storeName === "engagements" && Object.prototype.hasOwnProperty.call(engagementRecordLinkTargets, fieldName)
-              ? await engagementRecordLinkControl(fieldName, record[fieldName] || "")
-              : fieldControl(fieldName, rule);
+          const control = storeName === "officerAppointments" && fieldName === "memberId"
+            ? await memberAppointmentLinkControl(record[fieldName] || "")
+            : storeName === "engagements" && fieldName === "stakeholderId"
+              ? await stakeholderLinkControl(record[fieldName] || "")
+              : storeName === "engagements" && Object.prototype.hasOwnProperty.call(engagementRecordLinkTargets, fieldName)
+                ? await engagementRecordLinkControl(fieldName, record[fieldName] || "")
+                : fieldControl(fieldName, rule);
           label.htmlFor = control.id;
           if (!(storeName === "engagements" && fieldName === "stakeholderId")) {
             control.value = record[fieldName] === undefined || record[fieldName] === null ? "" : String(record[fieldName]);
@@ -1365,11 +1424,13 @@ async function showModule(key, focusRecordId = "") {
     const wrapper = element("div", "form-field");
     const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
     label.htmlFor = "field-" + fieldName;
-    const control = storeName === "engagements" && fieldName === "stakeholderId"
-      ? await stakeholderLinkControl()
-      : storeName === "engagements" && Object.prototype.hasOwnProperty.call(engagementRecordLinkTargets, fieldName)
-        ? await engagementRecordLinkControl(fieldName)
-        : fieldControl(fieldName, rule);
+    const control = storeName === "officerAppointments" && fieldName === "memberId"
+      ? await memberAppointmentLinkControl()
+      : storeName === "engagements" && fieldName === "stakeholderId"
+        ? await stakeholderLinkControl()
+        : storeName === "engagements" && Object.prototype.hasOwnProperty.call(engagementRecordLinkTargets, fieldName)
+          ? await engagementRecordLinkControl(fieldName)
+          : fieldControl(fieldName, rule);
     wrapper.append(label, control);
     form.append(wrapper);
   }
