@@ -925,6 +925,16 @@ async function buildReportControls() {
       let visitorFollowUps = 0;
       let engagementFollowUps = 0;
       let stakeholderNextReviews = 0;
+      const visitorCategories = new Map();
+      const stakeholderTypes = new Map();
+      const stakeholderStatuses = new Map();
+      const engagementTypes = new Map();
+      const engagementLinks = { stakeholder: 0, project: 0, correspondence: 0, visitor: 0, document: 0 };
+      let engagementsWithCommitments = 0;
+      const increment = (map, key) => {
+        if (!key) return;
+        map.set(key, (map.get(key) || 0) + 1);
+      };
       for (const [group, stores] of REPORT_GROUPS) {
         const groupRows = [];
         for (const store of stores) {
@@ -936,9 +946,29 @@ async function buildReportControls() {
             return true;
           });
           const draftCount = records.filter(record => record.status === "draft").length;
-          if (store === "visitors") visitorFollowUps += records.filter(record => record.followUpRequired === "yes").length;
-          if (store === "engagements") engagementFollowUps += records.filter(record => record.followUpRequired === "yes").length;
-          if (store === "stakeholders") stakeholderNextReviews += records.filter(record => Boolean(record.nextFollowUpDate)).length;
+          if (store === "visitors") {
+            visitorFollowUps += records.filter(record => record.followUpRequired === "yes").length;
+            records.forEach(record => increment(visitorCategories, record.visitorCategory));
+          }
+          if (store === "engagements") {
+            engagementFollowUps += records.filter(record => record.followUpRequired === "yes").length;
+            records.forEach(record => {
+              increment(engagementTypes, record.engagementType);
+              if (record.commitments && record.commitments.trim()) engagementsWithCommitments++;
+              if (record.stakeholderId) engagementLinks.stakeholder++;
+              if (record.linkedProjectId) engagementLinks.project++;
+              if (record.correspondenceRecordId) engagementLinks.correspondence++;
+              if (record.visitorRecordId) engagementLinks.visitor++;
+              if (record.documentRecordId) engagementLinks.document++;
+            });
+          }
+          if (store === "stakeholders") {
+            stakeholderNextReviews += records.filter(record => Boolean(record.nextFollowUpDate)).length;
+            records.forEach(record => {
+              increment(stakeholderTypes, record.stakeholderType);
+              increment(stakeholderStatuses, record.relationshipStatus);
+            });
+          }
           const timestamps = records.map(record => Date.parse(record.updatedAt)).filter(Number.isFinite);
           const storeLatest = timestamps.length ? Math.max(...timestamps) : null;
           if (storeLatest && (!latest || storeLatest > latest)) latest = storeLatest;
@@ -985,6 +1015,57 @@ async function buildReportControls() {
         section.append(table);
         output.append(section);
       }
+      function appendBreakdown(titleText, map, labels = {}) {
+        const entries = [...map.entries()].sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]));
+        const section = element("section", "report-group");
+        section.append(element("h4", "", titleText));
+        if (!entries.length) {
+          section.append(element("p", "muted", "No matching records in this category."));
+        } else {
+          const table = element("table", "report-table");
+          const head = element("thead");
+          const header = element("tr");
+          header.append(element("th", "", "Category"), element("th", "", "Count"));
+          head.append(header);
+          const body = element("tbody");
+          for (const [key, count] of entries) {
+            const row = element("tr");
+            row.append(element("td", "", labels[key] || key.replaceAll("_", " ")), element("td", "number-cell", String(count)));
+            body.append(row);
+          }
+          table.append(head, body);
+          section.append(table);
+        }
+        output.append(section);
+      }
+      output.append(element("h3", "subheading", "Visitor, stakeholder & engagement overview"));
+      appendBreakdown("Visitor records by category", visitorCategories);
+      appendBreakdown("Stakeholder directory by type", stakeholderTypes);
+      appendBreakdown("Stakeholder relationship status", stakeholderStatuses);
+      appendBreakdown("Engagement records by type", engagementTypes);
+      const linkageSection = element("section", "report-group");
+      linkageSection.append(element("h4", "", "Engagement traceability"));
+      const linkageTable = element("table", "report-table");
+      const linkageHead = element("thead");
+      const linkageHeader = element("tr");
+      linkageHeader.append(element("th", "", "Linked register"), element("th", "", "Engagements linked"));
+      linkageHead.append(linkageHeader);
+      const linkageBody = element("tbody");
+      for (const [label, count] of [
+        ["Stakeholder directory", engagementLinks.stakeholder],
+        ["Projects", engagementLinks.project],
+        ["Correspondence", engagementLinks.correspondence],
+        ["Visitor records", engagementLinks.visitor],
+        ["Document register", engagementLinks.document]
+      ]) {
+        const row = element("tr");
+        row.append(element("td", "", label), element("td", "number-cell", String(count)));
+        linkageBody.append(row);
+      }
+      linkageTable.append(linkageHead, linkageBody);
+      linkageSection.append(linkageTable);
+      linkageSection.append(element("p", "muted", "Engagements with a commitments field recorded: " + engagementsWithCommitments + ". This counts entries containing text; it does not verify that a commitment was authorised, accepted or fulfilled."));
+      output.append(linkageSection);
       output.append(element("p", "report-footnote", "Generated " + new Date().toLocaleString() + ". Date filters use each record's creation date; latest update is shown for matching records and may have occurred after the selected creation period. This report reflects local browser data only; it is not a signed, approved or independently verified VDC report."));
       output.append(element("p", "report-footnote", "Excluded from report content: all financial registers, record names and personal details, correspondence summaries, document contents, visitor contact details, privacy-classification values and confidential narrative fields. The report still counts records in classified registers; classification labels do not remove them from aggregate totals. Records in other browser profiles or devices are not included."));
     } catch (error) {
