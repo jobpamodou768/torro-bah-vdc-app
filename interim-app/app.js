@@ -1317,7 +1317,12 @@ async function showModule(key) {
     return;
   }
 
-  if (key === "followUps") {\n    formHost.append(await buildFollowUpRegister());\n    return;\n  }\n\n  if (key === "reports") {
+  if (key === "followUps") {
+    formHost.append(await buildFollowUpRegister());
+    return;
+  }
+
+  if (key === "reports") {
     formHost.append(await buildReportControls());
     return;
   }
