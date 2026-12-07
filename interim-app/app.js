@@ -61,18 +61,17 @@ function setOperationStatus(state, heading, detail) {
 function classifyOperationMessage(message) {
   const value = String(message || "").trim();
   if (!value) return;
-  if (/\b(cancelled|canceled|not saved|no change was made|preview again)\b/i.test(value)) {
-    setOperationStatus("cancelled", "Action cancelled", value);
-  } else if (/\b(error|failed|failure|could not|couldn't|not completed|did not complete|blocked|unsupported|invalid|mismatch|stopped|unavailable|required|already recorded|distinct label|too large|at least|not found|missing|choose .* first)\b/i.test(value)) {
+  if (/selected file or passphrase changed/i.test(value)) {
+    setOperationStatus("idle", "Preview needs refreshing", value);
+  } else if (/\\b(error|failed|failure|could not|couldn't|not completed|did not complete|blocked|unsupported|invalid|mismatch|stopped|unavailable|required|already recorded|distinct label|too large|at least|not found|missing|choose .* first)\\b/i.test(value)) {
     setOperationStatus("failed", "Action failed", value);
-  } else if (/\b(validating|saving|encrypting|decrypting|restoring|reviewing|loading|checking|generating|preparing|building|verifying)\b/i.test(value)) {
+  } else if (/\\b(cancelled|canceled|not saved|no change was made)\\b/i.test(value)) {
+    setOperationStatus("cancelled", "Action cancelled", value);
+  } else if (/\\b(validating|saving|encrypting|decrypting|restoring|reviewing|loading|checking|generating|preparing|building|verifying)\\b/i.test(value)) {
     setOperationStatus("in-progress", "Action in progress", value);
-  } else if (/\b(saved|restore complete|restored|generated|verified|preview only|report ready|no issues were detected|review complete)\b/i.test(value)) {
+  } else if (/\\b(saved|restore complete|restored|generated|verified|preview only|report ready|no issues were detected|review complete)\\b/i.test(value)) {
     setOperationStatus("completed", "Action completed", value);
   }
-}
-function findUnsavedForms() {
-  return Array.from(document.querySelectorAll(".detail-panel form[data-dirty='true']"));
 }
 document.addEventListener("input", event => {
   const form = event.target && event.target.closest ? event.target.closest("form") : null;
