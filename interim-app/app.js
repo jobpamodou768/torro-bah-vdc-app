@@ -2248,14 +2248,18 @@ grid.addEventListener("click", (event) => {
     const label = button.textContent.trim().replace(/\s+/g, " ");
     setOperationStatus("in-progress", "Opening " + label, "Loading this section and its local records.");
     showModule(button.dataset.module).then(() => {
-      setOperationStatus("completed", label + " opened", "The section is ready. Review the information and available actions below.");
+      const sectionError = formHost.querySelector(".error-text") || listHost.querySelector(".error-text");
+      if (sectionError) setOperationStatus("failed", label + " could not load fully", sectionError.textContent);
+      else setOperationStatus("completed", label + " opened", "The section is ready. Review the information and available actions below.");
     }).catch(error => {
       setOperationStatus("failed", "Could not open " + label, error.message);
     });
   }
 });
 showModule("dashboard").then(() => {
-  setOperationStatus("completed", "App ready", "The Torro Bah VDC workspace has loaded. Actions will show their progress and result here.");
+  const sectionError = formHost.querySelector(".error-text") || listHost.querySelector(".error-text");
+  if (sectionError) setOperationStatus("failed", "App loaded with an error", sectionError.textContent);
+  else setOperationStatus("completed", "App ready", "The Torro Bah VDC workspace has loaded. Actions will show their progress and result here.");
 }).catch(error => {
   setOperationStatus("failed", "App could not load", error.message);
 });
