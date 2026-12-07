@@ -45,6 +45,15 @@ This catalogue describes the first-pass data-entry fields for the local-only Tor
 | Stakeholders | Name, stakeholder type, relationship status, contact person, areas of interest, support type, responsible VDC officer and follow-up |
 | Engagements | Stakeholder link or name, date, type, subject, participants, discussion summary, outcome, commitments and follow-up |
 
+## Reports
+
+- Reports provide aggregate counts by register, draft counts, reporting period and latest update time.
+- Optional start/end filters apply to record creation dates; the selected start date cannot be later than the end date.
+- Reports exclude finance registers and do not display personal details, correspondence narratives, document contents, visitor contact details or privacy-classification values.
+- Counts may still include records held in registers marked confidential or restricted; classification labels are not access controls.
+- Reports reflect only the current browser profile and are not signed, approved, independently verified or synchronised with other devices.
+- The report can be printed or saved as PDF using the device/browser print function.
+
 ## Workflow and accountability notes
 
 - Finance roles remain separated: Treasurer prepares, Secretary General verifies, Chairperson approves/rejects, Auditor independently audits.
