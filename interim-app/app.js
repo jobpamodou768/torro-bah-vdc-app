@@ -71,10 +71,42 @@ function classifyOperationMessage(message) {
     setOperationStatus("completed", "Action completed", value);
   }
 }
+function findUnsavedForm() {
+  return document.querySelector(".detail-panel form[data-dirty='true']");
+}
+document.addEventListener("input", event => {
+  const form = event.target && event.target.closest ? event.target.closest("form") : null;
+  if (form) form.dataset.dirty = "true";
+}, true);
+document.addEventListener("change", event => {
+  const form = event.target && event.target.closest ? event.target.closest("form") : null;
+  if (form) form.dataset.dirty = "true";
+}, true);
+document.addEventListener("reset", event => {
+  if (event.target && event.target.matches && event.target.matches("form")) event.target.dataset.dirty = "false";
+}, true);
+window.addEventListener("beforeunload", event => {
+  if (!findUnsavedForm()) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
 document.addEventListener("click", event => {
   const target = event.target && event.target.closest ? event.target : event.target && event.target.parentElement;
   const button = target && target.closest ? target.closest("button") : null;
-  if (!button || button.disabled || button.closest("#module-grid")) return;
+  if (!button || button.disabled) return;
+  const dirtyForm = findUnsavedForm();
+  if (dirtyForm && !dirtyForm.contains(button)) {
+    const proceed = window.confirm("This form contains unsaved information. If you continue, those entries will be discarded. Choose Cancel to stay and keep working. Continue?");
+    if (!proceed) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    dirtyForm.dataset.dirty = "false";
+    setOperationStatus("completed", "Unsaved information discarded after confirmation",
+      "You confirmed leaving the form. The unsaved entries were not saved.");
+  }
+  if (button.closest("#module-grid")) return;
   const label = (button.textContent || button.getAttribute("aria-label") || "App action").trim();
   setOperationStatus("in-progress", label, "The app has received your request. Please wait for a completion, cancellation or failure message.");
 }, true);
