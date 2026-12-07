@@ -948,7 +948,7 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
         }
         card.append(correctionDetails);
       }
-      if (record.status === "draft" && storeName !== "recordCorrections" && storeName !== "evidenceLinks" && storeName !== "memberStatusHistory") {
+      if (record.status === "draft" && !["members","recordCorrections","evidenceLinks","memberStatusHistory"].includes(storeName)) {
         const archiveButton = element("button", "secondary-button", "Archive this draft");
         archiveButton.type = "button";
         archiveButton.addEventListener("click", async () => {
@@ -1069,6 +1069,7 @@ async function buildMembershipLifecycleControls() {
   const statusSelect=fieldControl("newStatus",TBValidation.getSchema("memberStatusHistory").fields.newStatus);
   addField("New membership status",statusSelect);
   const reasonSelect=fieldControl("changeReason",TBValidation.getSchema("memberStatusHistory").fields.changeReason);
+  for (const option of [...reasonSelect.options]) if (option.value === "initial_registration") option.remove();
   addField("Reason for change",reasonSelect);
   const dateInput=fieldControl("effectiveDate",TBValidation.getSchema("memberStatusHistory").fields.effectiveDate);
   dateInput.required=true;
@@ -1108,7 +1109,7 @@ async function buildMembershipLifecycleControls() {
     finally{submit.disabled=false;}
   });
   wrap.append(form);
-  wrap.append(element("p","muted",eligible.length+" active member record(s) with a current status are available. Members with no current status must first be reviewed in the Members register. Archived member records are not included."));
+  wrap.append(element("p","muted",eligible.length+" eligible member record(s) with a current status are available. Members with no current status must first be reviewed in the Members register. Archived member records are not included."));
   return wrap;
 }
 
