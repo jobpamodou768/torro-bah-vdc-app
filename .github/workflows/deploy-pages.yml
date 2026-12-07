@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "preview/**"
+      - "interim-app/**"
+      - "assets/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
