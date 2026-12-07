@@ -9,7 +9,7 @@
     "projects","projectMilestones","activities","progressUpdates",
     "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
     "assets","assetMovements","assetMaintenance","incomeActivities","visitors","stakeholders","engagements",
-    "auditEvents","syncQueue","appMeta","recordCorrections","evidenceLinks"
+    "auditEvents","syncQueue","appMeta","recordCorrections","memberCorrectionReviews","evidenceLinks"
   ];
   const FINANCE_STORES = new Set(["financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods"]);
   const EVIDENCE_TARGET_STORES = new Set(STORES.filter(name => ![
