@@ -1328,6 +1328,9 @@ async function buildReportControls() {
       let engagementFollowUpsCompleted = 0;
       let stakeholderNextReviews = 0;
       let stakeholderReviewsCompleted = 0;
+      let followUpsOverdue = 0;
+      let followUpsNeedingDetails = 0;
+      const reportToday = new Date().toISOString().slice(0, 10);
       const memberStatuses = new Map();
       const appointmentPositions = new Map();
       const appointmentStatuses = new Map();
@@ -1375,6 +1378,20 @@ async function buildReportControls() {
               increment(statusTransitions, transition);
               increment(statusChangeReasons, record.changeReason || "not recorded");
             });
+          }
+          if (["visitors","engagements","stakeholders"].includes(store)) {
+            for (const record of records) {
+              const stakeholderScheduled = store === "stakeholders" && Boolean(record.nextFollowUpDate || record.nextFollowUpStatus || record.nextFollowUpCompletedDate || record.nextFollowUpCompletedBy);
+              const required = store === "stakeholders" ? stakeholderScheduled : record.followUpRequired === "yes";
+              const dueDate = store === "stakeholders" ? record.nextFollowUpDate : record.followUpDate;
+              const officer = store === "stakeholders" ? record.responsibleOfficer : (store === "visitors" ? record.followUpResponsible : record.responsibleOfficer);
+              const status = store === "stakeholders" ? record.nextFollowUpStatus : record.followUpStatus;
+              const completedDate = store === "stakeholders" ? record.nextFollowUpCompletedDate : record.followUpCompletedDate;
+              const completedBy = store === "stakeholders" ? record.nextFollowUpCompletedBy : record.followUpCompletedBy;
+              if (required && status !== "completed" && typeof dueDate === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate) && dueDate < reportToday) followUpsOverdue++;
+              if (required && (!dueDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate) || !String(officer || "").trim() ||
+                  (status === "completed" && (!completedDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(completedDate) || !String(completedBy || "").trim())))) followUpsNeedingDetails++;
+            }
           }
           if (store === "visitors") {
             visitorFollowUps += records.filter(record => record.followUpRequired === "yes" && record.followUpStatus !== "completed").length;
@@ -1428,6 +1445,8 @@ async function buildReportControls() {
         ["Engagement follow-ups recorded completed", String(engagementFollowUpsCompleted)],
         ["Stakeholder reviews still outstanding", String(stakeholderNextReviews)],
         ["Stakeholder reviews recorded completed", String(stakeholderReviewsCompleted)],
+        ["Follow-up actions overdue", String(followUpsOverdue)],
+        ["Follow-up records needing date, officer or completion details", String(followUpsNeedingDetails)],
         ["Latest update in period", latest ? new Date(latest).toLocaleString() : "No matching records"]
       ];
       for (const [label, value] of stats) {
@@ -1435,7 +1454,8 @@ async function buildReportControls() {
         card.append(element("span", "muted", label), element("strong", "", value));
         summary.append(card);
       }
-      output.replaceChildren(element("h3", "subheading", "Register totals"));
+      output.replaceChildren(element("p","muted","Follow-up figures above are calculated only from active records created within the selected reporting period. Overdue is compared with the device's current date. These aggregate counts are indicators, not a substitute for the privacy-safe Consistency Review in the Follow-up Register; they do not verify completion or record accuracy."));
+      output.append(element("h3", "subheading", "Register totals"));
       for (const group of rows) {
         const section = element("section", "report-group");
         section.append(element("h4", "", group.group));
