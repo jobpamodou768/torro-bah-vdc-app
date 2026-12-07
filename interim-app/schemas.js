@@ -1,0 +1,283 @@
+/* Field definitions and validation for the interim Torro Bah VDC registers.
+ * These are application-level checks only; they are NOT access control or security boundaries.
+ */
+(() => {
+  "use strict";
+  const text = (label, max = 240, required = false) => ({ label, type: "text", max, required });
+  const date = (label, required = false) => ({ label, type: "date", required });
+  const choice = (label, values, required = false) => ({ label, type: "choice", values, required });
+  const number = (label, min = 0, required = false) => ({ label, type: "number", min, required });
+  const money = (label, required = false) => ({ label, type: "money", min: 0, required });
+  const correctableRegisters = [
+    "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
+    "resolutions","actionItems","correspondence","documents","documentVersions","projects",
+    "projectMilestones","activities","progressUpdates","assets","assetMovements","assetMaintenance",
+    "visitors","stakeholders","engagements"
+  ];
+  const evidenceTargetRegisters = [
+    "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
+    "resolutions","actionItems","correspondence","projects","projectMilestones","activities",
+    "progressUpdates","assets","assetMovements","assetMaintenance","visitors","stakeholders","engagements"
+  ];
+  const schemas = {
+    evidenceLinks: { title: "Evidence references", referencePrefix: "EVD", fields: {
+      targetStore: choice("Related record register", evidenceTargetRegisters, true),
+      targetRecordId: text("Related record ID", 80, true),
+      targetReference: text("Related record reference", 40, true),
+      evidenceType: choice("Evidence type", ["signed_minutes","attendance_sheet","receipt","quotation","invoice","project_photo","completion_certificate","correspondence","other"], true),
+      evidenceTitle: text("Evidence title / description", 240, true),
+      evidenceDate: date("Evidence date"),
+      source: text("Source / issuer", 180),
+      documentRecordId: text("Linked document register record ID", 80),
+      notes: text("Notes (not verification)", 1500),
+      confidentiality: choice("Confidentiality", ["public","member","internal","confidential","restricted"], true)
+    }},
+    recordCorrections: { title: "Correction proposals", referencePrefix: "COR", fields: {
+      targetStore: choice("Original record register", correctableRegisters, true),
+      targetRecordId: text("Original record ID", 80, true),
+      targetReference: text("Original record reference", 40, true),
+      reason: text("Reason for proposed correction", 2000, true),
+      proposedChanges: text("Proposed corrected information", 12000, true),
+      supportingEvidenceNotes: text("Supporting evidence notes (no file upload)", 2000),
+      preparedOn: date("Date prepared", true)
+    }},
+    members: { title: "Members", referencePrefix: "MEM", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
+      fullName: text("Full name", 160, true), membershipNumber: text("Membership number", 40),
+      phone: text("Phone number", 40), email: text("Email address", 160),
+      villageArea: text("Village area", 120), joinedOn: date("Date joined"),
+      membershipStatus: choice("Membership status", ["active","inactive","deceased","suspended","pending"]),
+      notes: text("Notes", 1000)
+    }},
+    officerAppointments: { title: "Officer appointments", referencePrefix: "OFF", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
+      memberId: text("Member record ID", 80, true), position: text("Position", 100, true),
+      appointedOn: date("Appointment date", true), termEnd: date("Term end"),
+      appointmentStatus: choice("Appointment status", ["active","ended","suspended"]),
+      appointedBy: text("Appointed by", 160), notes: text("Notes", 1000)
+    }},
+    committees: { title: "Committees", referencePrefix: "COM", fields: {
+      name: text("Committee name", 120, true), purpose: text("Purpose", 1000),
+      chairperson: text("Chairperson", 160), formedOn: date("Date formed"),
+      committeeStatus: choice("Status", ["active","inactive","dissolved"])
+    }},
+    meetings: { title: "Meetings", referencePrefix: "MTG", fields: {
+      meetingTitle: text("Meeting title", 180, true), meetingDate: date("Meeting date", true),
+      startTime: text("Start time", 10), venue: text("Venue", 180, true),
+      meetingType: choice("Meeting type", ["ordinary","executive","committee","special","community"]),
+      meetingStatus: choice("Meeting status", ["scheduled","held","postponed","cancelled"]),
+      calledBy: text("Called by", 160), notes: text("Notes", 1500)
+    }},
+    agendaItems: { title: "Agenda items", referencePrefix: "AGD", fields: {
+      meetingId: text("Meeting record ID", 80, true), title: text("Agenda item", 240, true),
+      itemOrder: number("Order", 1), leadPerson: text("Lead person", 160), notes: text("Notes", 1000)
+    }},
+    attendance: { title: "Attendance", referencePrefix: "ATT", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
+      meetingId: text("Meeting record ID", 80, true), personName: text("Person name", 160, true),
+      attendanceStatus: choice("Attendance", ["present","absent","apology","late","excused"], true),
+      arrivalTime: text("Arrival time", 10), notes: text("Notes", 500)
+    }},
+    minutes: { title: "Minutes", referencePrefix: "MIN", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
+      meetingId: text("Meeting record ID", 80, true), preparedBy: text("Prepared by", 160, true),
+      minutesDate: date("Minutes date", true), minutesText: text("Minutes", 12000, true),
+      reviewedBy: text("Reviewed by", 160), approvalStatus: choice("Status stated in source (not verified as an approval)", ["draft","submitted_for_review","approved","returned_for_changes"])
+    }},
+    resolutions: { title: "Resolutions", referencePrefix: "RES", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
+      title: text("Resolution title", 220, true), meetingId: text("Originating meeting ID", 80, true),
+      resolutionText: text("Resolution text", 4000, true), adoptedOn: date("Date adopted", true),
+      resolutionStatus: choice("Status", ["adopted","in_progress","completed","superseded","rescinded"]),
+      responsiblePerson: text("Responsible person", 160), dueDate: date("Due date")
+    }},
+    actionItems: { title: "Action items", referencePrefix: "ACT", fields: {
+      title: text("Action", 220, true), sourceMeetingId: text("Source meeting ID", 80),
+      resolutionId: text("Related resolution ID", 80), assignedTo: text("Assigned to", 160, true),
+      dueDate: date("Due date"), actionStatus: choice("Status", ["open","in_progress","blocked","completed","cancelled"], true),
+      completionEvidence: text("Completion evidence", 2000)
+    }},
+    correspondence: { title: "Correspondence", referencePrefix: "COR", fields: {
+      direction: choice("Direction", ["incoming","outgoing"], true), subject: text("Subject", 240, true),
+      correspondent: text("From / To", 200, true), correspondenceDate: date("Date", true),
+      referenceNumber: text("Reference number", 80), assignedTo: text("Responsible officer", 160),
+      followUpDate: date("Follow-up date"), summary: text("Summary", 2000),
+      confidentiality: choice("Confidentiality", ["public","member","internal","confidential","restricted"], true)
+    }},
+    documents: { title: "Documents", referencePrefix: "DOC", fields: {
+      title: text("Document title", 240, true), documentCategory: choice("Category", ["constitution","minutes","correspondence","finance","project","membership","report","policy","other"], true),
+      documentDate: date("Document date"), description: text("Description", 1500),
+      confidentiality: choice("Confidentiality", ["public","member","internal","confidential","restricted"], true),
+      fileName: text("File name", 240), linkedRecordId: text("Linked record ID", 80)
+    }},
+    documentVersions: { title: "Document versions", referencePrefix: "DVR", fields: {
+      documentId: text("Document record ID", 80, true), versionLabel: text("Version", 40, true),
+      changedOn: date("Change date", true), changeSummary: text("Change summary", 1000),
+      fileName: text("File name", 240)
+    }},
+    projects: { title: "Projects", referencePrefix: "PRJ", fields: {
+      name: text("Project name", 220, true), objective: text("Objective", 3000),
+      startDate: date("Start date"), targetEndDate: date("Target end date"),
+      projectStatus: choice("Status", ["idea","planned","seeking_funding","approved","in_progress","paused","completed","cancelled"]),
+      responsibleOfficer: text("Responsible officer", 160), location: text("Location", 180),
+      budgetAmount: money("Budget amount"), budgetCurrency: choice("Currency", ["GMD","other"])
+    }},
+    projectMilestones: { title: "Project milestones", referencePrefix: "MLS", fields: {
+      projectId: text("Project record ID", 80, true), title: text("Milestone", 220, true),
+      dueDate: date("Due date"), milestoneStatus: choice("Status", ["not_started","in_progress","completed","delayed"]),
+      evidence: text("Evidence / notes", 1500)
+    }},
+    activities: { title: "Activities", referencePrefix: "ACTV", fields: {
+      title: text("Activity title", 220, true), activityDate: date("Activity date"),
+      location: text("Location", 180), leadPerson: text("Lead person", 160),
+      description: text("Description", 2500), activityStatus: choice("Status", ["planned","ongoing","completed","cancelled"])
+    }},
+    progressUpdates: { title: "Progress updates", referencePrefix: "UPD", fields: {
+      projectId: text("Project record ID", 80), activityId: text("Activity record ID", 80),
+      updateDate: date("Update date", true), updateText: text("Progress update", 3000, true),
+      reportedBy: text("Reported by", 160, true), nextSteps: text("Next steps", 1500)
+    }},
+    financialEntries: { title: "Financial entries", referencePrefix: "FIN", fields: {
+      entryDate: date("Entry date", true), entryType: choice("Entry type", ["income","expense","transfer","adjustment"], true),
+      description: text("Description", 240, true), amount: money("Amount", true),
+      currency: choice("Currency", ["GMD"], true), paymentMethod: choice("Payment method", ["cash","bank","mobile_money","other"]),
+      preparedBy: text("Prepared by", 160, true), receiptReference: text("Receipt / voucher reference", 100),
+      workflowStatus: choice("Workflow status", ["draft","pending_verification","pending_approval","approved","rejected","posted","reversed"])
+    }},
+    paymentRequests: { title: "Payment requests", referencePrefix: "PAY", fields: {
+      requestDate: date("Request date", true), payee: text("Payee", 180, true),
+      purpose: text("Purpose", 1200, true), amount: money("Amount", true), currency: choice("Currency", ["GMD"], true),
+      preparedBy: text("Prepared by", 160, true), workflowStatus: choice("Workflow status", ["draft","pending_verification","pending_approval","approved","rejected","posted","reversed"]),
+      rejectionReason: text("Rejection reason", 1000)
+    }},
+    financialVerifications: { title: "Financial verifications", referencePrefix: "VER", fields: {
+      financialRecordId: text("Financial record ID", 80, true), verifiedBy: text("Verified by", 160, true),
+      verificationDate: date("Verification date", true), verificationResult: choice("Result", ["verified","returned","rejected"], true),
+      notes: text("Verification notes", 1200)
+    }},
+    financialApprovals: { title: "Financial approvals", referencePrefix: "APR", fields: {
+      financialRecordId: text("Financial record ID", 80, true), decisionBy: text("Decision by", 160, true),
+      decisionDate: date("Decision date", true), decision: choice("Decision", ["approved","rejected"], true),
+      rejectionReason: text("Rejection reason", 1000)
+    }},
+    cashbookPeriods: { title: "Cashbook periods", referencePrefix: "CBP", fields: {
+      periodStart: date("Period start", true), periodEnd: date("Period end", true),
+      openingBalance: money("Opening balance", true), closingBalance: money("Closing balance"),
+      preparedBy: text("Prepared by", 160, true), reviewedBy: text("Reviewed by", 160)
+    }},
+    assets: { title: "Assets & property", referencePrefix: "AST", fields: {
+      assetName: text("Asset name", 180, true), assetCategory: choice("Category", ["land","building","equipment","furniture","vehicle","water_system","other"], true),
+      acquiredOn: date("Date acquired"), acquisitionValue: money("Acquisition value"),
+      location: text("Location", 180), custodian: text("Custodian", 160),
+      condition: choice("Condition", ["excellent","good","fair","poor","unserviceable"]),
+      assetStatus: choice("Status", ["in_use","in_storage","under_repair","disposed","missing"])
+    }},
+    assetMovements: { title: "Asset movements", referencePrefix: "MOV", fields: {
+      assetId: text("Asset record ID", 80, true), movementDate: date("Movement date", true),
+      fromLocation: text("From location", 180), toLocation: text("To location", 180),
+      authorisedBy: text("Authorised by", 160, true), reason: text("Reason", 1000)
+    }},
+    assetMaintenance: { title: "Asset maintenance", referencePrefix: "MNT", fields: {
+      assetId: text("Asset record ID", 80, true), maintenanceDate: date("Maintenance date", true),
+      workDescription: text("Work description", 1500, true), performedBy: text("Performed by", 160),
+      cost: money("Cost"), nextDueDate: date("Next due date")
+    }},
+    visitors: { title: "Visitor register", referencePrefix: "VIS", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
+      visitorName: text("Visitor name", 160, true), visitDate: date("Visit date", true),
+      arrivalTime: text("Arrival time", 10), departureTime: text("Departure time", 10),
+      visitorCategory: choice("Visitor category", ["government_official","ngo_or_donor","community_member","researcher","business","diaspora_member","other"]),
+      organisation: text("Organisation / institution", 180), position: text("Position / role", 140),
+      purpose: text("Purpose of visit", 1000, true), areasDiscussed: text("Main matters discussed", 1800),
+      receivedBy: text("VDC officer receiving visitor", 160), otherOfficersPresent: text("Other officers present", 300),
+      outcome: text("Visit outcome / agreed next step", 1500),
+      followUpRequired: choice("Follow-up required", ["yes","no"]),
+      followUpDate: date("Follow-up date"), followUpResponsible: text("Officer responsible for follow-up", 160),
+      contactDetails: text("Contact details (optional; personal data)", 240)
+    }},
+    stakeholders: { title: "Stakeholder directory", referencePrefix: "STK", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
+      name: text("Stakeholder / organisation name", 180, true),
+      stakeholderType: choice("Stakeholder type", ["government","ngo","community_group","business","donor","educational_institution","health_provider","utility_provider","development_partner","diaspora_association","other"], true),
+      organisation: text("Parent organisation / department", 180),
+      contactPerson: text("Main contact person", 160), position: text("Contact person's position", 140),
+      contactDetails: text("Contact details (optional; personal data)", 240),
+      location: text("Location / area served", 180),
+      relationshipStatus: choice("Relationship status", ["prospective","active","inactive","closed"]),
+      areasOfInterest: text("Areas of interest / possible collaboration", 1200),
+      supportTypes: choice("Known or proposed support type", ["technical_assistance","funding","materials","training","service_delivery","advocacy","partnership","other"]),
+      firstContactDate: date("Date first contacted"), lastEngagementDate: date("Date of last engagement"),
+      nextFollowUpDate: date("Next follow-up date"), responsibleOfficer: text("VDC officer responsible", 160),
+      engagementNotes: text("General relationship notes (no confidential details)", 1500)
+    }},
+    engagements: { title: "Stakeholder engagement register", referencePrefix: "ENG", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
+      stakeholderId: text("Stakeholder record ID (optional)", 80),
+      stakeholderName: text("Stakeholder name (if not linked to directory)", 180),
+      engagementDate: date("Engagement date", true),
+      engagementType: choice("Engagement type", ["meeting","village_visit","site_visit","call","letter","email","consultation","event","training","other"], true),
+      subject: text("Subject / purpose", 240, true),
+      participants: text("VDC representatives / participants", 400),
+      summary: text("Discussion summary", 1800, true),
+      outcome: text("Outcome / decision / response", 1500),
+      commitments: text("Commitments made (record who made each commitment)", 1500),
+      followUpRequired: choice("Follow-up required", ["yes","no"]),
+      followUpDate: date("Follow-up date"), responsibleOfficer: text("Responsible officer", 160),
+      evidenceReference: text("Related correspondence / document reference", 100),
+      notes: text("Additional notes", 1000)
+    }}
+  };
+  function isValidDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const candidate = new Date(Date.UTC(year, month - 1, day));
+    return candidate.getUTCFullYear() === year && candidate.getUTCMonth() === month - 1 && candidate.getUTCDate() === day;
+  }
+  function validate(storeName, record, partial = false) {
+    const schema = schemas[storeName];
+    if (!schema) throw new Error("No field schema exists for register: " + storeName);
+    const errors = [];
+    for (const key of Object.keys(record)) {
+      if (!Object.prototype.hasOwnProperty.call(schema.fields, key)) errors.push("Unknown or protected field: " + key + ".");
+    }
+    for (const [key, rule] of Object.entries(schema.fields)) {
+      const value = record[key];
+      if (value === undefined || value === null || (typeof value === "string" && value.trim() === "")) {
+        if (rule.required && !partial) errors.push(rule.label + " is required.");
+        continue;
+      }
+      if (rule.type === "text" && (typeof value !== "string" || value.length > rule.max)) errors.push(rule.label + " must be text up to " + rule.max + " characters.");
+      if (rule.type === "choice" && !rule.values.includes(value)) errors.push(rule.label + " must be one of: " + rule.values.join(", ") + ".");
+      if (rule.type === "number" || rule.type === "money") {
+        const numericText = typeof value === "string" && /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value.trim());
+        const numericValue = typeof value === "number" ? value : numericText ? Number(value) : NaN;
+        if (!Number.isFinite(numericValue) || numericValue < rule.min ||
+            (rule.type === "number" && !Number.isInteger(numericValue))) {
+          errors.push(rule.label + " must be a valid " + (rule.type === "number" ? "whole number" : "number") + " not below " + rule.min + ".");
+        }
+      }
+      if (rule.type === "date" && !isValidDate(value)) errors.push(rule.label + " must be a valid YYYY-MM-DD date.");
+    }
+    const orderedDatePairs = {
+      officerAppointments: [["appointedOn", "termEnd", "Term end"]],
+      resolutions: [["adoptedOn", "dueDate", "Due date"]],
+      correspondence: [["correspondenceDate", "followUpDate", "Follow-up date"]],
+      projects: [["startDate", "targetEndDate", "Target end date"]],
+      cashbookPeriods: [["periodStart", "periodEnd", "Period end"]],
+      assetMaintenance: [["maintenanceDate", "nextDueDate", "Next due date"]]
+    };
+    for (const [startField, endField, endLabel] of orderedDatePairs[storeName] || []) {
+      const startValue = record[startField];
+      const endValue = record[endField];
+      if (isValidDate(startValue) && isValidDate(endValue) && endValue < startValue) {
+        errors.push(endLabel + " cannot be earlier than " + schemas[storeName].fields[startField].label + ".");
+      }
+    }
+    return errors;
+  }
+  globalThis.TBValidation = Object.freeze({
+    schemas: Object.freeze(schemas),
+    validate,
+    getSchema: (storeName) => schemas[storeName] || null
+  });
+})();
