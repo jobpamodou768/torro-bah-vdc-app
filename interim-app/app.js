@@ -30,6 +30,43 @@ function element(tag, className, text) {
   return node;
 }
 
+function escapePrintText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function printHandoverRecord(record, schema) {
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) {
+    window.alert("The print window was blocked. Allow pop-ups for this app and try again.");
+    return;
+  }
+  const rows = Object.entries(schema.fields)
+    .filter(([key]) => record[key] !== undefined && record[key] !== null && String(record[key]).trim() !== "")
+    .map(([key, rule]) => "<section class=\"field\"><h3>" + escapePrintText(rule.label) +
+      "</h3><p>" + escapePrintText(record[key]).replace(/\n/g, "<br>") + "</p></section>").join("");
+  const reference = escapePrintText(record.reference || "Local draft");
+  const created = escapePrintText(record.createdAt ? new Date(record.createdAt).toLocaleString() : "Not recorded");
+  const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Torro Bah VDC Handover Record</title><style>" +
+    "body{font:14px/1.55 Arial,sans-serif;color:#24332b;margin:28px auto;max-width:850px;padding:0 20px}" +
+    "header{display:flex;align-items:center;gap:16px;border-bottom:3px solid #d9a83d;padding-bottom:14px;margin-bottom:22px}" +
+    "header img{width:76px;height:76px;object-fit:contain;background:#0b3525;border-radius:10px}" +
+    "h1{font-size:21px;color:#0b3525;margin:0}header p{margin:3px 0;color:#40594a;font-size:12px}" +
+    ".draft{padding:10px;border:1px solid #d9a83d;background:#fff8e8;font-weight:bold;margin:0 0 18px}" +
+    ".field{padding:8px 0;border-bottom:1px solid #dfe7e0;break-inside:avoid}.field h3{font-size:12px;color:#52665a;margin:0 0 4px}.field p{white-space:normal;margin:0;overflow-wrap:anywhere}" +
+    ".foot{margin-top:22px;padding-top:10px;border-top:1px solid #dfe7e0;font-size:11px;color:#68786e}" +
+    "@media print{body{margin:0 auto;padding:0}@page{margin:16mm}}" +
+    "</style></head><body><header><img src=\"./assets/torro-bah-vdc-icon.svg\" alt=\"Torro Bah VDC emblem\"><div><p>TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</p><h1>Handover &amp; Transition Record</h1><p>Torro Bah · Lower Baddib District · North Bank Region · The Gambia</p></div></header>" +
+    "<p class=\"draft\">LOCAL DRAFT — NOT A VERIFIED SIGNATURE, FORMAL APPROVAL OR PROOF THAT THE HANDOVER WAS COMPLETED</p>" +
+    "<p><strong>Record reference:</strong> " + reference + " &nbsp; <strong>Saved:</strong> " + created + "</p>" +
+    rows + "<p class=\"foot\">Generated from the Torro Bah VDC interim record-keeping app. Verify the details, supporting documents and acknowledgements through the VDC's proper process before treating this as an official handover instrument.</p>" +
+    "<script>window.addEventListener('load',function(){window.print();});<\/script></body></html>";
+  printWindow.document.open();
+  printWindow.document.write(html);
+  printWindow.document.close();
+}
+
 function fieldControl(key, rule) {
   let control;
   if (rule.type === "choice") {
@@ -411,6 +448,12 @@ async function renderRecords(storeName, schema) {
           }
         });
         card.append(archiveButton);
+      }
+      if (storeName === "handovers") {
+        const printButton = element("button", "secondary-button", "Print branded handover draft");
+        printButton.type = "button";
+        printButton.addEventListener("click", () => printHandoverRecord(record, schema));
+        card.append(printButton);
       }
       listHost.append(card);
     }
