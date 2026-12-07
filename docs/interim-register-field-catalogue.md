@@ -45,6 +45,14 @@ This catalogue describes the first-pass data-entry fields for the local-only Tor
 | Stakeholders | Name, stakeholder type, relationship status, contact person, areas of interest, support type, responsible VDC officer and follow-up |
 | Engagements | Stakeholder link or name, date, type, subject, participants, discussion summary, outcome, commitments and follow-up |
 
+## Draft editing and duplicate review
+
+- Local draft records can be opened in an edit panel and saved through the database's draft-only update operation.
+- System identity fields, register references, creation timestamps, storage status and VDC ownership metadata remain protected from ordinary draft edits.
+- Each successful draft edit creates a local change-history event listing the changed fields and timestamp. This local history is not tamper-proof and does not verify who made the change.
+- Selected registers now run a field-based possible-duplicate comparison before saving. A warning allows the operator to review matches; it does not guarantee duplicate detection and does not compare uploaded file contents.
+- The preview does not provide a deletion or archival workflow. Records are not automatically deleted or hidden. A proper archive feature requires an append-only archive/restore history and corresponding backup/restore validation; it should not be simulated by deleting records or changing the original record reference.
+
 ## Reports
 
 - Reports provide aggregate counts by register, draft counts, reporting period and latest update time.
