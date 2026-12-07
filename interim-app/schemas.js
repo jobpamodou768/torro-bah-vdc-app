@@ -47,6 +47,9 @@
       phone: text("Phone number", 40), email: text("Email address", 160),
       villageArea: text("Village area", 120), joinedOn: date("Date joined"),
       membershipStatus: choice("Membership status", ["active","inactive","deceased","suspended","pending"]),
+      statusEffectiveDate: date("Effective date of current status"),
+      statusChangeReason: choice("Reason for current status", ["initial_registration","temporary_suspension","voluntary_withdrawal","administrative_inactivation","deceased","reinstatement","pending_review","other"]),
+      statusChangeDetails: text("Status change explanation", 1000),
       notes: text("Notes", 1000)
     }},
     officerAppointments: { title: "Officer appointments", referencePrefix: "OFF", fields: {
@@ -354,6 +357,19 @@
       const endValue = record[endField];
       if (isValidDate(startValue) && isValidDate(endValue) && endValue < startValue) {
         errors.push(endLabel + " cannot be earlier than " + schemas[storeName].fields[startField].label + ".");
+      }
+    }
+    if (storeName === "members") {
+      const hasStatusDetails = Boolean(record.statusEffectiveDate || record.statusChangeReason || record.statusChangeDetails);
+      if (hasStatusDetails) {
+        if (!isValidDate(record.statusEffectiveDate)) errors.push("A valid effective date is required when status-change details are recorded.");
+        if (!record.statusChangeReason) errors.push("A reason is required when status-change details are recorded.");
+      }
+      if (record.statusChangeReason === "other" && !(typeof record.statusChangeDetails === "string" && record.statusChangeDetails.trim())) {
+        errors.push("Explain the membership status reason when 'other' is selected.");
+      }
+      if (isValidDate(record.joinedOn) && isValidDate(record.statusEffectiveDate) && record.statusEffectiveDate < record.joinedOn) {
+        errors.push("Membership status effective date cannot be earlier than the date joined.");
       }
     }
     if (storeName === "officerAppointments") {
