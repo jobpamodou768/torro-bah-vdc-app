@@ -2,6 +2,7 @@ const moduleInfo = {
   dashboard: ["Overview", "The local record foundation is available for preview. Do not enter real or sensitive VDC information until the security and recovery release gates are passed."],
   members: ["Members & Officers", "Preview register for member details. Real personal information must not be entered until authentication, access controls and encryption are complete.", "members"],
   memberStatusHistory: ["Membership Status History", "Keep a separate dated record of every membership status transition, linked to the member record. Entries are local drafts and do not prove a formal VDC decision.", "memberStatusHistory"],
+  memberLifecycle: ["Membership Lifecycle", "Record reinstatement, withdrawal, suspension, administrative inactivation and deceased status changes through one linked, traceable workflow. Historical member records are retained."],
   memberCorrectionReviews: ["Membership Correction & Verification", "Track membership discrepancies, proposed corrections, evidence checks and references to separately recorded VDC decisions. This register records the process; it does not change member records or itself grant approval.", "memberCorrectionReviews"],
   handovers: ["Handover & Transition", "Record outgoing and incoming officers, registers and documents transferred, assets and keys, finance record references, pending projects, unresolved matters, acknowledgements, witnesses and follow-up. This is a local draft record only; it is not a verified signature or formal approval.", "handovers"],
   meetings: ["Meetings", "Save meeting records as local drafts. Submission, review and approval workflows are not yet implemented.", "meetings"],
@@ -654,6 +655,7 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
         const editForm = element("form", "record-entry-form");
         const editControls = {};
         for (const [fieldName, rule] of Object.entries(schema.fields)) {
+          if (storeName === "members" && ["membershipStatus","statusEffectiveDate","statusChangeReason","statusChangeDetails"].includes(fieldName)) continue;
           const wrapper = element("div", "form-field");
           const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
           const control = ["officerAppointments","memberStatusHistory","memberCorrectionReviews"].includes(storeName) && fieldName === "memberId"
@@ -680,6 +682,7 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
           event.preventDefault();
           const changes = {};
           for (const [fieldName, rule] of Object.entries(schema.fields)) {
+            if (storeName === "members" && ["membershipStatus","statusEffectiveDate","statusChangeReason","statusChangeDetails"].includes(fieldName)) continue;
             const value = editControls[fieldName].value.trim();
             changes[fieldName] = value === "" ? "" :
               (rule.type === "number" || rule.type === "money" ? Number(value) : value);
@@ -1043,6 +1046,67 @@ const REPORT_LABELS = {
   assets: "Assets", assetMovements: "Asset movements", assetMaintenance: "Asset maintenance", incomeActivities: "Income-generating activities",
   visitors: "Visitor records", stakeholders: "Stakeholders", engagements: "Engagements"
 };
+
+async function buildMembershipLifecycleControls() {
+  const wrap = element("section", "report-workspace");
+  wrap.append(element("p","info-strip","Use this workflow for each change after a member is first registered. It updates the current member status and creates the linked history entry in one database transaction. It does not certify the VDC decision or replace minutes/resolutions."));
+  wrap.append(element("p","warning-strip","A deceased status is terminal in this workflow. It cannot be reinstated. Do not archive member records; use status changes so their identity and linked history remain available. Active officer appointments are not automatically ended—record appointment decisions separately."));
+  const members = await TBRecords.listRecords("members");
+  const eligible = members.filter(m => m.membershipStatus && m.membershipStatus !== "deceased");
+  const form = element("form","record-entry-form");
+  const addField=(labelText,control)=>{const w=element("div","form-field");const l=element("label","field-label",labelText);w.append(l,control);form.append(w);};
+  const memberSelect=element("select","field-control");
+  memberSelect.required=true;
+  memberSelect.append(new Option("Select a member",""));
+  for(const m of eligible){const o=new Option((m.fullName||"Unnamed member")+" · "+(m.membershipNumber||m.reference)+" · "+m.membershipStatus,m.id);memberSelect.append(o);}
+  addField("Member",memberSelect);
+  const current=element("p","muted","Select a member to see the current recorded status.");
+  form.append(current);
+  const statusSelect=fieldControl("newStatus",TBValidation.getSchema("memberStatusHistory").fields.newStatus);
+  addField("New membership status",statusSelect);
+  const reasonSelect=fieldControl("changeReason",TBValidation.getSchema("memberStatusHistory").fields.changeReason);
+  addField("Reason for change",reasonSelect);
+  const dateInput=fieldControl("effectiveDate",TBValidation.getSchema("memberStatusHistory").fields.effectiveDate);
+  dateInput.required=true;
+  addField("Effective date",dateInput);
+  const byInput=fieldControl("recordedBy",TBValidation.getSchema("memberStatusHistory").fields.recordedBy);
+  byInput.required=true;
+  addField("Officer recording the change",byInput);
+  const details=fieldControl("changeDetails",TBValidation.getSchema("memberStatusHistory").fields.changeDetails);
+  addField("Explanation / decision context",details);
+  const ref=fieldControl("decisionReference",TBValidation.getSchema("memberStatusHistory").fields.decisionReference);
+  addField("VDC minute / resolution / supporting reference (if available)",ref);
+  const guidance=element("p","muted","Select a reason that matches the new status. Withdrawal and administrative inactivation both lead to inactive; reinstatement leads to active; temporary suspension leads to suspended; deceased leads to deceased; pending review leads to pending. Use Other only with an explanation.");
+  form.append(guidance);
+  const submit=element("button","primary-button","Record status change and history");submit.type="submit";
+  const feedback=element("p","form-feedback");feedback.setAttribute("aria-live","polite");
+  form.append(submit,feedback);
+  memberSelect.addEventListener("change",()=>{
+    const m=eligible.find(x=>x.id===memberSelect.value);
+    current.textContent=m?"Current recorded status: "+m.membershipStatus+" · Member reference: "+m.reference:"Select a member to see the current recorded status.";
+  });
+  reasonSelect.addEventListener("change",()=>{
+    const expected={temporary_suspension:"suspended",voluntary_withdrawal:"inactive",administrative_inactivation:"inactive",deceased:"deceased",reinstatement:"active",pending_review:"pending"};
+    if(expected[reasonSelect.value])statusSelect.value=expected[reasonSelect.value];
+    details.required=reasonSelect.value==="other";
+  });
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();submit.disabled=true;feedback.textContent="Checking status and saving the linked history entry…";
+    try{
+      const result=await TBRecords.transitionMemberStatus(memberSelect.value,{
+        newStatus:statusSelect.value,effectiveDate:dateInput.value,changeReason:reasonSelect.value,
+        changeDetails:details.value.trim(),recordedBy:byInput.value.trim(),decisionReference:ref.value.trim()
+      });
+      feedback.textContent="Status changed to "+result.member.membershipStatus+". History entry "+result.history.reference+" saved with it.";
+      const updated=await TBRecords.listRecords("members");eligible.splice(0,eligible.length,...updated.filter(m=>m.membershipStatus&&m.membershipStatus!=="deceased"));
+      memberSelect.value="";current.textContent="Select a member to see the current recorded status.";form.reset();
+    }catch(error){feedback.textContent=error.message;}
+    finally{submit.disabled=false;}
+  });
+  wrap.append(form);
+  wrap.append(element("p","muted",eligible.length+" active member record(s) with a current status are available. Members with no current status must first be reviewed in the Members register. Archived member records are not included."));
+  return wrap;
+}
 
 async function buildMembershipSummaryControls() {
   const wrap = element("section", "report-workspace");
@@ -1665,6 +1729,11 @@ async function showModule(key, focusRecordId = "") {
 
   if (key === "backup") {
     formHost.append(buildBackupControls());
+    return;
+  }
+
+  if (key === "memberLifecycle") {
+    formHost.append(await buildMembershipLifecycleControls());
     return;
   }
 
