@@ -111,7 +111,7 @@ const operationObserver = new MutationObserver(mutations => {
   const reportHasError = reportHosts.some(host => host.querySelector(".error-text"));
   const reportHasResult = reportHosts.some(host =>
     host.querySelector(".report-group,.report-summary,.report-footnote") ||
-    /action\\(s\\) shown|read-only consistency review|checked \\d+ visitor|no follow-up actions match/i.test(host.textContent || "")
+    /action\(s\) shown|read-only consistency review|checked \d+ visitor|no follow-up actions match/i.test(host.textContent || "")
   );
   if (reportChanged && reportHosts.length && operationStatus && operationStatus.dataset.state === "in-progress" &&
       !reportHasError && reportHasResult) {
@@ -144,7 +144,7 @@ const nativeOpen = window.open.bind(window);
 window.open = (...args) => {
   const opened = nativeOpen(...args);
   const heading = operationStatus && operationStatus.querySelector("[data-operation-heading]");
-  if (heading && /\\bprint\\b/i.test(heading.textContent || "")) {
+  if (heading && /\bprint\b/i.test(heading.textContent || "")) {
     if (opened) setOperationStatus("completed", "Print view opened",
       "The print view is ready. Complete or cancel printing/saving in Android's print interface; the app cannot verify the final output.");
     else setOperationStatus("failed", "Print view could not open",
