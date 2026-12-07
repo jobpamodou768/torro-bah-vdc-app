@@ -388,12 +388,16 @@
       }
     }
     if (storeName === "memberStatusHistory") {
-      if (record.previousStatus && record.newStatus && record.previousStatus === record.newStatus) {
-        errors.push("Previous and new membership status must be different.");
-      }
-      if (record.changeReason === "other" && !(typeof record.changeDetails === "string" && record.changeDetails.trim())) {
-        errors.push("Explain the status change when 'other' is selected.");
-      }
+      if (record.previousStatus && record.newStatus && record.previousStatus === record.newStatus) errors.push("Previous and new membership status must be different.");
+      if (record.previousStatus === "deceased") errors.push("A deceased membership record cannot be reinstated or transitioned to another status.");
+      const expectedStatus = {
+        temporary_suspension: "suspended", voluntary_withdrawal: "inactive",
+        administrative_inactivation: "inactive", deceased: "deceased",
+        reinstatement: "active", pending_review: "pending"
+      }[record.changeReason];
+      if (expectedStatus && record.newStatus !== expectedStatus) errors.push("The selected status does not match the recorded reason for this transition.");
+      if (record.changeReason === "initial_registration") errors.push("Initial registration is recorded when the member is first registered, not as a later status transition.");
+      if (record.changeReason === "other" && !(typeof record.changeDetails === "string" && record.changeDetails.trim())) errors.push("Explain the status change when 'other' is selected.");
     }
     if (storeName === "members") {
       const hasStatusDetails = Boolean(record.statusEffectiveDate || record.statusChangeReason || record.statusChangeDetails);
