@@ -1642,10 +1642,90 @@ async function buildFollowUpRegister() {
   });
   filterLabel.append(filter);
   const refresh = element("button","secondary-button","Refresh register");
-  toolbar.append(filterLabel,refresh);
+  const integrityButton = element("button","secondary-button","Run read-only consistency review");
+  toolbar.append(filterLabel,refresh,integrityButton);
   const summary = element("div","report-summary");
   const output = element("div","report-output");
-  wrap.append(toolbar,summary,output);
+  const integrityOutput = element("div","report-output");
+  wrap.append(toolbar,summary,output,integrityOutput);
+  integrityOutput.append(element("p","muted","Consistency review has not been run. It will inspect local visitor, stakeholder and engagement records without changing them."));
+
+  async function runConsistencyReview() {
+    integrityButton.disabled=true;
+    integrityOutput.replaceChildren(element("p","muted","Checking dates, follow-up fields, completion details and linked records…"));
+    try {
+      const [visitors,stakeholders,engagements,projects,correspondence,documents]=await Promise.all([
+        TBRecords.listRecords("visitors"),
+        TBRecords.listRecords("stakeholders"),
+        TBRecords.listRecords("engagements"),
+        TBRecords.listRecords("projects",{includeArchived:true}),
+        TBRecords.listRecords("correspondence",{includeArchived:true}),
+        TBRecords.listRecords("documents",{includeArchived:true})
+      ]);
+      const findings=[];
+      const validDate=value=>typeof value==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(value)&&(()=>{const d=new Date(value+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;})();
+      const add=(store,record,message)=>findings.push({store,reference:record.reference||"No reference",message});
+      const checkFollowUp=(store,record,trigger,dateField,officerField,statusField,completedDateField,completedByField,noteField)=>{
+        const scheduled=record[trigger]==="yes"||(store==="stakeholders"&&Boolean(record[dateField]));
+        const completed=record[statusField]==="completed";
+        const pending=record[statusField]==="pending";
+        const hasCompletion=Boolean(record[completedDateField]||record[completedByField]||record[noteField]);
+        if(record[trigger]==="yes"&&!validDate(record[dateField]))add(store,record,"Follow-up marked required but due date is missing or invalid");
+        if(scheduled&&!String(record[officerField]||"").trim())add(store,record,"Scheduled follow-up has no responsible officer");
+        if(completed&&!scheduled)add(store,record,"Marked completed without a scheduled follow-up");
+        if(completed&&!validDate(record[completedDateField]))add(store,record,"Completed action has no valid completion date");
+        if(completed&&!String(record[completedByField]||"").trim())add(store,record,"Completed action has no recording officer");
+        if(pending&&hasCompletion)add(store,record,"Pending action still contains completion details");
+        if(!scheduled&&hasCompletion&&!completed)add(store,record,"Completion details exist without a scheduled action");
+        if(completed&&validDate(record[dateField])&&validDate(record[completedDateField])&&record[completedDateField]<record[dateField])add(store,record,"Completion date is earlier than the scheduled due date");
+      };
+      for(const r of visitors){
+        if(!validDate(r.visitDate))add("visitors",r,"Visit date is missing or invalid");
+        const timePattern=/^(?:[01]\\d|2[0-3]):[0-5]\\d$/;
+        if(r.arrivalTime&&!timePattern.test(r.arrivalTime))add("visitors",r,"Arrival time is not valid 24-hour HH:MM");
+        if(r.departureTime&&!timePattern.test(r.departureTime))add("visitors",r,"Departure time is not valid 24-hour HH:MM");
+        if(r.arrivalTime&&r.departureTime&&timePattern.test(r.arrivalTime)&&timePattern.test(r.departureTime)&&r.departureTime<=r.arrivalTime)add("visitors",r,"Departure time is not later than arrival time");
+        if(r.followUpRequired==="yes"&&validDate(r.visitDate)&&validDate(r.followUpDate)&&r.followUpDate<r.visitDate)add("visitors",r,"Follow-up date is earlier than the visit date");
+        checkFollowUp("visitors",r,"followUpRequired","followUpDate","followUpResponsible","followUpStatus","followUpCompletedDate","followUpCompletedBy","followUpCompletionNote");
+      }
+      for(const r of stakeholders){
+        if(r.firstContactDate&&r.lastEngagementDate&&validDate(r.firstContactDate)&&validDate(r.lastEngagementDate)&&r.lastEngagementDate<r.firstContactDate)add("stakeholders",r,"Last engagement date is earlier than first contact");
+        if(r.lastEngagementDate&&r.nextFollowUpDate&&validDate(r.lastEngagementDate)&&validDate(r.nextFollowUpDate)&&r.nextFollowUpDate<r.lastEngagementDate)add("stakeholders",r,"Next follow-up date is earlier than last engagement");
+        if(r.firstContactDate&&r.nextFollowUpDate&&validDate(r.firstContactDate)&&validDate(r.nextFollowUpDate)&&r.nextFollowUpDate<r.firstContactDate)add("stakeholders",r,"Next follow-up date is earlier than first contact");
+        if(r.nextFollowUpDate||r.nextFollowUpStatus||r.nextFollowUpCompletedDate||r.nextFollowUpCompletedBy||r.nextFollowUpCompletionNote){
+          checkFollowUp("stakeholders",r,"nextFollowUpDate","nextFollowUpDate","responsibleOfficer","nextFollowUpStatus","nextFollowUpCompletedDate","nextFollowUpCompletedBy","nextFollowUpCompletionNote");
+        }
+      }
+      const targets={stakeholderId:new Set(stakeholders.map(r=>r.id)),linkedProjectId:new Set(projects.map(r=>r.id)),correspondenceRecordId:new Set(correspondence.map(r=>r.id)),visitorRecordId:new Set(visitors.map(r=>r.id)),documentRecordId:new Set(documents.map(r=>r.id))};
+      for(const r of engagements){
+        if(!validDate(r.engagementDate))add("engagements",r,"Engagement date is missing or invalid");
+        if(r.followUpRequired==="yes"&&validDate(r.engagementDate)&&validDate(r.followUpDate)&&r.followUpDate<r.engagementDate)add("engagements",r,"Follow-up date is earlier than engagement date");
+        checkFollowUp("engagements",r,"followUpRequired","followUpDate","responsibleOfficer","followUpStatus","followUpCompletedDate","followUpCompletedBy","followUpCompletionNote");
+        for(const [field,set] of Object.entries(targets))if(r[field]&&!set.has(r[field]))add("engagements",r,"Linked "+field.replace(/Id$/,"")+" record is missing from its register (it may have been removed or not restored)");
+      }
+      const counts={visitors:visitors.length,stakeholders:stakeholders.length,engagements:engagements.length};
+      integrityOutput.replaceChildren();
+      integrityOutput.append(element("h3","subheading","Read-only consistency review"));
+      integrityOutput.append(element("p","muted","Checked "+counts.visitors+" visitor, "+counts.stakeholders+" stakeholder and "+counts.engagements+" engagement record(s). Archived linked targets were included when checking references. No records were edited, repaired, archived or deleted."));
+      const stats=element("div","report-summary");
+      [[ "Findings",findings.length ],["Visitor records",counts.visitors],["Stakeholders",counts.stakeholders],["Engagements",counts.engagements]].forEach(([label,value])=>{const tile=element("div","report-stat");tile.append(element("strong","",String(value)),element("span","",label));stats.append(tile);});
+      integrityOutput.append(stats);
+      if(!findings.length)integrityOutput.append(element("p","info-strip","No issues were detected by these checks. This does not certify the accuracy or completeness of the records."));
+      else{
+        integrityOutput.append(element("p","warning-strip",findings.length+" potential consistency issue(s) found. Review each original record before making any correction."));
+        for(const item of findings){
+          const card=element("article","record-card");
+          card.append(element("strong","",item.store+" · "+item.reference));
+          card.append(element("p","muted",item.message));
+          const open=element("button","secondary-button","Open source record");
+          open.type="button";open.addEventListener("click",()=>showModule(item.store));
+          card.append(open);integrityOutput.append(card);
+        }
+      }
+      integrityOutput.append(element("p","muted","Privacy-safe output: this review shows register type, reference and issue only. It does not display visitor or stakeholder names, contact details or narrative notes. It does not automatically correct legacy records."));
+    }catch(error){integrityOutput.replaceChildren(element("p","error-text","Consistency review could not be completed: "+error.message));}
+    finally{integrityButton.disabled=false;}
+  }
 
   async function render() {
     refresh.disabled=true;
@@ -1744,6 +1824,7 @@ async function buildFollowUpRegister() {
   }
   filter.addEventListener("change",render);
   refresh.addEventListener("click",render);
+  integrityButton.addEventListener("click",runConsistencyReview);
   await render();
   return wrap;
 }
