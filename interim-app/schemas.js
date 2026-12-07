@@ -17,7 +17,7 @@
   const evidenceTargetRegisters = [
     "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
     "resolutions","actionItems","correspondence","projects","projectMilestones","activities",
-    "progressUpdates","assets","assetMovements","assetMaintenance","visitors","stakeholders","engagements"
+    "progressUpdates","assets","assetMovements","assetMaintenance","visitors","stakeholders","engagements","handovers"
   ];
   const schemas = {
     evidenceLinks: { title: "Evidence references", referencePrefix: "EVD", fields: {
