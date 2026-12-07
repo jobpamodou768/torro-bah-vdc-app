@@ -1053,6 +1053,14 @@ async function buildReportControls() {
       let engagementFollowUpsCompleted = 0;
       let stakeholderNextReviews = 0;
       let stakeholderReviewsCompleted = 0;
+      const memberStatuses = new Map();
+      const appointmentPositions = new Map();
+      const appointmentStatuses = new Map();
+      const statusTransitions = new Map();
+      const statusChangeReasons = new Map();
+      let membersCounted = 0;
+      let appointmentsCounted = 0;
+      let statusChangesCounted = 0;
       const visitorCategories = new Map();
       const stakeholderTypes = new Map();
       const stakeholderStatuses = new Map();
@@ -1074,6 +1082,25 @@ async function buildReportControls() {
             return true;
           });
           const draftCount = records.filter(record => record.status === "draft").length;
+          if (store === "members") {
+            membersCounted += records.length;
+            records.forEach(record => increment(memberStatuses, record.membershipStatus || "not recorded"));
+          }
+          if (store === "officerAppointments") {
+            appointmentsCounted += records.length;
+            records.forEach(record => {
+              increment(appointmentPositions, record.position || "not recorded");
+              increment(appointmentStatuses, record.appointmentStatus || "not recorded");
+            });
+          }
+          if (store === "memberStatusHistory") {
+            statusChangesCounted += records.length;
+            records.forEach(record => {
+              const transition = (record.previousStatus || "unknown") + " → " + (record.newStatus || "unknown");
+              increment(statusTransitions, transition);
+              increment(statusChangeReasons, record.changeReason || "not recorded");
+            });
+          }
           if (store === "visitors") {
             visitorFollowUps += records.filter(record => record.followUpRequired === "yes" && record.followUpStatus !== "completed").length;
             visitorFollowUpsCompleted += records.filter(record => record.followUpRequired === "yes" && record.followUpStatus === "completed").length;
@@ -1113,6 +1140,9 @@ async function buildReportControls() {
         ? (fromDate.value || "Beginning") + " to " + (toDate.value || "Today")
         : "All available dates";
       const stats = [
+        ["Members counted in selected period", String(membersCounted)],
+        ["Officer appointments counted", String(appointmentsCounted)],
+        ["Recorded membership status changes", String(statusChangesCounted)],
         ["Records counted", String(total)],
         ["Records marked draft", String(drafts)],
         ["Reporting period", period],
@@ -1172,6 +1202,17 @@ async function buildReportControls() {
         }
         output.append(section);
       }
+      output.append(element("h3", "subheading", "Membership & officer overview"));
+      output.append(element("p", "muted", "These figures count active, non-archived records created within the selected reporting period. Status distribution reflects the current status value on those member records, not a reconstruction of historical status at the start or end of the period."));
+      appendBreakdown("Members by current recorded status", memberStatuses);
+      appendBreakdown("Officer appointments by position", appointmentPositions);
+      appendBreakdown("Officer appointments by recorded status", appointmentStatuses);
+      appendBreakdown("Membership status transitions recorded", statusTransitions);
+      appendBreakdown("Membership status changes by reason", statusChangeReasons, {
+        initial_registration: "Initial registration", temporary_suspension: "Temporary suspension",
+        voluntary_withdrawal: "Voluntary withdrawal", administrative_inactivation: "Administrative inactivation",
+        deceased: "Deceased", reinstatement: "Reinstatement", pending_review: "Pending review", other: "Other"
+      });
       output.append(element("h3", "subheading", "Visitor, stakeholder & engagement overview"));
       appendBreakdown("Visitor records by category", visitorCategories);
       appendBreakdown("Stakeholder directory by type", stakeholderTypes);
@@ -1201,7 +1242,7 @@ async function buildReportControls() {
       linkageSection.append(element("p", "muted", "Engagements with a commitments field recorded: " + engagementsWithCommitments + ". This counts entries containing text; it does not verify that a commitment was authorised, accepted or fulfilled."));
       output.append(linkageSection);
       output.append(element("p", "report-footnote", "Generated " + new Date().toLocaleString() + ". Date filters use each record's creation date; latest update is shown for matching records and may have occurred after the selected creation period. This report reflects local browser data only; it is not a signed, approved or independently verified VDC report."));
-      output.append(element("p", "report-footnote", "Excluded from report content: all financial registers, record names and personal details, correspondence summaries, document contents, visitor contact details, privacy-classification values and confidential narrative fields. The report still counts records in classified registers; classification labels do not remove them from aggregate totals. Records in other browser profiles or devices are not included."));
+      output.append(element("p", "report-footnote", "Excluded from report content: all financial registers, member and officer names, membership numbers, contact details, correspondence summaries, document contents, visitor contact details, privacy-classification values and confidential narrative fields. The report still counts records in classified registers; classification labels do not remove them from aggregate totals. Records in other browser profiles or devices are not included."));
     } catch (error) {
       output.replaceChildren(element("p", "error-text", "Report could not be generated: " + error.message));
     } finally {
