@@ -63,7 +63,7 @@ function classifyOperationMessage(message) {
   if (!value) return;
   if (/\b(cancelled|canceled|not saved|no change was made|preview again)\b/i.test(value)) {
     setOperationStatus("cancelled", "Action cancelled", value);
-  } else if (/\b(error|failed|failure|could not|couldn't|not completed|did not complete|blocked|unsupported|invalid|mismatch|stopped|unavailable)\b/i.test(value)) {
+  } else if (/\b(error|failed|failure|could not|couldn't|not completed|did not complete|blocked|unsupported|invalid|mismatch|stopped|unavailable|required|already recorded|distinct label|too large|at least|not found|missing)\b/i.test(value)) {
     setOperationStatus("failed", "Action failed", value);
   } else if (/\b(validating|saving|encrypting|decrypting|restoring|reviewing|loading|checking|generating|preparing|building|verifying)\b/i.test(value)) {
     setOperationStatus("in-progress", "Action in progress", value);
