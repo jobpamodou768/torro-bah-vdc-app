@@ -1,7 +1,7 @@
 const moduleInfo = {
   dashboard: ["Overview", "The local record foundation is available for preview. Do not enter real or sensitive VDC information until the security and recovery release gates are passed."],
   members: ["Members & Officers", "Preview register for member details. Real personal information must not be entered until authentication, access controls and encryption are complete.", "members"],
-  memberStatusHistory: ["Membership Status History", "Keep a separate dated record of every membership status transition, linked to the member record. Entries are local drafts and do not prove a formal VDC decision.", "memberStatusHistory"],
+  memberStatusHistory: ["Membership Status History", "Read-only history of membership transitions. New entries are created only when the Membership Lifecycle workflow updates a member's current status.", "memberStatusHistory"],
   memberLifecycle: ["Membership Lifecycle", "Record reinstatement, withdrawal, suspension, administrative inactivation and deceased status changes through one linked, traceable workflow. Historical member records are retained."],
   memberCorrectionReviews: ["Membership Correction & Verification", "Track membership discrepancies, proposed corrections, evidence checks and references to separately recorded VDC decisions. This register records the process; it does not change member records or itself grant approval.", "memberCorrectionReviews"],
   handovers: ["Handover & Transition", "Record outgoing and incoming officers, registers and documents transferred, assets and keys, finance record references, pending projects, unresolved matters, acknowledgements, witnesses and follow-up. This is a local draft record only; it is not a verified signature or formal approval.", "handovers"],
@@ -652,7 +652,7 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
       historyDetails.append(historyList);
       card.append(historyDetails);
 
-      if (record.status === "draft" && storeName !== "recordCorrections") {
+      if (record.status === "draft" && storeName !== "recordCorrections" && storeName !== "memberStatusHistory") {
         const editDetails = element("details", "record-history");
         editDetails.append(element("summary", "", "Edit this local draft"));
         editDetails.append(element("p", "muted", "Only local draft records can be edited. Each saved edit is recorded in the local change history. This is not a verified identity or approval trail."));
@@ -1738,6 +1738,13 @@ async function showModule(key, focusRecordId = "") {
 
   if (key === "memberLifecycle") {
     formHost.append(await buildMembershipLifecycleControls());
+    return;
+  }
+
+  if (key === "memberStatusHistory") {
+    formHost.append(element("p","info-strip","This is a read-only register. New history entries are created together with the current member status through Membership Lifecycle. Existing entries are retained and cannot be edited or archived."));
+    const historySchema = TBValidation.getSchema("memberStatusHistory");
+    await renderRecords("memberStatusHistory", historySchema);
     return;
   }
 
