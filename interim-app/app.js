@@ -436,6 +436,7 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
     for (const record of records) {
       const card = element("article", "record-card");
       card.dataset.recordId = record.id;
+      if (record.id === focusRecordId) card.classList.add("focused-record");
       const firstField = Object.entries(schema.fields).find(([key]) => record[key] !== undefined && record[key] !== "");
       card.append(element("strong", "", firstField ? String(record[firstField[0]]) : "Saved record"));
       const secondField = Object.entries(schema.fields).find(([key]) => key !== (firstField && firstField[0]) && record[key] !== undefined && record[key] !== "");
@@ -862,6 +863,7 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
         card.append(printButton);
       }
       listHost.append(card);
+      if (record.id === focusRecordId) card.scrollIntoView({ behavior: "smooth", block: "center" });
     }
     if (archivedOnly.length) {
       const archiveSection = element("section", "archive-section");
@@ -1439,7 +1441,7 @@ async function showModule(key, focusRecordId = "") {
     }
   });
   formHost.append(form);
-  await renderRecords(storeName, schema);
+  await renderRecords(storeName, schema, focusRecordId);
 }
 
 grid.addEventListener("click", (event) => {
