@@ -367,25 +367,45 @@ function appendFollowUpReview(card, storeName, record) {
   let date = "";
   let responsible = "";
   let label = "";
+  let status = "";
+  let completedDate = "";
+  let completedBy = "";
+  let completionNote = "";
   if (storeName === "visitors" || storeName === "engagements") {
     if (record.followUpRequired !== "yes") return;
     date = record.followUpDate || "";
     responsible = storeName === "visitors" ? record.followUpResponsible || "" : record.responsibleOfficer || "";
     label = storeName === "visitors" ? "Visitor follow-up" : "Engagement follow-up";
+    status = record.followUpStatus || "pending";
+    completedDate = record.followUpCompletedDate || "";
+    completedBy = record.followUpCompletedBy || "";
+    completionNote = record.followUpCompletionNote || "";
   } else if (storeName === "stakeholders" && record.nextFollowUpDate) {
     date = record.nextFollowUpDate;
     responsible = record.responsibleOfficer || "";
     label = "Stakeholder review";
+    status = record.nextFollowUpStatus || "pending";
+    completedDate = record.nextFollowUpCompletedDate || "";
+    completedBy = record.nextFollowUpCompletedBy || "";
+    completionNote = record.nextFollowUpCompletionNote || "";
   } else {
+    return;
+  }
+  if (status === "completed") {
+    card.append(element("p", "info-strip", label + " · RECORDED COMPLETED" +
+      (completedDate ? " · Completed: " + completedDate : "") +
+      (completedBy ? " · Recorded by: " + completedBy : "")));
+    if (completionNote) card.append(element("p", "muted", "Completion note: " + completionNote));
+    card.append(element("small", "record-meta", "Completion is a locally recorded status, not independent verification or proof of the underlying action."));
     return;
   }
   const today = new Date();
   const todayKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
-  const state = date < todayKey ? "OVERDUE" : date === todayKey ? "DUE TODAY" : "SCHEDULED";
-  const detail = label + " · " + state + " · Due: " + (date || "date not recorded") +
+  const state = date && date < todayKey ? "OVERDUE" : date === todayKey ? "DUE TODAY" : "SCHEDULED";
+  const detail = label + " · PENDING — " + state + " · Due: " + (date || "date not recorded") +
     (responsible ? " · Responsible: " + responsible : " · Responsible officer not recorded");
   card.append(element("p", state === "OVERDUE" ? "warning-strip" : "info-strip", detail));
-  card.append(element("small", "record-meta", "Follow-up status is calculated from the recorded date. It does not confirm that the follow-up was completed or independently reviewed."));
+  card.append(element("small", "record-meta", "No completion has been recorded. Date-based status does not confirm that the action has been attempted or completed."));
 }
 
 async function renderRecords(storeName, schema) {
