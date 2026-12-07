@@ -166,11 +166,40 @@
       preparedBy: text("Prepared by", 160, true), reviewedBy: text("Reviewed by", 160)
     }},
     assets: { title: "Assets & property", referencePrefix: "AST", fields: {
-      assetName: text("Asset name", 180, true), assetCategory: choice("Category", ["land","building","equipment","furniture","vehicle","water_system","other"], true),
+      assetName: text("Asset name", 180, true), assetCategory: choice("Category", ["land","building","equipment","furniture","vehicle","water_system","agricultural_asset","commercial_asset","other"], true),
+      assetOwnership: choice("Ownership", ["vdc_owned","community_owned","government_owned","leased","donated","privately_owned_for_community_use","other"]),
+      ownershipEvidence: text("Ownership / acquisition document reference", 120),
       acquiredOn: date("Date acquired"), acquisitionValue: money("Acquisition value"),
       location: text("Location", 180), custodian: text("Custodian", 160),
+      operatingResponsible: text("Officer / person responsible for operation", 160),
       condition: choice("Condition", ["excellent","good","fair","poor","unserviceable"]),
-      assetStatus: choice("Status", ["in_use","in_storage","under_repair","disposed","missing"])
+      assetStatus: choice("Status", ["in_use","in_storage","under_repair","disposed","missing"]),
+      incomeGenerating: choice("Income-generating potential / use", ["yes","no","potential","under_assessment"]),
+      productiveUse: text("Current productive or commercial use", 500),
+      incomeUseApprovalRef: text("VDC resolution / authorisation reference", 100),
+      usageRestrictions: text("Restrictions or community-use conditions", 500),
+      insuranceOrPermitRef: text("Insurance / permit reference (if applicable)", 120),
+      nextInspectionDate: date("Next inspection date")
+    }},
+    incomeActivities: { title: "Income-generating activities", referencePrefix: "IGA", fields: {
+      activityName: text("Activity / enterprise name", 180, true),
+      linkedAssetId: text("Related asset record ID (optional)", 80),
+      activityType: choice("Activity type", ["rental_or_leasing","market_or_stall_fees","agriculture_or_gardening","livestock","water_supply_service","transport_service","equipment_hire","building_or_facility_use","production_or_processing","community_shop","other"], true),
+      activityDescription: text("Description of activity and services", 1200, true),
+      operatingLocation: text("Operating location", 180),
+      ownershipArrangement: choice("Ownership / benefit arrangement", ["vdc_operated","community_group_operated","contracted_operator","leased_to_operator","joint_venture","other"]),
+      operatorNameOrGroup: text("Operator name / group", 180),
+      operatorAgreementRef: text("Agreement / contract reference", 120),
+      approvedByResolutionRef: text("VDC approval / resolution reference", 120),
+      startDate: date("Start date"), reviewDate: date("Next review date"),
+      activityStatus: choice("Status", ["proposed","approved_not_started","active","temporarily_suspended","closed"]),
+      beneficiaries: text("Intended community beneficiaries", 500),
+      communityBenefitPurpose: text("How the activity is intended to benefit the village", 800),
+      operatingRisks: text("Operational risks / safeguards", 800),
+      incomeRecordReference: text("Reference to separately controlled finance records", 120),
+      expenditureRecordReference: text("Reference to separately controlled finance records", 120),
+      performanceNotes: text("Non-financial performance notes", 1200),
+      responsibleOfficer: text("VDC officer responsible for oversight", 160)
     }},
     assetMovements: { title: "Asset movements", referencePrefix: "MOV", fields: {
       assetId: text("Asset record ID", 80, true), movementDate: date("Movement date", true),
@@ -265,6 +294,7 @@
       projects: [["startDate", "targetEndDate", "Target end date"]],
       cashbookPeriods: [["periodStart", "periodEnd", "Period end"]],
       assetMaintenance: [["maintenanceDate", "nextDueDate", "Next due date"]],
+      incomeActivities: [["startDate", "reviewDate", "Next review date"]],
       visitors: [["visitDate", "followUpDate", "Follow-up date"]],
       engagements: [["engagementDate", "followUpDate", "Follow-up date"]]
     };
