@@ -59,7 +59,13 @@
     assetMovements: { assetId: "assets" },
     assetMaintenance: { assetId: "assets" },
     incomeActivities: { linkedAssetId: "assets" },
-    engagements: { stakeholderId: "stakeholders" }
+    engagements: {
+      stakeholderId: "stakeholders",
+      linkedProjectId: "projects",
+      correspondenceRecordId: "correspondence",
+      visitorRecordId: "visitors",
+      documentRecordId: "documents"
+    }
   });
   async function validateEvidenceLink(record) {
     if (!EVIDENCE_TARGET_STORES.has(record.targetStore)) {
@@ -147,7 +153,9 @@
       projects: new Set(stores.projects.map(record => record.id)),
       activities: new Set(stores.activities.map(record => record.id)),
       assets: new Set(stores.assets.map(record => record.id)),
-      stakeholders: new Set(stores.stakeholders.map(record => record.id))
+      stakeholders: new Set(stores.stakeholders.map(record => record.id)),
+      correspondence: new Set(stores.correspondence.map(record => record.id)),
+      visitors: new Set(stores.visitors.map(record => record.id))
     };
     for (const proposal of stores.recordCorrections) {
       const targetStore = proposal.targetStore;
