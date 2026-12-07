@@ -95,21 +95,26 @@ const operationObserver = new MutationObserver(mutations => {
       ? elementTarget.closest(".form-feedback,.error-text") : null;
     if (feedbackNode) changedFeedback.add(feedbackNode);
     if (listHost && (target === listHost || listHost.contains(target))) listChanged = true;
-    const reportHost = document.querySelector(".report-output");
-    if (reportHost && (target === reportHost || reportHost.contains(target))) reportChanged = true;
+    const reportHosts = Array.from(document.querySelectorAll(".report-output"));
+    if (reportHosts.some(host => target === host || host.contains(target))) reportChanged = true;
     for (const added of Array.from(mutation.addedNodes || [])) {
       if (added.nodeType !== 1) continue;
-      const reportHost = document.querySelector(".report-output");
-      if (reportHost && (added === reportHost || reportHost.contains(added) || (added.contains && added.contains(reportHost)))) reportChanged = true;
+      const reportHosts = Array.from(document.querySelectorAll(".report-output"));
+      if (reportHosts.some(host => added === host || host.contains(added) || (added.contains && added.contains(host)))) reportChanged = true;
       if (added.matches && added.matches(".form-feedback,.error-text")) changedFeedback.add(added);
       if (added.querySelectorAll) added.querySelectorAll(".form-feedback,.error-text").forEach(node => changedFeedback.add(node));
     }
   }
   for (const node of changedFeedback) classifyOperationMessage(node.textContent || "");
-  const reportHost = document.querySelector(".report-output");
-  if (reportChanged && reportHost && operationStatus && operationStatus.dataset.state === "in-progress" &&
-      !reportHost.querySelector(".error-text") &&
-      (reportHost.querySelector(".report-group") || reportHost.querySelector(".report-summary") || reportHost.querySelector(".report-footnote"))) {
+  const reportHosts = Array.from(document.querySelectorAll(".report-output"));
+  const reportText = reportHosts.map(host => host.textContent || "").join(" ");
+  const reportHasError = reportHosts.some(host => host.querySelector(".error-text"));
+  const reportHasResult = reportHosts.some(host =>
+    host.querySelector(".report-group,.report-summary,.report-footnote") ||
+    /action\\(s\\) shown|read-only consistency review|checked \\d+ visitor|no follow-up actions match/i.test(host.textContent || "")
+  );
+  if (reportChanged && reportHosts.length && operationStatus && operationStatus.dataset.state === "in-progress" &&
+      !reportHasError && reportHasResult) {
     setOperationStatus("completed", "Report or review completed",
       "The requested summary or review has been generated. Check the results displayed in this section.");
   }
@@ -134,6 +139,25 @@ const nativeAlert = window.alert.bind(window);
 window.alert = message => {
   setOperationStatus("failed", "Action needs attention", String(message || "The app reported a problem."));
   return nativeAlert(message);
+};
+const nativeOpen = window.open.bind(window);
+window.open = (...args) => {
+  const opened = nativeOpen(...args);
+  const heading = operationStatus && operationStatus.querySelector("[data-operation-heading]");
+  if (heading && /\\bprint\\b/i.test(heading.textContent || "")) {
+    if (opened) setOperationStatus("completed", "Print view opened",
+      "The print view is ready. Complete or cancel printing/saving in Android's print interface; the app cannot verify the final output.");
+    else setOperationStatus("failed", "Print view could not open",
+      "The browser blocked the print window. Allow pop-ups for this app and try again.");
+  }
+  return opened;
+};
+const nativePrint = window.print.bind(window);
+window.print = () => {
+  setOperationStatus("in-progress", "Print dialog opened", "Choose a printer or Save as PDF. The app cannot verify the final printed or saved file.");
+  nativePrint();
+  setOperationStatus("completed", "Print dialog closed",
+    "The print interface has closed. Please check that your document was printed or saved where you intended; the app cannot verify the final output.");
 };
 
 
