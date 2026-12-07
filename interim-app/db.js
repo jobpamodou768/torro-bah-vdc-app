@@ -190,7 +190,7 @@
         request.onupgradeneeded = (event) => {
           const db = request.result;
           const upgradeTx = request.transaction;
-          // Version 4 remains additive: retain all existing stores and records, create
+          // Version 5 remains additive: retain all existing stores and records, create
           // missing registers, and repair missing non-unique lookup indexes.
           for (const name of STORES) {
             const store = db.objectStoreNames.contains(name)
