@@ -95,6 +95,33 @@ The application has a public membership-card verification page, so anonymous exe
 
 No revocations or grants have been applied to the hosted project.
 
+
+### 4.1 Exact ACL and trigger attachment recheck
+
+A subsequent catalog query confirmed 12 SECURITY DEFINER functions with anonymous EXECUTE in the active Preview project. All are owned by `postgres` and have an empty `search_path` setting.
+
+The ACL shapes are not all identical:
+
+- Five trigger-bound functions have an explicit `PUBLIC` EXECUTE entry as well as `anon` and `authenticated` entries.
+- Six authenticated-context helper/RPC functions have `anon` and `authenticated` EXECUTE entries but no explicit `PUBLIC` entry in their ACL.
+- `verify_vdc_membership_card(text)` has `anon` and `authenticated` EXECUTE entries for the public QR-verification flow.
+
+The five trigger-bound functions and their observed attachments are:
+
+| Function | Observed trigger |
+|---|---|
+| `log_vdc_officer_report_event()` | `vdc_officer_reports.trg_log_vdc_officer_report_event` |
+| `notify_members_when_officer_vacancy_filled()` | `vdc_officer_appointments.notify_members_when_officer_vacancy_filled` |
+| `prevent_duplicate_vdc_officer_report()` | `vdc_officer_reports.trg_prevent_duplicate_vdc_officer_report` |
+| `record_member_status_history()` | `members.members_record_status_history` |
+| `validate_officer_appointment_vacancy_link()` | `vdc_officer_appointments.validate_officer_appointment_vacancy_link` |
+
+The three report RPCs `submit_vdc_officer_report(uuid)`, `resubmit_vdc_officer_report(uuid)` and `review_vdc_officer_report(uuid,text,text)` are called by the active preview client. The `can_view_pending_user_account(uuid)` helper is referenced by the `user_accounts` SELECT policy, and `is_approved_vdc_member(uuid)` is referenced by the `vdc_documents` SELECT policy. The separate private-schema approved-member helper is referenced by vacancy/application policies. Do not remove authenticated EXECUTE from a helper used by an RLS policy without replacing the access path and testing it.
+
+The current `verify_vdc_membership_card(text)` function returns card serial, VDC name, member full name, membership number, membership status, verification status and issue timestamp. The `membership_card_issues.verification_token` column is a UUID with `gen_random_uuid()` as its default, which provides a non-sequential token. This supports an unguessable-token design, but does not by itself establish rate limiting or justify every returned field. The separate authenticated card-detail RPC is permission-gated and returns additional private card details; keep that distinct from anonymous verification.
+
+**Remediation implication:** do not issue a blanket `REVOKE EXECUTE ON ALL FUNCTIONS` or revoke authenticated access from all six helper/RPC functions. Draft a signature-by-signature allowlist: remove API-role execution from the five trigger functions; remove anonymous execution from the six helper/RPC functions while preserving authenticated access only where direct RPC or RLS evaluation requires it; and retain anonymous execution for card verification only after privacy and abuse controls are accepted. Test trigger firing and every affected RLS policy in an isolated clone before any hosted change.
+
 ## 5. Other advisor findings
 
 The current Preview advisor also reports:
