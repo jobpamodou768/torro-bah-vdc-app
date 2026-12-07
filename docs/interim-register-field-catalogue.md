@@ -53,6 +53,15 @@ This catalogue describes the first-pass data-entry fields for the local-only Tor
 - Selected registers now run a field-based possible-duplicate comparison before saving. A warning allows the operator to review matches; it does not guarantee duplicate detection and does not compare uploaded file contents.
 - The preview does not provide a deletion or archival workflow. Records are not automatically deleted or hidden. A proper archive feature requires an append-only archive/restore history and corresponding backup/restore validation; it should not be simulated by deleting records or changing the original record reference.
 
+## Archiving and restoration
+
+- Archive is available only for local draft records in eligible non-financial registers. It does not delete the original record or change its ID, register reference, creation date, or linked-record references.
+- Archived records are hidden from the normal active register list and can be viewed in the Archived records section and restored.
+- Archive and restore actions are written to the local audit history with timestamps and the original record reference.
+- Archived records must be restored before they can be edited. Submitted or approved records, finance registers, correction proposals and evidence-reference records are excluded from this preview archive workflow.
+- Backup export includes archived records and their archive metadata. Backup restore validates archive timestamps and the sequence of archive/restore events before restoring.
+- This is a local browser feature, not secure retention, tamper-proof audit, access control, or off-device backup. Export and safely store a backup separately. Do not use this preview for real confidential or financial records.
+
 ## Reports
 
 - Reports provide aggregate counts by register, draft counts, reporting period and latest update time.
