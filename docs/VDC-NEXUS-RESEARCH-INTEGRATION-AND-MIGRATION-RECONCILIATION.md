@@ -59,21 +59,21 @@ PR #14 does not add or change root application migrations. Its research SQL rema
 
 A second comparison found 13 Preview ledger entries whose recorded names match the semantic names of the 13 checked-in root migration files. This is a **candidate filename/name correspondence only**, not proof of SQL identity:
 
-| Preview applied version | Preview ledger name | Candidate checked-in file |
-|---|---|---|
-| `20261202120848` | `officer_reporting_foundation` | `supabase/migrations/202612020001_officer_reporting_foundation.sql` |
-| `20261202121220` | `officer_reporting_workflow_separation` | `supabase/migrations/202612020002_officer_reporting_workflow_separation.sql` |
-| `20261202121339` | `officer_reporting_version_snapshots` | `supabase/migrations/202612020003_officer_reporting_version_snapshots.sql` |
-| `20261202135210` | `officer_report_duplicate_guard` | `supabase/migrations/202612020002_officer_report_duplicate_guard.sql` |
-| `20261202143509` | `require_resubmission_before_review` | `supabase/migrations/202612020003_require_resubmission_before_review.sql` |
-| `20261202160137` | `shared_officer_toolkit_records_foundation` | `supabase/migrations/202612020004_shared_officer_toolkit_records_foundation.sql` |
-| `20261202160243` | `shared_officer_records_active_account_read_policy` | `supabase/migrations/202612020005_shared_officer_records_active_account_read_policy.sql` |
-| `20261202161602` | `secretary_general_read_only_finance_visibility` | `supabase/migrations/202612020006_secretary_general_read_only_finance_visibility.sql` |
-| `20261202165155` | `officer_vacancies_and_member_applications` | `supabase/migrations/20261202170000_officer_vacancies_and_member_applications.sql` |
-| `20261202165602` | `secure_officer_vacancy_workflow` | `supabase/migrations/20261202173000_secure_officer_vacancy_workflow.sql` |
-| `20261203011914` | `approved_member_vacancy_access_and_notifications` | `supabase/migrations/20261203120000_approved_member_vacancy_access_and_notifications.sql` |
-| `20261203154854` | `document_view_only_chairperson` | `supabase/migrations/20261203160000_document_view_only_chairperson.sql` |
-| `20261203160539` | `member_governance_document_access` | `supabase/migrations/20261203180000_member_governance_document_access.sql` |
+| Preview applied version | Preview ledger name | Candidate checked-in file | Main-branch blob SHA |
+|---|---|---|---|
+| `20261202120848` | `officer_reporting_foundation` | `supabase/migrations/202612020001_officer_reporting_foundation.sql` `18516b8ef79e7bcab411afe4a5c1f010d08d2073 ` |
+| `20261202121220` | `officer_reporting_workflow_separation` | `supabase/migrations/202612020002_officer_reporting_workflow_separation.sql` `7a48fd451140f90193fef4623f5ad20a86bb0ed6 ` |
+| `20261202121339` | `officer_reporting_version_snapshots` | `supabase/migrations/202612020003_officer_reporting_version_snapshots.sql` `c722a0b2dc7928efbf47758844de3103eebcbca5 ` |
+| `20261202135210` | `officer_report_duplicate_guard` | `supabase/migrations/202612020002_officer_report_duplicate_guard.sql` `f675bf7570f46bc3b39e971c41f97064d9ad959f ` |
+| `20261202143509` | `require_resubmission_before_review` | `supabase/migrations/202612020003_require_resubmission_before_review.sql` `1fe25d1ac9d89eb3c43302db5361c4d58240bd23 ` |
+| `20261202160137` | `shared_officer_toolkit_records_foundation` | `supabase/migrations/202612020004_shared_officer_toolkit_records_foundation.sql` `4ddb9baf5e14bddb6d95e508ba57ac474d401e30 ` |
+| `20261202160243` | `shared_officer_records_active_account_read_policy` | `supabase/migrations/202612020005_shared_officer_records_active_account_read_policy.sql` `a996bb6566f5e3e73d65194a14478af5ee5cedd7 ` |
+| `20261202161602` | `secretary_general_read_only_finance_visibility` | `supabase/migrations/202612020006_secretary_general_read_only_finance_visibility.sql` `559103cfd078230e96e9291d6a846708cb1532f6 ` |
+| `20261202165155` | `officer_vacancies_and_member_applications` | `supabase/migrations/20261202170000_officer_vacancies_and_member_applications.sql` `5f308d94836cd56f7320110b99866c5f524e3788 ` |
+| `20261202165602` | `secure_officer_vacancy_workflow` | `supabase/migrations/20261202173000_secure_officer_vacancy_workflow.sql` `ddc7193e14f15cb014ef0425d6edb3638123293e ` |
+| `20261203011914` | `approved_member_vacancy_access_and_notifications` | `supabase/migrations/20261203120000_approved_member_vacancy_access_and_notifications.sql` `858e95338dcb089846e5a5c15ebf7304ae502da5 ` |
+| `20261203154854` | `document_view_only_chairperson` | `supabase/migrations/20261203160000_document_view_only_chairperson.sql` `2887f8b5ecf12eace923364d2e9e1d773e7a0521 ` |
+| `20261203160539` | `member_governance_document_access` | `supabase/migrations/20261203180000_member_governance_document_access.sql` `aa049d2e94f7a7fc74df9e7d5f5f56b423a2ccb6 ` |
 
 The Preview ledger therefore has **13 name-based candidate matches and 66 entries without a same-named file in the current root migration directory**. The generic project's 13 ledger entries have no same-named candidate among those 13 current root files. Some unmatched entries may have source on historical or feature branches, or may have been applied from another source; that must be established rather than assumed.
 
