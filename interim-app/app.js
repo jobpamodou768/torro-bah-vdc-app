@@ -42,7 +42,7 @@ function printSignatureBlock(entries, note) {
     (entry.name ? "<p class=\"signature-name\">Name: " + escapePrintText(entry.name) + "</p>" : "<p class=\"signature-name\">Name: __________________________________</p>") +
     "<p>Signature / thumbprint: ______________________________</p><p>Date: __________________</p></div>"
   ).join("");
-  return "<section class=\"signature-block\"><h2>Signatures &amp; acknowledgements</h2>" + rows +
+  return "<section class=\"signature-block\" style=\"margin-top:24px;break-inside:avoid;page-break-inside:avoid\"><h2 style=\"margin:0 0 12px\">Signatures &amp; acknowledgements</h2>" + rows +
     (note ? "<p class=\"signature-note\">" + escapePrintText(note) + "</p>" : "") + "</section>";
 }
 
