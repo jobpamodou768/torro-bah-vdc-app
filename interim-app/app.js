@@ -1287,7 +1287,7 @@ async function buildFollowUpRegister() {
           card.append(element("p",state==="OVERDUE"?"warning-strip":"info-strip",state));
         }
         card.append(element("small","record-meta","Source: "+action.store+" · "+action.reference+" · Local record ID: "+action.id));
-        const open=element("button","secondary-button","Open original register");
+        const open=element("button","secondary-button","Open exact source record");
         open.type="button";
         open.addEventListener("click",()=>showModule(action.store,action.id));
         card.append(open);
