@@ -540,6 +540,10 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
         const appointments = relatedAppointments
           .filter(item => item.memberId === record.id)
           .sort((left, right) => String(right.appointedOn || "").localeCompare(String(left.appointedOn || "")));
+        const activeAppointments = appointments.filter(item => !item.archivedAt && item.appointmentStatus === "active");
+        if (record.membershipStatus === "deceased" && activeAppointments.length) {
+          card.append(element("p","warning-strip","This member is recorded as deceased and has "+activeAppointments.length+" active officer appointment record(s). Review each appointment separately and record the appropriate formal end decision; the app has not ended them automatically."));
+        }
         const appointmentPanel = element("details", "record-history");
         appointmentPanel.append(element("summary", "", "Officer appointment history (" + appointments.length + ")"));
         appointmentPanel.append(element("p", "muted", "Appointment records are retained separately from the member record. Ending or archiving an appointment does not erase the member's history."));
@@ -1099,7 +1103,7 @@ async function buildMembershipLifecycleControls() {
       });
       feedback.textContent="Status changed to "+result.member.membershipStatus+". History entry "+result.history.reference+" saved with it.";
       const updated=await TBRecords.listRecords("members");eligible.splice(0,eligible.length,...updated.filter(m=>m.membershipStatus&&m.membershipStatus!=="deceased"));
-      memberSelect.value="";current.textContent="Select a member to see the current recorded status.";form.reset();
+      memberSelect.value="";current.textContent="Select a member to see the current recorded status.";form.reset();details.required=false;
     }catch(error){feedback.textContent=error.message;}
     finally{submit.disabled=false;}
   });
