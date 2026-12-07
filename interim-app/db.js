@@ -2,9 +2,9 @@
 (() => {
   "use strict";
   const DB_NAME = "torro-bah-interim-records";
-  const DB_VERSION = 7;
+  const DB_VERSION = 8;
   const STORES = [
-    "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
+    "members","memberStatusHistory","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
     "resolutions","actionItems","correspondence","documents","documentVersions","handovers",
     "projects","projectMilestones","activities","progressUpdates",
     "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
@@ -49,6 +49,7 @@
   const RECORD_LINKS = Object.freeze({
     documentVersions: { documentId: "documents" },
     officerAppointments: { memberId: "members" },
+    memberStatusHistory: { memberId: "members" },
     agendaItems: { meetingId: "meetings" },
     attendance: { meetingId: "meetings" },
     minutes: { meetingId: "meetings" },
@@ -198,8 +199,8 @@
         request.onupgradeneeded = (event) => {
           const db = request.result;
           const upgradeTx = request.transaction;
-          // Version 7 remains additive: retain all existing stores and records, create
-          // missing registers, and repair missing non-unique lookup indexes.
+          // Version 8 adds the linked membership-status history register. This is additive:
+          // retain existing stores and records, create missing registers, and repair indexes.
           for (const name of STORES) {
             const store = db.objectStoreNames.contains(name)
               ? upgradeTx.objectStore(name)
