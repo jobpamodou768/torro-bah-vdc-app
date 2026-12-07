@@ -1,4 +1,4 @@
-const CACHE_NAME = "torro-bah-interim-shell-v33";
+const CACHE_NAME = "torro-bah-interim-shell-v34";
 const APP_FILES = [
   "./",
   "./index.html",
