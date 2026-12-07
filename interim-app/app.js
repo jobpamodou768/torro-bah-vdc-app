@@ -183,19 +183,40 @@ window.open = (...args) => {
   const opened = nativeOpen(...args);
   const heading = operationStatus && operationStatus.querySelector("[data-operation-heading]");
   if (heading && /\bprint\b/i.test(heading.textContent || "")) {
-    if (opened) setOperationStatus("completed", "Print view opened",
-      "The print view is ready. Complete or cancel printing/saving in Android's print interface; the app cannot verify the final output.");
-    else setOperationStatus("failed", "Print view could not open",
+    if (opened) {
+      setOperationStatus("completed", "Print view opened",
+        "The print view is ready. The app will ask you to confirm whether printing or saving actually succeeded.");
+      try {
+        opened.addEventListener("afterprint", () => {
+          const didComplete = nativeConfirm("Did you successfully print or save the document? Choose OK for yes, or Cancel if you cancelled or it failed.");
+          if (didComplete) setOperationStatus("completed", "Print or PDF output confirmed",
+            "You confirmed that the document was printed or saved. Keep the output in your chosen location.");
+          else setOperationStatus("cancelled", "Print or PDF action cancelled",
+            "You reported that printing or saving was cancelled or did not succeed.");
+        }, { once:true });
+      } catch (_) {
+        setOperationStatus("completed", "Print view opened",
+          "The print view opened, but this browser cannot confirm the final print result. Check the saved or printed output yourself.");
+      }
+    } else setOperationStatus("failed", "Print view could not open",
       "The browser blocked the print window. Allow pop-ups for this app and try again.");
   }
   return opened;
 };
 const nativePrint = window.print.bind(window);
 window.print = () => {
-  setOperationStatus("in-progress", "Print dialog opened", "Choose a printer or Save as PDF. The app cannot verify the final printed or saved file.");
-  nativePrint();
-  setOperationStatus("completed", "Print dialog closed",
-    "The print interface has closed. Please check that your document was printed or saved where you intended; the app cannot verify the final output.");
+  setOperationStatus("in-progress", "Print dialog opened", "Choose a printer or Save as PDF. The app will ask you to confirm the result after the print interface closes.");
+  try {
+    nativePrint();
+    const didComplete = nativeConfirm("Did you successfully print or save the document? Choose OK for yes, or Cancel if you cancelled or it failed.");
+    if (didComplete) setOperationStatus("completed", "Print or PDF output confirmed",
+      "You confirmed that the document was printed or saved. Keep the output in your chosen location.");
+    else setOperationStatus("cancelled", "Print or PDF action cancelled",
+      "You reported that printing or saving was cancelled or did not succeed.");
+  } catch (error) {
+    setOperationStatus("failed", "Print action failed", error.message || "The print interface could not be opened.");
+    throw error;
+  }
 };
 
 
