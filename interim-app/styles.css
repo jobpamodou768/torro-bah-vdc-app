@@ -60,6 +60,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .info-strip{padding:11px;background:var(--soft);border:1px solid var(--line);border-radius:9px;font-size:13px}
 .record-card,.record-entry-form,.backup-section,.archive-section,.report-workspace{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:11px;background:#fff}
 .record-card{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.record-card.focused-record{border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(217,168,61,.16)}
 .record-meta{flex:1;min-width:180px}
 .record-meta strong{display:block;overflow-wrap:anywhere}
 .record-meta small{color:var(--muted)}
