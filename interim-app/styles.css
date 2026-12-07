@@ -1,10 +1,13 @@
 :root{
-  --green:#176b45;--green-dark:#104b34;--ink:#24332b;--muted:#68786e;
+  --green:#176b45;--green-dark:#0b3525;--ink:#24332b;--muted:#68786e;--gold:#d9a83d;
   --line:#dfe7e0;--paper:#fff;--bg:#f4f7f3;--soft:#edf4ee;--amber:#fff4dc;
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)
 }
 *{box-sizing:border-box}
-body{margin:0;min-width:320px;background:var(--bg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;min-width:320px;background:var(--bg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:url("./assets/torro-bah-vdc-icon.svg");background-repeat:no-repeat;background-position:center 58%;background-size:min(78vw,560px);opacity:.045}
+.brand-logo{width:62px;height:62px;flex:0 0 62px;object-fit:contain;border-radius:14px;border:1px solid #d9a83d;background:#0b3525;box-shadow:0 2px 9px #071e1640}
+.topbar{border-bottom:3px solid var(--gold)}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 .topbar{display:flex;align-items:center;gap:13px;padding:14px max(16px,calc((100vw - 1000px)/2));background:var(--green-dark);color:#fff;box-shadow:0 3px 12px #102c201c}
@@ -18,7 +21,7 @@ button{cursor:pointer}
 .notice{padding:13px 15px;margin:0 0 18px;background:#fff4dc;border:1px solid #e8d5a9;border-left:4px solid #b77b22;border-radius:10px;font-size:13px}
 .notice strong{display:block;margin-bottom:3px}
 .notice p{margin:0}
-.welcome{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px;margin:0 0 22px;background:linear-gradient(120deg,#e9f2eb,#fbfaf3);border:1px solid var(--line);border-radius:15px}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px;margin:0 0 22px;background:linear-gradient(120deg,#e4efe6ed,#fbf8e9ed);border-top:2px solid #d9a83d;border:1px solid var(--line);border-radius:15px}
 .welcome h2{margin:2px 0 7px;font-size:clamp(22px,4vw,30px);line-height:1.15}
 .welcome p{margin:0;color:var(--muted)}
 .status-pill{flex:0 0 auto;padding:6px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:11px;font-weight:750;color:var(--green-dark)}
@@ -28,13 +31,13 @@ button{cursor:pointer}
 .module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:22px}
 .module-card{display:flex;align-items:center;gap:11px;width:100%;min-width:0;padding:13px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:11px}
 .module-card:hover,.module-card:focus-visible{border-color:#86ad95;outline:2px solid #176b4522}
-.module-card.active{background:#edf4ee;border-color:#8eae98}
+.module-card.active{background:#edf4ee;border-color:#b58b35;box-shadow:inset 3px 0 0 #d9a83d}
 .module-card>span:nth-child(2){display:flex;flex:1;flex-direction:column;min-width:0}
 .module-card strong{font-size:13px}
 .module-card small{font-size:11px;color:var(--muted)}
 .module-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:var(--soft);color:var(--green-dark);font-size:19px;font-weight:800}
 .chevron{font-size:22px;color:#829188}
-.detail-panel{padding:19px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 18px #173d2a08}
+.detail-panel{padding:19px;background:#ffffffed;border:1px solid var(--line);border-top:2px solid #d9a83d;border-radius:15px;box-shadow:0 4px 18px #173d2a08}
 .detail-panel h2{margin:0 0 6px;font-size:23px}
 .detail-panel>p{color:var(--muted)}
 .progress-row{display:flex;justify-content:space-between;gap:10px;margin:18px 0 6px;font-size:12px}
@@ -78,7 +81,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 footer{text-align:center;padding:24px 10px;color:var(--muted);font-size:11px}
 footer p{margin:3px}
 @media(max-width:650px){
- .shell{padding:14px 11px 28px}.topbar{padding:12px}.welcome{align-items:flex-start;flex-direction:column;padding:16px}
+ .shell{padding:14px 11px 28px}.topbar{padding:12px}.brand-logo{width:54px;height:54px;flex-basis:54px}.welcome{align-items:flex-start;flex-direction:column;padding:16px}
  .section-heading{align-items:flex-start;flex-direction:column}.module-grid{grid-template-columns:1fr}
  .detail-panel{padding:14px}.report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
  .record-card{align-items:flex-start}.record-card button{width:100%}
