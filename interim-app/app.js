@@ -1,6 +1,7 @@
 const moduleInfo = {
   dashboard: ["Overview", "The local record foundation is available for preview. Do not enter real or sensitive VDC information until the security and recovery release gates are passed."],
-  members: ["Members & Officers", "Preview register for member details. Real personal information must not be entered until authentication, access controls and encryption are complete.", "members"],
+  members: ["Members", "Preview register for member details. Real personal information must not be entered until authentication, access controls and encryption are complete.", "members"],
+  officers: ["Officers", "Maintain officer appointments separately from the membership register, including position, appointment date, term details and appointment status. Each appointment remains linked to its member record.", "officerAppointments"],
   memberStatusHistory: ["Membership Status History", "Read-only history of membership transitions. New entries are created only when the Membership Lifecycle workflow updates a member's current status.", "memberStatusHistory"],
   memberLifecycle: ["Membership Lifecycle", "Record reinstatement, withdrawal, suspension, administrative inactivation and deceased status changes through one linked, traceable workflow. Historical member records are retained."],
   memberCorrectionReviews: ["Membership Correction & Verification", "Track membership discrepancies, proposed corrections, evidence checks and references to separately recorded VDC decisions. This register records the process; it does not change member records or itself grant approval.", "memberCorrectionReviews"],
