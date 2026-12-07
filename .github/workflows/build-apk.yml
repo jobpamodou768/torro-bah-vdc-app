@@ -39,12 +39,13 @@ jobs:
           }
           EOF
 
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 sharp
 
           mkdir -p www
           cp interim-app/index.html interim-app/styles.css interim-app/schemas.js interim-app/db.js interim-app/backup.js interim-app/app.js interim-app/manifest.webmanifest interim-app/sw.js www/
           mkdir -p www/assets
           cp assets/torro-bah-vdc-icon.svg www/assets/
+          node -e 'require("sharp")("assets/torro-bah-vdc-icon.svg").resize(1024,1024).png().toFile("icon-1024.png")'
 
           cat > capacitor.config.json <<'EOF'
           {
@@ -58,6 +59,18 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+          node --input-type=module <<'EOF'
+          import sharp from "sharp";
+          import fs from "node:fs";
+          const sizes = { "mipmap-mdpi":48, "mipmap-hdpi":72, "mipmap-xhdpi":96, "mipmap-xxhdpi":144, "mipmap-xxxhdpi":192 };
+          for (const [folder,size] of Object.entries(sizes)) {
+            const dir = `android/app/src/main/res/${folder}`;
+            fs.mkdirSync(dir,{recursive:true});
+            await sharp("assets/torro-bah-vdc-icon.svg").resize(size,size).png().toFile(`${dir}/ic_launcher.png`);
+            await sharp("assets/torro-bah-vdc-icon.svg").resize(size,size).png().toFile(`${dir}/ic_launcher_round.png`);
+          }
+          fs.rmSync("android/app/src/main/res/mipmap-anydpi-v26",{recursive:true,force:true});
+          EOF
 
       - name: Build APK
         run: |
