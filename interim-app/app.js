@@ -375,15 +375,27 @@ const REPORT_LABELS = {
 
 async function buildReportControls() {
   const wrap = element("div", "report-workspace");
-  wrap.append(element("p", "info-strip", "Aggregate report only. It displays register names, counts, draft counts and the latest update time; it does not display record fields, names, contact details, correspondence text, document contents, privacy classifications or finance records. Classification labels do not filter these aggregate counts. Counts are read from this browser profile and may be incomplete."));
+  wrap.append(element("p", "info-strip", "Aggregate report only. It displays register names, counts, draft counts and the latest update time; it does not display record fields, names, contact details, correspondence text, document contents, privacy classifications or finance records. Counts are read from this browser profile and may be incomplete."));
   const toolbar = element("div", "report-toolbar");
-  const refresh = element("button", "secondary-button", "Refresh report");
+  const fromLabel = element("label", "field-label", "Records created from");
+  const fromDate = element("input", "field-control");
+  fromDate.type = "date";
+  fromDate.setAttribute("aria-label", "Records created from date");
+  const toLabel = element("label", "field-label", "Records created to");
+  const toDate = element("input", "field-control");
+  toDate.type = "date";
+  toDate.setAttribute("aria-label", "Records created to date");
+  const refresh = element("button", "secondary-button", "Apply filters / Refresh");
   const print = element("button", "primary-button", "Print / Save as PDF");
-  toolbar.append(refresh, print);
+  toolbar.append(fromLabel, fromDate, toLabel, toDate, refresh, print);
   const summary = element("div", "report-summary");
   const output = element("div", "report-output");
   wrap.append(toolbar, summary, output);
   async function generate() {
+    if (fromDate.value && toDate.value && fromDate.value > toDate.value) {
+      output.replaceChildren(element("p", "error-text", "The start date cannot be later than the end date."));
+      return;
+    }
     refresh.disabled = true;
     output.replaceChildren(element("p", "muted", "Reading local registers…"));
     summary.replaceChildren();
@@ -395,7 +407,13 @@ async function buildReportControls() {
       for (const [group, stores] of REPORT_GROUPS) {
         const groupRows = [];
         for (const store of stores) {
-          const records = await TBRecords.listRecords(store);
+          const allRecords = await TBRecords.listRecords(store);
+          const records = allRecords.filter(record => {
+            const createdDate = String(record.createdAt || "").slice(0, 10);
+            if (fromDate.value && (!createdDate || createdDate < fromDate.value)) return false;
+            if (toDate.value && (!createdDate || createdDate > toDate.value)) return false;
+            return true;
+          });
           const draftCount = records.filter(record => record.status === "draft").length;
           const timestamps = records.map(record => Date.parse(record.updatedAt)).filter(Number.isFinite);
           const storeLatest = timestamps.length ? Math.max(...timestamps) : null;
@@ -406,11 +424,15 @@ async function buildReportControls() {
         }
         rows.push({ group, stores: groupRows });
       }
+      const period = fromDate.value || toDate.value
+        ? (fromDate.value || "Beginning") + " to " + (toDate.value || "Today")
+        : "All available dates";
       const stats = [
         ["Records counted", String(total)],
         ["Records marked draft", String(drafts)],
+        ["Reporting period", period],
         ["Finance registers", "Excluded / locked"],
-        ["Last record update", latest ? new Date(latest).toLocaleString() : "No records"]
+        ["Latest update in period", latest ? new Date(latest).toLocaleString() : "No matching records"]
       ];
       for (const [label, value] of stats) {
         const card = element("div", "report-stat");
@@ -424,7 +446,7 @@ async function buildReportControls() {
         const table = element("table", "report-table");
         const thead = element("thead");
         const header = element("tr");
-        for (const label of ["Register", "Records", "Drafts"]) header.append(element("th", "", label));
+        for (const label of ["Register", "Records created in period", "Drafts"]) header.append(element("th", "", label));
         thead.append(header);
         const tbody = element("tbody");
         for (const row of group.stores) {
@@ -436,7 +458,7 @@ async function buildReportControls() {
         section.append(table);
         output.append(section);
       }
-      output.append(element("p", "report-footnote", "Generated " + new Date().toLocaleString() + ". This report reflects local browser data only; it is not a signed, approved or independently verified VDC report. Draft counts use the app's internal record status. Module-specific fields such as meeting or project status are not treated as approval."));
+      output.append(element("p", "report-footnote", "Generated " + new Date().toLocaleString() + ". Date filters use each record's creation date; latest update is shown for matching records and may have occurred after the selected creation period. This report reflects local browser data only; it is not a signed, approved or independently verified VDC report."));
       output.append(element("p", "report-footnote", "Excluded from report content: all financial registers, record names and personal details, correspondence summaries, document contents, visitor contact details, privacy-classification values and confidential narrative fields. The report still counts records in classified registers; classification labels do not remove them from aggregate totals. Records in other browser profiles or devices are not included."));
     } catch (error) {
       output.replaceChildren(element("p", "error-text", "Report could not be generated: " + error.message));
