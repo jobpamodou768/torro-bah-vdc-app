@@ -102,6 +102,8 @@ let currentUser = null;
 let currentMemberFullName = "";
 let currentVdcId = null;
 let currentRoleCodes = new Set();
+let authLifecycleGeneration = 0;
+let accountRevalidationInProgress = false;
 
 function loadRecords(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return []}}
 function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(localRecords));updateCounts()}
@@ -488,27 +490,29 @@ function renderSignedInIdentity() {
 }
 
 async function openUserAccount(user) {
+  const generation = authLifecycleGeneration;
   const { data: account, error } = await supabaseClient
     .from("user_accounts")
     .select("account_status")
     .eq("id", user.id)
     .maybeSingle();
 
+  if (generation !== authLifecycleGeneration) return;
   if (error) {
-    showLoginMessage("Could not verify your account. Please try again.");
-    $("#signOutBtn").hidden = false;
+    lockProtectedSession("Could not verify your account. Please sign in again.");
+    void supabaseClient.auth.signOut();
     return;
   }
 
   if (!account) {
-    showLoginMessage("No VDC account is linked to this login. Contact the administrator.");
-    $("#signOutBtn").hidden = false;
+    lockProtectedSession("No VDC account is linked to this login. Contact the administrator.");
+    void supabaseClient.auth.signOut();
     return;
   }
 
   if (account.account_status !== "active") {
-    showLoginMessage("Your account is awaiting approval or is not active. Please contact the VDC administrator.");
-    $("#signOutBtn").hidden = false;
+    lockProtectedSession("Your account is not active. Please contact the VDC administrator.");
+    void supabaseClient.auth.signOut();
     return;
   }
 
@@ -529,9 +533,18 @@ async function openUserAccount(user) {
       initializeUserContext(user),
       new Promise((_, reject) => setTimeout(() => reject(new Error("VDC membership lookup timed out. Please check your connection.")), 15000))
     ]);
+    if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
+    if (!currentVdcId) {
+      lockProtectedSession("Your approved VDC membership could not be verified. Please contact the administrator.");
+      void supabaseClient.auth.signOut();
+      return;
+    }
   } catch (error) {
-    if (opportunityStatus) opportunityStatus.textContent = "Officer opportunities stopped at membership identification: " + (error?.message || String(error));
+    if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
     console.error("VDC context initialisation failed", error);
+    lockProtectedSession("Your VDC membership could not be verified. Please sign in again or contact the administrator.");
+    void supabaseClient.auth.signOut();
+    return;
   }
   renderSignedInIdentity();
   populateRoles();
@@ -541,7 +554,9 @@ async function openUserAccount(user) {
       initializeOfficerOpportunities(),
       new Promise((_, reject) => setTimeout(() => reject(new Error("Officer opportunity loading timed out. Please check your connection.")), 15000))
     ]);
+    if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
   } catch (error) {
+    if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
     if (opportunityStatus) opportunityStatus.textContent = "Officer opportunities stopped during access/data loading: " + (error?.message || String(error));
     console.error("Officer opportunities initialisation failed", error);
   }
@@ -553,14 +568,21 @@ async function openUserAccount(user) {
       syncOfficerToolkitRecords(true),
       new Promise((_, reject) => setTimeout(() => reject(new Error("Officer toolkit sync timed out.")), 15000))
     ]);
+    if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
   } catch (error) {
+    if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
     console.error("Officer toolkit sync failed", error);
   }
   await initializeMembershipPanel();
+  if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
   await initializeApprovalPanel(user);
+  if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
   await initializeFinancePanel();
+  if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
   await initializeReportsPanel();
+  if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
   await initializeDocumentsPanel();
+  if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
 }
 
 async function initializeUserContext(user) {
@@ -582,6 +604,7 @@ async function initializeUserContext(user) {
     .eq("id", user.id)
     .maybeSingle();
 
+  if (currentUser?.id !== user.id) return;
   if (accountError || !ownAccount?.member_id) {
     const detail = accountError?.message || "No member_id was returned for this login.";
     const message = $("#financeMessage");
@@ -598,6 +621,7 @@ async function initializeUserContext(user) {
     .eq("id", ownAccount.member_id)
     .maybeSingle();
 
+  if (currentUser?.id !== user.id) return;
   if (memberError || !ownMember?.vdc_id) {
     const detail = memberError?.message || "The linked member record did not return a VDC ID.";
     const message = $("#financeMessage");
@@ -615,6 +639,7 @@ async function initializeUserContext(user) {
     "get_my_vdc_role_codes",
     { target_vdc_id: currentVdcId }
   );
+  if (currentUser?.id !== user.id) return;
   currentRoleCodes = new Set(
     !roleError && Array.isArray(roleRows)
       ? roleRows.map(row => row.role_code).filter(Boolean)
@@ -3672,18 +3697,109 @@ $("#confirmApplicantApproval").addEventListener("click", async () => {
 
 
 
+// Central protected-session lock. Local Officer Toolkit records remain in localStorage;
+// only in-memory copies and rendered protected views are cleared.
+function lockProtectedSession(message = "Your session has ended. Please sign in again.") {
+  authLifecycleGeneration++;
+  currentUser = null;
+  currentMemberFullName = "";
+  currentVdcId = null;
+  currentRoleCodes = new Set();
+  STORAGE_KEY = STORAGE_KEY_BASE;
+  records = [];
+  localRecords = [];
+  currentRecordId = null;
+  currentVdcMemberId = null;
+  currentOfficerVacancyId = null;
+  officerVacancies = [];
+  officerPositionApplications = [];
+  canManageOfficerVacancies = false;
+  canReviewOfficerApplications = false;
+  canViewMembership = false;
+  canManageMembership = false;
+  canApproveMembership = false;
+  canIssueMembershipCards = false;
+  selectedCardMemberId = null;
+  currentIssuedMembershipCard = null;
+  selectedCardIssueCount = 0;
+  membershipMembers = [];
+  membershipApplications = [];
+  membershipVerifications = [];
+  membershipRoles = [];
+  membershipAssignments = [];
+  membershipCustomPositions = [];
+  membershipAppointmentRequests = [];
+  selectedMembershipApplicationId = null;
+  selectedProfileMemberId = null;
+  canViewGroups = false;
+  canManageGroups = false;
+  canApproveGroupAppointments = false;
+  vdcGroups = [];
+  vdcGroupMemberships = [];
+  selectedVdcGroupId = null;
+  vdcCurrencyCatalog = [];
+  vdcEnabledCurrencies = [];
+  vdcMainCurrency = null;
+  mayManageVdcCurrencies = false;
+  mayAuditFinance = false;
+  mayViewFinances = false;
+  financeTransactionCache = new Map();
+  financeTransactionApprovalCache = new Map();
+  financeTransactionAccountLabels = new Map();
+  authenticatedUserId = "unavailable";
+  authLookupError = null;
+  pendingTransactionAction = null;
+  financeTransferRates = [];
+  reportCanView = false;
+  reportCanCreate = false;
+  reportCanSecretaryReview = false;
+  reportCanChairReview = false;
+  reportMemberId = null;
+  reportRows = [];
+  editingOfficerReportId = null;
+  editingOfficerReportStatus = "draft";
+  canRecordPreviewApprovalLimit = false;
+  pendingFinanceDecision = null;
+  financeRequestCache = new Map();
+  financeActorLabels = new Map();
+  financeSubmissionConfirmed = false;
+  pendingApplicantMap = new Map();
+  selectedApplicantAccountId = null;
+  documentsCanManage = false;
+  documentsCanView = false;
+  documentsCanViewAll = false;
+  vdcDocuments = [];
+  resetSignedInPhoto();
+  document.querySelectorAll("#appShell dialog[open]").forEach(dialog => {
+    try { dialog.close(); } catch {}
+  });
+  const recordsList = $("#recordsList");
+  if (recordsList) recordsList.replaceChildren();
+  const signedInName = $("#signedInName");
+  const signedInRoles = $("#signedInRoles");
+  if (signedInName) signedInName.textContent = "Not signed in";
+  if (signedInRoles) signedInRoles.textContent = "";
+  const recordCount = $("#recordCount");
+  const draftCount = $("#draftCount");
+  if (recordCount) recordCount.textContent = "0";
+  if (draftCount) draftCount.textContent = "0";
+  $("#appShell").hidden = true;
+  $("#loginScreen").hidden = false;
+  $("#resetPasswordScreen").hidden = true;
+  const standardLoginCard = $("#loginScreen > .login-card");
+  if (standardLoginCard) standardLoginCard.hidden = false;
+  $("#signOutBtn").hidden = true;
+  $("#loginForm").reset();
+  if (message) showLoginMessage(message);
+}
+
 $("#signOutBtn").addEventListener("click", async () => {
   const button=$("#signOutBtn");
   if(!beginAction(button,"Signing out…"))return;
   try{
     const { error } = await supabaseClient.auth.signOut();
     if(error)throw error;
-    records = [];
-    $("#appShell").hidden = true;
-    $("#loginScreen").hidden = false;
-    $("#signOutBtn").hidden = true;
-    $("#loginForm").reset();
-    showLoginMessage("You have signed out.");
+    lockProtectedSession("You have signed out.");
     finishAction(button,"success","Signed out successfully.");
   }catch(error){
     showLoginMessage("Sign out failed: "+(error?.message||"Please try again."));
@@ -3692,7 +3808,9 @@ $("#signOutBtn").addEventListener("click", async () => {
 });
 
 async function restoreLoginSession() {
+  const generation = authLifecycleGeneration;
   const { data, error } = await supabaseClient.auth.getSession();
+  if (generation !== authLifecycleGeneration) return;
 
   if (error) {
   showLoginMessage("Sign-in failed. Check your email and password.");
@@ -3703,12 +3821,55 @@ async function restoreLoginSession() {
     await openUserAccount(data.session.user);
   }
 }supabaseClient.auth.onAuthStateChange((event, session) => {
+  // Keep this callback synchronous: Supabase warns against awaiting Supabase
+  // operations from inside onAuthStateChange.
+  if (event === "SIGNED_OUT") {
+    lockProtectedSession("Your session has ended. Please sign in again.");
+    return;
+  }
   if (event === "PASSWORD_RECOVERY") {
-    $("#loginScreen").hidden = true;
+    lockProtectedSession("Set a new password to continue.");
+    $("#loginScreen").hidden = false;
     $("#appShell").hidden = true;
+    const standardLoginCard = $("#loginScreen > .login-card");
+    if (standardLoginCard) standardLoginCard.hidden = true;
     $("#resetPasswordScreen").hidden = false;
   }
 });
+
+// Re-check account status when a backgrounded app returns to the foreground.
+// A revoked VDC account is locked even if the Supabase access token has not expired.
+async function revalidateActiveAccount() {
+  if (!currentUser || accountRevalidationInProgress) return;
+  const user = currentUser;
+  const generation = authLifecycleGeneration;
+  accountRevalidationInProgress = true;
+  try {
+    const { data: account, error } = await supabaseClient
+      .from("user_accounts")
+      .select("account_status")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (generation !== authLifecycleGeneration || currentUser?.id !== user.id) return;
+    if (error || account?.account_status !== "active") {
+      lockProtectedSession(error
+        ? "Your account status could not be verified. Access has been locked; please sign in again."
+        : "Your VDC account is no longer active. Please contact the administrator.");
+      void supabaseClient.auth.signOut();
+    }
+  } catch {
+    if (generation === authLifecycleGeneration && currentUser?.id === user.id) {
+      lockProtectedSession("Your account status could not be verified. Access has been locked; please sign in again.");
+      void supabaseClient.auth.signOut();
+    }
+  } finally {
+    accountRevalidationInProgress = false;
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") void revalidateActiveAccount();
+});
+window.addEventListener("focus", () => void revalidateActiveAccount());
 
 const publicVerificationToken=new URLSearchParams(window.location.search).get("verify-card");
 if(publicVerificationToken){verifyPublicMembershipCard(publicVerificationToken);}else{restoreLoginSession();}
@@ -3767,6 +3928,8 @@ $("#resetPasswordForm").addEventListener("submit", async event => {
 
   $("#resetPasswordScreen").hidden = true;
   $("#loginScreen").hidden = false;
+  const standardLoginCard = $("#loginScreen > .login-card");
+  if (standardLoginCard) standardLoginCard.hidden = false;
 });
 
 
