@@ -257,12 +257,14 @@
   }
   async function getRecord(storeName, id) {
     requireStore(storeName);
+    if (FINANCE_STORES.has(storeName)) requireFinanceWorkflow();
     const db = await openDatabase();
     const tx = db.transaction(storeName, "readonly");
     return requestResult(tx.objectStore(storeName).get(id));
   }
   async function listRecords(storeName, options = {}) {
     requireStore(storeName);
+    if (FINANCE_STORES.has(storeName)) requireFinanceWorkflow();
     const db = await openDatabase();
     const tx = db.transaction(storeName, "readonly");
     const store = tx.objectStore(storeName);
