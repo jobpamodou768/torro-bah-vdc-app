@@ -1102,6 +1102,98 @@ async function buildMembershipSummaryControls() {
   return wrap;
 }
 
+async function buildMembershipReconciliationControls() {
+  const wrap = element("section", "report-workspace");
+  wrap.append(element("h3", "subheading", "Membership reconciliation review"));
+  wrap.append(element("p", "warning-strip", "This is a read-only quality check of active records on this device. It identifies possible duplicate membership numbers and incomplete entries; it does not change, merge, delete or certify any record. Review each finding against the VDC's authorised membership documents before making corrections."));
+  const output = element("div", "report-output");
+  const refresh = element("button", "secondary-button", "Run reconciliation again");
+  refresh.type = "button";
+  wrap.append(refresh, output);
+  function appendIssueSection(titleText, entries, emptyText) {
+    const section = element("section", "report-group");
+    section.append(element("h4", "", titleText));
+    if (!entries.length) {
+      section.append(element("p", "muted", emptyText));
+    } else {
+      for (const entry of entries) {
+        const card = element("article", "record-card");
+        card.append(element("strong", "", entry.title));
+        if (entry.detail) card.append(element("p", "muted", entry.detail));
+        if (entry.missing && entry.missing.length) {
+          card.append(element("p", "", "Missing: " + entry.missing.join(", ")));
+        }
+        section.append(card);
+      }
+    }
+    output.append(section);
+  }
+  async function run() {
+    output.replaceChildren(element("p", "muted", "Checking member records…"));
+    refresh.disabled = true;
+    try {
+      const members = await TBRecords.listRecords("members");
+      const byNumber = new Map();
+      const missingNumbers = [];
+      const incomplete = [];
+      for (const member of members) {
+        const number = String(member.membershipNumber || "").trim();
+        if (!number) {
+          missingNumbers.push(member);
+        } else {
+          const key = number.toLocaleUpperCase();
+          if (!byNumber.has(key)) byNumber.set(key, []);
+          byNumber.get(key).push(member);
+        }
+        const missing = [];
+        if (!String(member.fullName || "").trim()) missing.push("Full name");
+        if (!String(member.joinedOn || "").trim()) missing.push("Date joined");
+        if (!String(member.membershipStatus || "").trim()) missing.push("Membership status");
+        if (missing.length) incomplete.push({ member, missing });
+      }
+      const duplicates = [...byNumber.entries()].filter(([, group]) => group.length > 1);
+      output.replaceChildren();
+      const stats = element("div", "report-summary");
+      for (const [label, count] of [
+        ["Active member records checked", members.length],
+        ["Duplicate membership-number groups", duplicates.length],
+        ["Records missing membership numbers", missingNumbers.length],
+        ["Records missing core details", incomplete.length]
+      ]) {
+        const tile = element("div", "report-stat");
+        tile.append(element("span", "muted", label), element("strong", "", String(count)));
+        stats.append(tile);
+      }
+      output.append(stats);
+      const identify = member => {
+        const name = String(member.fullName || "Name not recorded");
+        const ref = String(member.reference || "No record reference");
+        return name + " · " + ref;
+      };
+      appendIssueSection("Possible duplicate membership numbers",
+        duplicates.map(([number, group]) => ({
+          title: "Membership number " + number + " appears on " + group.length + " records",
+          detail: group.map(identify).join(" | ")
+        })),
+        "No duplicate membership numbers were found among active records.");
+      appendIssueSection("Membership numbers not recorded",
+        missingNumbers.map(member => ({ title: identify(member), detail: "No membership number is recorded." })),
+        "Every active member record has a membership number recorded.");
+      appendIssueSection("Incomplete core member details",
+        incomplete.map(({member, missing}) => ({ title: identify(member), missing })),
+        "No missing core details were detected in the fields checked.");
+      output.append(element("p", "report-footnote", "Checks are limited to active, non-archived records in this browser profile. Duplicate comparison ignores leading/trailing spaces and letter case, but does not prove that two records refer to the same person. The check does not validate identity, eligibility, membership approval or the accuracy of source documents. Archived records and other devices are excluded."));
+    } catch (error) {
+      output.replaceChildren(element("p", "error-text", "Reconciliation could not be completed: " + error.message));
+    } finally {
+      refresh.disabled = false;
+    }
+  }
+  refresh.addEventListener("click", run);
+  await run();
+  return wrap;
+}
+
 async function buildReportControls() {
   const wrap = element("div", "report-workspace");
   wrap.append(element("p", "info-strip", "Aggregate report only. It displays register names, counts, draft counts and the latest update time; it does not display record fields, names, contact details, correspondence text, document contents, privacy classifications or finance records. Counts are read from this browser profile and may be incomplete."));
@@ -1555,6 +1647,9 @@ async function showModule(key, focusRecordId = "") {
 
   if (key === "members") {
     formHost.append(await buildMembershipSummaryControls());
+  }
+  if (key === "members") {
+    formHost.append(await buildMembershipReconciliationControls());
   }
 
   if (key === "reports") {
