@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f35">
+  <meta name="description" content="Torro Bah VDC record-keeping workspace">
+  <title>Torro Bah VDC Records</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark" aria-hidden="true">TB</div>
+    <div class="brand-copy">
+      <p class="eyebrow">Village Development Committee</p>
+      <h1>Torro Bah VDC Records</h1>
+      <p class="location">Lower Baddib District · North Bank Region · The Gambia</p>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="notice" aria-live="polite">
+      <strong>Development preview — local-only</strong>
+      <p>This is a development preview with local record forms. Do not enter real member, personal, confidential, research or financial information. There are no user accounts, sign-in, device lock, role-based permissions or encryption at rest. Anyone with access to this browser profile may be able to view or change its records. Do not share an unlocked device or browser profile between officers. Encrypted backup and restore are experimental and have not yet passed browser testing. Synchronisation is not enabled.</p>
+    </section>
+
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">Interim record-keeping workspace</p>
+        <h2>Keep village records organised.</h2>
+        <p>One place for governance, community activities, documents and accountability.</p>
+      </div>
+      <span class="status-pill">Foundation stage</span>
+    </section>
+
+    <section class="section-heading">
+      <div><p class="eyebrow">Workspace</p><h2>Record registers</h2></div>
+      <p class="muted">Choose a section to view its development status.</p>
+    </section>
+
+    <nav class="module-grid" id="module-grid" aria-label="Record registers">
+      <button class="module-card active" data-module="dashboard"><span class="module-icon">⌂</span><span><strong>Overview</strong><small>App status and next steps</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="members"><span class="module-icon">♙</span><span><strong>Members &amp; Officers</strong><small>Membership and appointments</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="meetings"><span class="module-icon">▤</span><span><strong>Meetings</strong><small>Agendas, minutes and attendance</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="decisions"><span class="module-icon">✓</span><span><strong>Decisions &amp; Actions</strong><small>Resolutions and follow-up</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="correspondence"><span class="module-icon">✉</span><span><strong>Correspondence</strong><small>Incoming and outgoing letters</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="documents"><span class="module-icon">▧</span><span><strong>Documents</strong><small>Filing and document register</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="projects"><span class="module-icon">⚒</span><span><strong>Projects &amp; Activities</strong><small>Plans, milestones and progress</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="finance"><span class="module-icon">G</span><span><strong>Finance (locked)</strong><small>Entry disabled in this preview</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="assets"><span class="module-icon">▦</span><span><strong>Assets &amp; Property</strong><small>Village property and maintenance</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="visitors"><span class="module-icon">♧</span><span><strong>Visitors</strong><small>Visit log and follow-up</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="stakeholders"><span class="module-icon">◎</span><span><strong>Stakeholder Directory</strong><small>Organisations and relationships</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="engagements"><span class="module-icon">↔</span><span><strong>Stakeholder Engagements</strong><small>Meetings, commitments and outcomes</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="reports"><span class="module-icon">▥</span><span><strong>Reports</strong><small>Printable summaries</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="backup"><span class="module-icon">⤓</span><span><strong>Backup &amp; Settings</strong><small>Recovery and device protection</small></span><span class="chevron">›</span></button>
+    </nav>
+
+    <section class="detail-panel" id="detail-panel" aria-live="polite">
+      <p class="eyebrow">Current view</p>
+      <h2 id="detail-title">Overview</h2>
+      <p id="detail-description">The application foundation is being prepared. No real VDC records are being collected or stored at this stage.</p>
+      <div class="progress-row"><span>Implementation stage</span><strong>Foundation</strong></div>
+      <div class="progress-track"><span></span></div>
+      <div id="record-form"></div>
+      <div id="record-list"></div>
+      <p class="muted small">Preview only. Security, encrypted backup and recovery are still incomplete.</p>
+    </section>
+
+    <footer>
+      <p><strong>Torro Bah VDC</strong> · Interim record-keeping app</p>
+      <p>Separate from the complete multi-VDC VDC Management System.</p>
+    </footer>
+  </main>
+  <script src="./schemas.js" defer></script>
+  <script src="./db.js" defer></script>
+  <script src="./backup.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
