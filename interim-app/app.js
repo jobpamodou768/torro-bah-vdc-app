@@ -71,8 +71,8 @@ function classifyOperationMessage(message) {
     setOperationStatus("completed", "Action completed", value);
   }
 }
-function findUnsavedForm() {
-  return document.querySelector(".detail-panel form[data-dirty='true']");
+function findUnsavedForms() {
+  return Array.from(document.querySelectorAll(".detail-panel form[data-dirty='true']"));
 }
 document.addEventListener("input", event => {
   const form = event.target && event.target.closest ? event.target.closest("form") : null;
@@ -86,7 +86,7 @@ document.addEventListener("reset", event => {
   if (event.target && event.target.matches && event.target.matches("form")) event.target.dataset.dirty = "false";
 }, true);
 window.addEventListener("beforeunload", event => {
-  if (!findUnsavedForm()) return;
+  if (!findUnsavedForms().length) return;
   event.preventDefault();
   event.returnValue = "";
 });
@@ -94,17 +94,18 @@ document.addEventListener("click", event => {
   const target = event.target && event.target.closest ? event.target : event.target && event.target.parentElement;
   const button = target && target.closest ? target.closest("button") : null;
   if (!button || button.disabled) return;
-  const dirtyForm = findUnsavedForm();
-  if (dirtyForm && !dirtyForm.contains(button)) {
-    const proceed = window.confirm("This form contains unsaved information. If you continue, those entries will be discarded. Choose Cancel to stay and keep working. Continue?");
+  const dirtyForms = findUnsavedForms().filter(form => !form.contains(button));
+  if (dirtyForms.length) {
+    const count = dirtyForms.length;
+    const proceed = window.confirm("You have " + count + " form(s) with unsaved information. If you continue, those entries will be discarded. Choose Cancel to stay and keep them. Continue?");
     if (!proceed) {
       event.preventDefault();
       event.stopImmediatePropagation();
       return;
     }
-    dirtyForm.dataset.dirty = "false";
+    dirtyForms.forEach(form => { form.dataset.dirty = "false"; });
     setOperationStatus("completed", "Unsaved information discarded after confirmation",
-      "You confirmed leaving the form. The unsaved entries were not saved.");
+      "You confirmed leaving the form(s). The unsaved entries were not saved.");
   }
   if (button.closest("#module-grid")) return;
   const label = (button.textContent || button.getAttribute("aria-label") || "App action").trim();
