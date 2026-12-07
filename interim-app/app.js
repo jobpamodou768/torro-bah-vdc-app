@@ -325,6 +325,31 @@ function fieldControl(key, rule) {
   return control;
 }
 
+function appendFollowUpReview(card, storeName, record) {
+  let date = "";
+  let responsible = "";
+  let label = "";
+  if (storeName === "visitors" || storeName === "engagements") {
+    if (record.followUpRequired !== "yes") return;
+    date = record.followUpDate || "";
+    responsible = storeName === "visitors" ? record.followUpResponsible || "" : record.responsibleOfficer || "";
+    label = storeName === "visitors" ? "Visitor follow-up" : "Engagement follow-up";
+  } else if (storeName === "stakeholders" && record.nextFollowUpDate) {
+    date = record.nextFollowUpDate;
+    responsible = record.responsibleOfficer || "";
+    label = "Stakeholder review";
+  } else {
+    return;
+  }
+  const today = new Date();
+  const todayKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+  const state = date < todayKey ? "OVERDUE" : date === todayKey ? "DUE TODAY" : "SCHEDULED";
+  const detail = label + " · " + state + " · Due: " + (date || "date not recorded") +
+    (responsible ? " · Responsible: " + responsible : " · Responsible officer not recorded");
+  card.append(element("p", state === "OVERDUE" ? "warning-strip" : "info-strip", detail));
+  card.append(element("small", "record-meta", "Follow-up status is calculated from the recorded date. It does not confirm that the follow-up was completed or independently reviewed."));
+}
+
 async function renderRecords(storeName, schema) {
   listHost.replaceChildren();
   const heading = element("h3", "subheading", "Saved preview records");
@@ -344,6 +369,7 @@ async function renderRecords(storeName, schema) {
       card.append(element("strong", "", firstField ? String(record[firstField[0]]) : "Saved record"));
       const secondField = Object.entries(schema.fields).find(([key]) => key !== (firstField && firstField[0]) && record[key] !== undefined && record[key] !== "");
       if (secondField) card.append(element("p", "muted", secondField[1].label + ": " + String(record[secondField[0]])));
+      appendFollowUpReview(card, storeName, record);
       card.append(element("small", "record-meta", "Saved locally · " + new Date(record.createdAt).toLocaleString()));
       if (record.privacyClassification || record.confidentiality) {
         const classificationNames = { public: "Public", member: "Member", internal: "Internal", confidential: "Confidential", restricted: "Restricted" };
