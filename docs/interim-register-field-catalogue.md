@@ -37,9 +37,10 @@ This catalogue describes the first-pass data-entry fields for the local-only Tor
 | Financial verifications | Financial record ID, verifier, date, result |
 | Financial approvals | Financial record ID, decision-maker, date, decision |
 | Cashbook periods | Period start/end, opening balance, preparer |
-| Assets | Asset name, category |
+| Assets | Name, category, ownership, acquisition evidence, location, custodian, operating responsibility, condition, status, productive use, income-generating potential, VDC authorisation reference and inspection date |
 | Asset movements | Asset record ID, movement date, authoriser |
-| Asset maintenance | Asset record ID, maintenance date, work description |
+| Asset maintenance | Asset record ID, maintenance date, work description, performer, cost and next due date |
+| Income-generating activities | Activity name and type, linked asset, operator and operating arrangement, contract and VDC resolution references, status, beneficiaries, community benefit purpose, risks, finance record references and non-financial performance notes |
 | Visitors | Visitor name, visit date, category, organisation, purpose, VDC receiving officer, matters discussed, outcome and follow-up |
 | Stakeholders | Name, stakeholder type, relationship status, contact person, areas of interest, support type, responsible VDC officer and follow-up |
 | Engagements | Stakeholder link or name, date, type, subject, participants, discussion summary, outcome, commitments and follow-up |
