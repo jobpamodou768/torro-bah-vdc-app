@@ -2,9 +2,9 @@
 (() => {
   "use strict";
   const DB_NAME = "torro-bah-interim-records";
-  const DB_VERSION = 8;
+  const DB_VERSION = 9;
   const STORES = [
-    "members","memberStatusHistory","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
+    "members","memberStatusHistory","memberCorrectionReviews","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
     "resolutions","actionItems","correspondence","documents","documentVersions","handovers",
     "projects","projectMilestones","activities","progressUpdates",
     "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
@@ -50,6 +50,7 @@
     documentVersions: { documentId: "documents" },
     officerAppointments: { memberId: "members" },
     memberStatusHistory: { memberId: "members" },
+    memberCorrectionReviews: { memberId: "members" },
     agendaItems: { meetingId: "meetings" },
     attendance: { meetingId: "meetings" },
     minutes: { meetingId: "meetings" },
