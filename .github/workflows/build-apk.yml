@@ -48,8 +48,8 @@ jobs:
 
           cat > capacitor.config.json <<'EOF'
           {
-            "appId": "com.torrobah.vdc",
-            "appName": "Torro Bah VDC Management",
+            "appId": "com.torrobah.vdc.interim",
+            "appName": "Torro Bah VDC Interim",
             "webDir": "www"
           }
           EOF
