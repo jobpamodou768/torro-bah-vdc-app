@@ -22,6 +22,9 @@ const moduleInfo = {
 };
 
 const grid = document.querySelector("#module-grid");
+const shell = document.querySelector(".shell");
+const sectionHeading = document.querySelector(".section-heading");
+const backToSections = document.querySelector("#back-to-sections");
 const title = document.querySelector("#detail-title");
 const description = document.querySelector("#detail-description");
 const formHost = document.querySelector("#record-form");
@@ -2071,6 +2074,10 @@ async function buildFollowUpRegister() {
 async function showModule(key, focusRecordId = "") {
   const detail = moduleInfo[key];
   if (!detail) return;
+  const isDetailPage = key !== "dashboard";
+  shell.classList.toggle("is-module-page", isDetailPage);
+  if (backToSections) backToSections.hidden = !isDetailPage;
+  if (sectionHeading) sectionHeading.hidden = isDetailPage;
   grid.querySelectorAll("button").forEach((item) => {
     const selected = item.dataset.module === key;
     item.classList.toggle("active", selected);
@@ -2241,12 +2248,25 @@ async function showModule(key, focusRecordId = "") {
   await renderRecords(storeName, schema, focusRecordId);
 }
 
+backToSections.addEventListener("click", () => {
+  if (findUnsavedForms().length) {
+    const proceed = window.confirm("You have unsaved information in this section. Return to all sections and discard it? Choose Cancel to stay here.");
+    if (!proceed) return;
+    findUnsavedForms().forEach(form => { form.dataset.dirty = "false"; });
+  }
+  showModule("dashboard").then(() => {
+    setOperationStatus("completed", "Returned to all sections", "Choose another section from the workspace.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }).catch(error => setOperationStatus("failed", "Could not return to sections", error.message));
+});
+
 grid.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-module]");
   if (button) {
     const label = button.textContent.trim().replace(/\s+/g, " ");
     setOperationStatus("in-progress", "Opening " + label, "Loading this section and its local records.");
     showModule(button.dataset.module).then(() => {
+      if (button.dataset.module !== "dashboard") window.scrollTo({ top: 0, behavior: "smooth" });
       const sectionError = formHost.querySelector(".error-text") || listHost.querySelector(".error-text");
       if (sectionError) setOperationStatus("failed", label + " could not load fully", sectionError.textContent);
       else setOperationStatus("completed", label + " opened", "The section is ready. Review the information and available actions below.");
