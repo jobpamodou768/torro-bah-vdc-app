@@ -455,6 +455,9 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
     const relatedStatusHistory = storeName === "members"
       ? await TBRecords.listRecords("memberStatusHistory", { includeArchived: true })
       : [];
+    const relatedCorrectionReviews = storeName === "members"
+      ? await TBRecords.listRecords("memberCorrectionReviews", { includeArchived: true })
+      : [];
     const engagementLinkRecords = storeName === "engagements" ? {
       stakeholders: await TBRecords.listRecords("stakeholders", { includeArchived: true }),
       projects: await TBRecords.listRecords("projects", { includeArchived: true }),
@@ -509,6 +512,30 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
           statusPanel.append(statusList);
         }
         card.append(statusPanel);
+        const correctionReviews = relatedCorrectionReviews
+          .filter(item => item.memberId === record.id)
+          .sort((left, right) => String(right.checkedDate || right.createdAt || "").localeCompare(String(left.checkedDate || left.createdAt || "")));
+        const correctionPanel = element("details", "record-history");
+        correctionPanel.append(element("summary", "", "Correction & verification records (" + correctionReviews.length + ")"));
+        correctionPanel.append(element("p", "muted", "These records document discrepancies, evidence checks and references to VDC decisions. They do not change this member record or independently authorise a correction."));
+        if (!correctionReviews.length) {
+          correctionPanel.append(element("p", "empty-state", "No correction or verification records are linked to this member."));
+        } else {
+          const correctionList = element("ol", "history-list");
+          for (const review of correctionReviews) {
+            const item = element("li", "");
+            item.append(element("strong", "", (review.reference || "Correction review") + " · " + (review.issueType || "Issue").replaceAll("_", " ")));
+            item.append(element("p", "muted", "Verification: " + (review.verificationOutcome || "Not recorded").replaceAll("_", " ") +
+              " · VDC decision: " + (review.decisionOutcome || "Not recorded").replaceAll("_", " ")));
+            item.append(element("p", "muted", "Checked: " + (review.checkedDate || "Not yet checked") +
+              " · Checker: " + (review.checkedBy || "Not recorded")));
+            if (review.decisionReference) item.append(element("p", "muted", "Decision reference: " + review.decisionReference));
+            if (review.archivedAt) item.append(element("p", "muted", "This review record is archived."));
+            correctionList.append(item);
+          }
+          correctionPanel.append(correctionList);
+        }
+        card.append(correctionPanel);
         const appointments = relatedAppointments
           .filter(item => item.memberId === record.id)
           .sort((left, right) => String(right.appointedOn || "").localeCompare(String(left.appointedOn || "")));
