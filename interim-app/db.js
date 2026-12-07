@@ -507,16 +507,6 @@
         if (event.reference !== target.reference) {
           throw new Error("Backup archive history reference does not match its original record.");
         }
-        if (event.action === "record_archived" && (!target.archivedAt || target.archivedAt !== event.occurredAt)) {
-          throw new Error("Backup archive event does not match the archived record timestamp.");
-        }
-        if (event.action === "record_restored" && target.archivedAt) {
-          const laterArchive = snapshot.stores.auditEvents.some(item =>
-            item.store === event.store && item.recordId === event.recordId &&
-            item.action === "record_archived" && item.occurredAt > event.occurredAt
-          );
-          if (!laterArchive) throw new Error("Backup restored event conflicts with the record's archive state.");
-        }
       }
       if (event.action === "record_created") {
         if (event.reference !== target.reference) {
@@ -550,6 +540,28 @@
       const updates = events.filter(event => event.action === "record_updated")
         .sort((left, right) => left.occurredAt.localeCompare(right.occurredAt));
       const creation = creations[0];
+      const lifecycle = events.filter(event => ["record_created","record_archived","record_restored"].includes(event.action))
+        .sort((left,right) => left.occurredAt.localeCompare(right.occurredAt));
+      let archived = false;
+      let lastArchive = null;
+      for (const event of lifecycle) {
+        if (event.action === "record_archived") {
+          if (archived) throw new Error("Backup contains repeated archive events without an intervening restore.");
+          archived = true;
+          lastArchive = event;
+        } else if (event.action === "record_restored") {
+          if (!archived) throw new Error("Backup contains a restore event without a preceding archive.");
+          archived = false;
+          lastArchive = null;
+        }
+      }
+      const targetRecord = snapshot.stores[events[0].store].find(record => record.id === events[0].recordId);
+      if (archived && (!targetRecord.archivedAt || !lastArchive || targetRecord.archivedAt !== lastArchive.occurredAt)) {
+        throw new Error("Backup final archive state does not match the latest archive event.");
+      }
+      if (!archived && targetRecord.archivedAt) {
+        throw new Error("Backup record is marked archived without a matching final archive event.");
+      }
       if (updates.length && events.some(event => event.action === "record_updated") &&
           events.some(event => event.action === "record_created") &&
           updates[0].occurredAt < creation.occurredAt) {
