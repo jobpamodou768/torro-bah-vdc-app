@@ -49,7 +49,7 @@ test("explicit sign-out uses the same central lock path", () => {
 test("account bootstrap and session restoration reject stale asynchronous results", () => {
   const open = section("async function openUserAccount(", "async function initializeUserContext");
   const restore = section("async function restoreLoginSession", "supabaseClient.auth.onAuthStateChange");
-  assert.match(open, /const generation = authLifecycleGeneration/);
+  assert.match(open, /const generation = ++authLifecycleGeneration/);
   assert.match(open, /generation !== authLifecycleGeneration/);
   assert.match(open, /currentUser\?\.id !== user\.id/);
   assert.match(restore, /const generation = authLifecycleGeneration/);
