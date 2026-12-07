@@ -132,6 +132,17 @@ Five current root files match their ledger statement text exactly. Eight do not.
 | generic | `20261201210448` | `scope_membership_application_access_by_vdc` | recovered statement |
 | generic | `20261201232419` | `fix_membership_card_history_issue_id` | recovered statement |
 
+### Detail on the eight non-exact root candidates
+
+A second comparison removed SQL comments and normalized whitespace:
+
+- Seven of the eight non-exact candidates become text-identical after that normalization. Their differences are comments/formatting only.
+- One candidate, `officer_reporting_foundation` (ledger version `20261202120848`), still differs structurally. The ledger snapshot includes explicit DROP POLICY/trigger guards and several unqualified outer-column references where the current root file uses qualified references. This requires focused review of the policy expressions; do not assume equivalence merely because both versions created the same named objects.
+
+### Missing currency migration — catalog evidence only
+
+The missing `20261130123000 multi_currency_foundation` statement has a documented schema-footprint note at `docs/recovered-migrations/preview/20261130123000_multi_currency_foundation.missing-source.md`. The current Preview catalog contains four RLS-enabled currency tables and related validation functions/triggers. A subsequent recovered migration references `currency_catalog` and `vdc_exchange_rates`, corroborating that those objects predate it. The catalog is a later state and cannot attribute every current object to the missing migration.
+
 ## Redaction notes
 
 - `preview/20261130113018_preview_create_public_functions_batch_2.recovered.sql`: fixed VDC UUID redacted.
