@@ -265,6 +265,34 @@ function printBrandedRegisterRecord(record, schema, storeName) {
   printWindow.document.close();
 }
 
+async function stakeholderLinkControl(selectedId = "") {
+  const control = element("select", "field-control");
+  control.name = "stakeholderId";
+  control.id = "field-stakeholderId";
+  control.autocomplete = "off";
+  const blank = element("option", "", "No linked stakeholder (optional)");
+  blank.value = "";
+  control.append(blank);
+  const stakeholders = await TBRecords.listRecords("stakeholders", { includeArchived: true });
+  for (const stakeholder of stakeholders) {
+    const archived = Boolean(stakeholder.archivedAt);
+    const label = stakeholder.name + (stakeholder.reference ? " · " + stakeholder.reference : "") +
+      (stakeholder.stakeholderType ? " · " + stakeholder.stakeholderType.replaceAll("_", " ") : "") +
+      (archived ? " · archived" : "");
+    const option = element("option", "", label);
+    option.value = stakeholder.id;
+    option.disabled = archived && stakeholder.id !== selectedId;
+    control.append(option);
+  }
+  if (selectedId && !stakeholders.some(item => item.id === selectedId)) {
+    const missing = element("option", "", "Previously linked stakeholder (record unavailable)");
+    missing.value = selectedId;
+    control.append(missing);
+  }
+  control.value = selectedId || "";
+  return control;
+}
+
 function fieldControl(key, rule) {
   let control;
   if (rule.type === "choice") {
@@ -355,9 +383,13 @@ async function renderRecords(storeName, schema) {
         for (const [fieldName, rule] of Object.entries(schema.fields)) {
           const wrapper = element("div", "form-field");
           const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
-          const control = fieldControl(fieldName, rule);
+          const control = storeName === "engagements" && fieldName === "stakeholderId"
+            ? await stakeholderLinkControl(record[fieldName] || "")
+            : fieldControl(fieldName, rule);
           label.htmlFor = control.id;
-          control.value = record[fieldName] === undefined || record[fieldName] === null ? "" : String(record[fieldName]);
+          if (!(storeName === "engagements" && fieldName === "stakeholderId")) {
+            control.value = record[fieldName] === undefined || record[fieldName] === null ? "" : String(record[fieldName]);
+          }
           editControls[fieldName] = control;
           wrapper.append(label, control);
           editForm.append(wrapper);
@@ -980,7 +1012,10 @@ async function showModule(key) {
     const wrapper = element("div", "form-field");
     const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
     label.htmlFor = "field-" + fieldName;
-    wrapper.append(label, fieldControl(fieldName, rule));
+    const control = storeName === "engagements" && fieldName === "stakeholderId"
+      ? await stakeholderLinkControl()
+      : fieldControl(fieldName, rule);
+    wrapper.append(label, control);
     form.append(wrapper);
   }
   const save = element("button", "primary-button", "Save local draft");
