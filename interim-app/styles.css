@@ -37,7 +37,7 @@ body{margin:0;min-width:320px}
 .small{font-size:.75rem}
 footer{padding:24px 2px 0;color:var(--muted);font-size:.75rem}
 footer p{margin:4px 0}
-@media(max-width:620px){.topbar{padding:16px}.brand-mark{width:42px;height:42px}.brand-copy h1{font-size:1rem}.location{font-size:.7rem}.shell{padding:18px 13px 32px}.welcome{display:block;padding:19px}.status-pill{display:inline-block;margin-top:15px}.section-heading{display:block}.section-heading>.muted{margin:6px 0 0}.module-grid{grid-template-columns:1fr;gap:8px}.module-card{padding:13px}.detail-panel{padding:17px}}
+@media(max-width:620px){.topbar{padding:16px}.brand-mark{width:42px;height:42px;flex-basis:42px}.brand-copy h1{font-size:1rem}.location{font-size:.7rem}.shell{padding:18px 13px 32px}.welcome{display:block;padding:19px}.status-pill{display:inline-block;margin-top:15px}.section-heading{display:block}.section-heading>.muted{margin:6px 0 0}.module-grid{grid-template-columns:1fr;gap:8px}.module-card{padding:13px}.detail-panel{padding:17px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
 .subheading{font-size:1rem;margin:18px 0 12px;color:var(--green)}
 .record-entry-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
