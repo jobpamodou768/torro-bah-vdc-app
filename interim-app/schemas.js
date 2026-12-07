@@ -382,6 +382,10 @@
       stakeholders: { status: "nextFollowUpStatus", date: "nextFollowUpCompletedDate", by: "nextFollowUpCompletedBy", trigger: "nextFollowUpDate" }
     };
     const completionRule = completionRules[storeName];
+    if (completionRule && record[completionRule.status] === "completed" &&
+        (!record[completionRule.trigger] || record[completionRule.trigger] === "no")) {
+      errors.push("A follow-up must be scheduled before it can be marked completed.");
+    }
     if (completionRule && record[completionRule.trigger] && record[completionRule.trigger] !== "no" &&
         record[completionRule.status] === "completed") {
       if (!isValidDate(record[completionRule.date])) errors.push("A valid completion date is required when the follow-up is marked completed.");
