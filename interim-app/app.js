@@ -409,12 +409,13 @@ function appendFollowUpReview(card, storeName, record) {
   card.append(element("small", "record-meta", "No completion has been recorded. Date-based status does not confirm that the action has been attempted or completed."));
 }
 
-async function renderRecords(storeName, schema) {
+async function renderRecords(storeName, schema, focusRecordId = "") {
   listHost.replaceChildren();
   const heading = element("h3", "subheading", "Saved preview records");
   listHost.append(heading);
   try {
-    const records = await TBRecords.listRecords(storeName, { limit: 20 });
+    const allActiveRecords = await TBRecords.listRecords(storeName);
+    const records = focusRecordId ? allActiveRecords : allActiveRecords.slice(0, 20);
     const relatedEngagements = storeName === "stakeholders"
       ? await TBRecords.listRecords("engagements", { includeArchived: true })
       : [];
@@ -434,6 +435,7 @@ async function renderRecords(storeName, schema) {
     }
     for (const record of records) {
       const card = element("article", "record-card");
+      card.dataset.recordId = record.id;
       const firstField = Object.entries(schema.fields).find(([key]) => record[key] !== undefined && record[key] !== "");
       card.append(element("strong", "", firstField ? String(record[firstField[0]]) : "Saved record"));
       const secondField = Object.entries(schema.fields).find(([key]) => key !== (firstField && firstField[0]) && record[key] !== undefined && record[key] !== "");
@@ -559,7 +561,7 @@ async function renderRecords(storeName, schema) {
           try {
             await TBRecords.updateDraft(storeName, record.id, changes);
             editFeedback.textContent = "Draft changes saved and local change history updated.";
-            await renderRecords(storeName, schema);
+            await renderRecords(storeName, schema, focusRecordId);
           } catch (error) {
             editFeedback.textContent = error.message;
           } finally {
@@ -567,6 +569,7 @@ async function renderRecords(storeName, schema) {
           }
         });
         editDetails.append(editForm);
+        if (record.id === focusRecordId) editDetails.open = true;
         card.append(editDetails);
       }
 
@@ -1284,7 +1287,7 @@ async function buildFollowUpRegister() {
         card.append(element("small","record-meta","Source: "+action.store+" · "+action.reference+" · Local record ID: "+action.id));
         const open=element("button","secondary-button","Open original register");
         open.type="button";
-        open.addEventListener("click",()=>showModule(action.store));
+        open.addEventListener("click",()=>showModule(action.store,action.id));
         card.append(open);
         output.append(card);
       }
@@ -1299,7 +1302,7 @@ async function buildFollowUpRegister() {
   return wrap;
 }
 
-async function showModule(key) {
+async function showModule(key, focusRecordId = "") {
   const detail = moduleInfo[key];
   if (!detail) return;
   grid.querySelectorAll("button").forEach((item) => {
