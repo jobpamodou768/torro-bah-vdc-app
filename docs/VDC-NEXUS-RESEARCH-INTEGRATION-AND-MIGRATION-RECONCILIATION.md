@@ -75,11 +75,13 @@ A second comparison found 13 Preview ledger entries whose recorded names match t
 | `20261203154854` | `document_view_only_chairperson` | `supabase/migrations/20261203160000_document_view_only_chairperson.sql` | `2887f8b5ecf12eace923364d2e9e1d773e7a0521` |
 | `20261203160539` | `member_governance_document_access` | `supabase/migrations/20261203180000_member_governance_document_access.sql` | `aa049d2e94f7a7fc74df9e7d5f5f56b423a2ccb6` |
 
-The Preview ledger therefore has **13 name-based candidate matches and 66 entries without a same-named file in the current root migration directory**. The generic project's 13 ledger entries have no same-named candidate among those 13 current root files. Some unmatched entries may have source on historical or feature branches, or may have been applied from another source; that must be established rather than assumed.
+The Preview ledger has **13 same-named candidates and 66 entries without a same-named file** in the current root migration directory. The generic project's 13 ledger entries have no same-named candidate among those 13 current root files. A further read-only inspection found that both projects retain SQL statement text in `supabase_migrations.schema_migrations.statements`. This recovered 91 non-null SQL snapshots: 78 of 79 Preview entries and all 13 Generic entries. One Preview entry (`multi_currency_foundation`) has a null statement payload and remains unrecovered.
 
-The checked-in filenames reuse the `202612020002` prefix for two different files and the `202612020003` prefix for two different files. This is an additional reason not to infer ordering or migration identity from filenames alone.
+Four snapshots have deliberate redactions of fixed VDC/auth identifiers and/or personal membership details before being placed in the repository. The original statements remain in the hosted migration ledger; the redacted archive copies are deliberately non-executable. No SQL was run.
 
-For every candidate match, the next step is to fetch the exact SQL file and compare its statements and resulting object definitions with the hosted schema evidence. Record the source blob SHA and content hash. A same-named ledger entry must remain **candidate/unverified** until that comparison is complete.
+A direct comparison of the 13 same-named Preview candidates against the current root migration files found **5 exact statement matches and 8 differences**. The recovered ledger snapshots preserve the applied SQL versions for all 13 candidates. The Generic project's 13 statements were also recovered even though there are no same-named root migration files.
+
+The checked-in filenames reuse the `202612020002` prefix for two different files and the `202612020003` prefix for two different files. This is an additional reason not to infer ordering or migration identity from filenames alone. See [the migration recovery register](https://github.com/jobpamodou768/torro-bah-vdc-app/pull/22) and its draft PR for the archived snapshots and row-by-row inventory.
 
 
 ### Current schema-footprint corroboration
@@ -112,7 +114,7 @@ The change remains on the draft automation PR. It has not been deployed to GitHu
 
 ## 3. Migration reconciliation conclusion
 
-**The checked-in migration history and both hosted migration ledgers are not yet reconciled.** In particular:
+**The migration sources are now substantially recovered, but the migration history and live schemas are not yet reconciled.** In particular:
 
 1. The Preview ledger has 79 applied entries, while the root repository migration directory is recorded as containing 13 files.
 2. The generic project's 13-entry ledger is distinct from the Preview ledger.
@@ -124,18 +126,7 @@ This is a release-blocking provenance issue, not a reason to reset or repair eit
 
 ### Required next reconciliation work
 
-Build a row-by-row migration evidence register with:
-
-- hosted project reference;
-- applied migration version and recorded name;
-- candidate repository branch and exact SQL file path;
-- file blob SHA and SQL content hash;
-- dependency order;
-- schema objects created or changed;
-- evidence that the hosted migration's effect matches the candidate source;
-- unresolved differences and disposition.
-
-Use read-only catalog inspection and source-file comparison. Where no exact source can be established, mark the migration as **unmapped** rather than guessing. Do not create a replacement migration or mark a migration as applied just to make the lists align.
+The initial row-by-row recovery register is now staged in draft PR #22. Next, compare the recovered statements against current live schema definitions, policies, grants, triggers, constraints, storage policies and data effects. The one null-payload migration must be documented as reconstructed/unverified unless an independent exact source is found. The eight source-different root candidates need line-level review to determine whether the checked-in files were edited after application or whether the ledger content differs semantically. Do not create a replacement migration or mark a migration as applied just to make the lists align.
 
 ### Prohibited until reconciliation is complete
 
@@ -153,8 +144,8 @@ Use read-only catalog inspection and source-file comparison. Where no exact sour
 | PR #14 service-worker allowlist | Reviewed at source level | Retain; require asset-path regression check |
 | Research UI | Prototype | Synthetic/test data only |
 | Research SQL | Isolated drafts and test harness | Do not promote to root migrations yet |
-| Preview migration ledger | 79 applied entries | Unmapped pending evidence register |
-| Generic project migration ledger | 13 applied entries | Separate mapping required |
+| Preview migration ledger | 79 applied entries; 78 SQL payloads recovered | 13 candidates compared (5 exact, 8 differ); 65 unmatched SQL snapshots recovered; 1 null payload |
+| Generic project migration ledger | 13 applied entries; all 13 SQL payloads recovered | Separate project archive staged in PR #22 |
 | Hosted database changes | None | Preserve current state |
 | PR #14 | Draft, unmerged | Keep draft pending review gates |
 
