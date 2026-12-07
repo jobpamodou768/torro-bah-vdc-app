@@ -59,8 +59,8 @@
       issueDescription: text("Finding / discrepancy description", 2000, true),
       proposedCorrection: text("Proposed correction", 3000, true),
       supportingEvidenceReference: text("Supporting document or evidence reference", 160),
-      checkedBy: text("Officer who checked the finding", 160, true),
-      checkedDate: date("Date checked", true),
+      checkedBy: text("Officer who checked the finding", 160),
+      checkedDate: date("Date checked"),
       verificationOutcome: choice("Verification outcome", ["awaiting_check","verified_against_evidence","not_verified","clarification_required"], true),
       verificationNotes: text("Verification findings / explanation", 2000),
       decisionOutcome: choice("Recorded VDC decision", ["awaiting_vdc_decision","authorised_by_vdc_decision","not_authorised_by_vdc_decision"], true),
@@ -422,6 +422,12 @@
       }
     }
     if (storeName === "memberCorrectionReviews") {
+      if (record.verificationOutcome !== "awaiting_check" && (!record.checkedBy || !record.checkedDate)) {
+        errors.push("A completed verification review requires the checking officer and date.");
+      }
+      if (record.verificationOutcome === "awaiting_check" && (record.checkedBy || record.checkedDate)) {
+        errors.push("Clear the checker and date while the finding is still awaiting verification.");
+      }
       if (record.decisionOutcome === "authorised_by_vdc_decision" || record.decisionOutcome === "not_authorised_by_vdc_decision") {
         if (!record.decisionRecordedBy || !record.decisionDate || !record.decisionReference) {
           errors.push("A recorded VDC decision requires the recording officer, decision date and minute/resolution reference.");
