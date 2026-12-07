@@ -570,7 +570,7 @@ function buildBackupControls() {
   const wrap = element("div", "backup-workspace");
   const exportSection = element("section", "backup-section");
   exportSection.append(element("h3", "subheading", "Create encrypted backup"));
-  exportSection.append(element("p", "warning-strip", "IMPORTANT: this is a full local-data backup, not a privacy-filtered export. It includes every supported local register and its saved field values, including names, contact details, free-text notes, confidential content and privacy-classification labels if any have been entered. Classification labels do not exclude records. Audit history and local app metadata are included. Finance registers are locked and must remain empty. The encrypted file protects the exported copy only; live browser storage remains unencrypted and accessible to anyone with access to this browser profile. Use synthetic test data only until the app security release gates are passed."));
+  exportSection.append(element("p", "warning-strip", "IMPORTANT: this is a full local-data backup, not a privacy-filtered export. It includes every supported local register and its saved field values, including names, contact details, free-text notes, confidential content and privacy-classification labels if any have been entered. Classification labels do not exclude records. Audit history and local app metadata are included. Finance registers are locked and must remain empty. AES-256-GCM authenticated encryption protects the exported file and detects changes to its encrypted contents; live browser storage remains unencrypted and accessible to anyone with access to this browser profile. The app cannot recover a lost passphrase. Use synthetic test data only until the app security release gates are passed."));
   exportSection.append(element("p", "muted", "The backup file is encrypted with a passphrase you choose. The app does not store or recover that passphrase. After export, confirm the file is actually present in Downloads, then keep at least two verified copies in separate locations (for example, the device and a separately controlled USB drive). Keep the passphrase separately from both copies. Maintain an independent backup log with the UTC filename, export date, file size, storage locations, custodian and last successful test-restore date. Do not clear browser data or reset the device until you have verified the backup file."));
   const exportPass = element("input", "field-control");
   exportPass.type = "password"; exportPass.autocomplete = "new-password"; exportPass.placeholder = "Backup passphrase (at least 12 characters)";
@@ -591,14 +591,14 @@ function buildBackupControls() {
       link.href = url; link.download = "torro-bah-vdc-encrypted-backup-" + backupStamp + ".tbvdcbackup";
       document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-      exportFeedback.textContent = "Download requested. The app cannot confirm that your browser saved the file. Open Downloads and verify the backup exists and has a non-zero size before relying on it. Keep the passphrase separately; the app cannot recover it.";
+      exportFeedback.textContent = "Download requested. The app cannot confirm that your browser saved the file. Open Downloads, check the file size, and run a fresh preview with the passphrase to verify that it decrypts before relying on it. Keep the passphrase separately; the app cannot recover it.";
       exportPass.value = ""; confirmPass.value = "";
     } catch (error) { exportFeedback.textContent = error.message; }
     finally { exportButton.disabled = false; }
   });
   const restoreSection = element("section", "backup-section");
   restoreSection.append(element("h3", "subheading", "Preview and restore a backup"));
-  restoreSection.append(element("p", "muted", "Select a backup file and enter its passphrase. Preview decrypts and validates the backup without changing local records. It checks the embedded Torro Bah VDC identity and displays register counts only, not names, contact details or narrative field values. Restore is allowed only for a verified Torro Bah backup and only when every local register on this device is empty. Older backups without a VDC identity can be previewed but cannot be restored here."));
+  restoreSection.append(element("p", "muted", "Select a backup file and enter its passphrase. Preview decrypts the file and checks its authenticated encryption integrity and basic backup structure without changing local records. Full register, link and audit-history validation runs during restoration. It checks the embedded Torro Bah VDC identity and displays register counts only, not names, contact details or narrative field values. Restore is allowed only for a verified Torro Bah backup and only when every local register on this device is empty. Older backups without a VDC identity can be previewed but cannot be restored here."));
   const file = element("input", "field-control"); file.type = "file"; file.accept = ".tbvdcbackup,.json,application/json";
   const importPass = element("input", "field-control"); importPass.type = "password"; importPass.autocomplete = "current-password"; importPass.placeholder = "Backup passphrase";
   const previewButton = element("button", "secondary-button", "Decrypt and preview backup");
@@ -683,7 +683,7 @@ async function showModule(key) {
     try {
       const status = await TBRecords.status();
       formHost.append(element("p", "info-strip", "Storage: " + status.mode + " · Encryption: " + (status.encrypted ? "enabled" : "not enabled") + " · Sync: " + (status.syncEnabled ? "enabled" : "off")));
-      formHost.append(element("p", "muted", "The database is local to this browser/device. Clearing browser data or losing the device may permanently remove records. Experimental encrypted backups are available for testing but are not yet a verified recovery solution."));
+      formHost.append(element("p", "muted", "The database is local to this browser/device. Clearing browser data or losing the device may permanently remove records. Encrypted backup creation and restore are available for testing, but have not yet passed browser and Android recovery tests. Export a backup to another storage location and verify it before clearing browser data or changing devices."));
     } catch (error) {
       formHost.append(element("p", "error-text", error.message));
     }
