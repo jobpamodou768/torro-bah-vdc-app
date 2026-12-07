@@ -7,6 +7,7 @@ const moduleInfo = {
   documents: ["Documents", "Register document metadata and link document-register entries to related records as evidence references. Classification labels are descriptive only; this local preview does not enforce who can view them. Do not enter real confidential or restricted material. File upload and evidence verification are disabled.", "documents"],
   projects: ["Projects & Activities", "Create project records. Milestones, activity logs and progress reporting will be expanded in later stages.", "projects"],
   finance: ["Finance", "Finance entry is deliberately disabled in this preview. Treasurer preparation, Secretary General verification, Chairperson approval/rejection and independent Auditor review must be implemented and tested as enforceable controls before any financial records are entered."],
+  handovers: ["Handover Records", "Record outgoing and incoming officers, the scope of transfer, records and property handed over, outstanding matters, witnesses and acknowledgements. This is a local draft record, not a verified legal or financial clearance.", "handovers"],
   assets: ["Assets & Property", "Register community assets and property. Movement and maintenance sub-registers will be added in a later stage.", "assets"],
   visitors: ["Visitors & Stakeholders", "Preview register for visits. Contact information is personal data and must not be entered until access controls and encryption are complete.", "visitors"],
   reports: ["Reports", "Generate a local, aggregate register summary. Personal details, document contents and finance records are excluded."],
@@ -357,6 +358,7 @@ const REPORT_GROUPS = [
   ["Correspondence", ["correspondence"]],
   ["Documents & evidence", ["documents", "documentVersions", "evidenceLinks"]],
   ["Projects & activities", ["projects", "projectMilestones", "activities", "progressUpdates"]],
+  ["Handover records", ["handovers"]],
   ["Assets & property", ["assets", "assetMovements", "assetMaintenance"]],
   ["Visitors & stakeholders", ["visitors", "stakeholders", "engagements"]]
 ];
@@ -366,7 +368,7 @@ const REPORT_LABELS = {
   resolutions: "Resolutions", actionItems: "Action items", recordCorrections: "Correction proposals", correspondence: "Correspondence",
   documents: "Documents", documentVersions: "Document versions", evidenceLinks: "Evidence references", projects: "Projects",
   projectMilestones: "Project milestones", activities: "Activities", progressUpdates: "Progress updates",
-  assets: "Assets", assetMovements: "Asset movements", assetMaintenance: "Asset maintenance",
+  handovers: "Handover records", assets: "Assets", assetMovements: "Asset movements", assetMaintenance: "Asset maintenance",
   visitors: "Visitor records", stakeholders: "Stakeholders", engagements: "Engagements"
 };
 
@@ -379,7 +381,15 @@ async function buildReportControls() {
   toolbar.append(refresh, print);
   const summary = element("div", "report-summary");
   const output = element("div", "report-output");
-  wrap.append(toolbar, summary, output);
+  const printBrand = element("div", "print-brand");
+  const printLogo = element("img", "");
+  printLogo.src = "./icon.svg";
+  printLogo.alt = "Torro Bah VDC crest";
+  const printCopy = element("div", "");
+  printCopy.append(element("h1", "", "Torro Bah Village Development Committee"));
+  printCopy.append(element("p", "", "Lower Baddib District · North Bank Region · The Gambia"));
+  printBrand.append(printLogo, printCopy);
+  wrap.append(printBrand, toolbar, summary, output);
   async function generate() {
     refresh.disabled = true;
     output.replaceChildren(element("p", "muted", "Reading local registers…"));
