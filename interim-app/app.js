@@ -84,6 +84,12 @@ document.addEventListener("submit", event => {
   const label = submitter && submitter.textContent ? submitter.textContent.trim() : "Form submission";
   setOperationStatus("in-progress", label, "Validating the information and processing the request.");
 }, true);
+document.addEventListener("invalid", event => {
+  const control = event.target;
+  const label = control && (control.getAttribute("aria-label") || control.name || control.id) || "Required information";
+  setOperationStatus("failed", "Form needs correction",
+    label + ": " + (control.validationMessage || "Please check this field and try again."));
+}, true);
 const operationObserver = new MutationObserver(mutations => {
   const changedFeedback = new Set();
   let listChanged = false;
