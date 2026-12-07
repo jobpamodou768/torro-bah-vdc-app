@@ -115,3 +115,9 @@ This catalogue describes the first-pass data-entry fields for the local-only Tor
 ## Release gate
 
 Do not enter real member, personal, confidential, research or financial information until authentication, role-based access, encryption, backup/restore, recovery, audit integrity and independent finance controls have been implemented and tested.
+
+
+## Torro Bah identity and branding
+
+- The interim app uses the Torro Bah VDC community emblem as its visible header logo, browser/PWA icon and Android launcher icon. The same emblem is used as a subtle, low-opacity page watermark; the green-and-gold identity is carried through the header, panels and highlights.
+- The Android build generates density-specific launcher icon files from the repository emblem so the installed application is recognisably Torro Bah VDC. The manifest icon is scoped to the app asset directory for both hosted and packaged builds.
