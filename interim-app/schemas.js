@@ -264,7 +264,9 @@
       correspondence: [["correspondenceDate", "followUpDate", "Follow-up date"]],
       projects: [["startDate", "targetEndDate", "Target end date"]],
       cashbookPeriods: [["periodStart", "periodEnd", "Period end"]],
-      assetMaintenance: [["maintenanceDate", "nextDueDate", "Next due date"]]
+      assetMaintenance: [["maintenanceDate", "nextDueDate", "Next due date"]],
+      visitors: [["visitDate", "followUpDate", "Follow-up date"]],
+      engagements: [["engagementDate", "followUpDate", "Follow-up date"]]
     };
     for (const [startField, endField, endLabel] of orderedDatePairs[storeName] || []) {
       const startValue = record[startField];
