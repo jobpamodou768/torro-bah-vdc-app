@@ -474,6 +474,14 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
       if (secondField) card.append(element("p", "muted", secondField[1].label + ": " + String(record[secondField[0]])));
       appendFollowUpReview(card, storeName, record);
       if (storeName === "members") {
+        if (record.statusEffectiveDate || record.statusChangeReason) {
+          const statusText = (record.statusChangeReason || "").replaceAll("_", " ");
+          const statusInfo = element("p", "muted", "Current status recorded from: " +
+            (record.statusEffectiveDate || "Date not recorded") +
+            (statusText ? " · Reason: " + statusText : "") +
+            (record.statusChangeDetails ? " — " + record.statusChangeDetails : ""));
+          card.append(statusInfo);
+        }
         const appointments = relatedAppointments
           .filter(item => item.memberId === record.id)
           .sort((left, right) => String(right.appointedOn || "").localeCompare(String(left.appointedOn || "")));
@@ -1425,6 +1433,9 @@ async function showModule(key, focusRecordId = "") {
   form.append(element("p", "info-strip", "Every record saved here remains a local draft. This preview has no formal submission, review, approval, signature or evidence-verification workflow."));
   if (storeName === "officerAppointments") {
     form.append(element("p", "info-strip", "Keep the original appointment record. When the appointment has actually ended, set its status to ended and record the effective end date and reason. A scheduled term end is not the same as the actual end date. Use suspended for a temporary suspension; do not enter end details for an active or suspended appointment."));
+  }
+  if (storeName === "members") {
+    form.append(element("p", "info-strip", "When a member's status changes, record the effective date and reason alongside the current status. Use the explanation field for context, especially when selecting Other. These details document the current status; they do not replace a formal VDC decision or supporting record."));
   }
   if (["members","officerAppointments","attendance","minutes","handovers","resolutions","visitors","stakeholders","engagements","documents","correspondence"].includes(storeName)) {
     form.append(element("p", "warning-strip", "Privacy warning: this register may contain personal, confidential or sensitive community information. Classification is only a label; anyone with access to this browser profile may still view the record. Use synthetic test data only. Do not enter real names, contact details, private meeting matters or restricted financial information."));
