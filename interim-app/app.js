@@ -356,6 +356,9 @@ async function renderRecords(storeName, schema) {
   listHost.append(heading);
   try {
     const records = await TBRecords.listRecords(storeName, { limit: 20 });
+    const relatedEngagements = storeName === "stakeholders"
+      ? await TBRecords.listRecords("engagements", { includeArchived: true })
+      : [];
     const archivedRecords = await TBRecords.listRecords(storeName, { includeArchived: true });
     const archivedOnly = archivedRecords.filter(item => item.archivedAt).sort((a,b) => String(b.archivedAt).localeCompare(String(a.archivedAt)));
     listHost.append(element("p", "muted", records.length + " active record(s) shown; " + archivedOnly.length + " archived record(s) on this device. Local to this browser."));
@@ -370,6 +373,28 @@ async function renderRecords(storeName, schema) {
       const secondField = Object.entries(schema.fields).find(([key]) => key !== (firstField && firstField[0]) && record[key] !== undefined && record[key] !== "");
       if (secondField) card.append(element("p", "muted", secondField[1].label + ": " + String(record[secondField[0]])));
       appendFollowUpReview(card, storeName, record);
+      if (storeName === "stakeholders") {
+        const linkedHistory = relatedEngagements
+          .filter(item => item.stakeholderId === record.id)
+          .sort((left, right) => String(right.engagementDate || "").localeCompare(String(left.engagementDate || "")));
+        const historyPanel = element("details", "record-history");
+        historyPanel.append(element("summary", "", "Linked engagement history (" + linkedHistory.length + ")"));
+        historyPanel.append(element("p", "muted", "Only engagements linked by this stakeholder's record ID appear here. Archived entries are labelled and retained for context."));
+        if (!linkedHistory.length) {
+          historyPanel.append(element("p", "empty-state", "No engagement records are linked to this stakeholder yet."));
+        } else {
+          const historyList = element("ol", "history-list");
+          for (const engagement of linkedHistory) {
+            const item = element("li", "");
+            item.append(element("strong", "", (engagement.subject || "Engagement") + (engagement.archivedAt ? " · ARCHIVED" : "")));
+            item.append(element("p", "muted", (engagement.engagementDate || "Date not recorded") + " · " + (engagement.engagementType || "Type not recorded") + " · " + (engagement.reference || "No reference")));
+            if (engagement.outcome) item.append(element("p", "muted", "Recorded outcome: " + engagement.outcome));
+            historyList.append(item);
+          }
+          historyPanel.append(historyList);
+        }
+        card.append(historyPanel);
+      }
       card.append(element("small", "record-meta", "Saved locally · " + new Date(record.createdAt).toLocaleString()));
       if (record.privacyClassification || record.confidentiality) {
         const classificationNames = { public: "Public", member: "Member", internal: "Internal", confidential: "Confidential", restricted: "Restricted" };
