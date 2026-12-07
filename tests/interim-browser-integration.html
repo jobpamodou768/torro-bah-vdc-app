@@ -458,7 +458,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       assert(restoredV3Appointment.memberId === restoredV3Member.id, "V3 restore preserves the officer-to-member relationship");
       assert(restoredV3Correction.targetRecordId === restoredV3Meeting.id &&
         restoredV3Correction.targetReference === restoredV3Meeting.reference, "V3 restore preserves correction proposal linkage to the original meeting");
-      assert((await TBRecords.listRecords("evidenceLinks")).length === 0, "V3 compatibility adds empty evidence and handover registers without inventing records");
+      assert((await TBRecords.listRecords("evidenceLinks")).length === 0 && (await TBRecords.listRecords("handovers")).length === 0, "V3 compatibility adds empty evidence and handover registers without inventing records");
       const v3Db = await TBRecords.open();
       v3Db.close();
       await deleteTestDatabase();
