@@ -67,8 +67,10 @@ async function renderRecords(storeName, schema) {
   listHost.append(heading);
   try {
     const records = await TBRecords.listRecords(storeName, { limit: 20 });
-    listHost.append(element("p", "muted", records.length + " record(s) on this device. This list is local to this browser."));
-    if (!records.length) {
+    const archivedRecords = await TBRecords.listRecords(storeName, { includeArchived: true });
+    const archivedOnly = archivedRecords.filter(item => item.archivedAt).sort((a,b) => String(b.archivedAt).localeCompare(String(a.archivedAt)));
+    listHost.append(element("p", "muted", records.length + " active record(s) shown; " + archivedOnly.length + " archived record(s) on this device. Local to this browser."));
+    if (!records.length && !archivedOnly.length) {
       listHost.append(element("p", "empty-state", "No records saved in this register yet."));
       return;
     }
@@ -95,7 +97,9 @@ async function renderRecords(storeName, schema) {
       } else {
         for (const event of history) {
           const actionLabel = event.action === "record_created" ? "Record created as a local draft" :
-            event.action === "record_updated" ? "Draft record edited" : "Recorded local event";
+            event.action === "record_updated" ? "Draft record edited" :
+            event.action === "record_archived" ? "Record archived (retained locally)" :
+            event.action === "record_restored" ? "Record restored to active register" : "Recorded local event";
           const item = element("li", "");
           item.append(element("strong", "", actionLabel));
           if (event.occurredAt) item.append(element("small", "record-meta", new Date(event.occurredAt).toLocaleString()));
@@ -391,7 +395,50 @@ async function renderRecords(storeName, schema) {
         }
         card.append(correctionDetails);
       }
+      if (record.status === "draft" && storeName !== "recordCorrections" && storeName !== "evidenceLinks") {
+        const archiveButton = element("button", "secondary-button", "Archive this draft");
+        archiveButton.type = "button";
+        archiveButton.addEventListener("click", async () => {
+          if (!window.confirm("Archive " + record.reference + "? The record will be hidden from the active list but retained in this browser and can be restored. No record will be deleted.")) return;
+          archiveButton.disabled = true;
+          try {
+            await TBRecords.archiveRecord(storeName, record.id);
+            await renderRecords(storeName, schema);
+          } catch (error) {
+            window.alert("Archive was not completed: " + error.message);
+            archiveButton.disabled = false;
+          }
+        });
+        card.append(archiveButton);
+      }
       listHost.append(card);
+    }
+    if (archivedOnly.length) {
+      const archiveSection = element("section", "archive-section");
+      archiveSection.append(element("h3", "subheading", "Archived records"));
+      archiveSection.append(element("p", "muted", "Archived drafts remain stored with their original IDs and references. Linked records are not deleted. Restore returns a record to the active list."));
+      for (const record of archivedOnly) {
+        const archivedCard = element("article", "record-card");
+        const firstField = Object.entries(schema.fields).find(([key]) => record[key] !== undefined && record[key] !== "");
+        archivedCard.append(element("strong", "", record.reference + " · " + (firstField ? String(record[firstField[0]]) : "Archived record")));
+        archivedCard.append(element("small", "record-meta", "Archived " + new Date(record.archivedAt).toLocaleString()));
+        const restoreButton = element("button", "primary-button", "Restore record");
+        restoreButton.type = "button";
+        restoreButton.addEventListener("click", async () => {
+          if (!window.confirm("Restore " + record.reference + " to the active register? Its original reference and linked records will be preserved.")) return;
+          restoreButton.disabled = true;
+          try {
+            await TBRecords.restoreArchivedRecord(storeName, record.id);
+            await renderRecords(storeName, schema);
+          } catch (error) {
+            window.alert("Restore was not completed: " + error.message);
+            restoreButton.disabled = false;
+          }
+        });
+        archivedCard.append(restoreButton);
+        archiveSection.append(archivedCard);
+      }
+      listHost.append(archiveSection);
     }
   } catch (error) {
     listHost.append(element("p", "error-text", error.message));
