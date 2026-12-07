@@ -13,7 +13,7 @@ function section(start, end) {
 }
 
 test("central session lock clears protected in-memory state and hides the workspace", () => {
-  const lock = section("function lockProtectedSession(", ' $("#signOutBtn").addEventListener');
+  const lock = section("function lockProtectedSession(", '$("#signOutBtn").addEventListener');
   for (const token of [
     "currentUser = null", "currentVdcId = null", "currentRoleCodes = new Set()",
     "records = []", "localRecords = []", "selectedProfileMemberId = null",
@@ -24,7 +24,7 @@ test("central session lock clears protected in-memory state and hides the worksp
 });
 
 test("session lock preserves device drafts and does not clear browser storage", () => {
-  const lock = section("function lockProtectedSession(", ' $("#signOutBtn").addEventListener');
+  const lock = section("function lockProtectedSession(", '$("#signOutBtn").addEventListener');
   assert.doesNotMatch(lock, /localStorage\s*\.\s*(clear|removeItem)\s*\(/);
   assert.doesNotMatch(lock, /indexedDB\s*\.\s*deleteDatabase/);
   assert.match(app, /Local Officer Toolkit records remain in localStorage/);
