@@ -27,6 +27,92 @@ const description = document.querySelector("#detail-description");
 const formHost = document.querySelector("#record-form");
 const listHost = document.querySelector("#record-list");
 
+// App-wide action feedback: every interactive action gets a visible state.
+// Local section messages refine this central status to completed, cancelled or failed.
+const operationStatus = document.querySelector("#operation-status");
+let operationTimer = null;
+let operationNumber = 0;
+function setOperationStatus(state, heading, detail) {
+  if (!operationStatus) return;
+  operationNumber += 1;
+  if (operationTimer) clearTimeout(operationTimer);
+  operationStatus.dataset.state = state;
+  const stateNode = operationStatus.querySelector("[data-operation-state]");
+  const headingNode = operationStatus.querySelector("[data-operation-heading]");
+  const detailNode = operationStatus.querySelector("[data-operation-detail]");
+  const timeNode = operationStatus.querySelector("[data-operation-time]");
+  if (stateNode) stateNode.textContent = ({
+    "idle":"READY","in-progress":"IN PROGRESS","completed":"COMPLETED",
+    "cancelled":"CANCELLED","failed":"FAILED"
+  })[state] || "STATUS";
+  if (headingNode) headingNode.textContent = heading || "App activity";
+  if (detailNode) detailNode.textContent = detail || "";
+  if (timeNode) timeNode.textContent = "Updated " + new Date().toLocaleTimeString();
+  if (state === "in-progress") {
+    const current = operationNumber;
+    operationTimer = setTimeout(() => {
+      if (current === operationNumber) {
+        setOperationStatus("failed", "No completion confirmation received",
+          "The app did not report an outcome. Check the relevant register or Downloads before repeating this action; it may have completed without a confirmation.");
+      }
+    }, 30000);
+  }
+}
+function classifyOperationMessage(message) {
+  const value = String(message || "").trim();
+  if (!value) return;
+  if (/\\b(cancelled|canceled|not saved|no change was made|preview again)\\b/i.test(value)) {
+    setOperationStatus("cancelled", "Action cancelled", value);
+  } else if (/\\b(error|failed|failure|could not|couldn't|not completed|did not complete|blocked|unsupported|invalid|mismatch|stopped|unavailable)\\b/i.test(value)) {
+    setOperationStatus("failed", "Action failed", value);
+  } else if (/\\b(validating|saving|encrypting|decrypting|restoring|reviewing|loading|checking|generating|preparing|building|verifying)\\b/i.test(value)) {
+    setOperationStatus("in-progress", "Action in progress", value);
+  } else if (/\\b(saved|restore complete|restored|generated|verified by reading|report ready|no issues were detected|review complete)\\b/i.test(value)) {
+    setOperationStatus("completed", "Action completed", value);
+  }
+}
+document.addEventListener("click", event => {
+  const target = event.target && event.target.closest ? event.target : event.target && event.target.parentElement;
+  const button = target && target.closest ? target.closest("button") : null;
+  if (!button || button.disabled || button.closest("#module-grid")) return;
+  const label = (button.textContent || button.getAttribute("aria-label") || "App action").trim();
+  setOperationStatus("in-progress", label, "The app has received your request. Please wait for a completion, cancellation or failure message.");
+}, true);
+document.addEventListener("submit", event => {
+  const form = event.target;
+  const submitter = event.submitter;
+  const label = submitter && submitter.textContent ? submitter.textContent.trim() : "Form submission";
+  setOperationStatus("in-progress", label, "Validating the information and processing the request.");
+}, true);
+const operationObserver = new MutationObserver(mutations => {
+  const feedback = document.querySelectorAll(".form-feedback,.error-text");
+  for (const node of feedback) {
+    const message = node.textContent || "";
+    if (message.trim()) classifyOperationMessage(message);
+  }
+  const listText = listHost && listHost.textContent || "";
+  if (listText.includes("active record(s) shown") || listHost.querySelector(".empty-state")) {
+    if (operationStatus && operationStatus.dataset.state === "in-progress" &&
+        /\\b(archive|restore|save|refresh|record)\\b/i.test(operationStatus.querySelector("[data-operation-heading]")?.textContent || "")) {
+      setOperationStatus("completed", "Register updated",
+        "The register has refreshed. Check the displayed records and references to confirm the result.");
+    }
+  }
+});
+operationObserver.observe(document.body, { childList:true, subtree:true, characterData:true });
+const nativeConfirm = window.confirm.bind(window);
+window.confirm = message => {
+  const accepted = nativeConfirm(message);
+  if (!accepted) setOperationStatus("cancelled", "Action cancelled", "No change was made because you declined the confirmation.");
+  return accepted;
+};
+const nativeAlert = window.alert.bind(window);
+window.alert = message => {
+  setOperationStatus("failed", "Action needs attention", String(message || "The app reported a problem."));
+  return nativeAlert(message);
+};
+
+
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -2043,9 +2129,21 @@ async function showModule(key, focusRecordId = "") {
 
 grid.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-module]");
-  if (button) showModule(button.dataset.module);
+  if (button) {
+    const label = button.textContent.trim().replace(/\\s+/g, " ");
+    setOperationStatus("in-progress", "Opening " + label, "Loading this section and its local records.");
+    showModule(button.dataset.module).then(() => {
+      setOperationStatus("completed", label + " opened", "The section is ready. Review the information and available actions below.");
+    }).catch(error => {
+      setOperationStatus("failed", "Could not open " + label, error.message);
+    });
+  }
 });
-showModule("dashboard");
+showModule("dashboard").then(() => {
+  setOperationStatus("completed", "App ready", "The Torro Bah VDC workspace has loaded. Actions will show their progress and result here.");
+}).catch(error => {
+  setOperationStatus("failed", "App could not load", error.message);
+});
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => {
