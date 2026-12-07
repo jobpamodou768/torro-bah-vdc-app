@@ -122,6 +122,15 @@ The current `verify_vdc_membership_card(text)` function returns card serial, VDC
 
 **Remediation implication:** do not issue a blanket `REVOKE EXECUTE ON ALL FUNCTIONS` or revoke authenticated access from all six helper/RPC functions. Draft a signature-by-signature allowlist: remove API-role execution from the five trigger functions; remove anonymous execution from the six helper/RPC functions while preserving authenticated access only where direct RPC or RLS evaluation requires it; and retain anonymous execution for card verification only after privacy and abuse controls are accepted. Test trigger firing and every affected RLS policy in an isolated clone before any hosted change.
 
+
+### 4.2 Likely source of the anonymous grants
+
+The checked-in officer-report foundation migration explicitly revokes EXECUTE from `PUBLIC` on the three report RPCs, then grants EXECUTE to `authenticated`. It does **not** explicitly revoke EXECUTE from the `anon` role. The current hosted ACLs show `anon=X` as a direct grant on those RPCs, so revoking only `PUBLIC` is insufficient for the ACL shape present in this project.
+
+The checked-in public approved-member helper migration likewise revokes from `PUBLIC` and grants to `authenticated`, but does not explicitly revoke `anon`. The Preview catalog still shows an explicit anonymous grant on the helper.
+
+This is a concrete source-level hardening gap: for Supabase API roles, explicitly revoke from `anon` as well as `PUBLIC` when a function is not intended to be anonymously callable. The separate draft SQL allowlist in `docs/sql-drafts/preview-security-definer-execute-allowlist.draft.sql` records a signature-specific remediation proposal. It has not been applied or promoted into the root migration chain.
+
 ## 5. Other advisor findings
 
 The current Preview advisor also reports:
