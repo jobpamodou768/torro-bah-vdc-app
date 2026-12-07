@@ -2125,8 +2125,8 @@ async function showModule(key, focusRecordId = "") {
     save.disabled = true;
     feedback.textContent = "Saving to this device…";
     try {
-      await TBRecords.addRecord(storeName, values);
-      feedback.textContent = "Saved on this device. This is not a secure backup.";
+      const savedRecord = await TBRecords.addRecord(storeName, values);
+      feedback.textContent = "Saved successfully as " + savedRecord.reference + ". The form is cleared only because the save succeeded; the saved record is listed below. This is not a secure backup.";
       form.reset();
       await renderRecords(storeName, schema);
     } catch (error) {
