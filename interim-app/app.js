@@ -204,16 +204,23 @@ window.open = (...args) => {
   return opened;
 };
 const nativePrint = window.print.bind(window);
+let mainWindowPrintPending = false;
+window.addEventListener("afterprint", () => {
+  if (!mainWindowPrintPending) return;
+  mainWindowPrintPending = false;
+  const didComplete = nativeConfirm("Did you successfully print or save the document? Choose OK for yes, or Cancel if you cancelled or it failed.");
+  if (didComplete) setOperationStatus("completed", "Print or PDF output confirmed",
+    "You confirmed that the document was printed or saved. Keep the output in your chosen location.");
+  else setOperationStatus("cancelled", "Print or PDF action cancelled",
+    "You reported that printing or saving was cancelled or did not succeed.");
+});
 window.print = () => {
+  mainWindowPrintPending = true;
   setOperationStatus("in-progress", "Print dialog opened", "Choose a printer or Save as PDF. The app will ask you to confirm the result after the print interface closes.");
   try {
     nativePrint();
-    const didComplete = nativeConfirm("Did you successfully print or save the document? Choose OK for yes, or Cancel if you cancelled or it failed.");
-    if (didComplete) setOperationStatus("completed", "Print or PDF output confirmed",
-      "You confirmed that the document was printed or saved. Keep the output in your chosen location.");
-    else setOperationStatus("cancelled", "Print or PDF action cancelled",
-      "You reported that printing or saving was cancelled or did not succeed.");
   } catch (error) {
+    mainWindowPrintPending = false;
     setOperationStatus("failed", "Print action failed", error.message || "The print interface could not be opened.");
     throw error;
   }
