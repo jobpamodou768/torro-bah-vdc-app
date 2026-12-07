@@ -52,6 +52,23 @@
       statusChangeDetails: text("Status change explanation", 1000),
       notes: text("Notes", 1000)
     }},
+    memberCorrectionReviews: { title: "Membership correction & verification register", referencePrefix: "MCR", fields: {
+      privacyClassification: choice("Privacy classification label", ["internal","confidential","restricted"]),
+      memberId: text("Linked member record ID", 80, true),
+      issueType: choice("Issue identified", ["duplicate_membership_number","missing_membership_number","incomplete_member_details","incorrect_member_details","incorrect_membership_status","other"], true),
+      issueDescription: text("Finding / discrepancy description", 2000, true),
+      proposedCorrection: text("Proposed correction", 3000, true),
+      supportingEvidenceReference: text("Supporting document or evidence reference", 160),
+      checkedBy: text("Officer who checked the finding", 160, true),
+      checkedDate: date("Date checked", true),
+      verificationOutcome: choice("Verification outcome", ["awaiting_check","verified_against_evidence","not_verified","clarification_required"], true),
+      verificationNotes: text("Verification findings / explanation", 2000),
+      decisionOutcome: choice("Recorded VDC decision", ["awaiting_vdc_decision","authorised_by_vdc_decision","not_authorised_by_vdc_decision"], true),
+      decisionRecordedBy: text("Officer recording the VDC decision"),
+      decisionDate: date("Date of VDC decision"),
+      decisionReference: text("Minute / resolution / authority reference", 160),
+      implementationNote: text("Correction implementation note (record only)", 1000)
+    }},
     memberStatusHistory: { title: "Membership status history", referencePrefix: "MSH", fields: {
       privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
       memberId: text("Linked member record ID", 80, true),
@@ -402,6 +419,18 @@
       }
       if (record.endReason === "other" && !(typeof record.endReasonDetails === "string" && record.endReasonDetails.trim())) {
         errors.push("Explain the end reason when 'other' is selected.");
+      }
+    }
+    if (storeName === "memberCorrectionReviews") {
+      if (record.decisionOutcome === "authorised_by_vdc_decision" || record.decisionOutcome === "not_authorised_by_vdc_decision") {
+        if (!record.decisionRecordedBy || !record.decisionDate || !record.decisionReference) {
+          errors.push("A recorded VDC decision requires the recording officer, decision date and minute/resolution reference.");
+        }
+      } else if (record.decisionRecordedBy || record.decisionDate || record.decisionReference) {
+        errors.push("Decision officer, date and reference must be cleared while awaiting a VDC decision.");
+      }
+      if (record.verificationOutcome === "verified_against_evidence" && !record.supportingEvidenceReference && !record.verificationNotes) {
+        errors.push("A verified finding must include an evidence reference or verification explanation.");
       }
     }
     if (storeName === "visitors") {
