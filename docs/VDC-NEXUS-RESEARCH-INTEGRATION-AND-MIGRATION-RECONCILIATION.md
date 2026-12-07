@@ -95,6 +95,21 @@ A read-only catalog query against Finance Preview also found the following objec
 
 This object footprint **corroborates that the related feature families exist in the current Preview schema**. It still does not prove that the hosted applied SQL is byte-for-byte identical to the candidate files, that all intermediate migrations ran in the same order, or that the current policies/functions have no later modifications. Preserve the status **candidate/unverified** until function definitions, policy expressions, grants, triggers, constraints and file content hashes have been compared.
 
+
+## 2.1 Selective preview hardening now staged on the automation branch
+
+The session-lock and static-cache changes reviewed in PR #14 have now been copied selectively into `automation/vdc-nexus-foundation`, without copying the Research interface or Research assets:
+
+- `preview/app-v80.js`: central session lock, external sign-out handling, stale-request generation guards, fail-closed account checks and foreground account revalidation.
+- `preview/sw-v95.js`: explicit allowlist for the existing Torro Bah preview's static assets only; cache version advanced from `v105` to `v106`. Research assets are intentionally not included.
+- `tests/security/preview-auth-session-lock.test.mjs`: eight source-contract regression tests, including local-draft preservation.
+- `tests/security/preview-service-worker-allowlist.test.mjs`: four checks for asset coverage, allowlist enforcement and successful-response caching.
+- `package.json` and the GitHub Actions workflow: the security tests run before the Playwright browser smoke tests.
+
+The current automation branch therefore carries a **selective hardening implementation**, while PR #14 remains unchanged and continues to hold the larger research foundation. This reduces the need to merge PR #14 wholesale.
+
+The change remains on the draft automation PR. It has not been deployed to GitHub Pages or copied to the interim app. The GitHub Actions run for commit `1cd25f544c66986efb45bc481bcc9103c5c3a24b` is the first run configured to execute both the new security tests and the existing browser suite; record its final result before considering this code ready for review.
+
 ## 3. Migration reconciliation conclusion
 
 **The checked-in migration history and both hosted migration ledgers are not yet reconciled.** In particular:
