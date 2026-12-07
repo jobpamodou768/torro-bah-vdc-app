@@ -31,5 +31,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Install Chromium and system dependencies
         run: npx playwright install --with-deps chromium
+      - name: Run preview security regression checks
+        run: npm run test:security
       - name: Run preview and mobile browser tests
         run: npm run test:e2e
