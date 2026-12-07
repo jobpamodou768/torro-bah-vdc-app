@@ -2,13 +2,13 @@
 (() => {
   "use strict";
   const DB_NAME = "torro-bah-interim-records";
-  const DB_VERSION = 4;
+  const DB_VERSION = 5;
   const STORES = [
     "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
     "resolutions","actionItems","correspondence","documents","documentVersions",
     "projects","projectMilestones","activities","progressUpdates",
     "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
-    "assets","assetMovements","assetMaintenance","visitors","stakeholders","engagements",
+    "assets","assetMovements","assetMaintenance","incomeActivities","visitors","stakeholders","engagements",
     "auditEvents","syncQueue","appMeta","recordCorrections","evidenceLinks"
   ];
   const FINANCE_STORES = new Set(["financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods"]);
@@ -58,6 +58,7 @@
     progressUpdates: { projectId: "projects", activityId: "activities" },
     assetMovements: { assetId: "assets" },
     assetMaintenance: { assetId: "assets" },
+    incomeActivities: { linkedAssetId: "assets" },
     engagements: { stakeholderId: "stakeholders" }
   });
   async function validateEvidenceLink(record) {
@@ -184,7 +185,7 @@
         request.onupgradeneeded = (event) => {
           const db = request.result;
           const upgradeTx = request.transaction;
-          // Version 4 remains additive: retain all existing stores and records, create
+          // Version 5 remains additive: retain all existing stores and records, create
           // missing registers, and repair missing non-unique lookup indexes.
           for (const name of STORES) {
             const store = db.objectStoreNames.contains(name)
