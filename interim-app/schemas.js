@@ -222,6 +222,10 @@
       outcome: text("Visit outcome / agreed next step", 1500),
       followUpRequired: choice("Follow-up required", ["yes","no"]),
       followUpDate: date("Follow-up date"), followUpResponsible: text("Officer responsible for follow-up", 160),
+      followUpStatus: choice("Follow-up action status", ["pending","completed"]),
+      followUpCompletedDate: date("Follow-up completed date"),
+      followUpCompletedBy: text("Follow-up completion recorded by", 160),
+      followUpCompletionNote: text("Follow-up completion note", 1000),
       contactDetails: text("Contact details (optional; personal data)", 240)
     }},
     stakeholders: { title: "Stakeholder directory", referencePrefix: "STK", fields: {
@@ -237,6 +241,10 @@
       supportTypes: choice("Known or proposed support type", ["technical_assistance","funding","materials","training","service_delivery","advocacy","partnership","other"]),
       firstContactDate: date("Date first contacted"), lastEngagementDate: date("Date of last engagement"),
       nextFollowUpDate: date("Next follow-up date"), responsibleOfficer: text("VDC officer responsible", 160),
+      nextFollowUpStatus: choice("Next follow-up action status", ["pending","completed"]),
+      nextFollowUpCompletedDate: date("Follow-up completed date"),
+      nextFollowUpCompletedBy: text("Follow-up completion recorded by", 160),
+      nextFollowUpCompletionNote: text("Follow-up completion note", 1000),
       engagementNotes: text("General relationship notes (no confidential details)", 1500)
     }},
     handovers: { title: "Handover & transition", referencePrefix: "HDO", fields: {
@@ -279,6 +287,10 @@
       commitments: text("Commitments made (record who made each commitment)", 1500),
       followUpRequired: choice("Follow-up required", ["yes","no"]),
       followUpDate: date("Follow-up date"), responsibleOfficer: text("Responsible officer", 160),
+      followUpStatus: choice("Follow-up action status", ["pending","completed"]),
+      followUpCompletedDate: date("Follow-up completed date"),
+      followUpCompletedBy: text("Follow-up completion recorded by", 160),
+      followUpCompletionNote: text("Follow-up completion note", 1000),
       evidenceReference: text("Related correspondence / document reference", 100),
       notes: text("Additional notes", 1000)
     }}
@@ -363,6 +375,23 @@
     if (storeName === "stakeholders" && record.nextFollowUpDate &&
         (typeof record.responsibleOfficer !== "string" || !record.responsibleOfficer.trim())) {
       errors.push("VDC officer responsible is required when a next follow-up date is recorded.");
+    }
+    const completionRules = {
+      visitors: { status: "followUpStatus", date: "followUpCompletedDate", by: "followUpCompletedBy", trigger: "followUpRequired" },
+      engagements: { status: "followUpStatus", date: "followUpCompletedDate", by: "followUpCompletedBy", trigger: "followUpRequired" },
+      stakeholders: { status: "nextFollowUpStatus", date: "nextFollowUpCompletedDate", by: "nextFollowUpCompletedBy", trigger: "nextFollowUpDate" }
+    };
+    const completionRule = completionRules[storeName];
+    if (completionRule && record[completionRule.trigger] && record[completionRule.trigger] !== "no" &&
+        record[completionRule.status] === "completed") {
+      if (!isValidDate(record[completionRule.date])) errors.push("A valid completion date is required when the follow-up is marked completed.");
+      if (typeof record[completionRule.by] !== "string" || !record[completionRule.by].trim()) {
+        errors.push("The officer recording completion is required when the follow-up is marked completed.");
+      }
+    }
+    if (completionRule && record[completionRule.status] === "pending" &&
+        (record[completionRule.date] || record[completionRule.by] || record[storeName === "stakeholders" ? "nextFollowUpCompletionNote" : "followUpCompletionNote"])) {
+      errors.push("Clear completion details when the follow-up status is pending.");
     }
     return errors;
   }
