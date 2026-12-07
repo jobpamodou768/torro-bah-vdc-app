@@ -9,13 +9,13 @@
   const number = (label, min = 0, required = false) => ({ label, type: "number", min, required });
   const money = (label, required = false) => ({ label, type: "money", min: 0, required });
   const correctableRegisters = [
-    "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
+    "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes","handovers",
     "resolutions","actionItems","correspondence","documents","documentVersions","projects",
     "projectMilestones","activities","progressUpdates","assets","assetMovements","assetMaintenance",
     "visitors","stakeholders","engagements"
   ];
   const evidenceTargetRegisters = [
-    "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
+    "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes","handovers",
     "resolutions","actionItems","correspondence","projects","projectMilestones","activities",
     "progressUpdates","assets","assetMovements","assetMaintenance","visitors","stakeholders","engagements"
   ];
@@ -238,6 +238,29 @@
       firstContactDate: date("Date first contacted"), lastEngagementDate: date("Date of last engagement"),
       nextFollowUpDate: date("Next follow-up date"), responsibleOfficer: text("VDC officer responsible", 160),
       engagementNotes: text("General relationship notes (no confidential details)", 1500)
+    }},
+    handovers: { title: "Handover & transition", referencePrefix: "HDO", fields: {
+      handoverType: choice("Handover type", ["routine_officer_transition","committee_transition","special_handover","historical_handover"], true),
+      handoverDate: date("Handover date", true), handoverTime: text("Handover time", 20),
+      venue: text("Venue", 180, true), outgoingChairperson: text("Outgoing chairperson / lead officer", 160, true),
+      incomingChairperson: text("Incoming chairperson / lead officer", 160, true),
+      outgoingOfficers: text("Outgoing officers and positions", 3000, true),
+      incomingOfficers: text("Incoming officers and positions", 3000, true),
+      recordsTransferred: text("Registers, minutes, reports and documents transferred", 4000),
+      assetsTransferred: text("Assets, equipment, keys and property transferred", 3000),
+      financeHandoverSummary: text("Finance records, balances and outstanding obligations — references and reconciliation notes only; no amounts", 3000),
+      projectsAndCommitments: text("Ongoing projects, commitments and pending actions", 3000),
+      unresolvedMatters: text("Outstanding matters, risks, exceptions or items not handed over", 3000),
+      handoverConditions: text("Conditions, explanations and agreed follow-up", 2000),
+      preparedBy: text("Handover record prepared by", 160, true),
+      outgoingAcknowledgement: text("Outgoing officers' acknowledgement / signature reference", 500),
+      incomingAcknowledgement: text("Incoming officers' acknowledgement / signature reference", 500),
+      witnesses: text("Witnesses and positions", 1000),
+      handoverReportReference: text("Related signed report / minutes / document reference", 120),
+      followUpResponsible: text("Officer responsible for outstanding follow-up", 160),
+      followUpDueDate: date("Follow-up due date"),
+      recordStatus: choice("Record status", ["draft_notes","handover_completed","handover_partly_completed","follow_up_required"], true),
+      notes: text("Additional notes", 2000)
     }},
     engagements: { title: "Stakeholder engagement register", referencePrefix: "ENG", fields: {
       privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
