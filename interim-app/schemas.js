@@ -323,6 +323,11 @@
       assetMaintenance: [["maintenanceDate", "nextDueDate", "Next due date"]],
       incomeActivities: [["startDate", "reviewDate", "Next review date"]],
       visitors: [["visitDate", "followUpDate", "Follow-up date"]],
+      stakeholders: [
+        ["firstContactDate", "lastEngagementDate", "Last engagement date"],
+        ["lastEngagementDate", "nextFollowUpDate", "Next follow-up date"],
+        ["firstContactDate", "nextFollowUpDate", "Next follow-up date"]
+      ],
       engagements: [["engagementDate", "followUpDate", "Follow-up date"]]
     };
     for (const [startField, endField, endLabel] of orderedDatePairs[storeName] || []) {
@@ -330,6 +335,16 @@
       const endValue = record[endField];
       if (isValidDate(startValue) && isValidDate(endValue) && endValue < startValue) {
         errors.push(endLabel + " cannot be earlier than " + schemas[storeName].fields[startField].label + ".");
+      }
+    }
+    if (storeName === "visitors") {
+      const arrival = record.arrivalTime;
+      const departure = record.departureTime;
+      const validTime = value => typeof value === "string" && /^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(value);
+      if (arrival && !validTime(arrival)) errors.push("Arrival time must use 24-hour HH:MM format.");
+      if (departure && !validTime(departure)) errors.push("Departure time must use 24-hour HH:MM format.");
+      if (arrival && departure && validTime(arrival) && validTime(departure) && departure <= arrival) {
+        errors.push("Departure time must be later than arrival time.");
       }
     }
     const followUpRequirements = {
