@@ -1201,6 +1201,103 @@ function buildBackupControls() {
   return wrap;
 }
 
+async function buildFollowUpRegister() {
+  const wrap = element("section", "follow-up-workspace");
+  wrap.append(element("p", "info-strip", "Central view of scheduled visitor follow-ups, stakeholder reviews and engagement actions. Entries are drawn from their original local records; no duplicate follow-up records are created."));
+  wrap.append(element("p", "muted", "This view reads active records saved in this browser only. Completed means locally marked completed, not independently verified. Archived source records are not included."));
+  const toolbar = element("div", "report-toolbar");
+  const filterLabel = element("label", "field-label", "Show actions");
+  const filter = element("select", "field-control");
+  [["outstanding","Outstanding only"],["all","All scheduled actions"],["completed","Recorded completed only"]].forEach(([value,label]) => {
+    const option=element("option","",label); option.value=value; filter.append(option);
+  });
+  filterLabel.append(filter);
+  const refresh = element("button","secondary-button","Refresh");
+  toolbar.append(filterLabel,refresh);
+  const summary = element("div","report-summary");
+  const output = element("div","report-output");
+  wrap.append(toolbar,summary,output);
+
+  async function render() {
+    refresh.disabled=true;
+    output.replaceChildren(element("p","muted","Reading local visitor and stakeholder registers…"));
+    try {
+      const [visitors,stakeholders,engagements]=await Promise.all([
+        TBRecords.listRecords("visitors"),
+        TBRecords.listRecords("stakeholders"),
+        TBRecords.listRecords("engagements")
+      ]);
+      const actions=[];
+      visitors.filter(r=>r.followUpRequired==="yes").forEach(r=>actions.push({
+        store:"visitors",type:"Visitor follow-up",subject:r.visitorName||"Visitor record",
+        date:r.followUpDate||"",responsible:r.followUpResponsible||"",
+        status:r.followUpStatus==="completed"?"completed":"pending",
+        completedDate:r.followUpCompletedDate||"",completedBy:r.followUpCompletedBy||"",
+        reference:r.reference||"No reference",id:r.id
+      }));
+      stakeholders.filter(r=>Boolean(r.nextFollowUpDate)).forEach(r=>actions.push({
+        store:"stakeholders",type:"Stakeholder review",subject:r.name||"Stakeholder record",
+        date:r.nextFollowUpDate||"",responsible:r.responsibleOfficer||"",
+        status:r.nextFollowUpStatus==="completed"?"completed":"pending",
+        completedDate:r.nextFollowUpCompletedDate||"",completedBy:r.nextFollowUpCompletedBy||"",
+        reference:r.reference||"No reference",id:r.id
+      }));
+      engagements.filter(r=>r.followUpRequired==="yes").forEach(r=>actions.push({
+        store:"engagements",type:"Engagement follow-up",subject:r.subject||"Engagement record",
+        date:r.followUpDate||"",responsible:r.responsibleOfficer||"",
+        status:r.followUpStatus==="completed"?"completed":"pending",
+        completedDate:r.followUpCompletedDate||"",completedBy:r.followUpCompletedBy||"",
+        reference:r.reference||"No reference",id:r.id
+      }));
+      actions.sort((a,b)=>{
+        if(!a.date && !b.date) return a.subject.localeCompare(b.subject);
+        if(!a.date) return 1;
+        if(!b.date) return -1;
+        return a.date.localeCompare(b.date);
+      });
+      const outstanding=actions.filter(a=>a.status!=="completed").length;
+      const completed=actions.length-outstanding;
+      summary.replaceChildren();
+      [["Total scheduled",actions.length],["Outstanding",outstanding],["Recorded completed",completed]].forEach(([label,value])=>{
+        const tile=element("div","summary-tile"); tile.append(element("strong","",String(value)),element("span","",label)); summary.append(tile);
+      });
+      const visible=actions.filter(a=>filter.value==="all" || (filter.value==="completed" ? a.status==="completed" : a.status!=="completed"));
+      output.replaceChildren();
+      output.append(element("p","muted",visible.length+" action(s) shown. Sorted by due date; actions without a date appear last."));
+      if(!visible.length) {
+        output.append(element("p","empty-state","No follow-up actions match this view."));
+        return;
+      }
+      const today=new Date();
+      const todayKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+      for(const action of visible) {
+        const card=element("article","record-card");
+        card.append(element("strong","",action.type+" · "+action.subject));
+        card.append(element("p","muted","Due: "+(action.date||"No date recorded")+" · Responsible: "+(action.responsible||"Not recorded")));
+        if(action.status==="completed") {
+          card.append(element("p","info-strip","RECORDED COMPLETED"+(action.completedDate?" · "+action.completedDate:"")+(action.completedBy?" · Recorded by "+action.completedBy:"")));
+        } else {
+          const state=action.date && action.date<todayKey?"OVERDUE":action.date===todayKey?"DUE TODAY":"PENDING";
+          card.append(element("p",state==="OVERDUE"?"warning-strip":"info-strip",state));
+        }
+        card.append(element("small","record-meta","Source: "+action.store+" · "+action.reference+" · Local record ID: "+action.id));
+        const open=element("button","secondary-button","Open original register");
+        open.type="button";
+        open.addEventListener("click",()=>showModule(action.store));
+        card.append(open);
+        output.append(card);
+      }
+      output.append(element("p","muted","To change a follow-up or record completion, open its original record and edit the follow-up fields there. The register itself does not create or change records."));
+    } catch(error) {
+      output.replaceChildren(element("p","error-text","Could not load follow-up actions: "+error.message));
+    } finally { refresh.disabled=false; }
+  }
+  filter.addEventListener("change",render);
+  refresh.addEventListener("click",render);
+  await render();
+  return wrap;
+}
+
 async function showModule(key) {
   const detail = moduleInfo[key];
   if (!detail) return;
@@ -1219,7 +1316,7 @@ async function showModule(key) {
     return;
   }
 
-  if (key === "reports") {
+  if (key === "followUps") {\n    formHost.append(await buildFollowUpRegister());\n    return;\n  }\n\n  if (key === "reports") {
     formHost.append(await buildReportControls());
     return;
   }
