@@ -1,12 +1,12 @@
 {
-  "name": "Torro Bah VDC Records",
+  "name": "Torro Bah Village Development Committee Records",
   "short_name": "Torro Bah VDC",
-  "description": "Torro Bah VDC interim record-keeping workspace",
+  "description": "Officially branded Torro Bah VDC interim record-keeping workspace",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f7f3",
-  "theme_color": "#173f35",
+  "theme_color": "#0b3525",
   "icons": [
     {
       "src": "./assets/torro-bah-vdc-icon.svg",
