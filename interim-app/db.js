@@ -2,13 +2,13 @@
 (() => {
   "use strict";
   const DB_NAME = "torro-bah-interim-records";
-  const DB_VERSION = 4;
+  const DB_VERSION = 5;
   const STORES = [
     "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
     "resolutions","actionItems","correspondence","documents","documentVersions",
     "projects","projectMilestones","activities","progressUpdates",
     "financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods",
-    "assets","assetMovements","assetMaintenance","visitors","stakeholders","engagements",
+    "assets","assetMovements","assetMaintenance","visitors","stakeholders","engagements","handovers",
     "auditEvents","syncQueue","appMeta","recordCorrections","evidenceLinks"
   ];
   const FINANCE_STORES = new Set(["financialEntries","paymentRequests","financialVerifications","financialApprovals","cashbookPeriods"]);
