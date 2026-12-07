@@ -293,6 +293,7 @@
     }
     const current = await getRecord(storeName, id);
     if (!current) throw new Error("Record not found.");
+    if (storeName === "members" && ["membershipStatus","statusEffectiveDate","statusChangeReason","statusChangeDetails"].some(key => Object.prototype.hasOwnProperty.call(changes, key))) throw new Error("Membership status must be changed through the dedicated transition workflow so its history and member record are saved together.");
     if (storeName === "recordCorrections" &&
         ["targetStore","targetRecordId","targetReference"].some(key => Object.prototype.hasOwnProperty.call(changes, key))) {
       throw new Error("The original record link on a correction proposal cannot be changed.");
@@ -328,9 +329,70 @@
     await transactionDone(tx);
     return finalRecord;
   }
+  async function transitionMemberStatus(memberId, input) {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Status transition details are required.");
+    const allowed = ["newStatus","effectiveDate","changeReason","changeDetails","recordedBy","decisionReference"];
+    if (Object.keys(input).some(key => !allowed.includes(key))) throw new Error("Unsupported membership transition field.");
+    const db = await openDatabase();
+    const tx = db.transaction(["members","memberStatusHistory","auditEvents"], "readwrite");
+    const done = transactionDone(tx);
+    try {
+      const members = tx.objectStore("members");
+      const historyStore = tx.objectStore("memberStatusHistory");
+      const member = await requestResult(members.get(memberId));
+      if (!member) throw new Error("Member record not found.");
+      if (member.archivedAt) throw new Error("Restore the member record before recording a status transition.");
+      if (member.status !== "draft") throw new Error("Only local draft member records can be transitioned in this preview.");
+      if (!member.membershipStatus) throw new Error("Set and verify the member's current status before recording a transition.");
+      if (member.membershipStatus === "deceased") throw new Error("A deceased member record is terminal in this workflow and cannot be reinstated.");
+      const entries = await requestResult(historyStore.getAll());
+      const memberHistory = entries.filter(item => item.memberId === memberId && !item.archivedAt)
+        .sort((a,b) => String(b.effectiveDate || "").localeCompare(String(a.effectiveDate || "")));
+      const latestHistory = memberHistory[0];
+      if (latestHistory && latestHistory.newStatus !== member.membershipStatus) throw new Error("The current member status does not match the latest status-history entry. Resolve the discrepancy through the correction and verification process first.");
+      const effectiveDate = input.effectiveDate;
+      if (typeof effectiveDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate) ||
+          !Number.isFinite(Date.parse(effectiveDate + "T00:00:00Z")) ||
+          new Date(effectiveDate + "T00:00:00Z").toISOString().slice(0,10) !== effectiveDate) throw new Error("Enter a valid effective date in YYYY-MM-DD format.");
+      if (member.joinedOn && effectiveDate < member.joinedOn) throw new Error("The effective date cannot be earlier than the member's joining date.");
+      if (latestHistory && effectiveDate < latestHistory.effectiveDate) throw new Error("A new status transition cannot predate the latest recorded transition.");
+      const historyInput = {
+        memberId, effectiveDate, previousStatus: member.membershipStatus, newStatus: input.newStatus,
+        changeReason: input.changeReason, changeDetails: input.changeDetails || "",
+        recordedBy: input.recordedBy, decisionReference: input.decisionReference || ""
+      };
+      const errors = globalThis.TBValidation.validate("memberStatusHistory", historyInput, false);
+      if (errors.length) throw new Error(errors.join(" "));
+      if (!historyInput.recordedBy || !historyInput.recordedBy.trim()) throw new Error("Officer recording the status transition is required.");
+      const updatedMember = { ...member, membershipStatus: input.newStatus, statusEffectiveDate: effectiveDate,
+        statusChangeReason: input.changeReason, statusChangeDetails: input.changeDetails || "", updatedAt: new Date().toISOString() };
+      const memberData = { ...updatedMember };
+      for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference","legacyRecord","archivedAt"]) delete memberData[key];
+      const memberErrors = globalThis.TBValidation.validate("members", memberData, false);
+      if (memberErrors.length) throw new Error(memberErrors.join(" "));
+      const now = new Date().toISOString(), year = now.slice(0,4), pattern = new RegExp("^MSH-" + year + "-(\\d+)$");
+      const highest = entries.reduce((max,item) => { const match = pattern.exec(String(item.reference || "")); return match ? Math.max(max,Number(match[1])) : max; },0);
+      const historyRecord = { ...historyInput, id:newId(), reference:"MSH-" + year + "-" + String(highest+1).padStart(6,"0"),
+        createdAt:now, updatedAt:now, status:"draft", localOnly:true };
+      members.put(updatedMember);
+      historyStore.add(historyRecord);
+      const audit = tx.objectStore("auditEvents");
+      audit.add({ id:newId(), action:"record_updated", store:"members", recordId:memberId,
+        changedFields:["membershipStatus","statusEffectiveDate","statusChangeReason","statusChangeDetails"], occurredAt:now, localOnly:true });
+      audit.add({ id:newId(), action:"record_created", store:"memberStatusHistory", recordId:historyRecord.id,
+        reference:historyRecord.reference, occurredAt:now, localOnly:true });
+      await done;
+      return { member:updatedMember, history:historyRecord };
+    } catch (error) {
+      try { tx.abort(); } catch (_) {}
+      await done.catch(() => {});
+      throw error;
+    }
+  }
   async function archiveRecord(storeName, id) {
     requireStore(storeName);
     if (FINANCE_STORES.has(storeName)) requireFinanceWorkflow();
+    if (storeName === "members") throw new Error("Member records are retained as permanent identity records. Use the membership status workflow instead of archiving a member.");
     if (["recordCorrections","evidenceLinks"].includes(storeName)) {
       throw new Error("Correction and evidence-reference records cannot be archived in this preview.");
     }
@@ -625,6 +687,7 @@
     getRecord,
     listRecords,
     updateDraft,
+    transitionMemberStatus,
     archiveRecord,
     restoreArchivedRecord,
     listAuditEvents,
