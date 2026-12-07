@@ -1,0 +1,12 @@
+{
+  "name": "vdc-nexus-quality-gates",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Automated browser quality checks for the VDC Nexus multi-VDC application",
+  "scripts": {
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.0"
+  }
+}
