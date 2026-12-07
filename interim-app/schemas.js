@@ -52,6 +52,17 @@
       statusChangeDetails: text("Status change explanation", 1000),
       notes: text("Notes", 1000)
     }},
+    memberStatusHistory: { title: "Membership status history", referencePrefix: "MSH", fields: {
+      privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
+      memberId: text("Linked member record ID", 80, true),
+      effectiveDate: date("Effective date of status change", true),
+      previousStatus: choice("Previous membership status", ["active","inactive","deceased","suspended","pending"], true),
+      newStatus: choice("New membership status", ["active","inactive","deceased","suspended","pending"], true),
+      changeReason: choice("Reason for status change", ["initial_registration","temporary_suspension","voluntary_withdrawal","administrative_inactivation","deceased","reinstatement","pending_review","other"], true),
+      changeDetails: text("Explanation / decision context", 1000),
+      recordedBy: text("Officer recording the change", 160, true),
+      decisionReference: text("VDC decision or supporting record reference", 100)
+    }},
     officerAppointments: { title: "Officer appointments", referencePrefix: "OFF", fields: {
       privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
       memberId: text("Member record ID", 80, true), position: text("Position", 100, true),
@@ -357,6 +368,14 @@
       const endValue = record[endField];
       if (isValidDate(startValue) && isValidDate(endValue) && endValue < startValue) {
         errors.push(endLabel + " cannot be earlier than " + schemas[storeName].fields[startField].label + ".");
+      }
+    }
+    if (storeName === "memberStatusHistory") {
+      if (record.previousStatus && record.newStatus && record.previousStatus === record.newStatus) {
+        errors.push("Previous and new membership status must be different.");
+      }
+      if (record.changeReason === "other" && !(typeof record.changeDetails === "string" && record.changeDetails.trim())) {
+        errors.push("Explain the status change when 'other' is selected.");
       }
     }
     if (storeName === "members") {
