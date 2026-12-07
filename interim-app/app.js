@@ -106,6 +106,50 @@ async function renderRecords(storeName, schema) {
       historyDetails.append(historyList);
       card.append(historyDetails);
 
+      if (record.status === "draft" && storeName !== "recordCorrections") {
+        const editDetails = element("details", "record-history");
+        editDetails.append(element("summary", "", "Edit this local draft"));
+        editDetails.append(element("p", "muted", "Only local draft records can be edited. Each saved edit is recorded in the local change history. This is not a verified identity or approval trail."));
+        const editForm = element("form", "record-entry-form");
+        const editControls = {};
+        for (const [fieldName, rule] of Object.entries(schema.fields)) {
+          const wrapper = element("div", "form-field");
+          const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
+          const control = fieldControl(fieldName, rule);
+          label.htmlFor = control.id;
+          control.value = record[fieldName] === undefined || record[fieldName] === null ? "" : String(record[fieldName]);
+          editControls[fieldName] = control;
+          wrapper.append(label, control);
+          editForm.append(wrapper);
+        }
+        const editSave = element("button", "primary-button", "Save draft changes");
+        editSave.type = "submit";
+        const editFeedback = element("p", "form-feedback");
+        editFeedback.setAttribute("aria-live", "polite");
+        editForm.append(editSave, editFeedback);
+        editForm.addEventListener("submit", async event => {
+          event.preventDefault();
+          const changes = {};
+          for (const [fieldName, rule] of Object.entries(schema.fields)) {
+            const value = editControls[fieldName].value.trim();
+            if (value !== "") changes[fieldName] = rule.type === "number" || rule.type === "money" ? Number(value) : value;
+          }
+          editSave.disabled = true;
+          editFeedback.textContent = "Validating and saving draft changes…";
+          try {
+            await TBRecords.updateDraft(storeName, record.id, changes);
+            editFeedback.textContent = "Draft changes saved and local change history updated.";
+            await renderRecords(storeName, schema);
+          } catch (error) {
+            editFeedback.textContent = error.message;
+          } finally {
+            editSave.disabled = false;
+          }
+        });
+        editDetails.append(editForm);
+        card.append(editDetails);
+      }
+
       if (storeName === "documents") {
         const versionDetails = element("details", "record-history");
         versionDetails.append(element("summary", "", "Document version history"));
