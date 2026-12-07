@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const DB_NAME = "torro-bah-interim-records";
-  const DB_VERSION = 5;
+  const DB_VERSION = 6;
   const STORES = [
     "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
     "resolutions","actionItems","correspondence","documents","documentVersions",
@@ -262,7 +262,8 @@
     const tx = db.transaction(storeName, "readonly");
     const store = tx.objectStore(storeName);
     const records = options.status ? await requestResult(store.index("status").getAll(options.status)) : await requestResult(store.getAll());
-    const filtered = options.vdcId ? records.filter(item => item.vdcId === options.vdcId) : records;
+    const visibleRecords = options.includeArchived ? records : records.filter(item => !item.archivedAt);
+    const filtered = options.vdcId ? visibleRecords.filter(item => item.vdcId === options.vdcId) : visibleRecords;
     filtered.sort((a,b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
     return options.limit ? filtered.slice(0, Math.max(1, Number(options.limit))) : filtered;
   }
@@ -283,7 +284,7 @@
     const updated = { ...current, ...changes, updatedAt: new Date().toISOString() };
     if (!globalThis.TBValidation) throw new Error("Record validation is not loaded. Reload the app and try again.");
     const businessData = { ...updated };
-    for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference","legacyRecord"]) delete businessData[key];
+    for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference","legacyRecord","archivedAt"]) delete businessData[key];
     const validationErrors = globalThis.TBValidation.validate(storeName, businessData, false);
     if (validationErrors.length) throw new Error(validationErrors.join(" "));
     await validateRecordLinks(storeName, updated);
@@ -297,7 +298,7 @@
     if (latest.status !== "draft") { tx.abort(); throw new Error("Only draft records can be edited. Preserve submitted or approved records and create a traceable correction instead."); }
     const finalRecord = { ...latest, ...changes, updatedAt: new Date().toISOString() };
     const finalBusinessData = { ...finalRecord };
-    for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference","legacyRecord"]) delete finalBusinessData[key];
+    for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference","legacyRecord","archivedAt"]) delete finalBusinessData[key];
     const finalErrors = globalThis.TBValidation.validate(storeName, finalBusinessData, false);
     if (finalErrors.length) { tx.abort(); throw new Error(finalErrors.join(" ")); }
     store.put(finalRecord);
@@ -307,6 +308,65 @@
     });
     await transactionDone(tx);
     return finalRecord;
+  }
+  async function archiveRecord(storeName, id) {
+    requireStore(storeName);
+    if (FINANCE_STORES.has(storeName)) requireFinanceWorkflow();
+    if (["recordCorrections","evidenceLinks"].includes(storeName)) {
+      throw new Error("Correction and evidence-reference records cannot be archived in this preview.");
+    }
+    const db = await openDatabase();
+    const tx = db.transaction([storeName, "auditEvents"], "readwrite");
+    const done = transactionDone(tx);
+    try {
+      const store = tx.objectStore(storeName);
+      const record = await requestResult(store.get(id));
+      if (!record) throw new Error("Record not found.");
+      if (record.archivedAt) throw new Error("This record is already archived.");
+      if (record.status !== "draft") throw new Error("Only local draft records can be archived in this preview.");
+      const archivedAt = new Date().toISOString();
+      store.put({ ...record, archivedAt });
+      tx.objectStore("auditEvents").add({
+        id: newId(), action: "record_archived", store: storeName, recordId: id,
+        reference: record.reference, occurredAt: archivedAt, localOnly: true
+      });
+      await done;
+      return { id, reference: record.reference, archivedAt };
+    } catch (error) {
+      try { tx.abort(); } catch (_) {}
+      await done.catch(() => {});
+      throw error;
+    }
+  }
+  async function restoreArchivedRecord(storeName, id) {
+    requireStore(storeName);
+    if (FINANCE_STORES.has(storeName)) requireFinanceWorkflow();
+    if (["recordCorrections","evidenceLinks"].includes(storeName)) {
+      throw new Error("Correction and evidence-reference records cannot be restored through this operation.");
+    }
+    const db = await openDatabase();
+    const tx = db.transaction([storeName, "auditEvents"], "readwrite");
+    const done = transactionDone(tx);
+    try {
+      const store = tx.objectStore(storeName);
+      const record = await requestResult(store.get(id));
+      if (!record) throw new Error("Record not found.");
+      if (!record.archivedAt) throw new Error("This record is not archived.");
+      const restoredAt = new Date().toISOString();
+      const restored = { ...record };
+      delete restored.archivedAt;
+      store.put(restored);
+      tx.objectStore("auditEvents").add({
+        id: newId(), action: "record_restored", store: storeName, recordId: id,
+        reference: record.reference, occurredAt: restoredAt, localOnly: true
+      });
+      await done;
+      return { id, reference: record.reference, restoredAt };
+    } catch (error) {
+      try { tx.abort(); } catch (_) {}
+      await done.catch(() => {});
+      throw error;
+    }
   }
   async function listAuditEvents(limit = 100) {
     const db = await openDatabase();
@@ -336,7 +396,7 @@
       .map(event => ({
         action: event.action,
         occurredAt: event.occurredAt,
-        changedFields: Array.isArray(event.changedFields) ? event.changedFields.slice() : []
+        changedFields: Array.isArray(event.changedFields) ? event.changedFields.slice() : [], reference: event.reference
       }));
   }
   async function exportSnapshot() {
@@ -421,7 +481,7 @@
     const auditByRecord = new Map();
     for (const event of snapshot.stores.auditEvents) {
       if (!event || typeof event !== "object" || typeof event.id !== "string" || !event.id ||
-          !["record_created","record_updated"].includes(event.action) ||
+          !["record_created","record_updated","record_archived","record_restored"].includes(event.action) ||
           typeof event.store !== "string" || !allowedAuditStores.has(event.store) ||
           typeof event.recordId !== "string" || !event.recordId ||
           typeof event.occurredAt !== "string" || !Number.isFinite(Date.parse(event.occurredAt)) ||
@@ -435,6 +495,21 @@
       if (!target) throw new Error("Backup audit event points to a missing original record.");
       if (event.reference !== undefined && event.reference !== target.reference) {
         throw new Error("Backup audit event reference does not match its original record.");
+      }
+      if (event.action === "record_archived" || event.action === "record_restored") {
+        if (event.reference !== target.reference) {
+          throw new Error("Backup archive history reference does not match its original record.");
+        }
+        if (event.action === "record_archived" && (!target.archivedAt || target.archivedAt !== event.occurredAt)) {
+          throw new Error("Backup archive event does not match the archived record timestamp.");
+        }
+        if (event.action === "record_restored" && target.archivedAt) {
+          const laterArchive = snapshot.stores.auditEvents.some(item =>
+            item.store === event.store && item.recordId === event.recordId &&
+            item.action === "record_archived" && item.occurredAt > event.occurredAt
+          );
+          if (!laterArchive) throw new Error("Backup restored event conflicts with the record's archive state.");
+        }
       }
       if (event.action === "record_created") {
         if (event.reference !== target.reference) {
