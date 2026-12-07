@@ -1,6 +1,6 @@
 /* Interim app shell cache only. IndexedDB records are not stored in this cache. */
 "use strict";
-const CACHE_NAME = "torro-bah-interim-shell-v2";
+const CACHE_NAME = "torro-bah-interim-shell-v3";
 const SHELL = [
   "./",
   "./index.html",
