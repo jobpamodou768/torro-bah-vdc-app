@@ -254,12 +254,15 @@
       incomingChairperson: text("Incoming chairperson / lead officer", 160, true),
       outgoingOfficers: text("Outgoing officers and positions", 3000, true),
       incomingOfficers: text("Incoming officers and positions", 3000, true),
-      recordsTransferred: text("Registers, minutes, reports and documents transferred", 4000),
-      assetsTransferred: text("Assets, equipment, keys and property transferred", 3000),
+      recordsTransferred: text("Registers, minutes, reports and documents transferred (list each item and its reference)", 4000),
+      recordsTransferCondition: text("Records transfer check: completeness, missing pages/files, access credentials or items not supplied", 2000),
+      assetsTransferred: text("Assets, equipment, keys and property transferred (identify each item)", 3000),
+      assetConditionAndCustody: text("Asset condition, quantity/identifying details, working status and person accepting custody", 2000),
       financeHandoverSummary: text("Finance records, balances and outstanding obligations — references and reconciliation notes only; no amounts", 3000),
-      projectsAndCommitments: text("Ongoing projects, commitments and pending actions", 3000),
+      projectsAndCommitments: text("Ongoing projects, commitments and pending actions (include responsible person and next step)", 3000),
       unresolvedMatters: text("Outstanding matters, risks, exceptions or items not handed over", 3000),
       handoverConditions: text("Conditions, explanations and agreed follow-up", 2000),
+      followUpDetails: text("Specific actions required to complete the handover", 2000),
       preparedBy: text("Handover record prepared by", 160, true),
       outgoingAcknowledgement: text("Outgoing officers' acknowledgement / signature reference", 500),
       incomingAcknowledgement: text("Incoming officers' acknowledgement / signature reference", 500),
@@ -340,7 +343,8 @@
         ["lastEngagementDate", "nextFollowUpDate", "Next follow-up date"],
         ["firstContactDate", "nextFollowUpDate", "Next follow-up date"]
       ],
-      engagements: [["engagementDate", "followUpDate", "Follow-up date"]]
+      engagements: [["engagementDate", "followUpDate", "Follow-up date"]],
+      handovers: [["handoverDate", "followUpDueDate", "Follow-up due date"]]
     };
     for (const [startField, endField, endLabel] of orderedDatePairs[storeName] || []) {
       const startValue = record[startField];
@@ -357,6 +361,18 @@
       if (departure && !validTime(departure)) errors.push("Departure time must use 24-hour HH:MM format.");
       if (arrival && departure && validTime(arrival) && validTime(departure) && departure <= arrival) {
         errors.push("Departure time must be later than arrival time.");
+      }
+    }
+    if (storeName === "handovers" &&
+        ["handover_partly_completed", "follow_up_required"].includes(record.recordStatus)) {
+      if (typeof record.followUpResponsible !== "string" || !record.followUpResponsible.trim()) {
+        errors.push("Officer responsible for outstanding handover actions is required when the handover is partly completed or follow-up is required.");
+      }
+      if (!isValidDate(record.followUpDueDate)) {
+        errors.push("Follow-up due date is required when the handover is partly completed or follow-up is required.");
+      }
+      if (typeof record.followUpDetails !== "string" || !record.followUpDetails.trim()) {
+        errors.push("Specific follow-up actions are required when the handover is partly completed or follow-up is required.");
       }
     }
     const followUpRequirements = {
