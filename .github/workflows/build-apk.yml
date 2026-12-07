@@ -42,7 +42,9 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
 
           mkdir -p www
-          cp index.html styles.css app.js manifest.webmanifest sw.js www/
+          cp interim-app/index.html interim-app/styles.css interim-app/schemas.js interim-app/db.js interim-app/backup.js interim-app/app.js interim-app/manifest.webmanifest interim-app/sw.js www/
+          mkdir -p www/assets
+          cp assets/torro-bah-vdc-icon.svg www/assets/
 
           cat > capacitor.config.json <<'EOF'
           {
