@@ -796,6 +796,9 @@ async function buildReportControls() {
       let total = 0;
       let drafts = 0;
       let latest = null;
+      let visitorFollowUps = 0;
+      let engagementFollowUps = 0;
+      let stakeholderNextReviews = 0;
       for (const [group, stores] of REPORT_GROUPS) {
         const groupRows = [];
         for (const store of stores) {
@@ -807,6 +810,9 @@ async function buildReportControls() {
             return true;
           });
           const draftCount = records.filter(record => record.status === "draft").length;
+          if (store === "visitors") visitorFollowUps += records.filter(record => record.followUpRequired === "yes").length;
+          if (store === "engagements") engagementFollowUps += records.filter(record => record.followUpRequired === "yes").length;
+          if (store === "stakeholders") stakeholderNextReviews += records.filter(record => Boolean(record.nextFollowUpDate)).length;
           const timestamps = records.map(record => Date.parse(record.updatedAt)).filter(Number.isFinite);
           const storeLatest = timestamps.length ? Math.max(...timestamps) : null;
           if (storeLatest && (!latest || storeLatest > latest)) latest = storeLatest;
@@ -824,6 +830,9 @@ async function buildReportControls() {
         ["Records marked draft", String(drafts)],
         ["Reporting period", period],
         ["Finance registers", "Excluded / locked"],
+        ["Visitor follow-ups marked required", String(visitorFollowUps)],
+        ["Engagement follow-ups marked required", String(engagementFollowUps)],
+        ["Stakeholder entries with a next follow-up date", String(stakeholderNextReviews)],
         ["Latest update in period", latest ? new Date(latest).toLocaleString() : "No matching records"]
       ];
       for (const [label, value] of stats) {
