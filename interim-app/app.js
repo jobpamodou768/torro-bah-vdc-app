@@ -132,7 +132,8 @@ async function renderRecords(storeName, schema) {
           const changes = {};
           for (const [fieldName, rule] of Object.entries(schema.fields)) {
             const value = editControls[fieldName].value.trim();
-            if (value !== "") changes[fieldName] = rule.type === "number" || rule.type === "money" ? Number(value) : value;
+            changes[fieldName] = value === "" ? "" :
+              (rule.type === "number" || rule.type === "money" ? Number(value) : value);
           }
           editSave.disabled = true;
           editFeedback.textContent = "Validating and saving draft changes…";
