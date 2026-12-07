@@ -16,6 +16,7 @@ This catalogue describes the first-pass data-entry fields for the local-only Tor
 
 | Register | Key required fields |
 |---|---|
+| Handover & transition | Handover type, date, venue, outgoing and incoming officers, records and assets transferred, finance record references, ongoing projects, unresolved matters, acknowledgements, witnesses and follow-up status |
 | Members | Full name |
 | Officer appointments | Member record ID, position, appointment date |
 | Committees | Committee name |
@@ -44,6 +45,13 @@ This catalogue describes the first-pass data-entry fields for the local-only Tor
 | Visitors | Visitor name, visit date, category, organisation, purpose, VDC receiving officer, matters discussed, outcome and follow-up |
 | Stakeholders | Name, stakeholder type, relationship status, contact person, areas of interest, support type, responsible VDC officer and follow-up |
 | Engagements | Stakeholder link or name, date, type, subject, participants, discussion summary, outcome, commitments and follow-up |
+
+## Handover & transition register
+
+- A handover record captures the transition date, time and venue; outgoing and incoming leadership and officer lists; registers and documents transferred; assets, equipment and keys; finance record references and reconciliation notes (not financial amounts); ongoing projects and commitments; unresolved matters; acknowledgements, witness details, report references and follow-up.
+- Handover records are local drafts. A saved entry does not verify identities, signatures, completeness, approval or acceptance. Attachments and digital signature verification are not enabled in this preview; use document-register references for supporting paperwork.
+- Historical handovers may be recorded with their actual dates and known details. Do not invent missing information; leave optional fields blank and clearly note items that were not verified or transferred.
+- The handover register is not a substitute for the Finance module. Do not enter balances or amounts here; record only references and reconciliation notes. Finance access and approval controls remain separate.
 
 ## Draft editing and duplicate review
 
