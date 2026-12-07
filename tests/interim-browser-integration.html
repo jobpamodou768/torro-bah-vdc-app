@@ -119,7 +119,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       assert(TBValidation.validate("attendance", { meetingId: "synthetic-meeting", personName: "Synthetic Attendee", attendanceStatus: "present", privacyClassification: "top_secret" }).length > 0, "unknown privacy classification is rejected");
       assert(TBValidation.validate("documents", { title: "Synthetic privacy label test", documentCategory: "policy", confidentiality: "member" }).length === 0, "member classification is accepted for document metadata");
       assert(TBValidation.validate("documents", { title: "Synthetic invalid label test", documentCategory: "policy", confidentiality: "top_secret" }).length > 0, "unknown document classification values are rejected");
-      assert(status.stores.length === 33 && status.stores.includes("recordCorrections") && status.stores.includes("evidenceLinks"), "upgrade creates all 33 object stores including correction and evidence registers", String(status.stores.length));
+      assert(status.stores.length === 33 && status.stores.includes("recordCorrections") && status.stores.includes("evidenceLinks") && status.stores.includes("handovers"), "upgrade creates all 33 object stores including correction, evidence and handover registers", String(status.stores.length));
       const upgradedDb = await TBRecords.open();
       const legacyTx = upgradedDb.transaction("members", "readonly");
       const legacyRecord = await new Promise((resolve, reject) => {
@@ -128,7 +128,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         request.onerror = () => reject(request.error);
       });
       assert(legacyRecord && legacyRecord.fullName === "Synthetic legacy member", "database upgrade preserves existing legacy records");
-      assert(status.stores.includes("recordCorrections") && status.stores.includes("evidenceLinks"), "version 5 migration adds correction, evidence and handover registers without removing existing registers");
+      assert(status.stores.includes("recordCorrections") && status.stores.includes("evidenceLinks") && status.stores.includes("handovers"), "version 5 migration adds correction, evidence and handover registers without removing existing registers");
       const memberIndexes = Array.from(upgradedDb.transaction("members", "readonly").objectStore("members").indexNames);
       assert(["vdcId","status","createdAt","updatedAt","reference"].every(name => memberIndexes.includes(name)), "upgrade repairs all expected member indexes", memberIndexes.join(", "));
       upgradedDb.close();
@@ -352,6 +352,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       legacyV2Snapshot.databaseVersion = 2;
       delete legacyV2Snapshot.stores.recordCorrections;
       delete legacyV2Snapshot.stores.evidenceLinks;
+      delete legacyV2Snapshot.stores.handovers;
       const legacyV2Member = legacyCompatibleRecord("members", "synthetic-v2-member", {
         fullName: "Synthetic V2 legacy member", membershipStatus: "active", privacyClassification: "internal"
       });
@@ -366,8 +367,8 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         meetingId: legacyV2Meeting.id, personName: "Synthetic attendee", attendanceStatus: "present"
       }));
       const legacyV2Restore = await TBRecords.restoreSnapshot(legacyV2Snapshot);
-      assert(legacyV2Restore.restoredRecords === 3 && legacyV2Restore.restoredStores === 32,
-        "populated version 2 backup restores all historical records and accounts for 32 registers");
+      assert(legacyV2Restore.restoredRecords === 3 && legacyV2Restore.restoredStores === 33,
+        "populated version 2 backup restores all historical records and accounts for 33 registers");
       const restoredV2Member = (await TBRecords.listRecords("members"))[0];
       const restoredV2Meeting = (await TBRecords.listRecords("meetings"))[0];
       const restoredV2Attendance = (await TBRecords.listRecords("attendance"))[0];
@@ -378,8 +379,9 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
         restoredV2Meeting.notes === "Preserved V2 meeting narrative", "V2 restore preserves legacy meeting narrative and reference");
       assert(restoredV2Attendance.meetingId === restoredV2Meeting.id, "V2 restore preserves attendance-to-meeting relationship");
       assert((await TBRecords.listRecords("recordCorrections")).length === 0 &&
-        (await TBRecords.listRecords("evidenceLinks")).length === 0,
-        "V2 compatibility adds empty correction and evidence registers without inventing records");
+        (await TBRecords.listRecords("evidenceLinks")).length === 0 &&
+        (await TBRecords.listRecords("handovers")).length === 0,
+        "V2 compatibility adds empty correction, evidence and handover registers without inventing records");
       const v2Db = await TBRecords.open();
       v2Db.close();
       await deleteTestDatabase();
@@ -422,6 +424,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       const legacyV3Snapshot = emptySnapshot();
       legacyV3Snapshot.databaseVersion = 3;
       delete legacyV3Snapshot.stores.evidenceLinks;
+      delete legacyV3Snapshot.stores.handovers;
       const legacyV3Member = legacyCompatibleRecord("members", "synthetic-v3-member", {
         fullName: "Synthetic V3 legacy member", membershipStatus: "active", privacyClassification: "member"
       });
@@ -455,7 +458,7 @@ body{font:16px system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1
       assert(restoredV3Appointment.memberId === restoredV3Member.id, "V3 restore preserves the officer-to-member relationship");
       assert(restoredV3Correction.targetRecordId === restoredV3Meeting.id &&
         restoredV3Correction.targetReference === restoredV3Meeting.reference, "V3 restore preserves correction proposal linkage to the original meeting");
-      assert((await TBRecords.listRecords("evidenceLinks")).length === 0, "V3 compatibility adds an empty evidence register without inventing evidence records");
+      assert((await TBRecords.listRecords("evidenceLinks")).length === 0, "V3 compatibility adds empty evidence and handover registers without inventing records");
       const v3Db = await TBRecords.open();
       v3Db.close();
       await deleteTestDatabase();
