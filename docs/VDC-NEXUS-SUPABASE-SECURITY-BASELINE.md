@@ -1,0 +1,129 @@
+# VDC Nexus — Supabase Security and Governance Baseline
+
+**Audit date:** 2026-12-07  
+**Environment inspected:** Active Preview project `Torro Bah Finance Preview` (`vnzqwjzqbijilppzanod`)  
+**Method:** Read-only catalog, role-permission and Supabase advisor inspection. No penetration test and no changes to hosted schema, data, privileges or Auth settings.
+
+## 1. Tenant and table foundation
+
+- The active Preview project contains the VDC parent table `public.vdcs` and shared member, account, role, permission and assignment tables.
+- Membership, finance, officer reporting, vacancy/notification, document, currency and receipt tables are present.
+- Every public table returned by the current table inventory has Row Level Security enabled.
+- RLS being enabled is not proof that every policy is correct. Policies, table grants, views, storage buckets, RPCs and foreign-key tenant boundaries must be tested separately.
+- A few RLS-enabled tables have no policies. This can be a deliberate deny-by-default posture; do not add broad policies merely to silence an advisor.
+
+## 2. Finance role mapping — observed in hosted Preview
+
+The current role-permission mapping for the core finance permissions matches the approved separation-of-duties design:
+
+| VDC role | Observed finance permissions |
+|---|---|
+| Treasurer | `create_payment_requests`, `manage_finances` |
+| Secretary General | `verify_payments` |
+| Chairperson | `approve_payments`, `reject_payments` |
+| Auditor | `audit_records` |
+| Assistant Treasurer | `post_financial_transactions` |
+
+No additional core finance permissions were returned for these roles in the inspected mapping.
+
+### Relevant database enforcement observed
+
+- `record_financial_approval` requires an authenticated actor and prevents the requester from deciding their own request.
+- Its verification stage requires `verify_payments`, accepts verification-stage decisions only, and disallows delegation.
+- Its final-approval stage separately requires `approve_payments` for approval or `reject_payments` for rejection; rejection requires a written reason.
+- `record_financial_transaction_verification` requires authentication, a pending-verification transaction, a different actor from the creator, and `verify_payments`.
+- `record_financial_transaction_decision` selects `approve_payments` or `reject_payments` based on the decision.
+- `can_post_financial_transaction` and `post_financial_transaction` require an approved, not-yet-posted transaction and recorded independent verification and approval. The creator, verifier and approver are disqualified from posting.
+- Assistant Treasurer posting is permission-gated and conditionally allowed only when an eligible Treasurer is not available under the function's current rules. It is not a general posting bypass.
+
+**Assessment:** The inspected permission mapping and key payment-request/transaction functions align with the agreed role separation at source level. This is not yet proof that every UI path, delegation edge case, RLS policy or real-user workflow passes. Add dedicated multi-user tests before release.
+
+## 3. Account approval function
+
+The inspected `approve_user_account(uuid)` function:
+- requires authentication;
+- prevents self-approval;
+- requires an active account and approved membership for the approver;
+- requires the target account to be pending and linked to approved membership;
+- requires approver and target to belong to the same VDC;
+- checks `approve_accounts` permission;
+- records the status transition in account history.
+
+The function is executable by `authenticated`, not by `anon`, in the inspected Preview project. Continue to test direct RPC calls with wrong-VDC and wrong-role users; never rely on hiding UI buttons.
+
+## 4. SECURITY DEFINER function execution exposure
+
+The Preview advisor currently reports 12 public-executable SECURITY DEFINER functions. Catalog inspection confirmed all 12 have `EXECUTE` available to `anon` through inherited/default grants.
+
+### Five trigger functions
+
+These are attached to database triggers and return the PostgreSQL `trigger` type:
+
+- `log_vdc_officer_report_event()`
+- `notify_members_when_officer_vacancy_filled()`
+- `prevent_duplicate_vdc_officer_report()`
+- `record_member_status_history()`
+- `validate_officer_appointment_vacancy_link()`
+
+They are not ordinary callable RPC functions. Their anonymous EXECUTE grant is unnecessary exposure and should be removed after confirming trigger behaviour in an isolated database.
+
+### Six authenticated-context functions
+
+- `can_view_pending_user_account(uuid)`
+- `has_vdc_role(text, uuid)`
+- `is_approved_vdc_member(uuid)`
+- `resubmit_vdc_officer_report(uuid)`
+- `review_vdc_officer_report(uuid, text, text)`
+- `submit_vdc_officer_report(uuid)`
+
+Source inspection shows these rely on the authenticated actor, VDC membership/permission, report ownership or workflow state. Anonymous calls should not be needed. Their current bodies fail closed when `auth.uid()` is null or no authorised actor can be resolved, but they should not be exposed as public endpoints.
+
+### One potentially intentional public endpoint
+
+- `verify_vdc_membership_card(text)`
+
+The application has a public membership-card verification page, so anonymous execution may be intentional. However, the function returns the VDC name, member full name, membership number, membership status, verification status and issue timestamp to a caller holding the token. Review token entropy/unguessability, rate limiting, information minimisation and the VDC's approval of this disclosure before retaining public access.
+
+### Recommended remediation — draft only
+
+1. Revoke default `PUBLIC`/anonymous EXECUTE on the 11 non-public functions.
+2. Explicitly grant only the required user-facing RPC functions to `authenticated`.
+3. Keep trigger functions callable by no API role unless local trigger-runtime tests prove a different requirement; verify existing triggers continue to fire after ACL tightening.
+4. Retain anonymous EXECUTE on membership-card verification only if its privacy and token controls are approved.
+5. Test the exact grant matrix using anon, authenticated users from two VDCs, and service-role/backend execution where required.
+6. Re-run Supabase advisors and inspect the resulting ACL catalog after the change.
+
+No revocations or grants have been applied to the hosted project.
+
+## 5. Other advisor findings
+
+The current Preview advisor also reports:
+- Leaked-password protection disabled.
+- Multiple permissive policies on `members` and `user_accounts`.
+- RLS enabled without policies on selected tables.
+- Unindexed foreign keys and unused indexes.
+
+Treat these as separate review tasks. Multiple permissive policies may be intentional combinations, but their combined effect must be tested. Performance warnings should be prioritised after access correctness. Do not add indexes or policies automatically without examining query and access requirements.
+
+The generic Supabase project (`epijlomphuouyrucwcqg`) has its own separate advisor findings, including an anonymous membership-card verification function, authenticated account-approval execution and disabled leaked-password protection. Do not assume the two projects share identical schema or configuration.
+
+## 6. Release gates
+
+- [ ] Confirm the canonical development and production Supabase projects.
+- [ ] Reconcile checked-in migrations against both hosted migration ledgers.
+- [ ] Test finance roles and separation of duties with synthetic users across two VDCs.
+- [ ] Test all public and authenticated SECURITY DEFINER function ACLs.
+- [ ] Test trigger execution after any ACL changes.
+- [ ] Review membership-card verification data disclosure and token generation.
+- [ ] Decide and enable leaked-password protection after auth compatibility review.
+- [ ] Test all RLS policies, grants, views and storage paths with positive and negative cases.
+- [ ] Obtain independent security review before production release.
+
+## 7. Explicit exclusions
+
+This audit did not:
+- change any Supabase project, migration, table, row, grant, policy, Auth setting or key;
+- access member names, email addresses, passwords, or real research responses;
+- post or alter financial transactions;
+- enable research collection or grant research permissions;
+- certify the application as production-ready.
