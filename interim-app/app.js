@@ -61,13 +61,13 @@ function setOperationStatus(state, heading, detail) {
 function classifyOperationMessage(message) {
   const value = String(message || "").trim();
   if (!value) return;
-  if (/\\b(cancelled|canceled|not saved|no change was made|preview again)\\b/i.test(value)) {
+  if (/\b(cancelled|canceled|not saved|no change was made|preview again)\b/i.test(value)) {
     setOperationStatus("cancelled", "Action cancelled", value);
-  } else if (/\\b(error|failed|failure|could not|couldn't|not completed|did not complete|blocked|unsupported|invalid|mismatch|stopped|unavailable)\\b/i.test(value)) {
+  } else if (/\b(error|failed|failure|could not|couldn't|not completed|did not complete|blocked|unsupported|invalid|mismatch|stopped|unavailable)\b/i.test(value)) {
     setOperationStatus("failed", "Action failed", value);
-  } else if (/\\b(validating|saving|encrypting|decrypting|restoring|reviewing|loading|checking|generating|preparing|building|verifying)\\b/i.test(value)) {
+  } else if (/\b(validating|saving|encrypting|decrypting|restoring|reviewing|loading|checking|generating|preparing|building|verifying)\b/i.test(value)) {
     setOperationStatus("in-progress", "Action in progress", value);
-  } else if (/\\b(saved|restore complete|restored|generated|verified by reading|report ready|no issues were detected|review complete)\\b/i.test(value)) {
+  } else if (//\\b(saved|restore complete|restored|generated|verified|preview only|report ready|no issues were detected|review complete)\\b/i/i.test(value)) {
     setOperationStatus("completed", "Action completed", value);
   }
 }
@@ -85,15 +85,27 @@ document.addEventListener("submit", event => {
   setOperationStatus("in-progress", label, "Validating the information and processing the request.");
 }, true);
 const operationObserver = new MutationObserver(mutations => {
-  const feedback = document.querySelectorAll(".form-feedback,.error-text");
-  for (const node of feedback) {
-    const message = node.textContent || "";
-    if (message.trim()) classifyOperationMessage(message);
+  const changedFeedback = new Set();
+  let listChanged = false;
+  for (const mutation of mutations) {
+    const target = mutation.target;
+    const elementTarget = target && target.nodeType === 1 ? target : target && target.parentElement;
+    const feedbackNode = elementTarget && elementTarget.closest
+      ? elementTarget.closest(".form-feedback,.error-text") : null;
+    if (feedbackNode) changedFeedback.add(feedbackNode);
+    if (listHost && (target === listHost || listHost.contains(target))) listChanged = true;
+    for (const added of Array.from(mutation.addedNodes || [])) {
+      if (added.nodeType !== 1) continue;
+      if (added.matches && added.matches(".form-feedback,.error-text")) changedFeedback.add(added);
+      if (added.querySelectorAll) added.querySelectorAll(".form-feedback,.error-text").forEach(node => changedFeedback.add(node));
+    }
   }
+  for (const node of changedFeedback) classifyOperationMessage(node.textContent || "");
   const listText = listHost && listHost.textContent || "";
-  if (listText.includes("active record(s) shown") || listHost.querySelector(".empty-state")) {
+  if (listChanged && (listText.includes("active record(s) shown") || (listHost && listHost.querySelector(".empty-state")))) {
+    const heading = operationStatus && operationStatus.querySelector("[data-operation-heading]");
     if (operationStatus && operationStatus.dataset.state === "in-progress" &&
-        /\\b(archive|restore|save|refresh|record)\\b/i.test(operationStatus.querySelector("[data-operation-heading]")?.textContent || "")) {
+        /\b(archive|restore|save|refresh|record)\b/i.test(heading ? heading.textContent : "")) {
       setOperationStatus("completed", "Register updated",
         "The register has refreshed. Check the displayed records and references to confirm the result.");
     }
@@ -2130,7 +2142,7 @@ async function showModule(key, focusRecordId = "") {
 grid.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-module]");
   if (button) {
-    const label = button.textContent.trim().replace(/\\s+/g, " ");
+    const label = button.textContent.trim().replace(/\s+/g, " ");
     setOperationStatus("in-progress", "Opening " + label, "Loading this section and its local records.");
     showModule(button.dataset.module).then(() => {
       setOperationStatus("completed", label + " opened", "The section is ready. Review the information and available actions below.");
