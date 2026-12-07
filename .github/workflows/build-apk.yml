@@ -1,11 +1,18 @@
-
-name: Build Torro Bah VDC Android APK
+name: Build Torro Bah VDC Original Android Inspection APK
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - main
+      - apk/original-app-inspection
+    paths:
+      - "index.html"
+      - "app.js"
+      - "styles.css"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "assets/**"
+      - ".github/workflows/build-apk.yml"
 
 permissions:
   contents: read
@@ -15,25 +22,25 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Check out original VDC application
         uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
 
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
-      - name: Prepare Capacitor project
+      - name: Prepare original Torro Bah VDC web application
         run: |
           cat > package.json <<'EOF'
           {
-            "name": "torro-bah-vdc-app",
+            "name": "torro-bah-vdc-original-inspection",
             "version": "1.0.0",
             "private": true
           }
@@ -41,45 +48,53 @@ jobs:
 
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 sharp
 
-          mkdir -p www
-          cp interim-app/index.html interim-app/styles.css interim-app/schemas.js interim-app/db.js interim-app/backup.js interim-app/app.js interim-app/manifest.webmanifest interim-app/sw.js www/
           mkdir -p www/assets
+          cp index.html app.js styles.css manifest.webmanifest sw.js www/
           cp assets/torro-bah-vdc-icon.svg www/assets/
-          node -e 'require("sharp")("assets/torro-bah-vdc-icon.svg").resize(1024,1024).png().toFile("icon-1024.png")'
 
           cat > capacitor.config.json <<'EOF'
           {
-            "appId": "com.torrobah.vdc.interim",
-            "appName": "Torro Bah VDC Interim",
+            "appId": "com.torrobah.vdc.management",
+            "appName": "Torro Bah VDC",
             "webDir": "www"
           }
           EOF
 
-      - name: Generate Android project
+      - name: Generate Android wrapper and apply VDC icon
         run: |
           npx cap add android
           npx cap sync android
           node --input-type=module <<'EOF'
           import sharp from "sharp";
           import fs from "node:fs";
-          const sizes = { "mipmap-mdpi":48, "mipmap-hdpi":72, "mipmap-xhdpi":96, "mipmap-xxhdpi":144, "mipmap-xxxhdpi":192 };
-          for (const [folder,size] of Object.entries(sizes)) {
+          const sizes = {
+            "mipmap-mdpi": 48,
+            "mipmap-hdpi": 72,
+            "mipmap-xhdpi": 96,
+            "mipmap-xxhdpi": 144,
+            "mipmap-xxxhdpi": 192
+          };
+          for (const [folder, size] of Object.entries(sizes)) {
             const dir = `android/app/src/main/res/${folder}`;
-            fs.mkdirSync(dir,{recursive:true});
-            await sharp("assets/torro-bah-vdc-icon.svg").resize(size,size).png().toFile(`${dir}/ic_launcher.png`);
-            await sharp("assets/torro-bah-vdc-icon.svg").resize(size,size).png().toFile(`${dir}/ic_launcher_round.png`);
+            fs.mkdirSync(dir, { recursive: true });
+            for (const name of ["ic_launcher.png", "ic_launcher_round.png"]) {
+              await sharp("assets/torro-bah-vdc-icon.svg")
+                .resize(size, size)
+                .png()
+                .toFile(`${dir}/${name}`);
+            }
           }
-          fs.rmSync("android/app/src/main/res/mipmap-anydpi-v26",{recursive:true,force:true});
           EOF
 
-      - name: Build APK
+      - name: Build original VDC inspection APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Upload inspection APK
         uses: actions/upload-artifact@v4
         with:
-          name: Torro-Bah-VDC-Android-APK
+          name: Torro-Bah-VDC-Original-Inspection-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
