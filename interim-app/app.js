@@ -87,6 +87,7 @@ document.addEventListener("submit", event => {
 const operationObserver = new MutationObserver(mutations => {
   const changedFeedback = new Set();
   let listChanged = false;
+  let reportChanged = false;
   for (const mutation of mutations) {
     const target = mutation.target;
     const elementTarget = target && target.nodeType === 1 ? target : target && target.parentElement;
@@ -94,13 +95,24 @@ const operationObserver = new MutationObserver(mutations => {
       ? elementTarget.closest(".form-feedback,.error-text") : null;
     if (feedbackNode) changedFeedback.add(feedbackNode);
     if (listHost && (target === listHost || listHost.contains(target))) listChanged = true;
+    const reportHost = document.querySelector(".report-output");
+    if (reportHost && (target === reportHost || reportHost.contains(target))) reportChanged = true;
     for (const added of Array.from(mutation.addedNodes || [])) {
       if (added.nodeType !== 1) continue;
+      const reportHost = document.querySelector(".report-output");
+      if (reportHost && (added === reportHost || reportHost.contains(added) || (added.contains && added.contains(reportHost)))) reportChanged = true;
       if (added.matches && added.matches(".form-feedback,.error-text")) changedFeedback.add(added);
       if (added.querySelectorAll) added.querySelectorAll(".form-feedback,.error-text").forEach(node => changedFeedback.add(node));
     }
   }
   for (const node of changedFeedback) classifyOperationMessage(node.textContent || "");
+  const reportHost = document.querySelector(".report-output");
+  if (reportChanged && reportHost && operationStatus && operationStatus.dataset.state === "in-progress" &&
+      !reportHost.querySelector(".error-text") &&
+      (reportHost.querySelector(".report-group") || reportHost.querySelector(".report-summary") || reportHost.querySelector(".report-footnote"))) {
+    setOperationStatus("completed", "Report or review completed",
+      "The requested summary or review has been generated. Check the results displayed in this section.");
+  }
   const listText = listHost && listHost.textContent || "";
   if (listChanged && (listText.includes("active record(s) shown") || (listHost && listHost.querySelector(".empty-state")))) {
     const heading = operationStatus && operationStatus.querySelector("[data-operation-heading]");
