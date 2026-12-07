@@ -2,6 +2,7 @@ const moduleInfo = {
   dashboard: ["Overview", "The local record foundation is available for preview. Do not enter real or sensitive VDC information until the security and recovery release gates are passed."],
   members: ["Members & Officers", "Preview register for member details. Real personal information must not be entered until authentication, access controls and encryption are complete.", "members"],
   memberStatusHistory: ["Membership Status History", "Keep a separate dated record of every membership status transition, linked to the member record. Entries are local drafts and do not prove a formal VDC decision.", "memberStatusHistory"],
+  memberCorrectionReviews: ["Membership Correction & Verification", "Track membership discrepancies, proposed corrections, evidence checks and references to separately recorded VDC decisions. This register records the process; it does not change member records or itself grant approval.", "memberCorrectionReviews"],
   handovers: ["Handover & Transition", "Record outgoing and incoming officers, registers and documents transferred, assets and keys, finance record references, pending projects, unresolved matters, acknowledgements, witnesses and follow-up. This is a local draft record only; it is not a verified signature or formal approval.", "handovers"],
   meetings: ["Meetings", "Save meeting records as local drafts. Submission, review and approval workflows are not yet implemented.", "meetings"],
   decisions: ["Decisions & Actions", "Save resolution records as local drafts. A saved resolution is not proof of formal adoption; decision verification is not yet implemented.", "resolutions"],
@@ -628,7 +629,7 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
         for (const [fieldName, rule] of Object.entries(schema.fields)) {
           const wrapper = element("div", "form-field");
           const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
-          const control = ["officerAppointments","memberStatusHistory"].includes(storeName) && fieldName === "memberId"
+          const control = ["officerAppointments","memberStatusHistory","memberCorrectionReviews"].includes(storeName) && fieldName === "memberId"
             ? await memberAppointmentLinkControl(record[fieldName] || "")
             : storeName === "engagements" && fieldName === "stakeholderId"
               ? await stakeholderLinkControl(record[fieldName] || "")
@@ -997,7 +998,7 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
 }
 
 const REPORT_GROUPS = [
-  ["Membership & officers", ["members", "memberStatusHistory", "officerAppointments", "committees"]],
+  ["Membership & officers", ["members", "memberStatusHistory", "memberCorrectionReviews", "officerAppointments", "committees"]],
   ["Meetings & attendance", ["meetings", "agendaItems", "attendance", "minutes"]],
   ["Decisions & actions", ["resolutions", "actionItems", "recordCorrections"]],
   ["Correspondence", ["correspondence"]],
@@ -1007,7 +1008,7 @@ const REPORT_GROUPS = [
   ["Visitors & stakeholders", ["visitors", "stakeholders", "engagements"]]
 ];
 const REPORT_LABELS = {
-  members: "Members", memberStatusHistory: "Membership status history", officerAppointments: "Officer appointments", committees: "Committees",
+  members: "Members", memberStatusHistory: "Membership status history", memberCorrectionReviews: "Membership correction & verification", officerAppointments: "Officer appointments", committees: "Committees",
   meetings: "Meetings", agendaItems: "Agenda items", attendance: "Attendance", minutes: "Minutes",
   resolutions: "Resolutions", actionItems: "Action items", recordCorrections: "Correction proposals", correspondence: "Correspondence",
   documents: "Documents", documentVersions: "Document versions", evidenceLinks: "Evidence references", projects: "Projects",
@@ -1692,7 +1693,10 @@ async function showModule(key, focusRecordId = "") {
   if (storeName === "memberStatusHistory") {
     form.append(element("p", "info-strip", "Create one new entry for each status transition. Select the linked member, record both the previous and new status, the effective date, reason and officer recording it. Keep earlier entries; do not edit an old entry to represent a later change."));
   }
-  if (["members","memberStatusHistory","officerAppointments","attendance","minutes","handovers","resolutions","visitors","stakeholders","engagements","documents","correspondence"].includes(storeName)) {
+  if (storeName === "memberCorrectionReviews") {
+    form.append(element("p", "warning-strip", "This register records a proposed correction and any evidence review or VDC decision reference. It never changes the linked member record. Only record an authorisation when a real VDC decision exists and can be referenced; this local entry is not itself an approval."));
+  }
+  if (["members","memberStatusHistory","memberCorrectionReviews","officerAppointments","attendance","minutes","handovers","resolutions","visitors","stakeholders","engagements","documents","correspondence"].includes(storeName)) {
     form.append(element("p", "warning-strip", "Privacy warning: this register may contain personal, confidential or sensitive community information. Classification is only a label; anyone with access to this browser profile may still view the record. Use synthetic test data only. Do not enter real names, contact details, private meeting matters or restricted financial information."));
   }
   for (const [fieldName, rule] of Object.entries(schema.fields)) {
