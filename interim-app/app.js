@@ -7,7 +7,8 @@ const moduleInfo = {
   documents: ["Documents", "Register document metadata and link document-register entries to related records as evidence references. Classification labels are descriptive only; this local preview does not enforce who can view them. Do not enter real confidential or restricted material. File upload and evidence verification are disabled.", "documents"],
   projects: ["Projects & Activities", "Create project records. Milestones, activity logs and progress reporting will be expanded in later stages.", "projects"],
   finance: ["Finance", "Finance entry is deliberately disabled in this preview. Treasurer preparation, Secretary General verification, Chairperson approval/rejection and independent Auditor review must be implemented and tested as enforceable controls before any financial records are entered."],
-  assets: ["Assets & Property", "Register community assets and property. Movement and maintenance sub-registers will be added in a later stage.", "assets"],
+  assets: ["Assets & Property", "Register ownership, condition, custody, productive use, income-generating potential, authorisation and inspection of community assets.", "assets"],
+  incomeActivities: ["Income-Generating Activities", "Register village enterprises and income-generating activities, their operators, VDC authorisation, intended beneficiaries, oversight and performance notes. Actual income and expenditure must be recorded only through the separately controlled Finance module; this register stores finance reference numbers only.", "incomeActivities"],
   visitors: ["Visitors", "Maintain a dated visit log, purpose, VDC officers receiving visitors, outcomes and follow-up actions. Contact details are optional personal data; use synthetic test data until authentication, access controls and encryption are complete.", "visitors"],
   stakeholders: ["Stakeholder Directory", "Maintain a directory of government institutions, NGOs, donors, businesses, community groups and other partners, including relationship status, areas of interest and responsible VDC officer. Contact details are personal data; use synthetic test data only.", "stakeholders"],
   engagements: ["Stakeholder Engagements", "Record meetings, village and site visits, calls, correspondence, consultations, outcomes, commitments and follow-up responsibilities. These entries remain local drafts and do not prove a formal VDC commitment or approval.", "engagements"],
@@ -359,7 +360,7 @@ const REPORT_GROUPS = [
   ["Correspondence", ["correspondence"]],
   ["Documents & evidence", ["documents", "documentVersions", "evidenceLinks"]],
   ["Projects & activities", ["projects", "projectMilestones", "activities", "progressUpdates"]],
-  ["Assets & property", ["assets", "assetMovements", "assetMaintenance"]],
+  ["Assets & property", ["assets", "assetMovements", "assetMaintenance", "incomeActivities"]],
   ["Visitors & stakeholders", ["visitors", "stakeholders", "engagements"]]
 ];
 const REPORT_LABELS = {
@@ -368,7 +369,7 @@ const REPORT_LABELS = {
   resolutions: "Resolutions", actionItems: "Action items", recordCorrections: "Correction proposals", correspondence: "Correspondence",
   documents: "Documents", documentVersions: "Document versions", evidenceLinks: "Evidence references", projects: "Projects",
   projectMilestones: "Project milestones", activities: "Activities", progressUpdates: "Progress updates",
-  assets: "Assets", assetMovements: "Asset movements", assetMaintenance: "Asset maintenance",
+  assets: "Assets", assetMovements: "Asset movements", assetMaintenance: "Asset maintenance", incomeActivities: "Income-generating activities",
   visitors: "Visitor records", stakeholders: "Stakeholders", engagements: "Engagements"
 };
 
