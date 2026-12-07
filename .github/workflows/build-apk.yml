@@ -51,10 +51,19 @@ jobs:
           npx esbuild interim-app/native-backup-entry.js --bundle --format=iife --outfile=www/native-backup.js
           node -e 'require("sharp")("assets/torro-bah-vdc-icon.svg").resize(1024,1024).png().toFile("icon-1024.png")'
 
-          cat > capacitor.config.json <<'EOF'
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            APP_ID="com.torrobah.vdc.interim.backuptest"
+            APP_NAME="Torro Bah Backup Test"
+          else
+            APP_ID="com.torrobah.vdc.interim"
+            APP_NAME="Torro Bah VDC Interim"
+          fi
+          JAVA_PACKAGE="$(echo "$APP_ID" | tr '.' '/')"
+          JAVA_PACKAGE_NAME="$APP_ID"
+          cat > capacitor.config.json <<EOF
           {
-            "appId": "com.torrobah.vdc.interim",
-            "appName": "Torro Bah VDC Interim",
+            "appId": "$APP_ID",
+            "appName": "$APP_NAME",
             "webDir": "www"
           }
           EOF
@@ -63,9 +72,9 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-          mkdir -p android/app/src/main/java/com/torrobah/vdc/interim
-          cat > android/app/src/main/java/com/torrobah/vdc/interim/BackupExportPlugin.java <<'JAVA'
-          package com.torrobah.vdc.interim;
+          mkdir -p "android/app/src/main/java/$JAVA_PACKAGE"
+          cat > "android/app/src/main/java/$JAVA_PACKAGE/BackupExportPlugin.java" <<JAVA
+          package $JAVA_PACKAGE_NAME;
 
           import android.app.Activity;
           import android.content.Intent;
@@ -130,8 +139,8 @@ jobs:
           }
           JAVA
 
-          cat > android/app/src/main/java/com/torrobah/vdc/interim/MainActivity.java <<'JAVA'
-          package com.torrobah.vdc.interim;
+          cat > "android/app/src/main/java/$JAVA_PACKAGE/MainActivity.java" <<JAVA
+          package $JAVA_PACKAGE_NAME;
 
           import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
