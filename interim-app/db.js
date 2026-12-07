@@ -123,6 +123,11 @@
     if (record.vdcId !== undefined && record.vdcId !== null && typeof record.vdcId !== "string") {
       throw new Error("Backup record has invalid VDC metadata in " + storeName + ".");
     }
+    if (record.archivedAt !== undefined &&
+        (typeof record.archivedAt !== "string" || !Number.isFinite(Date.parse(record.archivedAt)) ||
+         new Date(record.archivedAt).toISOString() !== record.archivedAt)) {
+      throw new Error("Backup record has invalid archive metadata in " + storeName + ".");
+    }
     const prefix = globalThis.TBValidation.getSchema(storeName).referencePrefix || "REC";
     if ((!legacy && typeof record.reference !== "string") ||
         (record.reference !== undefined && (typeof record.reference !== "string" || !new RegExp("^" + prefix + "-\\d{4}-\\d{6}$").test(record.reference)))) {
@@ -280,6 +285,7 @@
         ["targetStore","targetRecordId","targetReference"].some(key => Object.prototype.hasOwnProperty.call(changes, key))) {
       throw new Error("The original record link on a correction proposal cannot be changed.");
     }
+    if (current.archivedAt) throw new Error("Archived records must be restored before editing.");
     if (current.status !== "draft") throw new Error("Only draft records can be edited. Preserve submitted or approved records and create a traceable correction instead.");
     const updated = { ...current, ...changes, updatedAt: new Date().toISOString() };
     if (!globalThis.TBValidation) throw new Error("Record validation is not loaded. Reload the app and try again.");
@@ -295,6 +301,7 @@
     const store = tx.objectStore(storeName);
     const latest = await requestResult(store.get(id));
     if (!latest) { tx.abort(); throw new Error("Record not found."); }
+    if (latest.archivedAt) { tx.abort(); throw new Error("Archived records must be restored before editing."); }
     if (latest.status !== "draft") { tx.abort(); throw new Error("Only draft records can be edited. Preserve submitted or approved records and create a traceable correction instead."); }
     const finalRecord = { ...latest, ...changes, updatedAt: new Date().toISOString() };
     const finalBusinessData = { ...finalRecord };
