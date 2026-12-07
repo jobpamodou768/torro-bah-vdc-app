@@ -70,6 +70,13 @@ jobs:
 
       - name: Generate Android project
         run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            APP_ID="com.torrobah.vdc.interim.backuptest"
+          else
+            APP_ID="com.torrobah.vdc.interim"
+          fi
+          JAVA_PACKAGE="$(echo "$APP_ID" | tr '.' '/')"
+          JAVA_PACKAGE_NAME="$APP_ID"
           npx cap add android
           npx cap sync android
           mkdir -p "android/app/src/main/java/$JAVA_PACKAGE"
