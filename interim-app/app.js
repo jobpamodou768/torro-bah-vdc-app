@@ -397,6 +397,13 @@ async function renderRecords(storeName, schema) {
     const relatedEngagements = storeName === "stakeholders"
       ? await TBRecords.listRecords("engagements", { includeArchived: true })
       : [];
+    const engagementLinkRecords = storeName === "engagements" ? {
+      stakeholders: await TBRecords.listRecords("stakeholders", { includeArchived: true }),
+      projects: await TBRecords.listRecords("projects", { includeArchived: true }),
+      correspondence: await TBRecords.listRecords("correspondence", { includeArchived: true }),
+      visitors: await TBRecords.listRecords("visitors", { includeArchived: true }),
+      documents: await TBRecords.listRecords("documents", { includeArchived: true })
+    } : null;
     const archivedRecords = await TBRecords.listRecords(storeName, { includeArchived: true });
     const archivedOnly = archivedRecords.filter(item => item.archivedAt).sort((a,b) => String(b.archivedAt).localeCompare(String(a.archivedAt)));
     listHost.append(element("p", "muted", records.length + " active record(s) shown; " + archivedOnly.length + " archived record(s) on this device. Local to this browser."));
@@ -411,6 +418,34 @@ async function renderRecords(storeName, schema) {
       const secondField = Object.entries(schema.fields).find(([key]) => key !== (firstField && firstField[0]) && record[key] !== undefined && record[key] !== "");
       if (secondField) card.append(element("p", "muted", secondField[1].label + ": " + String(record[secondField[0]])));
       appendFollowUpReview(card, storeName, record);
+      if (storeName === "engagements") {
+        const links = [
+          ["stakeholderId", "stakeholders", "Stakeholder", item => item.name],
+          ["linkedProjectId", "projects", "Project", item => item.name],
+          ["correspondenceRecordId", "correspondence", "Correspondence", item => item.subject],
+          ["visitorRecordId", "visitors", "Visitor", item => item.visitorName],
+          ["documentRecordId", "documents", "Document", item => item.title]
+        ];
+        const linked = links.filter(([field]) => record[field]);
+        if (linked.length) {
+          const relatedPanel = element("details", "record-history");
+          relatedPanel.append(element("summary", "", "Related VDC records (" + linked.length + ")"));
+          const relatedList = element("ul", "history-list");
+          for (const [field, targetStore, label, getTitle] of linked) {
+            const target = engagementLinkRecords[targetStore].find(item => item.id === record[field]);
+            const item = element("li", "");
+            if (!target) {
+              item.append(element("span", "", label + ": linked record unavailable"));
+            } else {
+              item.append(element("strong", "", label + ": " + (getTitle(target) || "Untitled record") + (target.archivedAt ? " · ARCHIVED" : "")));
+              item.append(element("p", "muted", (target.reference || "No reference") + (target.createdAt ? " · Saved " + new Date(target.createdAt).toLocaleDateString() : "")));
+            }
+            relatedList.append(item);
+          }
+          relatedPanel.append(relatedList);
+          card.append(relatedPanel);
+        }
+      }
       if (storeName === "stakeholders") {
         const linkedHistory = relatedEngagements
           .filter(item => item.stakeholderId === record.id)
