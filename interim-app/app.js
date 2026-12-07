@@ -1260,7 +1260,7 @@ async function buildFollowUpRegister() {
       const completed=actions.length-outstanding;
       summary.replaceChildren();
       [["Total scheduled",actions.length],["Outstanding",outstanding],["Recorded completed",completed]].forEach(([label,value])=>{
-        const tile=element("div","summary-tile"); tile.append(element("strong","",String(value)),element("span","",label)); summary.append(tile);
+        const tile=element("div","report-stat"); tile.append(element("strong","",String(value)),element("span","",label)); summary.append(tile);
       });
       const visible=actions.filter(a=>filter.value==="all" || (filter.value==="completed" ? a.status==="completed" : a.status!=="completed"));
       output.replaceChildren();
