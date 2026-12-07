@@ -490,8 +490,14 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
               (appointment.archivedAt ? " · ARCHIVED" : "") +
               (appointment.appointmentStatus ? " · " + appointment.appointmentStatus.replaceAll("_", " ").toUpperCase() : "")));
             item.append(element("p", "muted", "Appointed: " + (appointment.appointedOn || "Not recorded") +
-              " · Term end: " + (appointment.termEnd || "Not recorded") +
+              " · Scheduled term end: " + (appointment.termEnd || "Not set") +
+              " · Effective end: " + (appointment.endedOn || "Not recorded") +
               " · Reference: " + (appointment.reference || "No reference")));
+            if (appointment.endReason) {
+              const reason = appointment.endReason.replaceAll("_", " ");
+              item.append(element("p", "muted", "End reason: " + reason +
+                (appointment.endReasonDetails ? " — " + appointment.endReasonDetails : "")));
+            }
             if (appointment.appointedBy) item.append(element("p", "muted", "Appointed by: " + appointment.appointedBy));
             appointmentList.append(item);
           }
@@ -1417,6 +1423,9 @@ async function showModule(key, focusRecordId = "") {
   form.noValidate = false;
   form.append(element("h3", "subheading", "New " + schema.title.toLowerCase() + " record"));
   form.append(element("p", "info-strip", "Every record saved here remains a local draft. This preview has no formal submission, review, approval, signature or evidence-verification workflow."));
+  if (storeName === "officerAppointments") {
+    form.append(element("p", "info-strip", "Keep the original appointment record. When the appointment has actually ended, set its status to ended and record the effective end date and reason. A scheduled term end is not the same as the actual end date. Use suspended for a temporary suspension; do not enter end details for an active or suspended appointment."));
+  }
   if (["members","officerAppointments","attendance","minutes","handovers","resolutions","visitors","stakeholders","engagements","documents","correspondence"].includes(storeName)) {
     form.append(element("p", "warning-strip", "Privacy warning: this register may contain personal, confidential or sensitive community information. Classification is only a label; anyone with access to this browser profile may still view the record. Use synthetic test data only. Do not enter real names, contact details, private meeting matters or restricted financial information."));
   }
