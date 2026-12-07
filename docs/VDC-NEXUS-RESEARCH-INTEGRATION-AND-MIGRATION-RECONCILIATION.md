@@ -126,7 +126,7 @@ This is a release-blocking provenance issue, not a reason to reset or repair eit
 
 ### Required next reconciliation work
 
-The initial row-by-row recovery register is now staged in draft PR #22. Next, compare the recovered statements against current live schema definitions, policies, grants, triggers, constraints, storage policies and data effects. The one null-payload migration must be documented as reconstructed/unverified unless an independent exact source is found. The eight source-different root candidates need line-level review to determine whether the checked-in files were edited after application or whether the ledger content differs semantically. Do not create a replacement migration or mark a migration as applied just to make the lists align.
+The row-by-row recovery register is staged in draft PR #22. The officer-report foundation's one structural difference was traced to two later recorded policy-scope migrations; current live INSERT, UPDATE and event SELECT policies use the qualified references from those follow-up migrations. Seven other non-exact candidates differ only by comments/formatting after normalization. Remaining work is to compare recovered statements against current live schema definitions, grants, triggers, constraints, storage policies and data effects, and to keep the null-payload currency migration labelled unrecovered unless independent exact source is found. Do not create a replacement migration or mark a migration as applied just to make the lists align.
 
 ### Prohibited until reconciliation is complete
 
@@ -144,7 +144,7 @@ The initial row-by-row recovery register is now staged in draft PR #22. Next, co
 | PR #14 service-worker allowlist | Reviewed at source level | Retain; require asset-path regression check |
 | Research UI | Prototype | Synthetic/test data only |
 | Research SQL | Isolated drafts and test harness | Do not promote to root migrations yet |
-| Preview migration ledger | 79 applied entries; 78 SQL payloads recovered | 13 candidates compared (5 exact, 8 differ); 65 unmatched SQL snapshots recovered; 1 null payload |
+| Preview migration ledger | 79 applied entries; 78 SQL payloads recovered | 5 exact root matches; 7 comment/format-only differences; 1 structural difference corrected by follow-up migrations; 65 unmatched SQL snapshots recovered; 1 null payload |
 | Generic project migration ledger | 13 applied entries; all 13 SQL payloads recovered | Separate project archive staged in PR #22 |
 | Hosted database changes | None | Preserve current state |
 | PR #14 | Draft, unmerged | Keep draft pending review gates |
