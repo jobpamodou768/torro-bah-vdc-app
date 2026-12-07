@@ -638,24 +638,40 @@ async function showModule(key) {
       if (value === "") continue;
       values[fieldName] = rule.type === "number" || rule.type === "money" ? Number(value) : value;
     }
-    if (storeName === "documents") {
-      const existingDocuments = await TBRecords.listRecords("documents");
+    const duplicateRules = {
+      members: { fields: ["fullName"], date: "joinedOn", label: "member name" },
+      officerAppointments: { fields: ["memberId", "position"], date: "appointedOn", label: "officer appointment" },
+      meetings: { fields: ["meetingTitle", "venue"], date: "meetingDate", label: "meeting title and venue" },
+      resolutions: { fields: ["title"], date: "adoptedOn", label: "resolution title" },
+      correspondence: { fields: ["direction", "subject", "correspondent"], date: "correspondenceDate", label: "correspondence subject and correspondent" },
+      documents: { fields: ["title", "documentCategory"], date: "documentDate", label: "document title and category" },
+      projects: { fields: ["name"], date: "startDate", label: "project name" },
+      activities: { fields: ["title"], date: "activityDate", label: "activity title" },
+      assets: { fields: ["assetName", "assetCategory"], label: "asset name and category" },
+      visitors: { fields: ["visitorName"], date: "visitDate", label: "visitor name" },
+      stakeholders: { fields: ["name", "stakeholderType"], label: "stakeholder name and type" },
+      engagements: { fields: ["subject", "engagementType"], date: "engagementDate", label: "engagement subject and date" }
+    };
+    const duplicateRule = duplicateRules[storeName];
+    if (duplicateRule) {
+      const existingRecords = await TBRecords.listRecords(storeName);
       const normalize = value => String(value || "").trim().toLocaleLowerCase();
-      const possibleDuplicates = existingDocuments.filter(item =>
-        normalize(item.title) === normalize(values.title) &&
-        normalize(item.documentCategory) === normalize(values.documentCategory) &&
-        (!values.documentDate || !item.documentDate || item.documentDate === values.documentDate)
+      const possibleDuplicates = existingRecords.filter(item =>
+        duplicateRule.fields.every(field => normalize(item[field]) === normalize(values[field])) &&
+        (!duplicateRule.date || !values[duplicateRule.date] || !item[duplicateRule.date] || item[duplicateRule.date] === values[duplicateRule.date])
       );
       if (possibleDuplicates.length) {
-        const matches = possibleDuplicates.slice(0, 5).map(item =>
-          item.reference + " — " + item.title + (item.documentDate ? " (" + item.documentDate + ")" : "")
-        ).join("\n");
+        const matches = possibleDuplicates.slice(0, 5).map(item => {
+          const titleField = duplicateRule.fields[0];
+          const dateText = duplicateRule.date && item[duplicateRule.date] ? " (" + item[duplicateRule.date] + ")" : "";
+          return item.reference + " — " + String(item[titleField] || duplicateRule.label) + dateText;
+        }).join("\n");
         const proceed = window.confirm(
-          "Possible matching document record(s) already exist:\n\n" + matches +
-          "\n\nThis is only a title/category/date comparison, not file-content duplicate detection. Save another record anyway?"
+          "Possible matching " + duplicateRule.label + " record(s) already exist:\n\n" + matches +
+          "\n\nThis is a field comparison only, not full duplicate detection. Review the existing records before deciding whether to save another."
         );
         if (!proceed) {
-          feedback.textContent = "Not saved. Review the possible matching document record(s) first.";
+          feedback.textContent = "Not saved. Review the possible matching records first.";
           return;
         }
       }
