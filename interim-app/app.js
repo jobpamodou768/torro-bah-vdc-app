@@ -1016,6 +1016,92 @@ const REPORT_LABELS = {
   visitors: "Visitor records", stakeholders: "Stakeholders", engagements: "Engagements"
 };
 
+async function buildMembershipSummaryControls() {
+  const wrap = element("section", "report-workspace");
+  wrap.append(element("p", "info-strip", "Prepare a separate, privacy-safe membership summary. It contains aggregate counts only and excludes member names, membership numbers, contact details, notes and individual status histories."));
+  const preview = element("div", "report-output");
+  const print = element("button", "primary-button", "Print membership summary / Save as PDF");
+  print.type = "button";
+  const refresh = element("button", "secondary-button", "Refresh summary");
+  refresh.type = "button";
+  const toolbar = element("div", "report-toolbar");
+  toolbar.append(refresh, print);
+  wrap.append(toolbar, preview);
+  let summaryRows = [];
+  let total = 0;
+  async function generate() {
+    preview.replaceChildren(element("p", "muted", "Reading local membership register…"));
+    try {
+      const members = await TBRecords.listRecords("members");
+      const statuses = ["active", "pending", "suspended", "inactive", "deceased"];
+      const counts = new Map(statuses.map(status => [status, 0]));
+      counts.set("not recorded", 0);
+      for (const member of members) {
+        const status = statuses.includes(member.membershipStatus) ? member.membershipStatus : "not recorded";
+        counts.set(status, (counts.get(status) || 0) + 1);
+      }
+      total = members.length;
+      summaryRows = [...counts.entries()].map(([status, count]) => [status, count]);
+      const section = element("section", "report-group");
+      section.append(element("h3", "subheading", "Membership totals"));
+      const stat = element("div", "report-stat");
+      stat.append(element("span", "muted", "Active, non-archived member records"), element("strong", "", String(total)));
+      section.append(stat);
+      const table = element("table", "report-table");
+      const head = element("thead");
+      const header = element("tr");
+      header.append(element("th", "", "Current recorded status"), element("th", "", "Number of records"));
+      head.append(header);
+      const body = element("tbody");
+      for (const [status, count] of summaryRows) {
+        const row = element("tr");
+        row.append(element("td", "", status.replaceAll("_", " ")), element("td", "number-cell", String(count)));
+        body.append(row);
+      }
+      table.append(head, body);
+      section.append(table);
+      section.append(element("p", "muted", "Archived member records are excluded. Status figures reflect the current status recorded on each member record; historical transitions are maintained separately."));
+      preview.replaceChildren(section);
+    } catch (error) {
+      preview.replaceChildren(element("p", "error-text", "Membership summary could not be generated: " + error.message));
+    }
+  }
+  print.addEventListener("click", () => {
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      window.alert("The print window was blocked. Allow pop-ups for this app and try again.");
+      return;
+    }
+    const e = escapePrintText;
+    const reportingDate = e(new Date().toLocaleDateString());
+    const generatedAt = e(new Date().toLocaleString());
+    const rows = summaryRows.map(([status, count]) =>
+      "<tr><td>" + e(status.replaceAll("_", " ")) + "</td><td class=\"number\">" + e(count) + "</td></tr>"
+    ).join("");
+    const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><base href=\"" +
+      e(new URL("./", window.location.href).href) + "\"><title>Torro Bah VDC Membership Register Summary</title><style>" +
+      "body{font:14px/1.55 Arial,sans-serif;color:#24332b;margin:28px auto;max-width:850px;padding:0 20px}" +
+      "header{display:flex;align-items:center;gap:16px;border-bottom:3px solid #d9a83d;padding-bottom:14px;margin-bottom:22px}" +
+      "header img{width:76px;height:76px;object-fit:contain;background:#0b3525;border-radius:10px}h1{font-size:21px;color:#0b3525;margin:0}header p{margin:3px 0;color:#40594a;font-size:12px}" +
+      ".draft{padding:10px;border:1px solid #d9a83d;background:#fff8e8;font-weight:bold;margin:0 0 16px}.meta{margin:8px 0 18px}" +
+      ".total{font-size:18px;font-weight:bold;padding:12px;border:1px solid #dfe7e0;margin:18px 0}table{width:100%;border-collapse:collapse;margin:12px 0 22px}th,td{border:1px solid #dfe7e0;padding:9px;text-align:left}th{background:#eef3ee}.number{text-align:right;font-variant-numeric:tabular-nums}" +
+      ".foot{margin-top:22px;padding-top:10px;border-top:1px solid #dfe7e0;font-size:11px;color:#68786e}@media print{body{margin:0 auto;padding:0}header,.draft,.total,.foot{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}@page{size:auto;margin:18mm 16mm 20mm;@bottom-right{content:\"Page \" counter(page) \" of \" counter(pages);font:9px Arial,sans-serif;color:#68786e}}}" +
+      "</style></head><body><header><img src=\"./assets/torro-bah-vdc-icon.svg\" alt=\"Torro Bah VDC emblem\"><div><p>TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</p><h1>Membership Register Summary</h1><p>Torro Bah · Lower Baddib District · North Bank Region · The Gambia</p></div></header>" +
+      "<p class=\"draft\">LOCAL PREVIEW SUMMARY — NOT A CERTIFIED MEMBERSHIP ROLL OR FORMAL VDC RESOLUTION</p>" +
+      "<p class=\"meta\"><strong>Reporting date:</strong> " + reportingDate + " &nbsp; <strong>Generated:</strong> " + generatedAt + "</p>" +
+      "<div class=\"total\">Active, non-archived member records counted: " + e(total) + "</div>" +
+      "<h2>Current membership status distribution</h2><table><thead><tr><th>Status</th><th>Number of records</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      "<p class=\"foot\">This summary is generated from the local browser profile only. It may be incomplete and has not been independently checked, approved or certified by the VDC. Archived records and records stored on other devices or browser profiles are not included. Status figures show current recorded values, not historical membership status on the reporting date. Verify against the VDC's authorised membership records before official use.</p>" +
+      "<script>window.addEventListener('load',function(){window.print();});<\\/script></body></html>";
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+  });
+  refresh.addEventListener("click", generate);
+  await generate();
+  return wrap;
+}
+
 async function buildReportControls() {
   const wrap = element("div", "report-workspace");
   wrap.append(element("p", "info-strip", "Aggregate report only. It displays register names, counts, draft counts and the latest update time; it does not display record fields, names, contact details, correspondence text, document contents, privacy classifications or finance records. Counts are read from this browser profile and may be incomplete."));
@@ -1465,6 +1551,10 @@ async function showModule(key, focusRecordId = "") {
   if (key === "followUps") {
     formHost.append(await buildFollowUpRegister());
     return;
+  }
+
+  if (key === "members") {
+    formHost.append(await buildMembershipSummaryControls());
   }
 
   if (key === "reports") {
