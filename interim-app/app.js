@@ -948,7 +948,7 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
         }
         card.append(correctionDetails);
       }
-      if (record.status === "draft" && storeName !== "recordCorrections" && storeName !== "evidenceLinks") {
+      if (record.status === "draft" && storeName !== "recordCorrections" && storeName !== "evidenceLinks" && storeName !== "memberStatusHistory") {
         const archiveButton = element("button", "secondary-button", "Archive this draft");
         archiveButton.type = "button";
         archiveButton.addEventListener("click", async () => {
