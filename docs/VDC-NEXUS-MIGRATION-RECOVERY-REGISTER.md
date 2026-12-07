@@ -143,6 +143,17 @@ A second comparison removed SQL comments and normalized whitespace:
 
 The missing `20261130123000 multi_currency_foundation` statement has a documented schema-footprint note at `docs/recovered-migrations/preview/20261130123000_multi_currency_foundation.missing-source.md`. The current Preview catalog contains four RLS-enabled currency tables and related validation functions/triggers. A subsequent recovered migration references `currency_catalog` and `vdc_exchange_rates`, corroborating that those objects predate it. The catalog is a later state and cannot attribute every current object to the missing migration.
 
+### Follow-up evidence for the officer-report policy difference
+
+The structurally different initial officer-report foundation snapshot is followed in the same Preview ledger by:
+
+- `20261202120910 officer_reporting_policy_scope_fix`
+- `20261202121125 officer_reporting_update_scope_hardening`
+
+Their recovered statements explicitly drop and recreate the affected INSERT, event SELECT and draft UPDATE policies using qualified outer-table references. A read-only inspection of the current live `pg_policies` definitions shows those three policies use the qualified references from the follow-up fixes. This supports the sequence: initial policy definitions, then scope corrections, then current policy state.
+
+This is stronger provenance evidence than the initial filename comparison. It does not prove that every other database object is free of later manual changes, but the identified policy-scope discrepancy appears to have been corrected by recorded follow-up migrations.
+
 ## Redaction notes
 
 - `preview/20261130113018_preview_create_public_functions_batch_2.recovered.sql`: fixed VDC UUID redacted.
