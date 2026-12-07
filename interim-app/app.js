@@ -1654,17 +1654,19 @@ async function buildFollowUpRegister() {
     integrityButton.disabled=true;
     integrityOutput.replaceChildren(element("p","muted","Checking dates, follow-up fields, completion details and linked records…"));
     try {
-      const [visitors,stakeholders,engagements,projects,correspondence,documents]=await Promise.all([
+      const [visitors,stakeholders,engagements,allVisitors,allStakeholders,projects,correspondence,documents]=await Promise.all([
         TBRecords.listRecords("visitors"),
         TBRecords.listRecords("stakeholders"),
         TBRecords.listRecords("engagements"),
+        TBRecords.listRecords("visitors",{includeArchived:true}),
+        TBRecords.listRecords("stakeholders",{includeArchived:true}),
         TBRecords.listRecords("projects",{includeArchived:true}),
         TBRecords.listRecords("correspondence",{includeArchived:true}),
         TBRecords.listRecords("documents",{includeArchived:true})
       ]);
       const findings=[];
       const validDate=value=>typeof value==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(value)&&(()=>{const d=new Date(value+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;})();
-      const add=(store,record,message)=>findings.push({store,reference:record.reference||"No reference",message});
+      const add=(store,record,message)=>findings.push({store,id:record.id,reference:record.reference||"No reference",message});
       const checkFollowUp=(store,record,trigger,dateField,officerField,statusField,completedDateField,completedByField,noteField)=>{
         const scheduled=record[trigger]==="yes"||(store==="stakeholders"&&Boolean(record[dateField]));
         const completed=record[statusField]==="completed";
@@ -1696,7 +1698,7 @@ async function buildFollowUpRegister() {
           checkFollowUp("stakeholders",r,"nextFollowUpDate","nextFollowUpDate","responsibleOfficer","nextFollowUpStatus","nextFollowUpCompletedDate","nextFollowUpCompletedBy","nextFollowUpCompletionNote");
         }
       }
-      const targets={stakeholderId:new Set(stakeholders.map(r=>r.id)),linkedProjectId:new Set(projects.map(r=>r.id)),correspondenceRecordId:new Set(correspondence.map(r=>r.id)),visitorRecordId:new Set(visitors.map(r=>r.id)),documentRecordId:new Set(documents.map(r=>r.id))};
+      const targets={stakeholderId:new Set(allStakeholders.map(r=>r.id)),linkedProjectId:new Set(projects.map(r=>r.id)),correspondenceRecordId:new Set(correspondence.map(r=>r.id)),visitorRecordId:new Set(allVisitors.map(r=>r.id)),documentRecordId:new Set(documents.map(r=>r.id))};
       for(const r of engagements){
         if(!validDate(r.engagementDate))add("engagements",r,"Engagement date is missing or invalid");
         if(r.followUpRequired==="yes"&&validDate(r.engagementDate)&&validDate(r.followUpDate)&&r.followUpDate<r.engagementDate)add("engagements",r,"Follow-up date is earlier than engagement date");
@@ -1718,7 +1720,7 @@ async function buildFollowUpRegister() {
           card.append(element("strong","",item.store+" · "+item.reference));
           card.append(element("p","muted",item.message));
           const open=element("button","secondary-button","Open source record");
-          open.type="button";open.addEventListener("click",()=>showModule(item.store));
+          open.type="button";open.addEventListener("click",()=>showModule(item.store,item.id));
           card.append(open);integrityOutput.append(card);
         }
       }
