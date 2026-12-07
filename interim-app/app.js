@@ -53,7 +53,6 @@ function printHandoverRecord(record, schema) {
     .filter(([key]) => record[key] !== undefined && record[key] !== null && String(record[key]).trim() !== "")
     .map(([key, rule]) => "<section class=\"field\"><h3>" + escapePrintText(rule.label) +
       "</h3><p>" + escapePrintText(record[key]).replace(/\n/g, "<br>") + "</p></section>").join("");
-  const reference = escapePrintText(record.reference || "Local draft");
   const created = escapePrintText(record.createdAt ? new Date(record.createdAt).toLocaleString() : "Not recorded");
   const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><base href=\"" + escapePrintText(new URL("./", window.location.href).href) + "\"><title>Torro Bah VDC Handover Record</title><style>" +
     "body{font:14px/1.55 Arial,sans-serif;color:#24332b;margin:28px auto;max-width:850px;padding:0 20px}" +
