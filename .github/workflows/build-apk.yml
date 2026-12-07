@@ -201,6 +201,20 @@ jobs:
           fs.rmSync("android/app/src/main/res/mipmap-anydpi-v26",{recursive:true,force:true});
           EOF
 
+      - name: Set up stable test signing identity
+        if: github.event_name == 'pull_request'
+        env:
+          TEST_DEBUG_KEYSTORE_BASE64: ${{ secrets.TBVDC_TEST_DEBUG_KEYSTORE }}
+        run: |
+          if [ -z "$TEST_DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::error::The stable test signing key is not configured. Add the repository Actions secret TBVDC_TEST_DEBUG_KEYSTORE using the supplied base64 keystore file before building another test APK."
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          printf '%s' "$TEST_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+          echo "Stable Torro Bah test signing identity is ready."
+          
       - name: Build APK
         run: |
           cd android
