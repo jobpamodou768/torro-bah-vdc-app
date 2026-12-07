@@ -9,7 +9,7 @@ const SHELL = [
   "./db.js",
   "./backup.js",
   "./app.js",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest", "./assets/torro-bah-vdc-icon.svg"
 ];
 const SHELL_PATHS = new Set(SHELL.map(path => new URL(path, self.location.href).pathname));
 
