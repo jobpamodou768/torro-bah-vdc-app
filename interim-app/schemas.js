@@ -12,7 +12,7 @@
     "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
     "resolutions","actionItems","correspondence","documents","documentVersions","projects",
     "projectMilestones","activities","progressUpdates","assets","assetMovements","assetMaintenance",
-    "visitors","stakeholders","engagements"
+    "visitors","stakeholders","engagements","handovers"
   ];
   const evidenceTargetRegisters = [
     "members","officerAppointments","committees","meetings","agendaItems","attendance","minutes",
@@ -194,6 +194,23 @@
       name: text("Stakeholder name", 180, true), stakeholderType: choice("Type", ["government","ngo","community_group","business","donor","other"], true),
       organisation: text("Organisation", 180), contactPerson: text("Contact person", 160),
       contactDetails: text("Contact details", 240), engagementNotes: text("Engagement notes", 1500)
+    }},
+    handovers: { title: "Handover records", referencePrefix: "HDO", fields: {
+      handoverType: choice("Handover type", ["change_of_office","committee_transition","project_handover","asset_custody","other"], true),
+      handoverDate: date("Handover date", true), venue: text("Venue", 180, true),
+      startTime: text("Start time", 20), endTime: text("End time", 20),
+      outgoingOfficer: text("Outgoing officer / representative", 180, true),
+      outgoingPosition: text("Outgoing position", 120, true),
+      incomingOfficer: text("Incoming officer / representative", 180, true),
+      incomingPosition: text("Incoming position", 120, true),
+      handoverScope: text("Scope of handover", 2000, true),
+      recordsTransferred: text("Records and documents transferred", 3000),
+      propertyTransferred: text("Keys, equipment and property transferred", 2500),
+      outstandingMatters: text("Outstanding matters and pending actions", 3000),
+      acknowledgements: text("Acknowledgements and observations", 2000),
+      witnessNames: text("Witnesses present", 600),
+      decisionReference: text("Meeting / resolution reference", 80),
+      notes: text("Additional notes", 2000)
     }},
     engagements: { title: "Engagements", referencePrefix: "ENG", fields: {
       privacyClassification: choice("Privacy classification label", ["public","member","internal","confidential","restricted"]),
