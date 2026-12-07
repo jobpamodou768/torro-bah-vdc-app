@@ -123,3 +123,15 @@ footer p{margin:3px}
 .operation-status[data-state="failed"] .operation-status-top span{background:#fee4e2;color:#912018}
 
 @media print{.operation-status{display:none!important}}
+
+
+/* Module sections behave as separate pages instead of a long scrolling dashboard. */
+.detail-panel .back-to-sections{margin:0 0 16px;min-height:40px}
+.shell.is-module-page .module-grid{display:none}
+.shell.is-module-page .section-heading{display:none}
+.shell.is-module-page .detail-panel{margin-top:0;min-height:55vh}
+@media(max-width:650px){
+  .shell.is-module-page{padding-top:10px}
+  .shell.is-module-page .detail-panel{padding:15px 13px}
+  .detail-panel .back-to-sections{width:auto}
+}
