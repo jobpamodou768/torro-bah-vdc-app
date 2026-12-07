@@ -87,6 +87,19 @@ footer p{margin:3px}
  .record-card{align-items:flex-start}.record-card button{width:100%}
 }
 @media print{
- body{background:#fff}.topbar,.notice,.module-grid,.welcome,footer,.primary-button,.secondary-button{display:none!important}
- .shell{max-width:none;padding:0}.detail-panel{border:0;box-shadow:none;padding:0}
+ @page{margin:16mm}
+ body{background:#fff;color:#17251d;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body::before{display:none}
+ .topbar{display:flex!important;gap:12px;padding:0 0 12px;margin:0 0 18px;background:#fff;color:#0b3525;box-shadow:none;border-bottom:2px solid #d9a83d}
+ .brand-logo{width:52px;height:52px;flex-basis:52px;border:0;box-shadow:none;background:#0b3525}
+ .brand-copy h1{font-size:16pt;color:#0b3525}
+ .brand-copy .eyebrow,.location{color:#344b3d}
+ .notice,.module-grid,.welcome,footer,.primary-button,.secondary-button,.report-toolbar{display:none!important}
+ .shell{max-width:none;padding:0}
+ .detail-panel{border:0;box-shadow:none;padding:0;background:#fff}
+ .detail-panel h2{color:#0b3525}
+ .report-workspace{border:0;padding:0;margin:0}
+ .report-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .report-group,.report-stat{break-inside:avoid}
+ .report-table th{background:#edf4ee!important}
 }
