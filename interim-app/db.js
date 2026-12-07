@@ -468,7 +468,7 @@
         if (name !== "auditEvents" && name !== "syncQueue" && name !== "appMeta") {
           if (!globalThis.TBValidation) throw new Error("Record validation is unavailable; backup restore is blocked.");
           const businessData = { ...record };
-          for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference","legacyRecord"]) delete businessData[key];
+          for (const key of ["id","createdAt","updatedAt","status","localOnly","vdcId","reference","legacyRecord","archivedAt"]) delete businessData[key];
           const errors = globalThis.TBValidation.validate(name, businessData, false);
           if (errors.length) throw new Error("Backup record failed validation in " + name + ": " + errors.join(" "));
         }
@@ -613,6 +613,8 @@
     getRecord,
     listRecords,
     updateDraft,
+    archiveRecord,
+    restoreArchivedRecord,
     listAuditEvents,
     listRecordHistory,
     exportSnapshot,
