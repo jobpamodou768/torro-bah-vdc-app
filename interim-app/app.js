@@ -1581,8 +1581,11 @@ function buildBackupControls() {
       const backupStamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
       const fileName = "torro-bah-vdc-encrypted-backup-" + backupStamp + ".tbvdcbackup";
       if (window.TorroBahBackupExport && typeof window.TorroBahBackupExport.saveBackup === "function") {
-        await window.TorroBahBackupExport.saveBackup({ fileName, data: serialized });
-        exportFeedback.textContent = "Encrypted backup saved using Android's file picker. Check the selected folder and file size, then preview the backup with your passphrase before relying on it. Keep the passphrase separately.";
+        const saveResult = await window.TorroBahBackupExport.saveBackup({ fileName, data: serialized });
+        if (!saveResult || saveResult.verified !== true) {
+          throw new Error("Android did not confirm an exact read-back match. Do not rely on this backup file.");
+        }
+        exportFeedback.textContent = "Encrypted backup saved and verified by reading the file back from Android (" + saveResult.byteLength + " bytes). Still run Decrypt and preview with your passphrase before relying on it. Keep the passphrase separately.";
       } else {
         const blob = new Blob([serialized], { type: "application/json" });
         const url = URL.createObjectURL(blob);
