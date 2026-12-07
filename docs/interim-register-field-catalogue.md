@@ -40,9 +40,9 @@ This catalogue describes the first-pass data-entry fields for the local-only Tor
 | Assets | Asset name, category |
 | Asset movements | Asset record ID, movement date, authoriser |
 | Asset maintenance | Asset record ID, maintenance date, work description |
-| Visitors | Visitor name, visit date, purpose |
-| Stakeholders | Stakeholder name, type |
-| Engagements | Engagement date, engagement type, summary |
+| Visitors | Visitor name, visit date, category, organisation, purpose, VDC receiving officer, matters discussed, outcome and follow-up |
+| Stakeholders | Name, stakeholder type, relationship status, contact person, areas of interest, support type, responsible VDC officer and follow-up |
+| Engagements | Stakeholder link or name, date, type, subject, participants, discussion summary, outcome, commitments and follow-up |
 
 ## Workflow and accountability notes
 
