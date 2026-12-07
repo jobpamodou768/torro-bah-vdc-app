@@ -67,6 +67,78 @@ function printHandoverRecord(record, schema) {
   printWindow.document.close();
 }
 
+async function printMeetingMinutes(record) {
+  const meeting = (await TBRecords.listRecords("meetings")).find(item => item.id === record.meetingId);
+  const attendance = (await TBRecords.listRecords("attendance"))
+    .filter(item => item.meetingId === record.meetingId);
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) {
+    window.alert("The print window was blocked. Allow pop-ups for this app and try again.");
+    return;
+  }
+  const e = escapePrintText;
+  const meetingRows = meeting ? [
+    ["Meeting title", meeting.meetingTitle], ["Meeting date", meeting.meetingDate],
+    ["Start time", meeting.startTime], ["Venue", meeting.venue], ["Meeting type", meeting.meetingType],
+    ["Meeting status", meeting.meetingStatus]
+  ].filter(([,value]) => value) : [];
+  const meetingHtml = meetingRows.map(([label,value]) =>
+    "<p><strong>" + e(label) + ":</strong> " + e(value) + "</p>").join("");
+  const attendanceRows = attendance.map(item => "<tr><td>" + e(item.personName) +
+    "</td><td>" + e(item.attendanceStatus) + "</td><td>" + e(item.arrivalTime || "") +
+    "</td><td>" + e(item.notes || "") + "</td></tr>").join("");
+  const attendanceHtml = "<h2>Attendance register</h2><table><thead><tr><th>Name</th><th>Status</th><th>Arrival</th><th>Notes</th></tr></thead><tbody>" +
+    (attendanceRows || "<tr><td colspan=\"4\">No attendance entries are linked to this meeting.</td></tr>") +
+    "</tbody></table>";
+  const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><base href=\"" +
+    e(new URL("./", window.location.href).href) + "\"><title>Torro Bah VDC Meeting Minutes</title><style>" +
+    "body{font:14px/1.55 Arial,sans-serif;color:#24332b;margin:28px auto;max-width:850px;padding:0 20px}" +
+    "header{display:flex;align-items:center;gap:16px;border-bottom:3px solid #d9a83d;padding-bottom:14px;margin-bottom:22px}" +
+    "header img{width:76px;height:76px;object-fit:contain;background:#0b3525;border-radius:10px}h1{font-size:21px;color:#0b3525;margin:0}header p{margin:3px 0;color:#40594a;font-size:12px}" +
+    ".draft{padding:10px;border:1px solid #d9a83d;background:#fff8e8;font-weight:bold}.body{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #dfe7e0;padding-top:12px}" +
+    "table{width:100%;border-collapse:collapse;margin:12px 0 22px}th,td{text-align:left;border:1px solid #dfe7e0;padding:7px;vertical-align:top}th{background:#eef3ee}" +
+    ".foot{margin-top:22px;padding-top:10px;border-top:1px solid #dfe7e0;font-size:11px;color:#68786e}@media print{body{margin:0 auto;padding:0}@page{margin:16mm}}" +
+    "</style></head><body><header><img src=\"./assets/torro-bah-vdc-icon.svg\" alt=\"Torro Bah VDC emblem\"><div><p>TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</p><h1>Meeting Minutes &amp; Attendance</h1><p>Torro Bah · Lower Baddib District · North Bank Region · The Gambia</p></div></header>" +
+    "<p class=\"draft\">LOCAL DRAFT — NOT A SIGNED, APPROVED OR VERIFIED COPY OF THE OFFICIAL MINUTES</p>" +
+    "<p><strong>Minutes reference:</strong> " + e(record.reference || "Local draft") + " &nbsp; <strong>Prepared by:</strong> " + e(record.preparedBy || "Not recorded") + " &nbsp; <strong>Minutes date:</strong> " + e(record.minutesDate || "Not recorded") + "</p>" +
+    "<h2>Meeting details</h2>" + (meetingHtml || "<p>No linked meeting details were found. Check the meeting record ID.</p>") +
+    "<h2>Minutes</h2><div class=\"body\">" + e(record.minutesText || "") + "</div>" +
+    attendanceHtml +
+    "<p><strong>Review status recorded:</strong> " + e(record.approvalStatus || "Not stated") + " (source field only; not independently verified)</p>" +
+    "<p class=\"foot\">Generated from the Torro Bah VDC interim record-keeping app. Confirm the meeting details, attendance and approval through the VDC's proper process before treating this as an official record.</p>" +
+    "<script>window.addEventListener('load',function(){window.print();});<\/script></body></html>";
+  printWindow.document.open();
+  printWindow.document.write(html);
+  printWindow.document.close();
+}
+
+async function printAttendanceSheet(record) {
+  const attendance = (await TBRecords.listRecords("attendance")).filter(item => item.meetingId === record.id);
+  const e = escapePrintText;
+  const rows = attendance.map(item => "<tr><td>" + e(item.personName) + "</td><td>" +
+    e(item.attendanceStatus) + "</td><td>" + e(item.arrivalTime || "") + "</td><td>" +
+    e(item.notes || "") + "</td></tr>").join("");
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) {
+    window.alert("The print window was blocked. Allow pop-ups for this app and try again.");
+    return;
+  }
+  const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><base href=\"" +
+    e(new URL("./", window.location.href).href) + "\"><title>Torro Bah VDC Attendance Sheet</title><style>" +
+    "body{font:14px/1.5 Arial,sans-serif;color:#24332b;margin:28px auto;max-width:850px;padding:0 20px}" +
+    "header{display:flex;align-items:center;gap:16px;border-bottom:3px solid #d9a83d;padding-bottom:14px;margin-bottom:22px}header img{width:76px;height:76px;object-fit:contain;background:#0b3525;border-radius:10px}" +
+    "h1{font-size:21px;color:#0b3525;margin:0}header p{margin:3px 0;color:#40594a;font-size:12px}.draft{padding:10px;border:1px solid #d9a83d;background:#fff8e8;font-weight:bold}" +
+    "table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #dfe7e0;padding:9px;text-align:left}th{background:#eef3ee}.foot{margin-top:22px;font-size:11px;color:#68786e}@media print{body{margin:0 auto;padding:0}@page{margin:16mm}}" +
+    "</style></head><body><header><img src=\"./assets/torro-bah-vdc-icon.svg\" alt=\"Torro Bah VDC emblem\"><div><p>TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</p><h1>Meeting Attendance Sheet</h1><p>Torro Bah · Lower Baddib District · North Bank Region · The Gambia</p></div></header>" +
+    "<p class=\"draft\">LOCAL DRAFT — SIGNATURES AND ATTENDANCE HAVE NOT BEEN VERIFIED BY THIS APP</p>" +
+    "<p><strong>Meeting:</strong> " + e(record.meetingTitle) + " &nbsp; <strong>Date:</strong> " + e(record.meetingDate) +
+    " &nbsp; <strong>Venue:</strong> " + e(record.venue) + "</p><table><thead><tr><th>Person name</th><th>Attendance</th><th>Arrival time</th><th>Notes</th></tr></thead><tbody>" +
+    (rows || "<tr><td colspan=\"4\">No attendance entries have been saved for this meeting.</td></tr>") +
+    "</tbody></table><p class=\"foot\">Generated from local preview records. This sheet is not a signed attendance register.</p>" +
+    "<script>window.addEventListener('load',function(){window.print();});<\/script></body></html>";
+  printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
+}
+
 function fieldControl(key, rule) {
   let control;
   if (rule.type === "choice") {
@@ -453,6 +525,18 @@ async function renderRecords(storeName, schema) {
         const printButton = element("button", "secondary-button", "Print branded handover draft");
         printButton.type = "button";
         printButton.addEventListener("click", () => printHandoverRecord(record, schema));
+        card.append(printButton);
+      }
+      if (storeName === "minutes") {
+        const printButton = element("button", "secondary-button", "Print branded minutes + attendance");
+        printButton.type = "button";
+        printButton.addEventListener("click", () => printMeetingMinutes(record));
+        card.append(printButton);
+      }
+      if (storeName === "meetings") {
+        const printButton = element("button", "secondary-button", "Print meeting attendance sheet");
+        printButton.type = "button";
+        printButton.addEventListener("click", () => printAttendanceSheet(record));
         card.append(printButton);
       }
       listHost.append(card);
