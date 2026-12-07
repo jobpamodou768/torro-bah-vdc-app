@@ -127,6 +127,7 @@ footer p{margin:3px}
 
 /* Module sections behave as separate pages instead of a long scrolling dashboard. */
 .detail-panel .back-to-sections{margin:0 0 16px;min-height:40px}
+.detail-panel .back-to-sections[hidden]{display:none}
 .shell.is-module-page .module-grid{display:none}
 .shell.is-module-page .section-heading{display:none}
 .shell.is-module-page .detail-panel{margin-top:0;min-height:55vh}
