@@ -36,6 +36,16 @@ function escapePrintText(value) {
   })[character]);
 }
 
+function printSignatureBlock(entries, note) {
+  const rows = entries.map(entry =>
+    "<div class=\"signature-entry\"><strong>" + escapePrintText(entry.role) + "</strong>" +
+    (entry.name ? "<p class=\"signature-name\">Name: " + escapePrintText(entry.name) + "</p>" : "<p class=\"signature-name\">Name: __________________________________</p>") +
+    "<p>Signature / thumbprint: ______________________________</p><p>Date: __________________</p></div>"
+  ).join("");
+  return "<section class=\"signature-block\"><h2>Signatures &amp; acknowledgements</h2>" + rows +
+    (note ? "<p class=\"signature-note\">" + escapePrintText(note) + "</p>" : "") + "</section>";
+}
+
 function printRecordMetadata(record, referenceLabel) {
   const reference = escapePrintText(record.reference || "Local draft — no reference recorded");
   const generated = escapePrintText(new Date().toLocaleString());
@@ -61,12 +71,20 @@ function printHandoverRecord(record, schema) {
     "h1{font-size:21px;color:#0b3525;margin:0}header p{margin:3px 0;color:#40594a;font-size:12px}" +
     ".draft{padding:10px;border:1px solid #d9a83d;background:#fff8e8;font-weight:bold;margin:0 0 18px}" +
     ".field{padding:8px 0;border-bottom:1px solid #dfe7e0;break-inside:avoid}.field h3{font-size:12px;color:#52665a;margin:0 0 4px}.field p{white-space:normal;margin:0;overflow-wrap:anywhere}" +
-    ".foot{margin-top:22px;padding-top:10px;border-top:1px solid #dfe7e0;font-size:11px;color:#68786e}" +
+    ".signature-block{margin-top:24px;break-inside:avoid;page-break-inside:avoid}.signature-entry{display:inline-block;vertical-align:top;width:47%;min-width:260px;margin:10px 2% 8px 0;padding:10px 0;border-top:1px solid #9aaa9f;break-inside:avoid}.signature-entry p{margin:10px 0 4px}.signature-name{min-height:18px}.signature-note{font-size:11px;color:#68786e}.foot{margin-top:22px;padding-top:10px;border-top:1px solid #dfe7e0;font-size:11px;color:#68786e}" +
     "@media print{body{margin:0 auto;padding:0;widows:3;orphans:3}header{break-inside:avoid;page-break-inside:avoid}.draft,.classification,.print-meta,.foot{break-inside:avoid;page-break-inside:avoid}h1,h2,h3{break-after:avoid;page-break-after:avoid}.field{break-inside:avoid;page-break-inside:avoid}table{break-inside:auto;page-break-inside:auto}thead{display:table-header-group}tfoot{display:table-footer-group}tr{break-inside:avoid;page-break-inside:avoid}@page{size:auto;margin:18mm 16mm 20mm;@bottom-right{content:\"Page \" counter(page) \" of \" counter(pages);font:9px Arial,sans-serif;color:#68786e}}}" +
     "</style></head><body><header><img src=\"./assets/torro-bah-vdc-icon.svg\" alt=\"Torro Bah VDC emblem\"><div><p>TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</p><h1>Handover &amp; Transition Record</h1><p>Torro Bah · Lower Baddib District · North Bank Region · The Gambia</p></div></header>" +
     "<p class=\"draft\">LOCAL DRAFT — NOT A VERIFIED SIGNATURE, FORMAL APPROVAL OR PROOF THAT THE HANDOVER WAS COMPLETED</p>" +
     printRecordMetadata(record, "Record reference") + "<p><strong>Saved:</strong> " + created + "</p>" +
-    rows + "<p class=\"foot\">Generated from the Torro Bah VDC interim record-keeping app. Verify the details, supporting documents and acknowledgements through the VDC's proper process before treating this as an official handover instrument.</p>" +
+    rows + printSignatureBlock([
+      {role:"Outgoing Chairperson / Lead Officer",name:record.outgoingChairperson},
+      {role:"Incoming Chairperson / Lead Officer",name:record.incomingChairperson},
+      {role:"Outgoing officers' representative"},
+      {role:"Incoming officers' representative"},
+      {role:"Handover record prepared by",name:record.preparedBy},
+      {role:"Witness"}
+    ], "Each person should sign only after personally checking the handover details. Add further witness or officer signature pages if required.") +
+    "<p class=\"foot\">Generated from the Torro Bah VDC interim record-keeping app. Verify the details, supporting documents and acknowledgements through the VDC's proper process before treating this as an official handover instrument.</p>" +
     "<script>window.addEventListener('load',function(){window.print();});<\/script></body></html>";
   printWindow.document.open();
   printWindow.document.write(html);
@@ -111,6 +129,10 @@ async function printMeetingMinutes(record) {
     "<h2>Minutes</h2><div class=\"body\">" + e(record.minutesText || "") + "</div>" +
     attendanceHtml +
     "<p><strong>Review status recorded:</strong> " + e(record.approvalStatus || "Not stated") + " (source field only; not independently verified)</p>" +
+    printSignatureBlock([
+      {role:"Minutes prepared by — Secretary",name:record.preparedBy},
+      {role:"Reviewed by — Chairperson / authorised reviewer",name:record.reviewedBy}
+    ], "A signature records a person's acknowledgement; it does not replace a properly minuted VDC decision or approval procedure.") +
     "<p class=\"foot\">Generated from the Torro Bah VDC interim record-keeping app. Confirm the meeting details, attendance and approval through the VDC's proper process before treating this as an official record.</p>" +
     "<script>window.addEventListener('load',function(){window.print();});<\/script></body></html>";
   printWindow.document.open();
@@ -123,7 +145,7 @@ async function printAttendanceSheet(record) {
   const e = escapePrintText;
   const rows = attendance.map(item => "<tr><td>" + e(item.personName) + "</td><td>" +
     e(item.attendanceStatus) + "</td><td>" + e(item.arrivalTime || "") + "</td><td>" +
-    e(item.notes || "") + "</td></tr>").join("");
+    e(item.notes || "") + "</td><td class=\"sign-cell\"></td></tr>").join("");
   const printWindow = window.open("", "_blank");
   if (!printWindow) {
     window.alert("The print window was blocked. Allow pop-ups for this app and try again.");
@@ -138,8 +160,8 @@ async function printAttendanceSheet(record) {
     "</style></head><body><header><img src=\"./assets/torro-bah-vdc-icon.svg\" alt=\"Torro Bah VDC emblem\"><div><p>TORRO BAH VILLAGE DEVELOPMENT COMMITTEE</p><h1>Meeting Attendance Sheet</h1><p>Torro Bah · Lower Baddib District · North Bank Region · The Gambia</p></div></header>" +
     "<p class=\"draft\">LOCAL DRAFT — SIGNATURES AND ATTENDANCE HAVE NOT BEEN VERIFIED BY THIS APP</p>" +
     printRecordMetadata(record, "Meeting reference") + "<p><strong>Meeting:</strong> " + e(record.meetingTitle) + " &nbsp; <strong>Date:</strong> " + e(record.meetingDate) +
-    " &nbsp; <strong>Venue:</strong> " + e(record.venue) + "</p><table><thead><tr><th>Person name</th><th>Attendance</th><th>Arrival time</th><th>Notes</th></tr></thead><tbody>" +
-    (rows || "<tr><td colspan=\"4\">No attendance entries have been saved for this meeting.</td></tr>") +
+    " &nbsp; <strong>Venue:</strong> " + e(record.venue) + "</p><table><thead><tr><th>Person name</th><th>Attendance</th><th>Arrival time</th><th>Notes</th><th>Signature / thumbprint</th></tr></thead><tbody>" +
+    (rows || "<tr><td colspan=\"5\">No attendance entries have been saved for this meeting.</td></tr>") +
     "</tbody></table><p class=\"foot\">Generated from local preview records. This sheet is not a signed attendance register.</p>" +
     "<script>window.addEventListener('load',function(){window.print();});<\/script></body></html>";
   printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
@@ -219,6 +241,10 @@ function printBrandedRegisterRecord(record, schema, storeName) {
     "<p class=\"draft\">LOCAL DRAFT — THIS PRINT IS GENERATED FROM A LOCAL PREVIEW RECORD. IT DOES NOT PROVE FORMAL ADOPTION, APPROVAL, COMPLETION, RECEIPT OR INDEPENDENT VERIFICATION.</p>" +
     "<p class=\"classification\">PRIVACY CLASSIFICATION: " + escapePrintText(label) + " — LABEL ONLY; THE APP DOES NOT ENFORCE VIEW OR PRINT ACCESS.</p>" +
     printRecordMetadata(record, "Record reference") + rows +
+    (storeName === "resolutions" ? printSignatureBlock([
+      {role:"Chairperson / authorised presiding officer"},
+      {role:"Secretary / minutes custodian"}
+    ], "Complete signatures only after confirming the resolution was duly adopted and recorded.") : "") +
     "<p class=\"foot\">Personal contact fields (phone, email and contact details) are deliberately omitted from this printout. Generated by the Torro Bah VDC interim record-keeping app. Verify source records and follow VDC procedures before relying on or distributing this copy.</p>" +
     "<script>window.addEventListener('load',function(){window.print();});<\/script></body></html>";
   printWindow.document.open();
