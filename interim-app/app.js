@@ -1,6 +1,7 @@
 const moduleInfo = {
   dashboard: ["Overview", "The local record foundation is available for preview. Do not enter real or sensitive VDC information until the security and recovery release gates are passed."],
   members: ["Members & Officers", "Preview register for member details. Real personal information must not be entered until authentication, access controls and encryption are complete.", "members"],
+  memberStatusHistory: ["Membership Status History", "Keep a separate dated record of every membership status transition, linked to the member record. Entries are local drafts and do not prove a formal VDC decision.", "memberStatusHistory"],
   handovers: ["Handover & Transition", "Record outgoing and incoming officers, registers and documents transferred, assets and keys, finance record references, pending projects, unresolved matters, acknowledgements, witnesses and follow-up. This is a local draft record only; it is not a verified signature or formal approval.", "handovers"],
   meetings: ["Meetings", "Save meeting records as local drafts. Submission, review and approval workflows are not yet implemented.", "meetings"],
   decisions: ["Decisions & Actions", "Save resolution records as local drafts. A saved resolution is not proof of formal adoption; decision verification is not yet implemented.", "resolutions"],
@@ -450,6 +451,9 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
     const relatedAppointments = storeName === "members"
       ? await TBRecords.listRecords("officerAppointments", { includeArchived: true })
       : [];
+    const relatedStatusHistory = storeName === "members"
+      ? await TBRecords.listRecords("memberStatusHistory", { includeArchived: true })
+      : [];
     const engagementLinkRecords = storeName === "engagements" ? {
       stakeholders: await TBRecords.listRecords("stakeholders", { includeArchived: true }),
       projects: await TBRecords.listRecords("projects", { includeArchived: true }),
@@ -482,6 +486,28 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
             (record.statusChangeDetails ? " — " + record.statusChangeDetails : ""));
           card.append(statusInfo);
         }
+        const statusEntries = relatedStatusHistory
+          .filter(item => item.memberId === record.id)
+          .sort((left, right) => String(right.effectiveDate || "").localeCompare(String(left.effectiveDate || "")));
+        const statusPanel = element("details", "record-history");
+        statusPanel.append(element("summary", "", "Membership status history (" + statusEntries.length + ")"));
+        statusPanel.append(element("p", "muted", "Each transition is kept as a separate linked record. Add a new entry for each change; do not overwrite an earlier transition."));
+        if (!statusEntries.length) {
+          statusPanel.append(element("p", "empty-state", "No separate status-history entries are recorded for this member."));
+        } else {
+          const statusList = element("ol", "history-list");
+          for (const entry of statusEntries) {
+            const item = element("li", "");
+            item.append(element("strong", "", (entry.previousStatus || "Unknown").toUpperCase() + " → " + (entry.newStatus || "Unknown").toUpperCase()));
+            item.append(element("p", "muted", "Effective: " + (entry.effectiveDate || "Not recorded") + " · Reason: " + (entry.changeReason || "Not recorded").replaceAll("_", " ") + " · Reference: " + (entry.reference || "No reference")));
+            if (entry.recordedBy) item.append(element("p", "muted", "Recorded by: " + entry.recordedBy));
+            if (entry.changeDetails) item.append(element("p", "muted", entry.changeDetails));
+            if (entry.decisionReference) item.append(element("p", "muted", "Supporting reference: " + entry.decisionReference));
+            statusList.append(item);
+          }
+          statusPanel.append(statusList);
+        }
+        card.append(statusPanel);
         const appointments = relatedAppointments
           .filter(item => item.memberId === record.id)
           .sort((left, right) => String(right.appointedOn || "").localeCompare(String(left.appointedOn || "")));
@@ -602,7 +628,7 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
         for (const [fieldName, rule] of Object.entries(schema.fields)) {
           const wrapper = element("div", "form-field");
           const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
-          const control = storeName === "officerAppointments" && fieldName === "memberId"
+          const control = ["officerAppointments","memberStatusHistory"].includes(storeName) && fieldName === "memberId"
             ? await memberAppointmentLinkControl(record[fieldName] || "")
             : storeName === "engagements" && fieldName === "stakeholderId"
               ? await stakeholderLinkControl(record[fieldName] || "")
@@ -971,7 +997,7 @@ async function renderRecords(storeName, schema, focusRecordId = "") {
 }
 
 const REPORT_GROUPS = [
-  ["Membership & officers", ["members", "officerAppointments", "committees"]],
+  ["Membership & officers", ["members", "memberStatusHistory", "officerAppointments", "committees"]],
   ["Meetings & attendance", ["meetings", "agendaItems", "attendance", "minutes"]],
   ["Decisions & actions", ["resolutions", "actionItems", "recordCorrections"]],
   ["Correspondence", ["correspondence"]],
@@ -981,7 +1007,7 @@ const REPORT_GROUPS = [
   ["Visitors & stakeholders", ["visitors", "stakeholders", "engagements"]]
 ];
 const REPORT_LABELS = {
-  members: "Members", officerAppointments: "Officer appointments", committees: "Committees",
+  members: "Members", memberStatusHistory: "Membership status history", officerAppointments: "Officer appointments", committees: "Committees",
   meetings: "Meetings", agendaItems: "Agenda items", attendance: "Attendance", minutes: "Minutes",
   resolutions: "Resolutions", actionItems: "Action items", recordCorrections: "Correction proposals", correspondence: "Correspondence",
   documents: "Documents", documentVersions: "Document versions", evidenceLinks: "Evidence references", projects: "Projects",
@@ -1435,16 +1461,19 @@ async function showModule(key, focusRecordId = "") {
     form.append(element("p", "info-strip", "Keep the original appointment record. When the appointment has actually ended, set its status to ended and record the effective end date and reason. A scheduled term end is not the same as the actual end date. Use suspended for a temporary suspension; do not enter end details for an active or suspended appointment."));
   }
   if (storeName === "members") {
-    form.append(element("p", "info-strip", "When a member's status changes, record the effective date and reason alongside the current status. Use the explanation field for context, especially when selecting Other. These details document the current status; they do not replace a formal VDC decision or supporting record."));
+    form.append(element("p", "info-strip", "When a member's status changes, record the effective date and reason alongside the current status. Use the separate Membership Status History register to preserve each transition over time."));
   }
-  if (["members","officerAppointments","attendance","minutes","handovers","resolutions","visitors","stakeholders","engagements","documents","correspondence"].includes(storeName)) {
+  if (storeName === "memberStatusHistory") {
+    form.append(element("p", "info-strip", "Create one new entry for each status transition. Select the linked member, record both the previous and new status, the effective date, reason and officer recording it. Keep earlier entries; do not edit an old entry to represent a later change."));
+  }
+  if (["members","memberStatusHistory","officerAppointments","attendance","minutes","handovers","resolutions","visitors","stakeholders","engagements","documents","correspondence"].includes(storeName)) {
     form.append(element("p", "warning-strip", "Privacy warning: this register may contain personal, confidential or sensitive community information. Classification is only a label; anyone with access to this browser profile may still view the record. Use synthetic test data only. Do not enter real names, contact details, private meeting matters or restricted financial information."));
   }
   for (const [fieldName, rule] of Object.entries(schema.fields)) {
     const wrapper = element("div", "form-field");
     const label = element("label", "field-label", rule.label + (rule.required ? " *" : ""));
     label.htmlFor = "field-" + fieldName;
-    const control = storeName === "officerAppointments" && fieldName === "memberId"
+    const control = ["officerAppointments","memberStatusHistory"].includes(storeName) && fieldName === "memberId"
       ? await memberAppointmentLinkControl()
       : storeName === "engagements" && fieldName === "stakeholderId"
         ? await stakeholderLinkControl()
