@@ -10,17 +10,17 @@ This checklist applies only to the standalone interim record-keeping PWA in `int
 
 | Area | Current finding | Release status |
 |---|---|---|
-| Register coverage | 32 local object stores are defined; finance and reserved stores remain locked/empty | Source reviewed |
+| Register coverage | 33 local object stores are defined, including handovers; finance and reserved stores remain locked/empty | Source reviewed |
 | Record validation | Schema validation and protected system metadata are implemented | Source reviewed |
 | Cross-register integrity | Supported parent/child links are checked during create/update and restore | Source reviewed |
 | Draft editing | Only records with internal `draft` status can be edited through the draft API | Source reviewed |
 | Local activity history | Create/edit events are stored transactionally with record changes | Source reviewed; not tamper-proof |
-| Database upgrades | Version 4 migration is additive and repairs missing indexes without intentionally replacing existing stores | Source reviewed; browser migration test pending |
-| Backup structure | Exports and previews account for all 32 stores; finance and reserved stores must be empty | Source reviewed |
+| Database upgrades | Version 5 migration is additive and repairs missing indexes without intentionally replacing existing stores | Source reviewed; browser migration test pending |
+| Backup structure | Exports and previews account for all 33 stores; finance and reserved stores must be empty | Source reviewed |
 | Historical backup layouts | Version 2 and 3 layouts have compatibility paths that add newer registers empty | Populated synthetic tests added; browser execution pending |
 | Restore safeguards | Restore requires an empty database, validates identity, metadata and links, and uses one multi-store transaction | Source reviewed; browser execution pending |
 | Encrypted export | AES-256-GCM with PBKDF2-HMAC-SHA-256 key derivation is implemented | Browser/device testing pending |
-| Offline app shell | Service worker cache is version 32 and includes the app shell files | Source reviewed; offline device test pending |
+| Offline app shell | Service worker cache is version 34 and includes the official Torro Bah crest | Source reviewed; offline device test pending |
 | Finance | Finance data entry and finance restore are blocked | Locked; not a finance module release |
 | User access/security | No user accounts, sign-in, server-side permissions, per-user access or encryption at rest | Blocking |
 | Files/evidence | Document and evidence registers hold metadata only; no file upload or authenticity verification | Blocking for document workflow |
