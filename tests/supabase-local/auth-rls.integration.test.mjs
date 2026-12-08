@@ -90,6 +90,21 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
       ('${userL.id}','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab','active'),
       ('${userM.id}','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc','active');
 
+    -- Synthetic active devices are seeded only for tests that exercise device-bound protected-data RPCs.
+    insert into public.research_device_registrations(
+      id,vdc_id,user_id,device_label,platform,key_algorithm,public_key_jwk,public_key_fingerprint,
+      proof_algorithm,proof_signing_public_key_jwk,proof_signing_fingerprint,assurance_level,
+      status,proof_verified_at,approved_by,approved_at,approval_reason
+    ) values
+      ('19191919-1919-4191-8191-191919191911','${vdcA}','${userA.id}','Synthetic enumerator device','pwa','ECDH-P256',
+       jsonb_build_object('kty','EC','crv','P-256','x',repeat('A',43),'y',repeat('B',43)),repeat('a',64),
+       'ECDSA-P256-SHA256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('C',43),'y',repeat('D',43)),repeat('b',64),
+       'unverified','active',now(),'${userM.id}',now(),'Synthetic integration fixture'),
+      ('19191919-1919-4191-8191-191919191913','${vdcA}','${userC.id}','Synthetic restricted viewer device','pwa','ECDH-P256',
+       jsonb_build_object('kty','EC','crv','P-256','x',repeat('E',43),'y',repeat('F',43)),repeat('c',64),
+       'ECDSA-P256-SHA256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('G',43),'y',repeat('H',43)),repeat('d',64),
+       'unverified','active',now(),'${userM.id}',now(),'Synthetic integration fixture');
+
     insert into public.role_permissions(role_id,permission_id)
     select rp.role_id,p.id
     from (values
@@ -797,11 +812,12 @@ test("enumerator stores protected answers as ciphertext without sensitive-data c
     p_question_id: "d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3",
     p_ciphertext_base64: "QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
     p_key_version: "synthetic-device-key-v1",
+    p_device_registration_id: "19191919-1919-4191-8191-191919191911",
     p_sensitive_consent_confirmed: false,
     p_consent_purpose: null,
     p_consent_scope: null
   };
-  const saved = await rest("rpc/research_save_encrypted_response", {
+  const saved = await rest("rpc/research_save_encrypted_response_from_device", {
     token: userA.token, method: "POST", body: payload
   });
   const savedBody = await saved.text();
@@ -821,7 +837,7 @@ test("enumerator stores protected answers as ciphertext without sensitive-data c
   `);
   assert.equal(stored, "protected_encrypted|false|<null>|QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB");
 
-  const retry = await rest("rpc/research_save_encrypted_response", {
+  const retry = await rest("rpc/research_save_encrypted_response_from_device", {
     token: userA.token, method: "POST", body: payload
   });
   const retryBody = await retry.text();
@@ -832,7 +848,7 @@ test("enumerator stores protected answers as ciphertext without sensitive-data c
 });
 
 test("sensitive encrypted answers require separate purpose-specific consent", async () => {
-  const response = await rest("rpc/research_save_encrypted_response", {
+  const response = await rest("rpc/research_save_encrypted_response_from_device", {
     token: userA.token,
     method: "POST",
     body: {
@@ -842,6 +858,7 @@ test("sensitive encrypted answers require separate purpose-specific consent", as
       p_question_id: "d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4",
       p_ciphertext_base64: "QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
       p_key_version: "synthetic-device-key-v1",
+      p_device_registration_id: "19191919-1919-4191-8191-191919191911",
       p_sensitive_consent_confirmed: false,
       p_consent_purpose: null,
       p_consent_scope: null
@@ -881,7 +898,7 @@ test("VDC B actor cannot mutate VDC A interview data by substituting a foreign i
   });
   assert.equal(generalResponse.ok, false, "VDC B actor must not save general answers to a VDC A interview");
 
-  const encryptedResponse = await rest("rpc/research_save_encrypted_response", {
+  const encryptedResponse = await rest("rpc/research_save_encrypted_response_from_device", {
     token: userB.token,
     method: "POST",
     body: {
@@ -1515,9 +1532,9 @@ test("VDC B manager cannot withdraw consent for a VDC A respondent by substituti
     from public.research_respondents_private
     where respondent_key='${respondentKey}'::uuid and vdc_id='${vdcA}'::uuid
   `);
-  const unauthorisedRead = await rest("rpc/research_read_private_respondent", {
+  const unauthorisedRead = await rest("rpc/research_read_private_respondent_from_device", {
     token: userA.token, method: "POST",
-    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_access_purpose: "Synthetic unauthorised access test" }
+    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_access_purpose: "Synthetic unauthorised access test", p_device_registration_id: "19191919-1919-4191-8191-191919191911" }
   });
   assert.equal(unauthorisedRead.ok, false, "Research manager without restricted-view permission must not read respondent identity");
 
@@ -1532,9 +1549,9 @@ test("VDC B manager cannot withdraw consent for a VDC A respondent by substituti
       '11111111-1111-4111-8111-111111111111',
       '25252525-2525-4525-8525-252525252525',current_date,true,'${vdcA}');
   `);
-  const authorisedRead = await rest("rpc/research_read_private_respondent", {
+  const authorisedRead = await rest("rpc/research_read_private_respondent_from_device", {
     token: userC.token, method: "POST",
-    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_access_purpose: "Synthetic authorised identity access test" }
+    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_access_purpose: "Synthetic authorised identity access test", p_device_registration_id: "19191919-1919-4191-8191-191919191913" }
   });
   assert.equal(authorisedRead.status, 200, "Explicit restricted-view permission should allow the audited identity RPC");
   const identityRows = await authorisedRead.json();
@@ -1558,7 +1575,7 @@ test("VDC B manager cannot withdraw consent for a VDC A respondent by substituti
       'ffffffff-ffff-4fff-8fff-ffffffffffff',
       '27272727-2727-4727-8727-272727272727',current_date,true,'${vdcB}');
   `);
-  const foreignRead = await rest("rpc/research_read_private_respondent", {
+  const foreignRead = await rest("rpc/research_read_private_respondent_from_device", {
     token: userB.token, method: "POST",
     body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_access_purpose: "Synthetic cross-VDC identity access attempt" }
   });
