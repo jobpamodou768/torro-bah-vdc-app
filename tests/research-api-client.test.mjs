@@ -45,9 +45,9 @@ test("every Research API method maps to a declared authenticated RPC and no priv
     "../docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql"
   ];
   const sources = await Promise.all(paths.map(path => readFile(new URL(path, import.meta.url), "utf8")));
-  const source = sources.join("\\n");
-  const declared = new Set([...source.matchAll(/create(?:\\s+or\\s+replace)?\\s+function\\s+public\\.([a-z0-9_]+)/gi)].map(match => match[1]));
-  const granted = new Set([...source.matchAll(/grant\\s+execute\\s+on\\s+function\\s+public\\.([a-z0-9_]+)\\([^;]+\\)\\s+to\\s+authenticated/gi)].map(match => match[1]));
+  const source = sources.join("\n");
+  const declared = new Set([...source.matchAll(/create(?:\s+or\s+replace)?\s+function\s+public\.([a-z0-9_]+)/gi)].map(match => match[1]));
+  const granted = new Set([...source.matchAll(/grant\s+execute\s+on\s+function\s+public\.([a-z0-9_]+)\([^;]+\)\s+to\s+authenticated/gi)].map(match => match[1]));
   for (const rpcName of RESEARCH_RPC_NAMES) {
     assert.ok(declared.has(rpcName), "API references undeclared RPC: " + rpcName);
     assert.ok(granted.has(rpcName), "API references RPC not granted to authenticated: " + rpcName);
