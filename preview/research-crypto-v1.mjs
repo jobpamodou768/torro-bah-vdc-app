@@ -61,6 +61,23 @@ async function keyPair() {
     publicKeyJwk: Object.freeze({ kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y, ext: true, key_ops: [] })
   });
 }
+
+function proofPrivateKeyOk(key) {
+  if (!key || key.type !== "private" || key.algorithm?.name !== "ECDSA" ||
+      key.algorithm?.namedCurve !== "P-256" || key.extractable !== false ||
+      !key.usages.includes("sign")) throw new Error("INVALID_DEVICE_PROOF_PRIVATE_KEY");
+}
+async function proofKeyPair() {
+  const pair = await wc().subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]);
+  proofPrivateKeyOk(pair.privateKey);
+  const jwk = await wc().subtle.exportKey("jwk", pair.publicKey);
+  publicJwkOk(jwk);
+  return Object.freeze({
+    algorithm: "ECDSA-P256-SHA256",
+    privateKey: pair.privateKey,
+    publicKeyJwk: Object.freeze({ kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y, ext: true, key_ops: ["verify"] })
+  });
+}
 async function importPublic(jwk) {
   publicJwkOk(jwk);
   return wc().subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y, ext: true, key_ops: [] }, { name: "ECDH", namedCurve: "P-256" }, true, []);
@@ -96,6 +113,21 @@ async function wrapForDevice(dek, ctx, recipient) {
 }
 export async function createDeviceKeyPair() {
   return keyPair();
+}
+
+export async function createDeviceProofKeyPair() {
+  return proofKeyPair();
+}
+export async function signDeviceProofChallenge({ privateKey, challengeValue }) {
+  proofPrivateKeyOk(privateKey);
+  if (typeof challengeValue !== "string" || !/^[a-f0-9]{64}$/.test(challengeValue)) {
+    throw new Error("INVALID_DEVICE_PROOF_CHALLENGE");
+  }
+  const signature = new Uint8Array(await wc().subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" }, privateKey, encoder.encode(challengeValue)
+  ));
+  if (signature.length !== 64) throw new Error("INVALID_DEVICE_PROOF_SIGNATURE");
+  return b64(signature).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 export async function encryptResearchRecord({ payload, context, recipients }) {
   const ctx = contextOf(context);
