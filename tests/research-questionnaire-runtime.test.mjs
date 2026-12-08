@@ -97,6 +97,39 @@ test("route evaluator accepts server snake_case rule records and object comparis
   assert.equal(states.find(state=>state.questionId==="target").isVisible,true);
 });
 
+test("adaptive rule operators cover numeric ranges, choices, contains and unanswered states",()=>{
+  const localQuestions=[
+    {id:"size",questionCode:"SIZE",displayOrder:1,responseType:"integer"},
+    {id:"occupation",questionCode:"OCC",displayOrder:2,responseType:"single_choice"},
+    {id:"skills",questionCode:"SKILLS",displayOrder:3,responseType:"multiple_choice"},
+    {id:"missing",questionCode:"MISSING",displayOrder:4,responseType:"short_text"},
+    {id:"over5",questionCode:"OVER5",displayOrder:5,responseType:"short_text"},
+    {id:"under10",questionCode:"UNDER10",displayOrder:6,responseType:"short_text"},
+    {id:"notFarmer",questionCode:"NOTFARMER",displayOrder:7,responseType:"short_text"},
+    {id:"hasMasonry",questionCode:"HASMASONRY",displayOrder:8,responseType:"short_text"},
+    {id:"noRoofing",questionCode:"NOROOFING",displayOrder:9,responseType:"short_text"},
+    {id:"missingFollowup",questionCode:"MISSINGFOLLOWUP",displayOrder:10,responseType:"short_text"}
+  ];
+  const localRules=[
+    {sourceQuestionId:"size",targetQuestionId:"over5",ruleType:"show",operator:"greater_than",comparisonValue:5},
+    {sourceQuestionId:"size",targetQuestionId:"under10",ruleType:"show",operator:"less_than",comparisonValue:10},
+    {sourceQuestionId:"occupation",targetQuestionId:"notFarmer",ruleType:"show",operator:"not_equals",comparisonValue:"farmer"},
+    {sourceQuestionId:"skills",targetQuestionId:"hasMasonry",ruleType:"show",operator:"contains",comparisonValue:"masonry"},
+    {sourceQuestionId:"skills",targetQuestionId:"noRoofing",ruleType:"show",operator:"not_contains",comparisonValue:"roofing"},
+    {sourceQuestionId:"missing",targetQuestionId:"missingFollowup",ruleType:"show",operator:"not_answered"}
+  ];
+  const states=evaluateResearchQuestionStates({
+    questions:localQuestions,rules:localRules,
+    answers:{
+      size:{answer_status:"answered",answer_value:7},
+      occupation:{answer_status:"answered",answer_value:"mason"},
+      skills:{answer_status:"answered",answer_value:["masonry"]}
+    }
+  });
+  const visible=new Set(states.filter(state=>state.isVisible).map(state=>state.questionId));
+  for(const id of ["over5","under10","notFarmer","hasMasonry","noRoofing","missingFollowup"])assert.ok(visible.has(id),id);
+});
+
 test("questionnaire validation enforces optional encrypted sensitive questions and justified sensitive categories",()=>{
   assert.deepEqual(validateResearchQuestionnaireDefinition({questions,rules}),[]);
   const invalid=questions.map(question=>({...question}));
