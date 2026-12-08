@@ -114,7 +114,7 @@ begin
     raise exception 'Research session/device guard function ACLs are incorrect'; end if;
   if exists (
     select 1 from pg_policies
-    where schemaname='public' and tablename like 'research\\_%' escape '\\'
+    where schemaname='public' and tablename like 'research\_%' escape '\'
      and coalesce(qual,'') not like '%research_active_device_session%'
      and coalesce(with_check,'') not like '%research_active_device_session%'
   ) then raise exception 'At least one Research RLS policy lacks the active device/session guard'; end if;
