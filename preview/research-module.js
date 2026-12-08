@@ -87,8 +87,6 @@
         "Research database is reachable, but the collection interface, governance workflow and release approval are not complete. Data entry remains disabled.",
         "warning"
       );
-      const count = document.getElementById("researchStudyAvailability");
-      if (count) count.textContent = "Available";
     } catch {
       status(
         "Research services could not be verified. No collection controls are enabled.",
