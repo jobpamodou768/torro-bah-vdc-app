@@ -521,6 +521,14 @@ begin
   v_vdc,v_study,2,'19000000-0000-4000-8000-000000000001',repeat('a',64),
   v_ephemeral,repeat('C',43),repeat('D',54)
  );
+ perform public.research_store_study_key_envelope(
+  v_vdc,v_study,2,'19000000-0000-4000-8000-000000000002',repeat('c',64),
+  v_ephemeral,repeat('E',43),repeat('F',54)
+ );
+ perform public.research_store_study_key_envelope(
+  v_vdc,v_study,2,'19000000-0000-4000-8000-000000000003',repeat('e',64),
+  v_ephemeral,repeat('G',43),repeat('H',54)
+ );
  perform public.research_activate_study_key_version(v_vdc,v_study,2,'Synthetic second version activation');
  begin
   perform public.research_revoke_study_key_version(v_vdc,v_study,2,'Cannot revoke active key');
@@ -728,7 +736,7 @@ begin
     v_interview_id,2,'82000000-0000-4000-8000-000000000082',
     '60000000-0000-4000-8000-000000000006',
     'QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB',
-    'synthetic-device-key-v1','19000000-0000-4000-8000-000000000001',false,null,null
+    '2','19000000-0000-4000-8000-000000000001',false,null,null
   ) r;
   if v_encrypted_response_id is null or v_encrypted_revision<>3 then
     raise exception 'Protected encrypted answer did not save at interview revision 3';
@@ -739,7 +747,7 @@ begin
     v_interview_id,2,'82000000-0000-4000-8000-000000000082',
     '60000000-0000-4000-8000-000000000006',
     'QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB',
-    'synthetic-device-key-v1','19000000-0000-4000-8000-000000000001',false,null,null
+    '2','19000000-0000-4000-8000-000000000001',false,null,null
   ) r;
   if v_encrypted_retry_id is distinct from v_encrypted_response_id
     or v_encrypted_retry_revision<>3 then
@@ -751,7 +759,7 @@ begin
       v_interview_id,3,'83000000-0000-4000-8000-000000000083',
       '60000000-0000-4000-8000-000000000006',
       'QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC',
-      'synthetic-device-key-v1','19000000-0000-4000-8000-000000000001',true,
+      '2','19000000-0000-4000-8000-000000000001',true,
       'This question is not sensitive','This scope is not applicable'
     );
     raise exception 'Protected question incorrectly accepted sensitive-data consent fields';
@@ -764,7 +772,7 @@ begin
       v_interview_id,2,'84000000-0000-4000-8000-000000000084',
       '60000000-0000-4000-8000-000000000006',
       'QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC',
-      'synthetic-device-key-v1','19000000-0000-4000-8000-000000000001',false,null,null
+      '2','19000000-0000-4000-8000-000000000001',false,null,null
     );
     raise exception 'Encrypted response accepted a stale interview revision';
   exception when serialization_failure then
@@ -787,7 +795,7 @@ begin
   v_sensitive_response_id := public.research_save_sensitive_response_from_device(
     v_interview_id,'61000000-0000-4000-8000-000000000016',
     'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-    'test-key-v1','Synthetic sensitive-data test purpose',
+    '2','Synthetic sensitive-data test purpose',
     'Synthetic optional test scope',true,'19000000-0000-4000-8000-000000000001'
   );
 
@@ -876,7 +884,7 @@ begin
     join public.research_interviews i on i.id=sr.interview_id and i.vdc_id=sr.vdc_id
     where i.client_submission_id='70000000-0000-4000-8000-000000000007'
       and sr.question_id='60000000-0000-4000-8000-000000000006'
-      and sr.key_version='synthetic-device-key-v1'
+      and sr.key_version='2'
       and sr.consent_confirmed=false and sr.consent_confirmed_at is null
       and sr.consent_purpose is null and sr.consent_scope is null
       and encode(sr.ciphertext,'base64')='QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB'
@@ -956,7 +964,7 @@ begin
       '50000000-0000-4000-8000-000000000005',
       '71000000-0000-4000-8000-000000000071','individual',
       'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-      'test-key-v1','verbal','synthetic test only','withdrawal test scope',
+      '2','verbal','synthetic test only','withdrawal test scope',
       'Altered wording must not be accepted','19000000-0000-4000-8000-000000000001'
     );
     raise exception 'Private respondent accepted consent wording different from the published version';
@@ -970,7 +978,7 @@ begin
     '50000000-0000-4000-8000-000000000005',
     '71000000-0000-4000-8000-000000000071','individual',
     'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-    'test-key-v1','verbal','synthetic test only','withdrawal test scope',
+    '2','verbal','synthetic test only','withdrawal test scope',
     'Synthetic test consent text','19000000-0000-4000-8000-000000000001'
   );
 
@@ -993,7 +1001,7 @@ begin
   v_sensitive_withdraw_id := public.research_save_sensitive_response_from_device(
     v_withdraw_interview,'61000000-0000-4000-8000-000000000016',
     'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-    'test-key-v1','synthetic test only','withdrawal test scope',true,'19000000-0000-4000-8000-000000000001'
+    '2','synthetic test only','withdrawal test scope',true,'19000000-0000-4000-8000-000000000001'
   );
 
   v_status := public.research_withdraw_respondent_consent(
@@ -1037,7 +1045,7 @@ begin
     '50000000-0000-4000-8000-000000000005',
     '74000000-0000-4000-8000-000000000074','household',
     'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
-    'test-key-v1','written','synthetic test only','retention test scope',
+    '2','written','synthetic test only','retention test scope',
     'Synthetic test consent text','19000000-0000-4000-8000-000000000001'
   );
   v_old_key := v_retention_key;
