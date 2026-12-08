@@ -1585,7 +1585,7 @@ test("VDC B manager cannot withdraw consent for a VDC A respondent by substituti
     ) values (
       '${vdcA}','a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
       'abababab-abab-4bab-8bab-ababababab01','${respondentKey}',
-      'individual',decode(repeat('ab',32),'hex'),'AES-256-GCM','synthetic-key-v1',
+      'individual',decode(repeat('ab',32),'hex'),'AES-256-GCM','1',
       true,now(),'verbal','synthetic cross-VDC security test','identity linkage only',
       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
       'I consent to participate in this synthetic study.','${userA.id}'
