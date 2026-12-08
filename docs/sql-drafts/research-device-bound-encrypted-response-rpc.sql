@@ -57,7 +57,7 @@ begin
   and m.user_id=ua.id
   and m.vdc_id=d.vdc_id
   and m.status='approved'
- for share of d;
+ for share of d, ua, m;
  if not found then
   raise exception using errcode='42501',message='ACTIVE_APPROVED_RESEARCH_DEVICE_REQUIRED';
  end if;
@@ -133,7 +133,7 @@ begin
   and m.user_id=ua.id
   and m.vdc_id=d.vdc_id
   and m.status='approved'
- for share of d;
+ for share of d, ua, m;
  if not found then
   raise exception using errcode='42501',message='ACTIVE_APPROVED_RESEARCH_DEVICE_REQUIRED';
  end if;
@@ -185,7 +185,7 @@ begin
   and d.user_id=v_actor and d.status='active'
   and ua.account_status='active' and m.user_id=ua.id
   and m.vdc_id=d.vdc_id and m.status='approved'
- for share of d;
+ for share of d, ua, m;
  if not found then
   raise exception using errcode='42501',message='ACTIVE_APPROVED_RESEARCH_DEVICE_REQUIRED';
  end if;
@@ -233,7 +233,7 @@ begin
   and d.user_id=v_actor and d.status='active'
   and ua.account_status='active' and m.user_id=ua.id
   and m.vdc_id=d.vdc_id and m.status='approved'
- for share of d;
+ for share of d, ua, m;
  if not found then
   raise exception using errcode='42501',message='ACTIVE_APPROVED_RESEARCH_DEVICE_REQUIRED';
  end if;
@@ -278,7 +278,7 @@ begin
   and d.user_id=v_actor and d.status='active'
   and ua.account_status='active' and m.user_id=ua.id
   and m.vdc_id=d.vdc_id and m.status='approved'
- for share of d;
+ for share of d, ua, m;
  if not found then
   raise exception using errcode='42501',message='ACTIVE_APPROVED_RESEARCH_DEVICE_REQUIRED';
  end if;
