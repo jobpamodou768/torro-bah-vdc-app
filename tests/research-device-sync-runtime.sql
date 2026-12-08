@@ -130,14 +130,12 @@ begin
     select 1 from public.research_study_key_versions
     where id=v_key_id and status='retired' and retired_at is not null
   ) then raise exception 'SYNC_RUNTIME_STUDY_KEY_ROTATION_DID_NOT_RETIRE_OLD_VERSION'; end if;
-  v_key_failed:=false;
-  begin
-    perform public.research_get_my_study_key_envelope(v_vdc,v_study,v_device,1);
-  exception when others then
-    if sqlerrm='ACTIVE_STUDY_KEY_NOT_FOUND' then v_key_failed:=true;
-    else raise; end if;
-  end;
-  if not v_key_failed then raise exception 'SYNC_RUNTIME_RETIRED_STUDY_KEY_STILL_DISTRIBUTED'; end if;
+  v_returned_envelope:=public.research_get_my_study_key_envelope(
+    v_vdc,v_study,v_device,1
+  );
+  if v_returned_envelope->>'keyVersion'<>'1' then
+    raise exception 'SYNC_RUNTIME_RETIRED_STUDY_KEY_HISTORICAL_RETRIEVAL_FAILED';
+  end if;
 
   perform public.research_revoke_study_key_version(
     v_vdc,v_study,2,'Synthetic key rotation revocation test'
