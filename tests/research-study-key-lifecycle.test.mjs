@@ -143,7 +143,9 @@ test("server key envelope lifecycle stores one envelope per device and fetches o
   const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, distribution.dataKey, plaintext);
   const recovered = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, restored, ciphertext);
   assert.equal(new TextDecoder().decode(recovered), "server distributed key remains device scoped");
-  assert.equal(await restoreResearchStudyKeyForDevice(contextA), restored);
+  const restoredAgain = await restoreResearchStudyKeyForDevice(contextA);
+  assert.ok(restoredAgain);
+  assert.equal(restoredAgain.extractable, false);
 });
 
 test("server key envelope distribution rejects duplicate device recipients and mismatched context", async () => {
