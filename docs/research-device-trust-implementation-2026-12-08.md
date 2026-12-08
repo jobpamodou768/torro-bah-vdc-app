@@ -51,3 +51,9 @@ The endpoint does not activate a device. It verifies possession of the registere
 - VDC permission-to-role mappings remain intentionally absent pending a VDC-approved authority matrix.
 
 This record documents source implementation and test scope; it is not a production security certification.
+
+## PWA client key helpers
+
+Additional source helpers now exist at `research-client/device-keys.mjs` and `research-client/device-key-store.mjs`. They generate separate P-256 ECDH and ECDSA key pairs with non-extractable private CryptoKeys, derive public-key fingerprints, prepare the authenticated enrolment RPC payload, sign the exact challenge and persist/reload the CryptoKey objects through a separate IndexedDB store. Tests verify signing after IndexedDB restoration and reject extractable private signing keys.
+
+These helpers are not yet wired into the Research interface or enrolment flow. Non-extractability is not equivalent to encrypted-at-rest storage: same-origin code can still invoke a stored key, browser profile compromise remains a risk, and no backup/recovery or key-wrapping process exists. The PWA assurance level is always labelled `browser_non_hardware`; it must not be represented as hardware-backed security.
