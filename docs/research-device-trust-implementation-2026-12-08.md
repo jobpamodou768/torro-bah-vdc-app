@@ -88,3 +88,16 @@ The separate draft `docs/sql-drafts/research-study-key-envelope-lifecycle.sql` a
 - Direct client table access is revoked and both new tables use fail-closed RLS policies. All lifecycle actions are recorded in the Research access ledger.
 
 The client API now maps server envelope fields to the existing unwrap format, and the device lifecycle helpers can upload a complete distribution or fetch and persist the authenticated device’s own envelope. These are still draft/application components: no hosted Supabase migration has been applied, and no officer role assignments have been changed.
+
+
+### Protected-data enforcement and current recovery boundary
+
+The device-bound encrypted-response RPC draft now checks the key-version registry and the matching device envelope before protected writes. Restricted ciphertext reads check that the device owns an envelope for the exact stored key version; only active or retired versions are accepted for reads. These checks hold shared row locks on the key-version and envelope records while the operation runs, so rotation or revocation serializes against in-flight access.
+
+The latest isolated CI run (#1449) passed all three jobs: PostgreSQL runtime, static security, and local Supabase Auth/RLS integration. The local integration tests used synthetic users, VDCs, devices, and ciphertext only.
+
+Recovery remains a deliberate release gate:
+- Retired keys are retained for historical decryption; the system does not re-encrypt historical records automatically.
+- Revocation is blocked while protected records still reference that key version.
+- Device revocation blocks future server operations, but cannot remotely erase a previously cached non-extractable key from a lost or compromised device.
+- There is no administrator plaintext-key escrow or complete offline recovery ceremony yet. If every authorised device and its protected local key are lost, the server-held wrapped envelopes alone cannot restore the plaintext key. A separately approved recovery design, backup protection, and key-rotation runbook are required before production use.
