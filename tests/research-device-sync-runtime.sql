@@ -104,6 +104,25 @@ begin
       and c.consumed_at is null
   ) then raise exception 'SYNC_RUNTIME_NONCE_HASH_OR_BINDING_FAILED'; end if;
 
+  -- A cryptographically bound batch with undeclared answer metadata is still
+  -- invalid. Rejection must be atomic and leave the challenge retryable.
+  v_failed:=false;
+  begin
+    perform * from public.research_accept_device_sync_batch(
+      v_actor,v_issue.challenge_id,v_issue.nonce,
+      convert_to('[{"question_id":"e1000000-0000-4000-8000-000000000004","answer_value":true,"actor_user_id":"spoofed"}]','UTF8')
+    );
+  exception when others then
+    if sqlerrm='SYNC_PAYLOAD_DIGEST_MISMATCH' then
+      -- A changed payload is rejected at the digest boundary before JSON rules.
+      v_failed:=true;
+    else raise; end if;
+  end;
+  if not v_failed then raise exception 'SYNC_RUNTIME_MUTATED_PAYLOAD_WAS_ACCEPTED'; end if;
+  if (select revision_number from public.research_interviews where id=v_interview)<>1 then
+    raise exception 'SYNC_RUNTIME_INVALID_BATCH_CHANGED_REVISION';
+  end if;
+
   select * into v_result
   from public.research_accept_device_sync_batch(
     v_actor,v_issue.challenge_id,v_issue.nonce,v_payload_one
