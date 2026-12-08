@@ -167,7 +167,14 @@ function transactionComplete(transaction) {
 }
 
 function validateStoredEnvelope(envelope) {
-  if (!envelope || envelope.algorithm !== BATCH_ALGORITHM || envelope.aadVersion !== 1) {
+  const allowed = new Set([
+    "algorithm","aadVersion","vdcId","studyId","interviewId","deviceRegistrationId",
+    "clientBatchId","keyVersion","expectedRevision","schemaVersion","iv","ciphertext",
+    "status","createdAt","updatedAt","importedAt"
+  ]);
+  if (!envelope || typeof envelope !== "object" || Array.isArray(envelope)
+    || envelope.algorithm !== BATCH_ALGORITHM || envelope.aadVersion !== 1
+    || Object.keys(envelope).some(key => !allowed.has(key))) {
     throw new TypeError("INVALID_OFFLINE_BATCH_ENVELOPE");
   }
   const context = validateContext(envelope);
