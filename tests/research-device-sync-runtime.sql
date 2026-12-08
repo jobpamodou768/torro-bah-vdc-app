@@ -71,13 +71,11 @@ begin
   on conflict do nothing;
 
   insert into auth.users(id) values (v_recovery_approver);
-  insert into public.members(id,full_name,status,user_id,vdc_id)
-  values (v_recovery_approver_member,'Synthetic independent recovery approver',
-   'approved',v_recovery_approver,v_vdc);
-  insert into public.roles(id,role_code,role_name,is_active)
+  insert into public.members(id,user_id,status,vdc_id)
+  values (v_recovery_approver_member,v_recovery_approver,'approved',v_vdc);
+  insert into public.roles(id,role_code,is_active)
   values (v_recovery_approver_role,
-   'sync_recovery_approver_'||substr(v_recovery_approver::text,1,8),
-   'Synthetic Recovery Approver',true);
+   'sync_recovery_approver_'||substr(v_recovery_approver::text,1,8),true);
   insert into public.user_accounts(id,member_id,account_status)
   values (v_recovery_approver,v_recovery_approver_member,'active');
   insert into public.member_role_assignments(
