@@ -45,6 +45,9 @@ begin
   values (v_role,'a0000000-0000-4000-8000-000000000010')
   on conflict do nothing;
   -- The key registry requires independent research-management authority.
+  insert into public.permissions(id,permission_code,permission_name)
+  values ('a0000000-0000-4000-8000-000000000011','manage_research','Manage Research')
+  on conflict (permission_code) do update set id=excluded.id,permission_name=excluded.permission_name;
   insert into public.role_permissions(role_id,permission_id)
   select v_role,p.id from public.permissions p
   where p.permission_code='manage_research'
