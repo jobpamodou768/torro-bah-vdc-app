@@ -82,5 +82,5 @@ test("decrypt rejects malformed recipient identifiers, duplicate recipients and 
   await assert.rejects(decryptResearchRecord({ envelope: malformedId, context, deviceId: a.deviceId, privateKey: a.privateKey }), /INVALID_RECIPIENT_DEVICE/);
   const malformedKey = structuredClone(envelope);
   malformedKey.recipients[0].ephemeralPublicKeyJwk.x = "not-a-p256-coordinate";
-  await assert.rejects(decryptResearchRecord({ envelope: malformedKey, context, deviceId: a.deviceId, privateKey: a.privateKey }), /RESEARCH_RECORD_DECRYPTION_FAILED/);
+  await assert.rejects(decryptResearchRecord({ envelope: malformedKey, context, deviceId: a.deviceId, privateKey: a.privateKey }), /INVALID_DEVICE_PUBLIC_KEY/);
 });
