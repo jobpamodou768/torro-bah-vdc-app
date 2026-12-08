@@ -22,6 +22,7 @@ on:
       - "docs/sql-drafts/research-*.sql"
       - "supabase/functions/research-device-sync/**"
       - "supabase/functions/_shared/research-jcs.mjs"
+      - "supabase/functions/_shared/research-device-sync-message.mjs"
       - "tests/research-*.test.mjs"
       - "tests/research-postgres-*.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
