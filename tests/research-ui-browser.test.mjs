@@ -6,7 +6,7 @@ import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-const previewRoot = fileURLToPath(new URL("../preview/",import.meta.url));
+const previewRoot = resolve(fileURLToPath(new URL("../preview/",import.meta.url)));
 const mime = {
   ".html":"text/html; charset=utf-8",
   ".js":"text/javascript; charset=utf-8",
