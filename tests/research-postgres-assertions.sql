@@ -32,7 +32,7 @@ begin
   if v_count <> 36 then raise exception 'Expected 36 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 67 then raise exception 'Expected 67 research functions including aggregate suppression helpers and external statistics comparison RPCs, found %', v_count; end if;
+  if v_count <> 68 then raise exception 'Expected 68 research functions including encrypted-response RPC and aggregate/statistics helpers, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
@@ -453,6 +453,10 @@ declare
   v_retry_saved integer;
   v_retry_revision integer;
   v_sensitive_response_id uuid;
+  v_encrypted_response_id uuid;
+  v_encrypted_retry_id uuid;
+  v_encrypted_revision integer;
+  v_encrypted_retry_revision integer;
   v_ciphertext text;
   v_status text;
 begin
@@ -544,6 +548,73 @@ begin
     raise exception 'Idempotent retry changed the original two-answer batch result';
   end if;
 
+  select r.response_id,r.new_revision
+    into v_encrypted_response_id,v_encrypted_revision
+  from public.research_save_encrypted_response(
+    v_interview_id,2,'82000000-0000-4000-8000-000000000082',
+    '60000000-0000-4000-8000-000000000006',
+    'QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB',
+    'synthetic-device-key-v1',false,null,null
+  ) r;
+  if v_encrypted_response_id is null or v_encrypted_revision<>3 then
+    raise exception 'Protected encrypted answer did not save at interview revision 3';
+  end if;
+  if not exists (
+    select 1 from public.research_sensitive_responses
+    where id=v_encrypted_response_id
+      and question_id='60000000-0000-4000-8000-000000000006'
+      and consent_confirmed=false and consent_confirmed_at is null
+      and consent_purpose is null and consent_scope is null
+      and encode(ciphertext,'base64')='QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB'
+  ) then
+    raise exception 'Protected encrypted answer was not stored as ciphertext without sensitive-data consent fields';
+  end if;
+  if exists (
+    select 1 from public.research_responses
+    where interview_id=v_interview_id
+      and question_id='60000000-0000-4000-8000-000000000006'
+  ) then
+    raise exception 'Protected encrypted answer was also written to plaintext response storage';
+  end if;
+
+  select r.response_id,r.new_revision
+    into v_encrypted_retry_id,v_encrypted_retry_revision
+  from public.research_save_encrypted_response(
+    v_interview_id,2,'82000000-0000-4000-8000-000000000082',
+    '60000000-0000-4000-8000-000000000006',
+    'QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB',
+    'synthetic-device-key-v1',false,null,null
+  ) r;
+  if v_encrypted_retry_id is distinct from v_encrypted_response_id
+    or v_encrypted_retry_revision<>3 then
+    raise exception 'Encrypted response idempotent retry changed its original result';
+  end if;
+
+  begin
+    perform * from public.research_save_encrypted_response(
+      v_interview_id,3,'83000000-0000-4000-8000-000000000083',
+      '60000000-0000-4000-8000-000000000006',
+      'QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC',
+      'synthetic-device-key-v1',true,
+      'This question is not sensitive','This scope is not applicable'
+    );
+    raise exception 'Protected question incorrectly accepted sensitive-data consent fields';
+  exception when invalid_parameter_value then
+    null;
+  end;
+
+  begin
+    perform * from public.research_save_encrypted_response(
+      v_interview_id,2,'84000000-0000-4000-8000-000000000084',
+      '60000000-0000-4000-8000-000000000006',
+      'QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC',
+      'synthetic-device-key-v1',false,null,null
+    );
+    raise exception 'Encrypted response accepted a stale interview revision';
+  exception when serialization_failure then
+    null;
+  end;
+
   begin
     perform * from public.research_save_response_batch(
       v_interview_id,1,'90000000-0000-4000-8000-000000000009',
@@ -571,14 +642,14 @@ begin
     null;
   end;
 
-  v_status := public.research_submit_interview(v_interview_id,3);
+  v_status := public.research_submit_interview(v_interview_id,4);
   if v_status<>'submitted' then
     raise exception 'Interview submission did not reach submitted state';
   end if;
 
   if not exists (
     select 1 from public.research_interviews
-    where id=v_interview_id and status='submitted' and revision_number=4
+    where id=v_interview_id and status='submitted' and revision_number=5
   ) then
     raise exception 'Submitted interview state or revision is incorrect';
   end if;
