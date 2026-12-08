@@ -32,6 +32,10 @@ on:
       - ".github/workflows/research-sql-static-checks.yml"
   workflow_dispatch:
 
+concurrency:
+  group: research-sql-security-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
