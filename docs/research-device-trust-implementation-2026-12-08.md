@@ -31,7 +31,7 @@ The endpoint does not activate a device. It verifies possession of the registere
 - The proof completion and failed-proof RPCs are executable only by `service_role`.
 - The database failure recorder locks the challenge row, expires challenges terminally and invalidates after five failed attempts.
 - Device registration, approval, suspension, reactivation and revocation remain separate lifecycle actions.
-- Hardware-backed assurance is not inferred from a browser or client-provided label; device assurance still needs platform-specific attestation and real-device validation.
+- The enrolment RPC deliberately stores every new device as `unverified`, even if a client claims `android_hardware_backed` or another assurance level. Hardware-backed assurance requires a future server-validated platform-attestation flow and real-device validation; the client label is never proof.
 
 ## Tests now in the working branch
 
