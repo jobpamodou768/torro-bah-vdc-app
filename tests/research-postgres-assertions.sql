@@ -92,6 +92,26 @@ begin
      or has_table_privilege('authenticated','public.research_device_events','INSERT') then
     raise exception 'Authenticated role has direct write or challenge access on device trust tables';
   end if;
+
+  if has_table_privilege('authenticated','public.research_study_key_versions','SELECT')
+     or has_table_privilege('authenticated','public.research_study_key_envelopes','SELECT')
+     or has_table_privilege('authenticated','public.research_study_key_events','SELECT')
+     or has_table_privilege('authenticated','public.research_study_key_envelopes','INSERT')
+     or has_table_privilege('authenticated','public.research_study_key_versions','UPDATE') then
+    raise exception 'Authenticated role has direct table access to study key material or history';
+  end if;
+  if has_function_privilege('anon','public.research_register_study_key_version(uuid,uuid,integer,jsonb)','EXECUTE')
+     or has_function_privilege('anon','public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)','EXECUTE')
+     or has_function_privilege('anon','public.research_revoke_study_key_version(uuid,uuid,integer,text)','EXECUTE')
+     or has_function_privilege('anon','public.research_guard_study_key_version_lifecycle()','EXECUTE')
+     or has_function_privilege('authenticated','public.research_guard_study_key_version_lifecycle()','EXECUTE') then
+    raise exception 'Study key RPC or trigger-only helper grants are too broad';
+  end if;
+  if not has_function_privilege('authenticated','public.research_register_study_key_version(uuid,uuid,integer,jsonb)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_revoke_study_key_version(uuid,uuid,integer,text)','EXECUTE') then
+    raise exception 'Authenticated study key RPC grants are missing';
+  end if;
   if not exists (select 1 from public.permissions where permission_code='manage_research') then
     raise exception 'Research permission catalogue was not populated';
   end if;
