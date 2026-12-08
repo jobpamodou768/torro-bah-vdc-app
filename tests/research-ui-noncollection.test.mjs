@@ -69,7 +69,7 @@ test("active service worker caches only its explicit static asset allowlist", ()
   assert.match(serviceWorker, /if \(!STATIC_PATHS\.has\(url\.pathname\)\) return/);
   assert.match(serviceWorker, /if \(request\.method !== "GET"\) return/);
   assert.match(serviceWorker, /if \(url\.origin !== self\.location\.origin\) return/);
-  assert.match(serviceWorker, /const CACHE = CACHE_PREFIX \+ "v109"/);
+  assert.match(serviceWorker, /const CACHE = CACHE_PREFIX \+ "v110"/);
 });
 
 test("external statistics and pairwise comparison workspaces are present but safely locked", () => {
@@ -94,6 +94,8 @@ test("device-held crypto module remains disconnected from collection", async () 
   const indexHtml = await readFile(new URL("../preview/index.html", import.meta.url), "utf8");
   assert.ok(serviceWorker.includes("research-crypto-v1.mjs"));
   assert.ok(!indexHtml.includes("research-crypto-v1.mjs"));
+  assert.ok(!indexHtml.includes("research-key-vault-v1.mjs"));
+  assert.ok(serviceWorker.includes("research-key-vault-v1.mjs"));
   assert.ok(!researchUi.includes("research-crypto-v1"));
   for (const forbidden of ["localStorage", "sessionStorage", "indexedDB", "fetch(", "XMLHttpRequest", "WebSocket", "supabaseClient"]) {
     assert.ok(!cryptoModule.includes(forbidden), "crypto primitives must not persist or transmit data: " + forbidden);
