@@ -50,9 +50,11 @@ jobs:
         with:
           node-version: "20"
       - name: Install pinned IndexedDB test fixture
-        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4
+        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4 esbuild@0.24.2
       - name: Run all research contract and SQL static tests
         run: node --test tests/research-*.test.mjs
+      - name: Syntax-check the Research device sync Edge Function
+        run: ./node_modules/.bin/esbuild supabase/functions/research-device-sync/index.ts --format=esm --platform=neutral --external:npm:* --outfile=/tmp/research-device-sync-check.mjs
 
   postgres-runtime-checks:
     runs-on: ubuntu-latest
