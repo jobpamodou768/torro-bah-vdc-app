@@ -18,6 +18,22 @@ function json(status: number, body: Record<string, unknown>, origin?: string | n
   return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
+function sessionIdFromValidatedJwt(token: string): string | null {
+  try {
+    // auth.getUser(token) must succeed before this payload is inspected.
+    // The claim is trusted only because the Auth server has validated the JWT.
+    const segment = token.split(".")[1];
+    if (!segment) return null;
+    const base64 = segment.replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(base64 + "=".repeat((4 - base64.length % 4) % 4)));
+    return typeof payload.session_id === "string" && UUID.test(payload.session_id)
+      ? payload.session_id
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   const reply = (status: number, body: Record<string, unknown>) => json(status, body, origin);
@@ -75,6 +91,16 @@ Deno.serve(async (req) => {
   const service = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const sessionId = sessionIdFromValidatedJwt(match[1]);
+  if (!sessionId) return reply(401, { error: "AUTH_SESSION_REQUIRED" });
+  const { data: sessionActive, error: sessionError } = await service.rpc(
+    "research_device_auth_session_active",
+    { p_session_id: sessionId, p_user_id: authData.user.id },
+  );
+  if (sessionError || sessionActive !== true) {
+    return reply(401, { error: "AUTH_SESSION_REVOKED" });
+  }
+
   const { data: challenge, error: challengeError } = await service
     .from("research_device_enrolment_challenges")
     .select("id,device_registration_id,vdc_id,user_id,challenge_value,key_fingerprint,proof_signing_fingerprint,expires_at,consumed_at,verification_result")
