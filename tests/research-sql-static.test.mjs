@@ -107,9 +107,9 @@ test("device registry is VDC-scoped, RLS-protected and has no direct authenticat
       `RLS missing on ${table}`);
     assert.doesNotMatch(sql, new RegExp("grant (?!select)[^;]* on public\\." + table + "\\b"));
   }
-  assert.match(sql, /proof_algorithm text not null check \\(proof_algorithm='ecdsa-p256-sha256'\\)/);
-  assert.match(sql, /key_algorithm text not null check \\(key_algorithm='ecdh-p256'\\)/);
-  assert.match(sql, /attempt_count integer not null default 0 check \\(attempt_count between 0 and 5\\)/);
+  assert.ok(sql.includes("proof_algorithm text not null check (proof_algorithm='ecdsa-p256-sha256')"));
+  assert.ok(sql.includes("key_algorithm text not null check (key_algorithm='ecdh-p256')"));
+  assert.ok(sql.includes("attempt_count integer not null default 0 check (attempt_count between 0 and 5)"));
   assert.match(sql, /research_device_events_append_only/);
   assert.match(sql, /manage_research_devices/);
 });
