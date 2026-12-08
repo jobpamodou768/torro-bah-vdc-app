@@ -180,7 +180,22 @@ begin
   p_vdc_id,p_study_id,v_version_id,p_device_registration_id,p_recipient_key_fingerprint,
   'ECDH-P256-HKDF-SHA256-AES-KW-256','AES-GCM-256',
   p_ephemeral_public_key_jwk,p_hkdf_salt,p_wrapped_study_key,v_actor
- ) returning id into v_envelope_id;
+ ) on conflict (key_version_id,device_registration_id) do nothing
+ returning id into v_envelope_id;
+ if v_envelope_id is null then
+  select e.id into v_envelope_id
+  from public.research_study_key_envelopes e
+  where e.key_version_id=v_version_id
+   and e.device_registration_id=p_device_registration_id
+   and e.recipient_key_fingerprint=p_recipient_key_fingerprint
+   and e.ephemeral_public_key_jwk=p_ephemeral_public_key_jwk
+   and e.hkdf_salt=p_hkdf_salt
+   and e.wrapped_study_key=p_wrapped_study_key;
+  if not found then
+   raise exception using errcode='23505',message='STUDY_KEY_ENVELOPE_ALREADY_EXISTS_WITH_DIFFERENT_CONTENT';
+  end if;
+  return v_envelope_id;
+ end if;
  insert into public.research_access_events(vdc_id,actor_user_id,action,target_table,target_record_id,purpose)
  values(p_vdc_id,v_actor,'study_key_distribution','research_study_key_envelopes',v_envelope_id,
   'Wrapped study key envelope stored for an active approved device');
