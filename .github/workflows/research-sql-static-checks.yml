@@ -199,7 +199,7 @@ jobs:
           echo $! > /tmp/research-device-proof-edge.pid
           for attempt in {1..45}; do
             code="$(curl --silent --output /dev/null --write-out '%{http_code}' "$API_URL/functions/v1/research-device-proof" || true)"
-            if [ "$code" = "405" ]; then
+            if [ "$code" = "405" ] || [ "$code" = "401" ]; then
               echo "Local device proof Edge Function is ready"
               exit 0
             fi
