@@ -38,8 +38,7 @@ create table public.research_device_sync_challenges (
  foreign key (assignment_id,vdc_id)
   references public.research_assignments(id,vdc_id) on delete restrict,
  foreign key (questionnaire_version_id,vdc_id)
-  references public.research_questionnaire_versions(id,vdc_id) on delete restrict,
- check (expires_at > created_at)
+  references public.research_questionnaire_versions(id,vdc_id) on delete restrict
 );
 
 create index research_device_sync_challenges_pending_idx
