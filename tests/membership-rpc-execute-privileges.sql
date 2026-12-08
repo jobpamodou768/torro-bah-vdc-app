@@ -37,6 +37,49 @@ begin
     raise exception 'Trigger functions remain directly executable by authenticated users: %', v_executable_triggers;
   end if;
 
+  -- SECURITY DEFINER RPCs outside the approved application allowlist must
+  -- not inherit authenticated execution merely because PUBLIC had it before.
+  select count(*) into v_executable_triggers
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.prokind = 'f'
+    and p.prosecdef
+    and has_function_privilege('authenticated', p.oid, 'EXECUTE')
+    and not exists (
+      select 1
+      from (values
+        ('approve_user_account(uuid)'),
+        ('can_post_financial_transaction(uuid)'),
+        ('decide_vdc_group_appointment(uuid,text,text)'),
+        ('get_financial_account_labels(uuid)'),
+        ('get_financial_actor_labels(uuid,uuid[])'),
+        ('get_my_vdc_permissions(uuid)'),
+        ('get_my_vdc_role_codes(uuid)'),
+        ('get_vdc_membership_card_details(uuid)'),
+        ('get_vdc_membership_card_history(uuid)'),
+        ('has_permission(text)'),
+        ('has_vdc_financial_permission(uuid,text)'),
+        ('issue_vdc_membership_card(uuid,text)'),
+        ('post_financial_transaction(uuid)'),
+        ('publish_vdc_officer_vacancy(uuid)'),
+        ('record_financial_approval(uuid,text,text,text,uuid)'),
+        ('record_financial_transaction_decision(uuid,text,text,uuid)'),
+        ('record_financial_transaction_verification(uuid,text,text)'),
+        ('record_membership_verification(uuid,text,text)'),
+        ('record_officer_appointment_decision(uuid,text,text)'),
+        ('review_vdc_officer_position_application(uuid,text,text)'),
+        ('review_vdc_officer_report(uuid,text,text)'),
+        ('submit_financial_transaction(uuid)'),
+        ('verify_vdc_membership_card(text)')
+      ) allowed(signature)
+      where to_regprocedure('public.' || allowed.signature) = p.oid
+    );
+
+  if v_executable_triggers <> 0 then
+    raise exception 'Unapproved SECURITY DEFINER functions remain executable by authenticated users: %', v_executable_triggers;
+  end if;
+
   select string_agg(signature, ', ') into v_missing_rpc
   from (values
     ('approve_user_account(uuid)'),
