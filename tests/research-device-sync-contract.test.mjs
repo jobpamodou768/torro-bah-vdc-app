@@ -79,12 +79,24 @@ test("response batches reject undeclared actor, tenant and workflow fields", () 
   assert.match(sql, /INVALID_RESPONSE_FIELD_TYPE/);
 });
 
-test("general sync rejects non-aggregate-safe questions and writes atomically", () => {
-  assert.match(sql, /q\.storage_classification='aggregate_safe'/);
+test("sync routes aggregate-safe answers and ciphertext-only protected or sensitive answers", () => {
+  assert.match(sql, /v_storage_classification='aggregate_safe'/);
+  assert.match(sql, /v_storage_classification in \('protected_encrypted','sensitive_encrypted'\)/);
   assert.match(sql, /public\.research_validate_response_value\(/);
+  assert.match(sql, /insert into public\.research_sensitive_responses/);
+  assert.match(sql, /ACTIVE_DEVICE_STUDY_KEY_ENVELOPE_REQUIRED/);
+  assert.match(sql, /SPECIFIC_SENSITIVE_DATA_CONSENT_REQUIRED/);
   assert.match(sql, /update public\.research_interviews[\s\S]*?revision_number=revision_number\+1/);
   assert.match(sql, /update public\.research_device_sync_challenges[\s\S]*?set consumed_at=now\(\)/);
   assert.match(sql, /insert into public\.research_response_batches[\s\S]*?payload_sha256/);
+});
+
+test("encrypted sync rejects plaintext answer values and enforces authenticated ciphertext framing", () => {
+  assert.match(sql, /v_item \? 'answer_value'/);
+  assert.match(sql, /substring\(v_ciphertext from 1 for 2\)<>decode\('5231','hex'\)/);
+  assert.match(sql, /octet_length\(v_ciphertext\)>2097152/);
+  assert.match(sql, /k\.status in \('active','retired'\)/);
+  assert.match(sql, /e\.recipient_key_fingerprint=v_device\.public_key_fingerprint/);
 });
 
 test("new sync digest is separate from the historical MD5 compatibility fingerprint", () => {
