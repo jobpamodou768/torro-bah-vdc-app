@@ -79,7 +79,7 @@ begin
  end if;
 
  if v_interview.enumerator_user_id<>v_actor
-   or not public.has_vdc_permission('collect_research',v_interview.vdc_id) then
+   or not public.research_has_vdc_permission('collect_research',v_interview.vdc_id) then
   raise exception using errcode='42501',message='INTERVIEW_NOT_ASSIGNED_TO_ACTOR';
  end if;
 
