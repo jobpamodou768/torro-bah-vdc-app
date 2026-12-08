@@ -103,6 +103,10 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
       ('19191919-1919-4191-8191-191919191913','${vdcA}','${userC.id}','Synthetic restricted viewer device','pwa','ECDH-P256',
        jsonb_build_object('kty','EC','crv','P-256','x',repeat('E',43),'y',repeat('F',43)),repeat('c',64),
        'ECDSA-P256-SHA256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('G',43),'y',repeat('H',43)),repeat('d',64),
+       'unverified','active',now(),'${userM.id}',now(),'Synthetic integration fixture'),
+      ('19191919-1919-4191-8191-191919191912','${vdcB}','${userB.id}','Synthetic VDC B device','pwa','ECDH-P256',
+       jsonb_build_object('kty','EC','crv','P-256','x',repeat('I',43),'y',repeat('J',43)),repeat('e',64),
+       'ECDSA-P256-SHA256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('K',43),'y',repeat('L',43)),repeat('f',64),
        'unverified','active',now(),'${userM.id}',now(),'Synthetic integration fixture');
 
     insert into public.role_permissions(role_id,permission_id)
@@ -908,6 +912,7 @@ test("VDC B actor cannot mutate VDC A interview data by substituting a foreign i
       p_question_id: "d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3",
       p_ciphertext_base64: "Q0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND",
       p_key_version: "synthetic-foreign-tenant-key-v1",
+      p_device_registration_id: "19191919-1919-4191-8191-191919191912",
       p_sensitive_consent_confirmed: false,
       p_consent_purpose: null,
       p_consent_scope: null
@@ -1577,7 +1582,7 @@ test("VDC B manager cannot withdraw consent for a VDC A respondent by substituti
   `);
   const foreignRead = await rest("rpc/research_read_private_respondent_from_device", {
     token: userB.token, method: "POST",
-    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_access_purpose: "Synthetic cross-VDC identity access attempt" }
+    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_access_purpose: "Synthetic cross-VDC identity access attempt", p_device_registration_id: "19191919-1919-4191-8191-191919191912" }
   });
   assert.equal(foreignRead.ok, false, "VDC B restricted viewer must not read VDC A respondent identity");
   const accessEventsAfterForeignAttempt = querySql(`
