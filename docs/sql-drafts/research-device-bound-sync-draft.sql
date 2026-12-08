@@ -142,9 +142,6 @@ begin
   or octet_length(p_payload_sha256)<>32 then
   raise exception using errcode='22023',message='INVALID_SYNC_CHALLENGE_REQUEST';
  end if;
- if not public.research_sync_actor_is_authorised(p_actor_user_id,p_vdc_id) then
-  raise exception using errcode='42501',message='ACTIVE_RESEARCH_PERMISSION_REQUIRED';
- end if;
 
  select d.* into v_device
  from public.research_device_registrations d
@@ -163,6 +160,10 @@ begin
   or v_interview.assignment_id is null
   or v_interview.status not in ('draft','returned') then
   raise exception using errcode='42501',message='ASSIGNED_EDITABLE_INTERVIEW_REQUIRED';
+ end if;
+
+ if not public.research_sync_actor_is_authorised(p_actor_user_id,p_vdc_id) then
+  raise exception using errcode='42501',message='ACTIVE_RESEARCH_PERMISSION_REQUIRED';
  end if;
 
  perform 1
@@ -298,9 +299,6 @@ begin
   raise exception using errcode='42501',message='ACTIVE_APPROVED_DEVICE_REQUIRED';
  end if;
 
- if not public.research_sync_actor_is_authorised(p_actor_user_id,v_challenge.vdc_id) then
-  raise exception using errcode='42501',message='ACTIVE_RESEARCH_PERMISSION_REQUIRED';
- end if;
 
  select i.* into v_interview
  from public.research_interviews i
@@ -311,6 +309,10 @@ begin
   or v_interview.questionnaire_version_id<>v_challenge.questionnaire_version_id
   or v_interview.status not in ('draft','returned') then
   raise exception using errcode='42501',message='INTERVIEW_BINDING_CHANGED';
+ end if;
+
+ if not public.research_sync_actor_is_authorised(p_actor_user_id,v_challenge.vdc_id) then
+  raise exception using errcode='42501',message='ACTIVE_RESEARCH_PERMISSION_REQUIRED';
  end if;
  if v_interview.revision_number<>v_challenge.expected_revision then
   raise exception using errcode='40001',message='REVISION_CONFLICT';
