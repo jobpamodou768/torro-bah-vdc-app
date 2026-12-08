@@ -36,6 +36,12 @@ const listHost = document.querySelector("#record-list");
 const operationStatus = document.querySelector("#operation-status");
 let operationTimer = null;
 let operationNumber = 0;
+
+// Only forms changed since their last successful reset/save are treated as unsaved.
+// This helper is shared by navigation guards and the before-unload warning.
+function findUnsavedForms() {
+  return Array.from(document.querySelectorAll('form[data-dirty="true"]'));
+}
 function setOperationStatus(state, heading, detail) {
   if (!operationStatus) return;
   operationNumber += 1;
