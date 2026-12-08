@@ -773,6 +773,19 @@
       </section>
 
       <section id="researchAssignmentsPage" class="module-page" hidden>
+        <div id="researchAssignEnumeratorSection" class="info-card" hidden>
+          <h3>Assign a field officer</h3>
+          <p class="hint">The member must already be approved, have an active registered research device and separately hold the collect_research permission. This form does not grant role permissions.</p>
+          <form id="researchAssignEnumeratorForm" class="record-form">
+            <div class="field"><label for="researchAssignStudy">Active study *</label><select id="researchAssignStudy" required></select></div>
+            <div class="field"><label for="researchAssignMember">Approved VDC member *</label><select id="researchAssignMember" required></select></div>
+            <div class="field"><label for="researchAssignStart">Start date and time</label><input id="researchAssignStart" type="datetime-local"></div>
+            <div class="field"><label for="researchAssignEnd">End date and time</label><input id="researchAssignEnd" type="datetime-local"></div>
+            <div class="field full"><label for="researchAssignScopeNotes">Assignment scope / field instructions</label><textarea id="researchAssignScopeNotes" rows="2" maxlength="3000"></textarea></div>
+            <p id="researchAssignMessage" class="hint" role="status"></p>
+            <div class="form-actions"><button type="submit" class="primary">Create assignment</button></div>
+          </form>
+        </div>
         <div class="info-card"><h3>Research assignments</h3><p class="hint">Managers can see the VDC assignment register. Field officers see only assignments permitted for their own account.</p><div id="researchAssignmentsList" class="record-list"><p class="hint">Loading assignments...</p></div></div>
       </section>
     </section>
