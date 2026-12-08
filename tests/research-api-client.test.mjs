@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createResearchApi, RESEARCH_RPC_METHODS } from "../research-client/research-api.mjs";
+import { createResearchApi, RESEARCH_RPC_METHODS, RESEARCH_RPC_NAMES } from "../research-client/research-api.mjs";
 
 test("Research API exposes only the reviewed client-callable RPC surface", async () => {
   const calls = [];
@@ -48,8 +48,7 @@ test("every Research API method maps to a declared authenticated RPC and no priv
   const source = sources.join("\\n");
   const declared = new Set([...source.matchAll(/create\\s+or\\s+replace\\s+function\\s+public\\.([a-z0-9_]+)/gi)].map(match => match[1]));
   const granted = new Set([...source.matchAll(/grant\\s+execute\\s+on\\s+function\\s+public\\.([a-z0-9_]+)\\([^;]+\\)\\s+to\\s+authenticated/gi)].map(match => match[1]));
-  const apiMethods = RESEARCH_RPC_METHODS.map(method => method.replace(/[A-Z]/g, letter => "_" + letter.toLowerCase()));
-  for (const rpcName of apiMethods) {
+  for (const rpcName of RESEARCH_RPC_NAMES) {
     assert.ok(declared.has(rpcName), "API references undeclared RPC: " + rpcName);
     assert.ok(granted.has(rpcName), "API references RPC not granted to authenticated: " + rpcName);
   }
