@@ -85,6 +85,13 @@ test("device sync ledger enforces device and protocol binding", () => {
   assert.match(sql, /research_response_batches_device_protocol_check[\s\S]*?protocol_version='research-device-sync-v1'/);
 });
 
+test("informed consent is rechecked before challenge issue and atomic acceptance", () => {
+  assert.equal((sql.match(/INFORMED_CONSENT_REQUIRED/g) || []).length, 2);
+  assert.match(sql, /v_interview\.consent_given is not true/);
+  assert.match(sql, /v_interview\.consent_at is null/);
+  assert.match(sql, /v_interview\.consent_method/);
+});
+
 test("device sync successes and idempotent retries enter the append-only audit ledger", () => {
   assert.match(sql, /sync_challenge_issued/);
   assert.match(sql, /sync_batch_accepted/);
