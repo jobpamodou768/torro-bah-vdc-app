@@ -81,6 +81,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-postgres-bootstrap.sql
+      - name: Apply additive Research permission catalogue to disposable database
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612080001_research_permissions_catalog.sql
       - name: Execute research schema draft
         env:
           PGPASSWORD: postgres
