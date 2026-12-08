@@ -196,7 +196,7 @@ test("all protected Research access paths require a live session and approved de
   assert.match(patch, /create or replace function public\.research_has_vdc_permission/);
   assert.match(patch, /and public\.has_vdc_permission\(p_permission_code,p_vdc_id\)/);
   const policyPatch = compact(devicePolicyGuard);
-  assert.match(policyPatch, /alter policy .*research_active_device_session\(vdc_id\)/);
+  assert.match(policyPatch, /format\('alter policy/);\n  assert.match(policyPatch, /public\.research_active_device_session\(vdc_id\)/);
   assert.match(policyPatch, /position\('research_active_device_session' in r\.qual\)=0/);
   assert.match(policyPatch, /position\('research_active_device_session' in r\.with_check\)=0/);
   assert.match(rpc, /research_device_session_bindings\(vdc_id,user_id,device_registration_id,session_id\)/);
