@@ -110,9 +110,22 @@ A static review parsed all 77 function declarations across the 12 SQL drafts:
 - The two device-proof completion/failure functions explicitly reject non-`service_role` callers and grant EXECUTE only to `service_role`.
 - The question-eligibility capture helper is revoked from client roles and is intended to be called within the trusted submission RPC.
 
-**Unresolved trigger call-chain concern:** `research_suppress_snapshot_before_write()` is a non-SECURITY-DEFINER trigger function. It calls `research_suppress_calculated_aggregate_data(jsonb,smallint)`, whose EXECUTE privilege is revoked from `PUBLIC`, `anon` and `authenticated`, with no explicit `service_role` grant in that patch. The normal aggregate-creation RPCs are SECURITY DEFINER and may invoke this trigger under their owner context, but a direct `service_role` write would execute the trigger under the service-role context and may fail when the helper call is checked. This path has not yet been runtime-tested.
+**Trigger call-chain disposition:** `research_suppress_snapshot_before_write()` is an invoker-context trigger and calls `research_suppress_calculated_aggregate_data(jsonb,smallint)`, whose direct EXECUTE privilege is revoked from API roles. The supported client path is the authorised aggregate calculator RPC, which is SECURITY DEFINER and invokes the trigger under its trusted owner context. The clean-main PostgreSQL 17 and local Supabase runtime suites have now passed this supported path. A direct `service_role` table write is not an approved application path; if a future Edge Function requires it, it must use the reviewed RPC or receive a separately reviewed, narrowly scoped trigger/helper ACL design. Never grant helper execution to `PUBLIC` or `anon`.
 
-Before integration, test the trigger via (a) the authorised aggregate calculator RPC, (b) any supported service-role write path, and (c) an unauthorised authenticated direct write. If service-role writes are supported, prefer a narrowly scoped, explicitly owned SECURITY DEFINER trigger wrapper with empty `search_path` and fully qualified helper calls, or another reviewed ACL design. Do not solve this by granting helper execution to `PUBLIC` or `anon`.
+A separate ACL hardening was added during clean reconciliation: the two trigger-only functions `research_guard_published_version()` and `research_reject_event_mutation()` now explicitly revoke direct EXECUTE from `PUBLIC`, `anon` and `authenticated`. Regression assertions were added for both disposable PostgreSQL and local Supabase catalog checks.
+
+
+### 4.3 Clean-main runtime reproduction (8 December 2026)
+
+A selective verification branch was created from current `main` (zero commits behind), importing only the 12 SQL drafts, the dedicated Research CI workflow and its disposable PostgreSQL/local Supabase fixtures and tests. It does not merge the divergent Research feature branch.
+
+- PR #33: `[Draft] Research SQL and isolated Supabase runtime verification`.
+- Initial clean-main run #1180 completed successfully across all three jobs: static security contracts, PostgreSQL 17 runtime/ACL/tenant checks, and isolated local Supabase Auth JWT + PostgREST RLS integration.
+- The PostgreSQL job executed all 12 draft SQL files in the workflow's dependency order, then ran catalogue/grant assertions, lifecycle/revision tests, repeated-query release-history tests, a two-session concurrency race, external-statistics comparison safeguards, and synthetic VDC permission-engine tests.
+- The local Supabase job loaded synthetic VDC and permission fixtures, applied the drafts only to its disposable local stack, checked the real local PostgreSQL catalogue, and exercised synthetic Auth JWTs and PostgREST cross-tenant denial cases.
+- After the first successful reproduction, two trigger-only functions were found to lack explicit EXECUTE revocations. The clean branch now adds those revocations and matching static, PostgreSQL and local Supabase assertions. CI is rerunning against the updated head; the updated result must pass before the verification batch is considered complete.
+
+This is strong isolated verification, not a production approval. The drafts remain unmerged and undeployed; governance approvals and separate security review are still required.
 
 ## 5. Governance and activation gates
 
