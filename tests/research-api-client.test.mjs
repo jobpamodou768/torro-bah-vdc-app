@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { createResearchApi, RESEARCH_RPC_METHODS } from "../research-client/research-api.mjs";
 
 test("Research API exposes only the reviewed client-callable RPC surface", async () => {
@@ -33,4 +34,23 @@ test("Research API propagates structured Supabase RPC errors", async () => {
     assert.match(error.message, /RESEARCH_PERMISSION_DENIED/);
     return true;
   });
+});
+
+test("every Research API method maps to a declared authenticated RPC and no private helper", async () => {
+  const paths = [
+    "../docs/sql-drafts/research-community-intelligence-rpc-draft.sql",
+    "../docs/sql-drafts/research-study-management-rpc-draft.sql",
+    "../docs/sql-drafts/research-statistics-review-rpc-draft.sql",
+    "../docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql",
+    "../docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql"
+  ];
+  const sources = await Promise.all(paths.map(path => readFile(new URL(path, import.meta.url), "utf8")));
+  const source = sources.join("\\n");
+  const declared = new Set([...source.matchAll(/create\\s+or\\s+replace\\s+function\\s+public\\.([a-z0-9_]+)/gi)].map(match => match[1]));
+  const granted = new Set([...source.matchAll(/grant\\s+execute\\s+on\\s+function\\s+public\\.([a-z0-9_]+)\\([^;]+\\)\\s+to\\s+authenticated/gi)].map(match => match[1]));
+  const apiMethods = RESEARCH_RPC_METHODS.map(method => method.replace(/[A-Z]/g, letter => "_" + letter.toLowerCase()));
+  for (const rpcName of apiMethods) {
+    assert.ok(declared.has(rpcName), "API references undeclared RPC: " + rpcName);
+    assert.ok(granted.has(rpcName), "API references RPC not granted to authenticated: " + rpcName);
+  }
 });
