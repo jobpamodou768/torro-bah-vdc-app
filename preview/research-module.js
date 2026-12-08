@@ -32,7 +32,7 @@
     const tab = document.getElementById("researchTab");
     const panel = document.getElementById("research");
     const group = tab?.closest(".nav-group");
-    if (!tab || !panel || !window.supabaseClient || !currentUser?.id || !currentVdcId) {
+    if (!tab || !panel || typeof supabaseClient === "undefined" || !currentUser?.id || !currentVdcId) {
       if (tab) tab.hidden = true;
       if (group) group.hidden = true;
       return;
