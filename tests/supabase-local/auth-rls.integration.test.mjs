@@ -478,12 +478,16 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
   `);
   assert.equal(userBSessionExists, "true", "local Auth must retain the JWT's active session row");
   const userBSessionGuard = querySql(`
-    set request.jwt.claim.role = 'service_role';
-    select public.research_device_auth_session_active(
-      '${userBSessionId}'::uuid,'${userB.id}'::uuid
-    )::text
+    do $ begin
+      perform set_config('request.jwt.claim.role','service_role',true);
+      if public.research_device_auth_session_active(
+        '${userBSessionId}'::uuid,'${userB.id}'::uuid
+      ) is not true then
+        raise exception 'active Auth session was not recognised';
+      end if;
+    end $;
   `);
-  assert.equal(userBSessionGuard, "true", "service-only guard must recognise the active session");
+  assert.equal(userBSessionGuard, "DO", "service-only guard must recognise the active session");
 
   const ownerMismatch = await invokeDeviceProof(userB, {
     ...payload,
@@ -589,12 +593,16 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
 
   const authSessionId = jwtSessionId(userA.token);
   const activeSession = querySql(`
-    set request.jwt.claim.role = 'service_role';
-    select public.research_device_auth_session_active(
-      '${authSessionId}'::uuid,'${userA.id}'::uuid
-    )::text
+    do $ begin
+      perform set_config('request.jwt.claim.role','service_role',true);
+      if public.research_device_auth_session_active(
+        '${authSessionId}'::uuid,'${userA.id}'::uuid
+      ) is not true then
+        raise exception 'current Auth session was not recognised';
+      end if;
+    end $;
   `);
-  assert.equal(activeSession, "true", "the current Auth session must be recognised before revocation");
+  assert.equal(activeSession, "DO", "the current Auth session must be recognised before revocation");
 
   querySql(`delete from auth.sessions where id='${authSessionId}'::uuid and user_id='${userA.id}'::uuid`);
   const revokedSessionProof = await invokeDeviceProof(userA, {
