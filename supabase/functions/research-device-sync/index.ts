@@ -129,6 +129,21 @@ function requiredEnv(name: string): string {
   return value;
 }
 
+async function recordSyncFailure(
+  supabase: ReturnType<typeof serviceClient>,
+  actor: string,
+  challengeId: string,
+  reasonCode: string,
+) {
+  // Failure accounting is best-effort from the gateway but durable in the
+  // database when accepted; never expose audit RPC errors to the caller.
+  await supabase.rpc("research_record_device_sync_failure", {
+    p_actor_user_id: actor,
+    p_challenge_id: challengeId,
+    p_reason_code: reasonCode,
+  });
+}
+
 function serviceClient() {
   return createClient(
     requiredEnv("SUPABASE_URL"),
@@ -251,8 +266,15 @@ async function handleAccept(body: Record<string, unknown>, actor: string,
     .eq("id", challengeId)
     .maybeSingle();
   if (challengeError || !challenge) return response(404, { error: "SYNC_CHALLENGE_NOT_FOUND" });
-  if (challenge.actor_user_id !== actor || challenge.consumed_at !== null
-    || Date.parse(challenge.expires_at) <= Date.now()) {
+  if (challenge.actor_user_id !== actor) {
+    return response(403, { error: "SYNC_CHALLENGE_INVALID_OR_EXPIRED" });
+  }
+  if (challenge.consumed_at !== null) {
+    await recordSyncFailure(supabase, actor, challengeId, "challenge_replay");
+    return response(403, { error: "SYNC_CHALLENGE_INVALID_OR_EXPIRED" });
+  }
+  if (Date.parse(challenge.expires_at) <= Date.now()) {
+    await recordSyncFailure(supabase, actor, challengeId, "challenge_expired");
     return response(403, { error: "SYNC_CHALLENGE_INVALID_OR_EXPIRED" });
   }
 
@@ -260,6 +282,7 @@ async function handleAccept(body: Record<string, unknown>, actor: string,
   const expectedNonceHash = postgresByteaToBytes(challenge.nonce_sha256);
   if (!equalBytes(digest, expectedDigest)
     || !equalBytes(await sha256(nonce), expectedNonceHash)) {
+    await recordSyncFailure(supabase, actor, challengeId, "nonce_or_payload_mismatch");
     return response(403, { error: "SYNC_CHALLENGE_BINDING_MISMATCH" });
   }
 
@@ -271,6 +294,7 @@ async function handleAccept(body: Record<string, unknown>, actor: string,
     .maybeSingle();
   if (deviceError || !device || device.user_id !== actor || device.status !== "active"
     || device.proof_signing_fingerprint !== challenge.device_proof_fingerprint) {
+    await recordSyncFailure(supabase, actor, challengeId, "inactive_device");
     return response(403, { error: "ACTIVE_APPROVED_DEVICE_REQUIRED" });
   }
 
@@ -303,7 +327,10 @@ async function handleAccept(body: Record<string, unknown>, actor: string,
     asArrayBuffer(signature),
     asArrayBuffer(message),
   );
-  if (!signatureValid) return response(403, { error: "DEVICE_SIGNATURE_INVALID" });
+  if (!signatureValid) {
+    await recordSyncFailure(supabase, actor, challengeId, "invalid_signature");
+    return response(403, { error: "DEVICE_SIGNATURE_INVALID" });
+  }
 
   const { data, error } = await supabase.rpc("research_accept_device_sync_batch", {
     p_actor_user_id: actor,
@@ -311,7 +338,10 @@ async function handleAccept(body: Record<string, unknown>, actor: string,
     p_nonce: toPostgresBytea(nonce),
     p_canonical_payload: toPostgresBytea(payloadBytes),
   });
-  if (error) return response(409, { error: "SYNC_BATCH_REJECTED", code: error.code });
+  if (error) {
+    await recordSyncFailure(supabase, actor, challengeId, "database_rejected");
+    return response(409, { error: "SYNC_BATCH_REJECTED", code: error.code });
+  }
   const row = Array.isArray(data) ? data[0] : data;
   return response(200, {
     status: "accepted",
