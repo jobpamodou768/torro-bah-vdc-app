@@ -7,6 +7,9 @@ on:
     paths:
       - "preview/research-crypto-v1.mjs"
       - "tests/research-device-held-crypto.test.mjs"
+      - "tests/research-ui-noncollection.test.mjs"
+      - "preview/sw-v95.js"
+      - "preview/index.html"
       - ".github/workflows/research-device-held-crypto.yml"
   pull_request:
     branches:
@@ -28,4 +31,4 @@ jobs:
         with:
           node-version: "20"
       - name: Run device-held encryption contract tests
-        run: node --test tests/research-device-held-crypto.test.mjs
+        run: node --test tests/research-device-held-crypto.test.mjs tests/research-ui-noncollection.test.mjs
