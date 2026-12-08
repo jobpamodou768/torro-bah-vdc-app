@@ -36,9 +36,8 @@ Reviewed on 8 December 2026. The implementation is being developed on the clean-
 
 ## Remaining release gates
 
-1. **Complete the corrected runtime suite.** The newest PostgreSQL run must pass on the current branch head, including the expiry, permission-removal, revocation and replay cases.
-2. **Prove real concurrency.** Add a two-session test where two accepts race on the same challenge and exactly one commits. The current row-lock contract and sequential replay test are not a substitute for this.
-3. **Exercise the Edge Function as a running service.** Static contract checks and standalone WebCrypto tests do not yet prove a deployed/local Edge request round-trip, JWT verification, P-256 signature rejection and database response end-to-end.
+1. **Keep the full isolated suite green.** The runtime and two-session concurrency checks have passed on the latest code-tested revision; continue to require fresh checks for every later change.
+2. **Exercise the Edge Function as a running service.** Static contract checks and standalone WebCrypto tests do not yet prove a deployed/local Edge request round-trip, JWT verification, P-256 signature rejection and database response end-to-end.
 4. **Complete device/key lifecycle.** Persisted wrapped study-key envelopes, approved-device distribution, lost-device revocation, key rotation, recovery, dual-control recovery and tested restore drills remain incomplete. Revocation cannot erase keys or plaintext already copied to an offline device.
 5. **Add operational abuse controls and failure audit.** Challenge issuance throttling, bounded failure counters and durable logging of invalid-signature/denied sync attempts need implementation and tests.
 6. **Complete independent security review and mobile compatibility checks.** The current browser assurance label is `browser_non_hardware`; do not describe it as hardware-backed. Android keystore assurance must be tested separately.
