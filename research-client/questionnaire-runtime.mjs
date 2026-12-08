@@ -44,7 +44,7 @@ function answerParts(answer) {
   if (!answer) return {status:null,value:null};
   return {
     status:answer.answer_status ?? answer.answerStatus ?? null,
-    value:answer.answer_value ?? answer.answerValue ?? null
+    value:answer.answer_value ?? answer.answerValue ?? answer.value ?? null
   };
 }
 
