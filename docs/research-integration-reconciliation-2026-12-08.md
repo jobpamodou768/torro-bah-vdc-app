@@ -233,3 +233,14 @@ The workflow itself runs three separate gates: static SQL/client-contract tests,
 - Existing CI repairs remain unverified by a fresh run.
 - Selected Auth/RLS tests already cover several cross-VDC operations, but the resource-wide ID-substitution/no-side-effect matrix remains incomplete.
 - No Research UI integration, hosted migration, role-permission assignment, field collection, or real respondent data use is authorised by this checkpoint.
+
+
+## Additional security-test checkpoint — 8 December 2026
+
+- Added an adversarial integration test on the active research branch for cross-VDC interview UUID substitution.
+- A synthetic VDC B actor attempts both general-response batch saving and encrypted-response saving against a VDC A interview UUID.
+- The test asserts both RPCs fail and that the target interview revision, general-response count, encrypted-response count, and response-batch ledger count remain unchanged.
+- Commit: `ff11f32224b817f607970b8438f2b0ef24b8e415`.
+- The GitHub connector returned no workflow runs for this commit. The test is committed but not executed or passed in CI; it remains an unverified test addition.
+- This is a focused additional guard, not proof that all interview, respondent, device-key, or tenant-isolation paths are complete.
+- Next: obtain a fresh CI execution for the active branch; inspect and test remaining cross-VDC ID substitution paths for respondent identity, device registration/challenges, questionnaire versions, and finding/aggregate lifecycle RPCs. Only after backend tests pass should authenticated Research UI integration begin.
