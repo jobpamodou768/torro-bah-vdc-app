@@ -33,7 +33,10 @@ test("non-extractable Research device CryptoKeys persist in IndexedDB and remain
 
 test("device key store refuses extractable private signing keys", async () => {
   const keys = await generateResearchDeviceKeyMaterial();
-  const exported = await webcrypto.subtle.exportKey("jwk", keys.signingPrivateKey);
+  const extractablePair = await webcrypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]
+  );
+  const exported = await webcrypto.subtle.exportKey("jwk", extractablePair.privateKey);
   const extractablePrivateKey = await webcrypto.subtle.importKey(
     "jwk", exported, { name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]
   );
