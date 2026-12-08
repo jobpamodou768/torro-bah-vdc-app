@@ -29,7 +29,7 @@ begin
   where n.nspname='public' and c.relkind='r' and c.relname like 'research\_%' escape '\' and c.relrowsecurity;
   if v_count <> 28 then raise exception 'Expected RLS on all 28 research tables, found %', v_count; end if;
   select count(*) into v_count from pg_policies where schemaname='public' and tablename like 'research\_%' escape '\';
-  if v_count <> 38 then raise exception 'Expected 38 research policies, found %', v_count; end if;
+  if v_count <> 39 then raise exception 'Expected 39 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
   if v_count <> 75 then raise exception 'Expected 75 research functions including encrypted-response RPC and aggregate/statistics helpers, found %', v_count; end if;
