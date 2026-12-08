@@ -32,7 +32,8 @@ alter table public.research_interviews
 -- invoke a separate service-only proof-completion RPC (not implemented here).
 create or replace function public.research_request_device_enrolment(
  p_vdc_id uuid,p_device_label text,p_platform text,p_public_key_jwk jsonb,
- p_public_key_fingerprint text,p_assurance_level text default 'unverified'
+ p_public_key_fingerprint text,p_proof_signing_public_key_jwk jsonb,
+ p_proof_signing_fingerprint text,p_assurance_level text default 'unverified'
 )
 returns table(device_registration_id uuid,challenge_id uuid,challenge_value text,challenge_expires_at timestamptz)
 language plpgsql security definer set search_path = ''
@@ -2417,7 +2418,7 @@ begin
 end;
 $function$;
 
-revoke execute on function public.research_request_device_enrolment(uuid,text,text,jsonb,text,text) from public,anon;
+revoke execute on function public.research_request_device_enrolment(uuid,text,text,jsonb,text,jsonb,text,text) from public,anon;
 grant execute on function public.research_request_device_enrolment(uuid,text,text,jsonb,text,text) to authenticated;
 revoke execute on function public.research_approve_device_enrolment(uuid,text) from public,anon;
 grant execute on function public.research_approve_device_enrolment(uuid,text) to authenticated;
@@ -7459,14 +7460,16 @@ commit;
  v_challenge := replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-','');
  insert into public.research_device_registrations(
   vdc_id,user_id,device_label,platform,key_algorithm,public_key_jwk,
-  public_key_fingerprint,assurance_level,status
+  public_key_fingerprint,proof_algorithm,proof_signing_public_key_jwk,
+  proof_signing_fingerprint,assurance_level,status
  ) values (
   p_vdc_id,v_actor,btrim(p_device_label),p_platform,'ECDH-P256',p_public_key_jwk,
-  p_public_key_fingerprint,p_assurance_level,'pending_proof'
+  p_public_key_fingerprint,'ECDSA-P256-SHA256',p_proof_signing_public_key_jwk,
+  p_proof_signing_fingerprint,p_assurance_level,'pending_proof'
  ) returning id into v_device_id;
  insert into public.research_device_enrolment_challenges(
-  device_registration_id,vdc_id,user_id,challenge_value,key_fingerprint,expires_at
- ) values (v_device_id,p_vdc_id,v_actor,v_challenge,p_public_key_fingerprint,v_expiry)
+  device_registration_id,vdc_id,user_id,challenge_value,key_fingerprint,proof_signing_fingerprint,expires_at
+ ) values (v_device_id,p_vdc_id,v_actor,v_challenge,p_public_key_fingerprint,p_proof_signing_fingerprint,v_expiry)
  returning id into v_challenge_id;
  insert into public.research_device_events(
   vdc_id,device_registration_id,actor_user_id,event_type,reason_code,outcome
