@@ -22,7 +22,11 @@ window.supabase = {
       onAuthStateChange: () => ({data:{subscription:{unsubscribe(){}}}}),
       signOut: async () => ({error:null})
     },
-    rpc: async (name) => {\n      if (name === "get_my_vdc_permissions") return {data:window.__mockPermissions || [],error:null};\n      if (name === "research_list_studies") return {data:[],error:null};\n      return {data:null,error:null};\n    },
+    rpc: async (name) => {
+      if (name === "get_my_vdc_permissions") return {data:window.__mockPermissions || [],error:null};
+      if (name === "research_list_studies") return {data:[],error:null};
+      return {data:null,error:null};
+    },
     from: () => ({
       select(){return this;},
       eq(){return this;},
