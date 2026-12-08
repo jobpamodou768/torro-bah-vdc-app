@@ -32,11 +32,11 @@ begin
   if v_count <> 38 then raise exception 'Expected 38 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 82 then raise exception 'Expected 82 research functions including replacement-device envelope RPC, found %', v_count; end if;
+  if v_count <> 84 then raise exception 'Expected 84 research functions including two-person recovery RPCs, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 82 then raise exception 'Expected empty search_path on all 82 research functions, found %', v_count; end if;
+  if v_count <> 84 then raise exception 'Expected empty search_path on all 84 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
@@ -105,11 +105,15 @@ begin
      or has_table_privilege('authenticated','public.research_study_key_envelopes','SELECT')
      or has_table_privilege('authenticated','public.research_study_key_envelopes','INSERT')
      or has_table_privilege('authenticated','public.research_study_key_events','SELECT')
-     or has_table_privilege('authenticated','public.research_study_key_events','INSERT') then
+     or has_table_privilege('authenticated','public.research_study_key_events','INSERT')
+     or has_table_privilege('authenticated','public.research_study_key_recovery_requests','SELECT')
+     or has_table_privilege('authenticated','public.research_study_key_recovery_requests','INSERT') then
     raise exception 'Authenticated role has direct access to study key envelope registry tables';
   end if;
   if has_function_privilege('anon','public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)','EXECUTE')
-     or has_function_privilege('anon','public.research_get_study_key_recovery_envelope(uuid,uuid,integer)','EXECUTE')
+     or has_function_privilege('anon','public.research_request_study_key_recovery(uuid,uuid,integer,text)','EXECUTE')
+     or has_function_privilege('anon','public.research_approve_study_key_recovery(uuid)','EXECUTE')
+     or has_function_privilege('anon','public.research_get_study_key_recovery_envelope(uuid,uuid,integer,uuid)','EXECUTE')
      or has_function_privilege('anon','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
      or has_function_privilege('anon','public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)','EXECUTE')
      or has_function_privilege('anon','public.research_revoke_study_key_version(uuid,uuid,integer,text)','EXECUTE')
