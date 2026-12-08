@@ -32,15 +32,15 @@ begin
   if v_count <> 39 then raise exception 'Expected 39 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 81 then raise exception 'Expected 81 research functions including device-bound encrypted-response RPC and aggregate/statistics helpers, found %', v_count; end if;
+  if v_count <> 84 then raise exception 'Expected 84 research functions including device-bound encrypted-response RPC and aggregate/statistics helpers, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 81 then raise exception 'Expected empty search_path on all 81 research functions, found %', v_count; end if;
+  if v_count <> 84 then raise exception 'Expected empty search_path on all 84 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 74 then raise exception 'Expected 74 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 77 then raise exception 'Expected 77 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind='r'
@@ -81,6 +81,22 @@ begin
   if not has_function_privilege('authenticated','public.research_save_sensitive_response_from_device(uuid,uuid,text,text,text,text,boolean,uuid)','EXECUTE')
      or has_function_privilege('anon','public.research_save_sensitive_response_from_device(uuid,uuid,text,text,text,text,boolean,uuid)','EXECUTE') then
     raise exception 'Device-bound sensitive-response RPC has incorrect client ACL';
+  end if;
+  if has_function_privilege('authenticated','public.research_create_private_respondent(uuid,uuid,uuid,uuid,text,text,text,text,text,text,text)','EXECUTE')
+     or has_function_privilege('anon','public.research_create_private_respondent(uuid,uuid,uuid,uuid,text,text,text,text,text,text,text)','EXECUTE')
+     or has_function_privilege('authenticated','public.research_read_private_respondent(uuid,uuid,text)','EXECUTE')
+     or has_function_privilege('anon','public.research_read_private_respondent(uuid,uuid,text)','EXECUTE')
+     or has_function_privilege('authenticated','public.research_read_sensitive_response(uuid,text)','EXECUTE')
+     or has_function_privilege('anon','public.research_read_sensitive_response(uuid,text)','EXECUTE') then
+    raise exception 'Legacy private identity or restricted ciphertext RPC remains directly callable';
+  end if;
+  if not has_function_privilege('authenticated','public.research_create_private_respondent_from_device(uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,uuid)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_read_private_respondent_from_device(uuid,uuid,text,uuid)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_read_sensitive_response_from_device(uuid,text,uuid)','EXECUTE')
+     or has_function_privilege('anon','public.research_create_private_respondent_from_device(uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,uuid)','EXECUTE')
+     or has_function_privilege('anon','public.research_read_private_respondent_from_device(uuid,uuid,text,uuid)','EXECUTE')
+     or has_function_privilege('anon','public.research_read_sensitive_response_from_device(uuid,text,uuid)','EXECUTE') then
+    raise exception 'Device-bound private identity/ciphertext RPC ACLs are incorrect';
   end if;
   if not exists (select 1 from public.permissions where permission_code='manage_research_devices') then
     raise exception 'Research device-management permission catalogue entry is missing';
