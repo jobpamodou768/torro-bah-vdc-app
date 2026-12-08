@@ -41,6 +41,8 @@ test("service RPCs re-check current VDC membership and collect permission", () =
     "mra.is_active",
     "r.is_active",
     "p.permission_code='collect_research'",
+    "for share of ua,m,mra,r,rp,p",
+    "for share of a,st",
     "v_device.status<>'active'",
     "a.status='active'",
     "st.status='active'",
