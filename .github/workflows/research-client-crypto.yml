@@ -9,6 +9,8 @@ on:
       - "supabase/functions/_shared/device-proof-crypto.mjs"
       - "supabase/functions/research-device-sync/**"
       - "docs/sql-drafts/research-device-bound-sync-draft.sql"
+      - "supabase/functions/research-device-sync/**"
+      - "docs/sql-drafts/research-device-bound-sync-draft.sql"
       - "tests/research-*.test.mjs"
       - ".github/workflows/research-client-crypto.yml"
   pull_request:
@@ -17,6 +19,8 @@ on:
     paths:
       - "research-client/**"
       - "supabase/functions/_shared/device-proof-crypto.mjs"
+      - "supabase/functions/research-device-sync/**"
+      - "docs/sql-drafts/research-device-bound-sync-draft.sql"
       - "tests/research-*.test.mjs"
       - ".github/workflows/research-client-crypto.yml"
   workflow_dispatch:
