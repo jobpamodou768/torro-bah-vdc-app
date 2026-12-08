@@ -2640,10 +2640,12 @@ grant execute on function public.research_reject_finding(uuid,text) to authentic
 
 revoke execute on function public.research_validate_aggregate_snapshot(uuid) from public, anon;
 grant execute on function public.research_validate_aggregate_snapshot(uuid) to authenticated;
-revoke execute on function public.research_create_aggregate_snapshot(uuid,uuid,uuid,text,date,date,text,integer,jsonb) from public, anon;
-grant execute on function public.research_create_aggregate_snapshot(uuid,uuid,uuid,text,date,date,text,integer,jsonb) to authenticated;
-revoke execute on function public.research_update_aggregate_snapshot(uuid,text,integer,jsonb) from public, anon;
-grant execute on function public.research_update_aggregate_snapshot(uuid,text,integer,jsonb) to authenticated;
+-- Internal insertion helper. Only the SECURITY DEFINER automatic calculator may call it.
+revoke execute on function public.research_create_aggregate_snapshot(uuid,uuid,uuid,text,date,date,text,integer,jsonb)
+ from public, anon, authenticated;
+-- Snapshot contents are recalculated from verified responses; clients cannot submit or edit aggregate cells.
+revoke execute on function public.research_update_aggregate_snapshot(uuid,text,integer,jsonb)
+ from public, anon, authenticated;
 revoke execute on function public.research_review_snapshot_disclosure(uuid) from public, anon;
 grant execute on function public.research_review_snapshot_disclosure(uuid) to authenticated;
 revoke execute on function public.research_approve_aggregate_snapshot(uuid) from public, anon;
