@@ -95,6 +95,7 @@ test("research prototype is visible only inside the authenticated shell and fiel
     document.querySelector("#appShell").hidden = false;
   });
 
+  await page.locator(".app-navigation .nav-group").filter({ hasText: "Research & intelligence" }).locator("summary").click();
   await expect(researchTab).toBeVisible();
   await researchTab.click();
   await expect(page.locator("#research")).toBeVisible();
