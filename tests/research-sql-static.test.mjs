@@ -13,10 +13,18 @@ const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-rev
 const publicationGatePath = new URL("../docs/sql-drafts/research-disclosure-publication-gate.sql", import.meta.url);
 const deviceBoundResponsePath = new URL("../docs/sql-drafts/research-device-bound-encrypted-response-rpc.sql", import.meta.url);
 const studyKeyEnvelopePath = new URL("../docs/sql-drafts/research-study-key-envelope-lifecycle.sql", import.meta.url);
+const researchUiPath = new URL("../preview/research-module.js", import.meta.url);
+const researchIndexPath = new URL("../preview/index.html", import.meta.url);
+const researchAppPath = new URL("../preview/app-v80.js", import.meta.url);
+const researchStylesPath = new URL("../preview/styles-v60.css", import.meta.url);
 const postgresAssertionsPath = new URL("../tests/research-postgres-assertions.sql", import.meta.url);
 const publicationGate = await readFile(publicationGatePath, "utf8");
 const deviceBoundResponse = await readFile(deviceBoundResponsePath, "utf8");
 const studyKeyEnvelope = await readFile(studyKeyEnvelopePath, "utf8");
+const researchUi = await readFile(researchUiPath, "utf8");
+const researchIndex = await readFile(researchIndexPath, "utf8");
+const researchApp = await readFile(researchAppPath, "utf8");
+const researchStyles = await readFile(researchStylesPath, "utf8");
 const postgresAssertions = await readFile(postgresAssertionsPath, "utf8");
 const schema = await readFile(schemaPath, "utf8");
 const rpc = await readFile(rpcPath, "utf8");
@@ -559,4 +567,26 @@ test("protected data RPCs require and lock the matching active device study-key 
   assert.ok(sql.includes("k.status in ('active','retired')"));
   assert.ok(sql.includes("active_study_key_envelope_required"));
   assert.ok(sql.includes("study_key_envelope_not_available_for_device"));
+});
+
+
+test("Research UI is integrated into the authenticated VDC app with permission and privacy gates", () => {
+  assert.match(researchIndex, /id="researchTab"/);
+  assert.match(researchIndex, /<section id="research" class="panel">/);
+  assert.match(researchIndex, /src="research-module\.js"/);
+  assert.match(researchApp, /getTorroBahResearchContext/);
+  assert.match(researchApp, /initializeResearchPanel/);
+  assert.match(researchUi, /get_my_vdc_permissions/);
+  assert.match(researchUi, /researchCanManage/);
+  assert.match(researchUi, /researchCanCollect/);
+  assert.match(researchUi, /researchCanReview/);
+  assert.match(researchUi, /research_create_study/);
+  assert.match(researchUi, /research_create_questionnaire/);
+  assert.match(researchUi, /research_save_questionnaire_draft/);
+  assert.match(researchUi, /research_publish_questionnaire_version/);
+  assert.match(researchUi, /research_attach_study_instrument/);
+  assert.match(researchUi, /option\.disabled = approvalRequired/);
+  assert.doesNotMatch(researchUi, /from\(["']research_respondents_private["']\)/);
+  assert.doesNotMatch(researchUi, /from\(["']research_sensitive_responses["']\)/);
+  assert.match(researchStyles, /#research \.module-subnav/);
 });
