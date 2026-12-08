@@ -519,6 +519,7 @@ create table public.research_device_registrations (
  check ((status<>'revoked') or (revoked_by is not null and revoked_at is not null and nullif(btrim(coalesce(revocation_reason,'')),'') is not null))
 );
 
+-- Each challenge is rate-limited to five failed proof attempts before terminal invalidation.
 create table public.research_device_enrolment_challenges (
  id uuid primary key default gen_random_uuid(),
  device_registration_id uuid not null,
