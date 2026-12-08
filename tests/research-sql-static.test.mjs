@@ -7,6 +7,7 @@ const rpcPath = new URL("../docs/sql-drafts/research-community-intelligence-rpc-
 const eligibilityPath = new URL("../docs/sql-drafts/research-question-eligibility-ledger-patch.sql", import.meta.url);
 const storageGuardPath = new URL("../docs/sql-drafts/research-response-storage-classification-guard-patch.sql", import.meta.url);
 const deviceBindingPatchPath = new URL("../docs/sql-drafts/research-session-device-binding-patch.sql", import.meta.url);
+const devicePolicyGuardPath = new URL("../docs/sql-drafts/research-session-device-policy-guard-patch.sql", import.meta.url);
 const calculatorPath = new URL("../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql", import.meta.url);
 const studyManagementPath = new URL("../docs/sql-drafts/research-study-management-rpc-draft.sql", import.meta.url);
 const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-review-rpc-draft.sql", import.meta.url);
@@ -17,6 +18,7 @@ const rpc = await readFile(rpcPath, "utf8");
 const eligibility = await readFile(eligibilityPath, "utf8");
 const storageGuard = await readFile(storageGuardPath, "utf8");
 const deviceBindingPatch = await readFile(deviceBindingPatchPath, "utf8");
+const devicePolicyGuard = await readFile(devicePolicyGuardPath, "utf8");
 const calculator = await readFile(calculatorPath, "utf8");
 const studyManagement = await readFile(studyManagementPath, "utf8");
 const statisticsReview = await readFile(statisticsReviewPath, "utf8");
@@ -185,7 +187,10 @@ test("all protected Research access paths require a live session and approved de
   assert.match(patch, /m\.status='approved'/);
   assert.match(patch, /create or replace function public\.research_has_vdc_permission/);
   assert.match(patch, /and public\.has_vdc_permission\(p_permission_code,p_vdc_id\)/);
-  assert.match(patch, /alter policy .*research_active_device_session\(vdc_id\)/);
+  const policyPatch = compact(devicePolicyGuard);
+  assert.match(policyPatch, /alter policy .*research_active_device_session\(vdc_id\)/);
+  assert.match(policyPatch, /position\('research_active_device_session' in r\.qual\)=0/);
+  assert.match(policyPatch, /position\('research_active_device_session' in r\.with_check\)=0/);
   assert.match(rpc, /research_device_session_bindings\(vdc_id,user_id,device_registration_id,session_id\)/);
   assert.match(rpc, /user_id,session_id,challenge_value/);
   assert.equal((rpc.match(/public\.has_vdc_permission\(/g) || []).length, 1,
