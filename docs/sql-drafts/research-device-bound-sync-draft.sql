@@ -294,10 +294,10 @@ begin
  if v_sha<>v_challenge.payload_sha256 then
   raise exception using errcode='22000',message='SYNC_PAYLOAD_DIGEST_MISMATCH';
  end if;
- -- Keep the legacy 32-character MD5 compatibility field populated; it is
- -- not used for security decisions. The authoritative integrity fingerprint
- -- is the separate 32-byte SHA-256 payload_sha256 column.
- v_fingerprint:=md5(convert_from(p_canonical_payload,'UTF8'));
+ -- The clean-install patch widens the legacy fingerprint column to a
+ -- 64-character SHA-256 hex digest. payload_sha256 stores the same digest as
+ -- 32 raw bytes for constant-time comparisons and indexing.
+ v_fingerprint:=encode(v_sha,'hex');
  begin
   v_payload:=convert_from(p_canonical_payload,'UTF8')::jsonb;
  exception when others then
