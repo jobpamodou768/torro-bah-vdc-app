@@ -1911,6 +1911,7 @@ begin
  select status into v_status from public.research_device_registrations where id=v_device;
  if v_status<>'pending_proof' then raise exception 'Device did not remain pending proof'; end if;
 
+ perform set_config('app.test_session_id',v_owner_session::text,true);
  perform set_config('app.test_allowed_permissions','manage_research_devices',true);
  begin
   perform public.research_approve_device_enrolment(v_device,'Synthetic premature approval');
