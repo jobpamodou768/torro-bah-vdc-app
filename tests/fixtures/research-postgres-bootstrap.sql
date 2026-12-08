@@ -5,6 +5,10 @@ do $$ begin create role authenticated nologin; exception when duplicate_object t
 do $$ begin create role service_role nologin bypassrls; exception when duplicate_object then null; end $$;
 create schema if not exists auth;
 create table if not exists auth.users (id uuid primary key);
+create table if not exists auth.sessions (
+  id uuid primary key,
+  user_id uuid not null references auth.users(id) on delete cascade
+);
 create or replace function auth.uid()
 returns uuid language sql stable
 as $function$
