@@ -94,6 +94,9 @@ create table public.research_study_key_recovery_requests (
  check ((status<>'rejected') or (rejected_by is not null and rejected_at is not null
   and nullif(btrim(coalesce(rejection_reason,'')),'') is not null))
 );
+create unique index research_study_key_recovery_requests_one_pending_uidx
+ on public.research_study_key_recovery_requests(study_key_version_id)
+ where status='pending';
 create index research_study_key_recovery_requests_pending_idx
  on public.research_study_key_recovery_requests(vdc_id,study_id,status,created_at desc);
 alter table public.research_study_key_recovery_requests enable row level security;
@@ -368,6 +371,9 @@ begin
  if not found then
   raise exception using errcode='P0002',message='RECOVERABLE_STUDY_KEY_VERSION_NOT_FOUND';
  end if;
+ update public.research_study_key_recovery_requests
+ set status='expired'
+ where study_key_version_id=v_key.id and status='pending' and expires_at<=now();
  insert into public.research_study_key_recovery_requests(
   vdc_id,study_id,study_key_version_id,requested_by,request_reason
  ) values (p_vdc_id,p_study_id,v_key.id,v_actor,btrim(p_reason))
