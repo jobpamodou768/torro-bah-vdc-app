@@ -527,6 +527,7 @@ create table public.research_device_enrolment_challenges (
  challenge_value text not null unique,
  key_fingerprint text not null check (key_fingerprint ~ '^[a-f0-9]{64}$'),
  proof_signing_fingerprint text not null check (proof_signing_fingerprint ~ '^[a-f0-9]{64}$'),
+ attempt_count integer not null default 0 check (attempt_count between 0 and 5),
  expires_at timestamptz not null,
  consumed_at timestamptz,
  verification_result text check (verification_result in ('verified','invalid','expired')),
