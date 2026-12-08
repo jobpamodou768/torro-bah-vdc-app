@@ -490,6 +490,6 @@ test("device enrolment never trusts client-asserted hardware assurance", () => {
   assert.notEqual(start, -1, "missing device enrolment RPC");
   assert.notEqual(end, -1, "missing device enrolment function terminator");
   const body = sql.slice(start, end);
-  assert.match(body, /assurance_level,'unverified','pending_proof'/);
+  assert.match(body, /p_proof_signing_fingerprint,'unverified','pending_proof'/);
   assert.doesNotMatch(body, /assurance_level,p_assurance_level/);
 });
