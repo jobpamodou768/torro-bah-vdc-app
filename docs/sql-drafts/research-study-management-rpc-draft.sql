@@ -1,5 +1,5 @@
 -- DRAFT ONLY — study management RPC layer; not a production migration.
--- Requires the research schema draft and existing VDC permission engine.
+-- Requires the research schema draft, key-envelope lifecycle draft and existing VDC permission engine.
 -- Study creation/configuration is RPC-only. Direct table writes are revoked.
 
 begin;
