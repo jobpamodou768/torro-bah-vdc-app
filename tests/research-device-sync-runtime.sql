@@ -32,6 +32,10 @@ declare
   v_result record;
   v_failed boolean;
   v_i integer;
+  v_key_id uuid;
+  v_key_envelope jsonb;
+  v_returned_envelope jsonb;
+  v_key_failed boolean;
 begin
   -- Give one synthetic, approved member the collect_research permission.
   insert into public.permissions(id,permission_code,permission_name)
@@ -87,6 +91,72 @@ begin
     repeat('b',64),1,'browser_non_hardware','active',
     now(),v_actor,now(),'Synthetic test approval'
   );
+
+  -- Exercise server-side key-envelope registration, device-scoped retrieval,
+  -- sequential rotation and revocation using synthetic public-key material.
+  perform set_config('request.jwt.claim.sub',v_actor::text,true);
+  perform set_config('app.test_allowed_vdc',v_vdc::text,true);
+  perform set_config('app.test_allowed_permissions','collect_research,manage_research',true);
+  v_key_envelope:=jsonb_build_object(
+    'recipientDeviceRegistrationId',v_device::text,
+    'recipientKeyFingerprint',repeat('a',64),
+    'algorithm','ECDH-P256-HKDF-SHA256-AES-KW-256',
+    'keyAlgorithm','AES-GCM-256',
+    'vdcId',v_vdc::text,
+    'studyId',v_study::text,
+    'keyVersion',1,
+    'ephemeralPublicKeyJwk',jsonb_build_object(
+      'kty','EC','crv','P-256','x',repeat('A',43),'y',repeat('B',43)
+    ),
+    'hkdfSalt',repeat('C',43),
+    'wrappedStudyKey',repeat('D',54)
+  );
+  v_key_id:=public.research_register_study_key_version(
+    v_vdc,v_study,1,jsonb_build_array(v_key_envelope)
+  );
+  v_returned_envelope:=public.research_get_my_study_key_envelope(
+    v_vdc,v_study,v_device,1
+  );
+  if v_returned_envelope<>v_key_envelope then
+    raise exception 'SYNC_RUNTIME_STUDY_KEY_ENVELOPE_RETRIEVAL_MISMATCH';
+  end if;
+
+  -- A second key version automatically retires the previous distribution.
+  v_key_envelope:=jsonb_set(v_key_envelope,'{keyVersion}','2'::jsonb);
+  perform public.research_register_study_key_version(
+    v_vdc,v_study,2,jsonb_build_array(v_key_envelope)
+  );
+  if not exists (
+    select 1 from public.research_study_key_versions
+    where id=v_key_id and status='retired' and retired_at is not null
+  ) then raise exception 'SYNC_RUNTIME_STUDY_KEY_ROTATION_DID_NOT_RETIRE_OLD_VERSION'; end if;
+  v_key_failed:=false;
+  begin
+    perform public.research_get_my_study_key_envelope(v_vdc,v_study,v_device,1);
+  exception when others then
+    if sqlerrm='ACTIVE_STUDY_KEY_NOT_FOUND' then v_key_failed:=true;
+    else raise; end if;
+  end;
+  if not v_key_failed then raise exception 'SYNC_RUNTIME_RETIRED_STUDY_KEY_STILL_DISTRIBUTED'; end if;
+
+  perform public.research_revoke_study_key_version(
+    v_vdc,v_study,2,'Synthetic key rotation revocation test'
+  );
+  v_key_failed:=false;
+  begin
+    perform public.research_get_my_study_key_envelope(v_vdc,v_study,v_device,2);
+  exception when others then
+    if sqlerrm='ACTIVE_STUDY_KEY_NOT_FOUND' then v_key_failed:=true;
+    else raise; end if;
+  end;
+  if not v_key_failed then raise exception 'SYNC_RUNTIME_REVOKED_STUDY_KEY_STILL_DISTRIBUTED'; end if;
+  if not exists (
+    select 1 from public.research_study_key_events
+    where study_key_version_id in (
+      select id from public.research_study_key_versions
+      where vdc_id=v_vdc and study_id=v_study and key_version=2
+    ) and event_type='key_version_revoked'
+  ) then raise exception 'SYNC_RUNTIME_STUDY_KEY_REVOCATION_NOT_AUDITED'; end if;
 
   perform set_config('request.jwt.claim.role','service_role',true);
 
