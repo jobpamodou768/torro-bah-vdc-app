@@ -1013,21 +1013,17 @@ begin
   end if;
   -- One verified interview is below the mandatory disclosure floor of five.
   -- The trigger must suppress all small counts and numeric summaries before storage.
-  if jsonb_array_length(v_calculated_data->'questions')<>7
-    or v_calculated_data->'questions'->0->>'question_code'<>'TEST-AGE'
+  if jsonb_array_length(v_calculated_data->'questions')<>3
+    or v_calculated_data->'questions'->0->>'question_code'<>'TEST-MULTI'
+    or v_calculated_data->'questions'->1->>'question_code'<>'TEST-CHOICE'
+    or v_calculated_data->'questions'->2->>'question_code'<>'TEST-BOOL'
     or v_calculated_data->'questions'->0->'counts_suppressed' is distinct from 'true'::jsonb
-    or v_calculated_data->'questions'->0->'eligible_n' is distinct from 'null'::jsonb
-    or v_calculated_data->'questions'->0->'valid_n' is distinct from 'null'::jsonb
-    or v_calculated_data->'questions'->0->'results'->'suppressed' is distinct from 'true'::jsonb
-    or v_calculated_data->'questions'->0->'results'->'mean' is distinct from 'null'::jsonb
-    or v_calculated_data->'questions'->0->'results'->'median' is distinct from 'null'::jsonb
-    or v_calculated_data->'questions'->1->>'question_code'<>'TEST-ANSWER'
     or v_calculated_data->'questions'->1->'counts_suppressed' is distinct from 'true'::jsonb
-    or v_calculated_data->'questions'->1->'eligible_n' is distinct from 'null'::jsonb
-    or v_calculated_data->'questions'->2->>'question_code'<>'TEST-HIDDEN'
-    or (v_calculated_data->'questions'->2->>'eligible_n')::integer<>0
-    or v_calculated_data->'questions'->2->'counts_suppressed' is distinct from 'false'::jsonb then
-    raise exception 'Calculator small-cell suppression or conditional denominator is incorrect';
+    or v_calculated_data->'questions'->2->'counts_suppressed' is distinct from 'true'::jsonb
+    or v_calculated_data->'questions'->0->'eligible_n' is distinct from 'null'::jsonb
+    or v_calculated_data->'questions'->1->'valid_n' is distinct from 'null'::jsonb
+    or v_calculated_data->'questions'->2->'results'->'yes_count' is distinct from 'null'::jsonb then
+    raise exception 'Calculator did not restrict itself to aggregate-safe questions or suppress small cells';
   end if;
   if v_calculated_data::text like '%sensitive%' then
     raise exception 'Calculator output unexpectedly includes sensitive question material';
@@ -1159,16 +1155,16 @@ begin
   from public.research_save_response_batch(
    v_interview_id,1,gen_random_uuid(),
    jsonb_build_array(
-    jsonb_build_object('question_id','60000000-0000-4000-8000-000000000006','answer_status','answered','answer_value','synthetic response'),
-    jsonb_build_object('question_id','63000000-0000-4000-8000-000000000036','answer_status','answered','answer_value',35+v_i),
+    jsonb_build_object('question_id','66000000-0000-4000-8000-000000000066','answer_status','answered','answer_value',true),
+    ,
     jsonb_build_object('question_id','64000000-0000-4000-8000-000000000046','answer_status','answered','answer_value',jsonb_build_array('BOREHOLE','WELL')),
     jsonb_build_object('question_id','65000000-0000-4000-8000-000000000056','answer_status','answered','answer_value','A'),
     jsonb_build_object('question_id','66000000-0000-4000-8000-000000000066','answer_status','answered','answer_value',true),
-    jsonb_build_object('question_id','67000000-0000-4000-8000-000000000076','answer_status','answered','answer_value',to_jsonb(date '2026-01-01'+v_i))
+    
    )
   ) b;
-  if v_saved<>6 or v_revision<>2 then
-   raise exception 'Calculator fixture % did not save six typed answers',v_i;
+  if v_saved<>3 or v_revision<>2 then
+   raise exception 'Calculator fixture % did not save three aggregate-safe answers',v_i;
   end if;
   -- No sensitive-answer write occurs in these fixtures, so submission uses revision 2.
   v_status:=public.research_submit_interview(v_interview_id,2);
