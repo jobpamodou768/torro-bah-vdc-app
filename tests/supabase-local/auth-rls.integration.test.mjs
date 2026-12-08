@@ -382,6 +382,14 @@ async function invokeDeviceProof(user, payload) {
   });
 }
 
+function jwtSessionId(token) {
+  const payloadSegment = token.split(".")[1];
+  assert.ok(payloadSegment, "Auth access token must contain a JWT payload");
+  const claims = JSON.parse(Buffer.from(payloadSegment, "base64url").toString("utf8"));
+  assert.match(claims.session_id, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  return claims.session_id;
+}
+
 test("local GoTrue issues real Auth users and JWTs", async () => {
   userA = await createUser("tenant-a");
   userB = await createUser("tenant-b");
@@ -563,6 +571,26 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
   `);
   assert.equal(state, "revoked|verified|true|1",
     "final device state and proof challenge history must remain auditable");
+
+  const authSessionId = jwtSessionId(userA.token);
+  const activeSession = querySql(`
+    select set_config('request.jwt.claim.role','service_role',true);
+    select public.research_device_auth_session_active(
+      '${authSessionId}'::uuid,'${userA.id}'::uuid
+    )::text
+  `).split(/\\r?\\n/).at(-1);
+  assert.equal(activeSession, "true", "the current Auth session must be recognised before revocation");
+
+  querySql(`delete from auth.sessions where id='${authSessionId}'::uuid and user_id='${userA.id}'::uuid`);
+  const revokedSessionProof = await invokeDeviceProof(userA, {
+    ...payload,
+    signature: await signDeviceProofChallenge({
+      privateKey: proofPair.privateKey, challengeValue: enrolment.challenge_value
+    })
+  });
+  assert.equal(revokedSessionProof.status, 401);
+  assert.deepEqual(await revokedSessionProof.json(), { error: "AUTH_SESSION_REVOKED" },
+    "a still-unexpired JWT must not prove a device after its Auth session row is revoked");
 });
 
 test("external statistics RLS isolates source, observation and event rows between VDCs", async () => {
