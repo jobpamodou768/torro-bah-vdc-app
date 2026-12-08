@@ -7,6 +7,7 @@ on:
     paths:
       - "research-client/**"
       - "supabase/functions/_shared/device-proof-crypto.mjs"
+      - "supabase/functions/_shared/research-jcs.mjs"
       - "supabase/functions/research-device-sync/**"
       - "docs/sql-drafts/research-device-bound-sync-draft.sql"
       - "supabase/functions/research-device-sync/**"
@@ -19,6 +20,7 @@ on:
     paths:
       - "research-client/**"
       - "supabase/functions/_shared/device-proof-crypto.mjs"
+      - "supabase/functions/_shared/research-jcs.mjs"
       - "supabase/functions/research-device-sync/**"
       - "docs/sql-drafts/research-device-bound-sync-draft.sql"
       - "tests/research-*.test.mjs"
