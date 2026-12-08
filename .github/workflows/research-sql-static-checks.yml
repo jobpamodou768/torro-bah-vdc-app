@@ -10,6 +10,7 @@ on:
       - "docs/sql-drafts/research-*.sql"
       - "tests/research-*.test.mjs"
       - "tests/research-postgres-*.sql"
+      - "tests/research-device-sync-postgres-assertions.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
       - "tests/supabase-local/**"
       - ".github/workflows/research-sql-static-checks.yml"
