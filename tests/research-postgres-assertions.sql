@@ -1617,7 +1617,7 @@ begin
  -- Option-result objects must not carry arbitrary nested fields.
  update public.research_aggregate_snapshots
  set aggregate_data=jsonb_set(
-  v_original,'{questions,3,results,0}',
+  v_original,'{questions,0,results,0}',
   (v_original->'questions'->3->'results'->0)
     || jsonb_build_object('private_notes','must-not-publish'),true
  )
@@ -1632,7 +1632,7 @@ begin
  -- Numeric summary objects must reject unexpected nested fields too.
  update public.research_aggregate_snapshots
  set aggregate_data=jsonb_set(
-  v_original,'{questions,0,results}',
+  v_original,'{questions,2,results}',
   (v_original->'questions'->0->'results')
     || jsonb_build_object('private_notes','must-not-publish'),true
  )
@@ -1646,7 +1646,7 @@ begin
 
  -- A negative option count must not pass publication validation.
  update public.research_aggregate_snapshots
- set aggregate_data=jsonb_set(v_original,'{questions,4,results,0,count}','-1'::jsonb,false)
+ set aggregate_data=jsonb_set(v_original,'{questions,1,results,0,count}','-1'::jsonb,false)
  where id=v_snapshot_id;
  select count(*) into v_issue_count
  from public.research_validate_aggregate_snapshot(v_snapshot_id)
@@ -1659,26 +1659,26 @@ begin
  update public.research_aggregate_snapshots
  set aggregate_data=jsonb_set(
   jsonb_set(
-   jsonb_set(v_original,'{questions,4,valid_n}','5'::jsonb,false),
-   '{questions,4,results,0,count}','5'::jsonb,false
+   jsonb_set(v_original,'{questions,1,valid_n}','5'::jsonb,false),
+   '{questions,1,results,0,count}','5'::jsonb,false
   ),
-  '{questions,4,results,0,pct_of_valid}','120'::jsonb,false
+  '{questions,1,results,0,pct_of_valid}','120'::jsonb,false
  )
  where id=v_snapshot_id;
- if (select aggregate_data #>> '{questions,4,results,0,pct_of_valid}'
+ if (select aggregate_data #>> '{questions,1,results,0,pct_of_valid}'
      from public.research_aggregate_snapshots where id=v_snapshot_id) is distinct from '120' then
   raise exception 'Percentage regression fixture did not modify the intended option result';
  end if;
  -- Capture the complete validator response and exact mutated option state.
  raise notice 'Percentage fixture option: %',
-  (select aggregate_data #> '{questions,4,results,0}'
+  (select aggregate_data #> '{questions,1,results,0}'
    from public.research_aggregate_snapshots where id=v_snapshot_id);
  raise notice 'Percentage fixture question: %',
   (select jsonb_build_object(
-    'question_code',aggregate_data #> '{questions,4,question_code}',
-    'response_type',aggregate_data #> '{questions,4,response_type}',
-    'counts_suppressed',aggregate_data #> '{questions,4,counts_suppressed}',
-    'valid_n',aggregate_data #> '{questions,4,valid_n}')
+    'question_code',aggregate_data #> '{questions,1,question_code}',
+    'response_type',aggregate_data #> '{questions,1,response_type}',
+    'counts_suppressed',aggregate_data #> '{questions,1,counts_suppressed}',
+    'valid_n',aggregate_data #> '{questions,1,valid_n}')
    from public.research_aggregate_snapshots where id=v_snapshot_id);
  select count(*) into v_issue_count
  from public.research_validate_aggregate_snapshot(v_snapshot_id)
