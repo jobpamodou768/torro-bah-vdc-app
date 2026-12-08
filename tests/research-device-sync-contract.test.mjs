@@ -73,8 +73,9 @@ test("general sync rejects non-aggregate-safe questions and writes atomically", 
   assert.match(sql, /insert into public\.research_response_batches[\s\S]*?payload_sha256/);
 });
 
-test("SHA-256 is authoritative while legacy MD5 fingerprint keeps its 32-character schema contract", () => {
-  assert.match(sql, /v_fingerprint:=md5\(convert_from\(p_canonical_payload,'UTF8'\)\)/);
+test("response batch fingerprint and raw digest both use SHA-256", () => {
+  assert.match(sql, /payload_fingerprint_check[\\s\\S]*?length\(payload_fingerprint\)=64/);
+  assert.match(sql, /v_fingerprint:=encode\(v_sha,'hex'\)/);
   assert.match(sql, /payload_sha256=p_payload_sha256/);
   assert.match(sql, /payload_sha256 bytea/);
 });
