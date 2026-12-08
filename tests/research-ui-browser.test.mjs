@@ -72,15 +72,18 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator("#researchTab").isHidden(),true);
 
     const readiness = await page.evaluate(async()=>{
-      currentUser={id:"synthetic-secretary"};
-      currentVdcId="synthetic-vdc";
-      currentRoleCodes=new Set(["secretary_general"]);
-      await window.initializeResearchModule();
+      const context={
+        user:{id:"synthetic-secretary"},
+        vdcId:"synthetic-vdc",
+        roleCodes:["secretary_general"],
+        supabaseClient
+      };
+      await window.initializeResearchModule(context);
       return {
-        user:currentUser?.id,
-        vdc:currentVdcId,
-        roles:Array.from(currentRoleCodes),
-        client:typeof supabaseClient,
+        user:context.user.id,
+        vdc:context.vdcId,
+        roles:context.roleCodes,
+        client:typeof context.supabaseClient,
         initializer:typeof window.initializeResearchModule,
         tabHidden:document.getElementById("researchTab").hidden,
         groupHidden:document.getElementById("researchTab").closest(".nav-group").hidden
@@ -95,8 +98,12 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator("#research form, #research input, #research textarea, #research select").count(),0);
 
     await page.evaluate(async()=>{
-      currentRoleCodes=new Set(["research_enumerator"]);
-      await window.initializeResearchModule();
+      await window.initializeResearchModule({
+        user:{id:"synthetic-enumerator"},
+        vdcId:"synthetic-vdc",
+        roleCodes:["research_enumerator"],
+        supabaseClient
+      });
     });
     assert.equal(await page.locator('[data-research-page="fieldwork"]').isVisible(),true);
     assert.equal(await page.locator('[data-research-page="offline"]').isVisible(),true);
