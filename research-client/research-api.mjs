@@ -17,7 +17,7 @@ const RPC = Object.freeze({
   createQuestionnaireVersion: "research_create_questionnaire_version",
   saveQuestionnaireDraft: "research_save_questionnaire_draft",
   saveResponseBatch: "research_save_response_batch",
-  saveEncryptedResponse: "research_save_encrypted_response",
+  saveEncryptedResponse: "research_save_encrypted_response_from_device",
   submitInterview: "research_submit_interview",
   startInterviewReview: "research_start_review",
   returnInterview: "research_return_interview",
