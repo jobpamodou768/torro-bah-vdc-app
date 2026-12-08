@@ -24,20 +24,20 @@ insert into public.research_device_registrations(
 
 insert into public.research_device_enrolment_challenges(
  id,device_registration_id,vdc_id,user_id,challenge_value,key_fingerprint,
- proof_signing_fingerprint,expires_at
+ proof_signing_fingerprint,created_at,expires_at
 ) values
  ('a4040404-0404-4404-8404-a40404040404',
   'a3030303-0303-4303-8303-a30303030303',
   'a2020202-0202-4202-8202-a20202020202',
   'a1010101-0101-4101-8101-a10101010101',
   'synthetic-device-challenge-lockout-000000000000000000000000000000',
-  repeat('a',64),repeat('b',64),now()+interval '5 minutes'),
+  repeat('a',64),repeat('b',64),now(),now()+interval '5 minutes'),
  ('a5050505-0505-4505-8505-a50505050505',
   'a3030303-0303-4303-8303-a30303030303',
   'a2020202-0202-4202-8202-a20202020202',
   'a1010101-0101-4101-8101-a10101010101',
   'synthetic-device-challenge-expired-000000000000000000000000000000',
-  repeat('a',64),repeat('b',64),now()-interval '5 minutes');
+  repeat('a',64),repeat('b',64),now()-interval '10 minutes',now()-interval '5 minutes');
 
 -- Authenticated clients cannot invoke the service-only failure recorder.
 set local request.jwt.claim.role='authenticated';
