@@ -49,7 +49,7 @@ test("service RPCs re-check current VDC membership and collect permission", () =
 });
 
 test("only service_role can issue and accept sync challenges", () => {
-  assert.match(sql, /if coalesce\(auth\.role\(\),' '\)<>?\s*'service_role'/);
+  assert.match(sql, /if coalesce\(auth\.role\(\),''\)<>'service_role'/);
   assert.match(sql, /grant execute on function public\.research_issue_device_sync_challenge[\s\S]*?to service_role;/);
   assert.match(sql, /grant execute on function public\.research_accept_device_sync_batch[\s\S]*?to service_role;/);
   assert.match(sql, /revoke all on function public\.research_issue_device_sync_challenge[\s\S]*?from public,anon,authenticated;/);
