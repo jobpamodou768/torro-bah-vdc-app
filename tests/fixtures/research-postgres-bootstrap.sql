@@ -21,7 +21,7 @@ grant execute on function auth.role() to anon, authenticated, service_role;
 create table if not exists public.vdcs (id uuid primary key);
 create table if not exists public.members (
   id uuid primary key,
-  full_name text not null,
+  full_name text,
   status text not null,
   user_id uuid references auth.users(id),
   vdc_id uuid references public.vdcs(id)
