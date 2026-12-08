@@ -22,8 +22,8 @@ create index research_study_events_vdc_study_time_idx
 alter table public.research_study_events enable row level security;
 create policy research_study_events_read on public.research_study_events
  for select to authenticated using (
-  public.has_vdc_permission('manage_research',vdc_id)
-  or public.has_vdc_permission('audit_research_history',vdc_id)
+  public.research_has_vdc_permission('manage_research',vdc_id)
+  or public.research_has_vdc_permission('audit_research_history',vdc_id)
  );
 
 create trigger research_study_events_immutable
@@ -49,7 +49,7 @@ security definer
 set search_path = ''
 as $function$
 begin
- if auth.uid() is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
+ if auth.uid() is null or not public.research_has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
  return query
@@ -72,7 +72,7 @@ set search_path = ''
 as $function$
 declare v_actor uuid := auth.uid(); v_id uuid;
 begin
- if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
+ if v_actor is null or not public.research_has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
  if p_study_code is null or p_study_code !~ '^[A-Z0-9][A-Z0-9_-]{2,39}$'
@@ -103,7 +103,7 @@ set search_path = ''
 as $function$
 declare v_actor uuid := auth.uid(); v_status text;
 begin
- if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
+ if v_actor is null or not public.research_has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
  if p_title is null or length(btrim(p_title)) not between 3 and 160
@@ -137,7 +137,7 @@ set search_path = ''
 as $function$
 declare v_actor uuid := auth.uid(); v_status text; v_questionnaire_id uuid; v_link_id uuid;
 begin
- if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
+ if v_actor is null or not public.research_has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
  select s.status into v_status from public.research_studies s
@@ -172,7 +172,7 @@ set search_path = ''
 as $function$
 declare v_actor uuid := auth.uid(); v_old_status text; v_event text;
 begin
- if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
+ if v_actor is null or not public.research_has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
  if p_reason is not null and length(p_reason)>2000 then
