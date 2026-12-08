@@ -48,3 +48,9 @@ jobs:
             tests/research-device-key-store.test.mjs \
             tests/research-study-key-store.test.mjs \
             tests/research-device-sync-contract.test.mjs
+      - name: Set up Deno for Edge Function validation
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check trusted sync Edge Function
+        run: deno check supabase/functions/research-device-sync/index.ts
