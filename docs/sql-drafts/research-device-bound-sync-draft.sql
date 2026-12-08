@@ -359,6 +359,13 @@ declare
  v_question_id uuid;
  v_answer_status text;
  v_answer_value jsonb;
+ v_storage_classification text;
+ v_ciphertext bytea;
+ v_ciphertext_base64 text;
+ v_key_version integer;
+ v_sensitive_consent boolean;
+ v_consent_purpose text;
+ v_consent_scope text;
  v_saved integer:=0;
  v_rows integer:=0;
  v_sha bytea;
@@ -471,12 +478,13 @@ begin
   if jsonb_typeof(v_item) is distinct from 'object' then
    raise exception using errcode='22023',message='EACH_RESPONSE_MUST_BE_OBJECT';
   end if;
-  -- Reject undeclared fields and non-string protocol identifiers/statuses.
-  -- The client cannot smuggle actor, tenant, device, or workflow metadata into
-  -- answer rows; those values come only from locked server-side records.
+  -- Only the server may supply actor, tenant, device and workflow metadata.
   if exists (
    select 1 from jsonb_object_keys(v_item) as supplied(key)
-   where supplied.key not in ('question_id','answer_status','answer_value')
+   where supplied.key not in (
+    'question_id','answer_status','answer_value','ciphertext_base64',
+    'key_version','sensitive_consent_confirmed','consent_purpose','consent_scope'
+   )
   ) or not (v_item ? 'question_id') then
    raise exception using errcode='22023',message='UNEXPECTED_RESPONSE_FIELDS';
   end if;
@@ -490,41 +498,181 @@ begin
    raise exception using errcode='22023',message='INVALID_QUESTION_ID';
   end;
   v_answer_status:=coalesce(v_item->>'answer_status','answered');
-  v_answer_value:=v_item->'answer_value';
   if v_answer_status not in ('answered','not_applicable','dont_know','prefer_not_to_answer','skipped') then
    raise exception using errcode='22023',message='INVALID_ANSWER_STATUS';
   end if;
-  if not exists (
-   select 1 from public.research_questions q
-   where q.id=v_question_id and q.vdc_id=v_interview.vdc_id
-    and q.questionnaire_version_id=v_interview.questionnaire_version_id
-    and q.storage_classification='aggregate_safe'
-  ) then
-   raise exception using errcode='42501',message='QUESTION_NOT_AVAILABLE_FOR_GENERAL_RESPONSE';
+  select q.storage_classification into v_storage_classification
+  from public.research_questions q
+  where q.id=v_question_id and q.vdc_id=v_interview.vdc_id
+   and q.questionnaire_version_id=v_interview.questionnaire_version_id;
+  if not found then
+   raise exception using errcode='42501',message='QUESTION_NOT_AVAILABLE_FOR_INTERVIEW';
   end if;
   if not public.research_question_is_visible(v_interview.id,v_question_id) then
    raise exception using errcode='22023',message='QUESTION_NOT_VISIBLE_IN_ACTIVE_ROUTE';
   end if;
-  if v_answer_status='answered' then
-   perform public.research_validate_response_value(v_interview.id,v_question_id,v_answer_value);
-  else
-   v_answer_value:=null;
-  end if;
 
-  insert into public.research_responses(
-   vdc_id,interview_id,questionnaire_version_id,question_id,
-   answer_value,answer_status,answered_by,answered_at
-  ) values (
-   v_interview.vdc_id,v_interview.id,v_interview.questionnaire_version_id,
-   v_question_id,v_answer_value,v_answer_status,p_actor_user_id,now()
-  )
-  on conflict (interview_id,question_id) do update
-   set answer_value=excluded.answer_value,
-    answer_status=excluded.answer_status,
-    answered_by=excluded.answered_by,answered_at=excluded.answered_at
-   where public.research_responses.vdc_id=excluded.vdc_id;
-  get diagnostics v_rows=row_count;
-  if v_rows<>1 then raise exception using errcode='23505',message='RESPONSE_ROW_CONFLICT'; end if;
+  if v_storage_classification='aggregate_safe' then
+   if exists (
+    select 1 from jsonb_object_keys(v_item) as supplied(key)
+    where supplied.key not in ('question_id','answer_status','answer_value')
+   ) or (v_item ? 'answer_value' and v_answer_status<>'answered') then
+    raise exception using errcode='22023',message='AGGREGATE_RESPONSE_FIELDS_INVALID';
+   end if;
+   v_answer_value:=v_item->'answer_value';
+   if v_answer_status='answered' then
+    if not (v_item ? 'answer_value') then
+     raise exception using errcode='22023',message='ANSWER_VALUE_REQUIRED';
+    end if;
+    perform public.research_validate_response_value(v_interview.id,v_question_id,v_answer_value);
+   else
+    v_answer_value:=null;
+   end if;
+   insert into public.research_responses(
+    vdc_id,interview_id,questionnaire_version_id,question_id,
+    answer_value,answer_status,answered_by,answered_at
+   ) values (
+    v_interview.vdc_id,v_interview.id,v_interview.questionnaire_version_id,
+    v_question_id,v_answer_value,v_answer_status,p_actor_user_id,now()
+   )
+   on conflict (interview_id,question_id) do update
+    set answer_value=excluded.answer_value,
+     answer_status=excluded.answer_status,
+     answered_by=excluded.answered_by,answered_at=excluded.answered_at
+    where public.research_responses.vdc_id=excluded.vdc_id;
+   get diagnostics v_rows=row_count;
+   if v_rows<>1 then raise exception using errcode='23505',message='RESPONSE_ROW_CONFLICT'; end if;
+
+  elsif v_storage_classification in ('protected_encrypted','sensitive_encrypted') then
+   if exists (
+    select 1 from jsonb_object_keys(v_item) as supplied(key)
+    where supplied.key not in (
+     'question_id','answer_status','ciphertext_base64','key_version',
+     'sensitive_consent_confirmed','consent_purpose','consent_scope'
+    )
+   ) or (v_item ? 'answer_value') then
+    raise exception using errcode='22023',message='ENCRYPTED_RESPONSE_FIELDS_INVALID';
+   end if;
+   if v_answer_status='answered' then
+    if jsonb_typeof(v_item->'ciphertext_base64') is distinct from 'string'
+     or jsonb_typeof(v_item->'key_version') is distinct from 'string'
+     or coalesce(v_item->>'key_version','') !~ '^[1-9][0-9]{0,8}$' then
+     raise exception using errcode='22023',message='INVALID_ENCRYPTED_PAYLOAD';
+    end if;
+    v_key_version:=(v_item->>'key_version')::integer;
+    v_ciphertext_base64:=v_item->>'ciphertext_base64';
+    begin
+     v_ciphertext:=decode(v_ciphertext_base64,'base64');
+    exception when others then
+     raise exception using errcode='22023',message='INVALID_ENCRYPTED_PAYLOAD';
+    end;
+    if octet_length(v_ciphertext)<32 or octet_length(v_ciphertext)>2097152
+     or substring(v_ciphertext from 1 for 2)<>decode('5231','hex') then
+     raise exception using errcode='22023',message='ENCRYPTED_PAYLOAD_SIZE_OR_FORMAT_INVALID';
+    end if;
+
+    if v_storage_classification='sensitive_encrypted' then
+     if jsonb_typeof(v_item->'sensitive_consent_confirmed') is distinct from 'boolean'
+      or (v_item->>'sensitive_consent_confirmed')::boolean is distinct from true
+      or jsonb_typeof(v_item->'consent_purpose') is distinct from 'string'
+      or jsonb_typeof(v_item->'consent_scope') is distinct from 'string'
+      or nullif(btrim(v_item->>'consent_purpose'),'') is null
+      or nullif(btrim(v_item->>'consent_scope'),'') is null
+      or length(btrim(v_item->>'consent_purpose'))>1000
+      or length(btrim(v_item->>'consent_scope'))>1000 then
+      raise exception using errcode='22023',message='SPECIFIC_SENSITIVE_DATA_CONSENT_REQUIRED';
+     end if;
+     v_sensitive_consent:=true;
+     v_consent_purpose:=btrim(v_item->>'consent_purpose');
+     v_consent_scope:=btrim(v_item->>'consent_scope');
+    else
+     if (v_item ? 'sensitive_consent_confirmed'
+       and jsonb_typeof(v_item->'sensitive_consent_confirmed') is distinct from 'boolean')
+      or coalesce((v_item->>'sensitive_consent_confirmed')::boolean,false) is distinct from false
+      or (v_item ? 'consent_purpose' and v_item->'consent_purpose'<>'null'::jsonb)
+      or (v_item ? 'consent_scope' and v_item->'consent_scope'<>'null'::jsonb) then
+      raise exception using errcode='22023',message='SENSITIVE_CONSENT_NOT_APPLICABLE_TO_PROTECTED_ANSWER';
+     end if;
+     v_sensitive_consent:=false;
+     v_consent_purpose:=null;
+     v_consent_scope:=null;
+    end if;
+
+    if not exists (
+     select 1 from public.research_study_key_versions k
+     join public.research_study_key_envelopes e
+      on e.study_key_version_id=k.id and e.vdc_id=k.vdc_id and e.study_id=k.study_id
+     where k.vdc_id=v_interview.vdc_id and k.study_id=v_interview.study_id
+      and k.key_version=v_key_version and k.status in ('active','retired')
+      and e.device_registration_id=v_device.id
+      and e.recipient_key_fingerprint=v_device.public_key_fingerprint
+      and e.envelope->>'recipientKeyFingerprint'=v_device.public_key_fingerprint
+    ) then
+     raise exception using errcode='42501',message='ACTIVE_DEVICE_STUDY_KEY_ENVELOPE_REQUIRED';
+    end if;
+
+    delete from public.research_responses
+    where interview_id=v_interview.id and question_id=v_question_id
+     and vdc_id=v_interview.vdc_id;
+    insert into public.research_sensitive_responses(
+     vdc_id,interview_id,questionnaire_version_id,question_id,
+     ciphertext,encryption_algorithm,key_version,consent_purpose,consent_scope,
+     consent_confirmed,consent_confirmed_at,captured_by,captured_at
+    ) values (
+     v_interview.vdc_id,v_interview.id,v_interview.questionnaire_version_id,
+     v_question_id,v_ciphertext,'AES-256-GCM',v_key_version::text,
+     v_consent_purpose,v_consent_scope,v_sensitive_consent,
+     case when v_sensitive_consent then now() else null end,p_actor_user_id,now()
+    )
+    on conflict (interview_id,question_id) do update
+     set ciphertext=excluded.ciphertext,
+      encryption_algorithm=excluded.encryption_algorithm,
+      key_version=excluded.key_version,
+      consent_purpose=excluded.consent_purpose,
+      consent_scope=excluded.consent_scope,
+      consent_confirmed=excluded.consent_confirmed,
+      consent_confirmed_at=excluded.consent_confirmed_at,
+      captured_by=excluded.captured_by,captured_at=excluded.captured_at
+     where public.research_sensitive_responses.vdc_id=excluded.vdc_id
+      and public.research_sensitive_responses.captured_by=p_actor_user_id;
+    get diagnostics v_rows=row_count;
+    if v_rows<>1 then
+     raise exception using errcode='42501',message='ENCRYPTED_RESPONSE_UPDATE_NOT_AUTHORISED';
+    end if;
+   else
+    -- A non-answer status carries no ciphertext and no sensitive consent data.
+    if v_item ? 'ciphertext_base64' or v_item ? 'key_version'
+     or v_item ? 'sensitive_consent_confirmed'
+     or v_item ? 'consent_purpose' or v_item ? 'consent_scope' then
+     raise exception using errcode='22023',message='NONANSWER_ENCRYPTED_FIELDS_MUST_BE_OMITTED';
+    end if;
+    delete from public.research_sensitive_responses
+    where interview_id=v_interview.id and question_id=v_question_id
+     and vdc_id=v_interview.vdc_id and captured_by=p_actor_user_id;
+    if exists (
+     select 1 from public.research_sensitive_responses
+     where interview_id=v_interview.id and question_id=v_question_id
+      and vdc_id=v_interview.vdc_id
+    ) then
+     raise exception using errcode='42501',message='ENCRYPTED_RESPONSE_UPDATE_NOT_AUTHORISED';
+    end if;
+    insert into public.research_responses(
+     vdc_id,interview_id,questionnaire_version_id,question_id,
+     answer_value,answer_status,answered_by,answered_at
+    ) values (
+     v_interview.vdc_id,v_interview.id,v_interview.questionnaire_version_id,
+     v_question_id,null,v_answer_status,p_actor_user_id,now()
+    )
+    on conflict (interview_id,question_id) do update
+     set answer_value=null,answer_status=excluded.answer_status,
+      answered_by=excluded.answered_by,answered_at=excluded.answered_at
+     where public.research_responses.vdc_id=excluded.vdc_id;
+    get diagnostics v_rows=row_count;
+    if v_rows<>1 then raise exception using errcode='23505',message='RESPONSE_ROW_CONFLICT'; end if;
+   end if;
+  else
+   raise exception using errcode='22023',message='QUESTION_STORAGE_CLASSIFICATION_INVALID';
+  end if;
   v_saved:=v_saved+1;
  end loop;
 
