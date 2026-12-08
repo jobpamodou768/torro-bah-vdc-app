@@ -23,8 +23,15 @@ begin
   values ('a0000000-0000-4000-8000-000000000011','manage_research','Manage Research')
   on conflict (permission_code) do update set id=excluded.id,permission_name=excluded.permission_name;
   insert into public.role_permissions(role_id,permission_id)
-  select 'b0000000-0000-4000-8000-000000000001',p.id
-  from public.permissions p where p.permission_code='manage_research'
+  select distinct a.role_id,p.id
+  from public.member_role_assignments a
+  join public.members m on m.id=a.member_id
+  join public.permissions p on p.permission_code='manage_research'
+  where m.user_id=v_fixture.actor_user_id
+    and m.vdc_id=v_fixture.vdc_id
+    and m.status='approved'
+    and a.vdc_id=v_fixture.vdc_id
+    and a.is_active=true
   on conflict do nothing;
 
   perform set_config('request.jwt.claim.sub',v_fixture.actor_user_id::text,true);
