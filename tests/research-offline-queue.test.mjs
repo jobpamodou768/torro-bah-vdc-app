@@ -13,7 +13,9 @@ import {
   listResearchOfflineBatches,
   countResearchOfflineBatches,
   setResearchOfflineBatchStatus,
-  deleteResearchOfflineBatch
+  deleteResearchOfflineBatch,
+  exportResearchOfflineBatch,
+  importResearchOfflineBatch
 } from "../research-client/offline-queue.mjs";
 
 const context = {
@@ -129,4 +131,31 @@ test("IndexedDB queue stores only encrypted envelopes and supports safe lifecycl
   await deleteResearchOfflineBatch(queueId);
   assert.equal(await countResearchOfflineBatches(filter), 0);
   assert.equal(await loadResearchOfflineBatch(queueId), null);
+});
+
+
+test("encrypted offline export can be imported after recovery without exposing plaintext", async () => {
+  const key = await makeKey();
+  const recoveryContext = {
+    ...context,
+    clientBatchId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+  };
+  const envelope = await encryptResearchOfflineBatch(payload, key, recoveryContext);
+  const queueId = await enqueueResearchOfflineBatch(envelope);
+  const exported = await exportResearchOfflineBatch(queueId);
+  assert.equal(exported.includes("synthetic village answer"), false);
+  assert.equal(exported.includes("answer_value"), false);
+
+  await deleteResearchOfflineBatch(queueId);
+  const importedId = await importResearchOfflineBatch(exported);
+  assert.equal(importedId, queueId);
+  const imported = await loadResearchOfflineBatch(importedId);
+  assert.equal(imported.status, "pending");
+  assert.ok(imported.importedAt);
+  assert.deepEqual(await decryptResearchOfflineBatch(imported, key, recoveryContext), payload);
+
+  const malicious = JSON.parse(exported);
+  malicious.payload = payload;
+  await assert.rejects(importResearchOfflineBatch(JSON.stringify(malicious)), /INVALID_OFFLINE_BATCH_ENVELOPE/);
+  await deleteResearchOfflineBatch(importedId);
 });
