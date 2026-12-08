@@ -41,6 +41,7 @@ test("every Research API method maps to a declared authenticated RPC and no priv
     "../docs/sql-drafts/research-community-intelligence-rpc-draft.sql",
     "../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql",
     "../docs/sql-drafts/research-study-management-rpc-draft.sql",
+    "../docs/sql-drafts/research-questionnaire-authoring-rpc-draft.sql",
     "../docs/sql-drafts/research-statistics-review-rpc-draft.sql",
     "../docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql",
     "../docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql"
