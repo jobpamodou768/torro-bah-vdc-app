@@ -140,6 +140,17 @@ test("Edge gateway authenticates JWT and validates canonical payload and P-256 s
   assert.match(sql, /INVALID_RESPONSE_FIELD_TYPE/);
 });
 
+test("sync challenge abuse is bounded and failures are auditable", () => {
+  assert.match(sql, /failed_attempt_count integer not null default 0/);
+  assert.match(sql, /SYNC_CHALLENGE_RATE_LIMITED/);
+  assert.match(sql, /v_recent_count>=10/);
+  assert.match(sql, /failed_attempt_count\+1>=5/);
+  assert.match(sql, /research_record_device_sync_failure/);
+  assert.match(edge, /recordSyncFailure\(supabase, actor, challengeId, "invalid_signature"\)/);
+  assert.match(edge, /"challenge_replay"/);
+  assert.match(edge, /"database_rejected"/);
+});
+
 test("Edge gateway never trusts actor identity from request JSON", () => {
   assert.match(edge, /const actor = await verifiedActor\(req, supabase\)/);
   assert.match(edge, /p_actor_user_id: actor/);
