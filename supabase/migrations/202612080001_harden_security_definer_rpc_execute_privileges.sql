@@ -16,7 +16,12 @@ begin
       n.nspname,
       p.proname,
       oidvectortypes(p.proargtypes) as argument_types,
-      has_function_privilege('authenticated', p.oid, 'EXECUTE') as had_authenticated_execute,
+      exists (
+        select 1
+        from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+        where acl.grantee = 'authenticated'::regrole
+          and acl.privilege_type = 'EXECUTE'
+      ) as had_explicit_authenticated_execute,
       exists (
         select 1
         from pg_trigger t
@@ -44,7 +49,7 @@ begin
         f.proname,
         f.argument_types
       );
-    elsif f.had_authenticated_execute and not f.is_trigger_function then
+    elsif f.had_explicit_authenticated_execute and not f.is_trigger_function then
       execute format(
         'grant execute on function %I.%I(%s) to authenticated',
         f.nspname,
