@@ -31,6 +31,7 @@ test("Research access is role and permission gated and database readiness is che
   assert.match(moduleJs,/visiblePermissions/);
   assert.match(moduleJs,/get_my_vdc_permissions/);
   assert.match(moduleJs,/research_studies/);
+  assert.match(moduleJs,/typeof supabaseClient === "undefined"/);
   assert.match(moduleJs,/tab\.hidden = !canView/);
   assert.match(moduleJs,/group\.hidden = !canView/);
 });
