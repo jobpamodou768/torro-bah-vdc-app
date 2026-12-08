@@ -24,23 +24,23 @@ begin
       and tgname='research_encrypted_response_storage_guard' and not tgisinternal) then
     raise exception 'Encrypted response storage guard trigger is missing';
   end if;
-  if v_count <> 30 then raise exception 'Expected 30 research tables including study key envelope registry, found %', v_count; end if;
+  if v_count <> 31 then raise exception 'Expected 31 research tables including study key recovery envelopes, found %', v_count; end if;
   select count(*) into v_count from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='public' and c.relkind='r' and c.relname like 'research\_%' escape '\' and c.relrowsecurity;
-  if v_count <> 30 then raise exception 'Expected RLS on all 30 research tables, found %', v_count; end if;
+  if v_count <> 31 then raise exception 'Expected RLS on all 31 research tables, found %', v_count; end if;
   select count(*) into v_count from pg_policies where schemaname='public' and tablename like 'research\_%' escape '\';
   if v_count <> 38 then raise exception 'Expected 38 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 81 then raise exception 'Expected 81 research functions including recovery-envelope retrieval, found %', v_count; end if;
+  if v_count <> 84 then raise exception 'Expected 84 research functions including recovery and replacement-device RPCs, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 81 then raise exception 'Expected empty search_path on all 81 research functions, found %', v_count; end if;
+  if v_count <> 84 then raise exception 'Expected empty search_path on all 84 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 72 then raise exception 'Expected 72 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 75 then raise exception 'Expected 75 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind='r'
@@ -99,6 +99,21 @@ begin
      or has_table_privilege('authenticated','public.research_study_key_envelopes','INSERT')
      or has_table_privilege('authenticated','public.research_study_key_versions','UPDATE') then
     raise exception 'Authenticated role has direct table access to study key material or history';
+  end if;
+  if has_table_privilege('authenticated','public.research_study_key_recovery_envelopes','SELECT')
+     or has_table_privilege('authenticated','public.research_study_key_recovery_envelopes','INSERT')
+     or has_table_privilege('authenticated','public.research_study_key_recovery_envelopes','UPDATE') then
+    raise exception 'Authenticated role has direct access to study key recovery envelopes';
+  end if;
+  if has_function_privilege('anon','public.research_register_study_key_recovery_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
+     or has_function_privilege('anon','public.research_get_study_key_recovery_envelope(uuid,uuid,integer)','EXECUTE')
+     or has_function_privilege('anon','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE') then
+    raise exception 'Anonymous role can execute study key recovery RPCs';
+  end if;
+  if not has_function_privilege('authenticated','public.research_register_study_key_recovery_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_get_study_key_recovery_envelope(uuid,uuid,integer)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE') then
+    raise exception 'Authenticated study key recovery RPC grants are missing';
   end if;
   if has_function_privilege('anon','public.research_register_study_key_version(uuid,uuid,integer,jsonb)','EXECUTE')
      or has_function_privilege('anon','public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)','EXECUTE')
