@@ -1021,10 +1021,12 @@ test("aggregate publication fails closed without approved disclosure policy and 
         '{"cells":[{"label":"Synthetic category","count":10,"percentage":100,"suppressed":false}]}'::jsonb,
         '${userA.id}'
       ) returning id,vdc_id
+    ), event_insert as (
+      insert into public.research_snapshot_events(vdc_id,snapshot_id,event_type,actor_user_id)
+      select vdc_id,id,'created','${userA.id}' from created
+      returning snapshot_id
     )
-    insert into public.research_snapshot_events(vdc_id,snapshot_id,event_type,actor_user_id)
-    select vdc_id,id,'created','${userA.id}' from created
-    returning snapshot_id
+    select snapshot_id from event_insert
   `);
 
   const clientInsertDenied = await rest("rpc/research_create_aggregate_snapshot", {
