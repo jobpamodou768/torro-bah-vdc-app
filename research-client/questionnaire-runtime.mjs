@@ -106,6 +106,8 @@ function validationRulesIssues(question) {
     if (Object.hasOwn(rules,key) && (typeof rules[key]!=="number" || !Number.isFinite(rules[key]))) {
       return ["INVALID_QUESTION_VALIDATION_RULES"];
     }
+    if (["min_length","max_length"].includes(key) && Object.hasOwn(rules,key)
+      && (!Number.isInteger(rules[key]) || rules[key]<0)) return ["INVALID_QUESTION_VALIDATION_RULES"];
   }
   if (typeof rules.min==="number" && typeof rules.max==="number" && rules.min>rules.max) {
     return ["INVALID_QUESTION_VALIDATION_RULES"];
@@ -167,6 +169,9 @@ export function validateResearchQuestionnaireDefinition(definition) {
       issues.push(issue("DUPLICATE_OR_INVALID_QUESTION_CODE",code??null));
     } else byCode.set(code,question);
     if (!RESPONSE_TYPES.has(responseType)) issues.push(issue("INVALID_RESPONSE_TYPE",code??null));
+    if (typeof sensitive!=="boolean") issues.push(issue("INVALID_SENSITIVITY_FLAG",code??null));
+    if (typeof required!=="boolean") issues.push(issue("INVALID_REQUIRED_FLAG",code??null));
+    if (typeof allowPrefer!=="boolean") issues.push(issue("INVALID_DECLINE_FLAG",code??null));
     if (!Number.isInteger(order)) issues.push(issue("INVALID_QUESTION_DISPLAY_ORDER",code??null));
     if (!STORAGE_CLASSES.has(classification)) issues.push(issue("INVALID_STORAGE_CLASSIFICATION",code??null));
     if (sensitive && (!reason || !String(reason).trim())) {
@@ -196,6 +201,7 @@ export function validateResearchQuestionnaireDefinition(definition) {
       for (const option of active) {
         const optionCode=option.optionCode??option.option_code;
         if (!optionCode || optionCodes.has(optionCode)) issues.push(issue("DUPLICATE_OR_INVALID_OPTION_CODE",code??null));
+        if (typeof option.label!=="string" || !option.label.trim()) issues.push(issue("CHOICE_OPTION_LABEL_REQUIRED",code??null));
         optionCodes.add(optionCode);
       }
     }
