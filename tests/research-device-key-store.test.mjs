@@ -9,8 +9,6 @@ import {
   deleteResearchDeviceKeys
 } from "../research-client/device-key-store.mjs";
 
-globalThis.crypto = webcrypto;
-
 test("non-extractable Research device CryptoKeys persist in IndexedDB and remain usable", async () => {
   const registrationId = "synthetic-device-registration-0001";
   const keys = await generateResearchDeviceKeyMaterial();
