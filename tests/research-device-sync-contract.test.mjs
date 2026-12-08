@@ -65,6 +65,11 @@ test("legacy unbound authenticated response writes are revoked", () => {
   assert.match(sql, /revoke execute on function public\.research_save_sensitive_response\(uuid,uuid,text,text,text,text,boolean\)\s+from public,anon,authenticated;/);
 });
 
+test("response batches reject undeclared actor, tenant and workflow fields", () => {
+  assert.match(sql, /jsonb_object_keys\(v_item\)[\s\S]*?UNEXPECTED_RESPONSE_FIELDS/);
+  assert.match(sql, /INVALID_RESPONSE_FIELD_TYPE/);
+});
+
 test("general sync rejects non-aggregate-safe questions and writes atomically", () => {
   assert.match(sql, /q\.storage_classification='aggregate_safe'/);
   assert.match(sql, /public\.research_validate_response_value\(/);
