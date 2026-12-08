@@ -47,7 +47,8 @@ jobs:
             tests/research-key-wrapping.test.mjs \
             tests/research-device-key-store.test.mjs \
             tests/research-study-key-store.test.mjs \
-            tests/research-device-sync-contract.test.mjs
+            tests/research-device-sync-contract.test.mjs \
+            tests/research-jcs.test.mjs
       - name: Set up Deno for Edge Function validation
         uses: denoland/setup-deno@v2
         with:
