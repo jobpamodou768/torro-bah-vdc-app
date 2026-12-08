@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "fake-indexeddb/auto";
 import { webcrypto } from "node:crypto";
-import { createDeviceKeyPair, encryptResearchRecord, decryptResearchRecord } from "../preview/research-crypto-v1.mjs";
+import { createDeviceKeyPair, createDeviceProofKeyPair, signDeviceProofChallenge, encryptResearchRecord, decryptResearchRecord } from "../preview/research-crypto-v1.mjs";
 import {
-  storeDevicePrivateKey, loadDevicePrivateKey, listDeviceKeyMetadata,
+  storeDevicePrivateKey, loadDevicePrivateKey, loadDeviceKeyBundle, listDeviceKeyMetadata,
   deleteDevicePrivateKey, researchDeviceVaultInfo
 } from "../preview/research-key-vault-v1.mjs";
 globalThis.crypto ??= webcrypto;
@@ -30,6 +30,40 @@ test("IndexedDB persists a non-extractable CryptoKey object and it can decrypt a
   }), { testValue: "synthetic persisted-key round trip" });
 });
 
+test("vault persists a separate non-extractable ECDSA proof key and signs server challenges", async () => {
+  const encryptionPair = await createDeviceKeyPair();
+  const proofPair = await createDeviceProofKeyPair();
+  const deviceId = "synthetic-device-proof";
+  await storeDevicePrivateKey({ deviceId, keyPair: encryptionPair, proofKeyPair: proofPair });
+  const loaded = await loadDeviceKeyBundle(deviceId);
+  assert.ok(loaded);
+  assert.equal(loaded.privateKey.extractable, false);
+  assert.equal(loaded.proofPrivateKey.extractable, false);
+  assert.equal(loaded.proofPrivateKey.algorithm.name, "ECDSA");
+  assert.equal(loaded.proofPrivateKey.algorithm.namedCurve, "P-256");
+  assert.ok(loaded.proofPrivateKey.usages.includes("sign"));
+  assert.equal("d" in loaded.proofPublicKeyJwk, false);
+
+  const challenge = "a".repeat(64);
+  const signature = await signDeviceProofChallenge({
+    privateKey: loaded.proofPrivateKey, challengeValue: challenge
+  });
+  assert.match(signature, /^[A-Za-z0-9_-]{86}$/);
+  const publicKey = await webcrypto.subtle.importKey(
+    "jwk", loaded.proofPublicKeyJwk,
+    { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]
+  );
+  const raw = Uint8Array.from(atob(signature.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+  assert.equal(await webcrypto.subtle.verify(
+    { name: "ECDSA", hash: "SHA-256" }, publicKey, raw,
+    new TextEncoder().encode(challenge)
+  ), true);
+  await assert.rejects(
+    signDeviceProofChallenge({ privateKey: loaded.proofPrivateKey, challengeValue: "bad" }),
+    /INVALID_DEVICE_PROOF_CHALLENGE/
+  );
+});
+
 test("metadata listing never returns the private CryptoKey", async () => {
   const pair = await createDeviceKeyPair();
   await storeDevicePrivateKey({ deviceId: "synthetic-device-b", keyPair: pair });
@@ -37,6 +71,8 @@ test("metadata listing never returns the private CryptoKey", async () => {
   const row = rows.find(x => x.deviceId === "synthetic-device-b");
   assert.ok(row);
   assert.equal("privateKey" in row, false);
+  assert.equal("proofPrivateKey" in row, false);
+  assert.equal(row.hasProofSigningKey, false);
   assert.equal(row.localState, "not-enrolled");
   assert.equal("d" in row.publicKeyJwk, false);
 });
@@ -67,6 +103,7 @@ test("device key can be explicitly deleted from the local vault", async () => {
 
 test("vault metadata makes its storage boundary explicit", () => {
   assert.equal(researchDeviceVaultInfo.storesPrivateCryptoKeyObjects, true);
+  assert.equal(researchDeviceVaultInfo.storesProofSigningKeyObjects, true);
   assert.equal(researchDeviceVaultInfo.exportsPrivateKeyBytes, false);
   assert.equal(researchDeviceVaultInfo.storesRespondentData, false);
 });
