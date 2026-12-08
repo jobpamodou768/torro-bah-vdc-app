@@ -33,7 +33,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: research-sql-security-${{ github.ref }}
+  group: research-sql-security-${{ github.workflow }}
   cancel-in-progress: true
 
 permissions:
