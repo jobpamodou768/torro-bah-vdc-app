@@ -73,8 +73,8 @@ test("general sync rejects non-aggregate-safe questions and writes atomically", 
 });
 
 test("device sync ledger enforces device and protocol binding", () => {
-  assert.match(sql, /research_response_batches_device_registration_fk[\\s\\S]*?references public\\.research_device_registrations/);
-  assert.match(sql, /research_response_batches_device_protocol_check[\\s\\S]*?protocol_version='research-device-sync-v1'/);
+  assert.match(sql, /research_response_batches_device_registration_fk[\s\S]*?references public\.research_device_registrations/);
+  assert.match(sql, /research_response_batches_device_protocol_check[\s\S]*?protocol_version='research-device-sync-v1'/);
 });
 
 test("exact committed retry returns the original result without a second write", () => {
