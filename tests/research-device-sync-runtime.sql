@@ -44,6 +44,11 @@ begin
   insert into public.role_permissions(role_id,permission_id)
   values (v_role,'a0000000-0000-4000-8000-000000000010')
   on conflict do nothing;
+  -- The key registry requires independent research-management authority.
+  insert into public.role_permissions(role_id,permission_id)
+  select v_role,p.id from public.permissions p
+  where p.permission_code='manage_research'
+  on conflict do nothing;
 
   insert into public.research_studies(id,vdc_id,study_code,title,purpose,status,created_by)
   values (v_study,v_vdc,'SYNC-RUNTIME-ONLY','Synthetic sync runtime test',
