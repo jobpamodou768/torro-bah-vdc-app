@@ -240,6 +240,10 @@
     activeResearchClient = client;
     activeResearchVdcId = vdcId;
     bindStudyCreationForm();
+    const studyWorkspace = document.getElementById("researchStudyWorkspace");
+    const studyLockedNote = document.getElementById("researchStudiesLockedNote");
+    if (studyWorkspace) studyWorkspace.hidden = true;
+    if (studyLockedNote) studyLockedNote.hidden = false;
 
     status(
       "Research services are being checked. Do not enter respondent information until fieldwork approval is enabled.",
