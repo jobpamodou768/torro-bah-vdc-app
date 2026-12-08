@@ -15,7 +15,7 @@ Every published question version must have a server-controlled storage classific
 | Classification | Permitted storage | Requirements |
 | --- | --- | --- |
 | `aggregate_safe` | Structured coded value in the aggregate-safe response path | Closed categories or boolean values only; reviewed as non-identifying and safe for approved aggregate analysis |
-| `protected_encrypted` | Authenticated ciphertext envelope in a dedicated protected-response table | Free text, location, exact numeric/date values, linkage-sensitive or identifying content |
+| `protected_encrypted` | Authenticated ciphertext in the ciphertext-only response table (`research_sensitive_responses`; legacy table name) | Free text, location, exact numeric/date values, linkage-sensitive or identifying content |
 | `sensitive_encrypted` | Authenticated ciphertext envelope plus specific consent | Health, disability, religion, or other sensitive content; voluntary, purpose-specific consent required |
 
 Fail closed: new questions default to `protected_encrypted`. `is_sensitive=true` must imply `sensitive_encrypted`. The client cannot submit or override the classification. Once a questionnaire version is published, its classification cannot be downgraded in place; changes require a new version and fresh review.
@@ -33,6 +33,21 @@ Use ranges or bands for age, household size, income and similar measures where p
 7. Reviewers and verifiers must have an approved recipient-device envelope before decrypting protected answers. Adding a reviewer after capture cannot silently grant access; an authorised device must perform a controlled re-wrap or an approved dual-custodian recovery procedure.
 8. Statistical calculators read only `aggregate_safe` coded responses. They never decrypt protected answers or accept caller-supplied aggregate JSON as authoritative.
 9. Small-cell suppression, complementary suppression and repeated-query differencing controls remain separate publication gates.
+
+## Current draft implementation status — 8 December 2026
+
+The feature branch now contains a first, disposable-tested implementation of the classification boundary:
+
+- New questions default to `protected_encrypted`; sensitive questions are forced to `sensitive_encrypted`; published classifications cannot be downgraded.
+- The general `research_save_response_batch` accepts only `aggregate_safe` questions. Database triggers reject plaintext response rows for protected or sensitive questions.
+- The new `research_save_encrypted_response` RPC accepts protected or sensitive questions, checks the authenticated enumerator, active assignment, interview consent snapshot, active route, revision and idempotency key, and writes ciphertext only to `research_sensitive_responses`.
+- Protected answers do not falsely require sensitive-data consent. Sensitive answers require separate purpose and scope confirmation. The legacy table name is retained for compatibility, but the table now holds ciphertext for both encrypted classifications.
+- The encrypted response RPC shares the interview response-batch revision/idempotency ledger. A protected ciphertext retry returns the original response and revision; stale revisions are rejected.
+- The restricted read RPC remains permission-gated and audited. It returns ciphertext, not plaintext.
+
+This is a storage-path foundation, not proof of end-to-end encryption. The server currently receives a client-supplied AES-256-GCM label, ciphertext bytes and a key-version string. It cannot prove that a trusted device encrypted the payload, verify an authenticated envelope's VDC/study/interview/question associated data, establish which devices can decrypt it, or confirm that a recipient key is current. The current ciphertext table is not yet an envelope/recipient-key table.
+
+The RPC, schema, classification patch and tests remain under `docs/sql-drafts/` and disposable CI. No Preview/Main migration has been applied and real research collection remains disabled.
 
 ## Device and key lifecycle consequences
 
