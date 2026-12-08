@@ -184,6 +184,17 @@ begin
 
   v_failed:=false;
   begin
+    update public.research_study_key_versions
+    set recovery_envelope=recovery_envelope || jsonb_build_object('tampered',true)
+    where id=v_key_two;
+  exception when others then
+    if sqlerrm='STUDY_KEY_VERSION_METADATA_IMMUTABLE' then v_failed:=true;
+    else raise; end if;
+  end;
+  if not v_failed then raise exception 'STUDY_KEY_RECOVERY_ENVELOPE_MUTATED'; end if;
+
+  v_failed:=false;
+  begin
     update public.research_study_key_envelopes
     set envelope=envelope || jsonb_build_object('tampered',true)
     where study_key_version_id=v_key_two;
