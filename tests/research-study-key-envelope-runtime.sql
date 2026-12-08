@@ -77,6 +77,15 @@ begin
   v_returned:=public.research_get_my_study_key_envelope(
     v_fixture.vdc_id,
     (select study_id from public.research_interviews where id=v_fixture.interview_id),
+    v_fixture.device_id,2
+  );
+  if v_returned->>'keyVersion'<>'2' then
+    raise exception 'ACTIVE_KEY_VERSION_TWO_NOT_RETRIEVED';
+  end if;
+
+  v_returned:=public.research_get_my_study_key_envelope(
+    v_fixture.vdc_id,
+    (select study_id from public.research_interviews where id=v_fixture.interview_id),
     v_fixture.device_id,1
   );
   if v_returned->>'keyVersion'<>'1' then
