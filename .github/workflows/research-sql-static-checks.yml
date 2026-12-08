@@ -216,6 +216,11 @@ jobs:
           supabase start --help > /tmp/research-supabase-start-help.txt
           supabase functions serve --help > /tmp/research-supabase-functions-serve-help.txt
           grep -q -- "--env-file" /tmp/research-supabase-functions-serve-help.txt
+      - name: Link the Research Edge Function into the isolated local Supabase project
+        run: |
+          mkdir -p tests/supabase-local/supabase
+          ln -sfn ../../../supabase/functions tests/supabase-local/supabase/functions
+          test -f tests/supabase-local/supabase/functions/research-device-sync/index.ts
       - name: Start the isolated local Supabase stack
         working-directory: tests/supabase-local
         run: |
