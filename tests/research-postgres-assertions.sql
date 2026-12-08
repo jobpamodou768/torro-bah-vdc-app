@@ -66,6 +66,12 @@ begin
       and has_function_privilege('anon',p.oid,'EXECUTE')) then
     raise exception 'Anonymous role can execute a research RPC or assignment helper';
   end if;
+  if has_function_privilege('anon','public.research_guard_published_version()','EXECUTE')
+     or has_function_privilege('authenticated','public.research_guard_published_version()','EXECUTE')
+     or has_function_privilege('anon','public.research_reject_event_mutation()','EXECUTE')
+     or has_function_privilege('authenticated','public.research_reject_event_mutation()','EXECUTE') then
+    raise exception 'API roles can directly execute trigger-only Research functions';
+  end if;
   if not exists (select 1 from public.permissions where permission_code='manage_research_devices') then
     raise exception 'Research device-management permission catalogue entry is missing';
   end if;
