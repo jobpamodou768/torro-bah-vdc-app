@@ -44,7 +44,7 @@ test("Research access is role and permission gated and project services are back
   assert.match(moduleJs, /tab\.hidden = !canView/);
   assert.match(moduleJs, /group\.hidden = !canView/);
   assert.match(moduleJs, /availablePages = new Set/);
-  assert.match(moduleJs, /granted\.has\("manage_research"\)/);
+  assert.match(moduleJs, /granted\.has\("create_research_projects"\)/);
   assert.match(moduleJs, /granted\.has\("collect_research"\)/);
   assert.match(moduleJs, /button\.hidden = !allowed/);
   assert.match(moduleJs, /studyWorkspace\.hidden = true/);
