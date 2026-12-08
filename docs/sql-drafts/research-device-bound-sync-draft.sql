@@ -75,28 +75,35 @@ create or replace function public.research_sync_actor_is_authorised(
  p_actor_user_id uuid, p_vdc_id uuid
 )
 returns boolean
-language sql stable security definer
+language plpgsql security definer
 set search_path = ''
 as $function$
- select exists (
-  select 1
-  from public.user_accounts ua
-  join public.members m on m.id=ua.member_id
-  join public.member_role_assignments mra
-   on mra.member_id=m.id and mra.vdc_id=m.vdc_id
-  join public.roles r on r.id=mra.role_id and r.is_active
-  join public.role_permissions rp on rp.role_id=r.id
-  join public.permissions p on p.id=rp.permission_id
-  where ua.id=p_actor_user_id
-   and ua.account_status='active'
-   and m.user_id=ua.id
-   and m.vdc_id=p_vdc_id
-   and m.status='approved'
-   and mra.is_active
-   and (mra.start_date is null or mra.start_date<=current_date)
-   and (mra.end_date is null or mra.end_date>=current_date)
-   and p.permission_code='collect_research'
- )
+declare
+ v_authorised boolean;
+begin
+ -- Row locks keep account, membership, role assignment and permission grants
+ -- from being revoked between this check and the response transaction commit.
+ select true into v_authorised
+ from public.user_accounts ua
+ join public.members m on m.id=ua.member_id
+ join public.member_role_assignments mra
+  on mra.member_id=m.id and mra.vdc_id=m.vdc_id
+ join public.roles r on r.id=mra.role_id
+ join public.role_permissions rp on rp.role_id=r.id
+ join public.permissions p on p.id=rp.permission_id
+ where ua.id=p_actor_user_id
+  and ua.account_status='active'
+  and m.user_id=ua.id
+  and m.vdc_id=p_vdc_id
+  and m.status='approved'
+  and mra.is_active
+  and r.is_active
+  and (mra.start_date is null or mra.start_date<=current_date)
+  and (mra.end_date is null or mra.end_date>=current_date)
+  and p.permission_code='collect_research'
+ for share of ua,m,mra,r,rp,p;
+ return coalesce(v_authorised,false);
+end;
 $function$;
 
 revoke all on function public.research_sync_actor_is_authorised(uuid,uuid)
@@ -158,16 +165,16 @@ begin
   raise exception using errcode='42501',message='ASSIGNED_EDITABLE_INTERVIEW_REQUIRED';
  end if;
 
- if not exists (
-  select 1
-  from public.research_assignments a
-  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
-  where a.id=v_interview.assignment_id and a.vdc_id=p_vdc_id
-   and a.study_id=v_interview.study_id and a.assigned_to=p_actor_user_id
-   and a.status='active' and st.status='active'
-   and (a.starts_at is null or a.starts_at<=now())
-   and (a.ends_at is null or a.ends_at>=now())
- ) then
+ perform 1
+ from public.research_assignments a
+ join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+ where a.id=v_interview.assignment_id and a.vdc_id=p_vdc_id
+  and a.study_id=v_interview.study_id and a.assigned_to=p_actor_user_id
+  and a.status='active' and st.status='active'
+  and (a.starts_at is null or a.starts_at<=now())
+  and (a.ends_at is null or a.ends_at>=now())
+ for share of a,st;
+ if not found then
   raise exception using errcode='42501',message='ACTIVE_ASSIGNMENT_REQUIRED';
  end if;
 
@@ -308,15 +315,16 @@ begin
  if v_interview.revision_number<>v_challenge.expected_revision then
   raise exception using errcode='40001',message='REVISION_CONFLICT';
  end if;
- if not exists (
-  select 1 from public.research_assignments a
-  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
-  where a.id=v_challenge.assignment_id and a.vdc_id=v_challenge.vdc_id
-   and a.study_id=v_interview.study_id and a.assigned_to=p_actor_user_id
-   and a.status='active' and st.status='active'
-   and (a.starts_at is null or a.starts_at<=now())
-   and (a.ends_at is null or a.ends_at>=now())
- ) then
+ perform 1
+ from public.research_assignments a
+ join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+ where a.id=v_challenge.assignment_id and a.vdc_id=v_challenge.vdc_id
+  and a.study_id=v_interview.study_id and a.assigned_to=p_actor_user_id
+  and a.status='active' and st.status='active'
+  and (a.starts_at is null or a.starts_at<=now())
+  and (a.ends_at is null or a.ends_at>=now())
+ for share of a,st;
+ if not found then
   raise exception using errcode='42501',message='ACTIVE_ASSIGNMENT_REQUIRED';
  end if;
 
