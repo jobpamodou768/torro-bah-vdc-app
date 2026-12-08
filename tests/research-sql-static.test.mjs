@@ -454,3 +454,30 @@ test("encrypted response submission requires a live device owned by the authenti
   assert.match(sql, /create or replace function public\.research_read_sensitive_response_from_device/);
   assert.match(sql, /grant execute on function public\.research_read_sensitive_response_from_device\([^;]+ to authenticated/);
 });
+
+
+test("all protected-data device wrappers lock device and membership state before delegation", () => {
+  const sql = compact(deviceBoundResponse);
+  const wrappers = [
+    "research_save_encrypted_response_from_device",
+    "research_save_sensitive_response_from_device",
+    "research_create_private_respondent_from_device",
+    "research_read_private_respondent_from_device",
+    "research_read_sensitive_response_from_device"
+  ];
+  for (const name of wrappers) {
+    const start = sql.indexOf("create or replace function public." + name);
+    const end = sql.indexOf("$function$;", start);
+    assert.notEqual(start, -1, "missing wrapper " + name);
+    assert.notEqual(end, -1, "missing body terminator for " + name);
+    const body = sql.slice(start, end);
+    assert.match(body, /security definer/);
+    assert.match(body, /set search_path = ''/);
+    assert.match(body, /d\.status='active'/);
+    assert.match(body, /d\.user_id=v_actor/);
+    assert.match(body, /d\.vdc_id=/);
+    assert.match(body, /ua\.account_status='active'/);
+    assert.match(body, /m\.status='approved'/);
+    assert.match(body, /for share of d, ua, m/);
+  }
+});
