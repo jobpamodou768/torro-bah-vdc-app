@@ -114,6 +114,7 @@
         <summary><span class="nav-group-icon">G</span><span><strong>Finance & accountability</strong><small>Payments and officer reports</small></span><span class="nav-chevron">⌄</span></summary>
         <div class="nav-group-links">
           <button class="tab" data-tab="finance" id="financeTab" hidden>Finance</button>
+          <button class="tab" data-tab="research" id="researchTab" hidden>Research &amp; Statistics</button>
           <button class="tab" data-tab="reports" id="reportsTab" hidden>Officer reports</button>
         </div>
       </details>
@@ -689,6 +690,90 @@
         </form>
         <h4>Recorded approval limits</h4>
         <div id="approvalLimitsList" class="records-list"></div>
+      </section>
+    </section>
+
+    <section id="research" class="panel">
+      <div class="panel-heading">
+        <div><p class="eyebrow">COMMUNITY INTELLIGENCE</p><h2>Research &amp; Statistics</h2><p class="hint">Structured village research, questionnaires, field assignments and evidence for the Master Development Record.</p></div>
+      </div>
+      <p id="researchMessage" class="status-message" role="status">Checking Research permissions...</p>
+      <nav id="researchSubnav" class="module-subnav" aria-label="Research sections">
+        <button type="button" class="module-subtab active" data-research-page="overview" aria-selected="true">Overview</button>
+        <button type="button" class="module-subtab" data-research-page="studies" aria-selected="false">Studies</button>
+        <button type="button" class="module-subtab" data-research-page="questionnaires" aria-selected="false">Questionnaires</button>
+        <button type="button" class="module-subtab" data-research-page="assignments" aria-selected="false">Assignments</button>
+      </nav>
+
+      <section id="researchOverviewPage" class="module-page">
+        <div class="summary-grid">
+          <article class="summary-card"><span>Studies visible to your role</span><strong id="researchStudyCount">—</strong></article>
+          <article class="summary-card"><span>Your active assignments</span><strong id="researchAssignmentCount">—</strong></article>
+          <article class="summary-card"><span>Interviews visible to your role</span><strong id="researchInterviewCount">—</strong></article>
+        </div>
+        <div class="info-card">
+          <h3>Research safeguards</h3>
+          <ul>
+            <li>Only approved VDC permissions determine which records and actions are available.</li>
+            <li>Private respondent identity and sensitive answers are accessed through device-bound, encrypted routes.</li>
+            <li>Community identity or religious-affiliation questions remain disabled until a specific VDC-approved protocol and consent process exist.</li>
+            <li>Research findings must pass review and disclosure checks before they enter the Master Development Record.</li>
+          </ul>
+        </div>
+        <p id="researchAccessNotice" class="hint"></p>
+      </section>
+
+      <section id="researchStudiesPage" class="module-page" hidden>
+        <div id="researchCreateStudySection" class="info-card" hidden>
+          <h3>Create a research study</h3>
+          <form id="researchCreateStudyForm" class="record-form">
+            <div class="field"><label for="researchStudyCode">Study code *</label><input id="researchStudyCode" maxlength="40" required placeholder="WATER-ACCESS-2027"></div>
+            <div class="field"><label for="researchStudyTitle">Study title *</label><input id="researchStudyTitle" maxlength="160" required></div>
+            <div class="field full"><label for="researchStudyPurpose">Purpose and research questions *</label><textarea id="researchStudyPurpose" rows="3" minlength="10" maxlength="4000" required></textarea></div>
+            <div class="field full"><label for="researchStudyMethodology">Methodology (optional)</label><textarea id="researchStudyMethodology" rows="2" maxlength="4000" placeholder="Sampling approach, data collection method and safeguards"></textarea></div>
+            <div class="field"><label for="researchStudyStart">Planned start date</label><input id="researchStudyStart" type="date"></div>
+            <div class="field"><label for="researchStudyEnd">Planned end date</label><input id="researchStudyEnd" type="date"></div>
+            <p id="researchStudyFormMessage" class="hint" role="status"></p>
+            <div class="form-actions"><button type="submit" class="primary">Save study draft</button></div>
+          </form>
+        </div>
+        <div class="info-card">
+          <h3>Study register</h3>
+          <div id="researchStudiesList" class="record-list"><p class="hint">Loading studies...</p></div>
+        </div>
+      </section>
+
+      <section id="researchQuestionnairesPage" class="module-page" hidden>
+        <div id="researchCreateQuestionnaireSection" class="info-card" hidden>
+          <h3>Create a questionnaire from the approved catalogue</h3>
+          <p class="hint">The catalogue contains 20 community research templates, including adaptive occupation questions. Templates are saved as drafts; publishing and attaching them to an approved study are separate actions.</p>
+          <form id="researchCreateQuestionnaireForm" class="record-form">
+            <div class="field full"><label for="researchQuestionnaireTemplate">Questionnaire template *</label><select id="researchQuestionnaireTemplate" required><option value="">Choose a template</option></select></div>
+            <div class="field full"><label for="researchQuestionnaireConsent">Participant consent wording *</label><textarea id="researchQuestionnaireConsent" rows="4" minlength="20" maxlength="8000" required></textarea></div>
+            <div class="field full"><p id="researchTemplateSafeguard" class="hint" role="status"></p></div>
+            <p id="researchQuestionnaireFormMessage" class="hint" role="status"></p>
+            <div class="form-actions"><button type="submit" class="primary">Create questionnaire draft</button></div>
+          </form>
+        </div>
+        <div class="info-card">
+          <h3>Questionnaire catalogue and register</h3>
+          <div id="researchQuestionnaireCatalogue" class="record-list"><p class="hint">Loading questionnaire catalogue...</p></div>
+          <div id="researchQuestionnairesList" class="record-list"></div>
+        </div>
+        <div id="researchAttachInstrumentSection" class="info-card" hidden>
+          <h3>Attach a published questionnaire to a study</h3>
+          <form id="researchAttachInstrumentForm" class="record-form">
+            <div class="field"><label for="researchAttachStudy">Study *</label><select id="researchAttachStudy" required></select></div>
+            <div class="field"><label for="researchAttachVersion">Published questionnaire version *</label><select id="researchAttachVersion" required></select></div>
+            <div class="field full"><label><input id="researchAttachRequired" type="checkbox" checked> Required instrument for this study</label></div>
+            <p id="researchAttachMessage" class="hint" role="status"></p>
+            <div class="form-actions"><button type="submit" class="primary">Attach instrument</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="researchAssignmentsPage" class="module-page" hidden>
+        <div class="info-card"><h3>Research assignments</h3><p class="hint">Managers can see the VDC assignment register. Field officers see only assignments permitted for their own account.</p><div id="researchAssignmentsList" class="record-list"><p class="hint">Loading assignments...</p></div></div>
       </section>
     </section>
 
