@@ -38,6 +38,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Install pinned IndexedDB test fixture
+        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4
       - name: Run all research contract and SQL static tests
         run: node --test tests/research-*.test.mjs
 
