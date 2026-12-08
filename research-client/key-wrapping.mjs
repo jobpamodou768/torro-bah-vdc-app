@@ -3,6 +3,7 @@ import { fingerprintP256PublicKey } from "../supabase/functions/_shared/device-p
 const encoder = new TextEncoder();
 const ALGORITHM = "ECDH-P256-HKDF-SHA256-AES-KW-256";
 const KEY_ALGORITHM = "AES-GCM-256";
+const RECOVERY_ALGORITHM = "AES-KW-256-RECOVERY-CODE-V1";
 
 function toBase64Url(bytes) {
   let binary = "";
@@ -116,7 +117,26 @@ export async function createResearchStudyKeyDistribution({ vdcId, studyId, keyVe
     const envelopes = await Promise.all(recipients.map(recipient => wrapStudyKeyForDevice(
       extractableStudyKey, { ...recipient, vdcId, studyId, keyVersion }
     )));
-    return { dataKey, envelopes };
+    const recoveryBytes = crypto.getRandomValues(new Uint8Array(32));
+    try {
+      const recoveryWrappingKey = await crypto.subtle.importKey(
+        "raw", recoveryBytes, "AES-KW", false, ["wrapKey"]
+      );
+      const wrappedRecoveryKey = await crypto.subtle.wrapKey(
+        "raw", extractableStudyKey, recoveryWrappingKey, "AES-KW"
+      );
+      const recoveryEnvelope = {
+        algorithm: RECOVERY_ALGORITHM,
+        keyAlgorithm: KEY_ALGORITHM,
+        vdcId,
+        studyId,
+        keyVersion,
+        wrappedStudyKey: toBase64Url(new Uint8Array(wrappedRecoveryKey))
+      };
+      return { dataKey, envelopes, recoveryCode: toBase64Url(recoveryBytes), recoveryEnvelope };
+    } finally {
+      recoveryBytes.fill(0);
+    }
   } finally {
     rawKey.fill(0);
   }
@@ -159,4 +179,55 @@ export async function unwrapResearchStudyKey(envelope, devicePrivateKey, expecte
     "raw", wrappedKey, wrappingKey, "AES-KW",
     { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
   );
+}
+
+
+export async function recoverResearchStudyKeyForDevice(
+  recoveryEnvelope, recoveryCode, recipient, expectedContext
+) {
+  const context = {
+    vdcId: expectedContext?.vdcId,
+    studyId: expectedContext?.studyId,
+    keyVersion: expectedContext?.keyVersion
+  };
+  if (!context.vdcId || !context.studyId
+    || !Number.isInteger(context.keyVersion) || context.keyVersion < 1) {
+    throw new TypeError("INVALID_STUDY_KEY_RECOVERY_CONTEXT");
+  }
+  if (!recoveryEnvelope || recoveryEnvelope.algorithm !== RECOVERY_ALGORITHM
+    || recoveryEnvelope.keyAlgorithm !== KEY_ALGORITHM
+    || recoveryEnvelope.vdcId !== context.vdcId
+    || recoveryEnvelope.studyId !== context.studyId
+    || recoveryEnvelope.keyVersion !== context.keyVersion) {
+    throw new TypeError("STUDY_KEY_RECOVERY_CONTEXT_MISMATCH");
+  }
+  const recoveryBytes = fromBase64Url(recoveryCode);
+  if (recoveryBytes.byteLength !== 32) {
+    recoveryBytes.fill(0);
+    throw new TypeError("INVALID_STUDY_KEY_RECOVERY_CODE");
+  }
+  try {
+    const recoveryWrappingKey = await crypto.subtle.importKey(
+      "raw", recoveryBytes, "AES-KW", false, ["unwrapKey"]
+    );
+    const wrappedKey = fromBase64Url(recoveryEnvelope.wrappedStudyKey);
+    const algorithm = { name: "AES-GCM", length: 256 };
+    const dataKey = await crypto.subtle.unwrapKey(
+      "raw", wrappedKey, recoveryWrappingKey, "AES-KW",
+      algorithm, false, ["encrypt", "decrypt"]
+    );
+    const temporaryExtractableKey = await crypto.subtle.unwrapKey(
+      "raw", wrappedKey, recoveryWrappingKey, "AES-KW",
+      algorithm, true, ["encrypt", "decrypt"]
+    );
+    const envelope = await wrapStudyKeyForDevice(temporaryExtractableKey, {
+      ...recipient,
+      vdcId: context.vdcId,
+      studyId: context.studyId,
+      keyVersion: context.keyVersion
+    });
+    return { dataKey, envelope };
+  } finally {
+    recoveryBytes.fill(0);
+  }
 }
