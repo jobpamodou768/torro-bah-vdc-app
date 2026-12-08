@@ -1,8 +1,13 @@
-const question = (code, text, responseType, options = {}) => ({
-  code, text, responseType, required: false, sensitive: false,
-  sensitivityReason: null, allowPreferNotToAnswer: true,
-  options: [], rules: [], ...options
-});
+const question = (code, text, responseType, options = {}) => {
+  const sensitive = options.sensitive === true;
+  return {
+    code, text, responseType, required: false, sensitive,
+    sensitivityReason: options.sensitivityReason ?? null,
+    allowPreferNotToAnswer: true,
+    storageClassification: options.storageClassification ?? (sensitive ? "sensitive_encrypted" : "protected_encrypted"),
+    options: [], rules: [], ...options
+  };
+};
 
 const questionnaire = (code, title, purpose, questions, options = {}) => ({
   code, title, category: "community", purpose,
