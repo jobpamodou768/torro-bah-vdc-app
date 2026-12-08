@@ -203,6 +203,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Install IndexedDB test fixture for browser offline queue
+        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v3
         with:
