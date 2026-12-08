@@ -54,7 +54,7 @@ jobs:
       - name: Run all research contract and SQL static tests
         run: node --test tests/research-*.test.mjs
       - name: Syntax-check the Research device sync Edge Function
-        run: ./node_modules/.bin/esbuild supabase/functions/research-device-sync/index.ts --format=esm --platform=neutral --external:npm:* --outfile=/tmp/research-device-sync-check.mjs
+        run: ./node_modules/.bin/esbuild supabase/functions/research-device-sync/index.ts --bundle --format=esm --platform=neutral --external:npm:* --outfile=/tmp/research-device-sync-check.mjs
 
   postgres-runtime-checks:
     runs-on: ubuntu-latest
