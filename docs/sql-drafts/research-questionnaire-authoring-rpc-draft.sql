@@ -142,8 +142,10 @@ begin
  if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
- if jsonb_typeof(p_questions) is distinct from 'array'
-  or jsonb_array_length(p_questions) not between 1 and 500 then
+ if jsonb_typeof(p_questions) is distinct from 'array' then
+  raise exception using errcode='22023',message='QUESTIONNAIRE_QUESTION_ARRAY_INVALID';
+ end if;
+ if jsonb_array_length(p_questions) not between 1 and 500 then
   raise exception using errcode='22023',message='QUESTIONNAIRE_QUESTION_ARRAY_INVALID';
  end if;
 
@@ -194,6 +196,7 @@ begin
 
   if v_code is null or v_code !~ '^[A-Z][A-Z0-9_]{1,63}$'
    or v_question_text is null or length(btrim(v_question_text)) not between 3 and 2000
+   or v_response_type is null
    or v_response_type not in ('short_text','long_text','integer','decimal','date','boolean','single_choice','multiple_choice','location','none')
    or v_storage_classification not in ('protected_encrypted','sensitive_encrypted','aggregate_safe')
    or jsonb_typeof(v_validation_rules) is distinct from 'object'
