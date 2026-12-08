@@ -339,6 +339,10 @@ begin
  if jsonb_array_length(v_payload)=0 then
   raise exception using errcode='22023',message='SYNC_RESPONSES_MUST_BE_NONEMPTY_ARRAY';
  end if;
+ -- Bound database work independently of the HTTP byte-size limit.
+ if jsonb_array_length(v_payload)>500 then
+  raise exception using errcode='22023',message='SYNC_RESPONSE_COUNT_EXCEEDED';
+ end if;
 
  select d.* into v_device
  from public.research_device_registrations d
@@ -395,6 +399,19 @@ begin
  loop
   if jsonb_typeof(v_item) is distinct from 'object' then
    raise exception using errcode='22023',message='EACH_RESPONSE_MUST_BE_OBJECT';
+  end if;
+  -- Reject undeclared fields and non-string protocol identifiers/statuses.
+  -- The client cannot smuggle actor, tenant, device, or workflow metadata into
+  -- answer rows; those values come only from locked server-side records.
+  if exists (
+   select 1 from jsonb_object_keys(v_item) as supplied(key)
+   where supplied.key not in ('question_id','answer_status','answer_value')
+  ) or not (v_item ? 'question_id') then
+   raise exception using errcode='22023',message='UNEXPECTED_RESPONSE_FIELDS';
+  end if;
+  if jsonb_typeof(v_item->'question_id') is distinct from 'string'
+   or (v_item ? 'answer_status' and jsonb_typeof(v_item->'answer_status') is distinct from 'string') then
+   raise exception using errcode='22023',message='INVALID_RESPONSE_FIELD_TYPE';
   end if;
   begin
    v_question_id:=(v_item->>'question_id')::uuid;
