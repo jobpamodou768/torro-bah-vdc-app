@@ -33,7 +33,8 @@ const expectedTables = [
 const internalHelpers = new Set([
   "research_rule_matches", "research_question_is_visible",
   "research_question_is_required_visible", "research_validate_response_value",
-  "research_complete_device_proof", "research_fail_device_proof"
+  "research_complete_device_proof", "research_fail_device_proof",
+  "research_device_auth_session_active"
 ]);
 
 function declarations(sql, pattern) {
@@ -155,6 +156,15 @@ test("only intended public RPCs are executable by authenticated; helper RPCs sta
   }
   assert.equal(granted.size, names.length - internalHelpers.size,
     "unexpected authenticated RPC grant or duplicate function name");
+});
+
+test("device proof verifier requires an active Supabase Auth session", () => {
+  const sql = compact(rpc);
+  assert.match(sql, /create or replace function public\\.research_device_auth_session_active/);
+  assert.match(sql, /from auth\\.sessions s where s\\.id=p_session_id and s\\.user_id=p_user_id/);
+  assert.match(sql, /current_setting\\('request\\.jwt\\.claim\\.role',true\\).*service_role/);
+  assert.match(sql, /revoke execute on function public\\.research_device_auth_session_active\\(uuid,uuid\\) from public,anon,authenticated/);
+  assert.match(sql, /grant execute on function public\\.research_device_auth_session_active\\(uuid,uuid\\) to service_role/);
 });
 
 test("question storage classification defaults to protected and guards plaintext/ciphertext writes", () => {
