@@ -608,6 +608,8 @@ begin
 end;
 $function$;
 
+revoke all on function public.research_guard_published_version() from public, anon, authenticated;
+
 drop trigger if exists research_versions_immutable on public.research_questionnaire_versions;
 create trigger research_versions_immutable
  before insert or update or delete on public.research_questionnaire_versions
@@ -637,6 +639,8 @@ begin
  raise exception using errcode='55000', message='RESEARCH_EVENT_LOG_IS_APPEND_ONLY';
 end;
 $function$;
+
+revoke all on function public.research_reject_event_mutation() from public, anon, authenticated;
 
 drop trigger if exists research_review_events_append_only on public.research_review_events;
 create trigger research_review_events_append_only
