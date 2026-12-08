@@ -348,5 +348,25 @@
     else status("No research project permission is assigned to this account.", "warning");
   }
 
+
+  // Resilient main-navigation fallback: the Research tab can become visible
+  // after sign-in, so handle its click at document level as well as through
+  // the shared navigation listener. This only changes the visible panel.
+  document.addEventListener("click", event => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest("#researchTab");
+    if (!button || button.hidden) return;
+    event.preventDefault();
+    document.querySelectorAll(".tab").forEach(item => {
+      item.classList.toggle("active", item.dataset.tab === "research");
+    });
+    document.querySelectorAll(".panel").forEach(item => {
+      item.classList.toggle("active", item.id === "research");
+    });
+    const panel = document.getElementById("research");
+    if (panel) requestAnimationFrame(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, true);
+
   window.initializeResearchModule = initializeResearchModule;
 })();
