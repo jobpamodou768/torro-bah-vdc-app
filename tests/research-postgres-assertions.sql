@@ -1619,7 +1619,7 @@ begin
  update public.research_aggregate_snapshots
  set aggregate_data=jsonb_set(
   v_original,'{questions,0,results,0}',
-  (v_original->'questions'->3->'results'->0)
+  (v_original->'questions'->0->'results'->0)
     || jsonb_build_object('private_notes','must-not-publish'),true
  )
  where id=v_snapshot_id;
@@ -1634,7 +1634,7 @@ begin
  update public.research_aggregate_snapshots
  set aggregate_data=jsonb_set(
   v_original,'{questions,2,results}',
-  (v_original->'questions'->0->'results')
+  (v_original->'questions'->2->'results')
     || jsonb_build_object('private_notes','must-not-publish'),true
  )
  where id=v_snapshot_id;
@@ -1696,13 +1696,13 @@ begin
  update public.research_aggregate_snapshots
  set aggregate_data=jsonb_set(
   jsonb_set(
-   jsonb_set(v_original,'{questions,5,valid_n}','10'::jsonb,false),
-   '{questions,5,results,yes_count}','5'::jsonb,false
+   jsonb_set(v_original,'{questions,2,valid_n}','10'::jsonb,false),
+   '{questions,2,results,yes_count}','5'::jsonb,false
   ),
-  '{questions,5,results,no_count}','-1'::jsonb,false
+  '{questions,2,results,no_count}','-1'::jsonb,false
  )
  where id=v_snapshot_id;
- if (select aggregate_data #>> '{questions,5,results,no_count}'
+ if (select aggregate_data #>> '{questions,2,results,no_count}'
      from public.research_aggregate_snapshots where id=v_snapshot_id) is distinct from '-1' then
   raise exception 'Boolean no_count regression fixture did not modify the intended result';
  end if;
@@ -1711,7 +1711,7 @@ begin
  where issue_code='RESULT_COUNT_OUT_OF_RANGE';
  if v_issue_count=0 then
   raise exception 'Publication validator accepted a negative boolean no_count; question: %, issues: %',
-   (select aggregate_data #> '{questions,5}'
+   (select aggregate_data #> '{questions,2}'
     from public.research_aggregate_snapshots where id=v_snapshot_id),
    (select coalesce(jsonb_agg(jsonb_build_object('code',issue_code,'detail',detail)),'[]'::jsonb)
     from public.research_validate_aggregate_snapshot(v_snapshot_id));
