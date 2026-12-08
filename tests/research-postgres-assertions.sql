@@ -32,15 +32,15 @@ begin
   if v_count <> 38 then raise exception 'Expected 38 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 75 then raise exception 'Expected 68 research functions including encrypted-response RPC and aggregate/statistics helpers, found %', v_count; end if;
+  if v_count <> 76 then raise exception 'Expected 76 Research functions including the Auth session guard, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 75 then raise exception 'Expected empty search_path on all 75 research functions, found %', v_count; end if;
+  if v_count <> 76 then raise exception 'Expected empty search_path on all 76 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 68 then raise exception 'Expected 68 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 69 then raise exception 'Expected 69 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind='r'
@@ -84,6 +84,11 @@ begin
   if not has_function_privilege('service_role','public.research_complete_device_proof(uuid,uuid)','EXECUTE')
      or not has_function_privilege('service_role','public.research_fail_device_proof(uuid,uuid)','EXECUTE') then
     raise exception 'Trusted service role is missing device proof RPC execution';
+  end if;
+  if has_function_privilege('anon','public.research_device_auth_session_active(uuid,uuid)','EXECUTE')
+     or has_function_privilege('authenticated','public.research_device_auth_session_active(uuid,uuid)','EXECUTE')
+     or not has_function_privilege('service_role','public.research_device_auth_session_active(uuid,uuid)','EXECUTE') then
+    raise exception 'Auth session revocation guard must be service-role-only';
   end if;
   if has_table_privilege('authenticated','public.research_device_enrolment_challenges','SELECT')
      or has_table_privilege('authenticated','public.research_device_enrolment_challenges','INSERT')
