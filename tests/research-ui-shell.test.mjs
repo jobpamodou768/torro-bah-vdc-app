@@ -34,6 +34,10 @@ test("Research access is role and permission gated and database readiness is che
   assert.match(moduleJs,/typeof supabaseClient === "undefined"/);
   assert.match(moduleJs,/tab\.hidden = !canView/);
   assert.match(moduleJs,/group\.hidden = !canView/);
+  assert.match(moduleJs,/availablePages = new Set/);
+  assert.match(moduleJs,/granted\.has\("manage_research"\)/);
+  assert.match(moduleJs,/granted\.has\("collect_research"\)/);
+  assert.match(moduleJs,/button\.hidden = !allowed/);
 });
 
 test("Research module initializes only after the authenticated VDC context is loaded",()=>{
