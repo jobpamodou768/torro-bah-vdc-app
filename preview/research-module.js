@@ -27,7 +27,7 @@ async function researchContext() {
 
 async function loadResearchCatalogue() {
   if (!researchCatalogueModule) {
-    researchCatalogueModule = await import("../research-client/questionnaire-catalogue.mjs");
+    researchCatalogueModule = await import("./research-questionnaire-catalogue.mjs");
   }
   return researchCatalogueModule;
 }
