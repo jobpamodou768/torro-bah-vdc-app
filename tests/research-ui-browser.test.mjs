@@ -1,0 +1,99 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const previewRoot = fileURLToPath(new URL("../preview/",import.meta.url));
+const mime = {
+  ".html":"text/html; charset=utf-8",
+  ".js":"text/javascript; charset=utf-8",
+  ".css":"text/css; charset=utf-8",
+  ".svg":"image/svg+xml",
+  ".webmanifest":"application/manifest+json"
+};
+const supabaseStub = `
+window.supabase = {
+  createClient: () => ({
+    auth: {
+      getSession: async () => ({data:{session:null},error:null}),
+      onAuthStateChange: () => ({data:{subscription:{unsubscribe(){}}}}),
+      signOut: async () => ({error:null})
+    },
+    rpc: async () => ({data:[],error:null}),
+    from: () => ({
+      select(){return this;},
+      eq(){return this;},
+      limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
+    })
+  })
+};
+`;
+
+test("Research module renders, checks access and hides management pages from enumerators in Chromium",{
+  timeout:60000
+},async()=>{
+  const server=createServer(async(req,res)=>{
+    try{
+      const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname);
+      const relative=pathname==="/"?"index.html":pathname.replace(/^\/+/, "");
+      const target=resolve(previewRoot,relative);
+      if(target!==previewRoot&&!target.startsWith(previewRoot+sep)){
+        res.writeHead(403);res.end("Forbidden");return;
+      }
+      const body=await readFile(target);
+      res.writeHead(200,{"Content-Type":mime[extname(target)]||"application/octet-stream"});
+      res.end(body);
+    }catch{
+      res.writeHead(404);res.end("Not found");
+    }
+  });
+  await new Promise(resolveListen=>server.listen(4173,"127.0.0.1",resolveListen));
+  let browser;
+  const pageErrors=[];
+  try{
+    browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+    const page=await browser.newPage();
+    page.on("pageerror",error=>pageErrors.push(error.message));
+    await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",route=>
+      route.fulfill({status:200,contentType:"application/javascript",body:supabaseStub})
+    );
+    await page.addInitScript(()=>{
+      Object.defineProperty(navigator,"serviceWorker",{
+        configurable:true,value:{register:async()=>({})}
+      });
+    });
+    await page.goto("http://127.0.0.1:4173/index.html",{waitUntil:"domcontentloaded"});
+    await page.waitForSelector("#loginScreen");
+    assert.equal(await page.locator("#researchTab").isHidden(),true);
+
+    await page.evaluate(async()=>{
+      currentUser={id:"synthetic-secretary"};
+      currentVdcId="synthetic-vdc";
+      currentRoleCodes=new Set(["secretary_general"]);
+      await window.initializeResearchModule();
+    });
+    assert.equal(await page.locator("#researchTab").isHidden(),false);
+    assert.match(await page.locator("#researchModuleStatus").innerText(),/not installed|not accessible/i);
+    await page.locator("#researchTab").evaluate(el=>{el.closest("details").open=true;});
+    await page.locator("#researchTab").click();
+    assert.equal(await page.locator("#research").evaluate(el=>el.classList.contains("active")),true);
+    assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
+    assert.equal(await page.locator("#research form, #research input, #research textarea, #research select").count(),0);
+
+    await page.evaluate(async()=>{
+      currentRoleCodes=new Set(["research_enumerator"]);
+      await window.initializeResearchModule();
+    });
+    assert.equal(await page.locator('[data-research-page="fieldwork"]').isVisible(),true);
+    assert.equal(await page.locator('[data-research-page="offline"]').isVisible(),true);
+    assert.equal(await page.locator('[data-research-page="devices"]').isHidden(),true);
+    assert.equal(await page.locator('[data-research-page="reports"]').isHidden(),true);
+    assert.deepEqual(pageErrors,[]);
+  }finally{
+    if(browser)await browser.close();
+    await new Promise(resolveClose=>server.close(resolveClose));
+  }
+});
