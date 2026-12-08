@@ -403,6 +403,15 @@ test("local GoTrue issues real Auth users and JWTs", async () => {
 
 
 test("device enrolment, ECDSA proof, independent approval and revocation run end-to-end through local Supabase", async () => {
+  const unauthenticated = await fetch(`${apiUrl}/functions/v1/research-device-proof`, {
+    method: "POST",
+    headers: { apikey: anonKey, "Content-Type": "application/json" },
+    body: JSON.stringify({})
+  });
+  assert.equal(unauthenticated.status, 401);
+  assert.deepEqual(await unauthenticated.json(), { error: "AUTH_REQUIRED" },
+    "the Edge Function itself must reject missing bearer authentication");
+
   const encryptionPair = await createDeviceKeyPair();
   const proofPair = await createDeviceProofKeyPair();
   const encryptionFingerprint = await deviceKeyFingerprint(encryptionPair.publicKeyJwk);
