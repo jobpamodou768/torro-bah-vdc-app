@@ -13,7 +13,7 @@ The current device-proof Edge Function now:
 3. Calls the service-role-only `research_device_auth_session_active(session_id,user_id)` RPC.
 4. Fails closed if the session check errors, the claim is missing, or the matching `auth.sessions` row no longer exists.
 
-The SQL function has an empty search path and EXECUTE is revoked from PUBLIC, anon and authenticated; only service_role may call it. The PostgreSQL compatibility harness tests active and deleted session rows and verifies that API roles cannot execute the helper.
+The SQL function has an empty search path and EXECUTE is revoked from PUBLIC, anon and authenticated; only service_role may call it. The PostgreSQL compatibility harness and local Supabase Auth/PostgREST integration test active and deleted session rows, verify the service-role API result, and confirm that a revoked session cannot continue device proof. Clean-main run #1226 passed all three SQL/security jobs; Edge proof Deno run #68 also passed.
 
 This closes the logout/revocation gap for the device-proof endpoint. It is **not yet a complete device-to-session binding for every Research API**. Existing Research RPCs and RLS policies still need a common active-device-session guard before the app can rely on device revocation as a platform-wide access control.
 
