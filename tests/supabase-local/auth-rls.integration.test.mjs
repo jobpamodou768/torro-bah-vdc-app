@@ -1480,7 +1480,7 @@ test("correct VDC paired with a foreign source or observation UUID is denied wit
     select
       (select status from public.research_external_sources
        where id='9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b') || '|' ||
-      (select status from public.research_external_observations
+      (select workflow_status from public.research_external_observations
        where id='8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b') || '|' ||
       (select count(*)::text from public.research_external_statistics_events
        where vdc_id='${vdcB}')
@@ -1524,7 +1524,7 @@ test("correct VDC paired with a foreign source or observation UUID is denied wit
     select
       (select status from public.research_external_sources
        where id='9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b') || '|' ||
-      (select status from public.research_external_observations
+      (select workflow_status from public.research_external_observations
        where id='8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b') || '|' ||
       (select count(*)::text from public.research_external_statistics_events
        where vdc_id='${vdcB}')
