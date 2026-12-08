@@ -1734,6 +1734,48 @@ test("authenticated clients cannot read device challenges, write device records 
   }
 });
 
+test("VDC B actor cannot revoke a VDC A device by substituting its registration UUID", async () => {
+  const deviceId = "abababab-abab-4bab-8bab-abababababab";
+  querySql(`
+    insert into public.research_device_registrations(
+      id,vdc_id,user_id,device_label,platform,key_algorithm,public_key_jwk,
+      public_key_fingerprint,proof_algorithm,proof_signing_public_key_jwk,
+      proof_signing_fingerprint,assurance_level,status,proof_verified_at,
+      approved_by,approved_at,approval_reason
+    ) values (
+      '${deviceId}','${vdcA}','${userA.id}','Synthetic VDC A device','pwa',
+      'ECDH-P256','{"kty":"EC","crv":"P-256","x":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","y":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"}'::jsonb,
+      repeat('a',64),'ECDSA-P256-SHA256',
+      '{"kty":"EC","crv":"P-256","x":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC","y":"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"}'::jsonb,
+      repeat('b',64),'browser_non_hardware','active',now(),
+      '${userA.id}',now(),'Synthetic fixture approval'
+    )
+  `);
+  const before = querySql(`
+    select status || ':' || (
+      select count(*) from public.research_device_events
+      where device_registration_id='${deviceId}'::uuid
+    )
+    from public.research_device_registrations where id='${deviceId}'::uuid
+  `);
+  const denied = await rest("rpc/research_revoke_device_registration", {
+    token: userB.token, method: "POST",
+    body: {
+      p_device_registration_id: deviceId,
+      p_revocation_reason: "Synthetic cross-VDC substitution attempt"
+    }
+  });
+  assert.equal(denied.ok, false, "VDC B actor must not revoke a VDC A device");
+  const after = querySql(`
+    select status || ':' || (
+      select count(*) from public.research_device_events
+      where device_registration_id='${deviceId}'::uuid
+    )
+    from public.research_device_registrations where id='${deviceId}'::uuid
+  `);
+  assert.equal(after, before, "Denied foreign device operation must leave device status and event history unchanged");
+});
+
 test("reviewer from VDC A cannot transition a VDC B finding or append its audit history", async () => {
   const findingId = "c4c4c4c4-c4c4-44c4-84c4-c4c4c4c4c4c4";
   const before = querySql(`
