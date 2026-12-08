@@ -228,18 +228,18 @@ test("questionnaire authoring RPCs are hardened, version-scoped and audit immuta
     assert.match(header, /set search_path = ''/, name + " must use an empty search_path");
     assert.match(sql, new RegExp("grant execute on function public\\." + name + "\\([^;]+ to authenticated"));
   }
-  assert.match(sql, /create table public\\.research_questionnaire_events/);
-  assert.match(sql, /alter table public\\.research_questionnaire_events enable row level security/);
+  assert.match(sql, /create table public\.research_questionnaire_events/);
+  assert.match(sql, /alter table public\.research_questionnaire_events enable row level security/);
   assert.match(sql, /create trigger research_questionnaire_events_immutable/);
   assert.match(sql, /create trigger research_questionnaire_publish_event/);
-  assert.doesNotMatch(sql, /grant (insert|update|delete|all)[^;]*on public\\.research_questionnaire_events/);
-  assert.doesNotMatch(sql, /grant execute on function public\\.research_record_questionnaire_publish_event/);
+  assert.doesNotMatch(sql, /grant (insert|update|delete|all)[^;]*on public\.research_questionnaire_events/);
+  assert.doesNotMatch(sql, /grant execute on function public\.research_record_questionnaire_publish_event/);
 });
 
 test("questionnaire authoring SQL draft has one balanced transaction", () => {
   const sql = compact(questionnaireAuthoring);
-  assert.equal((sql.match(/\\bbegin\\s*;/gi) || []).length, 1);
-  assert.equal((sql.match(/\\bcommit\\s*;/gi) || []).length, 1);
+  assert.equal((sql.match(/\bbegin\s*;/gi) || []).length, 1);
+  assert.equal((sql.match(/\bcommit\s*;/gi) || []).length, 1);
 });
 
 test("research SQL does not assign new permissions to VDC roles", () => {
