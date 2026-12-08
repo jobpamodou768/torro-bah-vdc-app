@@ -44,11 +44,10 @@ begin
 
   -- A second, distinct synthetic manager is required to approve recovery.
   insert into auth.users(id) values (v_approver);
-  insert into public.members(id,full_name,status,user_id,vdc_id)
-  values (v_approver_member,'Synthetic independent recovery approver','approved',v_approver,v_fixture.vdc_id);
-  insert into public.roles(id,role_code,role_name,is_active)
-  values (v_approver_role,'research_recovery_approver_'||substr(v_approver::text,1,8),
-   'Synthetic Research Recovery Approver',true);
+  insert into public.members(id,user_id,status,vdc_id)
+  values (v_approver_member,v_approver,'approved',v_fixture.vdc_id);
+  insert into public.roles(id,role_code,is_active)
+  values (v_approver_role,'research_recovery_approver_'||substr(v_approver::text,1,8),true);
   insert into public.user_accounts(id,member_id,account_status)
   values (v_approver,v_approver_member,'active');
   insert into public.member_role_assignments(
