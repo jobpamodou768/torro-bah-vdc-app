@@ -1,0 +1,1829 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { webcrypto } from "node:crypto";
+import {
+  createDeviceKeyPair,
+  createDeviceProofKeyPair,
+  signDeviceProofChallenge
+} from "../../preview/research-crypto-v1.mjs";
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+const apiUrl = process.env.SUPABASE_URL;
+const anonKey = process.env.SUPABASE_ANON_KEY;
+const dbUrl = process.env.SUPABASE_DB_URL;
+
+assert.ok(apiUrl && anonKey && dbUrl, "Local Supabase URL, anon key and DB URL are required");
+
+const vdcA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const vdcB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const password = "LocalResearchTest!2026";
+const stamp = Date.now();
+const headers = (token = anonKey) => ({
+  apikey: anonKey,
+  Authorization: `Bearer ${token}`,
+  "Content-Type": "application/json"
+});
+
+async function createUser(label) {
+  const email = `research-${label}-${stamp}@example.test`;
+  const response = await fetch(`${apiUrl}/auth/v1/signup`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ email, password, data: { test_fixture: true } })
+  });
+  const body = await response.json();
+  assert.equal(response.ok, true, `Local Auth signup failed for ${label}: ${response.status}`);
+  assert.ok(body.user?.id, "GoTrue must return a real local Auth user");
+  assert.ok(body.access_token, "Local Auth must issue an access token");
+  return { id: body.user.id, token: body.access_token };
+}
+
+async function rest(path, { token, method = "GET", body } = {}) {
+  return fetch(`${apiUrl}/rest/v1/${path}`, {
+    method,
+    headers: {
+      ...headers(token ?? anonKey),
+      ...(body === undefined ? {} : { Prefer: "return=representation" })
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  });
+}
+
+function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, userI, userJ, userK, userL, userM) {
+  const sql = `
+    insert into public.vdcs(id,name) values
+      ('${vdcA}','Synthetic VDC A'), ('${vdcB}','Synthetic VDC B');
+
+    insert into public.roles(id,role_code,role_name,is_active)
+    values
+      ('99999999-9999-4999-8999-999999999999','test_research_manager','Synthetic Research Manager',true),
+      ('88888888-8888-4888-8888-888888888888','test_inactive_research_manager','Inactive Synthetic Research Manager',false),
+      ('77777777-7777-4777-8777-777777777777','test_reviewer_verifier','Synthetic Reviewer Verifier',true),
+      ('66666666-6666-4666-8666-666666666666','test_verifier_approver','Synthetic Verifier Approver',true),
+      ('55555555-5555-4555-8555-555555555555','test_approver','Synthetic Approver',true),
+      ('44444444-4444-4444-8444-444444444444','test_disclosure_reviewer','Synthetic Disclosure Reviewer',true),
+      ('33333333-3333-4333-8333-333333333333','test_publisher','Synthetic Publisher',true);
+
+    insert into public.members(id,full_name,status,user_id,vdc_id)
+    values
+      ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','Synthetic User A','approved','${userA.id}','${vdcA}'),
+      ('ffffffff-ffff-4fff-8fff-ffffffffffff','Synthetic User B','approved','${userB.id}','${vdcB}'),
+      ('11111111-1111-4111-8111-111111111111','Synthetic User C','approved','${userC.id}','${vdcA}'),
+      ('22222222-2222-4222-8222-222222222222','Synthetic User D','approved','${userD.id}','${vdcA}'),
+      ('33333333-3333-4333-8333-333333333333','Synthetic User E','approved','${userE.id}','${vdcA}'),
+      ('44444444-4444-4444-8444-444444444444','Synthetic User F','pending','${userF.id}','${vdcA}'),
+      ('55555555-5555-4555-8555-555555555555','Synthetic User G','approved','${userG.id}','${vdcA}'),
+      ('66666666-6666-4666-8666-666666666666','Synthetic User H','approved','${userH.id}','${vdcA}'),
+      ('77777777-7777-4777-8777-777777777777','Synthetic User I','approved','${userI.id}','${vdcA}'),
+      ('88888888-8888-4888-8888-888888888888','Synthetic User J','approved','${userJ.id}','${vdcA}'),
+      ('99999999-9999-4999-8999-999999999998','Synthetic User K','approved','${userK.id}','${vdcA}'),
+      ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab','Synthetic User L','approved','${userL.id}','${vdcA}'),
+      ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc','Synthetic User M','approved','${userM.id}','${vdcA}');
+
+    insert into public.user_accounts(id,member_id,account_status)
+    values
+      ('${userA.id}','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','active'),
+      ('${userB.id}','ffffffff-ffff-4fff-8fff-ffffffffffff','active'),
+      ('${userC.id}','11111111-1111-4111-8111-111111111111','active'),
+      ('${userD.id}','22222222-2222-4222-8222-222222222222','active'),
+      ('${userE.id}','33333333-3333-4333-8333-333333333333','active'),
+      ('${userF.id}','44444444-4444-4444-8444-444444444444','active'),
+      ('${userG.id}','55555555-5555-4555-8555-555555555555','pending'),
+      ('${userH.id}','66666666-6666-4666-8666-666666666666','active'),
+      ('${userI.id}','77777777-7777-4777-8777-777777777777','active'),
+      ('${userJ.id}','88888888-8888-4888-8888-888888888888','active'),
+      ('${userK.id}','99999999-9999-4999-8999-999999999998','active'),
+      ('${userL.id}','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab','active'),
+      ('${userM.id}','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc','active');
+
+    insert into public.role_permissions(role_id,permission_id)
+    select rp.role_id,p.id
+    from (values
+      ('99999999-9999-4999-8999-999999999999'::uuid,'manage_research'),
+      ('99999999-9999-4999-8999-999999999999'::uuid,'collect_research'),
+      ('99999999-9999-4999-8999-999999999999'::uuid,'manage_external_statistics'),
+      ('99999999-9999-4999-8999-999999999999'::uuid,'view_external_statistics'),
+      ('99999999-9999-4999-8999-999999999999'::uuid,'review_external_statistics'),
+      ('77777777-7777-4777-8777-777777777777'::uuid,'review_external_statistics'),
+      ('55555555-5555-4555-8555-555555555555'::uuid,'approve_external_statistics'),
+      ('88888888-8888-4888-8888-888888888888'::uuid,'manage_research'),
+      ('77777777-7777-4777-8777-777777777777'::uuid,'review_research'),
+      ('77777777-7777-4777-8777-777777777777'::uuid,'verify_research'),
+      ('77777777-7777-4777-8777-777777777777'::uuid,'manage_research_devices'),
+      ('66666666-6666-4666-8666-666666666666'::uuid,'verify_research'),
+      ('66666666-6666-4666-8666-666666666666'::uuid,'approve_research_findings'),
+      ('55555555-5555-4555-8555-555555555555'::uuid,'approve_research_findings'),
+      ('44444444-4444-4444-8444-444444444444'::uuid,'verify_research'),
+      ('33333333-3333-4333-8333-333333333333'::uuid,'publish_research_statistics')
+    ) rp(role_id,permission_code)
+    join public.permissions p on p.permission_code=rp.permission_code;
+
+    insert into public.member_role_assignments(id,member_id,role_id,start_date,is_active,vdc_id)
+    values
+      ('12121212-1212-4121-8121-121212121212','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
+      ('13131313-1313-4131-8131-131313131313','ffffffff-ffff-4fff-8fff-ffffffffffff','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcB}'),
+      ('14141414-1414-4141-8141-141414141414','22222222-2222-4222-8222-222222222222','99999999-9999-4999-8999-999999999999',current_date,false,'${vdcA}'),
+      ('15151515-1515-4151-8151-151515151515','33333333-3333-4333-8333-333333333333','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
+      ('16161616-1616-4161-8161-161616161616','44444444-4444-4444-8444-444444444444','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
+      ('17171717-1717-4171-8171-171717171717','55555555-5555-4555-8555-555555555555','99999999-9999-4999-8999-999999999999',current_date,true,'${vdcA}'),
+      ('18181818-1818-4181-8181-181818181818','66666666-6666-4666-8666-666666666666','88888888-8888-4888-8888-888888888888',current_date,true,'${vdcA}'),
+      ('19191919-1919-4191-8191-191919191919','77777777-7777-4777-8777-777777777777','77777777-7777-4777-8777-777777777777',current_date,true,'${vdcA}'),
+      ('20202020-2020-4020-8020-202020202020','88888888-8888-4888-8888-888888888888','66666666-6666-4666-8666-666666666666',current_date,true,'${vdcA}'),
+      ('21212121-2121-4121-8121-212121212121','99999999-9999-4999-8999-999999999998','55555555-5555-4555-8555-555555555555',current_date,true,'${vdcA}'),
+      ('22222223-2222-4222-8222-222222222222','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab','44444444-4444-4444-8444-444444444444',current_date,true,'${vdcA}'),
+      ('23232323-2323-4323-8323-232323232323','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc','33333333-3333-4333-8333-333333333333',current_date,true,'${vdcA}');
+
+    update public.member_role_assignments
+    set end_date = current_date - 1
+    where id = '15151515-1515-4151-8151-151515151515';
+
+    insert into public.research_studies(id,vdc_id,study_code,title,purpose,created_by)
+    values
+      ('a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1','${vdcA}','TEST-A','Synthetic Study A','RLS integration fixture','${userA.id}'),
+      ('b2b2b2b2-b2b2-42b2-82b2-b2b2b2b2b2b2','${vdcB}','TEST-B','Synthetic Study B','RLS integration fixture','${userB.id}');
+
+    insert into public.research_findings(id,vdc_id,study_id,title,finding_summary,status,prepared_by)
+    values ('c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3','${vdcA}',
+      'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1','Synthetic finding',
+      'A synthetic finding used to test independent review and approval transitions',
+      'submitted','${userA.id}');
+
+    insert into public.research_finding_events(vdc_id,finding_id,event_type,actor_user_id)
+    values ('${vdcA}','c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3','submitted','${userA.id}');
+
+    insert into public.research_questionnaires(id,vdc_id,questionnaire_code,title,category,created_by)
+    values
+      ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','${vdcA}','FORM-A','Synthetic Form A','community','${userA.id}'),
+      ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','${vdcB}','FORM-B','Synthetic Form B','community','${userB.id}');
+
+    update public.research_studies
+    set status='active'
+    where id='a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1';
+
+    insert into public.research_questionnaire_versions(
+      id,vdc_id,questionnaire_id,version_number,status,consent_text,created_by
+    ) values (
+      'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','${vdcA}',
+      'cccccccc-cccc-4ccc-8ccc-cccccccccccc',1,'draft',
+      'I consent to participate in this synthetic study.','${userA.id}'
+    );
+
+    insert into public.research_questions(
+      id,vdc_id,questionnaire_version_id,question_code,question_text,
+      response_type,is_required,is_sensitive,sensitivity_reason,display_order
+    ) values
+      ('d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','${vdcA}',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','HAS_COWS',
+       'Does this synthetic household own cattle?','boolean',true,false,null,1),
+      ('d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3','${vdcA}',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','COW_COUNT',
+       'How many cattle does this synthetic household own?','integer',false,false,null,2),
+      ('d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4','${vdcA}',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','SENSITIVE_NOTE',
+       'Synthetic sensitive note excluded from statistics','short_text',false,true,'Synthetic privacy exclusion test',3),
+      ('d5d5d5d5-d5d5-45d5-85d5-d5d5d5d5d5d5','${vdcA}',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','FOLLOW_UP',
+       'Synthetic follow-up question','short_text',false,false,null,4),
+      ('d6d6d6d6-d6d6-46d6-86d6-d6d6d6d6d6d6','${vdcA}',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','HIDE_RULE',
+       'Synthetic hide-rule question','short_text',false,false,null,5),
+      ('d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7','${vdcA}',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','SKIP_TARGET',
+       'Synthetic skip destination question','short_text',false,false,null,6);
+ 
+    -- The closed boolean answer is the only plaintext aggregate-safe fixture.
+    update public.research_questions
+    set storage_classification='aggregate_safe'
+    where id='d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2';
+
+    insert into public.research_question_rules(
+      vdc_id,questionnaire_version_id,source_question_id,target_question_id,
+      rule_type,operator,comparison_value
+    ) values
+      ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3',
+       'show','equals','true'::jsonb),
+      ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d5d5d5d5-d5d5-45d5-85d5-d5d5d5d5d5d5',
+       'follow_up','equals','true'::jsonb),
+      ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d6d6d6d6-d6d6-46d6-86d6-d6d6d6d6d6d6',
+       'hide','equals','false'::jsonb),
+      ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7',
+       'skip_to','equals','true'::jsonb);
+
+    insert into public.research_study_instruments(
+      vdc_id,study_id,questionnaire_id,questionnaire_version_id,is_required
+    ) values (
+      '${vdcA}','a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+      'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',true
+    );
+
+    insert into public.research_assignments(
+      id,vdc_id,study_id,assigned_to,assigned_by,status
+    ) values (
+      'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1','${vdcA}',
+      'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1','${userA.id}','${userA.id}','active'
+    );
+
+    insert into public.research_interviews(
+      id,vdc_id,study_id,questionnaire_version_id,assignment_id,
+      respondent_type,consent_given,consent_at,consent_method,
+      consent_text_snapshot,status,enumerator_user_id,client_submission_id,revision_number
+    ) values
+      ('f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1','${vdcA}',
+       'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1',
+       'household',true,now(),'verbal',
+       'I consent to participate in this synthetic study.','draft','${userA.id}',
+       'f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f101',1),
+      ('f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2','${vdcA}',
+       'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1',
+       'household',true,now(),'verbal',
+       'I consent to participate in this synthetic study.','draft','${userA.id}',
+       'f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f202',1),
+      ('f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3','${vdcA}',
+       'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1',
+       'household',true,now(),'verbal',
+       'I consent to participate in this synthetic study.','draft','${userA.id}',
+       'f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f303',1);
+
+    insert into public.research_responses(
+      vdc_id,interview_id,questionnaire_version_id,question_id,
+      answer_value,answer_status,answered_by
+    ) values
+      ('${vdcA}','f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','false'::jsonb,'answered','${userA.id}'),
+      ('${vdcA}','f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','true'::jsonb,'answered','${userA.id}'),
+      ('${vdcA}','f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3',
+       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','true'::jsonb,'answered','${userA.id}');
+
+    insert into public.research_external_sources(
+      id,vdc_id,source_code,publisher,title,source_type,access_classification,source_url,created_by
+    ) values
+      ('9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a','${vdcA}','EXT-A',
+       'Synthetic publisher A','Synthetic publication A','official_statistical_agency',
+       'public_report_table','https://example.test/a','${userA.id}'),
+      ('9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b','${vdcB}','EXT-B',
+       'Synthetic publisher B','Synthetic publication B','official_statistical_agency',
+       'public_report_table','https://example.test/b','${userB.id}');
+
+    insert into public.research_external_observations(
+      id,vdc_id,source_id,indicator_code,indicator_name,indicator_definition,
+      original_value,numeric_value,unit,geography_level,source_geography_label,
+      normalized_geography_name,reference_period_start,reference_period_end,
+      reference_period_label,evidence_type,created_by
+    ) values
+      ('8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a','${vdcA}',
+       '9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a','EXT-TEST-A','Synthetic indicator A',
+       'Synthetic definition A','42',42,'persons','district','Synthetic District A',
+       'Synthetic District A',date '2025-01-01',date '2025-12-31','2025',
+       'official_census','${userA.id}'),
+      ('8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b','${vdcB}',
+       '9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b','EXT-TEST-B','Synthetic indicator B',
+       'Synthetic definition B','24',24,'persons','district','Synthetic District B',
+       'Synthetic District B',date '2025-01-01',date '2025-12-31','2025',
+       'official_census','${userB.id}');
+
+    insert into public.research_external_statistics_events(
+      vdc_id,observation_id,event_type,actor_user_id
+    ) values
+      ('${vdcA}','8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a','created','${userA.id}'),
+      ('${vdcB}','8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b','created','${userB.id}');
+
+    create or replace function public.test_fail_research_exposure_capture()
+    returns trigger language plpgsql
+    as $test$
+    begin
+      if new.interview_id='f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3'::uuid then
+        raise exception 'TEST_ELIGIBILITY_CAPTURE_FAILURE';
+      end if;
+      return new;
+    end;
+    $test$;
+
+    create trigger test_fail_research_exposure_capture
+    before insert on public.research_question_exposures
+    for each row execute function public.test_fail_research_exposure_capture();
+  `;
+  execFileSync("psql", [dbUrl, "-X", "-v", "ON_ERROR_STOP=1", "-c", sql], {
+    stdio: "pipe",
+    env: { ...process.env, PGCONNECT_TIMEOUT: "10" }
+  });
+
+  // Seed trusted synthetic device/session bindings for every eligible actor except
+  // user A, whose binding is created by the real enrolment/proof flow below.
+  const trustedActors = [
+    [userB, vdcB], [userC, vdcA], [userD, vdcA], [userE, vdcA],
+    [userH, vdcA], [userI, vdcA], [userJ, vdcA], [userK, vdcA],
+    [userL, vdcA], [userM, vdcA]
+  ];
+  const sessionValues = trustedActors.map(([user, vdc]) =>
+    `('${user.id}'::uuid,'${vdc}'::uuid,'${jwtSessionId(user.token)}'::uuid)`
+  ).join(",\n");
+  const deviceSql = `
+    with actors(user_id,vdc_id,session_id) as (values ${sessionValues}),
+    sessions as (
+      insert into auth.sessions(id,user_id)
+      select session_id,user_id from actors
+      on conflict(id) do nothing
+      returning id
+    ),
+    registrations as (
+      insert into public.research_device_registrations(
+        vdc_id,user_id,device_label,platform,key_algorithm,public_key_jwk,public_key_fingerprint,
+        proof_algorithm,proof_signing_public_key_jwk,proof_signing_fingerprint,
+        assurance_level,status,proof_verified_at,approved_by,approved_at,approval_reason
+      )
+      select a.vdc_id,a.user_id,'Synthetic local CI device','pwa','ECDH-P256',
+        jsonb_build_object('kty','EC','crv','P-256','x',repeat('A',43),'y',repeat('B',43)),
+        repeat(md5(a.user_id::text||a.vdc_id::text),2),
+        'ECDSA-P256-SHA256',
+        jsonb_build_object('kty','EC','crv','P-256','x',repeat('C',43),'y',repeat('D',43)),
+        md5(a.user_id::text||':proof:1')||md5(a.user_id::text||':proof:2'),
+        'browser_non_hardware','active',now(),a.user_id,now(),'Local integration fixture'
+      from actors a
+      returning id,vdc_id,user_id
+    )
+    insert into public.research_device_session_bindings(vdc_id,user_id,device_registration_id,session_id)
+    select r.vdc_id,r.user_id,r.id,a.session_id
+    from registrations r join actors a using(user_id,vdc_id);
+  `;
+  execFileSync("psql", [dbUrl, "-X", "-v", "ON_ERROR_STOP=1", "-c", deviceSql], {
+    stdio: "pipe",
+    env: { ...process.env, PGCONNECT_TIMEOUT: "10" }
+  });
+}
+
+
+
+function querySql(sql) {
+  return execFileSync("psql", [dbUrl, "-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", sql], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, PGCONNECT_TIMEOUT: "10" }
+  }).trim();
+}
+
+async function createStudyRpc(user, vdcId, studyCode) {
+  return rest("rpc/research_create_study", {
+    token: user.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcId,
+      p_study_code: studyCode,
+      p_title: "Synthetic denied study",
+      p_purpose: "This synthetic request should be rejected by the permission engine",
+      p_methodology: null,
+      p_start_date: null,
+      p_end_date: null
+    }
+  });
+}
+
+let userA;
+let userB;
+let userC;
+let userD;
+let userE;
+let userF;
+let userG;
+let userH;
+let userI;
+let userJ;
+let userK;
+let userL;
+let userM;
+let userAResearchDeviceId;
+
+function deviceKeyFingerprint(jwk) {
+  const canonical = JSON.stringify({ crv: "P-256", kty: "EC", x: jwk.x, y: jwk.y });
+  return webcrypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical))
+    .then(bytes => Buffer.from(bytes).toString("hex"));
+}
+
+async function invokeDeviceProof(user, payload) {
+  return fetch(`${apiUrl}/functions/v1/research-device-proof`, {
+    method: "POST",
+    headers: {
+      ...headers(user.token),
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+}
+
+function jwtSessionId(token) {
+  const payloadSegment = token.split(".")[1];
+  assert.ok(payloadSegment, "Auth access token must contain a JWT payload");
+  const claims = JSON.parse(Buffer.from(payloadSegment, "base64url").toString("utf8"));
+  assert.match(claims.session_id, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  return claims.session_id;
+}
+
+test("local GoTrue issues real Auth users and JWTs", async () => {
+  userA = await createUser("tenant-a");
+  userB = await createUser("tenant-b");
+  userC = await createUser("no-permission");
+  userD = await createUser("inactive-assignment");
+  userE = await createUser("expired-assignment");
+  userF = await createUser("pending-member");
+  userG = await createUser("pending-account");
+  userH = await createUser("inactive-role");
+  userI = await createUser("reviewer");
+  userJ = await createUser("verifier-approver");
+  userK = await createUser("independent-approver");
+  userL = await createUser("disclosure-reviewer");
+  userM = await createUser("publisher");
+  assert.notEqual(userA.id, userB.id);
+  assert.notEqual(userB.id, userC.id);
+  seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, userI, userJ, userK, userL, userM);
+});
+
+
+test("device enrolment, ECDSA proof, independent approval and revocation run end-to-end through local Supabase", async () => {
+  const unauthenticated = await fetch(`${apiUrl}/functions/v1/research-device-proof`, {
+    method: "POST",
+    headers: { apikey: anonKey, "Content-Type": "application/json" },
+    body: JSON.stringify({})
+  });
+  assert.equal(unauthenticated.status, 401);
+  assert.deepEqual(await unauthenticated.json(), { error: "AUTH_REQUIRED" },
+    "the Edge Function itself must reject missing bearer authentication");
+
+  const encryptionPair = await createDeviceKeyPair();
+  const proofPair = await createDeviceProofKeyPair();
+  const encryptionFingerprint = await deviceKeyFingerprint(encryptionPair.publicKeyJwk);
+  const proofFingerprint = await deviceKeyFingerprint(proofPair.publicKeyJwk);
+
+  const deniedNoCapability = await rest("rpc/research_request_device_enrolment", {
+    token: userC.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_device_label: "Synthetic denied device", p_platform: "pwa",
+      p_public_key_jwk: encryptionPair.publicKeyJwk,
+      p_public_key_fingerprint: encryptionFingerprint,
+      p_proof_signing_public_key_jwk: proofPair.publicKeyJwk,
+      p_proof_signing_fingerprint: proofFingerprint,
+      p_assurance_level: "browser_non_hardware"
+    }
+  });
+  assert.equal(deniedNoCapability.ok, false, "user without collect_research must not enrol a device");
+
+  const deniedCrossTenant = await rest("rpc/research_request_device_enrolment", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcB, p_device_label: "Synthetic cross-VDC device", p_platform: "pwa",
+      p_public_key_jwk: encryptionPair.publicKeyJwk,
+      p_public_key_fingerprint: encryptionFingerprint,
+      p_proof_signing_public_key_jwk: proofPair.publicKeyJwk,
+      p_proof_signing_fingerprint: proofFingerprint,
+      p_assurance_level: "browser_non_hardware"
+    }
+  });
+  assert.equal(deniedCrossTenant.ok, false, "VDC A enumerator must not enrol into VDC B");
+
+  const requested = await rest("rpc/research_request_device_enrolment", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_device_label: "Synthetic Android PWA device", p_platform: "pwa",
+      p_public_key_jwk: encryptionPair.publicKeyJwk,
+      p_public_key_fingerprint: encryptionFingerprint,
+      p_proof_signing_public_key_jwk: proofPair.publicKeyJwk,
+      p_proof_signing_fingerprint: proofFingerprint,
+      p_assurance_level: "browser_non_hardware"
+    }
+  });
+  assert.equal(requested.status, 200);
+  const [enrolment] = await requested.json();
+  assert.ok(enrolment.device_registration_id && enrolment.challenge_id && enrolment.challenge_value);
+  assert.match(enrolment.challenge_value, /^[a-f0-9]{64}$/);
+
+  const payload = {
+    challengeId: enrolment.challenge_id,
+    deviceRegistrationId: enrolment.device_registration_id
+  };
+  const userBSessionId = jwtSessionId(userB.token);
+  const userBSessionExists = querySql(`
+    select exists(select 1 from auth.sessions
+      where id='${userBSessionId}'::uuid and user_id='${userB.id}'::uuid)::text
+  `);
+  assert.equal(userBSessionExists, "true", "local Auth must retain the JWT's active session row");
+  const userBSessionGuard = querySql(`
+    set request.jwt.claims = '{"role":"service_role"}';
+    select public.research_device_auth_session_active(
+      '${userBSessionId}'::uuid,'${userB.id}'::uuid
+    )::text
+  `);
+  assert.ok(userBSessionGuard.endsWith("true"), "service-only guard must recognise the active session");
+
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  assert.ok(serviceRoleKey, "disposable local service-role key must be available only to this test process");
+  const directSessionGuard = await fetch(`${apiUrl}/rest/v1/rpc/research_device_auth_session_active`, {
+    method: "POST",
+    headers: {
+      apikey: serviceRoleKey,
+      Authorization: `Bearer ${serviceRoleKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      p_session_id: userBSessionId,
+      p_user_id: userB.id
+    })
+  });
+  const directSessionGuardBody = await directSessionGuard.json();
+  assert.equal(directSessionGuard.status, 200,
+    `service-role PostgREST session guard failed: ${JSON.stringify(directSessionGuardBody)}`);
+  assert.equal(directSessionGuardBody, true);
+
+  const ownerMismatch = await invokeDeviceProof(userB, {
+    ...payload,
+    signature: await signDeviceProofChallenge({
+      privateKey: proofPair.privateKey, challengeValue: enrolment.challenge_value
+    })
+  });
+  const ownerMismatchBody = await ownerMismatch.json();
+  assert.equal(ownerMismatch.status, 403, `another authenticated user must not prove ownership of this challenge: ${JSON.stringify(ownerMismatchBody)}`);
+  assert.equal(ownerMismatchBody.error, "DEVICE_ENROLMENT_OWNER_MISMATCH");
+
+  const wrongProofPair = await createDeviceProofKeyPair();
+  const invalidProof = await invokeDeviceProof(userA, {
+    ...payload,
+    signature: await signDeviceProofChallenge({
+      privateKey: wrongProofPair.privateKey, challengeValue: enrolment.challenge_value
+    })
+  });
+  assert.equal(invalidProof.status, 403, "signature from an unregistered device key must be rejected");
+  assert.equal((await invalidProof.json()).error, "DEVICE_PROOF_INVALID");
+
+  const validProof = await invokeDeviceProof(userA, {
+    ...payload,
+    signature: await signDeviceProofChallenge({
+      privateKey: proofPair.privateKey, challengeValue: enrolment.challenge_value
+    })
+  });
+  assert.equal(validProof.status, 200);
+  assert.deepEqual(await validProof.json(), { status: "pending_approval" });
+
+  const replay = await invokeDeviceProof(userA, {
+    ...payload,
+    signature: await signDeviceProofChallenge({
+      privateKey: proofPair.privateKey, challengeValue: enrolment.challenge_value
+    })
+  });
+  assert.equal(replay.status, 409, "a successfully consumed challenge must not be replayable");
+
+  const selfApproval = await rest("rpc/research_approve_device_enrolment", {
+    token: userA.token, method: "POST",
+    body: {
+      p_device_registration_id: enrolment.device_registration_id,
+      p_approval_reason: "Synthetic self-approval attempt"
+    }
+  });
+  assert.equal(selfApproval.ok, false, "device owner must not approve their own device");
+
+  const foreignApproval = await rest("rpc/research_approve_device_enrolment", {
+    token: userB.token, method: "POST",
+    body: {
+      p_device_registration_id: enrolment.device_registration_id,
+      p_approval_reason: "Synthetic cross-VDC approval attempt"
+    }
+  });
+  assert.equal(foreignApproval.ok, false, "a manager in another VDC must not approve this device");
+
+  const approved = await rest("rpc/research_approve_device_enrolment", {
+    token: userI.token, method: "POST",
+    body: {
+      p_device_registration_id: enrolment.device_registration_id,
+      p_approval_reason: "Independent synthetic device approval"
+    }
+  });
+  assert.equal(approved.status, 204);
+  userAResearchDeviceId = enrolment.device_registration_id;
+
+  const suspended = await rest("rpc/research_suspend_device_registration", {
+    token: userI.token, method: "POST",
+    body: {
+      p_device_registration_id: enrolment.device_registration_id,
+      p_suspension_reason: "Synthetic suspension test"
+    }
+  });
+  assert.equal(suspended.status, 204);
+  const suspendedAccess = await rest("rpc/research_get_question_states", {
+    token: userA.token, method: "POST",
+    body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1" }
+  });
+  assert.ok([401,403].includes(suspendedAccess.status),
+    "a suspended device must lose access to protected Research RPCs immediately");
+
+  const reactivated = await rest("rpc/research_reactivate_device_registration", {
+    token: userI.token, method: "POST",
+    body: {
+      p_device_registration_id: enrolment.device_registration_id,
+      p_reactivation_reason: "Synthetic reactivation test"
+    }
+  });
+  assert.equal(reactivated.status, 204);
+  const reactivatedAccess = await rest("rpc/research_get_question_states", {
+    token: userA.token, method: "POST",
+    body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1" }
+  });
+  assert.equal(reactivatedAccess.status, 200,
+    "reactivating an approved device must restore its still-live bound session");
+
+  const state = querySql(`
+    select d.status || '|' || c.verification_result || '|' ||
+      (c.consumed_at is not null)::text || '|' || c.attempt_count::text
+    from public.research_device_registrations d
+    join public.research_device_enrolment_challenges c
+      on c.device_registration_id=d.id
+    where d.id='${enrolment.device_registration_id}'
+  `);
+  assert.equal(state, "active|verified|true|1",
+    "active device state and proof challenge history must remain auditable");
+});
+
+test("external statistics RLS isolates source, observation and event rows between VDCs", async () => {
+  const aSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcA, { token: userA.token });
+  const bSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcB, { token: userA.token });
+  assert.equal(aSource.status, 200);
+  assert.equal(bSource.status, 200);
+  assert.deepEqual((await aSource.json()).map(row => row.id), ["9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a"]);
+  assert.deepEqual(await bSource.json(), []);
+
+  const bOwnSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcB, { token: userB.token });
+  assert.equal(bOwnSource.status, 200);
+  assert.deepEqual((await bOwnSource.json()).map(row => row.id), ["9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b"]);
+  const aSourceAsB = await rest("research_external_sources?select=id&vdc_id=eq." + vdcA, { token: userB.token });
+  assert.equal(aSourceAsB.status, 200);
+  assert.deepEqual(await aSourceAsB.json(), [], "VDC B manager must not read VDC A sources");
+  const allSourcesAsB = await rest("research_external_sources?select=id", { token: userB.token });
+  assert.equal(allSourcesAsB.status, 200);
+  assert.deepEqual((await allSourcesAsB.json()).map(row => row.id), ["9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b"],
+    "Unfiltered source reads must still be restricted to the caller's VDC");
+
+  const aObservation = await rest("research_external_observations?select=id&vdc_id=eq." + vdcA, { token: userA.token });
+  const bObservation = await rest("research_external_observations?select=id&vdc_id=eq." + vdcB, { token: userA.token });
+  assert.equal(aObservation.status, 200);
+  assert.equal(bObservation.status, 200);
+  assert.deepEqual((await aObservation.json()).map(row => row.id), ["8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a"]);
+  assert.deepEqual(await bObservation.json(), []);
+
+  const bOwnObservation = await rest("research_external_observations?select=id&vdc_id=eq." + vdcB, { token: userB.token });
+  assert.equal(bOwnObservation.status, 200);
+  assert.deepEqual((await bOwnObservation.json()).map(row => row.id), ["8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b"]);
+  const aObservationAsB = await rest("research_external_observations?select=id&vdc_id=eq." + vdcA, { token: userB.token });
+  assert.equal(aObservationAsB.status, 200);
+  assert.deepEqual(await aObservationAsB.json(), [], "VDC B manager must not read VDC A observations");
+  const allObservationsAsB = await rest("research_external_observations?select=id", { token: userB.token });
+  assert.equal(allObservationsAsB.status, 200);
+  assert.deepEqual((await allObservationsAsB.json()).map(row => row.id), ["8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b"],
+    "Unfiltered observation reads must still be restricted to the caller's VDC");
+
+  const aEvents = await rest("research_external_statistics_events?select=id&vdc_id=eq." + vdcA, { token: userA.token });
+  const bEvents = await rest("research_external_statistics_events?select=id&vdc_id=eq." + vdcB, { token: userA.token });
+  assert.equal(aEvents.status, 200);
+  assert.equal(bEvents.status, 200);
+  assert.equal((await aEvents.json()).length, 1);
+  assert.deepEqual(await bEvents.json(), []);
+  const aEventsAsB = await rest("research_external_statistics_events?select=id&vdc_id=eq." + vdcA, { token: userB.token });
+  assert.equal(aEventsAsB.status, 200);
+  assert.deepEqual(await aEventsAsB.json(), [], "VDC B manager must not read VDC A audit events");
+  const allEventsAsB = await rest("research_external_statistics_events?select=id", { token: userB.token });
+  assert.equal(allEventsAsB.status, 200);
+  assert.equal((await allEventsAsB.json()).length, 1,
+    "Unfiltered event reads must expose only the caller's VDC audit events");
+});
+
+test("external statistics tables reject direct authenticated writes", async () => {
+  const sourceInsert = await rest("research_external_sources", {
+    token: userA.token, method: "POST",
+    body: {
+      vdc_id: vdcA, source_code: "DIRECT-WRITE",
+      publisher: "Synthetic publisher", title: "Synthetic publication",
+      source_type: "official_statistical_agency", access_classification: "public_report_table",
+      source_url: "https://example.test/direct", created_by: userA.id
+    }
+  });
+  assert.ok(sourceInsert.status === 401 || sourceInsert.status === 403, "Expected source insert denial, got " + sourceInsert.status);
+
+  const observationUpdate = await rest("research_external_observations?id=eq.8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a", {
+    token: userA.token, method: "PATCH",
+    body: { quality_notes: "forged direct update" }
+  });
+  assert.ok(observationUpdate.status === 401 || observationUpdate.status === 403, "Expected observation update denial, got " + observationUpdate.status);
+
+  const eventInsert = await rest("research_external_statistics_events", {
+    token: userA.token, method: "POST",
+    body: {
+      vdc_id: vdcA, observation_id: "8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a",
+      event_type: "created", actor_user_id: userA.id
+    }
+  });
+  assert.ok(eventInsert.status === 401 || eventInsert.status === 403, "Expected event insert denial, got " + eventInsert.status);
+});
+
+test("external statistics RPCs reject cross-VDC targets through real Auth JWTs", async () => {
+  const response = await rest("rpc/research_external_check_pairwise_comparability", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcB,
+      p_left_observation_id: "8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a",
+      p_right_observation_id: "8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b"
+    }
+  });
+  assert.equal(response.ok, false, "VDC A manager must not compare VDC B observations");
+});
+
+test("external statistics lifecycle RPCs fail closed for unprivileged, inactive and self-review actors", async () => {
+  const sourceId = "9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a";
+  for (const [label, actor] of [
+    ["member without permission", userC],
+    ["inactive assignment", userD],
+    ["expired assignment", userE],
+    ["pending membership", userF],
+    ["pending account", userG],
+    ["inactive role", userH]
+  ]) {
+    const denied = await rest("rpc/research_external_transition_source", {
+      token: actor.token,
+      method: "POST",
+      body: {
+        p_vdc_id: vdcA,
+        p_source_id: sourceId,
+        p_new_status: "archived",
+        p_reason: "Synthetic negative authorization test"
+      }
+    });
+    assert.equal(denied.ok, false, label + " must not transition an external source");
+  }
+
+  const creatorSelfReview = await rest("rpc/research_external_begin_review", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_observation_id: "8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a"
+    }
+  });
+  assert.equal(creatorSelfReview.ok, false, "Observation creator must not review their own observation");
+});
+
+test("external statistics source, observation and event tables deny anonymous reads", async () => {
+  for (const table of ["research_external_sources", "research_external_observations", "research_external_statistics_events"]) {
+    const anonymousRead = await rest(table + "?select=id");
+    assert.ok(anonymousRead.status === 401 || anonymousRead.status === 403, "Anonymous caller must not read " + table + "; got " + anonymousRead.status);
+  }
+});
+
+test("external statistics event ledger denies anonymous reads and direct mutation", async () => {
+  const anonymousRead = await rest("research_external_statistics_events?select=id");
+  assert.ok(
+    anonymousRead.status === 401 || anonymousRead.status === 403,
+    "Anonymous caller must not read external statistics events; got " + anonymousRead.status
+  );
+
+  const eventId = await rest(
+    "research_external_statistics_events?select=id&vdc_id=eq." + vdcA,
+    { token: userA.token }
+  );
+  assert.equal(eventId.status, 200);
+  const eventRows = await eventId.json();
+  assert.ok(eventRows.length > 0, "Synthetic VDC A event fixture must exist");
+
+  const update = await rest("research_external_statistics_events?id=eq." + eventRows[0].id, {
+    token: userA.token,
+    method: "PATCH",
+    body: { event_type: "forged_event" }
+  });
+  assert.ok(update.status === 401 || update.status === 403, "Event UPDATE must be denied; got " + update.status);
+
+  const remove = await rest("research_external_statistics_events?id=eq." + eventRows[0].id, {
+    token: userA.token,
+    method: "DELETE"
+  });
+  assert.ok(remove.status === 401 || remove.status === 403, "Event DELETE must be denied; got " + remove.status);
+});
+
+test("manager publishes the validated synthetic questionnaire version through its RPC", async () => {
+  const response = await rest("rpc/research_publish_questionnaire_version", {
+    token: userA.token,
+    method: "POST",
+    body: { p_version_id: "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1");
+});
+
+
+test("show, follow_up, hide and skip_to rules produce correct route states", async () => {
+  const hiddenResponse = await rest("rpc/research_get_question_states", {
+    token: userA.token,
+    method: "POST",
+    body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1" }
+  });
+  assert.equal(hiddenResponse.status, 200);
+  const hiddenStates = await hiddenResponse.json();
+  const hiddenById = Object.fromEntries(hiddenStates.map(row => [row.question_id, row]));
+  assert.equal(hiddenById["d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3"].is_visible, false);
+  assert.equal(hiddenById["d5d5d5d5-d5d5-45d5-85d5-d5d5d5d5d5d5"].is_visible, false);
+  assert.equal(hiddenById["d6d6d6d6-d6d6-46d6-86d6-d6d6d6d6d6d6"].is_visible, false);
+  assert.equal(hiddenById["d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7"].is_visible, true);
+  assert.equal(hiddenById["d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2"].skip_to_question_id, null);
+
+  const visibleResponse = await rest("rpc/research_get_question_states", {
+    token: userA.token,
+    method: "POST",
+    body: { p_interview_id: "f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2" }
+  });
+  assert.equal(visibleResponse.status, 200);
+  const visibleStates = await visibleResponse.json();
+  const visibleById = Object.fromEntries(visibleStates.map(row => [row.question_id, row]));
+  assert.equal(visibleById["d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3"].is_visible, true);
+  assert.equal(visibleById["d5d5d5d5-d5d5-45d5-85d5-d5d5d5d5d5d5"].is_visible, true);
+  assert.equal(visibleById["d6d6d6d6-d6d6-46d6-86d6-d6d6d6d6d6d6"].is_visible, true);
+  assert.equal(visibleById["d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7"].is_visible, true);
+  assert.equal(visibleById["d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2"].skip_to_question_id, "d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7");
+});
+
+test("enumerator stores protected answers as ciphertext without sensitive-data consent and retries idempotently", async () => {
+  const payload = {
+    p_interview_id: "f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2",
+    p_expected_revision: 1,
+    p_client_batch_id: "f5f5f5f5-f5f5-45f5-85f5-f5f5f5f5f505",
+    p_question_id: "d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3",
+    p_ciphertext_base64: "QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
+    p_key_version: "synthetic-device-key-v1",
+    p_sensitive_consent_confirmed: false,
+    p_consent_purpose: null,
+    p_consent_scope: null
+  };
+  const saved = await rest("rpc/research_save_encrypted_response", {
+    token: userA.token, method: "POST", body: payload
+  });
+  const savedBody = await saved.text();
+  assert.equal(saved.status, 200, savedBody);
+  const savedRows = JSON.parse(savedBody);
+  assert.equal(savedRows.length, 1);
+  assert.equal(savedRows[0].new_revision, 2);
+
+  const stored = querySql(`
+    select q.storage_classification || '|' || sr.consent_confirmed::text
+      || '|' || coalesce(sr.consent_purpose,'<null>')
+      || '|' || encode(sr.ciphertext,'base64')
+    from public.research_sensitive_responses sr
+    join public.research_questions q on q.id=sr.question_id and q.vdc_id=sr.vdc_id
+    where sr.interview_id='f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2'
+      and sr.question_id='d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3'
+  `);
+  assert.equal(stored, "protected_encrypted|false|<null>|QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB");
+
+  const retry = await rest("rpc/research_save_encrypted_response", {
+    token: userA.token, method: "POST", body: payload
+  });
+  const retryBody = await retry.text();
+  assert.equal(retry.status, 200, retryBody);
+  const retryRows = JSON.parse(retryBody);
+  assert.equal(retryRows[0].response_id, savedRows[0].response_id);
+  assert.equal(retryRows[0].new_revision, 2);
+});
+
+test("sensitive encrypted answers require separate purpose-specific consent", async () => {
+  const response = await rest("rpc/research_save_encrypted_response", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_interview_id: "f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2",
+      p_expected_revision: 2,
+      p_client_batch_id: "f6f6f6f6-f6f6-46f6-86f6-f6f6f6f6f606",
+      p_question_id: "d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4",
+      p_ciphertext_base64: "QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
+      p_key_version: "synthetic-device-key-v1",
+      p_sensitive_consent_confirmed: false,
+      p_consent_purpose: null,
+      p_consent_scope: null
+    }
+  });
+  assert.equal(response.status, 400);
+  assert.equal(querySql(`
+    select count(*) from public.research_sensitive_responses
+    where interview_id='f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2'
+      and question_id='d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4'
+  `), "0");
+});
+
+test("PostgREST enforces VDC row isolation for authenticated users", async () => {
+  const response = await rest("research_studies?select=study_code&order=study_code", { token: userA.token });
+  assert.equal(response.status, 200);
+  const rows = await response.json();
+  assert.deepEqual(rows.map(row => row.study_code), ["TEST-A"]);
+});
+
+test("VDC B user sees only VDC B studies", async () => {
+  const response = await rest("research_studies?select=study_code&order=study_code", { token: userB.token });
+  assert.equal(response.status, 200);
+  const rows = await response.json();
+  assert.deepEqual(rows.map(row => row.study_code), ["TEST-B"]);
+});
+
+test("a user cannot insert a directly writable Research row into another VDC", async () => {
+  const response = await rest("research_questionnaires", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      vdc_id: vdcB,
+      questionnaire_code: "CROSS-TENANT",
+      title: "Must be rejected",
+      category: "community",
+      created_by: userA.id
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected RLS denial, got ${response.status}`);
+});
+
+test("a user cannot move an existing Research row into another VDC", async () => {
+  const response = await rest("research_questionnaires?id=eq.cccccccc-cccc-4ccc-8ccc-cccccccccccc", {
+    token: userA.token,
+    method: "PATCH",
+    body: { vdc_id: vdcB }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected RLS denial, got ${response.status}`);
+});
+
+
+test("authorised manager can create a study through the authenticated RPC and an audit event is recorded", async () => {
+  const response = await rest("rpc/research_create_study", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_code: "RPC-A",
+      p_title: "RPC-created study",
+      p_purpose: "A synthetic study created through the authenticated RPC",
+      p_methodology: null,
+      p_start_date: null,
+      p_end_date: null
+    }
+  });
+  assert.equal(response.status, 200);
+  const studyId = await response.json();
+  assert.ok(typeof studyId === "string" && studyId.length > 10);
+
+  const events = await rest(`research_study_events?select=event_type&study_id=eq.${studyId}`, { token: userA.token });
+  assert.equal(events.status, 200);
+  const rows = await events.json();
+  assert.ok(rows.some(row => row.event_type === "study_created"));
+});
+
+test("RPC rejects an authenticated user attempting to act in another VDC", async () => {
+  const response = await rest("rpc/research_create_study", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcB,
+      p_study_code: "RPC-CROSS",
+      p_title: "Cross-tenant RPC",
+      p_purpose: "This synthetic request must be rejected",
+      p_methodology: null,
+      p_start_date: null,
+      p_end_date: null
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected permission denial, got ${response.status}`);
+});
+
+test("RPC rejects an authenticated user with no VDC permission", async () => {
+  const response = await rest("rpc/research_create_study", {
+    token: userC.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_code: "RPC-NONE",
+      p_title: "No permission",
+      p_purpose: "This synthetic request must be rejected",
+      p_methodology: null,
+      p_start_date: null,
+      p_end_date: null
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected permission denial, got ${response.status}`);
+});
+
+
+test("RPC rejects inactive role assignments", async () => {
+  const response = await createStudyRpc(userD, vdcA, "RPC-INACTIVE");
+  assert.ok(response.status === 401 || response.status === 403, `Expected inactive-assignment denial, got ${response.status}`);
+});
+
+test("RPC rejects expired role assignments", async () => {
+  const response = await createStudyRpc(userE, vdcA, "RPC-EXPIRED");
+  assert.ok(response.status === 401 || response.status === 403, `Expected expired-assignment denial, got ${response.status}`);
+});
+
+test("RPC rejects pending memberships", async () => {
+  const response = await createStudyRpc(userF, vdcA, "RPC-PENDING-MEMBER");
+  assert.ok(response.status === 401 || response.status === 403, `Expected pending-member denial, got ${response.status}`);
+});
+
+test("RPC rejects pending user accounts", async () => {
+  const response = await createStudyRpc(userG, vdcA, "RPC-PENDING-ACCOUNT");
+  assert.ok(response.status === 401 || response.status === 403, `Expected pending-account denial, got ${response.status}`);
+});
+
+test("RPC rejects inactive roles", async () => {
+  const response = await createStudyRpc(userH, vdcA, "RPC-INACTIVE-ROLE");
+  assert.ok(response.status === 401 || response.status === 403, `Expected inactive-role denial, got ${response.status}`);
+});
+
+
+
+test("finding preparer cannot review their own submission", async () => {
+  const response = await rest("rpc/research_start_finding_review", {
+    token: userA.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected self-review denial, got ${response.status}`);
+});
+
+test("independent reviewer can start finding review", async () => {
+  const response = await rest("rpc/research_start_finding_review", {
+    token: userI.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), "under_review");
+});
+
+test("reviewer cannot verify the same finding they reviewed", async () => {
+  const response = await rest("rpc/research_verify_finding", {
+    token: userI.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected reviewer/verifier separation, got ${response.status}`);
+});
+
+test("independent verifier can verify the finding", async () => {
+  const response = await rest("rpc/research_verify_finding", {
+    token: userJ.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), "verified");
+});
+
+test("verifier cannot approve the same finding they verified", async () => {
+  const response = await rest("rpc/research_approve_finding", {
+    token: userJ.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected verifier/approver separation, got ${response.status}`);
+});
+
+test("independent approver can approve the verified finding", async () => {
+  const response = await rest("rpc/research_approve_finding", {
+    token: userK.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), "approved");
+});
+
+test("approver cannot perform disclosure review of the same finding", async () => {
+  const response = await rest("rpc/research_review_finding_disclosure", {
+    token: userK.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected disclosure-review separation, got ${response.status}`);
+});
+
+test("independent disclosure reviewer can clear the finding", async () => {
+  const response = await rest("rpc/research_review_finding_disclosure", {
+    token: userL.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), "disclosure_reviewed");
+});
+
+test("disclosure reviewer cannot publish the same finding", async () => {
+  const response = await rest("rpc/research_publish_finding", {
+    token: userL.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected publication separation, got ${response.status}`);
+});
+
+test("independent publisher can publish the approved, disclosure-cleared finding", async () => {
+  const response = await rest("rpc/research_publish_finding", {
+    token: userM.token,
+    method: "POST",
+    body: { p_finding_id: "c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), "published");
+});
+
+
+test("interview submission captures conditional eligibility at the committed revision", async () => {
+  for (const [interviewId, expectedRevision] of [
+    ["f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1", 1],
+    // f2 has one protected encrypted answer saved by the encrypted-response RPC.
+    ["f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2", 2]
+  ]) {
+    const response = await rest("rpc/research_submit_interview", {
+      token: userA.token,
+      method: "POST",
+      body: { p_interview_id: interviewId, p_expected_revision: expectedRevision }
+    });
+    assert.equal(response.status, 200);
+    assert.equal(await response.json(), "submitted");
+  }
+
+  const rows = querySql(`
+    select interview_id::text || '|' || question_id::text || '|' ||
+      interview_revision_number::text || '|' || eligibility_status
+    from public.research_question_exposures
+    where interview_id in (
+      'f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1',
+      'f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2'
+    )
+    order by interview_id,question_id
+  `).split(/\r?\n/);
+
+  assert.ok(rows.includes("f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1|d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2|2|eligible"));
+  assert.ok(rows.includes("f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1|d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3|2|hidden_by_rule"));
+  assert.ok(rows.includes("f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2|d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3|3|eligible"));
+  assert.equal(querySql("select count(*) from public.research_question_exposures where question_id='d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4'"), "0");
+});
+
+test("independent reviewer and verifier can verify an interview for statistics", async () => {
+  const interviewId = "f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2";
+  const started = await rest("rpc/research_start_review", {
+    token: userI.token,
+    method: "POST",
+    body: { p_interview_id: interviewId }
+  });
+  assert.equal(started.status, 200);
+  assert.equal(await started.json(), "under_review");
+
+  const verified = await rest("rpc/research_verify_interview", {
+    token: userJ.token,
+    method: "POST",
+    body: { p_interview_id: interviewId }
+  });
+  const verifiedBody = await verified.text();
+  assert.equal(verified.status, 200, verifiedBody);
+  assert.equal(JSON.parse(verifiedBody), "verified");
+  assert.equal(querySql(`select status from public.research_interviews where id='${interviewId}'`), "verified");
+});
+
+test("automatic calculator denies users without manager permission", async () => {
+  const response = await rest("rpc/research_calculate_aggregate_snapshot", {
+    token: userC.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_id: "a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1",
+      p_questionnaire_version_id: "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1",
+      p_snapshot_code: "AUTO-UNAUTHORISED-MANAGER",
+      p_period_start: null,
+      p_period_end: null
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected manager permission denial, got ${response.status}`);
+  assert.equal(querySql("select count(*) from public.research_aggregate_snapshots where snapshot_code='AUTO-UNAUTHORISED-MANAGER'"), "0");
+});
+
+test("automatic calculator denies a manager from another VDC", async () => {
+  const response = await rest("rpc/research_calculate_aggregate_snapshot", {
+    token: userB.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_id: "a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1",
+      p_questionnaire_version_id: "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1",
+      p_snapshot_code: "AUTO-CROSS-TENANT",
+      p_period_start: null,
+      p_period_end: null
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected cross-VDC denial, got ${response.status}`);
+  assert.equal(querySql("select count(*) from public.research_aggregate_snapshots where snapshot_code='AUTO-CROSS-TENANT'"), "0");
+});
+
+test("automatic calculator emits compatible, suppressed data and disclosure validator blocks a small denominator", async () => {
+  const calculated = await rest("rpc/research_calculate_aggregate_snapshot", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_id: "a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1",
+      p_questionnaire_version_id: "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1",
+      p_snapshot_code: "AUTO-COMPATIBILITY-TEST",
+      p_period_start: null,
+      p_period_end: null
+    }
+  });
+  assert.equal(calculated.status, 200);
+  const snapshotId = await calculated.json();
+  assert.ok(typeof snapshotId === "string");
+
+  const aggregate = JSON.parse(querySql(`select aggregate_data::text from public.research_aggregate_snapshots where id='${snapshotId}'`));
+  assert.equal(aggregate.source_interview_count, 1);
+  assert.ok(Array.isArray(aggregate.questions));
+  assert.ok(aggregate.questions.some(question => question.question_code === "HAS_COWS"));
+  assert.ok(!aggregate.questions.some(question => question.question_code === "SENSITIVE_NOTE"));
+  const booleanQuestion = aggregate.questions.find(question => question.question_code === "HAS_COWS");
+  assert.equal(booleanQuestion.counts_suppressed, true);
+  assert.equal(booleanQuestion.eligible_n, null);
+  assert.equal(booleanQuestion.results.suppressed, true);
+  assert.equal(booleanQuestion.results.yes_count, null);
+  assert.equal(booleanQuestion.results.no_count, null);
+  assert.ok(!aggregate.questions.some(question => question.question_code === "COW_COUNT"),
+    "Protected numeric answers must never enter the aggregate calculator");
+
+  const validation = await rest("rpc/research_validate_aggregate_snapshot", {
+    token: userA.token,
+    method: "POST",
+    body: { p_snapshot_id: snapshotId }
+  });
+  assert.equal(validation.status, 200);
+  const issues = await validation.json();
+  assert.ok(issues.some(issue => issue.issue_code === "DENOMINATOR_BELOW_MINIMUM"));
+  assert.ok(!issues.some(issue => issue.issue_code === "CELLS_ARRAY_REQUIRED"));
+});
+
+test("aggregate publication fails closed without approved disclosure policy and opens only with synthetic dual-review evidence", async () => {
+  const created = await rest("rpc/research_create_aggregate_snapshot", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_id: "a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1",
+      p_questionnaire_version_id: "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1",
+      p_snapshot_code: "PUBLICATION-POLICY-GATE",
+      p_period_start: "2026-01-01",
+      p_period_end: "2026-12-31",
+      p_methodology: "Synthetic publication gate test",
+      p_denominator: 10,
+      p_aggregate_data: {
+        cells: [{ label: "Synthetic category", count: 10, percentage: 100, suppressed: false }]
+      }
+    }
+  });
+  const createdBody = await created.text();
+  assert.equal(created.status, 200, createdBody);
+  const snapshotId = JSON.parse(createdBody);
+
+  const reviewed = await rest("rpc/research_review_snapshot_disclosure", {
+    token: userL.token,
+    method: "POST",
+    body: { p_snapshot_id: snapshotId }
+  });
+  const reviewedBody = await reviewed.text();
+  assert.equal(reviewed.status, 200, reviewedBody);
+
+  const approved = await rest("rpc/research_approve_aggregate_snapshot", {
+    token: userK.token,
+    method: "POST",
+    body: { p_snapshot_id: snapshotId }
+  });
+  const approvedBody = await approved.text();
+  assert.equal(approved.status, 200, approvedBody);
+
+  const blocked = await rest("rpc/research_publish_aggregate_snapshot", {
+    token: userM.token,
+    method: "POST",
+    body: { p_snapshot_id: snapshotId }
+  });
+  const blockedBody = await blocked.text();
+  assert.equal(blocked.ok, false);
+  assert.match(blockedBody, /DISCLOSURE_PUBLICATION_POLICY_NOT_APPROVED/);
+  assert.equal(querySql(`select status from public.research_aggregate_snapshots where id='${snapshotId}'`), "approved");
+
+  querySql(`
+    insert into research_private.disclosure_publication_policies(
+      vdc_id,policy_version,approval_reference,approval_document_sha256,
+      approved_by,approved_at,enforcement_version,enforcement_review_reference,
+      enforcement_verified_by,enforcement_verified_at,publication_enabled
+    ) values (
+      '${vdcA}','SYNTHETIC-LOCAL-POLICY-1','SYNTHETIC-LOCAL-RESOLUTION',
+      repeat('b',64),'${userC.id}',now(),'SYNTHETIC-LOCAL-ENFORCEMENT-1',
+      'SYNTHETIC-LOCAL-SECURITY-REVIEW','${userD.id}',now(),true
+    )
+  `);
+
+  const published = await rest("rpc/research_publish_aggregate_snapshot", {
+    token: userM.token,
+    method: "POST",
+    body: { p_snapshot_id: snapshotId }
+  });
+  const publishedBody = await published.text();
+  assert.equal(published.status, 200, publishedBody);
+  assert.equal(JSON.parse(publishedBody), "published");
+  assert.equal(querySql(`select status from public.research_aggregate_snapshots where id='${snapshotId}'`), "published");
+});
+
+test("duplicate interview submission is rejected without duplicating eligibility rows", async () => {
+  const response = await rest("rpc/research_submit_interview", {
+    token: userA.token,
+    method: "POST",
+    body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1", p_expected_revision: 1 }
+  });
+  assert.equal(response.ok, false);
+  assert.equal(querySql("select count(*) from public.research_question_exposures where interview_id='f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1'"), "5");
+});
+
+test("eligibility capture failure rolls back interview submission and ledger writes", async () => {
+  const response = await rest("rpc/research_submit_interview", {
+    token: userA.token,
+    method: "POST",
+    body: { p_interview_id: "f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3", p_expected_revision: 1 }
+  });
+  assert.equal(response.ok, false);
+  assert.equal(querySql("select status || ':' || revision_number from public.research_interviews where id='f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3'"), "draft:1");
+  assert.equal(querySql("select count(*) from public.research_question_exposures where interview_id='f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3'"), "0");
+});
+
+test("returned interview resubmission records a new eligibility revision without overwriting history", async () => {
+  const interviewId = "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1";
+  const start = await rest("rpc/research_start_review", {
+    token: userI.token,
+    method: "POST",
+    body: { p_interview_id: interviewId }
+  });
+  assert.equal(start.status, 200);
+  assert.equal(await start.json(), "under_review");
+
+  const returned = await rest("rpc/research_return_interview", {
+    token: userI.token,
+    method: "POST",
+    body: { p_interview_id: interviewId, p_reason: "Synthetic correction cycle" }
+  });
+  assert.equal(returned.status, 200);
+  assert.equal(await returned.json(), "returned");
+
+  const saved = await rest("rpc/research_save_response_batch", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_interview_id: interviewId,
+      p_expected_revision: 2,
+      p_client_batch_id: "f4f4f4f4-f4f4-44f4-84f4-f4f4f4f4f404",
+      p_responses: [
+        { question_id: "d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2", answer_status: "answered", answer_value: true },
+      ]
+    }
+  });
+  assert.equal(saved.status, 200);
+
+  const resubmitted = await rest("rpc/research_submit_interview", {
+    token: userA.token,
+    method: "POST",
+    body: { p_interview_id: interviewId, p_expected_revision: 3 }
+  });
+  assert.equal(resubmitted.status, 200);
+  assert.equal(await resubmitted.json(), "submitted");
+
+  const rows = querySql(`
+    select interview_revision_number::text || '|' || eligibility_status
+    from public.research_question_exposures
+    where interview_id='${interviewId}'
+      and question_id='d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3'
+    order by interview_revision_number
+  `).split(/\r?\n/);
+  assert.deepEqual(rows, ["2|hidden_by_rule", "4|eligible"]);
+});
+
+
+test("eligibility ledger is inaccessible through direct authenticated table reads", async () => {
+  const response = await rest("research_question_exposures?select=id", { token: userA.token });
+  assert.ok(response.status === 401 || response.status === 403, `Expected private-ledger denial, got ${response.status}`);
+});
+
+test("enumerator cannot call the private eligibility-capture helper directly", async () => {
+  const response = await rest("rpc/research_capture_question_eligibility", {
+    token: userA.token,
+    method: "POST",
+    body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1", p_submission_revision: 99 }
+  });
+  assert.equal(response.ok, false);
+});
+
+test("anonymous callers cannot execute a protected Research RPC", async () => {
+  const response = await rest("rpc/research_create_study", {
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_code: "RPC-ANON",
+      p_title: "Anonymous",
+      p_purpose: "This synthetic request must be rejected",
+      p_methodology: null,
+      p_start_date: null,
+      p_end_date: null
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected anonymous denial, got ${response.status}`);
+});
+
+test("anonymous callers cannot read Research tables", async () => {
+  const response = await rest("research_studies?select=id");
+  assert.ok(response.status === 401 || response.status === 403, `Expected denial, got ${response.status}`);
+});
+
+test("private respondent identity remains inaccessible through direct table API", async () => {
+  const response = await rest("research_respondents_private?select=id", { token: userA.token });
+  assert.ok(response.status === 401 || response.status === 403, `Expected denial, got ${response.status}`);
+});
+
+test("event ledger writes remain RPC-only for authenticated API callers", async () => {
+  const response = await rest("research_study_events", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      vdc_id: vdcA,
+      study_id: "00000000-0000-4000-8000-000000000001",
+      event_type: "created",
+      actor_user_id: userA.id
+    }
+  });
+  assert.ok(response.status === 401 || response.status === 403, `Expected denial, got ${response.status}`);
+});
+
+
+test("external statistics lifecycle enforces manager, reviewer and approver separation through real Auth JWTs", async () => {
+  const deniedNoPermission = await rest("rpc/research_external_register_source", {
+    token: userC.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_source_code: "AUTH-DENIED",
+      p_publisher: "Synthetic publisher", p_title: "Denied source",
+      p_source_type: "official_statistical_agency",
+      p_access_classification: "public_report_table",
+      p_source_url: "https://example.test/denied"
+    }
+  });
+  assert.equal(deniedNoPermission.ok, false, "user without the manage capability must not register a source");
+
+  const deniedCrossTenant = await rest("rpc/research_external_register_source", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcB, p_source_code: "CROSS-VDC",
+      p_publisher: "Synthetic publisher", p_title: "Cross-tenant source",
+      p_source_type: "official_statistical_agency",
+      p_access_classification: "public_report_table",
+      p_source_url: "https://example.test/cross-tenant"
+    }
+  });
+  assert.equal(deniedCrossTenant.ok, false, "VDC A manager must not register a source in VDC B");
+
+  const registered = await rest("rpc/research_external_register_source", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_source_code: "AUTH-LIFECYCLE",
+      p_publisher: "Synthetic publisher", p_title: "Synthetic lifecycle source",
+      p_source_type: "official_statistical_agency",
+      p_access_classification: "public_report_table",
+      p_source_url: "https://example.test/auth-lifecycle",
+      p_metadata_url: null, p_terms_summary: null, p_terms_url: null,
+      p_update_frequency: "annual", p_coverage_notes: "Synthetic district coverage",
+      p_limitations: "Synthetic test only"
+    }
+  });
+  assert.equal(registered.status, 200);
+  const sourceId = await registered.json();
+  assert.match(sourceId, /^[0-9a-f-]{36}$/i);
+
+  const activated = await rest("rpc/research_external_transition_source", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_source_id: sourceId, p_new_status: "active", p_reason: "Synthetic test activation" }
+  });
+  assert.equal(activated.status, 204);
+
+  async function submitObservation(supersedesId = null) {
+    return rest("rpc/research_external_submit_observation", {
+      token: userA.token, method: "POST",
+      body: {
+        p_vdc_id: vdcA, p_source_id: sourceId,
+        p_indicator_code: "AUTH-POP-01", p_indicator_name: "Synthetic population",
+        p_indicator_definition: "Synthetic population count for lifecycle testing",
+        p_original_value: "42", p_numeric_value: 42, p_unit: "persons",
+        p_numerator: null, p_denominator: null,
+        p_geography_level: "district", p_source_geography_label: "Synthetic District A",
+        p_normalized_geography_name: "Synthetic District A", p_geography_code: "SYN-DIST-A",
+        p_reference_period_start: "2025-01-01", p_reference_period_end: "2025-12-31",
+        p_reference_period_label: "2025", p_release_date: "2026-01-15",
+        p_evidence_type: "official_census", p_methodology_notes: "Synthetic method",
+        p_sample_design_notes: null, p_weighting_notes: null,
+        p_source_locator: "Synthetic table 1", p_caveats: null,
+        p_quality_notes: "Synthetic test observation",
+        p_local_relevance: "context_only",
+        p_supersedes_observation_id: supersedesId
+      }
+    });
+  }
+
+  const submitted = await submitObservation();
+  assert.equal(submitted.status, 200);
+  const firstObservationId = await submitted.json();
+  assert.match(firstObservationId, /^[0-9a-f-]{36}$/i);
+
+  const reviewerStarts = await rest("rpc/research_external_begin_review", {
+    token: userI.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: firstObservationId }
+  });
+  assert.equal(reviewerStarts.status, 204);
+
+  const managerCannotReview = await rest("rpc/research_external_begin_review", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: firstObservationId }
+  });
+  assert.equal(managerCannotReview.ok, false, "manager without reviewer capability cannot take over review");
+
+  const returned = await rest("rpc/research_external_return_observation", {
+    token: userI.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_observation_id: firstObservationId,
+      p_reason: "Please clarify the synthetic source locator"
+    }
+  });
+  assert.equal(returned.status, 204);
+
+  const revised = await submitObservation(firstObservationId);
+  assert.equal(revised.status, 200);
+  const revisedObservationId = await revised.json();
+  assert.match(revisedObservationId, /^[0-9a-f-]{36}$/i);
+
+  const comparisonMetadata = await rest("rpc/research_external_set_comparison_metadata", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_observation_id: revisedObservationId,
+      p_canonical_unit_code: "persons",
+      p_unit_scale: 1,
+      p_reference_period_type: "annual",
+      p_target_population: "Synthetic district resident population",
+      p_methodology_code: "SYNTHETIC-CENSUS-1"
+    }
+  });
+  assert.equal(comparisonMetadata.status, 204,
+    "Submitting manager may set comparison metadata before review begins");
+
+  const reviewerRestarts = await rest("rpc/research_external_begin_review", {
+    token: userI.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: revisedObservationId }
+  });
+  assert.equal(reviewerRestarts.status, 204);
+
+  const reviewed = await rest("rpc/research_external_complete_review", {
+    token: userI.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_observation_id: revisedObservationId,
+      p_review_notes: "Synthetic evidence and period checks completed"
+    }
+  });
+  assert.equal(reviewed.status, 204);
+
+  const reviewerCannotApprove = await rest("rpc/research_external_approve_observation", {
+    token: userI.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: revisedObservationId }
+  });
+  assert.equal(reviewerCannotApprove.ok, false, "reviewer must not approve their own review");
+
+  const approverCannotReview = await rest("rpc/research_external_begin_review", {
+    token: userK.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: revisedObservationId }
+  });
+  assert.equal(approverCannotReview.ok, false, "approver without reviewer capability cannot start review");
+
+  const approved = await rest("rpc/research_external_approve_observation", {
+    token: userK.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: revisedObservationId }
+  });
+  assert.equal(approved.status, 204);
+
+  const compatibleSubmitted = await submitObservation();
+  assert.equal(compatibleSubmitted.status, 200);
+  const compatibleObservationId = await compatibleSubmitted.json();
+  assert.match(compatibleObservationId, /^[0-9a-f-]{36}$/i);
+
+  const compatibleMetadata = await rest("rpc/research_external_set_comparison_metadata", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_observation_id: compatibleObservationId,
+      p_canonical_unit_code: "persons",
+      p_unit_scale: 1,
+      p_reference_period_type: "annual",
+      p_target_population: "Synthetic district resident population",
+      p_methodology_code: "SYNTHETIC-CENSUS-1"
+    }
+  });
+  assert.equal(compatibleMetadata.status, 204);
+
+  const compatibleReviewStarted = await rest("rpc/research_external_begin_review", {
+    token: userI.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: compatibleObservationId }
+  });
+  assert.equal(compatibleReviewStarted.status, 204);
+
+  const compatibleReviewed = await rest("rpc/research_external_complete_review", {
+    token: userI.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_observation_id: compatibleObservationId,
+      p_review_notes: "Synthetic compatible observation independently reviewed"
+    }
+  });
+  assert.equal(compatibleReviewed.status, 204);
+
+  const compatibleApproved = await rest("rpc/research_external_approve_observation", {
+    token: userK.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_observation_id: compatibleObservationId }
+  });
+  assert.equal(compatibleApproved.status, 204);
+
+  const compatibleGate = await rest("rpc/research_external_check_pairwise_comparability", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_left_observation_id: revisedObservationId,
+      p_right_observation_id: compatibleObservationId
+    }
+  });
+  assert.equal(compatibleGate.status, 200);
+  const compatibleRows = await compatibleGate.json();
+  assert.equal(compatibleRows[0].comparison_allowed, true,
+    "Two independently approved observations with matching strict metadata should pass");
+  assert.deepEqual(compatibleRows[0].issue_codes, [],
+    "A compatible approved pair must return no blocking issue codes");
+
+  const crossTenantComparison = await rest("rpc/research_external_check_pairwise_comparability", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcB,
+      p_left_observation_id: revisedObservationId,
+      p_right_observation_id: compatibleObservationId
+    }
+  });
+  assert.equal(crossTenantComparison.ok, false,
+    "A VDC A manager must not compare VDC A observations through VDC B context");
+
+  const foreignTenantComparison = await rest("rpc/research_external_check_pairwise_comparability", {
+    token: userB.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_left_observation_id: revisedObservationId,
+      p_right_observation_id: compatibleObservationId
+    }
+  });
+  assert.equal(foreignTenantComparison.ok, false,
+    "A VDC B manager must not compare VDC A observations or use VDC A context");
+
+  const unauthorisedComparison = await rest("rpc/research_external_check_pairwise_comparability", {
+    token: userC.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_left_observation_id: revisedObservationId,
+      p_right_observation_id: compatibleObservationId
+    }
+  });
+  assert.equal(unauthorisedComparison.ok, false,
+    "A member without external-statistics permissions must not invoke the comparison gate");
+
+  const comparisonGate = await rest("rpc/research_external_check_pairwise_comparability", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_left_observation_id: firstObservationId,
+      p_right_observation_id: revisedObservationId
+    }
+  });
+  assert.equal(comparisonGate.status, 200,
+    "An authorised manager may invoke the same-VDC pairwise comparison gate");
+  const comparisonRows = await comparisonGate.json();
+  assert.equal(comparisonRows[0].comparison_allowed, false,
+    "A returned prior revision must not be treated as a comparable approved observation");
+  assert.ok(comparisonRows[0].issue_codes.includes("OBSERVATIONS_NOT_BOTH_APPROVED"),
+    "Comparison gate must explain that both observations are not approved");
+
+  const lifecycleState = querySql(
+    "select (select workflow_status || ':' || revision_number from public.research_external_observations where id='" + firstObservationId +
+    "') || '|' || (select workflow_status || ':' || revision_number from public.research_external_observations where id='" + revisedObservationId + "')"
+  );
+  assert.equal(lifecycleState, "returned:1|approved:2");
+
+  const actorSeparation = querySql(
+    "select (created_by='" + userA.id + "'::uuid)::text || ':' || " +
+    "(reviewed_by='" + userI.id + "'::uuid)::text || ':' || " +
+    "(approved_by='" + userK.id + "'::uuid)::text " +
+    "from public.research_external_observations where id='" + revisedObservationId + "'"
+  );
+  assert.equal(actorSeparation, "true:true:true", "The submitted, reviewed and approved actors must remain distinct");
+
+  const revisedEvents = querySql(
+    "select string_agg(event_type, ',' order by created_at, id) " +
+    "from public.research_external_statistics_events " +
+    "where vdc_id='" + vdcA + "' and observation_id='" + revisedObservationId + "'"
+  );
+  assert.equal(revisedEvents, "revision_created,comparison_metadata_set,review_started,reviewed,approved",
+    "The approved revision must retain its complete append-only lifecycle trail");
+
+  const eventCount = querySql(
+    "select count(*) from public.research_external_statistics_events where vdc_id='" + vdcA +
+    "' and (source_id='" + sourceId + "' or observation_id in ('" + firstObservationId + "','" + revisedObservationId + "'))"
+  );
+  assert.equal(Number(eventCount), 10, "source registration/activation and both observation revisions must append their expected audit events");
+});
+
+
+test("device revocation and Auth logout deny all protected Research access paths", async () => {
+  assert.ok(userAResearchDeviceId, "device enrolment test must retain the approved device id");
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  assert.ok(serviceRoleKey, "local service-role key is required for the service-only session check");
+
+  const revoked = await rest("rpc/research_revoke_device_registration", {
+    token: userI.token, method: "POST",
+    body: {
+      p_device_registration_id: userAResearchDeviceId,
+      p_revocation_reason: "Synthetic terminal revocation test"
+    }
+  });
+  assert.equal(revoked.status, 204);
+
+  const revokedAccess = await rest("rpc/research_get_question_states", {
+    token: userA.token, method: "POST",
+    body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1" }
+  });
+  assert.ok([401,403].includes(revokedAccess.status),
+    "revoking a device must immediately deny protected Research RPCs even while its JWT is otherwise valid");
+
+  const deviceState = querySql(`
+    select status from public.research_device_registrations where id='${userAResearchDeviceId}'::uuid
+  `);
+  assert.equal(deviceState, "revoked", "terminal device revocation must remain auditable");
+
+  const authSessionId = jwtSessionId(userB.token);
+  const preLogout = await rest("rpc/research_create_study", {
+    token: userB.token, method: "POST",
+    body: {
+      p_vdc_id: vdcB, p_study_code: "SESSION-LOGOUT-PRECHECK",
+      p_title: "Synthetic session test", p_purpose: "Pre-logout access check",
+      p_methodology: null, p_start_date: null, p_end_date: null
+    }
+  });
+  assert.equal(preLogout.status, 200, "active session/device binding should permit the authorised RPC");
+
+  const activeSessionGuard = await fetch(`${apiUrl}/rest/v1/rpc/research_device_auth_session_active`, {
+    method: "POST",
+    headers: {
+      apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ p_session_id: authSessionId, p_user_id: userB.id })
+  });
+  assert.equal(activeSessionGuard.status, 200);
+  assert.equal(await activeSessionGuard.json(), true);
+
+  querySql(`delete from auth.sessions where id='${authSessionId}'::uuid and user_id='${userB.id}'::uuid`);
+
+  const postLogout = await rest("rpc/research_create_study", {
+    token: userB.token, method: "POST",
+    body: {
+      p_vdc_id: vdcB, p_study_code: "SESSION-LOGOUT-DENIED",
+      p_title: "Synthetic session test", p_purpose: "Post-logout access attempt",
+      p_methodology: null, p_start_date: null, p_end_date: null
+    }
+  });
+  assert.ok([401,403].includes(postLogout.status),
+    "a still-unexpired JWT with a deleted Auth session must not access Research RPCs");
+
+  const inactiveSessionGuard = await fetch(`${apiUrl}/rest/v1/rpc/research_device_auth_session_active`, {
+    method: "POST",
+    headers: {
+      apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ p_session_id: authSessionId, p_user_id: userB.id })
+  });
+  assert.equal(inactiveSessionGuard.status, 200);
+  assert.equal(await inactiveSessionGuard.json(), false,
+    "the service-only guard must report a deleted Auth session as inactive");
+});

@@ -1,0 +1,267 @@
+name: Research SQL security checks
+
+on:
+  push:
+    branches:
+      - feature/research-community-intelligence-foundation
+      - main
+    paths:
+      - "docs/sql-drafts/research-*.sql"
+      - "tests/research-*.test.mjs"
+      - "tests/research-postgres-*.sql"
+      - "tests/fixtures/research-postgres-bootstrap.sql"
+      - "tests/supabase-local/**"
+      - "preview/research-crypto-v1.mjs"
+      - "supabase/functions/research-device-proof/**"
+      - "supabase/functions/_shared/research-device-proof.ts"
+      - ".github/workflows/research-device-proof-edge.yml"
+      - ".github/workflows/research-sql-static-checks.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "docs/sql-drafts/research-*.sql"
+      - "tests/research-*.test.mjs"
+      - "tests/research-postgres-*.sql"
+      - "tests/fixtures/research-postgres-bootstrap.sql"
+      - "tests/supabase-local/**"
+      - ".github/workflows/research-sql-static-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-security-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install pinned IndexedDB test fixture
+        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4
+      - name: Run all research contract and SQL static tests
+        run: node --test tests/research-*.test.mjs
+
+  postgres-runtime-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: research_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d research_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Create disposable Supabase compatibility stubs
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-postgres-bootstrap.sql
+      - name: Execute research schema draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-community-intelligence-schema-draft.sql
+      - name: Enforce session-bound Research device access
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-session-device-binding-patch.sql
+      - name: Execute question eligibility ledger patch
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-question-eligibility-ledger-patch.sql
+      - name: Enforce fail-closed response storage classification
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-response-storage-classification-guard-patch.sql
+      - name: Execute research RPC draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-community-intelligence-rpc-draft.sql
+      - name: Execute study management RPC draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-study-management-rpc-draft.sql
+      - name: Execute automatic aggregate calculator draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-community-intelligence-automatic-calculator.sql
+      - name: Execute calculator disclosure compatibility patch
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-aggregate-calculator-disclosure-compatibility-patch.sql
+      - name: Execute fail-closed disclosure publication policy gate
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-disclosure-publication-gate.sql
+      - name: Execute statistics review RPC draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-statistics-review-rpc-draft.sql
+      - name: Execute external statistics register draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-external-statistics-register-draft.sql
+      - name: Execute external statistics lifecycle RPC draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql
+      - name: Execute external statistics comparison RPC draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql
+      - name: Apply Research active device-session RLS guard to all policies
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-session-device-policy-guard-patch.sql
+      - name: Seed disposable session-bound device fixtures
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-session-device-fixtures.sql
+      - name: Verify PostgreSQL catalog and grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-assertions.sql
+      - name: Exercise session-bound device access and revocation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-device-session-binding.sql
+      - name: Verify revoked Auth sessions fail closed for device proof
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-device-session-guard.sql
+      - name: Exercise external statistics lifecycle permissions and revisions
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-external-statistics-lifecycle.sql
+      - name: Exercise synthetic repeated-query release-history model
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-release-history-model.sql
+      - name: Exercise two-session concurrent overlapping-release race
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGDATABASE: research_test
+          PGPASSWORD: postgres
+        run: bash tests/research-postgres-concurrent-release-race.sh
+      - name: Exercise strict external statistics comparison safeguards
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-external-statistics-comparison.sql
+      - name: Verify actual VDC permission-engine semantics against synthetic fixtures
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-real-permission-engine.sql
+
+  supabase-auth-rls-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Start the isolated local Supabase stack
+        working-directory: tests/supabase-local
+        run: |
+          supabase start -x studio,imgproxy,logflare,vector,supavisor,mailpit > /tmp/research-supabase-start.log 2>&1 || {
+            echo "Local Supabase failed to start. Sanitized diagnostics follow:"
+            sed -E 's/eyJ[A-Za-z0-9._-]+/[REDACTED_JWT]/g; s#postgres(ql)?://[^[:space:]]+#[REDACTED_DB_URL]#g; s/(SERVICE_ROLE_KEY|SECRET_KEY|JWT_SECRET)=([^[:space:]]+)/\\1=[REDACTED_SECRET]/g' /tmp/research-supabase-start.log | tail -n 100
+            exit 1
+          }
+          supabase status -o env > /tmp/research-supabase.env
+          set -a
+          . /tmp/research-supabase.env
+          set +a
+          test -n "$API_URL"
+          test -n "$ANON_KEY"
+          test -n "$DB_URL"
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "SUPABASE_DB_URL=$DB_URL"
+          } >> "$GITHUB_ENV"
+      - name: Serve the device proof Edge Function in the local stack
+        working-directory: tests/supabase-local
+        run: |
+          mkdir -p supabase/functions/research-device-proof supabase/functions/_shared
+          cp ../../supabase/functions/research-device-proof/index.ts supabase/functions/research-device-proof/index.ts
+          cp ../../supabase/functions/_shared/research-device-proof.ts supabase/functions/_shared/research-device-proof.ts
+          supabase functions serve research-device-proof --no-verify-jwt > /tmp/research-device-proof-edge.log 2>&1 &
+          echo $! > /tmp/research-device-proof-edge.pid
+          for attempt in {1..45}; do
+            code="$(curl --silent --connect-timeout 1 --max-time 3 --request POST \
+              --header "apikey: $SUPABASE_ANON_KEY" \
+              --header "Content-Type: application/json" \
+              --data '{}' \
+              --output /tmp/research-device-proof-health.json \
+              --write-out '%{http_code}' "${SUPABASE_URL}/functions/v1/research-device-proof" || true)"
+            if [ "$code" = "401" ] && grep -q '"error":"AUTH_REQUIRED"' /tmp/research-device-proof-health.json; then
+              echo "Local device proof Edge Function is ready and enforcing handler authentication"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Local Edge Function did not become ready. Sanitized logs:"
+          sed -E 's/eyJ[A-Za-z0-9._-]+/[REDACTED_JWT]/g; s/(SERVICE_ROLE_KEY|SECRET_KEY|JWT_SECRET)=([^[:space:]]+)/\\1=[REDACTED_SECRET]/g' /tmp/research-device-proof-edge.log | tail -n 100
+          exit 1
+      - name: Install synthetic VDC and permission fixture
+        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/supabase-local/fixtures/research-base-schema.sql
+      - name: Apply Research schema and RPC drafts to local Supabase only
+        run: |
+          set -euo pipefail
+          for file in \
+            docs/sql-drafts/research-community-intelligence-schema-draft.sql \
+            docs/sql-drafts/research-session-device-binding-patch.sql \
+            docs/sql-drafts/research-question-eligibility-ledger-patch.sql \
+            docs/sql-drafts/research-response-storage-classification-guard-patch.sql \
+            docs/sql-drafts/research-community-intelligence-rpc-draft.sql \
+            docs/sql-drafts/research-study-management-rpc-draft.sql \
+            docs/sql-drafts/research-community-intelligence-automatic-calculator.sql \
+             docs/sql-drafts/research-aggregate-calculator-disclosure-compatibility-patch.sql \
+            docs/sql-drafts/research-disclosure-publication-gate.sql \
+            docs/sql-drafts/research-statistics-review-rpc-draft.sql \
+            docs/sql-drafts/research-external-statistics-register-draft.sql \
+            docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql \
+            docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql \
+            docs/sql-drafts/research-session-device-policy-guard-patch.sql
+          do
+            psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f "$file"
+          done
+      - name: Verify Research RLS and grants in the real local Supabase catalog
+        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/supabase-local/research-auth-rls-catalog-assertions.sql
+      - name: Exercise real local Auth JWTs and PostgREST tenant isolation
+        run: node --test tests/supabase-local/auth-rls.integration.test.mjs
+      - name: Stop disposable local Supabase stack
+        if: always()
+        working-directory: tests/supabase-local
+        run: supabase stop --no-backup
