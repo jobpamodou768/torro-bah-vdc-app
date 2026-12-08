@@ -88,6 +88,21 @@ This confirms that the Research module is not yet deployed in this Preview datab
 
 No role mappings should be created until the VDC approves a separate role-to-permission matrix. Do not alter the existing 26 permissions or their role links as part of this integration.
 
+
+## Research release blockers confirmed from the source-branch QA plan
+
+The research branch's own pre-deployment QA plan records the following unresolved P0/P1 gates. These must be treated as release blockers even though selected disposable PostgreSQL/local-Supabase tests are reported as passing:
+
+- Application-side key creation, protected device storage, backup/recovery, rotation, revocation and lost-device handling are not implemented.
+- VDC-approved retention periods, legal/operational holds, downstream copies/backups and governance of already-published aggregates remain open.
+- Aggregate publication remains blocked by repeated-query differencing risk. Per-snapshot small-cell checks are not enough; overlapping/near-identical populations can reveal a respondent. A fail-closed publication gate exists in the draft but does not itself detect differencing.
+- Tenant-isolation tests are partial. Guessed-UUID coverage across all resources, offline replay, exports, storage, caches and background jobs remain to be tested.
+- P1 work includes full conditional-logic validation, idempotency/replay, strict enumerator scoping, independent review/verification/approval, append-only events, all SECURITY DEFINER ownership/grants, and privacy checks across backups/logs/exports/caches.
+
+The source QA plan reports 46 selected local integration tests using a fixture that mirrors the Preview permission function and authorization table shapes. This is useful evidence but is not direct testing of the hosted Preview database or every deployment path. The test suite must be independently reviewed before its results are treated as release evidence.
+
+**Release decision:** No research field collection, restricted identity access, official statistics publication, or offline protected data is to be enabled until all P0 gates are closed and the remaining P1 tests pass.
+
 ## Current verified status
 
 - Clean integration branch created from `main`.
