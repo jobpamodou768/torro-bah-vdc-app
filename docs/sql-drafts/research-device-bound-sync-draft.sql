@@ -28,6 +28,7 @@ create table public.research_device_sync_challenges (
  client_batch_id uuid not null,
  payload_sha256 bytea not null check (octet_length(payload_sha256)=32),
  nonce_sha256 bytea not null check (octet_length(nonce_sha256)=32),
+ failed_attempt_count integer not null default 0 check (failed_attempt_count between 0 and 5),
  expires_at timestamptz not null,
  consumed_at timestamptz,
  created_at timestamptz not null default now(),
@@ -133,6 +134,65 @@ $function$;
 revoke all on function public.research_sync_actor_is_authorised(uuid,uuid)
  from public,anon,authenticated;
 
+-- Durable failure accounting is separate from the acceptance transaction so
+-- invalid signatures and rejected submissions remain auditable after rollback.
+create or replace function public.research_record_device_sync_failure(
+ p_actor_user_id uuid,
+ p_challenge_id uuid,
+ p_reason_code text
+)
+returns integer
+language plpgsql security definer
+set search_path = ''
+as $function$
+declare
+ v_challenge public.research_device_sync_challenges%rowtype;
+ v_attempts integer;
+begin
+ if coalesce(auth.role(),'')<>'service_role' then
+  raise exception using errcode='42501',message='DEVICE_SYNC_SERVICE_ONLY';
+ end if;
+ if p_actor_user_id is null or p_challenge_id is null
+  or p_reason_code not in (
+   'nonce_or_payload_mismatch','inactive_device','invalid_signature',
+   'database_rejected','challenge_replay','challenge_expired'
+  ) then
+  raise exception using errcode='22023',message='INVALID_SYNC_FAILURE_RECORD';
+ end if;
+
+ select c.* into v_challenge
+ from public.research_device_sync_challenges c
+ where c.id=p_challenge_id
+ for update;
+ if not found or v_challenge.actor_user_id<>p_actor_user_id then
+  raise exception using errcode='42501',message='SYNC_FAILURE_ACTOR_MISMATCH';
+ end if;
+
+ v_attempts:=v_challenge.failed_attempt_count;
+ if v_challenge.consumed_at is null and v_challenge.expires_at>now() then
+  update public.research_device_sync_challenges
+  set failed_attempt_count=least(failed_attempt_count+1,5),
+      consumed_at=case when failed_attempt_count+1>=5 then now() else consumed_at end
+  where id=v_challenge.id
+  returning failed_attempt_count into v_attempts;
+ end if;
+
+ insert into public.research_device_events(
+  vdc_id,device_registration_id,actor_user_id,event_type,reason_code,outcome
+ ) values (
+  v_challenge.vdc_id,v_challenge.device_registration_id,p_actor_user_id,
+  'operation_denied',p_reason_code,'denied'
+ );
+
+ return v_attempts;
+end;
+$function$;
+
+revoke all on function public.research_record_device_sync_failure(uuid,uuid,text)
+ from public,anon,authenticated;
+grant execute on function public.research_record_device_sync_failure(uuid,uuid,text)
+ to service_role;
+
 -- Edge calls this after authenticating the JWT and validating request structure.
 -- It creates a fresh 32-byte nonce; only its SHA-256 hash is persisted.
 create or replace function public.research_issue_device_sync_challenge(
@@ -156,6 +216,7 @@ declare
  v_nonce bytea;
  v_challenge_id uuid;
  v_expires timestamptz := now()+interval '5 minutes';
+ v_recent_count integer;
 begin
  if coalesce(auth.role(),'')<>'service_role' then
   raise exception using errcode='42501',message='DEVICE_SYNC_SERVICE_ONLY';
@@ -237,6 +298,16 @@ begin
 
  if v_interview.status not in ('draft','returned') then
   raise exception using errcode='55000',message='INTERVIEW_IS_LOCKED';
+ end if;
+
+ -- Bound challenge issuance per device to limit online proof-guessing and
+ -- prevent an authenticated client from creating an unbounded challenge queue.
+ select count(*) into v_recent_count
+ from public.research_device_sync_challenges c
+ where c.device_registration_id=v_device.id
+  and c.created_at>now()-interval '10 minutes';
+ if v_recent_count>=10 then
+  raise exception using errcode='53300',message='SYNC_CHALLENGE_RATE_LIMITED';
  end if;
 
  v_nonce := extensions.gen_random_bytes(32);
@@ -491,7 +562,11 @@ grant execute on function public.research_issue_device_sync_challenge(uuid,uuid,
  to service_role;
 revoke all on function public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea)
  from public,anon,authenticated;
+revoke all on function public.research_record_device_sync_failure(uuid,uuid,text)
+ from public,anon,authenticated;
 grant execute on function public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea)
+ to service_role;
+grant execute on function public.research_record_device_sync_failure(uuid,uuid,text)
  to service_role;
 
 -- Close direct client table-write paths as well as unbound RPCs. RLS and
