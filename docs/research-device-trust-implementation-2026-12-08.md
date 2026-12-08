@@ -73,3 +73,18 @@ No wrapped-key database table/RPC, consent workflow UI, recovery backup or verif
 A device-bound RPC draft now wraps all four protected identity/ciphertext paths: encrypted-response submission, single sensitive-response submission, private respondent identity creation, and restricted ciphertext reads. Authenticated clients call the corresponding `*_from_device` RPCs and must supply the registered device ID. The wrapper verifies that the device is active, belongs to the authenticated enumerator and the interview's VDC, and that the owning account and VDC membership remain active/approved. It holds share locks on the device, account and membership rows while each operation runs, so concurrent suspension, revocation or membership/account deactivation serializes against the protected-data operation.
 
 The legacy `research_save_encrypted_response`, `research_save_sensitive_response`, `research_create_private_respondent`, `research_read_private_respondent` and `research_read_sensitive_response` implementations are revoked from direct authenticated and anonymous execution and retained only as internal functions called by their device-bound wrappers. The client API now targets the device-bound RPCs. This closes the direct-RPC bypass for encrypted-response submission; it does not yet implement wrapped-key persistence/distribution, device-bound reads of all protected records, or offline reconnect enforcement. The SQL remains a draft and must pass disposable PostgreSQL and local Supabase tests before any deployment.
+
+
+## Server-side study-key envelope lifecycle
+
+The separate draft `docs/sql-drafts/research-study-key-envelope-lifecycle.sql` adds server-side lifecycle metadata and per-device envelope storage. PostgreSQL stores only wrapped AES-KW envelopes; it never receives or stores the plaintext study data key.
+
+- Key versions progress through `staging`, `active`, `retired` and `revoked`; only one version can be active for a study.
+- A manager with `manage_research` creates a sequential version and stores one envelope per active, approved device. The server checks the recipient device fingerprint against its registered public key.
+- Activation is blocked until every currently active assigned user has an active approved device and each such device has an envelope.
+- Envelope uploads are idempotent for an exact retry. A conflicting replacement for the same device/version is rejected.
+- Retrieval requires the authenticated owner’s own active device, approved membership, and either an active study assignment with `collect_research` or `view_restricted_research`.
+- Retired envelopes remain available for historical decryption. Revocation is allowed only for a retired version with no remaining protected respondent-identity or sensitive-response records referencing it.
+- Direct client table access is revoked and both new tables use fail-closed RLS policies. All lifecycle actions are recorded in the Research access ledger.
+
+The client API now maps server envelope fields to the existing unwrap format, and the device lifecycle helpers can upload a complete distribution or fetch and persist the authenticated device’s own envelope. These are still draft/application components: no hosted Supabase migration has been applied, and no officer role assignments have been changed.
