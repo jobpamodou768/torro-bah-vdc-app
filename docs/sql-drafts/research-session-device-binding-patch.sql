@@ -112,33 +112,7 @@ grant execute on function public.research_has_vdc_permission(text,uuid) to authe
 -- Add the device/session guard to each existing Research policy's USING and/or
 -- WITH CHECK expression. This preserves the existing policy logic and combines
 -- the guard with AND; it does not create a permissive policy that could broaden access.
-do $policy_guard$
-declare
- r record;
- v_sql text;
-begin
- for r in
-  select schemaname,tablename,policyname,qual,with_check
-  from pg_catalog.pg_policies
-  where schemaname='public'
-   and tablename like 'research\_%' escape '\'
-   and tablename<>'research_device_session_bindings'
- loop
-  v_sql := format('alter policy %I on %I.%I',
-   r.policyname,r.schemaname,r.tablename);
-  if r.qual is not null then
-   v_sql := v_sql || format(
-    ' using ((%s) and public.research_active_device_session(vdc_id))',r.qual);
-  end if;
-  if r.with_check is not null then
-   v_sql := v_sql || format(
-    ' with check ((%s) and public.research_active_device_session(vdc_id))',r.with_check);
-  end if;
-  execute v_sql;
- end loop;
-end;
-$policy_guard$;
-
+-- Apply research-session-device-policy-guard-patch.sql after every Research table policy is created.
 commit;
 
 -- RPC integration requirements:
