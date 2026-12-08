@@ -9,6 +9,9 @@ begin;
 do $seed$
 declare
   v_actor constant uuid := '10000000-0000-4000-8000-000000000001';
+  v_recovery_approver uuid := gen_random_uuid();
+  v_recovery_approver_member uuid := gen_random_uuid();
+  v_recovery_approver_role uuid := gen_random_uuid();
   v_vdc constant uuid := '20000000-0000-4000-8000-000000000002';
   v_role constant uuid := 'b0000000-0000-4000-8000-000000000001';
   v_study constant uuid := 'e1000000-0000-4000-8000-000000000001';
@@ -48,6 +51,7 @@ declare
   v_recovery_envelope jsonb;
   v_returned_envelope jsonb;
   v_returned_recovery_envelope jsonb;
+  v_recovery_request uuid;
   v_key_failed boolean;
 begin
   -- Give one synthetic, approved member the collect_research permission.
@@ -63,6 +67,25 @@ begin
   on conflict (permission_code) do update set id=excluded.id,permission_name=excluded.permission_name;
   insert into public.role_permissions(role_id,permission_id)
   select v_role,p.id from public.permissions p
+  where p.permission_code='manage_research'
+  on conflict do nothing;
+
+  insert into auth.users(id) values (v_recovery_approver);
+  insert into public.members(id,full_name,status,user_id,vdc_id)
+  values (v_recovery_approver_member,'Synthetic independent recovery approver',
+   'approved',v_recovery_approver,v_vdc);
+  insert into public.roles(id,role_code,role_name,is_active)
+  values (v_recovery_approver_role,
+   'sync_recovery_approver_'||substr(v_recovery_approver::text,1,8),
+   'Synthetic Recovery Approver',true);
+  insert into public.user_accounts(id,member_id,account_status)
+  values (v_recovery_approver,v_recovery_approver_member,'active');
+  insert into public.member_role_assignments(
+   id,member_id,role_id,start_date,end_date,is_active,vdc_id
+  ) values (gen_random_uuid(),v_recovery_approver_member,v_recovery_approver_role,
+   current_date,null,true,v_vdc);
+  insert into public.role_permissions(role_id,permission_id)
+  select v_recovery_approver_role,p.id from public.permissions p
   where p.permission_code='manage_research'
   on conflict do nothing;
 
@@ -161,8 +184,22 @@ begin
   v_key_id:=public.research_register_study_key_version(
     v_vdc,v_study,1,jsonb_build_array(v_key_envelope),v_recovery_envelope
   );
+  v_recovery_request:=public.research_request_study_key_recovery(
+    v_vdc,v_study,1,'Synthetic device sync recovery runtime test'
+  );
+  v_failed:=false;
+  begin
+    perform public.research_approve_study_key_recovery(v_recovery_request);
+  exception when others then
+    if sqlerrm='STUDY_KEY_RECOVERY_SELF_APPROVAL_FORBIDDEN' then v_failed:=true;
+    else raise; end if;
+  end;
+  if not v_failed then raise exception 'SYNC_RUNTIME_RECOVERY_SELF_APPROVAL_ALLOWED'; end if;
+  perform set_config('request.jwt.claim.sub',v_recovery_approver::text,true);
+  perform public.research_approve_study_key_recovery(v_recovery_request);
+  perform set_config('request.jwt.claim.sub',v_actor::text,true);
   v_returned_recovery_envelope:=public.research_get_study_key_recovery_envelope(
-    v_vdc,v_study,1
+    v_vdc,v_study,1,v_recovery_request
   );
   if v_returned_recovery_envelope is distinct from v_recovery_envelope
      or v_returned_recovery_envelope ? 'recoveryCode' then
