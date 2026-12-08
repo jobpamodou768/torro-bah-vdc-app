@@ -1005,26 +1005,42 @@ test("automatic calculator emits compatible, suppressed data and disclosure vali
 });
 
 test("aggregate publication fails closed without approved disclosure policy and opens only with synthetic dual-review evidence", async () => {
-  const created = await rest("rpc/research_create_aggregate_snapshot", {
-    token: userA.token,
-    method: "POST",
+  // Seed this publication-gate-only snapshot as the disposable database owner.
+  // Authenticated clients cannot call the internal snapshot insertion helper.
+  const snapshotId = querySql(`
+    with created as (
+      insert into public.research_aggregate_snapshots(
+        vdc_id,study_id,questionnaire_version_id,snapshot_code,period_start,period_end,
+        methodology,denominator,aggregate_data,created_by
+      ) values (
+        '${vdcA}',
+        'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+        'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+        'PUBLICATION-POLICY-GATE',date '2026-01-01',date '2026-12-31',
+        'Synthetic publication gate test',10,
+        '{"cells":[{"label":"Synthetic category","count":10,"percentage":100,"suppressed":false}]}'::jsonb,
+        '${userA.id}'
+      ) returning id,vdc_id
+    )
+    insert into public.research_snapshot_events(vdc_id,snapshot_id,event_type,actor_user_id)
+    select vdc_id,id,'created','${userA.id}' from created
+    returning snapshot_id
+  `);
+
+  const clientInsertDenied = await rest("rpc/research_create_aggregate_snapshot", {
+    token: userA.token, method: "POST",
     body: {
       p_vdc_id: vdcA,
       p_study_id: "a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1",
       p_questionnaire_version_id: "d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1",
-      p_snapshot_code: "PUBLICATION-POLICY-GATE",
-      p_period_start: "2026-01-01",
-      p_period_end: "2026-12-31",
-      p_methodology: "Synthetic publication gate test",
-      p_denominator: 10,
-      p_aggregate_data: {
-        cells: [{ label: "Synthetic category", count: 10, percentage: 100, suppressed: false }]
-      }
+      p_snapshot_code: "CLIENT-FORGED-SNAPSHOT",
+      p_period_start: null, p_period_end: null,
+      p_methodology: "Must be rejected", p_denominator: 99,
+      p_aggregate_data: { cells: [{ label: "Forged", count: 99, percentage: 100, suppressed: false }] }
     }
   });
-  const createdBody = await created.text();
-  assert.equal(created.status, 200, createdBody);
-  const snapshotId = JSON.parse(createdBody);
+  assert.equal(clientInsertDenied.ok, false, "Clients must not submit aggregate cells directly");
+  assert.equal(querySql("select count(*) from public.research_aggregate_snapshots where snapshot_code='CLIENT-FORGED-SNAPSHOT'"), "0");
 
   const reviewed = await rest("rpc/research_review_snapshot_disclosure", {
     token: userL.token,
