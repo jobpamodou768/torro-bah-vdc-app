@@ -143,13 +143,11 @@ export const RESEARCH_QUESTIONNAIRE_CATALOGUE = [
     question("FEEDBACK_CHANNELS", "Are there clear ways for residents to submit feedback or concerns?", "single_choice", { options: ["yes", "partly", "no", "unsure"] }),
     question("GOVERNANCE_IMPROVEMENT", "What would improve transparency and participation?", "long_text")
   ]),
-  questionnaire("DEVELOPMENT_PRIORITIES", "Development Priorities & Projects", "Collect community priorities and assess project ideas for later feasibility review.", [
+  questionnaire("DEVELOPMENT_PRIORITIES", "Development Priorities, Community Assets & Income-Generating Activities", "Collect community priorities, assess project ideas and document shared productive assets and enterprise opportunities.", [
     question("TOP_DEVELOPMENT_NEEDS", "Which development needs should receive priority?", "multiple_choice", { options: ["water", "education", "health_access", "roads", "electricity", "livelihoods", "environment", "youth", "other"] }),
     question("PROJECT_IDEA", "Describe one practical project that could address a priority.", "long_text"),
     question("EXPECTED_BENEFICIARIES", "Which groups or areas would benefit?", "long_text"),
-    question("COMMUNITY_CONTRIBUTION", "What non-financial community contribution may be possible?", "multiple_choice", { options: ["labour", "local_materials", "land_access_subject_to_approval", "skills", "maintenance", "none_known", "other"] })
-  ]),
-  questionnaire("COMMUNITY_ASSETS_ENTERPRISES", "Community Assets & Income-Generating Activities", "Record shared productive assets, current use, maintenance needs and potential community enterprises.", [
+    question("COMMUNITY_CONTRIBUTION", "What non-financial community contribution may be possible?", "multiple_choice", { options: ["labour", "local_materials", "land_access_subject_to_approval", "skills", "maintenance", "none_known", "other"] }),
     question("PRODUCTIVE_ASSETS", "Which shared productive assets or facilities are available?", "multiple_choice", { options: ["borehole", "solar_system", "market_stall", "agricultural_equipment", "community_building", "vehicle", "other", "none_known"] }),
     question("ASSET_USE", "How is the asset currently used or managed?", "long_text"),
     question("ASSET_MAINTENANCE", "What maintenance, ownership or management issues need attention?", "long_text"),
