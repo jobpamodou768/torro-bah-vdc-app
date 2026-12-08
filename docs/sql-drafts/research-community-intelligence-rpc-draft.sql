@@ -26,6 +26,34 @@ alter table public.research_interviews
  add constraint research_interviews_status_check
  check (status in ('draft','submitted','under_review','returned','verified','withdrawn'));
 
+create or replace function public.research_fail_device_proof(p_challenge_id uuid,p_device_registration_id uuid)
+returns void language plpgsql security definer set search_path = ''
+as $function$
+declare v_challenge public.research_device_enrolment_challenges%rowtype;
+begin
+ if coalesce(auth.role(),'')<>'service_role' then raise exception using errcode='42501',message='DEVICE_PROOF_VERIFIER_SERVICE_ONLY'; end if;
+ select c.* into v_challenge from public.research_device_enrolment_challenges c
+ where c.id=p_challenge_id and c.device_registration_id=p_device_registration_id for update;
+ if not found then raise exception using errcode='P0002',message='DEVICE_CHALLENGE_NOT_FOUND'; end if;
+ if v_challenge.consumed_at is not null or v_challenge.verification_result is not null then
+  raise exception using errcode='55000',message='DEVICE_CHALLENGE_ALREADY_CONSUMED';
+ end if;
+ if v_challenge.expires_at<=now() then
+  update public.research_device_enrolment_challenges set consumed_at=now(),verification_result='expired' where id=v_challenge.id;
+ else
+  update public.research_device_enrolment_challenges
+  set attempt_count=attempt_count+1,
+   consumed_at=case when attempt_count+1>=5 then now() else null end,
+   verification_result=case when attempt_count+1>=5 then 'invalid' else null end
+  where id=v_challenge.id;
+ end if;
+ insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,reason_code,outcome)
+ values(v_challenge.vdc_id,v_challenge.device_registration_id,v_challenge.user_id,'proof_failed','ecdsa_signature_invalid','failed');
+end;
+$function$;
+
+revoke execute on function public.research_fail_device_proof(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.research_fail_device_proof(uuid,uuid) to service_role;
 -- Service-role-only completion. Called only after the Edge verifier validates ECDSA proof.
 create or replace function public.research_complete_device_proof(p_challenge_id uuid,p_device_registration_id uuid)
 returns void language plpgsql security definer set search_path = ''
