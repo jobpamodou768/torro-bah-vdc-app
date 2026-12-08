@@ -126,6 +126,13 @@ test("device proof completion and failed-proof RPCs are service-role-only", () =
   assert.match(sql, /research_revoke_device_registration/);
 });
 
+test("trigger-only research helpers revoke direct execution from API roles", () => {
+  const sql = compact(schema);
+  for (const name of ["research_guard_published_version", "research_reject_event_mutation"]) {
+    assert.match(sql, new RegExp("revoke all on function public\\." + name + "\\\\(\\\\) from public, anon, authenticated"));
+  }
+});
+
 test("every RPC is revoked from PUBLIC and anon", () => {
   const sql = compact(rpc);
   const names = declarations(rpc, /create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)/gi);
