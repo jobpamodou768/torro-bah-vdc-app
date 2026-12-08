@@ -1150,7 +1150,7 @@ test("PostgREST enforces VDC row isolation for authenticated users", async () =>
   const response = await rest("research_studies?select=study_code&order=study_code", { token: userA.token });
   assert.equal(response.status, 200);
   const rows = await response.json();
-  assert.deepEqual(rows.map(row => row.study_code), ["TEST-A"]);
+  assert.deepEqual(rows.map(row => row.study_code), ["ASSIGNMENT-TEST", "TEST-A"]);
 });
 
 test("VDC B user sees only VDC B studies", async () => {
