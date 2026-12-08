@@ -187,11 +187,6 @@ for (const form of RESEARCH_QUESTIONNAIRE_CATALOGUE) {
     if (aggregateSafeQuestionCodes.has(item.code) && !item.sensitive) item.storageClassification = "aggregate_safe";
   }
 }
-for (const items of Object.values(ADAPTIVE_OCCUPATION_QUESTIONS ?? {})) {
-  for (const item of items) {
-    if (aggregateSafeQuestionCodes.has(item.code) && !item.sensitive) item.storageClassification = "aggregate_safe";
-  }
-}
 
 export const ADAPTIVE_OCCUPATION_QUESTIONS = {
   mason: [
@@ -230,6 +225,12 @@ export const ADAPTIVE_OCCUPATION_QUESTIONS = {
     question("YOUTH_WORK_BARRIERS", "What barriers may affect access to training or work?", "multiple_choice", { options: ["cost", "transport", "equipment", "information", "availability", "other"] })
   ]
 };
+
+for (const items of Object.values(ADAPTIVE_OCCUPATION_QUESTIONS ?? {})) {
+  for (const item of items) {
+    if (aggregateSafeQuestionCodes.has(item.code) && !item.sensitive) item.storageClassification = "aggregate_safe";
+  }
+}
 
 export function validateResearchQuestionnaireCatalogue(catalogue = RESEARCH_QUESTIONNAIRE_CATALOGUE) {
   const errors = [];
