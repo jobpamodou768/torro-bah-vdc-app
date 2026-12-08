@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createResearchStudyKeyDistribution } from "../research-client/key-wrapping.mjs";
 import { generateResearchDeviceKeyMaterial } from "../research-client/device-keys.mjs";
 import { unwrapResearchStudyKey } from "../research-client/key-wrapping.mjs";
-import { encryptResearchResponse, decryptResearchResponse } from "../research-client/response-encryption.mjs";
+import { encryptResearchResponse, decryptResearchResponse, decryptResearchResponseFromRpcCiphertext, createResearchEncryptedResponseRpcArgs } from "../research-client/response-encryption.mjs";
 
 const base = {
   vdcId: "synthetic-vdc",
@@ -37,6 +37,23 @@ test("AES-GCM response encryption round-trips JSON using non-extractable study k
   assert.notEqual(envelope.iv, undefined);
   assert.notEqual(envelope.ciphertext, JSON.stringify(value));
   assert.deepEqual(await decryptResearchResponse(envelope, key, base), value);
+});
+
+test("RPC ciphertext envelope round-trips and maps to the database's encrypted-response RPC", async () => {
+  const key = await makeDataKey();
+  const value = { waterSource: "borehole", collectionMinutes: 9 };
+  const envelope = await encryptResearchResponse(value, key, base);
+  assert.match(envelope.rpcCiphertextBase64, /^[A-Za-z0-9+/]+=*$/);
+  assert.deepEqual(await decryptResearchResponseFromRpcCiphertext(envelope.rpcCiphertextBase64, key, base), value);
+  const args = createResearchEncryptedResponseRpcArgs(envelope, {
+    expectedRevision: 2, clientBatchId: "synthetic-batch-0001"
+  });
+  assert.equal(args.p_interview_id, base.interviewId);
+  assert.equal(args.p_expected_revision, 2);
+  assert.equal(args.p_key_version, "1");
+  assert.equal(args.p_sensitive_consent_confirmed, false);
+  assert.equal(args.p_consent_purpose, null);
+  assert.equal(args.p_ciphertext_base64, envelope.rpcCiphertextBase64);
 });
 
 test("AES-GCM AAD prevents ciphertext movement across questions, interviews and studies", async () => {
