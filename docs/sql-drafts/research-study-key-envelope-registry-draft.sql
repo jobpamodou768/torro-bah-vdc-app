@@ -78,9 +78,6 @@ alter table public.research_study_key_events enable row level security;
 revoke all on public.research_study_key_versions from public,anon,authenticated;
 revoke all on public.research_study_key_envelopes from public,anon,authenticated;
 revoke all on public.research_study_key_events from public,anon,authenticated;
-grant select,insert,update on public.research_study_key_versions to service_role;
-grant select,insert on public.research_study_key_envelopes to service_role;
-grant select,insert on public.research_study_key_events to service_role;
 
 -- Register one immutable key version and its complete initial recipient set.
 -- Called by an authenticated study manager; no raw study key is accepted.
@@ -119,21 +116,13 @@ begin
  loop
   v_count:=v_count+1;
   if jsonb_typeof(v_item)<>'object'
-   or (select count(*) from jsonb_object_keys(v_item))<>8
+   or (select count(*) from jsonb_object_keys(v_item))<>10
    or not (v_item ?& array[
-    'recipientDeviceRegistrationId','recipientKeyFingerprint',
-    'algorithm','keyAlgorithm','vdcId','studyId','keyVersion',
-    'ephemeralPublicKeyJwk','hkdfSalt','wrappedStudyKey'
+    'recipientDeviceRegistrationId','recipientKeyFingerprint','algorithm',
+    'keyAlgorithm','vdcId','studyId','keyVersion','ephemeralPublicKeyJwk',
+    'hkdfSalt','wrappedStudyKey'
    ]) then
-   -- Exact key validation is performed below; reject malformed object shape.
-   if jsonb_typeof(v_item)<>'object'
-    or not (v_item ?& array[
-     'recipientDeviceRegistrationId','recipientKeyFingerprint','algorithm',
-     'keyAlgorithm','vdcId','studyId','keyVersion','ephemeralPublicKeyJwk',
-     'hkdfSalt','wrappedStudyKey'
-    ]) then
-    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_FIELDS_INVALID';
-   end if;
+   raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_FIELDS_INVALID';
   end if;
   if v_item->>'algorithm'<>'ECDH-P256-HKDF-SHA256-AES-KW-256'
    or v_item->>'keyAlgorithm'<>'AES-GCM-256'
@@ -192,12 +181,13 @@ as $function$
 declare
  v_actor uuid := auth.uid();
  v_envelope jsonb;
+ v_device_id uuid;
  v_key public.research_study_key_versions%rowtype;
 begin
  if v_actor is null or not public.has_vdc_permission('collect_research',p_vdc_id) then
   raise exception using errcode='42501',message='STUDY_KEY_RETRIEVAL_NOT_AUTHORISED';
  end if;
- select d.id into strict v_key.id
+ select d.id into strict v_device_id
  from public.research_device_registrations d
  where d.id=p_device_registration_id and d.vdc_id=p_vdc_id
   and d.user_id=v_actor and d.status='active'
@@ -278,3 +268,23 @@ grant execute on function public.research_revoke_study_key_version(uuid,uuid,int
  to authenticated;
 
 commit;
+
+-- Envelope and event rows are append-only. Key lifecycle changes go through
+-- the audited RPC above; no client has direct table write privileges.
+create or replace function public.research_reject_study_key_history_mutation()
+returns trigger language plpgsql set search_path=''
+as $function$
+begin
+ raise exception using errcode='55000',message='STUDY_KEY_HISTORY_IS_APPEND_ONLY';
+end;
+$function$;
+
+create trigger research_study_key_envelopes_immutable
+ before update or delete on public.research_study_key_envelopes
+ for each row execute function public.research_reject_study_key_history_mutation();
+create trigger research_study_key_events_immutable
+ before update or delete on public.research_study_key_events
+ for each row execute function public.research_reject_study_key_history_mutation();
+
+revoke all on function public.research_reject_study_key_history_mutation()
+ from public,anon,authenticated;
