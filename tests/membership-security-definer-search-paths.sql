@@ -16,8 +16,8 @@ begin
     and p.prosecdef
     and not exists (
       select 1
-      from unnest(coalesce(p.proconfig, array[]::text[])) setting
-      where setting = 'search_path=""'
+      from unnest(coalesce(p.proconfig, array[]::text[])) as cfg(setting)
+      where cfg.setting = 'search_path=""'
     );
 
   if v_unsafe_functions is not null then
