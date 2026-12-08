@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import "fake-indexeddb/auto";
 import { webcrypto } from "node:crypto";
 import { generateResearchDeviceKeyMaterial, signResearchDeviceChallenge } from "../research-client/device-keys.mjs";
+import { createResearchStudyKeyDistribution } from "../research-client/key-wrapping.mjs";
+import { saveResearchStudyKey, loadResearchStudyKey } from "../research-client/study-key-store.mjs";
 import {
   saveResearchDeviceKeys,
   loadResearchDeviceKeys,
@@ -46,4 +48,42 @@ test("device key store refuses extractable private signing keys", async () => {
     }),
     /INVALID_NON_EXTRACTABLE_DEVICE_KEY_MATERIAL/
   );
+});
+
+
+test("removing one local device purges its cached study keys without deleting another device's keys", async () => {
+  const deviceAId = "synthetic-purge-device-A";
+  const deviceBId = "synthetic-purge-device-B";
+  const deviceA = await generateResearchDeviceKeyMaterial();
+  const deviceB = await generateResearchDeviceKeyMaterial();
+  await saveResearchDeviceKeys(deviceAId, deviceA);
+  await saveResearchDeviceKeys(deviceBId, deviceB);
+
+  const distribution = await createResearchStudyKeyDistribution({
+    vdcId: "synthetic-purge-vdc",
+    studyId: "synthetic-purge-study",
+    keyVersion: 1,
+    recipients: [
+      { deviceRegistrationId: deviceAId, publicKeyJwk: deviceA.encryptionPublicKeyJwk },
+      { deviceRegistrationId: deviceBId, publicKeyJwk: deviceB.encryptionPublicKeyJwk }
+    ]
+  });
+  await saveResearchStudyKey(
+    deviceAId, "synthetic-purge-vdc", "synthetic-purge-study",
+    1, distribution.dataKey, distribution.envelopes[0]
+  );
+  await saveResearchStudyKey(
+    deviceBId, "synthetic-purge-vdc", "synthetic-purge-study",
+    1, distribution.dataKey, distribution.envelopes[1]
+  );
+
+  await deleteResearchDeviceKeys(deviceAId);
+  assert.equal(await loadResearchDeviceKeys(deviceAId), null);
+  assert.equal(await loadResearchStudyKey(
+    deviceAId, "synthetic-purge-vdc", "synthetic-purge-study", 1
+  ), null);
+  assert.ok(await loadResearchDeviceKeys(deviceBId));
+  assert.ok(await loadResearchStudyKey(
+    deviceBId, "synthetic-purge-vdc", "synthetic-purge-study", 1
+  ));
 });
