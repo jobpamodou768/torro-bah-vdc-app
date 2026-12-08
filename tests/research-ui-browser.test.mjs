@@ -96,6 +96,7 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator("#researchTab").click();
     assert.equal(await page.locator("#research").evaluate(el=>el.classList.contains("active")),true);
     assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
+    await page.locator('[data-research-page="studies"]').click();
     assert.equal(await page.locator("#researchStudyForm").isVisible(),true);
     assert.equal(await page.locator('[data-research-panel="fieldwork"] form, [data-research-panel="fieldwork"] input, [data-research-panel="fieldwork"] textarea, [data-research-panel="fieldwork"] select, [data-research-panel="offline"] form, [data-research-panel="offline"] input, [data-research-panel="offline"] textarea, [data-research-panel="offline"] select').count(),0);
 
