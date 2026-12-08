@@ -11,6 +11,7 @@ on:
       - "tests/research-*.test.mjs"
       - "tests/research-postgres-*.sql"
       - "tests/research-device-sync-postgres-assertions.sql"
+      - "tests/research-device-sync-runtime.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
       - "tests/supabase-local/**"
       - ".github/workflows/research-sql-static-checks.yml"
@@ -158,6 +159,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-postgres-assertions.sql
+      - name: Exercise device-bound sync transaction, replay and revocation safeguards
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-runtime.sql
 
   supabase-auth-rls-integration:
     runs-on: ubuntu-latest
