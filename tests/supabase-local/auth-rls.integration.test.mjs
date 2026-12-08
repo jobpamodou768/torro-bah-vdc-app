@@ -1983,6 +1983,88 @@ test("VDC B actor cannot revoke a VDC A device by substituting its registration 
   assert.equal(after, before, "Denied foreign device operation must leave device status and event history unchanged");
 });
 
+test("VDC B device manager cannot approve, suspend or reactivate VDC A devices by UUID substitution", async () => {
+  const activeId = "acacacac-acac-4cac-8cac-acacacacacac";
+  const suspendedId = "adadadad-adad-4dad-8dad-adadadadadad";
+  const pendingId = "aeaeaeae-aeae-4eae-8eae-aeaeaeaeaeae";
+
+  // Give the synthetic VDC B manager the relevant device-management permission
+  // only in this disposable integration fixture.
+  querySql(`
+    insert into public.role_permissions(role_id,permission_id)
+    select '99999999-9999-4999-8999-999999999999'::uuid,p.id
+    from public.permissions p
+    where p.permission_code='manage_research_devices'
+    on conflict do nothing;
+
+    insert into public.research_device_registrations(
+      id,vdc_id,user_id,device_label,platform,key_algorithm,public_key_jwk,
+      public_key_fingerprint,proof_algorithm,proof_signing_public_key_jwk,
+      proof_signing_fingerprint,assurance_level,status,proof_verified_at,
+      approved_by,approved_at,approval_reason
+    ) values
+      ('${activeId}','${vdcA}','${userA.id}','Synthetic active VDC A device','pwa',
+       'ECDH-P256','{"kty":"EC","crv":"P-256","x":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","y":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"}'::jsonb,
+       repeat('a',64),'ECDSA-P256-SHA256',
+       '{"kty":"EC","crv":"P-256","x":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC","y":"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"}'::jsonb,
+       repeat('b',64),'browser_non_hardware','active',now(),
+       '${userA.id}',now(),'Synthetic fixture approval'),
+      ('${suspendedId}','${vdcA}','${userA.id}','Synthetic suspended VDC A device','pwa',
+       'ECDH-P256','{"kty":"EC","crv":"P-256","x":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","y":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"}'::jsonb,
+       repeat('c',64),'ECDSA-P256-SHA256',
+       '{"kty":"EC","crv":"P-256","x":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC","y":"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"}'::jsonb,
+       repeat('d',64),'browser_non_hardware','suspended',now(),
+       '${userA.id}',now(),'Synthetic fixture approval'),
+      ('${pendingId}','${vdcA}','${userA.id}','Synthetic pending VDC A device','pwa',
+       'ECDH-P256','{"kty":"EC","crv":"P-256","x":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","y":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"}'::jsonb,
+       repeat('e',64),'ECDSA-P256-SHA256',
+       '{"kty":"EC","crv":"P-256","x":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC","y":"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"}'::jsonb,
+       repeat('f',64),'browser_non_hardware','pending_approval',now(),null,null,null)
+  `);
+
+  const before = querySql(`
+    select string_agg(id::text || ':' || status || ':' || event_count, ',' order by id)
+    from (
+      select d.id,d.status,
+        (select count(*)::text from public.research_device_events e
+         where e.device_registration_id=d.id) as event_count
+      from public.research_device_registrations d
+      where d.id in ('${activeId}','${suspendedId}','${pendingId}')
+    ) state
+  `);
+
+  for (const [rpc, id, reason] of [
+    ["research_suspend_device_registration", activeId, "Cross-VDC suspend attempt"],
+    ["research_reactivate_device_registration", suspendedId, "Cross-VDC reactivate attempt"],
+    ["research_approve_device_enrolment", pendingId, "Cross-VDC approval attempt"]
+  ]) {
+    const reasonField = rpc === "research_suspend_device_registration"
+      ? "p_suspension_reason"
+      : rpc === "research_reactivate_device_registration"
+        ? "p_reactivation_reason"
+        : "p_approval_reason";
+    const denied = await rest("rpc/" + rpc, {
+      token: userB.token,
+      method: "POST",
+      body: { p_device_registration_id: id, [reasonField]: reason }
+    });
+    assert.equal(denied.ok, false, "VDC B manager must not invoke " + rpc + " on a VDC A device");
+  }
+
+  const after = querySql(`
+    select string_agg(id::text || ':' || status || ':' || event_count, ',' order by id)
+    from (
+      select d.id,d.status,
+        (select count(*)::text from public.research_device_events e
+         where e.device_registration_id=d.id) as event_count
+      from public.research_device_registrations d
+      where d.id in ('${activeId}','${suspendedId}','${pendingId}')
+    ) state
+  `);
+  assert.equal(after, before,
+    "Denied cross-VDC device transitions must not alter status or append device events");
+});
+
 test("reviewer from VDC A cannot transition a VDC B finding or append its audit history", async () => {
   const findingId = "c4c4c4c4-c4c4-44c4-84c4-c4c4c4c4c4c4";
   const before = querySql(`
