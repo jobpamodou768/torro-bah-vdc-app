@@ -71,6 +71,9 @@ create index research_study_key_envelopes_device_idx
  on public.research_study_key_envelopes(device_registration_id,study_key_version_id);
 create index research_study_key_versions_study_idx
  on public.research_study_key_versions(vdc_id,study_id,key_version desc);
+create unique index research_study_key_versions_one_active_idx
+ on public.research_study_key_versions(vdc_id,study_id)
+ where status='active';
 
 alter table public.research_study_key_versions enable row level security;
 alter table public.research_study_key_envelopes enable row level security;
@@ -92,6 +95,7 @@ declare
  v_key_id uuid;
  v_item jsonb;
  v_device public.research_device_registrations%rowtype;
+ v_old_key record;
  v_count integer := 0;
  v_latest_version integer;
 begin
@@ -115,11 +119,22 @@ begin
  if p_key_version<>v_latest_version+1 then
   raise exception using errcode='22023',message='STUDY_KEY_VERSION_MUST_INCREMENT_BY_ONE';
  end if;
- -- Rotation retires the previous server-distributable version. Previously
- -- cached keys remain usable offline; this is not remote cryptographic erasure.
- update public.research_study_key_versions
- set status='retired',retired_at=now()
- where vdc_id=p_vdc_id and study_id=p_study_id and status='active';
+ -- Rotation retires the previous active version atomically and records
+ -- each lifecycle change. Retired envelopes remain available to assigned
+ -- devices for historical decryption; revoked versions are never distributed.
+ for v_old_key in
+  update public.research_study_key_versions
+  set status='retired',retired_at=now()
+  where vdc_id=p_vdc_id and study_id=p_study_id and status='active'
+  returning id
+ loop
+  insert into public.research_study_key_events(
+   vdc_id,study_id,study_key_version_id,actor_user_id,event_type,details
+  ) values (
+   p_vdc_id,p_study_id,v_old_key.id,v_actor,'key_version_retired',
+   jsonb_build_object('replaced_by_key_version',p_key_version)
+  );
+ end loop;
 
  insert into public.research_study_key_versions(
   vdc_id,study_id,key_version,created_by
@@ -140,6 +155,19 @@ begin
    ]) then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_FIELDS_INVALID';
   end if;
+  if jsonb_typeof(v_item->'recipientDeviceRegistrationId') is distinct from 'string'
+   or jsonb_typeof(v_item->'recipientKeyFingerprint') is distinct from 'string'
+   or jsonb_typeof(v_item->'algorithm') is distinct from 'string'
+   or jsonb_typeof(v_item->'keyAlgorithm') is distinct from 'string'
+   or jsonb_typeof(v_item->'vdcId') is distinct from 'string'
+   or jsonb_typeof(v_item->'studyId') is distinct from 'string'
+   or jsonb_typeof(v_item->'keyVersion') is distinct from 'number'
+   or jsonb_typeof(v_item->'ephemeralPublicKeyJwk') is distinct from 'object'
+   or jsonb_typeof(v_item->'hkdfSalt') is distinct from 'string'
+   or jsonb_typeof(v_item->'wrappedStudyKey') is distinct from 'string'
+   or octet_length(v_item::text)>4096 then
+   raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_FIELD_TYPE_INVALID';
+  end if;
   if v_item->>'algorithm'<>'ECDH-P256-HKDF-SHA256-AES-KW-256'
    or v_item->>'keyAlgorithm'<>'AES-GCM-256'
    or v_item->>'vdcId'<>p_vdc_id::text
@@ -157,12 +185,21 @@ begin
   end if;
   select d.* into v_device
   from public.research_device_registrations d
+  join public.user_accounts ua on ua.id=d.user_id and ua.account_status='active'
+  join public.members m on m.user_id=ua.id and m.vdc_id=d.vdc_id and m.status='approved'
   where d.id=(v_item->>'recipientDeviceRegistrationId')::uuid
    and d.vdc_id=p_vdc_id and d.status='active'
    and d.public_key_fingerprint=v_item->>'recipientKeyFingerprint'
-  for share;
+   and exists (
+    select 1 from public.research_assignments a
+    where a.vdc_id=p_vdc_id and a.study_id=p_study_id
+     and a.assigned_to=d.user_id and a.status='active'
+     and (a.starts_at is null or a.starts_at<=now())
+     and (a.ends_at is null or a.ends_at>=now())
+   )
+  for share of d,ua,m;
   if not found then
-   raise exception using errcode='42501',message='STUDY_KEY_RECIPIENT_DEVICE_NOT_ACTIVE_OR_KEY_MISMATCH';
+   raise exception using errcode='42501',message='STUDY_KEY_RECIPIENT_DEVICE_NOT_ACTIVE_OR_ASSIGNED';
   end if;
   insert into public.research_study_key_envelopes(
    vdc_id,study_id,study_key_version_id,device_registration_id,
@@ -210,7 +247,7 @@ begin
  for share;
  select k.* into v_key from public.research_study_key_versions k
  where k.vdc_id=p_vdc_id and k.study_id=p_study_id
-  and k.key_version=p_key_version and k.status='active'
+  and k.key_version=p_key_version and k.status in ('active','retired')
  for share;
  if not found then raise exception using errcode='P0002',message='ACTIVE_STUDY_KEY_NOT_FOUND'; end if;
  if not exists (
@@ -283,8 +320,6 @@ revoke all on function public.research_revoke_study_key_version(uuid,uuid,intege
 grant execute on function public.research_revoke_study_key_version(uuid,uuid,integer,text)
  to authenticated;
 
-commit;
-
 -- Envelope and event rows are append-only. Key lifecycle changes go through
 -- the audited RPC above; no client has direct table write privileges.
 create or replace function public.research_reject_study_key_history_mutation()
@@ -295,6 +330,41 @@ begin
 end;
 $function$;
 
+drop trigger if exists research_study_key_envelopes_immutable on public.research_study_key_envelopes;
+drop trigger if exists research_study_key_events_immutable on public.research_study_key_events;
+drop trigger if exists research_study_key_versions_lifecycle_guard on public.research_study_key_versions;
+
+create or replace function public.research_guard_study_key_version_lifecycle()
+returns trigger language plpgsql set search_path=''
+as $function$
+begin
+ if new.id is distinct from old.id
+  or new.vdc_id is distinct from old.vdc_id
+  or new.study_id is distinct from old.study_id
+  or new.key_version is distinct from old.key_version
+  or new.wrapping_algorithm is distinct from old.wrapping_algorithm
+  or new.data_key_algorithm is distinct from old.data_key_algorithm
+  or new.created_by is distinct from old.created_by
+  or new.created_at is distinct from old.created_at then
+  raise exception using errcode='55000',message='STUDY_KEY_VERSION_METADATA_IMMUTABLE';
+ end if;
+ if old.status='revoked' and new.status<>'revoked' then
+  raise exception using errcode='55000',message='REVOKED_STUDY_KEY_VERSION_IS_TERMINAL';
+ end if;
+ if old.status='retired' and new.status='active' then
+  raise exception using errcode='55000',message='RETIRED_STUDY_KEY_VERSION_CANNOT_REACTIVATE';
+ end if;
+ if old.status='active' and new.status not in ('active','retired','revoked') then
+  raise exception using errcode='55000',message='INVALID_STUDY_KEY_VERSION_TRANSITION';
+ end if;
+ return new;
+end;
+$function$;
+
+create trigger research_study_key_versions_lifecycle_guard
+ before update on public.research_study_key_versions
+ for each row execute function public.research_guard_study_key_version_lifecycle();
+
 create trigger research_study_key_envelopes_immutable
  before update or delete on public.research_study_key_envelopes
  for each row execute function public.research_reject_study_key_history_mutation();
@@ -304,3 +374,7 @@ create trigger research_study_key_events_immutable
 
 revoke all on function public.research_reject_study_key_history_mutation()
  from public,anon,authenticated;
+revoke all on function public.research_guard_study_key_version_lifecycle()
+ from public,anon,authenticated;
+
+commit;
