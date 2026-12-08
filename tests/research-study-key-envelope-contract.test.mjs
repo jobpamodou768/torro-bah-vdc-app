@@ -76,4 +76,5 @@ test("key envelopes and event history are append-only with private table access"
   assert.match(sql, /research_study_key_events_immutable/);
   assert.match(sql, /research_study_key_versions_lifecycle_guard/);
   assert.match(sql, /STUDY_KEY_VERSION_METADATA_IMMUTABLE/);
+  assert.match(sql, /new\.recovery_envelope is distinct from old\.recovery_envelope/);
 });
