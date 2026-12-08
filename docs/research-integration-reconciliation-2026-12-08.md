@@ -21,7 +21,7 @@ The existing permission check must remain the authority for active account, appr
 
 ## Research capability catalogue found in the draft
 
-The research SQL draft currently defines these ten permission codes, using `ON CONFLICT (permission_code) DO NOTHING`:
+The research SQL draft currently defines ten permission codes:
 
 1. `manage_research`
 2. `collect_research`
@@ -34,7 +34,9 @@ The research SQL draft currently defines these ten permission codes, using `ON C
 9. `audit_research_history`
 10. `manage_research_devices`
 
-These definitions do not assign any permission to any role. The permission-security matrix explicitly leaves role assignment blank. This ten-code draft catalogue is not, by itself, evidence that the separate fourteen-definition reconciliation is complete; the remaining definitions and their canonical source must be identified and compared against `main` before sign-off. Do not invent or silently add four codes.
+These definitions do not assign any permission to any role. The permission-security matrix explicitly leaves role assignment blank.
+
+**Correction to the earlier working note:** A review of the available prior project discussion found no previously agreed fourteen-code research permission catalogue. The earlier reference to fourteen definitions was unsupported and is withdrawn. Do not search for or invent four additional codes to satisfy that number. The ten draft codes above are the current candidate catalogue; their final scope and necessity still require review against the actual database schema and workflow.
 
 ## Required reconciliation before schema adoption
 
