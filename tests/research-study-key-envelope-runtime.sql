@@ -34,9 +34,25 @@ begin
     and a.is_active=true
   on conflict do nothing;
 
-  perform set_config('request.jwt.claim.sub',v_fixture.actor_user_id::text,true);
+  perform set_config('request.jwt.claim.sub',v_fixture.actor_user_id::text,false);
   perform set_config('app.test_allowed_vdc',v_fixture.vdc_id::text,true);
   perform set_config('app.test_allowed_permissions','manage_research,collect_research',true);
+  raise notice 'Key envelope permission fixture: actor=%, manager_permission=%, manager_roles=%, manager_role_permissions=%',
+    auth.uid(),
+    public.has_vdc_permission('manage_research',v_fixture.vdc_id),
+    (select count(*) from public.member_role_assignments a
+      join public.members m on m.id=a.member_id
+      where m.user_id=v_fixture.actor_user_id and a.vdc_id=v_fixture.vdc_id
+       and a.is_active and a.start_date<=current_date
+       and (a.end_date is null or a.end_date>=current_date)),
+    (select count(*) from public.role_permissions rp
+      join public.permissions p on p.id=rp.permission_id
+      where rp.role_id='b0000000-0000-4000-8000-000000000001'
+       and p.permission_code='manage_research');
+  if auth.uid() is distinct from v_fixture.actor_user_id
+     or not public.has_vdc_permission('manage_research',v_fixture.vdc_id) then
+    raise exception 'KEY_ENVELOPE_MANAGER_PERMISSION_FIXTURE_FAILED';
+  end if;
 
   v_envelope:=jsonb_build_object(
     'recipientDeviceRegistrationId',v_fixture.device_id::text,
