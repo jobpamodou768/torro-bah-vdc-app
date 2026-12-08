@@ -19,7 +19,7 @@ The feature branch contains:
 - `supabase/functions/research-device-proof/index.ts` and `supabase/functions/_shared/research-device-proof.ts`: an Edge Function that authenticates the user, checks device/challenge ownership and fingerprints, verifies a P-256 ECDSA challenge proof, and completes/fails the proof through service-role-only RPCs.
 - Automated synthetic tests for envelope confidentiality/context binding/tamper rejection, IndexedDB CryptoKey persistence and metadata minimisation, and ECDSA proof verification/type-checking.
 
-The original feature-branch CI runs for device-held crypto and device-proof verification both passed on 8 December 2026. This is branch-level automated test evidence, not proof of current-main integration or physical-device assurance. A separate clean-main prototype verification PR is being prepared.
+The original feature-branch CI runs for device-held crypto and device-proof verification both passed on 8 December 2026. These prototypes were then selectively ported to clean-main PR #34. Both clean-main workflows passed: device-held encryption/vault run #59 and device-proof verifier run #31. This remains automated test evidence, not physical-device assurance or end-to-end application integration.
 
 ## 3. Critical integration gaps
 
@@ -42,7 +42,7 @@ This is a useful fail-closed database boundary. It does not replace an approved 
 ## 5. Required implementation order
 
 1. Keep Research non-collecting and the existing UI display-only.
-2. Port the pure crypto/vault/device-proof prototype to a clean current-main branch and rerun CI.
+2. Keep the clean-main crypto/vault/device-proof prototypes in draft PR #34 until independent review.
 3. Implement a separate non-extractable ECDSA proof-signing key in the vault with explicit algorithm, scope, rotation and deletion rules.
 4. Integrate device creation, public-key registration, signed challenge proof, independent VDC approval, suspension, revocation and offline lease checks.
 5. Add Android Keystore implementation and physical-device verification; maintain a lower-assurance PWA profile that fails closed where required capabilities are absent.
@@ -55,4 +55,4 @@ This is a useful fail-closed database boundary. It does not replace an approved 
 
 This audit does not authorise real-data collection, production key generation, enabling Research UI persistence, creating a hosted key provider, deploying the Edge Function, applying SQL to hosted Supabase, or assigning Research permissions. The interim Torro Bah Record-Keeping App remains separate and frozen.
 
-**Conclusion:** Cryptographic primitives, an IndexedDB ECDH key vault and a server-side ECDSA proof verifier exist as development prototypes and have passed their feature-branch automated checks. They are not integrated into the active application, do not provide Android Keystore assurance, and do not complete the device lifecycle or recovery model. Research collection remains disabled.
+**Conclusion:** Cryptographic primitives, an IndexedDB ECDH key vault and a server-side ECDSA proof verifier exist as development prototypes and have passed clean-main automated checks. They are not integrated into the active application, do not provide Android Keystore assurance, and do not complete the device lifecycle or recovery model. Research collection remains disabled.
