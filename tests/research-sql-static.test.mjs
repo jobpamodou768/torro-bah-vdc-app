@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const schemaPath = new URL("../docs/sql-drafts/research-community-intelligence-schema-draft.sql", import.meta.url);
 const rpcPath = new URL("../docs/sql-drafts/research-community-intelligence-rpc-draft.sql", import.meta.url);
 const eligibilityPath = new URL("../docs/sql-drafts/research-question-eligibility-ledger-patch.sql", import.meta.url);
+const storageGuardPath = new URL("../docs/sql-drafts/research-response-storage-classification-guard-patch.sql", import.meta.url);
 const calculatorPath = new URL("../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql", import.meta.url);
 const studyManagementPath = new URL("../docs/sql-drafts/research-study-management-rpc-draft.sql", import.meta.url);
 const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-review-rpc-draft.sql", import.meta.url);
@@ -13,6 +14,7 @@ const publicationGate = await readFile(publicationGatePath, "utf8");
 const schema = await readFile(schemaPath, "utf8");
 const rpc = await readFile(rpcPath, "utf8");
 const eligibility = await readFile(eligibilityPath, "utf8");
+const storageGuard = await readFile(storageGuardPath, "utf8");
 const calculator = await readFile(calculatorPath, "utf8");
 const studyManagement = await readFile(studyManagementPath, "utf8");
 const statisticsReview = await readFile(statisticsReviewPath, "utf8");
@@ -119,6 +121,22 @@ test("only intended public RPCs are executable by authenticated; helper RPCs sta
     "unexpected authenticated RPC grant or duplicate function name");
 });
 
+test("question storage classification defaults to protected and guards plaintext/ciphertext writes", () => {
+  const sql = compact(storageGuard);
+  assert.match(sql, /add column if not exists storage_classification text not null default 'protected_encrypted'/);
+  assert.match(sql, /update public\.research_questions[\s\S]*where is_sensitive=true/);
+  assert.match(sql, /research_enforce_question_storage_classification/);
+  assert.match(sql, /published_storage_classification_immutable/);
+  assert.match(sql, /question_not_eligible_for_aggregate_safe_storage/);
+  assert.match(sql, /research_guard_plaintext_response_storage/);
+  assert.match(sql, /plaintext_response_storage_forbidden/);
+  assert.match(sql, /research_guard_encrypted_response_storage/);
+  assert.match(sql, /encrypted_response_classification_mismatch/);
+  assert.match(sql, /sensitive_response_consent_required/);
+  assert.match(compact(rpc), /q\.storage_classification='aggregate_safe'/);
+  assert.match(compact(calculator), /q\.storage_classification='aggregate_safe'/);
+});
+
 test("research SQL does not assign new permissions to VDC roles", () => {
   assert.doesNotMatch(compact(schema), /insert\s+into\s+public\.role_permissions/);
   assert.doesNotMatch(compact(rpc), /insert\s+into\s+public\.role_permissions/);
@@ -181,7 +199,7 @@ test("automatic calculator is verified-only, version-scoped and excludes sensiti
   assert.match(sql, /i\.status='verified'/);
   assert.match(sql, /e\.interview_revision_number=i\.revision_number/);
   assert.match(sql, /e\.eligibility_status='eligible'/);
-  assert.match(sql, /not q\.is_sensitive/);
+  assert.match(sql, /q\.storage_classification='aggregate_safe'/);
   assert.doesNotMatch(sql, /research_sensitive_responses/);
   assert.match(sql, /research_create_aggregate_snapshot/);
   assert.match(sql, /source_data_fingerprint/);
