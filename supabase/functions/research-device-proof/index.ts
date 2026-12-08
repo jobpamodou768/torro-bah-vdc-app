@@ -97,7 +97,10 @@ Deno.serve(async (req) => {
     "research_device_auth_session_active",
     { p_session_id: sessionId, p_user_id: authData.user.id },
   );
-  if (sessionError || sessionActive !== true) {
+  if (sessionError) {
+    return reply(503, { error: "AUTH_SESSION_CHECK_UNAVAILABLE" });
+  }
+  if (sessionActive !== true) {
     return reply(401, { error: "AUTH_SESSION_REVOKED" });
   }
 
