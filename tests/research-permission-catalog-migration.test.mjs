@@ -23,7 +23,8 @@ const expected = [
 ];
 
 test("Research permission catalogue migration is additive and defines the complete candidate catalogue", () => {
-  const inserted = [...sql.matchAll(/^\s*\('([a-z_]+)','[^']+','[^']+'\),?$/gm)].map(match => match[1]);
+  const insertSection = sql.split("do $migration_check$")[0];
+  const inserted = [...insertSection.matchAll(/^\s*\('([a-z_]+)','[^']+','[^']+'\),?$/gm)].map(match => match[1]);
   assert.deepEqual(inserted, expected);
   assert.match(sql, /insert into public\.permissions\s*\(permission_code,permission_name,description\)/i);
   assert.match(sql, /on conflict \(permission_code\) do nothing/i);
