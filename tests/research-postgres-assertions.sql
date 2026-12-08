@@ -1578,7 +1578,8 @@ declare
 begin
  select id,aggregate_data into v_snapshot_id,v_original
  from public.research_aggregate_snapshots
- where snapshot_code='RUNTIME-CALCULATED-TYPED';
+ where vdc_id='20000000-0000-4000-8000-000000000002'
+  and snapshot_code='RUNTIME-CALCULATED-TYPED';
  if v_snapshot_id is null then
   raise exception 'Typed calculator fixture snapshot is missing';
  end if;
