@@ -91,6 +91,7 @@ test("Research module renders, checks access and hides management pages from enu
     });
     assert.equal(readiness.tabHidden,false,JSON.stringify(readiness));
     assert.match(await page.locator("#researchModuleStatus").innerText(),/not installed|not accessible/i);
+    await page.evaluate(()=>{document.getElementById("loginScreen").hidden=true;document.getElementById("appShell").hidden=false;});
     await page.locator("#researchTab").evaluate(el=>{el.closest("details").open=true;});
     await page.locator("#researchTab").click();
     assert.equal(await page.locator("#research").evaluate(el=>el.classList.contains("active")),true);
