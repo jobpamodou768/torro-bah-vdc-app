@@ -444,4 +444,13 @@ test("encrypted response submission requires a live device owned by the authenti
   assert.match(sql, /create or replace function public\.research_save_sensitive_response_from_device/);
   assert.match(sql, /grant execute on function public\.research_save_sensitive_response_from_device\([^;]+ to authenticated/);
   assert.doesNotMatch(sql, /grant execute on function public\.research_save_sensitive_response\([^;]+ to authenticated/);
+  assert.match(sql, /revoke execute on function public\.research_create_private_respondent\([^;]+ from public, anon, authenticated/);
+  assert.match(sql, /create or replace function public\.research_create_private_respondent_from_device/);
+  assert.match(sql, /grant execute on function public\.research_create_private_respondent_from_device\([^;]+ to authenticated/);
+  assert.match(sql, /revoke execute on function public\.research_read_private_respondent\([^;]+ from public, anon, authenticated/);
+  assert.match(sql, /create or replace function public\.research_read_private_respondent_from_device/);
+  assert.match(sql, /grant execute on function public\.research_read_private_respondent_from_device\([^;]+ to authenticated/);
+  assert.match(sql, /revoke execute on function public\.research_read_sensitive_response\([^;]+ from public, anon, authenticated/);
+  assert.match(sql, /create or replace function public\.research_read_sensitive_response_from_device/);
+  assert.match(sql, /grant execute on function public\.research_read_sensitive_response_from_device\([^;]+ to authenticated/);
 });
