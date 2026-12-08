@@ -31,7 +31,7 @@ declare
   v_auditor uuid := '14000000-0000-4000-8000-000000000014';
   v_unprivileged uuid := '15000000-0000-4000-8000-000000000015';
   v_study uuid;
-  v_self_study uuid;
+  v_self_study uuid;\n  v_reject_study uuid;
   v_count integer;
 begin
   perform set_config('request.jwt.claim.sub', v_manager::text, true);
@@ -103,6 +103,23 @@ begin
   select count(*) into v_count from public.research_study_events
   where study_id=v_study and actor_user_id=v_approver and event_type='study_approved';
   if v_count <> 1 then raise exception 'Independent approval event was not recorded'; end if;
+
+  perform set_config('request.jwt.claim.sub', v_manager::text, true);
+  v_reject_study := public.research_create_study(
+    v_vdc, 'TB-RESEARCH-REJECT', 'Project rejection test',
+    'Synthetic test for written reasons on rejected project submissions.',
+    null, null, null
+  );
+  perform set_config('request.jwt.claim.sub', v_approver::text, true);
+  perform public.research_reject_study(v_vdc, v_reject_study, 'Insufficient methodology detail.');
+  select count(*) into v_count from public.research_studies
+  where id=v_reject_study and status='rejected';
+  if v_count <> 1 then raise exception 'Project was not moved to rejected status'; end if;
+  select count(*) into v_count from public.research_study_events
+  where study_id=v_reject_study and actor_user_id=v_approver
+    and event_type='study_rejected'
+    and event_data->>'reason'='Insufficient methodology detail.';
+  if v_count <> 1 then raise exception 'Written rejection reason was not recorded'; end if;
 
   perform set_config('request.jwt.claim.sub', v_manager::text, true);
   v_self_study := public.research_create_study(
