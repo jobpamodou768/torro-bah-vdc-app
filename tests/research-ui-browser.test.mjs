@@ -24,7 +24,7 @@ window.supabase = {
     },
     rpc: async (name) => {
       if (name === "get_my_vdc_permissions") return {data:window.__mockPermissions || [],error:null};
-      if (name === "research_list_studies") return {data:[],error:null};
+      if (name === "research_list_studies") return {data:window.__mockStudies || [],error:null};
       return {data:null,error:null};
     },
     from: () => ({
@@ -106,7 +106,40 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator('[data-research-panel="fieldwork"] form, [data-research-panel="fieldwork"] input, [data-research-panel="fieldwork"] textarea, [data-research-panel="fieldwork"] select, [data-research-panel="offline"] form, [data-research-panel="offline"] input, [data-research-panel="offline"] textarea, [data-research-panel="offline"] select').count(),0);
 
     await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"approve_research_projects"}];
+      window.__mockStudies=[{
+        id:"synthetic-study",study_code:"TEST-001",title:"Synthetic pending project",
+        purpose:"Synthetic project used only to test independent review controls.",
+        status:"pending_approval",created_by:"synthetic-secretary"
+      }];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-chairperson"},
+        vdcId:"synthetic-vdc",
+        roleCodes:["chairperson"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="studies"]').click();
+    assert.equal(await page.locator("#researchStudyForm").isHidden(),true);
+    assert.equal(await page.getByRole("button",{name:"Review and approve"}).isVisible(),true);
+    assert.equal(await page.getByRole("button",{name:"Reject with written reason"}).isVisible(),true);
+
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"audit_research_history"}];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-auditor"},
+        vdcId:"synthetic-vdc",
+        roleCodes:["auditor"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="studies"]').click();
+    assert.equal(await page.locator("#researchStudyForm").isHidden(),true);
+    assert.equal(await page.locator("#researchStudiesList button").count(),0);
+
+    await page.evaluate(async()=>{
       window.__mockPermissions=[];
+      window.__mockStudies=[];
       await window.initializeResearchModule({
         user:{id:"synthetic-enumerator"},
         vdcId:"synthetic-vdc",
