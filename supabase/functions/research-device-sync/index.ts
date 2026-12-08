@@ -189,7 +189,7 @@ async function handleChallenge(body: Record<string, unknown>, actor: string,
   const revision = Number(body.expected_revision);
   if (!vdcId || !deviceId || !interviewId || !batchId
     || !Number.isSafeInteger(revision) || revision < 1
-    || !Array.isArray(body.responses)) {
+    || !Array.isArray(body.responses) || body.responses.length === 0) {
     return response(400, { error: "INVALID_CHALLENGE_REQUEST" });
   }
 
@@ -250,7 +250,7 @@ async function handleAccept(body: Record<string, unknown>, actor: string,
   const challengeId = String(body.challenge_id ?? "");
   const nonce = decodeBase64(body.nonce_base64, 32);
   const signature = decodeBase64(body.signature_base64, 64);
-  if (!challengeId || !Array.isArray(body.responses)) {
+  if (!challengeId || !Array.isArray(body.responses) || body.responses.length === 0) {
     return response(400, { error: "INVALID_SYNC_ACCEPT_REQUEST" });
   }
 
