@@ -26,7 +26,8 @@ values
  ('publish_research_statistics','Publish Research Statistics','Publish approved disclosure-safe aggregate statistics.'),
  ('view_research_aggregates','View Research Aggregates','View approved aggregate statistics.'),
  ('view_restricted_research','View Restricted Research','Access restricted respondent identity and respondent-level records.'),
- ('audit_research_history','Audit Research History','Inspect research lifecycle and restricted-data access history.')
+ ('audit_research_history','Audit Research History','Inspect research lifecycle and restricted-data access history.'),
+ ('manage_research_devices','Manage Research Devices','Approve, suspend and revoke research device registrations.')
 on conflict (permission_code) do nothing;
 
 create table public.research_studies (
@@ -482,6 +483,78 @@ create table public.research_access_events (
  foreign key (vdc_id) references public.vdcs(id) on delete restrict
 );
 
+-- Device enrolment trust boundary. No direct authenticated table writes.
+-- ECDH and ECDSA are separate key pairs; ECDSA is only for proof-of-possession.
+create table public.research_device_registrations (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null references public.vdcs(id) on delete restrict,
+ user_id uuid not null references auth.users(id) on delete restrict,
+ device_label text not null check (length(btrim(device_label)) between 1 and 80),
+ platform text not null check (platform in ('android_native','pwa')),
+ key_algorithm text not null check (key_algorithm='ECDH-P256'),
+ public_key_jwk jsonb not null,
+ public_key_fingerprint text not null check (public_key_fingerprint ~ '^[a-f0-9]{64}$'),
+ proof_algorithm text not null check (proof_algorithm='ECDSA-P256-SHA256'),
+ proof_signing_public_key_jwk jsonb not null,
+ proof_signing_fingerprint text not null check (proof_signing_fingerprint ~ '^[a-f0-9]{64}$'),
+ key_version integer not null default 1 check (key_version>0),
+ assurance_level text not null default 'browser_non_hardware'
+  check (assurance_level in ('android_hardware_backed','android_software_backed','browser_non_hardware','unverified')),
+ status text not null default 'pending_proof'
+  check (status in ('pending_proof','pending_approval','active','suspended','revoked')),
+ proof_verified_at timestamptz,
+ approved_by uuid references auth.users(id) on delete restrict,
+ approved_at timestamptz,
+ approval_reason text,
+ suspended_by uuid references auth.users(id) on delete restrict,
+ suspended_at timestamptz,
+ revoked_by uuid references auth.users(id) on delete restrict,
+ revoked_at timestamptz,
+ revocation_reason text,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ unique (id,vdc_id),
+ check ((status not in ('pending_approval','active','suspended','revoked')) or proof_verified_at is not null),
+ check ((status<>'active') or (approved_by is not null and approved_at is not null)),
+ check ((status<>'revoked') or (revoked_by is not null and revoked_at is not null and nullif(btrim(coalesce(revocation_reason,'')),'') is not null))
+);
+
+create table public.research_device_enrolment_challenges (
+ id uuid primary key default gen_random_uuid(),
+ device_registration_id uuid not null,
+ vdc_id uuid not null references public.vdcs(id) on delete restrict,
+ user_id uuid not null references auth.users(id) on delete restrict,
+ challenge_value text not null unique,
+ key_fingerprint text not null check (key_fingerprint ~ '^[a-f0-9]{64}$'),
+ proof_signing_fingerprint text not null check (proof_signing_fingerprint ~ '^[a-f0-9]{64}$'),
+ expires_at timestamptz not null,
+ consumed_at timestamptz,
+ verification_result text check (verification_result in ('verified','invalid','expired')),
+ created_at timestamptz not null default now(),
+ foreign key (device_registration_id,vdc_id)
+  references public.research_device_registrations(id,vdc_id) on delete restrict,
+ check (expires_at>created_at)
+);
+
+create table public.research_device_events (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null references public.vdcs(id) on delete restrict,
+ device_registration_id uuid not null,
+ actor_user_id uuid references auth.users(id) on delete restrict,
+ event_type text not null check (event_type in (
+  'enrolment_requested','proof_verified','proof_failed','approval_granted',
+  'approval_denied','suspended','reactivated','revoked','operation_denied'
+ )),
+ reason_code text,
+ outcome text not null check (outcome in ('success','denied','failed')),
+ created_at timestamptz not null default now(),
+ foreign key (device_registration_id,vdc_id)
+  references public.research_device_registrations(id,vdc_id) on delete restrict
+);
+
+create index research_devices_user_vdc_status_idx on public.research_device_registrations(vdc_id,user_id,status);
+create index research_device_challenges_pending_idx on public.research_device_enrolment_challenges(device_registration_id,expires_at) where consumed_at is null;
+create index research_device_events_vdc_time_idx on public.research_device_events(vdc_id,created_at desc);
 -- Indexes for tenant, workflow, assignment and reporting access patterns.
 -- Published questionnaire versions and their question trees are immutable.
 create or replace function public.research_guard_published_version()
@@ -583,6 +656,11 @@ create trigger research_access_events_append_only
  before update or delete on public.research_access_events
  for each row execute function public.research_reject_event_mutation();
 
+drop trigger if exists research_device_events_append_only on public.research_device_events;
+create trigger research_device_events_append_only
+ before update or delete on public.research_device_events
+ for each row execute function public.research_reject_event_mutation();
+
 create index research_studies_vdc_status_idx on public.research_studies(vdc_id,status);
 create index research_questionnaires_vdc_active_idx on public.research_questionnaires(vdc_id,is_active);
 create index research_versions_questionnaire_status_idx on public.research_questionnaire_versions(vdc_id,questionnaire_id,status);
@@ -618,6 +696,9 @@ alter table public.research_finding_events enable row level security;
 alter table public.research_aggregate_snapshots enable row level security;
 alter table public.research_snapshot_events enable row level security;
 alter table public.research_access_events enable row level security;
+alter table public.research_device_registrations enable row level security;
+alter table public.research_device_enrolment_challenges enable row level security;
+alter table public.research_device_events enable row level security;
 
 -- Management access to configuration tables.
 create policy research_studies_manage on public.research_studies for all to authenticated
@@ -846,6 +927,14 @@ create policy research_snapshot_events_read on public.research_snapshot_events f
   or public.has_vdc_permission('manage_research',vdc_id)
   or public.has_vdc_permission('audit_research_history',vdc_id));
 
+create policy research_device_registrations_read on public.research_device_registrations for select to authenticated
+ using ((user_id=(select auth.uid()) and public.has_vdc_permission('collect_research',vdc_id))
+  or public.has_vdc_permission('manage_research_devices',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id));
+create policy research_device_events_read on public.research_device_events for select to authenticated
+ using (public.has_vdc_permission('manage_research_devices',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id));
+-- No authenticated policy or grant exists for challenge rows.
 create policy research_access_events_read on public.research_access_events for select to authenticated
  using (public.has_vdc_permission('audit_research_history',vdc_id));
 create policy research_access_events_insert on public.research_access_events for insert to authenticated
@@ -857,7 +946,8 @@ revoke all on public.research_studies, public.research_questionnaires,
  public.research_questions, public.research_question_options, public.research_question_rules,
  public.research_assignments, public.research_respondents_private, public.research_interviews,
  public.research_responses, public.research_response_batches, public.research_sensitive_responses, public.research_review_events, public.research_findings,
- public.research_finding_events, public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events from public, anon, authenticated;
+ public.research_finding_events, public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events,
+ public.research_device_registrations, public.research_device_enrolment_challenges, public.research_device_events from public, anon, authenticated;
 
 grant select, insert, update on public.research_studies,
  public.research_questionnaires, public.research_questionnaire_versions,
@@ -866,6 +956,7 @@ grant select, insert, update on public.research_studies,
 grant select, insert, update on public.research_assignments to authenticated;
 -- Workflow writes are RPC-only. Direct authenticated access is read-only;
 -- controlled RPCs must be implemented and tested before enabling writes.
+grant select on public.research_device_registrations, public.research_device_events to authenticated;
 grant select on public.research_interviews, public.research_responses,
  public.research_review_events, public.research_findings, public.research_finding_events,
  public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events to authenticated;
@@ -881,6 +972,12 @@ comment on table public.research_review_events is
 'Append-only lifecycle history. Authenticated users receive SELECT and INSERT only.';
 comment on table public.research_finding_events is
 'Append-only findings lifecycle history. Authenticated users receive SELECT only; controlled RPCs append events.';
+comment on table public.research_device_registrations is
+'VDC-scoped research device registrations. ECDH and ECDSA public keys are separate; proof and approval are separate gates. No direct authenticated writes.';
+comment on table public.research_device_enrolment_challenges is
+'Short-lived single-use public-key possession challenges. Trusted verifier service only; no direct authenticated access.';
+comment on table public.research_device_events is
+'Append-only device security audit events. Never store private keys, signatures, challenge values or respondent plaintext.';
 comment on table public.research_access_events is
 'Append-only access audit trail. Authenticated users receive SELECT and INSERT only.';
 
@@ -895,3 +992,5 @@ commit;
 --    conditional rules, sensitive-data access, disclosure controls and separation of duties.
 -- 6. Review Data API grants, function ownership, RLS bypass behaviour and key lifecycle before production.
 -- 7. Do not assign any new research permission to a role without separate VDC approval.
+-- 8. Implement and test the trusted P-256 proof-verification Edge Function and service-only proof completion RPC.
+-- 9. Test device RLS, tenant isolation, challenge expiry/replay, approval separation and terminal revocation.
