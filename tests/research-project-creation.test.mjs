@@ -69,15 +69,15 @@ test("runtime acceptance covers success, duplicates, invalid input, permissions 
 });
 
 test("standalone migration installs only the project registry and keeps role assignment explicit", () => {
-  assert.match(migration, /create table if not exists public\\.research_studies/);
-  assert.match(migration, /create table if not exists public\\.research_study_events/);
-  assert.match(migration, /alter table public\\.research_studies enable row level security/);
-  assert.match(migration, /alter table public\\.research_study_events enable row level security/);
-  assert.match(migration, /has_vdc_permission\\('manage_research'/);
-  assert.match(migration, /revoke all on public\\.research_studies, public\\.research_study_events from public, anon, authenticated/);
-  assert.match(migration, /revoke all on function public\\.research_create_study/);
+  assert.match(migration, /create table if not exists public\.research_studies/);
+  assert.match(migration, /create table if not exists public\.research_study_events/);
+  assert.match(migration, /alter table public\.research_studies enable row level security/);
+  assert.match(migration, /alter table public\.research_study_events enable row level security/);
+  assert.match(migration, /has_vdc_permission\('manage_research'/);
+  assert.match(migration, /revoke all on public\.research_studies, public\.research_study_events from public, anon, authenticated/);
+  assert.match(migration, /revoke all on function public\.research_create_study/);
   assert.match(migration, /set search_path = ''/);
-  assert.doesNotMatch(migration, /insert into public\\.role_permissions/i);
+  assert.doesNotMatch(migration, /insert into public\.role_permissions/i);
   assert.match(workflow, /research_project_test/);
-  assert.match(workflow, /202612080001_research_project_creation\\.sql/);
+  assert.match(workflow, /202612080001_research_project_creation\.sql/);
 });
