@@ -37,7 +37,7 @@ test("Research access is role and permission gated and database readiness is che
 });
 
 test("Research module initializes only after the authenticated VDC context is loaded",()=>{
-  assert.match(app,/await initializeDocumentsPanel\(\);\s*try \{ await window\.initializeResearchModule\?\.\(user\); \}/);
+  assert.match(app,/await initializeDocumentsPanel\(\);\s*try \{ Promise\.resolve\(window\.initializeResearchModule\?\.\(user\)\)\.catch/);
 });
 
 test("PWA worker caches the Research UI assets under a new cache version",()=>{
