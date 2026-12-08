@@ -1036,3 +1036,20 @@ button{white-space:normal;overflow-wrap:anywhere}
 #finance .module-subnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;overflow:visible;padding:8px 0 14px;touch-action:pan-y}
 #finance .module-subtab{width:100%;min-width:0;min-height:48px;white-space:normal;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:10px 8px;position:relative;z-index:2;pointer-events:auto;cursor:pointer}
 @media(min-width:700px){#finance .module-subnav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Research & Statistics workspace: responsive navigation and compact evidence cards. */
+#research .module-subnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;overflow:visible;padding:8px 0 14px;touch-action:pan-y}
+#research .module-subtab{width:100%;min-width:0;min-height:48px;white-space:normal;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:10px 8px;position:relative;z-index:2;pointer-events:auto;cursor:pointer}
+#research .summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+#research .summary-card{min-width:0;padding:14px;border:1px solid var(--border,#d8e1dc);border-radius:12px;background:var(--surface,#fff)}
+#research .summary-card span{display:block;font-size:.82rem;color:var(--muted,#5d6d65)}
+#research .summary-card strong{display:block;font-size:1.5rem;margin-top:6px;overflow-wrap:anywhere}
+#research .record-list{display:grid;gap:10px}
+#research .research-record{padding:12px;border:1px solid var(--border,#d8e1dc);border-radius:10px;background:var(--surface,#fff)}
+#research .research-record h4{margin:0 0 6px}
+#research .research-record p{margin:4px 0}
+#research .research-record .record-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#research .research-record .record-actions button{min-height:42px}
+@media(min-width:700px){#research .module-subnav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){#research .summary-grid{grid-template-columns:1fr}#research .summary-card{display:flex;align-items:center;justify-content:space-between;gap:12px}}
