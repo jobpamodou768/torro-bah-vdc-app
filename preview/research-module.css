@@ -16,3 +16,16 @@
 .research-locked-note{border:1px dashed #c9d5cd;background:#f8faf8;border-radius:10px;padding:13px;margin:12px 0;color:var(--muted);font-size:13px}
 .research-page h3{margin-top:10px}
 @media(max-width:560px){.research-overview-grid{grid-template-columns:1fr}.research-module-status{font-size:12px}}
+
+.research-study-form{display:grid;gap:9px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:15px;margin:14px 0}
+.research-study-form h3{margin:0}
+.research-study-form label{font-size:13px;font-weight:700;color:var(--ink)}
+.research-study-form input,.research-study-form textarea{width:100%;max-width:100%;box-sizing:border-box}
+.research-study-date-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.research-study-date-grid>div{min-width:0}
+.research-study-list{display:grid;gap:10px;margin:12px 0}
+.research-study-card{min-width:0;border:1px solid var(--line);border-radius:10px;padding:13px;background:#fff}
+.research-study-card h4{margin:0 0 5px;font-size:15px;overflow-wrap:anywhere}
+.research-study-card p{margin:6px 0;font-size:13px;overflow-wrap:anywhere}
+.research-study-meta,.research-study-card small{color:var(--muted)}
+@media(max-width:560px){.research-study-date-grid{grid-template-columns:1fr}}
