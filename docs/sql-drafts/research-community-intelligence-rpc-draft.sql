@@ -2142,6 +2142,203 @@ begin
 end;
 $function$;
 
+-- Store a protected or sensitive answer only as authenticated ciphertext.
+-- One encrypted answer is one idempotent response batch; it shares the interview
+-- revision ledger with ordinary aggregate-safe answer batches.
+create or replace function public.research_save_encrypted_response(
+ p_interview_id uuid,
+ p_expected_revision integer,
+ p_client_batch_id uuid,
+ p_question_id uuid,
+ p_ciphertext_base64 text,
+ p_key_version text,
+ p_sensitive_consent_confirmed boolean default false,
+ p_consent_purpose text default null,
+ p_consent_scope text default null
+)
+returns table(response_id uuid,new_revision integer)
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_interview public.research_interviews%rowtype;
+ v_classification text;
+ v_ciphertext bytea;
+ v_payload_fingerprint text;
+ v_existing_batch public.research_response_batches%rowtype;
+ v_response_id uuid;
+ v_row_count integer := 0;
+begin
+ if v_actor is null then
+  raise exception using errcode='28000',message='AUTH_REQUIRED';
+ end if;
+ if p_interview_id is null or p_question_id is null
+   or p_expected_revision is null or p_expected_revision<0
+   or p_client_batch_id is null then
+  raise exception using errcode='22023',message='ENCRYPTED_RESPONSE_ID_AND_REVISION_REQUIRED';
+ end if;
+ if nullif(btrim(coalesce(p_key_version,'')),'') is null
+   or length(btrim(p_key_version))>128
+   or p_ciphertext_base64 is null then
+  raise exception using errcode='22023',message='INVALID_ENCRYPTED_PAYLOAD';
+ end if;
+
+ begin
+  v_ciphertext := decode(p_ciphertext_base64,'base64');
+ exception when others then
+  raise exception using errcode='22023',message='INVALID_ENCRYPTED_PAYLOAD';
+ end;
+ if octet_length(v_ciphertext)<32 or octet_length(v_ciphertext)>2097152 then
+  raise exception using errcode='22023',message='ENCRYPTED_PAYLOAD_SIZE_OUT_OF_RANGE';
+ end if;
+
+ select i.* into v_interview
+ from public.research_interviews i
+ where i.id=p_interview_id
+ for update;
+ if not found then
+  raise exception using errcode='P0002',message='INTERVIEW_NOT_FOUND';
+ end if;
+ if v_interview.enumerator_user_id<>v_actor
+   or not public.has_vdc_permission('collect_research',v_interview.vdc_id) then
+  raise exception using errcode='42501',message='INTERVIEW_NOT_ASSIGNED_TO_ACTOR';
+ end if;
+
+ select q.storage_classification into v_classification
+ from public.research_questions q
+ where q.id=p_question_id
+  and q.vdc_id=v_interview.vdc_id
+  and q.questionnaire_version_id=v_interview.questionnaire_version_id;
+ if not found or v_classification not in ('protected_encrypted','sensitive_encrypted') then
+  raise exception using errcode='42501',message='QUESTION_NOT_AVAILABLE_FOR_ENCRYPTED_RESPONSE';
+ end if;
+
+ if not v_interview.consent_given
+   or nullif(btrim(coalesce(v_interview.consent_text_snapshot,'')),'') is null then
+  raise exception using errcode='22023',message='INTERVIEW_CONSENT_SNAPSHOT_REQUIRED';
+ end if;
+
+ if v_classification='sensitive_encrypted' then
+  if p_sensitive_consent_confirmed is distinct from true
+    or nullif(btrim(coalesce(p_consent_purpose,'')),'') is null
+    or nullif(btrim(coalesce(p_consent_scope,'')),'') is null then
+   raise exception using errcode='22023',message='SPECIFIC_SENSITIVE_DATA_CONSENT_REQUIRED';
+  end if;
+ else
+  if p_sensitive_consent_confirmed is distinct from false
+    or p_consent_purpose is not null or p_consent_scope is not null then
+   raise exception using errcode='22023',message='SENSITIVE_CONSENT_NOT_APPLICABLE_TO_PROTECTED_ANSWER';
+  end if;
+ end if;
+
+ if not public.research_question_is_visible(v_interview.id,p_question_id) then
+  raise exception using errcode='22023',message='QUESTION_NOT_VISIBLE_IN_ACTIVE_ROUTE';
+ end if;
+
+ v_payload_fingerprint := md5(concat_ws(chr(31),
+  p_question_id::text,encode(v_ciphertext,'base64'),btrim(p_key_version),
+  p_sensitive_consent_confirmed::text,
+  coalesce(btrim(p_consent_purpose),''),coalesce(btrim(p_consent_scope),'')
+ ));
+
+ select b.* into v_existing_batch
+ from public.research_response_batches b
+ where b.interview_id=v_interview.id
+  and b.client_batch_id=p_client_batch_id;
+ if found then
+  if v_existing_batch.vdc_id<>v_interview.vdc_id
+    or v_existing_batch.created_by<>v_actor
+    or v_existing_batch.expected_revision<>p_expected_revision
+    or v_existing_batch.payload_fingerprint<>v_payload_fingerprint then
+   raise exception using errcode='23505',message='BATCH_IDEMPOTENCY_KEY_CONFLICT';
+  end if;
+  if v_interview.status='withdrawn' then
+   raise exception using errcode='55000',message='INTERVIEW_WITHDRAWN';
+  end if;
+  select sr.id into v_response_id
+  from public.research_sensitive_responses sr
+  where sr.interview_id=v_interview.id
+   and sr.question_id=p_question_id
+   and sr.vdc_id=v_interview.vdc_id;
+  if not found then
+   raise exception using errcode='55000',message='IDEMPOTENT_ENCRYPTED_RESPONSE_NO_LONGER_AVAILABLE';
+  end if;
+  return query select v_response_id,v_existing_batch.new_revision;
+  return;
+ end if;
+
+ if v_interview.status not in ('draft','returned') then
+  raise exception using errcode='55000',message='INTERVIEW_IS_LOCKED';
+ end if;
+ if not exists (
+  select 1 from public.research_assignments a
+  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+  where a.id=v_interview.assignment_id and a.vdc_id=v_interview.vdc_id
+   and a.study_id=v_interview.study_id and a.assigned_to=v_actor
+   and a.status='active' and st.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+ ) then
+  raise exception using errcode='42501',message='ACTIVE_ASSIGNMENT_REQUIRED';
+ end if;
+ if v_interview.revision_number<>p_expected_revision then
+  raise exception using errcode='40001',message='REVISION_CONFLICT';
+ end if;
+
+ insert into public.research_sensitive_responses(
+  vdc_id,interview_id,questionnaire_version_id,question_id,
+  ciphertext,encryption_algorithm,key_version,
+  consent_purpose,consent_scope,consent_confirmed,consent_confirmed_at,
+  captured_by,captured_at
+ ) values (
+  v_interview.vdc_id,v_interview.id,v_interview.questionnaire_version_id,p_question_id,
+  v_ciphertext,'AES-256-GCM',btrim(p_key_version),
+  case when v_classification='sensitive_encrypted' then btrim(p_consent_purpose) else null end,
+  case when v_classification='sensitive_encrypted' then btrim(p_consent_scope) else null end,
+  v_classification='sensitive_encrypted',
+  case when v_classification='sensitive_encrypted' then now() else null end,
+  v_actor,now()
+ )
+ on conflict (interview_id,question_id) do update
+ set ciphertext=excluded.ciphertext,
+     encryption_algorithm=excluded.encryption_algorithm,
+     key_version=excluded.key_version,
+     consent_purpose=excluded.consent_purpose,
+     consent_scope=excluded.consent_scope,
+     consent_confirmed=excluded.consent_confirmed,
+     consent_confirmed_at=excluded.consent_confirmed_at,
+     captured_by=v_actor,
+     captured_at=now()
+ where public.research_sensitive_responses.vdc_id=excluded.vdc_id
+  and public.research_sensitive_responses.captured_by=v_actor
+ returning id into v_response_id;
+
+ get diagnostics v_row_count = row_count;
+ if v_row_count<>1 then
+  raise exception using errcode='42501',message='ENCRYPTED_RESPONSE_UPDATE_NOT_AUTHORISED';
+ end if;
+
+ update public.research_interviews
+ set revision_number=revision_number+1,updated_at=now()
+ where id=v_interview.id and vdc_id=v_interview.vdc_id;
+
+ insert into public.research_response_batches(
+  vdc_id,interview_id,client_batch_id,payload_fingerprint,expected_revision,
+  saved_count,new_revision,created_by
+ ) values (
+  v_interview.vdc_id,v_interview.id,p_client_batch_id,v_payload_fingerprint,
+  p_expected_revision,1,v_interview.revision_number+1,v_actor
+ );
+
+ return query select v_response_id,v_interview.revision_number+1;
+end;
+$function$;
+
+comment on function public.research_save_encrypted_response(uuid,integer,uuid,uuid,text,text,boolean,text,text) is
+'Stores protected or sensitive answers as client ciphertext. Sensitive answers require separate purpose-specific consent; protected answers rely on the interview consent snapshot. This draft does not authenticate device keys or prove end-to-end encryption.';
+
 create or replace function public.research_read_sensitive_response(
  p_sensitive_response_id uuid,
  p_access_purpose text
@@ -2194,6 +2391,9 @@ begin
   v_response.consent_purpose,v_response.consent_scope;
 end;
 $function$;
+
+revoke execute on function public.research_save_encrypted_response(uuid,integer,uuid,uuid,text,text,boolean,text,text) from public,anon;
+grant execute on function public.research_save_encrypted_response(uuid,integer,uuid,uuid,text,text,boolean,text,text) to authenticated;
 
 revoke execute on function public.research_rule_matches(uuid,uuid,text,jsonb) from public, anon;
 revoke execute on function public.research_question_is_visible(uuid,uuid) from public, anon;
