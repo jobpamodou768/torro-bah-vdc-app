@@ -578,7 +578,7 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
     select public.research_device_auth_session_active(
       '${authSessionId}'::uuid,'${userA.id}'::uuid
     )::text
-  `).split(/\\r?\\n/).at(-1);
+  `).split(/\r?\n/).at(-1);
   assert.equal(activeSession, "true", "the current Auth session must be recognised before revocation");
 
   querySql(`delete from auth.sessions where id='${authSessionId}'::uuid and user_id='${userA.id}'::uuid`);
