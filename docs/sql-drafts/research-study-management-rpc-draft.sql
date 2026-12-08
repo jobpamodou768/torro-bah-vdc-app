@@ -10,7 +10,7 @@ create table public.research_study_events (
  study_id uuid not null,
  actor_user_id uuid not null references auth.users(id) on delete restrict,
  event_type text not null check (event_type in
-  ('study_created','study_updated','instrument_attached','study_activated','study_paused','study_completed','study_archived')),
+  ('study_created','study_updated','instrument_attached','study_activated','study_paused','study_completed','study_archived','enumerator_assigned')),
  event_data jsonb not null default '{}'::jsonb check (jsonb_typeof(event_data)='object'),
  created_at timestamptz not null default now(),
  foreign key (study_id,vdc_id) references public.research_studies(id,vdc_id) on delete restrict
@@ -37,6 +37,8 @@ revoke insert,update,delete on public.research_studies from authenticated;
 grant select on public.research_studies to authenticated;
 revoke insert,update,delete on public.research_study_instruments from authenticated;
 grant select on public.research_study_instruments to authenticated;
+revoke insert,update,delete on public.research_assignments from authenticated;
+grant select on public.research_assignments to authenticated;
 
 create or replace function public.research_list_studies(p_vdc_id uuid)
 returns table (
@@ -162,6 +164,82 @@ begin
 end;
 $function$;
 
+create or replace function public.research_assign_enumerator(
+ p_vdc_id uuid,p_study_id uuid,p_assigned_to uuid,
+ p_starts_at timestamptz default null,p_ends_at timestamptz default null,
+ p_assignment_scope jsonb default '{}'::jsonb
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := auth.uid();
+ v_study_status text;
+ v_assignment_id uuid;
+ v_member_id uuid;
+ v_active_devices integer;
+begin
+ if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
+  raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
+ end if;
+ if p_assigned_to is null or p_assignment_scope is null
+  or jsonb_typeof(p_assignment_scope)<>'object' or pg_column_size(p_assignment_scope)>8000
+  or (p_starts_at is not null and p_ends_at is not null and p_ends_at<p_starts_at) then
+  raise exception using errcode='22023',message='RESEARCH_ASSIGNMENT_INPUT_INVALID';
+ end if;
+ select s.status into v_study_status
+ from public.research_studies s
+ where s.id=p_study_id and s.vdc_id=p_vdc_id
+ for share;
+ if not found or v_study_status<>'active' then
+  raise exception using errcode='55000',message='ACTIVE_RESEARCH_STUDY_REQUIRED';
+ end if;
+ if not exists (
+  select 1 from public.research_study_instruments si
+  join public.research_questionnaire_versions qv
+   on qv.id=si.questionnaire_version_id and qv.vdc_id=si.vdc_id
+  where si.vdc_id=p_vdc_id and si.study_id=p_study_id and qv.status='published'
+ ) then
+  raise exception using errcode='55000',message='PUBLISHED_STUDY_INSTRUMENT_REQUIRED';
+ end if;
+ select m.id into v_member_id
+ from public.user_accounts ua
+ join public.members m on m.id=ua.member_id
+ where ua.id=p_assigned_to and ua.account_status='active'
+  and m.user_id=ua.id and m.vdc_id=p_vdc_id and m.status='approved';
+ if not found then
+  raise exception using errcode='42501',message='ACTIVE_APPROVED_VDC_MEMBER_REQUIRED';
+ end if;
+ select count(*) into v_active_devices
+ from public.research_device_registrations d
+ where d.vdc_id=p_vdc_id and d.user_id=p_assigned_to and d.status='active';
+ if v_active_devices=0 then
+  raise exception using errcode='55000',message='ACTIVE_RESEARCH_DEVICE_REQUIRED_BEFORE_ASSIGNMENT';
+ end if;
+ if exists (
+  select 1 from public.research_assignments a
+  where a.vdc_id=p_vdc_id and a.study_id=p_study_id
+   and a.assigned_to=p_assigned_to and a.status='active'
+   and coalesce(a.starts_at,'-infinity'::timestamptz)<=coalesce(p_ends_at,'infinity'::timestamptz)
+   and coalesce(p_starts_at,'-infinity'::timestamptz)<=coalesce(a.ends_at,'infinity'::timestamptz)
+ ) then
+  raise exception using errcode='23505',message='OVERLAPPING_ACTIVE_RESEARCH_ASSIGNMENT_EXISTS';
+ end if;
+ insert into public.research_assignments(
+  vdc_id,study_id,assigned_to,assigned_by,status,starts_at,ends_at,assignment_scope
+ ) values (
+  p_vdc_id,p_study_id,p_assigned_to,v_actor,'active',p_starts_at,p_ends_at,p_assignment_scope
+ ) returning id into v_assignment_id;
+ insert into public.research_study_events(vdc_id,study_id,actor_user_id,event_type,event_data)
+ values(p_vdc_id,p_study_id,v_actor,'enumerator_assigned',
+  jsonb_build_object('assignment_id',v_assignment_id,'assigned_to',p_assigned_to,
+   'starts_at',p_starts_at,'ends_at',p_ends_at));
+ return v_assignment_id;
+end;
+$function$;
+
 create or replace function public.research_transition_study(
  p_vdc_id uuid,p_study_id uuid,p_new_status text,p_reason text default null
 )
@@ -212,10 +290,12 @@ revoke all on function public.research_create_study(uuid,text,text,text,text,dat
 revoke all on function public.research_update_study(uuid,uuid,text,text,text,date,date) from public,anon,authenticated;
 revoke all on function public.research_attach_study_instrument(uuid,uuid,uuid,boolean) from public,anon,authenticated;
 revoke all on function public.research_transition_study(uuid,uuid,text,text) from public,anon,authenticated;
+revoke all on function public.research_assign_enumerator(uuid,uuid,uuid,timestamptz,timestamptz,jsonb) from public,anon,authenticated;
 grant execute on function public.research_list_studies(uuid) to authenticated;
 grant execute on function public.research_create_study(uuid,text,text,text,text,date,date) to authenticated;
 grant execute on function public.research_update_study(uuid,uuid,text,text,text,date,date) to authenticated;
 grant execute on function public.research_attach_study_instrument(uuid,uuid,uuid,boolean) to authenticated;
 grant execute on function public.research_transition_study(uuid,uuid,text,text) to authenticated;
+grant execute on function public.research_assign_enumerator(uuid,uuid,uuid,timestamptz,timestamptz,jsonb) to authenticated;
 
 commit;
