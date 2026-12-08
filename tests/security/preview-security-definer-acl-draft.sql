@@ -25,7 +25,7 @@ CREATE TABLE public.members(id integer PRIMARY KEY);
 CREATE TABLE public.user_accounts(id uuid PRIMARY KEY, member_id uuid, account_status text);
 CREATE TABLE public.vdc_documents(id uuid PRIMARY KEY, vdc_id uuid);
 CREATE TABLE public.financial_approvals(
-  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  id integer PRIMARY KEY,
   vdc_id uuid, payment_request_id uuid, delegation_id uuid, officer_id uuid, decision text
 );
 
@@ -120,6 +120,8 @@ REVOKE ALL ON FUNCTION public.has_vdc_financial_permission(uuid, text) FROM PUBL
 GRANT EXECUTE ON FUNCTION public.has_vdc_financial_permission(uuid, text) TO authenticated;
 REVOKE ALL ON FUNCTION public.can_use_financial_delegation_for_action(uuid, uuid, uuid, uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.can_use_financial_delegation_for_action(uuid, uuid, uuid, uuid, text) TO authenticated;
+REVOKE ALL ON FUNCTION public.record_membership_verification() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.record_financial_transaction_decision() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.record_membership_verification() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.record_financial_transaction_decision() TO authenticated;
 
@@ -194,8 +196,8 @@ GRANT SELECT ON public.acl_trigger_calls TO postgres;
 SET ROLE authenticated;
 SELECT count(*) FROM public.user_accounts;
 SELECT count(*) FROM public.vdc_documents;
-INSERT INTO public.financial_approvals(vdc_id,payment_request_id,delegation_id,officer_id,decision)
-VALUES (
+INSERT INTO public.financial_approvals(id,vdc_id,payment_request_id,delegation_id,officer_id,decision)
+VALUES (1,
   '00000000-0000-0000-0000-000000000001',
   '00000000-0000-0000-0000-000000000002',
   '00000000-0000-0000-0000-000000000003',
