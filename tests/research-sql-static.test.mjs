@@ -15,9 +15,9 @@ const deviceBoundResponsePath = new URL("../docs/sql-drafts/research-device-boun
 const studyKeyEnvelopePath = new URL("../docs/sql-drafts/research-study-key-envelope-lifecycle.sql", import.meta.url);
 const researchUiPath = new URL("../preview/research-module.js", import.meta.url);
 const researchIndexPath = new URL("../preview/index.html", import.meta.url);
-const researchAppPath = new URL("../preview/app-v81.js", import.meta.url);
+const researchAppPath = new URL("../preview/app-v82.js", import.meta.url);
 const researchStylesPath = new URL("../preview/styles-v61.css", import.meta.url);
-const researchSwPath = new URL("../preview/sw-v96.js", import.meta.url);
+const researchSwPath = new URL("../preview/sw-v97.js", import.meta.url);
 const researchCatalogueSourcePath = new URL("../research-client/questionnaire-catalogue.mjs", import.meta.url);
 const researchCataloguePreviewPath = new URL("../preview/research-questionnaire-catalogue.mjs", import.meta.url);
 const postgresAssertionsPath = new URL("../tests/research-postgres-assertions.sql", import.meta.url);
@@ -581,7 +581,7 @@ test("Research UI is integrated into the authenticated VDC app with permission a
   assert.match(researchIndex, /styles-v61\.css/);
   assert.match(researchIndex, /app-v81\.js/);
   assert.match(researchApp, /sw-v96\.js/);
-  assert.match(researchSw, /v106/);
+  assert.match(researchSw, /v107/);
   assert.match(researchSw, /research-module\.js/);
   assert.match(researchSw, /research-questionnaire-catalogue\.mjs/);
   assert.match(researchUi, /research-questionnaire-catalogue\.mjs/);
