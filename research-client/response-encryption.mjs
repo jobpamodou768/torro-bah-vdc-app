@@ -193,3 +193,36 @@ export function createResearchEncryptedResponseRpcArgs(envelope, { expectedRevis
     p_consent_scope: sensitive ? envelope.consentScope : null
   };
 }
+
+
+export function createResearchEncryptedDeviceSyncResponse(envelope) {
+  if (!envelope || envelope.algorithm !== "AES-256-GCM" || envelope.aadVersion !== 1
+    || typeof envelope.questionId !== "string"
+    || typeof envelope.rpcCiphertextBase64 !== "string"
+    || !Number.isInteger(envelope.keyVersion) || envelope.keyVersion < 1
+    || !["protected_encrypted", "sensitive_encrypted"].includes(envelope.storageClassification)) {
+    throw new TypeError("INVALID_ENCRYPTED_DEVICE_SYNC_RESPONSE");
+  }
+  const sensitive = envelope.storageClassification === "sensitive_encrypted";
+  if (sensitive && (typeof envelope.consentPurpose !== "string" || !envelope.consentPurpose.trim()
+    || typeof envelope.consentScope !== "string" || !envelope.consentScope.trim())) {
+    throw new TypeError("SENSITIVE_RESPONSE_CONSENT_REQUIRED");
+  }
+  return {
+    question_id: envelope.questionId,
+    answer_status: "answered",
+    ciphertext_base64: envelope.rpcCiphertextBase64,
+    key_version: String(envelope.keyVersion),
+    sensitive_consent_confirmed: sensitive,
+    consent_purpose: sensitive ? envelope.consentPurpose : null,
+    consent_scope: sensitive ? envelope.consentScope : null
+  };
+}
+
+export function createResearchUnansweredDeviceSyncResponse(questionId, answerStatus) {
+  if (typeof questionId !== "string" || !questionId
+    || !["not_applicable", "dont_know", "prefer_not_to_answer", "skipped"].includes(answerStatus)) {
+    throw new TypeError("INVALID_UNANSWERED_DEVICE_SYNC_RESPONSE");
+  }
+  return { question_id: questionId, answer_status: answerStatus };
+}
