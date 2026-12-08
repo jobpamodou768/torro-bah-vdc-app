@@ -9,6 +9,21 @@ begin
       and column_name='expected_revision' and is_nullable='NO') then
     raise exception 'Response batch ledger is missing required expected_revision column';
   end if;
+  if not exists (select 1 from information_schema.columns
+    where table_schema='public' and table_name='research_questions'
+      and column_name='storage_classification' and column_default like '%protected_encrypted%') then
+    raise exception 'Question storage classification does not fail closed by default';
+  end if;
+  if not exists (select 1 from pg_trigger
+    where tgrelid='public.research_responses'::regclass
+      and tgname='research_plaintext_response_storage_guard' and not tgisinternal) then
+    raise exception 'Plaintext response storage guard trigger is missing';
+  end if;
+  if not exists (select 1 from pg_trigger
+    where tgrelid='public.research_sensitive_responses'::regclass
+      and tgname='research_encrypted_response_storage_guard' and not tgisinternal) then
+    raise exception 'Encrypted response storage guard trigger is missing';
+  end if;
   if v_count <> 24 then raise exception 'Expected 24 research tables including external statistics register, found %', v_count; end if;
   select count(*) into v_count from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='public' and c.relkind='r' and c.relname like 'research\_%' escape '\' and c.relrowsecurity;
