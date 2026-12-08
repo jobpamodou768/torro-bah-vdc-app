@@ -9,6 +9,9 @@ begin;
 alter table public.research_device_enrolment_challenges
  add column session_id uuid;
 alter table public.research_device_enrolment_challenges
+ add column challenge_purpose text not null default 'new_device'
+ check (challenge_purpose in ('new_device','session_rebind'));
+alter table public.research_device_enrolment_challenges
  alter column session_id set not null;
 
 create index research_device_challenges_session_idx
