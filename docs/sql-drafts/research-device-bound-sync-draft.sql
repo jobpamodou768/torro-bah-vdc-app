@@ -301,8 +301,10 @@ begin
  exception when others then
   raise exception using errcode='22023',message='SYNC_PAYLOAD_INVALID_JSON';
  end;
- if jsonb_typeof(v_payload) is distinct from 'array'
-  or jsonb_array_length(v_payload)=0 then
+ if jsonb_typeof(v_payload) is distinct from 'array' then
+  raise exception using errcode='22023',message='SYNC_RESPONSES_MUST_BE_ARRAY';
+ end if;
+ if jsonb_array_length(v_payload)=0 then
   raise exception using errcode='22023',message='SYNC_RESPONSES_MUST_BE_NONEMPTY_ARRAY';
  end if;
 
