@@ -24,12 +24,12 @@ declare
  v_aggregate_viewer boolean;
 begin
  if auth.uid() is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- v_manager:=public.has_vdc_permission('manage_research',p_vdc_id)
-  or public.has_vdc_permission('verify_research',p_vdc_id)
-  or public.has_vdc_permission('approve_research_findings',p_vdc_id)
-  or public.has_vdc_permission('publish_research_statistics',p_vdc_id)
-  or public.has_vdc_permission('audit_research_history',p_vdc_id);
- v_aggregate_viewer:=public.has_vdc_permission('view_research_aggregates',p_vdc_id);
+ v_manager:=public.research_has_vdc_permission('manage_research',p_vdc_id)
+  or public.research_has_vdc_permission('verify_research',p_vdc_id)
+  or public.research_has_vdc_permission('approve_research_findings',p_vdc_id)
+  or public.research_has_vdc_permission('publish_research_statistics',p_vdc_id)
+  or public.research_has_vdc_permission('audit_research_history',p_vdc_id);
+ v_aggregate_viewer:=public.research_has_vdc_permission('view_research_aggregates',p_vdc_id);
  if not v_manager and not v_aggregate_viewer then
   raise exception using errcode='42501',message='AGGREGATE_SNAPSHOT_READ_NOT_AUTHORISED';
  end if;
@@ -71,11 +71,11 @@ as $function$
 declare v_allowed boolean;
 begin
  if auth.uid() is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- v_allowed:=public.has_vdc_permission('manage_research',p_vdc_id)
-  or public.has_vdc_permission('verify_research',p_vdc_id)
-  or public.has_vdc_permission('approve_research_findings',p_vdc_id)
-  or public.has_vdc_permission('publish_research_statistics',p_vdc_id)
-  or public.has_vdc_permission('audit_research_history',p_vdc_id);
+ v_allowed:=public.research_has_vdc_permission('manage_research',p_vdc_id)
+  or public.research_has_vdc_permission('verify_research',p_vdc_id)
+  or public.research_has_vdc_permission('approve_research_findings',p_vdc_id)
+  or public.research_has_vdc_permission('publish_research_statistics',p_vdc_id)
+  or public.research_has_vdc_permission('audit_research_history',p_vdc_id);
  if not v_allowed then
   raise exception using errcode='42501',message='SNAPSHOT_EVENT_READ_NOT_AUTHORISED';
  end if;
