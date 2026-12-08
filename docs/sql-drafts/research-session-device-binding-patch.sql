@@ -66,28 +66,37 @@ revoke execute on function public.research_current_auth_session_id() from public
 -- It does not grant Research permissions; each policy/RPC must still enforce them.
 create or replace function public.research_active_device_session(p_vdc_id uuid)
 returns boolean
-language sql
-stable
+language plpgsql
+volatile
 security definer
 set search_path = ''
 as $function$
- select exists (
-  select 1
-  from public.research_device_session_bindings b
-  join auth.sessions s
-   on s.id=b.session_id and s.user_id=b.user_id
-  join public.research_device_registrations d
-   on d.id=b.device_registration_id and d.vdc_id=b.vdc_id
-    and d.user_id=b.user_id
-  join public.user_accounts ua
-   on ua.id=b.user_id and ua.account_status='active'
-  join public.members m
-   on m.user_id=ua.id and m.vdc_id=b.vdc_id and m.status='approved'
-  where b.vdc_id=p_vdc_id
-   and b.user_id=auth.uid()
-   and b.session_id=public.research_current_auth_session_id()
-   and d.status='active'
- );
+declare
+ v_device_id uuid;
+begin
+ if auth.uid() is null then return false; end if;
+ -- Share-lock the live Auth session and device row for the duration of the
+ -- caller's transaction. Logout/delete and suspension/revocation updates must
+ -- wait for an already-authorised operation to finish; later requests see the
+ -- committed revocation and fail closed.
+ select d.id into v_device_id
+ from public.research_device_session_bindings b
+ join auth.sessions s
+  on s.id=b.session_id and s.user_id=b.user_id
+ join public.research_device_registrations d
+  on d.id=b.device_registration_id and d.vdc_id=b.vdc_id
+   and d.user_id=b.user_id
+ join public.user_accounts ua
+  on ua.id=b.user_id and ua.account_status='active'
+ join public.members m
+  on m.user_id=ua.id and m.vdc_id=b.vdc_id and m.status='approved'
+ where b.vdc_id=p_vdc_id
+  and b.user_id=auth.uid()
+  and b.session_id=public.research_current_auth_session_id()
+  and d.status='active'
+ for share of s,d;
+ return found;
+end;
 $function$;
 revoke execute on function public.research_active_device_session(uuid) from public,anon;
 grant execute on function public.research_active_device_session(uuid) to authenticated;
@@ -98,13 +107,15 @@ create or replace function public.research_has_vdc_permission(
  p_permission_code text,p_vdc_id uuid
 )
 returns boolean
-language sql
-stable
+language plpgsql
+volatile
 security definer
 set search_path = ''
 as $function$
- select public.research_active_device_session(p_vdc_id)
+begin
+ return public.research_active_device_session(p_vdc_id)
   and public.has_vdc_permission(p_permission_code,p_vdc_id);
+end;
 $function$;
 revoke execute on function public.research_has_vdc_permission(text,uuid) from public,anon;
 grant execute on function public.research_has_vdc_permission(text,uuid) to authenticated;
@@ -125,7 +136,7 @@ create or replace function public.research_has_active_assignment_for_version(
 returns boolean
 language sql
 security definer
-stable
+volatile
 set search_path = ''
 as $function$
  select exists (
