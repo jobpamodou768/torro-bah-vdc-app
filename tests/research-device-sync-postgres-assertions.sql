@@ -128,7 +128,10 @@ begin
       'research_accept_device_sync_batch'
       ,'research_record_device_sync_failure'
     )
-    and coalesce(array_to_string(p.proconfig,','),'') like '%search_path=""%';
+    and exists (
+      select 1 from unnest(coalesce(p.proconfig,array[]::text[])) cfg
+      where cfg in ('search_path=','search_path=""')
+    );
   if v_count<>4 then
     raise exception 'Expected empty search_path on all 4 device sync functions, found %',v_count;
   end if;
