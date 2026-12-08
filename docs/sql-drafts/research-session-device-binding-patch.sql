@@ -8,6 +8,8 @@ begin;
 -- Auth session rows may be deleted at logout, so retain the UUID without an FK.
 alter table public.research_device_enrolment_challenges
  add column session_id uuid;
+alter table public.research_device_enrolment_challenges
+ alter column session_id set not null;
 
 create index research_device_challenges_session_idx
  on public.research_device_enrolment_challenges(session_id);
