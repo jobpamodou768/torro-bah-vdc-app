@@ -601,6 +601,9 @@ test("Research UI is integrated into the authenticated VDC app with permission a
   assert.match(researchUi, /research_save_questionnaire_draft/);
   assert.match(researchUi, /research_publish_questionnaire_version/);
   assert.match(researchUi, /research_attach_study_instrument/);
+  assert.match(researchUi, /researchCanViewReports/);
+  assert.match(researchUi, /research_list_aggregate_snapshots/);
+  assert.match(researchIndex, /id="researchReportsPage"/);
   assert.match(researchUi, /option\.disabled = approvalRequired/);
   assert.match(researchIndex, /id="researchQuestionnairePreview"/);
   assert.match(researchUi, /ADAPTIVE_OCCUPATION_QUESTIONS/);
