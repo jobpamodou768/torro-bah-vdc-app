@@ -66,3 +66,10 @@ The client library now also contains `research-client/key-wrapping.mjs` and `res
 Study-key versions can be persisted in the separate IndexedDB study-key store. Unit tests cover multiple recipients, wrong-device/context rejection, non-extractable key persistence, response round-trips, anti-swapping AAD and RPC payload mapping.
 
 No wrapped-key database table/RPC, consent workflow UI, recovery backup or verified key-rotation process has been integrated. These helpers remain un-deployed source. IndexedDB persistence is not equivalent to application-level at-rest encryption or protection against same-origin script compromise.
+
+
+## Server-side encrypted-response device gate
+
+A device-bound RPC draft now wraps the existing encrypted-response validation path. Authenticated clients call `research_save_encrypted_response_from_device` and must supply the registered device ID. The wrapper verifies that the device is active, belongs to the authenticated enumerator and the interview's VDC, and that the owning account and VDC membership remain active/approved. It holds a share lock on the device row while the response transaction runs, so a concurrent suspension or revocation serializes against the write.
+
+The legacy `research_save_encrypted_response` implementation is revoked from direct authenticated and anonymous execution and retained only as an internal function called by the wrapper. The client API now targets the device-bound RPC. This closes the direct-RPC bypass for encrypted-response submission; it does not yet implement wrapped-key persistence/distribution, device-bound reads of all protected records, or offline reconnect enforcement. The SQL remains a draft and must pass disposable PostgreSQL and local Supabase tests before any deployment.
