@@ -171,8 +171,8 @@ begin
  for update;
  if not found or v_interview.enumerator_user_id<>p_actor_user_id
   or v_interview.assignment_id is null
-  or v_interview.status not in ('draft','returned') then
-  raise exception using errcode='42501',message='ASSIGNED_EDITABLE_INTERVIEW_REQUIRED';
+  or v_interview.status='withdrawn' then
+  raise exception using errcode='42501',message='ASSIGNED_INTERVIEW_REQUIRED';
  end if;
 
  if not public.research_sync_actor_is_authorised(p_actor_user_id,p_vdc_id) then
@@ -210,6 +210,10 @@ begin
     and b.payload_sha256=p_payload_sha256;
   if found then return; end if;
   raise exception using errcode='40001',message='REVISION_CONFLICT';
+ end if;
+
+ if v_interview.status not in ('draft','returned') then
+  raise exception using errcode='55000',message='INTERVIEW_IS_LOCKED';
  end if;
 
  v_nonce := extensions.gen_random_bytes(32);
