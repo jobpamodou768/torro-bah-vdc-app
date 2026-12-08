@@ -51,6 +51,9 @@ create index research_device_sync_challenges_interview_idx
 alter table public.research_device_sync_challenges enable row level security;
 revoke all on public.research_device_sync_challenges from public,anon,authenticated;
 grant all on public.research_device_sync_challenges to service_role;
+-- The trusted Edge gateway reads the approved device's public signing key and
+-- lifecycle state before verifying a signature. No client receives this grant.
+grant select on public.research_device_registrations to service_role;
 
 -- Preserve the existing 32-character MD5 compatibility fingerprint for
 -- historical rows. Device sync uses the separate 32-byte payload_sha256 field
