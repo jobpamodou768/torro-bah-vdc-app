@@ -545,5 +545,5 @@ test("study key lifecycle RPCs are hardened and have explicit client ACLs", () =
   assert.match(sql, /m\.status='approved'/);
   assert.match(sql, /study_key_envelope_missing_for_assigned_device/);
   assert.match(sql, /study_key_version_still_protects_stored_data/);
-  assert.match(sql, /status in \('active','retired'\)/);
+  assert.match(sql, /v_status not in \\('active','retired'\\)/);
 });
