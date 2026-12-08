@@ -20,10 +20,12 @@
 
 1. Verify the requester and approve/register the replacement device through the device-trust workflow.
 2. Confirm the replacement device belongs to an active approved member with an active assignment to the study.
-3. An authorised Research manager retrieves the encrypted recovery envelope.
-4. On the replacement device, the user enters the offline recovery code. The client unwraps the key locally and immediately creates a device-specific envelope for the replacement device.
-5. The manager submits that envelope through the audited recipient-registration RPC.
-6. Confirm that the replacement device can retrieve its own envelope and decrypt a synthetic test record before restoring any real offline queue.
+3. A Research Manager submits a reasoned recovery request for the specific VDC, study and key version. The request expires after 15 minutes.
+4. A second, different active Research Manager reviews and approves the request. Self-approval is rejected; the approval action does not return the recovery envelope.
+5. The original requester re-authenticates and retrieves the encrypted recovery envelope once. Retrieval rechecks the requester's current permission and atomically marks the approval as consumed.
+6. On the replacement device, the user enters the offline recovery code. The client unwraps the key locally and immediately creates a device-specific envelope for the replacement device.
+7. The manager submits that envelope through the audited recipient-registration RPC.
+8. Confirm that the replacement device can retrieve its own envelope and decrypt a synthetic test record before restoring any real offline queue.
 
 The database never sees the recovery code or plaintext data key during this process.
 
@@ -44,5 +46,7 @@ The database never sees the recovery code or plaintext data key during this proc
 ## Current assurance boundary
 
 This is a PWA/browser design. Non-extractable WebCrypto keys reduce accidental export but are not equivalent to hardware-backed device keys: malicious same-origin script or a compromised browser session may still use an unlocked key. Device status, assignment checks, tenant isolation, CSP, dependency control, secure sign-in and offline queue protections remain required.
+
+**Recovery approval control:** the SQL draft now requires a reasoned request, a different active Research Manager to approve, requester-only retrieval, current-permission revalidation, a 15-minute approval window, and one-time envelope retrieval. The recovery request and approval are audited separately. This remains a draft until the updated PostgreSQL and local Supabase integration tests pass.
 
 **Live collection remains blocked** until the recovery-code reveal/backup UI, replacement-device workflow, encrypted offline storage, lost-device handling, key rotation migration, and end-to-end acceptance checks are all integrated and reviewed.
