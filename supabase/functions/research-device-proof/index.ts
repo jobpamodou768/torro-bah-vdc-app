@@ -115,11 +115,16 @@ Deno.serve(async (req) => {
         proofFingerprint !== challenge.proof_signing_fingerprint) {
       return reply(403, { error: "DEVICE_PUBLIC_KEY_FINGERPRINT_MISMATCH" });
     }
-    const valid = await verifyP256DeviceProof(
-      device.proof_signing_public_key_jwk,
-      challenge.challenge_value,
-      signature,
-    );
+    let valid = false;
+    try {
+      valid = await verifyP256DeviceProof(
+        device.proof_signing_public_key_jwk,
+        challenge.challenge_value,
+        signature,
+      );
+    } catch {
+      valid = false;
+    }
     if (!valid) {
       await service.rpc("research_fail_device_proof", {
         p_challenge_id: challenge.id,
