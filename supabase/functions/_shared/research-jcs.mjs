@@ -38,6 +38,7 @@ export function canonicalizeJcs(value) {
     if (prototype !== Object.prototype && prototype !== null) {
       throw new TypeError("JCS_UNSUPPORTED_OBJECT");
     }
+    /** @type {Record<string, unknown>} */
     const record = value;
     const keys = Object.keys(record).sort();
     const entries = keys.map((key) => {
