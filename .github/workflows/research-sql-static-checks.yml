@@ -11,6 +11,10 @@ on:
       - "tests/research-postgres-*.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
       - "tests/supabase-local/**"
+      - "preview/research-crypto-v1.mjs"
+      - "supabase/functions/research-device-proof/**"
+      - "supabase/functions/_shared/research-device-proof.ts"
+      - ".github/workflows/research-device-proof-edge.yml"
       - ".github/workflows/research-sql-static-checks.yml"
   pull_request:
     branches:
@@ -168,7 +172,7 @@ jobs:
       - name: Start the isolated local Supabase stack
         working-directory: tests/supabase-local
         run: |
-          supabase start -x studio,imgproxy,logflare,vector,edge-runtime,supavisor,inbucket > /tmp/research-supabase-start.log 2>&1 || {
+          supabase start -x studio,imgproxy,logflare,vector,supavisor,inbucket > /tmp/research-supabase-start.log 2>&1 || {
             echo "Local Supabase failed to start. Sanitized diagnostics follow:"
             sed -E 's/eyJ[A-Za-z0-9._-]+/[REDACTED_JWT]/g; s#postgres(ql)?://[^[:space:]]+#[REDACTED_DB_URL]#g; s/(SERVICE_ROLE_KEY|SECRET_KEY|JWT_SECRET)=([^[:space:]]+)/\\1=[REDACTED_SECRET]/g' /tmp/research-supabase-start.log | tail -n 100
             exit 1
@@ -185,6 +189,21 @@ jobs:
             echo "SUPABASE_ANON_KEY=$ANON_KEY"
             echo "SUPABASE_DB_URL=$DB_URL"
           } >> "$GITHUB_ENV"
+      - name: Serve the device proof Edge Function in the local stack
+        run: |
+          supabase functions serve research-device-proof --no-verify-jwt > /tmp/research-device-proof-edge.log 2>&1 &
+          echo $! > /tmp/research-device-proof-edge.pid
+          for attempt in {1..45}; do
+            code="$(curl --silent --output /dev/null --write-out '%{http_code}' "$API_URL/functions/v1/research-device-proof" || true)"
+            if [ "$code" = "401" ]; then
+              echo "Local device proof Edge Function is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Local Edge Function did not become ready. Sanitized logs:"
+          sed -E 's/eyJ[A-Za-z0-9._-]+/[REDACTED_JWT]/g; s/(SERVICE_ROLE_KEY|SECRET_KEY|JWT_SECRET)=([^[:space:]]+)/\\1=[REDACTED_SECRET]/g' /tmp/research-device-proof-edge.log | tail -n 100
+          exit 1
       - name: Install synthetic VDC and permission fixture
         run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/supabase-local/fixtures/research-base-schema.sql
       - name: Apply Research schema and RPC drafts to local Supabase only
