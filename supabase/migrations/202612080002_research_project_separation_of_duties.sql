@@ -45,7 +45,7 @@ alter table public.research_studies
   drop constraint if exists research_studies_status_check;
 alter table public.research_studies
   add constraint research_studies_status_check
-  check (status in ('pending_approval','approved','active','paused','completed','archived'));
+  check (status in ('draft','pending_approval','approved','active','paused','completed','archived'));
 alter table public.research_studies
   alter column status set default 'pending_approval';
 
