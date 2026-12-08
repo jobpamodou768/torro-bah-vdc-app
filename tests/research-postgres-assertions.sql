@@ -1095,6 +1095,11 @@ begin
 end $$;
 reset role;
 
+-- Test-harness-only grant: this SQL assertion exercises the internal insert helper
+-- under an authenticated claim. Runtime SQL keeps this helper revoked, and the
+-- real local Supabase Auth test verifies that clients cannot execute it.
+grant execute on function public.research_create_aggregate_snapshot(uuid,uuid,uuid,text,date,date,text,integer,jsonb)
+ to authenticated;
 -- Exercise aggregate disclosure suppression, independent approval and publication.
 set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
@@ -1201,8 +1206,10 @@ begin
   if (select status from public.research_aggregate_snapshots where id=v_snapshot_id)<>'approved' then
     raise exception 'Blocked publication changed the approved snapshot state';
   end if;
-end $$;
+end $;
 reset role;
+revoke execute on function public.research_create_aggregate_snapshot(uuid,uuid,uuid,text,date,date,text,integer,jsonb)
+ from authenticated;
 
 -- Synthetic test-only policy evidence proves the gate opens only when both
 -- approval and independent enforcement-review metadata are present.
