@@ -55,3 +55,10 @@ The helper `getQuestionsForAnswers` returns the base questions plus the matching
 ## Status and next steps
 
 This is a structured template foundation, not an approved survey instrument and not an invitation to enter real community data. It needs content review by the VDC and field testing with synthetic data before publication. The questionnaire versioning workflow must preserve immutable published versions, and changes must create a new version rather than altering a form already used in interviews.
+
+
+## Storage classification defaults
+
+The catalogue now declares a storage class for each question. Sensitive questions use `sensitive_encrypted` and must have a justification, remain optional and allow respondents to skip. Free-text, location and other non-approved fields default to `protected_encrypted`. Only explicitly listed, non-sensitive structured choices, booleans and numeric counts are marked `aggregate_safe`; that label is a proposed instrument default and still passes the database's published-question classification guard. Sensitive answers are never eligible for automatic aggregation.
+
+Household age composition is collected as counts by age band, not names or exact birth dates. Household access-needs responses are classified as sensitive because they may reveal disability or health-related information.
