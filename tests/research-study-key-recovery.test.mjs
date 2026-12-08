@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const sql = await readFile(
-  new URL("../docs/sql-drafts/research-study-key-recovery-draft.sql", import.meta.url),
+  new URL("../docs/sql-drafts/research-study-key-envelope-registry-draft.sql", import.meta.url),
   "utf8"
 );
 
 test("server stores only a recovery envelope and never the recovery code", () => {
-  assert.match(sql, /create table public\.research_study_key_recovery_envelopes/i);
+  assert.match(sql, /recovery_envelope jsonb not null/);
   assert.match(sql, /AES-KW-256-RECOVERY-CODE-V1/);
-  assert.match(sql, /STUDY_KEY_RECOVERY_ENVELOPE_FIELDS_INVALID/);
+  assert.match(sql, /STUDY_KEY_RECOVERY_ENVELOPE_INVALID/);
   assert.doesNotMatch(sql, /recovery_code\s+text|recovery_secret\s+bytea/i);
 });
 
@@ -36,6 +36,7 @@ test("revoked keys cannot be recovered or receive replacement-device envelopes",
 });
 
 test("recovery envelope rows are append-only and direct client table access is revoked", () => {
-  assert.match(sql, /research_study_key_recovery_envelopes_immutable/);
-  assert.match(sql, /revoke all on public\.research_study_key_recovery_envelopes from public,anon,authenticated/i);
+  assert.match(sql, /new\.recovery_envelope is distinct from old\.recovery_envelope/);
+  assert.match(sql, /alter table public\.research_study_key_versions enable row level security/i);
+  assert.match(sql, /revoke all on public\.research_study_key_versions from public,anon,authenticated/i);
 });
