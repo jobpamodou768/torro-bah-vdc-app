@@ -1,5 +1,5 @@
 const DATABASE_NAME = "torro-bah-research-device-keys";
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 const STORE_NAME = "deviceKeys";
 
 function openDatabase() {
@@ -10,6 +10,9 @@ function openDatabase() {
       const database = request.result;
       if (!database.objectStoreNames.contains(STORE_NAME)) {
         database.createObjectStore(STORE_NAME, { keyPath: "deviceRegistrationId" });
+      }
+      if (!database.objectStoreNames.contains("studyKeys")) {
+        database.createObjectStore("studyKeys", { keyPath: "studyKeyId" });
       }
     };
     request.onsuccess = () => resolve(request.result);
