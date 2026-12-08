@@ -78,3 +78,22 @@ test("session lock clears protected UI while preserving local drafts", async ({ 
   expect(state.draft).toBe("preserve-this-draft");
   expect(state.protectedTabsHidden).toBe(true);
 });
+
+
+test("research and statistics prototype is available but fieldwork remains locked", async ({ page }) => {
+  await page.goto("/preview/", { waitUntil: "load" });
+  const researchTab = page.locator("#researchTab");
+  await expect(researchTab).toBeVisible({ timeout: 10000 });
+  await researchTab.click();
+  await expect(page.locator("#research")).toBeVisible();
+  await expect(page.getByText("Development preview — data collection is not enabled")).toBeVisible();
+  await expect(page.locator("#researchCatalogue .research-catalogue-card")).toHaveCount(20);
+  await expect(page.locator("#researchStudyPreviewForm")).toBeVisible();
+  await expect(page.locator("#researchStudyPreviewForm button[type='submit']")).toContainText("Check draft fields");
+  await expect(page.locator("[data-research-panel='review'] .research-lock")).toContainText("Live approvals are locked");
+
+  await page.locator("[data-research-page='fieldwork']").click();
+  await page.locator("#researchRespondentType").selectOption("individual");
+  await page.locator("#researchRole").selectOption("mason");
+  await expect(page.locator("#researchAdaptiveResult")).toContainText("Construction work and trade skills");
+});
