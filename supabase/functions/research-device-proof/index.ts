@@ -1,0 +1,138 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import {
+  p256JwkThumbprintHex,
+  verifyP256DeviceProof,
+} from "../_shared/research-device-proof.ts";
+
+const encoder = new TextEncoder();
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function json(status: number, body: Record<string, unknown>, origin?: string | null) {
+  const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store" });
+  if (origin) {
+    const allowed = (Deno.env.get("APP_ALLOWED_ORIGINS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    if (allowed.includes(origin)) {
+      headers.set("Access-Control-Allow-Origin", origin);
+      headers.set("Vary", "Origin");
+    }
+  }
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+Deno.serve(async (req) => {
+  const origin = req.headers.get("origin");
+  if (req.method === "OPTIONS") {
+    const allowed = (Deno.env.get("APP_ALLOWED_ORIGINS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    if (!origin || !allowed.includes(origin)) return json(403, { error: "ORIGIN_NOT_ALLOWED" });
+    const response = json(204, {}, origin);
+    response.headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+    response.headers.set("Access-Control-Allow-Headers", "authorization, apikey, content-type");
+    response.headers.set("Access-Control-Max-Age", "600");
+    return response;
+  }
+  if (req.method !== "POST") return json(405, { error: "METHOD_NOT_ALLOWED" });
+  if (origin) {
+    const allowed = (Deno.env.get("APP_ALLOWED_ORIGINS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    if (!allowed.includes(origin)) return json(403, { error: "ORIGIN_NOT_ALLOWED" });
+  }
+
+  const authorization = req.headers.get("authorization") ?? "";
+  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  if (!match) return json(401, { error: "AUTH_REQUIRED" });
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !anonKey || !serviceKey) {
+    return json(503, { error: "DEVICE_VERIFIER_NOT_CONFIGURED" });
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    const raw = await req.text();
+    if (raw.length > 8192) return json(413, { error: "REQUEST_TOO_LARGE" });
+    body = JSON.parse(raw);
+  } catch {
+    return json(400, { error: "INVALID_REQUEST" });
+  }
+  const challengeId = body.challengeId;
+  const deviceRegistrationId = body.deviceRegistrationId;
+  const signature = body.signature;
+  if (typeof challengeId !== "string" || !UUID.test(challengeId) ||
+      typeof deviceRegistrationId !== "string" || !UUID.test(deviceRegistrationId) ||
+      typeof signature !== "string") {
+    return json(400, { error: "INVALID_REQUEST" });
+  }
+
+  const authClient = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${match[1]}` } },
+  });
+  const { data: authData, error: authError } = await authClient.auth.getUser();
+  if (authError || !authData.user) return json(401, { error: "INVALID_SESSION" });
+
+  const service = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: challenge, error: challengeError } = await service
+    .from("research_device_enrolment_challenges")
+    .select("id,device_registration_id,vdc_id,user_id,challenge_value,key_fingerprint,proof_signing_fingerprint,expires_at,consumed_at,verification_result")
+    .eq("id", challengeId)
+    .eq("device_registration_id", deviceRegistrationId)
+    .maybeSingle();
+  if (challengeError || !challenge) return json(404, { error: "DEVICE_CHALLENGE_NOT_FOUND" });
+
+  const { data: device, error: deviceError } = await service
+    .from("research_device_registrations")
+    .select("id,vdc_id,user_id,status,public_key_jwk,public_key_fingerprint,proof_signing_public_key_jwk,proof_signing_fingerprint")
+    .eq("id", deviceRegistrationId)
+    .eq("vdc_id", challenge.vdc_id)
+    .maybeSingle();
+  if (deviceError || !device) return json(404, { error: "DEVICE_REGISTRATION_NOT_FOUND" });
+  if (device.user_id !== authData.user.id || challenge.user_id !== authData.user.id) {
+    return json(403, { error: "DEVICE_ENROLMENT_OWNER_MISMATCH" });
+  }
+  if (device.status !== "pending_proof" || challenge.consumed_at || challenge.verification_result) {
+    return json(409, { error: "DEVICE_CHALLENGE_NOT_PENDING" });
+  }
+  if (Date.parse(challenge.expires_at) <= Date.now()) {
+    return json(410, { error: "DEVICE_CHALLENGE_EXPIRED" });
+  }
+
+  try {
+    const [encryptionFingerprint, proofFingerprint] = await Promise.all([
+      p256JwkThumbprintHex(device.public_key_jwk),
+      p256JwkThumbprintHex(device.proof_signing_public_key_jwk),
+    ]);
+    if (encryptionFingerprint !== device.public_key_fingerprint ||
+        encryptionFingerprint !== challenge.key_fingerprint ||
+        proofFingerprint !== device.proof_signing_fingerprint ||
+        proofFingerprint !== challenge.proof_signing_fingerprint) {
+      return json(403, { error: "DEVICE_PUBLIC_KEY_FINGERPRINT_MISMATCH" });
+    }
+    const valid = await verifyP256DeviceProof(
+      device.proof_signing_public_key_jwk,
+      challenge.challenge_value,
+      signature,
+    );
+    if (!valid) {
+      await service.from("research_device_events").insert({
+        vdc_id: device.vdc_id,
+        device_registration_id: device.id,
+        actor_user_id: authData.user.id,
+        event_type: "proof_failed",
+        reason_code: "ecdsa_signature_invalid",
+        outcome: "failed",
+      });
+      return json(403, { error: "DEVICE_PROOF_INVALID" });
+    }
+    const { error: completeError } = await service.rpc("research_complete_device_proof", {
+      p_challenge_id: challenge.id,
+      p_device_registration_id: device.id,
+    });
+    if (completeError) return json(409, { error: "DEVICE_PROOF_COMPLETION_REJECTED" });
+    return json(200, { status: "pending_approval" }, origin);
+  } catch {
+    return json(400, { error: "DEVICE_PROOF_VALIDATION_FAILED" });
+  }
+});
