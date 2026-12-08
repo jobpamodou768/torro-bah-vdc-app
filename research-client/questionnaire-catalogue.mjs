@@ -290,7 +290,7 @@ export function getQuestionsForAnswers(questionnaireCode, answers = {}) {
 
 
 function optionLabel(code) {
-  return String(code).replace(/[_-]+/g, " ").replace(/\\b\\w/g, character => character.toUpperCase());
+  return String(code).replace(/[_-]+/g, " ").replace(/\b\w/g, character => character.toUpperCase());
 }
 
 function draftQuestion(question, displayOrder, rules = []) {
