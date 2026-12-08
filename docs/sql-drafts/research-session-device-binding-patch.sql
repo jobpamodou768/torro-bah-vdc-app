@@ -75,10 +75,9 @@ declare
  v_device_id uuid;
 begin
  if auth.uid() is null then return false; end if;
- -- Share-lock the live Auth session and device row for the duration of the
- -- caller's transaction. Logout/delete and suspension/revocation updates must
- -- wait for an already-authorised operation to finish; later requests see the
- -- committed revocation and fail closed.
+ -- Read the current session, membership and device state on every protected
+ -- request. An operation already in flight when a revocation commits may finish;
+ -- every subsequent request observes the new state and fails closed.
  select d.id into v_device_id
  from public.research_device_session_bindings b
  join auth.sessions s
@@ -93,8 +92,7 @@ begin
  where b.vdc_id=p_vdc_id
   and b.user_id=auth.uid()
   and b.session_id=public.research_current_auth_session_id()
-  and d.status='active'
- for share of s,d;
+  and d.status='active';
  return found;
 end;
 $function$;
