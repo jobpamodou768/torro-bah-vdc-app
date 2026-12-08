@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { webcrypto } from "node:crypto";
+import {
+  createDeviceKeyPair,
+  createDeviceProofKeyPair,
+  signDeviceProofChallenge
+} from "../../preview/research-crypto-v1.mjs";
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
 const apiUrl = process.env.SUPABASE_URL;
 const anonKey = process.env.SUPABASE_ANON_KEY;
@@ -103,6 +111,7 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
       ('88888888-8888-4888-8888-888888888888'::uuid,'manage_research'),
       ('77777777-7777-4777-8777-777777777777'::uuid,'review_research'),
       ('77777777-7777-4777-8777-777777777777'::uuid,'verify_research'),
+      ('77777777-7777-4777-8777-777777777777'::uuid,'manage_research_devices'),
       ('66666666-6666-4666-8666-666666666666'::uuid,'verify_research'),
       ('66666666-6666-4666-8666-666666666666'::uuid,'approve_research_findings'),
       ('55555555-5555-4555-8555-555555555555'::uuid,'approve_research_findings'),
@@ -356,6 +365,23 @@ let userK;
 let userL;
 let userM;
 
+function deviceKeyFingerprint(jwk) {
+  const canonical = JSON.stringify({ crv: "P-256", kty: "EC", x: jwk.x, y: jwk.y });
+  return webcrypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical))
+    .then(bytes => Buffer.from(bytes).toString("hex"));
+}
+
+async function invokeDeviceProof(user, payload) {
+  return fetch(`${apiUrl}/functions/v1/research-device-proof`, {
+    method: "POST",
+    headers: {
+      ...headers(user.token),
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+}
+
 test("local GoTrue issues real Auth users and JWTs", async () => {
   userA = await createUser("tenant-a");
   userB = await createUser("tenant-b");
@@ -375,6 +401,160 @@ test("local GoTrue issues real Auth users and JWTs", async () => {
   seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, userI, userJ, userK, userL, userM);
 });
 
+
+test("device enrolment, ECDSA proof, independent approval and revocation run end-to-end through local Supabase", async () => {
+  const encryptionPair = await createDeviceKeyPair();
+  const proofPair = await createDeviceProofKeyPair();
+  const encryptionFingerprint = await deviceKeyFingerprint(encryptionPair.publicKeyJwk);
+  const proofFingerprint = await deviceKeyFingerprint(proofPair.publicKeyJwk);
+
+  const deniedNoCapability = await rest("rpc/research_request_device_enrolment", {
+    token: userC.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_device_label: "Synthetic denied device", p_platform: "pwa",
+      p_public_key_jwk: encryptionPair.publicKeyJwk,
+      p_public_key_fingerprint: encryptionFingerprint,
+      p_proof_signing_public_key_jwk: proofPair.publicKeyJwk,
+      p_proof_signing_fingerprint: proofFingerprint,
+      p_assurance_level: "browser_non_hardware"
+    }
+  });
+  assert.equal(deniedNoCapability.ok, false, "user without collect_research must not enrol a device");
+
+  const deniedCrossTenant = await rest("rpc/research_request_device_enrolment", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcB, p_device_label: "Synthetic cross-VDC device", p_platform: "pwa",
+      p_public_key_jwk: encryptionPair.publicKeyJwk,
+      p_public_key_fingerprint: encryptionFingerprint,
+      p_proof_signing_public_key_jwk: proofPair.publicKeyJwk,
+      p_proof_signing_fingerprint: proofFingerprint,
+      p_assurance_level: "browser_non_hardware"
+    }
+  });
+  assert.equal(deniedCrossTenant.ok, false, "VDC A enumerator must not enrol into VDC B");
+
+  const requested = await rest("rpc/research_request_device_enrolment", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_device_label: "Synthetic Android PWA device", p_platform: "pwa",
+      p_public_key_jwk: encryptionPair.publicKeyJwk,
+      p_public_key_fingerprint: encryptionFingerprint,
+      p_proof_signing_public_key_jwk: proofPair.publicKeyJwk,
+      p_proof_signing_fingerprint: proofFingerprint,
+      p_assurance_level: "browser_non_hardware"
+    }
+  });
+  assert.equal(requested.status, 200);
+  const [enrolment] = await requested.json();
+  assert.ok(enrolment.device_registration_id && enrolment.challenge_id && enrolment.challenge_value);
+  assert.match(enrolment.challenge_value, /^[a-f0-9]{64}$/);
+
+  const payload = {
+    challengeId: enrolment.challenge_id,
+    deviceRegistrationId: enrolment.device_registration_id
+  };
+  const ownerMismatch = await invokeDeviceProof(userB, {
+    ...payload,
+    signature: await signDeviceProofChallenge({
+      privateKey: proofPair.privateKey, challengeValue: enrolment.challenge_value
+    })
+  });
+  assert.equal(ownerMismatch.status, 403, "another authenticated user must not prove ownership of this challenge");
+  assert.equal((await ownerMismatch.json()).error, "DEVICE_ENROLMENT_OWNER_MISMATCH");
+
+  const wrongProofPair = await createDeviceProofKeyPair();
+  const invalidProof = await invokeDeviceProof(userA, {
+    ...payload,
+    signature: await signDeviceProofChallenge({
+      privateKey: wrongProofPair.privateKey, challengeValue: enrolment.challenge_value
+    })
+  });
+  assert.equal(invalidProof.status, 403, "signature from an unregistered device key must be rejected");
+  assert.equal((await invalidProof.json()).error, "DEVICE_PROOF_INVALID");
+
+  const validProof = await invokeDeviceProof(userA, {
+    ...payload,
+    signature: await signDeviceProofChallenge({
+      privateKey: proofPair.privateKey, challengeValue: enrolment.challenge_value
+    })
+  });
+  assert.equal(validProof.status, 200);
+  assert.deepEqual(await validProof.json(), { status: "pending_approval" });
+
+  const replay = await invokeDeviceProof(userA, {
+    ...payload,
+    signature: await signDeviceProofChallenge({
+      privateKey: proofPair.privateKey, challengeValue: enrolment.challenge_value
+    })
+  });
+  assert.equal(replay.status, 409, "a successfully consumed challenge must not be replayable");
+
+  const selfApproval = await rest("rpc/research_approve_device_enrolment", {
+    token: userA.token, method: "POST",
+    body: {
+      p_device_registration_id: enrolment.device_registration_id,
+      p_approval_reason: "Synthetic self-approval attempt"
+    }
+  });
+  assert.equal(selfApproval.ok, false, "device owner must not approve their own device");
+
+  const foreignApproval = await rest("rpc/research_approve_device_enrolment", {
+    token: userB.token, method: "POST",
+    body: {
+      p_device_registration_id: enrolment.device_registration_id,
+      p_approval_reason: "Synthetic cross-VDC approval attempt"
+    }
+  });
+  assert.equal(foreignApproval.ok, false, "a manager in another VDC must not approve this device");
+
+  const approved = await rest("rpc/research_approve_device_enrolment", {
+    token: userI.token, method: "POST",
+    body: {
+      p_device_registration_id: enrolment.device_registration_id,
+      p_approval_reason: "Independent synthetic device approval"
+    }
+  });
+  assert.equal(approved.status, 204);
+
+  const suspended = await rest("rpc/research_suspend_device_registration", {
+    token: userI.token, method: "POST",
+    body: {
+      p_device_registration_id: enrolment.device_registration_id,
+      p_suspension_reason: "Synthetic suspension test"
+    }
+  });
+  assert.equal(suspended.status, 204);
+
+  const reactivated = await rest("rpc/research_reactivate_device_registration", {
+    token: userI.token, method: "POST",
+    body: {
+      p_device_registration_id: enrolment.device_registration_id,
+      p_reactivation_reason: "Synthetic reactivation test"
+    }
+  });
+  assert.equal(reactivated.status, 204);
+
+  const revoked = await rest("rpc/research_revoke_device_registration", {
+    token: userI.token, method: "POST",
+    body: {
+      p_device_registration_id: enrolment.device_registration_id,
+      p_revocation_reason: "Synthetic terminal revocation test"
+    }
+  });
+  assert.equal(revoked.status, 204);
+
+  const state = querySql(`
+    select d.status || '|' || c.verification_result || '|' ||
+      (c.consumed_at is not null)::text || '|' || c.attempt_count::text
+    from public.research_device_registrations d
+    join public.research_device_enrolment_challenges c
+      on c.device_registration_id=d.id
+    where d.id='${enrolment.device_registration_id}'
+  `);
+  assert.equal(state, "revoked|verified|true|1",
+    "final device state and proof challenge history must remain auditable");
+});
 
 test("external statistics RLS isolates source, observation and event rows between VDCs", async () => {
   const aSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcA, { token: userA.token });
