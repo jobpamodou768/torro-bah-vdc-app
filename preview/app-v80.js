@@ -561,7 +561,7 @@ async function openUserAccount(user) {
   await initializeFinancePanel();
   await initializeReportsPanel();
   await initializeDocumentsPanel();
-  try { Promise.resolve(window.initializeResearchModule?.(user)).catch(error => console.error("Research module initialisation failed", error)); }
+  try { Promise.resolve(window.initializeResearchModule?.({ user, vdcId: currentVdcId, roleCodes: Array.from(currentRoleCodes), supabaseClient })).catch(error => console.error("Research module initialisation failed", error)); }
   catch (error) { console.error("Research module initialisation failed", error); }
 }
 
