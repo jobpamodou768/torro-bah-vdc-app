@@ -4,7 +4,6 @@ import {
   verifyP256DeviceProof,
 } from "../_shared/research-device-proof.ts";
 
-const encoder = new TextEncoder();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function json(status: number, body: Record<string, unknown>, origin?: string | null) {
@@ -16,7 +15,7 @@ function json(status: number, body: Record<string, unknown>, origin?: string | n
       headers.set("Vary", "Origin");
     }
   }
-  return new Response(JSON.stringify(body), { status, headers });
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
 Deno.serve(async (req) => {
@@ -68,7 +67,7 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { headers: { Authorization: `Bearer ${match[1]}` } },
   });
-  const { data: authData, error: authError } = await authClient.auth.getUser();
+  const { data: authData, error: authError } = await authClient.auth.getUser(match[1]);
   if (authError || !authData.user) return json(401, { error: "INVALID_SESSION" });
 
   const service = createClient(supabaseUrl, serviceKey, {
