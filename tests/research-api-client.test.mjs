@@ -14,7 +14,7 @@ test("Research API exposes only the reviewed client-callable RPC surface", async
   assert.ok(!RESEARCH_RPC_METHODS.includes("updateAggregateSnapshot"));
   assert.ok(!RESEARCH_RPC_METHODS.includes("completeDeviceProof"));
   assert.ok(!RESEARCH_RPC_METHODS.includes("failDeviceProof"));
-  await assert.rejects(api.invokeInternalHelper?.({}), /RESEARCH_RPC_NOT_ALLOWED/);
+  assert.equal(api.invokeInternalHelper, undefined);
 });
 
 test("Research API rejects invalid client and argument shapes", async () => {
