@@ -153,6 +153,7 @@ begin
   raise exception using errcode='42501',message='DEVICE_SYNC_SERVICE_ONLY';
  end if;
  if p_actor_user_id is null or p_challenge_id is null
+  or p_reason_code is null
   or p_reason_code not in (
    'nonce_or_payload_mismatch','inactive_device','invalid_signature',
    'database_rejected','challenge_replay','challenge_expired'
