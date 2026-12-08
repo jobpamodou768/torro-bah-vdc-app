@@ -21,6 +21,8 @@ declare
   v_batch_one constant uuid := 'e1000000-0000-4000-8000-000000000008';
   v_batch_two constant uuid := 'e1000000-0000-4000-8000-000000000009';
   v_batch_three constant uuid := 'e1000000-0000-4000-8000-000000000010';
+  v_batch_four constant uuid := 'e1000000-0000-4000-8000-000000000012';
+  v_batch_five constant uuid := 'e1000000-0000-4000-8000-000000000013';
   v_payload_one bytea := convert_to('[{"answer_status":"answered","answer_value":true,"question_id":"e1000000-0000-4000-8000-000000000004"}]','UTF8');
   v_payload_two bytea := convert_to('[{"answer_status":"answered","answer_value":false,"question_id":"e1000000-0000-4000-8000-000000000004"}]','UTF8');
   v_issue record;
@@ -119,6 +121,18 @@ begin
     where c.id=v_issue.challenge_id and c.consumed_at is not null
   ) then raise exception 'SYNC_RUNTIME_CHALLENGE_NOT_CONSUMED'; end if;
 
+  -- A consumed challenge cannot be replayed, even with the same nonce and payload.
+  v_failed:=false;
+  begin
+    perform * from public.research_accept_device_sync_batch(
+      v_actor,v_issue.challenge_id,v_issue.nonce,v_payload_one
+    );
+  exception when others then
+    if sqlerrm='SYNC_CHALLENGE_INVALID_OR_CONSUMED' then v_failed:=true;
+    else raise; end if;
+  end;
+  if not v_failed then raise exception 'SYNC_RUNTIME_CONSUMED_CHALLENGE_REPLAYED'; end if;
+
   -- Exact retry returns the original batch and must not increment revision.
   select * into v_issue
   from public.research_issue_device_sync_challenge(
@@ -165,11 +179,31 @@ begin
     raise exception 'SYNC_RUNTIME_SECOND_ACCEPT_FAILED';
   end if;
 
+  -- Expired challenges must not be accepted.
+  select * into v_issue
+  from public.research_issue_device_sync_challenge(
+    v_actor,v_vdc,v_device,v_interview,3,v_batch_three,
+    extensions.digest(v_payload_one,'sha256')
+  );
+  update public.research_device_sync_challenges
+  set expires_at=now()-interval '1 second'
+  where id=v_issue.challenge_id;
+  v_failed:=false;
+  begin
+    perform * from public.research_accept_device_sync_batch(
+      v_actor,v_issue.challenge_id,v_issue.nonce,v_payload_one
+    );
+  exception when others then
+    if sqlerrm='SYNC_CHALLENGE_EXPIRED' then v_failed:=true;
+    else raise; end if;
+  end;
+  if not v_failed then raise exception 'SYNC_RUNTIME_EXPIRED_CHALLENGE_ACCEPTED'; end if;
+
   -- Current permission is checked again at acceptance, not only when the
   -- challenge was issued. Restore it after confirming the denial.
   select * into v_issue
   from public.research_issue_device_sync_challenge(
-    v_actor,v_vdc,v_device,v_interview,3,v_batch_three,
+    v_actor,v_vdc,v_device,v_interview,3,v_batch_four,
     extensions.digest(v_payload_one,'sha256')
   );
   delete from public.role_permissions
@@ -189,6 +223,11 @@ begin
   on conflict do nothing;
 
   -- Device revocation after challenge issuance must block the acceptance.
+  select * into v_issue
+  from public.research_issue_device_sync_challenge(
+    v_actor,v_vdc,v_device,v_interview,3,v_batch_five,
+    extensions.digest(v_payload_one,'sha256')
+  );
   update public.research_device_registrations
   set status='revoked',revoked_by=v_actor,revoked_at=now(),
       revocation_reason='Synthetic runtime revocation test'
