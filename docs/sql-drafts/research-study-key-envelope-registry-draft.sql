@@ -25,17 +25,11 @@ create table public.research_study_key_versions (
  revoked_at timestamptz,
  revoked_by uuid references auth.users(id) on delete restrict,
  revocation_reason text,
- recovery_envelope jsonb not null check (jsonb_typeof(recovery_envelope)='object'),
  unique (vdc_id,study_id,key_version),
  unique (id,vdc_id,study_id),
  foreign key (study_id,vdc_id)
   references public.research_studies(id,vdc_id) on delete restrict,
- check ((status<>'active') or
-  (retired_at is null and revoked_at is null and revoked_by is null
-   and revocation_reason is null)),
- check ((status<>'retired') or
-  (retired_at is not null and revoked_at is null and revoked_by is null
-   and revocation_reason is null)),
+ check ((status<>'retired') or retired_at is not null),
  check ((status<>'revoked') or
   (revoked_at is not null and revoked_by is not null
    and nullif(btrim(coalesce(revocation_reason,'')),'') is not null))
@@ -66,7 +60,7 @@ create table public.research_study_key_events (
  study_key_version_id uuid not null,
  actor_user_id uuid references auth.users(id) on delete restrict,
  event_type text not null check (event_type in
-  ('key_version_registered','key_version_retired','key_version_revoked','envelope_retrieved','recovery_envelope_retrieved')),
+  ('key_version_registered','key_version_retired','key_version_revoked','envelope_retrieved')),
  details jsonb not null default '{}'::jsonb,
  created_at timestamptz not null default now(),
  foreign key (study_key_version_id,vdc_id,study_id)
@@ -91,8 +85,7 @@ revoke all on public.research_study_key_events from public,anon,authenticated;
 -- Register one immutable key version and its complete initial recipient set.
 -- Called by an authenticated study manager; no raw study key is accepted.
 create or replace function public.research_register_study_key_version(
- p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_envelopes jsonb,
- p_recovery_envelope jsonb
+ p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_envelopes jsonb
 )
 returns uuid
 language plpgsql security definer set search_path=''
@@ -116,30 +109,7 @@ begin
  if jsonb_array_length(p_envelopes)<1 or jsonb_array_length(p_envelopes)>100 then
   raise exception using errcode='22023',message='STUDY_KEY_INPUT_INVALID';
  end if;
- if p_recovery_envelope is null
-  or jsonb_typeof(p_recovery_envelope) is distinct from 'object'
-  or (select count(*) from jsonb_object_keys(p_recovery_envelope))<>6
-  or not (p_recovery_envelope ?& array[
-    'algorithm','keyAlgorithm','vdcId','studyId','keyVersion','wrappedStudyKey'
-  ])
-  or exists (
-    select 1 from jsonb_object_keys(p_recovery_envelope) supplied(key)
-    where supplied.key not in (
-      'algorithm','keyAlgorithm','vdcId','studyId','keyVersion','wrappedStudyKey'
-    )
-  )
-  or jsonb_typeof(p_recovery_envelope->'algorithm') is distinct from 'string'
-  or jsonb_typeof(p_recovery_envelope->'keyAlgorithm') is distinct from 'string'
-  or jsonb_typeof(p_recovery_envelope->'vdcId') is distinct from 'string'
-  or jsonb_typeof(p_recovery_envelope->'studyId') is distinct from 'string'
-  or jsonb_typeof(p_recovery_envelope->'keyVersion') is distinct from 'number'
-  or jsonb_typeof(p_recovery_envelope->'wrappedStudyKey') is distinct from 'string'
-  or p_recovery_envelope->>'algorithm'<>'AES-KW-256-RECOVERY-CODE-V1'
-  or p_recovery_envelope->>'keyAlgorithm'<>'AES-GCM-256'
-  or p_recovery_envelope->>'vdcId'<>p_vdc_id::text
-  or p_recovery_envelope->>'studyId'<>p_study_id::text
-  or (p_recovery_envelope->>'keyVersion')::integer<>p_key_version
-  or coalesce(p_recovery_envelope->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}
+ perform 1 from public.research_studies s
  where s.id=p_study_id and s.vdc_id=p_vdc_id and s.status in ('draft','active','paused')
  for update;
  if not found then raise exception using errcode='P0002',message='STUDY_NOT_FOUND_OR_NOT_CONFIGURABLE'; end if;
@@ -167,12 +137,10 @@ begin
  end loop;
 
  insert into public.research_study_key_versions(
-  vdc_id,study_id,key_version,wrapping_algorithm,data_key_algorithm,
-  recovery_envelope,created_by
+  vdc_id,study_id,key_version,wrapping_algorithm,data_key_algorithm,created_by
  ) values (
   p_vdc_id,p_study_id,p_key_version,
-  'ECDH-P256-HKDF-SHA256-AES-KW-256','AES-GCM-256',
-  p_recovery_envelope,v_actor
+  'ECDH-P256-HKDF-SHA256-AES-KW-256','AES-GCM-256',v_actor
  )
  returning id into v_key_id;
 
@@ -316,40 +284,6 @@ begin
 end;
 $function$;
 
--- The recovery envelope is safe to persist without the 256-bit recovery code.
--- Only an authorised VDC research manager can retrieve the wrapped blob; the
--- code itself is never accepted by or returned from this database.
-create or replace function public.research_get_study_key_recovery_envelope(
- p_vdc_id uuid,p_study_id uuid,p_key_version integer
-)
-returns jsonb
-language plpgsql security definer set search_path=''
-as $function$
-declare
- v_actor uuid := auth.uid();
- v_key public.research_study_key_versions%rowtype;
-begin
- if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
-  raise exception using errcode='42501',message='STUDY_KEY_RECOVERY_NOT_AUTHORISED';
- end if;
- select k.* into v_key
- from public.research_study_key_versions k
- where k.vdc_id=p_vdc_id and k.study_id=p_study_id
-  and k.key_version=p_key_version and k.status in ('active','retired')
- for share;
- if not found then
-  raise exception using errcode='P0002',message='RECOVERABLE_STUDY_KEY_VERSION_NOT_FOUND';
- end if;
- insert into public.research_study_key_events(
-  vdc_id,study_id,study_key_version_id,actor_user_id,event_type,details
- ) values (
-  p_vdc_id,p_study_id,v_key.id,v_actor,'recovery_envelope_retrieved',
-  jsonb_build_object('key_version',p_key_version)
- );
- return v_key.recovery_envelope;
-end;
-$function$;
-
 create or replace function public.research_revoke_study_key_version(
  p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_reason text
 )
@@ -383,9 +317,9 @@ begin
 end;
 $function$;
 
-revoke all on function public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)
+revoke all on function public.research_register_study_key_version(uuid,uuid,integer,jsonb)
  from public,anon;
-grant execute on function public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)
+grant execute on function public.research_register_study_key_version(uuid,uuid,integer,jsonb)
  to authenticated;
 revoke all on function public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)
  from public,anon;
@@ -394,10 +328,6 @@ grant execute on function public.research_get_my_study_key_envelope(uuid,uuid,uu
 revoke all on function public.research_revoke_study_key_version(uuid,uuid,integer,text)
  from public,anon;
 grant execute on function public.research_revoke_study_key_version(uuid,uuid,integer,text)
- to authenticated;
-revoke all on function public.research_get_study_key_recovery_envelope(uuid,uuid,integer)
- from public,anon;
-grant execute on function public.research_get_study_key_recovery_envelope(uuid,uuid,integer)
  to authenticated;
 
 -- Envelope and event rows are append-only. Key lifecycle changes go through
@@ -424,7 +354,6 @@ begin
   or new.key_version is distinct from old.key_version
   or new.wrapping_algorithm is distinct from old.wrapping_algorithm
   or new.data_key_algorithm is distinct from old.data_key_algorithm
-  or new.recovery_envelope is distinct from old.recovery_envelope
   or new.created_by is distinct from old.created_by
   or new.created_at is distinct from old.created_at then
   raise exception using errcode='55000',message='STUDY_KEY_VERSION_METADATA_IMMUTABLE';
