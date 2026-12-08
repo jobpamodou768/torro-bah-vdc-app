@@ -225,3 +225,8 @@ The Generic `approve_user_account(uuid)` function is authenticated-only and does
 **Assessment:** These are concrete differences from the active Preview implementation, whose account-approval function explicitly requires the approver's membership to be approved and uses a VDC-scoped permission check. Before the Generic project is considered a reusable multi-VDC baseline, test stale/inactive membership with retained active role assignments, then redesign account approval around explicit VDC-scoped permission and approved-member status. Remove hard-coded VDC identifiers from reusable permission helpers. No changes were made.
 
 The Generic card-verification function is a separate model: it accepts a 32–256 character token, hashes the supplied token with SHA-256, and compares the hash to the stored `token_hash`. It returns verification status, VDC name, member name, membership number, membership status, card serial and issue timestamp. This differs from Preview's UUID-token model and should remain a separate privacy/ACL review.
+
+
+### 4.6 Critical-severity check
+
+A fresh Supabase security-advisor query on 2026-12-08 returned **zero critical-severity security findings** for both hosted projects. This does not clear the warning-level ACL, leaked-password-protection, policy-composition, or privacy findings documented above; those remain open review items.
