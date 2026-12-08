@@ -784,6 +784,59 @@ test("sensitive encrypted answers require separate purpose-specific consent", as
   `), "0");
 });
 
+test("VDC B actor cannot mutate VDC A interview data by substituting a foreign interview UUID", async () => {
+  const interviewId = "f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3";
+  const before = querySql(`
+    select
+      (select revision_number::text from public.research_interviews where id='${interviewId}'::uuid) || '|' ||
+      (select count(*)::text from public.research_responses where interview_id='${interviewId}'::uuid) || '|' ||
+      (select count(*)::text from public.research_sensitive_responses where interview_id='${interviewId}'::uuid) || '|' ||
+      (select count(*)::text from public.research_response_batches where interview_id='${interviewId}'::uuid)
+  `);
+
+  const generalResponse = await rest("rpc/research_save_response_batch", {
+    token: userB.token,
+    method: "POST",
+    body: {
+      p_interview_id: interviewId,
+      p_expected_revision: 1,
+      p_client_batch_id: "f7f7f7f7-f7f7-47f7-87f7-f7f7f7f7f707",
+      p_responses: [{
+        question_id: "d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2",
+        answer_status: "answered",
+        answer_value: false
+      }]
+    }
+  });
+  assert.equal(generalResponse.ok, false, "VDC B actor must not save general answers to a VDC A interview");
+
+  const encryptedResponse = await rest("rpc/research_save_encrypted_response", {
+    token: userB.token,
+    method: "POST",
+    body: {
+      p_interview_id: interviewId,
+      p_expected_revision: 1,
+      p_client_batch_id: "f8f8f8f8-f8f8-48f8-88f8-f8f8f8f8f808",
+      p_question_id: "d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3",
+      p_ciphertext_base64: "Q0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND",
+      p_key_version: "synthetic-foreign-tenant-key-v1",
+      p_sensitive_consent_confirmed: false,
+      p_consent_purpose: null,
+      p_consent_scope: null
+    }
+  });
+  assert.equal(encryptedResponse.ok, false, "VDC B actor must not save encrypted answers to a VDC A interview");
+
+  const after = querySql(`
+    select
+      (select revision_number::text from public.research_interviews where id='${interviewId}'::uuid) || '|' ||
+      (select count(*)::text from public.research_responses where interview_id='${interviewId}'::uuid) || '|' ||
+      (select count(*)::text from public.research_sensitive_responses where interview_id='${interviewId}'::uuid) || '|' ||
+      (select count(*)::text from public.research_response_batches where interview_id='${interviewId}'::uuid)
+  `);
+  assert.equal(after, before, "Denied foreign interview attempts must leave revision, answers and batch ledger unchanged");
+});
+
 test("PostgREST enforces VDC row isolation for authenticated users", async () => {
   const response = await rest("research_studies?select=study_code&order=study_code", { token: userA.token });
   assert.equal(response.status, 200);
