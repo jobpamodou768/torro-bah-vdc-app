@@ -523,7 +523,7 @@ test("research assignment RPC requires an active study, published instrument and
       response_type,is_required,storage_classification
     ) values (
       '${vdcA}','${questionnaire.version_id}','ASSIGNMENT_TEST_Q1',
-      'Synthetic assignment test question','short_text',false,'aggregate_safe'
+      'Synthetic assignment test question','boolean',false,'aggregate_safe'
     )
   `);
 
