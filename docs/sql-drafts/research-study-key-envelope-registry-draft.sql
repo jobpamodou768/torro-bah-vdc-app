@@ -62,12 +62,42 @@ create table public.research_study_key_events (
  actor_user_id uuid references auth.users(id) on delete restrict,
  event_type text not null check (event_type in
   ('key_version_registered','key_version_retired','key_version_revoked',
-   'envelope_retrieved','recovery_envelope_retrieved','envelope_added')),
+   'envelope_retrieved','recovery_requested','recovery_approved','recovery_rejected','recovery_envelope_retrieved','envelope_added')),
  details jsonb not null default '{}'::jsonb,
  created_at timestamptz not null default now(),
  foreign key (study_key_version_id,vdc_id,study_id)
   references public.research_study_key_versions(id,vdc_id,study_id) on delete restrict
 );
+
+-- Recovery approval is deliberately separate from key-envelope retrieval.
+-- A different active Research Manager must approve; the requester retrieves once.
+create table public.research_study_key_recovery_requests (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ study_id uuid not null,
+ study_key_version_id uuid not null,
+ requested_by uuid not null references auth.users(id) on delete restrict,
+ request_reason text not null check (length(btrim(request_reason)) between 10 and 1000),
+ status text not null default 'pending' check (status in ('pending','approved','rejected','expired')),
+ approved_by uuid references auth.users(id) on delete restrict,
+ approved_at timestamptz,
+ rejected_by uuid references auth.users(id) on delete restrict,
+ rejected_at timestamptz,
+ rejection_reason text,
+ expires_at timestamptz not null default (now()+interval '15 minutes'),
+ retrieved_at timestamptz,
+ created_at timestamptz not null default now(),
+ foreign key (study_key_version_id,vdc_id,study_id)
+  references public.research_study_key_versions(id,vdc_id,study_id) on delete restrict,
+ check (approved_by is null or approved_by<>requested_by),
+ check ((status<>'approved') or (approved_by is not null and approved_at is not null)),
+ check ((status<>'rejected') or (rejected_by is not null and rejected_at is not null
+  and nullif(btrim(coalesce(rejection_reason,'')),'') is not null))
+);
+create index research_study_key_recovery_requests_pending_idx
+ on public.research_study_key_recovery_requests(vdc_id,study_id,status,created_at desc);
+alter table public.research_study_key_recovery_requests enable row level security;
+revoke all on public.research_study_key_recovery_requests from public,anon,authenticated;
 
 create index research_study_key_envelopes_device_idx
  on public.research_study_key_envelopes(device_registration_id,study_key_version_id);
@@ -314,18 +344,22 @@ begin
 end;
 $function$;
 
-create or replace function public.research_get_study_key_recovery_envelope(
- p_vdc_id uuid,p_study_id uuid,p_key_version integer
+create or replace function public.research_request_study_key_recovery(
+ p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_reason text
 )
-returns jsonb
+returns uuid
 language plpgsql security definer set search_path=''
 as $function$
 declare
  v_actor uuid := auth.uid();
  v_key public.research_study_key_versions%rowtype;
+ v_request_id uuid;
 begin
  if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
-  raise exception using errcode='42501',message='STUDY_KEY_RECOVERY_ACCESS_NOT_AUTHORISED';
+  raise exception using errcode='42501',message='STUDY_KEY_RECOVERY_REQUEST_NOT_AUTHORISED';
+ end if;
+ if p_reason is null or length(btrim(p_reason)) not between 10 and 1000 then
+  raise exception using errcode='22023',message='STUDY_KEY_RECOVERY_REASON_REQUIRED';
  end if;
  select k.* into v_key from public.research_study_key_versions k
  where k.vdc_id=p_vdc_id and k.study_id=p_study_id
@@ -334,11 +368,110 @@ begin
  if not found then
   raise exception using errcode='P0002',message='RECOVERABLE_STUDY_KEY_VERSION_NOT_FOUND';
  end if;
+ insert into public.research_study_key_recovery_requests(
+  vdc_id,study_id,study_key_version_id,requested_by,request_reason
+ ) values (p_vdc_id,p_study_id,v_key.id,v_actor,btrim(p_reason))
+ returning id into v_request_id;
+ insert into public.research_study_key_events(
+  vdc_id,study_id,study_key_version_id,actor_user_id,event_type,details
+ ) values (
+  p_vdc_id,p_study_id,v_key.id,v_actor,'recovery_requested',
+  jsonb_build_object('request_id',v_request_id,'key_version',p_key_version)
+ );
+ return v_request_id;
+end;
+$function$;
+
+create or replace function public.research_approve_study_key_recovery(
+ p_request_id uuid
+)
+returns void
+language plpgsql security definer set search_path=''
+as $function$
+declare
+ v_actor uuid := auth.uid();
+ v_request public.research_study_key_recovery_requests%rowtype;
+begin
+ if v_actor is null then
+  raise exception using errcode='42501',message='STUDY_KEY_RECOVERY_APPROVER_NOT_AUTHORISED';
+ end if;
+ select r.* into v_request from public.research_study_key_recovery_requests r
+ where r.id=p_request_id
+ for update;
+ if not found then
+  raise exception using errcode='P0002',message='STUDY_KEY_RECOVERY_REQUEST_NOT_FOUND';
+ end if;
+ if not public.has_vdc_permission('manage_research',v_request.vdc_id) then
+  raise exception using errcode='42501',message='STUDY_KEY_RECOVERY_APPROVER_NOT_AUTHORISED';
+ end if;
+ if v_actor=v_request.requested_by then
+  raise exception using errcode='42501',message='STUDY_KEY_RECOVERY_SELF_APPROVAL_FORBIDDEN';
+ end if;
+ if v_request.status<>'pending' or v_request.expires_at<=now() then
+  raise exception using errcode='55000',message='STUDY_KEY_RECOVERY_REQUEST_NOT_PENDING';
+ end if;
+ if not exists (
+  select 1 from public.research_study_key_versions k
+  where k.id=v_request.study_key_version_id and k.status in ('active','retired')
+ ) then
+  raise exception using errcode='55000',message='RECOVERABLE_STUDY_KEY_VERSION_NOT_FOUND';
+ end if;
+ update public.research_study_key_recovery_requests
+ set status='approved',approved_by=v_actor,approved_at=now()
+ where id=p_request_id;
+ insert into public.research_study_key_events(
+  vdc_id,study_id,study_key_version_id,actor_user_id,event_type,details
+ ) values (
+  v_request.vdc_id,v_request.study_id,v_request.study_key_version_id,v_actor,
+  'recovery_approved',jsonb_build_object('request_id',p_request_id)
+ );
+end;
+$function$;
+
+create or replace function public.research_get_study_key_recovery_envelope(
+ p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_request_id uuid
+)
+returns jsonb
+language plpgsql security definer set search_path=''
+as $function$
+declare
+ v_actor uuid := auth.uid();
+ v_key public.research_study_key_versions%rowtype;
+ v_request public.research_study_key_recovery_requests%rowtype;
+begin
+ if v_actor is null then
+  raise exception using errcode='42501',message='STUDY_KEY_RECOVERY_ACCESS_NOT_AUTHORISED';
+ end if;
+ select r.* into v_request from public.research_study_key_recovery_requests r
+ where r.id=p_request_id and r.vdc_id=p_vdc_id and r.study_id=p_study_id
+ for update;
+ if not found or v_request.status<>'approved'
+  or v_request.requested_by<>v_actor
+  or v_request.approved_by=v_actor
+  or v_request.expires_at<=now()
+  or v_request.retrieved_at is not null then
+  raise exception using errcode='42501',message='STUDY_KEY_RECOVERY_APPROVAL_REQUIRED_OR_ALREADY_USED';
+ end if;
+ select k.* into v_key from public.research_study_key_versions k
+ where k.id=v_request.study_key_version_id and k.vdc_id=p_vdc_id
+  and k.study_id=p_study_id and k.key_version=p_key_version
+  and k.status in ('active','retired')
+ for share;
+ if not found then
+  raise exception using errcode='P0002',message='RECOVERABLE_STUDY_KEY_VERSION_NOT_FOUND';
+ end if;
+ update public.research_study_key_recovery_requests
+ set retrieved_at=now()
+ where id=p_request_id and retrieved_at is null;
+ if not found then
+  raise exception using errcode='55000',message='STUDY_KEY_RECOVERY_REQUEST_ALREADY_USED';
+ end if;
  insert into public.research_study_key_events(
   vdc_id,study_id,study_key_version_id,actor_user_id,event_type,details
  ) values (
   p_vdc_id,p_study_id,v_key.id,v_actor,'recovery_envelope_retrieved',
-  jsonb_build_object('key_version',p_key_version)
+  jsonb_build_object('key_version',p_key_version,'request_id',p_request_id,
+   'approved_by',v_request.approved_by)
  );
  return v_key.recovery_envelope;
 end;
@@ -481,9 +614,17 @@ revoke all on function public.research_register_study_key_version(uuid,uuid,inte
  from public,anon;
 grant execute on function public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)
  to authenticated;
-revoke all on function public.research_get_study_key_recovery_envelope(uuid,uuid,integer)
+revoke all on function public.research_request_study_key_recovery(uuid,uuid,integer,text)
  from public,anon;
-grant execute on function public.research_get_study_key_recovery_envelope(uuid,uuid,integer)
+grant execute on function public.research_request_study_key_recovery(uuid,uuid,integer,text)
+ to authenticated;
+revoke all on function public.research_approve_study_key_recovery(uuid)
+ from public,anon;
+grant execute on function public.research_approve_study_key_recovery(uuid)
+ to authenticated;
+revoke all on function public.research_get_study_key_recovery_envelope(uuid,uuid,integer,uuid)
+ from public,anon;
+grant execute on function public.research_get_study_key_recovery_envelope(uuid,uuid,integer,uuid)
  to authenticated;
 revoke all on function public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)
  from public,anon;
