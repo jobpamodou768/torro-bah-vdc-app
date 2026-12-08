@@ -547,3 +547,16 @@ test("study key lifecycle RPCs are hardened and have explicit client ACLs", () =
   assert.match(sql, /study_key_version_still_protects_stored_data/);
   assert.match(sql, /v_status not in \('active','retired'\)/);
 });
+
+
+test("protected data RPCs require and lock the matching active device study-key envelope", () => {
+  const sql = compact(deviceBoundResponse);
+  const envelopeJoins = sql.match(/join public\\.research_study_key_envelopes e on e\\.key_version_id=k\\.id/g) ?? [];
+  assert.equal(envelopeJoins.length, 5);
+  const locks = sql.match(/for share of k,e/g) ?? [];
+  assert.equal(locks.length, 5);
+  assert.match(sql, /k\\.status='active'/);
+  assert.match(sql, /k\\.status in \\('active','retired'\\)/);
+  assert.match(sql, /active_study_key_envelope_required/);
+  assert.match(sql, /study_key_envelope_not_available_for_device/);
+});
