@@ -5,6 +5,7 @@ on:
     branches:
       - feature/research-community-intelligence-foundation
       - work/research-client-crypto-foundation-2026-12-08
+      - work/research-project-creation-2026-12-08
       - main
     paths:
       - "docs/sql-drafts/research-*.sql"
