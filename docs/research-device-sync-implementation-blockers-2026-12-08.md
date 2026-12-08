@@ -1,48 +1,49 @@
-# Device-bound sync: implementation blockers found in the existing drafts
+# Device-bound sync: implementation status and remaining release gates
 
-**Status:** engineering review only. This is not a migration, deployment instruction, or permission to collect real respondent data.
+**Status:** isolated implementation draft and test work only. This document is not a migration, deployment instruction, or approval to collect real respondent data.
 
-Reviewed on 8 December 2026:
-- `docs/sql-drafts/research-community-intelligence-schema-draft.sql`
-- `docs/sql-drafts/research-community-intelligence-rpc-draft.sql`
-- `docs/research-device-bound-sync-implementation-spec-2026-12-08.md`
+Reviewed on 8 December 2026. The implementation is being developed on the clean-main-based branch `work/research-client-crypto-foundation-2026-12-08`, in draft PR #36. No live Supabase project has been changed.
 
-## Confirmed existing contracts
+## Implemented in the isolated draft
 
-The research draft already defines:
-- `research_interviews` with VDC, study, questionnaire version, assignment, enumerator, status and revision.
-- `research_assignments` with assigned user, study, VDC, active status and start/end window.
-- `research_device_registrations` with separate ECDH and ECDSA P-256 public keys, fingerprints, assurance level and lifecycle status.
-- `research_device_enrolment_challenges` and append-only `research_device_events`.
-- `research_responses` for aggregate-safe structured answers and `research_sensitive_responses` for ciphertext-only protected/sensitive answers.
+1. **A distinct sync challenge ledger.** `research_device_sync_challenges` is separate from enrolment challenges. It binds VDC, verified actor, registered device and proof-key fingerprint, interview, assignment, questionnaire version, expected revision, batch ID, payload SHA-256, nonce SHA-256, expiry and single-use state. The raw random nonce is returned only to the trusted Edge gateway and is not persisted.
 
-The existing assignment check binds assignment to the interview's VDC, study and enumerator, and checks active dates and study status. The new service path must preserve these conditions and recheck them atomically.
+2. **Service-only database gateway.** Challenge issue and acceptance RPCs are SECURITY DEFINER functions with an empty search path. Their EXECUTE grants are revoked from `public`, `anon` and `authenticated`, and granted only to `service_role`. The RPCs require the service-role JWT claim.
 
-## Release-blocking gaps to close
+3. **Independent actor authorisation.** The RPC rechecks the active account, linked approved member, matching VDC, active role assignment, active role, `collect_research` permission, interview ownership, active study and assignment dates. It does not use `auth.uid()` for a service-role call and does not trust a user ID supplied in request JSON.
 
-1. **Legacy authenticated write RPCs remain callable.** The current draft grants `authenticated` EXECUTE on `research_save_response_batch` and `research_save_encrypted_response`. A new signed Edge path is not secure while these older unbound paths remain usable. Before fieldwork, revoke client EXECUTE on both and verify there is no direct table-write route or alternate RPC that can bypass the device proof.
+4. **Trusted Edge gateway draft.** `supabase/functions/research-device-sync/index.ts` validates the bearer token with Supabase Auth `getUser()`, derives the actor from that verified identity, enforces an origin allowlist and request-size limits, canonicalises the response batch with the shared RFC 8785 helper, calculates SHA-256, verifies the registered P-256 ECDSA public key and calls only the service-only RPCs.
 
-2. **The current batch ledger is MD5-shaped.** `research_response_batches.payload_fingerprint` is constrained to 32 lowercase hex characters, and existing RPCs calculate MD5 fingerprints. The new protocol requires SHA-256 over the exact canonical UTF-8 bytes. The isolated schema draft must be updated to a 64-character SHA-256 fingerprint and the new acceptance path must recompute the digest from the raw bytes it receives. Do not compare a client-supplied digest alone.
+5. **Shared signing-message contract.** `research-device-sync-message.mjs` creates the domain-separated canonical bytes. Unit tests generate a P-256 key pair, verify the 64-byte WebCrypto signature and confirm that changing a bound field invalidates the signature.
 
-3. **The existing device enrolment challenge is not a sync challenge.** Its `challenge_value` is stored as plaintext and it is designed for enrolment proof, not per-batch replay prevention. Do not reuse it for sync. Add a separate sync-challenge table storing only a hash of a cryptographically random nonce and binding actor, VDC, active device/key fingerprint, interview, assignment, questionnaire version, expected revision, client batch ID and payload digest.
+6. **Atomic database acceptance draft.** Acceptance locks the challenge, device and interview, rechecks current account/permission/assignment/device state and revision, recomputes SHA-256 from the received canonical bytes, validates the payload, writes aggregate-safe responses and the batch ledger, increments the interview revision, consumes the challenge and appends the audit event in one transaction.
 
-4. **Service-role calls cannot use `auth.uid()` as the actor.** Edge must validate the bearer token through Supabase Auth `getUser()`, derive the actor from that verified user, and pass that actor to a service-only RPC. The RPC must independently recheck active account, approved member link, same VDC, current `collect_research` permission, interview ownership and active assignment. Never accept a client-supplied actor as authoritative.
+7. **Legacy write-path closure in the draft.** The old unbound response-write RPCs are revoked from client roles, as are direct client INSERT/UPDATE/DELETE/TRUNCATE privileges on the response workflow tables. Post-patch catalogue assertions and real local Auth JWT tests check that clients cannot bypass the signed gateway.
 
-5. **Challenge consumption and writes must be one transaction.** Acceptance must lock the challenge, device, interview and relevant assignment; recheck expiry, single-use state, device status, membership, permission, study, assignment and revision; recompute SHA-256 over the exact received bytes; validate the parsed payload; consume the challenge; write responses, idempotency ledger, revision and audit event atomically. A concurrent replay must result in exactly one successful commit.
+8. **Historical fingerprint compatibility.** Existing 32-character MD5 fingerprints are retained for old rows and compatibility. The new protocol uses a separate 32-byte `payload_sha256` field as the authoritative digest. Existing history is not silently rewritten.
 
-6. **Sensitive answers must remain ciphertext-only.** The general answer batch must accept only `aggregate_safe` questions. Protected/sensitive answers may enter only the encrypted branch, with the existing consent rules preserved. The server must never receive or persist their plaintext.
+9. **Strict response schema.** General sync accepts only the declared response keys (`question_id`, `answer_status`, `answer_value`), rejects spoofed actor/device/tenant fields, rejects duplicate question IDs and allows only `aggregate_safe` questions. Protected and sensitive answers remain outside this general plaintext path.
 
-7. **Existing draft test paths need discovery before CI wiring.** The earlier handover referenced `tests/research-postgres-runtime.test.mjs`, but that exact path did not resolve on the reviewed branch. Locate the current runtime test entry point from the repository tree before adding new tests or workflow references; do not create a parallel test runner by assumption.
+10. **Synthetic database runtime tests.** `tests/research-device-sync-runtime.sql` seeds synthetic identities and records inside a transaction and rolls the test data back. It covers valid acceptance, nonce hashing, exact idempotent retry, consumed-challenge replay, payload mutation, undeclared fields, expiry, permission removal and device revocation. It does not claim to test the Edge signature path or true concurrent requests.
 
-## Safe implementation order
+## Verification status
 
-1. Update the isolated schema draft for SHA-256 batch fingerprints and a distinct sync-challenge table.
-2. Add service-only challenge-issue and acceptance RPCs with explicit actor permission checks and strict EXECUTE grants.
-3. Add the Edge Function that verifies JWTs, canonical payload bytes, nonce binding and P-256 signatures before calling those RPCs.
-4. Revoke the legacy authenticated write RPCs and test that all alternate write paths are denied.
-5. Add adversarial PostgreSQL/Auth tests for replay, concurrent acceptance, changed payload, wrong actor/device/VDC, revoked device, expired assignment, permission removal, stale revision, idempotent retry, sensitive classification and legacy-path denial.
-6. Run the full isolated PostgreSQL/Supabase suite. Keep fieldwork disabled until every gate passes and recovery/key-envelope lifecycle is separately implemented and tested.
+- The client cryptography foundation workflow has passed, including the shared signing-message P-256 unit tests.
+- Static SQL/security contract tests have passed on the recent implementation revisions.
+- The baseline local Supabase Auth/RLS suite and post-patch denial checks passed before the latest runtime-test additions.
+- The new PostgreSQL runtime exercise exposed an expiry-fixture issue: the challenge table's original check constraint prevented a test from moving an issued challenge into the expired state. That constraint has been removed; the issue RPC still sets a five-minute future expiry and acceptance rejects expired challenges. The corrected runtime run is pending verification.
+- Do not treat a workflow still running, or a prior commit's green workflow, as proof that the latest branch head has passed.
+
+## Remaining release gates
+
+1. **Complete the corrected runtime suite.** The newest PostgreSQL run must pass on the current branch head, including the expiry, permission-removal, revocation and replay cases.
+2. **Prove real concurrency.** Add a two-session test where two accepts race on the same challenge and exactly one commits. The current row-lock contract and sequential replay test are not a substitute for this.
+3. **Exercise the Edge Function as a running service.** Static contract checks and standalone WebCrypto tests do not yet prove a deployed/local Edge request round-trip, JWT verification, P-256 signature rejection and database response end-to-end.
+4. **Complete device/key lifecycle.** Persisted wrapped study-key envelopes, approved-device distribution, lost-device revocation, key rotation, recovery, dual-control recovery and tested restore drills remain incomplete. Revocation cannot erase keys or plaintext already copied to an offline device.
+5. **Add operational abuse controls and failure audit.** Challenge issuance throttling, bounded failure counters and durable logging of invalid-signature/denied sync attempts need implementation and tests.
+6. **Complete independent security review and mobile compatibility checks.** The current browser assurance label is `browser_non_hardware`; do not describe it as hardware-backed. Android keystore assurance must be tested separately.
+7. **Only then integrate collection UI.** Until all gates pass, keep real field collection disabled and use synthetic test data only.
 
 ## Explicit non-goals
 
-No live Supabase migration, Edge Function deployment, role permission assignment, real respondent data collection, or public statistical release is authorised by this draft.
+No live Supabase migration, Edge Function deployment, production role assignment, real respondent data collection, or public statistical release is authorised. Do not apply any draft SQL to either connected Preview project.
