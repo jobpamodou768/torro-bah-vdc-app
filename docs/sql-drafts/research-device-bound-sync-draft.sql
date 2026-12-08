@@ -411,6 +411,9 @@ revoke execute on function public.research_save_response_batch(uuid,integer,uuid
  from public,anon,authenticated;
 revoke execute on function public.research_save_encrypted_response(uuid,integer,uuid,uuid,text,text,boolean,text,text)
  from public,anon,authenticated;
+-- Older single-answer sensitive RPC is also an unbound response write path.
+revoke execute on function public.research_save_sensitive_response(uuid,uuid,text,text,text,text,boolean)
+ from public,anon,authenticated;
 
 commit;
 
