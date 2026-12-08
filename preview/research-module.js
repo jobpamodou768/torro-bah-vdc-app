@@ -7,7 +7,8 @@
   ]);
   const visiblePermissions = new Set([
     "create_research_projects","approve_research_projects","audit_research_history",
-    "collect_research","view_research_reports"
+    "manage_research","collect_research","review_research",
+    "view_research_reports","audit_research","manage_research_devices"
   ]);
 
   let availablePages = new Set(["overview"]);
@@ -306,17 +307,22 @@
     const canCreate = granted.has("create_research_projects");
     const canApprove = granted.has("approve_research_projects");
     const canAudit = granted.has("audit_research_history");
-    const canCollect = granted.has("collect_research");
-    const canViewReports = granted.has("view_research_reports");
+    const roles = new Set(roleCodes);
+    const canCollect = roles.has("research_enumerator") || granted.has("collect_research");
+    const canManageDevices = roles.has("research_coordinator") || granted.has("manage_research_devices");
+    const canReviewReports = roles.has("research_auditor") || granted.has("review_research")
+      || granted.has("view_research_reports") || granted.has("audit_research")
+      || canApprove || canAudit;
+    const canViewAudit = roles.has("research_auditor") || granted.has("audit_research") || canAudit;
     availablePages = new Set(["overview"]);
     if (canCreate || canApprove || canAudit) availablePages.add("studies");
     if (canCollect) {
       availablePages.add("fieldwork");
       availablePages.add("offline");
     }
-    if (canCreate) availablePages.add("devices");
-    if (canViewReports || canApprove || canAudit) availablePages.add("reports");
-    if (canAudit) availablePages.add("privacy");
+    if (canCreate || canManageDevices) availablePages.add("devices");
+    if (canReviewReports) availablePages.add("reports");
+    if (canViewAudit) availablePages.add("privacy");
     const canView = availablePages.size > 1
       || roleCodes.some(role => visibleRoles.has(role))
       || Array.from(granted).some(permission => visiblePermissions.has(permission));
