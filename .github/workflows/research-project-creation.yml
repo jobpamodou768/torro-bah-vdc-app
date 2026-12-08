@@ -1,0 +1,96 @@
+name: Research project creation release checks
+
+on:
+  push:
+    branches:
+      - release/research-project-creation-2026-12-08
+    paths:
+      - "preview/**"
+      - "supabase/migrations/20261208000*.sql"
+      - "tests/research-project-creation.test.mjs"
+      - "tests/research-postgres-study-creation.sql"
+      - "tests/research-ui-browser.test.mjs"
+      - "tests/research-ui-shell.test.mjs"
+      - "tests/research-postgres-real-permission-engine.sql"
+      - "tests/fixtures/research-postgres-bootstrap.sql"
+      - ".github/workflows/research-project-creation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "preview/index.html"
+      - "preview/app-v80.js"
+      - "preview/research-module.css"
+      - "preview/research-module.js"
+      - "preview/sw-v96.js"
+      - "supabase/migrations/20261208000*.sql"
+      - "tests/research-project-creation.test.mjs"
+      - "tests/research-postgres-study-creation.sql"
+      - "tests/research-ui-browser.test.mjs"
+      - "tests/research-ui-shell.test.mjs"
+      - ".github/workflows/research-project-creation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned browser test dependency
+        run: npm install --no-save --no-package-lock playwright@1.65.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run project creation contracts and browser tests
+        run: node --test tests/research-project-creation.test.mjs tests/research-ui-shell.test.mjs tests/research-ui-browser.test.mjs
+      - name: Syntax-check Research project UI
+        run: node --check preview/research-module.js
+
+  postgres-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: research_project_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d research_project_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Create disposable Supabase compatibility fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-postgres-bootstrap.sql
+      - name: Install the actual VDC permission engine fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-postgres-real-permission-engine.sql
+      - name: Apply project creation migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612080001_research_project_creation.sql
+      - name: Apply independent approval migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612080002_research_project_separation_of_duties.sql
+      - name: Test project submission, approval, rejection and isolation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-postgres-study-creation.sql
