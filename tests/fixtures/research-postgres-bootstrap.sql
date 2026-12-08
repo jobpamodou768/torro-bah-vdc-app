@@ -22,6 +22,12 @@ as $function$
   select nullif(current_setting('request.jwt.claim.role', true), '')
 $function$;
 grant execute on function auth.role() to anon, authenticated, service_role;
+create or replace function auth.jwt()
+returns jsonb language sql stable
+as $function$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+$function$;
+grant execute on function auth.jwt() to anon, authenticated, service_role;
 create table if not exists public.vdcs (id uuid primary key);
 create table if not exists public.members (
   id uuid primary key,
