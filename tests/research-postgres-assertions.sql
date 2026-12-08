@@ -32,11 +32,11 @@ begin
   if v_count <> 38 then raise exception 'Expected 38 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 79 then raise exception 'Expected 79 research functions including study key envelope RPCs and aggregate/statistics helpers, found %', v_count; end if;
+  if v_count <> 80 then raise exception 'Expected 80 research functions including study key envelope lifecycle guards and RPCs, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 79 then raise exception 'Expected empty search_path on all 79 research functions, found %', v_count; end if;
+  if v_count <> 80 then raise exception 'Expected empty search_path on all 80 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
