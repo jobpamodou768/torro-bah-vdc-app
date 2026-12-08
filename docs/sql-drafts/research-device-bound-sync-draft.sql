@@ -186,6 +186,10 @@ begin
   or v_interview.status='withdrawn' then
   raise exception using errcode='42501',message='ASSIGNED_INTERVIEW_REQUIRED';
  end if;
+ if v_interview.consent_given is not true or v_interview.consent_at is null
+  or nullif(btrim(coalesce(v_interview.consent_method,'')),'') is null then
+  raise exception using errcode='42501',message='INFORMED_CONSENT_REQUIRED';
+ end if;
 
  if not public.research_sync_actor_is_authorised(p_actor_user_id,p_vdc_id) then
   raise exception using errcode='42501',message='ACTIVE_RESEARCH_PERMISSION_REQUIRED';
@@ -357,6 +361,10 @@ begin
   or v_interview.questionnaire_version_id<>v_challenge.questionnaire_version_id
   or v_interview.status not in ('draft','returned') then
   raise exception using errcode='42501',message='INTERVIEW_BINDING_CHANGED';
+ end if;
+ if v_interview.consent_given is not true or v_interview.consent_at is null
+  or nullif(btrim(coalesce(v_interview.consent_method,'')),'') is null then
+  raise exception using errcode='42501',message='INFORMED_CONSENT_REQUIRED';
  end if;
 
  if not public.research_sync_actor_is_authorised(p_actor_user_id,v_challenge.vdc_id) then
