@@ -203,7 +203,7 @@ jobs:
               --header "Content-Type: application/json" \
               --data '{}' \
               --output /tmp/research-device-proof-health.json \
-              --write-out '%{http_code}' "$API_URL/functions/v1/research-device-proof" || true)"
+              --write-out '%{http_code}' "${SUPABASE_URL}/functions/v1/research-device-proof" || true)"
             if [ "$code" = "401" ] && grep -q '"error":"AUTH_REQUIRED"' /tmp/research-device-proof-health.json; then
               echo "Local device proof Edge Function is ready and enforcing handler authentication"
               exit 0
