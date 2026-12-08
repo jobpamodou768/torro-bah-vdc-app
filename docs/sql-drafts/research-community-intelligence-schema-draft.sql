@@ -595,6 +595,11 @@ create trigger research_access_events_append_only
  before update or delete on public.research_access_events
  for each row execute function public.research_reject_event_mutation();
 
+drop trigger if exists research_device_events_append_only on public.research_device_events;
+create trigger research_device_events_append_only
+ before update or delete on public.research_device_events
+ for each row execute function public.research_reject_event_mutation();
+
 create index research_studies_vdc_status_idx on public.research_studies(vdc_id,status);
 create index research_questionnaires_vdc_active_idx on public.research_questionnaires(vdc_id,is_active);
 create index research_versions_questionnaire_status_idx on public.research_questionnaire_versions(vdc_id,questionnaire_id,status);
