@@ -1476,6 +1476,30 @@ test("VDC B manager cannot withdraw consent for a VDC A respondent by substituti
   `);
   assert.equal(accessEvents, "1", "Restricted identity access must create an audit event");
 
+  querySql(`
+    insert into public.roles(id,role_code,role_name,is_active)
+    values ('27272727-2727-4727-8727-272727272727','test_vdc_b_restricted_viewer','Synthetic VDC B Restricted Identity Viewer',true);
+    insert into public.role_permissions(role_id,permission_id)
+    select '27272727-2727-4727-8727-272727272727'::uuid,id
+    from public.permissions where permission_code='view_restricted_research';
+    insert into public.member_role_assignments(id,member_id,role_id,start_date,is_active,vdc_id)
+    values ('28282828-2828-4828-8828-282828282828',
+      'ffffffff-ffff-4fff-8fff-ffffffffffff',
+      '27272727-2727-4727-8727-272727272727',current_date,true,'${vdcB}');
+  `);
+  const foreignRead = await rest("rpc/research_read_private_respondent", {
+    token: userB.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_access_purpose: "Synthetic cross-VDC identity access attempt" }
+  });
+  assert.equal(foreignRead.ok, false, "VDC B restricted viewer must not read VDC A respondent identity");
+  const accessEventsAfterForeignAttempt = querySql(`
+    select count(*) from public.research_access_events
+    where target_table='research_respondents_private' and action='view_identity'
+      and target_record_id=(select id from public.research_respondents_private
+        where vdc_id='${vdcA}'::uuid and respondent_key='${respondentKey}'::uuid)
+  `);
+  assert.equal(accessEventsAfterForeignAttempt, "1", "Denied cross-VDC identity reads must not create access events");
+
   const foreignSchedule = await rest("rpc/research_schedule_respondent_retention", {
     token: userB.token, method: "POST",
     body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_review_at: new Date().toISOString().slice(0, 10) }
