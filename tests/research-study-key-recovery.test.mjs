@@ -18,7 +18,7 @@ test("only Research managers can register and retrieve recovery envelopes", () =
   assert.match(sql, /has_vdc_permission\('manage_research',p_vdc_id\)/);
   assert.match(sql, /research_register_study_key_version/);
   assert.match(sql, /p_recovery_envelope jsonb/);
-  assert.match(sql, /p_recovery_envelope->>'algorithm'<>'AES-KW-256-RECOVERY-CODE-V1'/);
+  assert.match(sql, /p_recovery_envelope->>'algorithm' is distinct from 'AES-KW-256-RECOVERY-CODE-V1'/);
   assert.match(sql, /research_get_study_key_recovery_envelope/);
   assert.match(sql, /recovery_envelope_retrieved/);
 });
