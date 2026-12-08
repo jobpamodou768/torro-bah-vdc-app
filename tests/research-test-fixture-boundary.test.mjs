@@ -14,6 +14,7 @@ const forbiddenSettings = [
 const protectedRoots = [
   "src",
   "app",
+  "research-client",
   "supabase/migrations",
   "supabase/functions",
   "docs/sql-drafts"
