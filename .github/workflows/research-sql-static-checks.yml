@@ -12,6 +12,9 @@ on:
       - "tests/research-postgres-*.sql"
       - "tests/research-device-sync-postgres-assertions.sql"
       - "tests/research-device-sync-runtime.sql"
+      - "tests/research-device-sync-concurrency-setup.sql"
+      - "tests/research-device-sync-concurrent-accept.sql"
+      - "tests/research-device-sync-concurrent-accept.sh"
       - "tests/fixtures/research-postgres-bootstrap.sql"
       - "tests/supabase-local/**"
       - ".github/workflows/research-sql-static-checks.yml"
@@ -164,6 +167,14 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-runtime.sql
+      - name: Prepare one synthetic challenge for the concurrent acceptance race
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-concurrency-setup.sql
+      - name: Prove exactly one of two concurrent sync accepts can commit
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/research-device-sync-concurrent-accept.sh
 
   supabase-auth-rls-integration:
     runs-on: ubuntu-latest
