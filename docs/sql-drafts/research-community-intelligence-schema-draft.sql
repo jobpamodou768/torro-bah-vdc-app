@@ -292,6 +292,10 @@ create table public.research_responses (
 
 -- Sensitive answers are stored only as client-side encrypted ciphertext.
 -- The encryption key must be managed outside this database; plaintext is never stored here.
+-- Ciphertext-only storage for both protected and sensitive classifications.
+-- The legacy table name is retained for compatibility with the existing RPC drafts.
+-- Ordinary protected answers rely on the interview's consent snapshot; only
+-- sensitive-encrypted questions require additional purpose-specific consent.
 create table public.research_sensitive_responses (
  id uuid primary key default gen_random_uuid(),
  vdc_id uuid not null,
@@ -301,8 +305,8 @@ create table public.research_sensitive_responses (
  ciphertext bytea not null,
  encryption_algorithm text not null check (encryption_algorithm in ('AES-256-GCM')),
  key_version text not null,
- consent_purpose text not null,
- consent_scope text not null,
+ consent_purpose text,
+ consent_scope text,
  consent_confirmed boolean not null default false,
  consent_confirmed_at timestamptz,
  captured_by uuid not null references auth.users(id) on delete restrict,
@@ -312,10 +316,16 @@ create table public.research_sensitive_responses (
   references public.research_interviews(id, vdc_id) on delete restrict,
  foreign key (question_id, vdc_id, questionnaire_version_id)
   references public.research_questions(id, vdc_id, questionnaire_version_id) on delete restrict,
- check (consent_confirmed and consent_confirmed_at is not null),
- check (nullif(btrim(consent_purpose),'') is not null),
- check (nullif(btrim(consent_scope),'') is not null),
- check (octet_length(ciphertext) >= 32)
+ constraint research_encrypted_response_sensitive_consent_check check (
+  (consent_confirmed=true and consent_confirmed_at is not null
+   and nullif(btrim(consent_purpose),'') is not null
+   and nullif(btrim(consent_scope),'') is not null)
+  or
+  (consent_confirmed=false and consent_confirmed_at is null
+   and consent_purpose is null and consent_scope is null)
+ ),
+ constraint research_encrypted_response_ciphertext_size_check
+  check (octet_length(ciphertext) between 32 and 2097152)
 );
 
 -- Idempotency ledger for offline response batches. No direct client table access.
