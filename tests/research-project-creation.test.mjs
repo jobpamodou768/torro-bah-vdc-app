@@ -59,7 +59,7 @@ test("independent approval is enforced by distinct backend permissions and immut
   assert.match(approvalMigration, /role_code='chairperson'/);
   assert.match(approvalMigration, /role_code='auditor'/);
   assert.match(approvalMigration, /status='pending_approval'/);
-  assert.match(approvalMigration, /RESEARCH_SELF_APPROVAL_NOT_ALLOWED/);
+  assert.match(approvalMigration, /RESEARCH_SELF_APPROVAL_NOT_ALLOWED/);\n  assert.match(approvalMigration, /RESEARCH_REJECTION_REASON_REQUIRED/);\n  assert.match(approvalMigration, /create or replace function public\\.research_reject_study/);\n  assert.match(approvalMigration, /grant execute on function public\\.research_reject_study/);
   assert.match(approvalMigration, /create or replace function public\.research_approve_study/);
   assert.match(approvalMigration, /study_approved/);
   assert.match(approvalMigration, /research_study_events_read/);
@@ -72,7 +72,7 @@ test("runtime acceptance covers submission, independent approval, self-approval 
     "Created project fields or pending status are incorrect",
     "Project submission event was not recorded",
     "Independent project approval returned the wrong identifier",
-    "Project was not moved to approved status",
+    "Project was not moved to approved status",\n    "Project was not moved to rejected status",\n    "Written rejection reason was not recorded",
     "Independent approval event was not recorded",
     "Project creator approved their own project",
     "Project event history was mutable",
