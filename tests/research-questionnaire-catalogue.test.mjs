@@ -42,6 +42,24 @@ test("community identity questions are disabled by default and remain optional a
   assert.ok(identity.sensitivityReason);
 });
 
+test("question storage classifications keep sensitive and free-text data out of automatic aggregates", () => {
+  const allQuestions = [
+    ...RESEARCH_QUESTIONNAIRE_CATALOGUE.flatMap(form => form.questions),
+    ...Object.values(ADAPTIVE_OCCUPATION_QUESTIONS).flat()
+  ];
+  const aggregateTypes = new Set(["integer", "decimal", "boolean", "single_choice", "multiple_choice", "date"]);
+  for (const item of allQuestions) {
+    if (item.sensitive) assert.equal(item.storageClassification, "sensitive_encrypted", item.code);
+    if (item.storageClassification === "aggregate_safe") {
+      assert.equal(item.sensitive, false, item.code);
+      assert.ok(aggregateTypes.has(item.responseType), item.code);
+    }
+    if (["short_text", "long_text", "location"].includes(item.responseType)) {
+      assert.notEqual(item.storageClassification, "aggregate_safe", item.code);
+    }
+  }
+});
+
 test("all adaptive question definitions use supported response types and optional answers", () => {
   const supported = new Set(["short_text", "long_text", "integer", "decimal", "date", "boolean", "single_choice", "multiple_choice", "location", "none"]);
   for (const items of Object.values(ADAPTIVE_OCCUPATION_QUESTIONS)) {
