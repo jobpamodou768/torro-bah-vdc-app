@@ -12,7 +12,7 @@ function fetchHandler() {
 }
 
 test("runtime cache is derived from the explicit precache asset list", () => {
-  assert.match(worker, /const STATIC_PATHS = new Set\\(FILES\\.map\\(path => new URL\\(path, self\\.location\\.href\\)\\.pathname\\)\\)/);
+  assert.match(worker, /const STATIC_PATHS = new Set\(FILES\.map\(path => new URL\(path, self\.location\.href\)\.pathname\)\)/);
   for (const asset of [
     "./index.html", "./styles-v60.css", "./app-v80.js", "./config-v51.js",
     "./qrcode-generator.js", "./qr-canvas-adapter.js",
@@ -21,7 +21,7 @@ test("runtime cache is derived from the explicit precache asset list", () => {
 });
 
 test("every local asset referenced by the active preview HTML is precached", () => {
-  const filesMatch = worker.match(/const FILES = \\[([\\s\\S]*?)\\];/);
+  const filesMatch = worker.match(/const FILES = \[([\s\S]*?)\];/);
   assert.ok(filesMatch, "missing FILES declaration");
   const precache = filesMatch[1];
   const references = [
@@ -40,13 +40,13 @@ test("unknown same-origin paths bypass Cache Storage", () => {
   assert.notEqual(guard, -1, "missing static-path allowlist guard");
   assert.notEqual(respond, -1, "missing static asset response handler");
   assert.ok(guard < respond, "cache interception must occur only after allowlist validation");
-  assert.match(handler, /if \\(request\\.method !== "GET"\\) return/);
-  assert.match(handler, /if \\(url\\.origin !== self\\.location\\.origin\\) return/);
+  assert.match(handler, /if \(request\.method !== "GET"\) return/);
+  assert.match(handler, /if \(url\.origin !== self\.location\.origin\) return/);
 });
 
 test("only successful allowlisted responses are written to Cache Storage", () => {
   const handler = fetchHandler();
-  assert.match(handler, /if \\(response && response\\.ok\\) await cache\\.put\\(request, response\\.clone\\(\\)\\)/);
+  assert.match(handler, /if \(response && response\.ok\) await cache\.put\(request, response\.clone\(\)\)/);
   // Cache versions are deliberately monotonic and may change as assets are added.
-  assert.match(worker, /const CACHE = CACHE_PREFIX \\+ "v\\d+"/);
+  assert.match(worker, /const CACHE = CACHE_PREFIX \+ "v\d+"/);
 });
