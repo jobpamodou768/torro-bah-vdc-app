@@ -12,6 +12,7 @@ const RPC = Object.freeze({
   anonymiseExpiredRespondent: "research_anonymise_expired_respondent",
   getQuestionStates: "research_get_question_states",
   validateQuestionnaireVersion: "research_validate_questionnaire_version",
+  publishQuestionnaireVersion: "research_publish_questionnaire_version",
   saveResponseBatch: "research_save_response_batch",
   saveEncryptedResponse: "research_save_encrypted_response",
   submitInterview: "research_submit_interview",
