@@ -56,3 +56,24 @@ test("every Research API method maps to a declared authenticated RPC and no priv
     assert.ok(granted.has(rpcName), "API references RPC not granted to authenticated: " + rpcName);
   }
 });
+
+
+test("encrypted response API uses the device-bound RPC and carries device registration context", async () => {
+  const calls = [];
+  const api = createResearchApi({ rpc: async (name, args) => {
+    calls.push({ name, args });
+    return { data: [], error: null };
+  } });
+  const args = {
+    p_interview_id: "synthetic-interview",
+    p_expected_revision: 0,
+    p_client_batch_id: "synthetic-batch",
+    p_question_id: "synthetic-question",
+    p_ciphertext_base64: "synthetic-ciphertext",
+    p_key_version: "1",
+    p_device_registration_id: "synthetic-active-device"
+  };
+  await api.saveEncryptedResponse(args);
+  assert.equal(calls[0].name, "research_save_encrypted_response_from_device");
+  assert.equal(calls[0].args.p_device_registration_id, "synthetic-active-device");
+});
