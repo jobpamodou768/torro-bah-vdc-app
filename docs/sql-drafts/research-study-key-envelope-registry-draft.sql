@@ -134,7 +134,7 @@ begin
   or p_recovery_envelope->>'vdcId' is distinct from p_vdc_id::text
   or p_recovery_envelope->>'studyId' is distinct from p_study_id::text
   or (p_recovery_envelope->>'keyVersion')::integer<>p_key_version
-  or coalesce(p_recovery_envelope->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100} where s.id=p_study_id and s.vdc_id=p_vdc_id and s.status in ('draft','active','paused')
+  or coalesce(p_recovery_envelope->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100} where s.id=p_study_id and s.vdc_id=p_vdc_id and s.status in ('draft','active','paused')
  for update;
  if not found then raise exception using errcode='P0002',message='STUDY_NOT_FOUND_OR_NOT_CONFIGURABLE'; end if;
  select coalesce(max(k.key_version),0) into v_latest_version
@@ -204,11 +204,11 @@ begin
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -390,7 +390,7 @@ begin
   or (p_envelope->>'keyVersion')::integer<>p_key_version
   or p_envelope->'ephemeralPublicKeyJwk'->>'kty' is distinct from 'EC'
   or p_envelope->'ephemeralPublicKeyJwk'->>'crv' is distinct from 'P-256'
-  or coalesce(p_envelope->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}
+  or coalesce(p_envelope->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}
  p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_reason text
 )
 returns void
@@ -575,11 +575,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -786,7 +786,7 @@ revoke all on function public.research_guard_study_key_version_lifecycle()
 
 commit;
 
-  or coalesce(p_envelope->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}
+  or coalesce(p_envelope->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}
  p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_reason text
 )
 returns void
@@ -967,11 +967,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -1179,7 +1179,7 @@ revoke all on function public.research_guard_study_key_version_lifecycle()
 commit;
 
   or p_envelope->'ephemeralPublicKeyJwk' ? 'd'
-  or coalesce(p_envelope->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}
+  or coalesce(p_envelope->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}
  p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_reason text
 )
 returns void
@@ -1360,11 +1360,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -1571,7 +1571,7 @@ revoke all on function public.research_guard_study_key_version_lifecycle()
 
 commit;
 
-  or coalesce(p_envelope->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}
+  or coalesce(p_envelope->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}
  p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_reason text
 )
 returns void
@@ -1752,11 +1752,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -2144,11 +2144,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -2582,11 +2582,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -2863,11 +2863,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -3049,7 +3049,7 @@ begin
   or (p_envelope->>'keyVersion')::integer<>p_key_version
   or p_envelope->'ephemeralPublicKeyJwk'->>'kty' is distinct from 'EC'
   or p_envelope->'ephemeralPublicKeyJwk'->>'crv' is distinct from 'P-256'
-  or coalesce(p_envelope->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}
+  or coalesce(p_envelope->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}
  p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_reason text
 )
 returns void
@@ -3234,11 +3234,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -3445,7 +3445,7 @@ revoke all on function public.research_guard_study_key_version_lifecycle()
 
 commit;
 
-  or coalesce(p_envelope->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}
+  or coalesce(p_envelope->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}
  p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_reason text
 )
 returns void
@@ -3626,11 +3626,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -3838,7 +3838,7 @@ revoke all on function public.research_guard_study_key_version_lifecycle()
 commit;
 
   or p_envelope->'ephemeralPublicKeyJwk' ? 'd'
-  or coalesce(p_envelope->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}
+  or coalesce(p_envelope->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}
  p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_reason text
 )
 returns void
@@ -4019,11 +4019,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -4230,7 +4230,7 @@ revoke all on function public.research_guard_study_key_version_lifecycle()
 
 commit;
 
-  or coalesce(p_envelope->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}
+  or coalesce(p_envelope->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}
  p_vdc_id uuid,p_study_id uuid,p_key_version integer,p_reason text
 )
 returns void
@@ -4411,11 +4411,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -4803,11 +4803,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -5241,11 +5241,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[A-Za-z0-9_-]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[A-Za-z0-9_-]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[A-Za-z0-9_-]{40,100}$'
+   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
+   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
