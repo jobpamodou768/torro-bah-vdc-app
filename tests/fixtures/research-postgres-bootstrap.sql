@@ -1,7 +1,8 @@
 -- Disposable PostgreSQL compatibility harness only.
 -- Not a replacement for Supabase Auth, RLS or production permission integration.
 do $$ begin create role anon nologin; exception when duplicate_object then null; end $$;
-do $$ begin create role authenticated nologin; exception when duplicate_object then null; end $$;
+do $ begin create role authenticated nologin; exception when duplicate_object then null; end $;
+do $ begin create role service_role nologin bypassrls; exception when duplicate_object then null; end $;
 create schema if not exists auth;
 create table if not exists auth.users (id uuid primary key);
 create or replace function auth.uid()
@@ -11,6 +12,12 @@ as $function$
 $function$;
 grant usage on schema auth to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
+create or replace function auth.role()
+returns text language sql stable
+as $function$
+  select nullif(current_setting('request.jwt.claim.role', true), '')
+$function$;
+grant execute on function auth.role() to anon, authenticated, service_role;
 create table if not exists public.vdcs (id uuid primary key);
 create table if not exists public.permissions (
   permission_code text primary key,
