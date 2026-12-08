@@ -761,7 +761,7 @@ begin
    where q.id=v_question_id
     and q.vdc_id=v_interview.vdc_id
     and q.questionnaire_version_id=v_interview.questionnaire_version_id
-    and q.is_sensitive=false
+    and q.storage_classification='aggregate_safe'
   ) then
    raise exception using errcode='42501', message='QUESTION_NOT_AVAILABLE_FOR_GENERAL_RESPONSE';
   end if;
