@@ -299,7 +299,7 @@ async function handleAccept(body: Record<string, unknown>, actor: string,
 
   const publicKey = await crypto.subtle.importKey(
     "jwk",
-    device.proof_signing_public_key_jwk,
+    device.proof_signing_public_key_jwk as JsonWebKey,
     { name: "ECDSA", namedCurve: "P-256" },
     false,
     ["verify"],
@@ -341,10 +341,11 @@ Deno.serve(async (req: Request) => {
     if (!allowedOrigin) throw new Error("MISSING_ENV_RESEARCH_SYNC_ALLOWED_ORIGIN");
     const supabase = serviceClient();
     const actor = await verifiedActor(req, supabase);
-    const body = await readJsonLimited(req);
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
+    const parsed = await readJsonLimited(req);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return response(400, { error: "JSON_OBJECT_REQUIRED" });
     }
+    const body = parsed as Record<string, unknown>;
     if (body.action === "challenge") return await handleChallenge(body, actor, supabase);
     if (body.action === "accept") return await handleAccept(body, actor, supabase);
     return response(400, { error: "UNKNOWN_ACTION" });
