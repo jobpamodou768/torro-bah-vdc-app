@@ -404,6 +404,75 @@ test("local GoTrue issues real Auth users and JWTs", async () => {
 });
 
 
+test("study key envelopes are staged, activated and retrieved only by the approved assigned device owner", async () => {
+  const studyId = "a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1";
+  const deviceA = "19191919-1919-4191-8191-191919191911";
+  const deviceB = "19191919-1919-4191-8191-191919191912";
+  const ephemeral = { kty: "EC", crv: "P-256", x: "A".repeat(43), y: "B".repeat(43) };
+  const version = await rest("rpc/research_create_study_key_version", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_study_id: studyId, p_key_version: 1, p_reason: "Synthetic local key test" }
+  });
+  const versionId = await version.json();
+  assert.equal(version.status, 200);
+
+  const envelopePayload = {
+    p_vdc_id: vdcA,
+    p_study_id: studyId,
+    p_key_version: 1,
+    p_device_registration_id: deviceA,
+    p_recipient_key_fingerprint: "a".repeat(64),
+    p_ephemeral_public_key_jwk: ephemeral,
+    p_hkdf_salt: "A".repeat(43),
+    p_wrapped_study_key: "B".repeat(54)
+  };
+  const stored = await rest("rpc/research_store_study_key_envelope", {
+    token: userA.token, method: "POST", body: envelopePayload
+  });
+  const storedId = await stored.json();
+  assert.equal(stored.status, 200);
+  const retry = await rest("rpc/research_store_study_key_envelope", {
+    token: userA.token, method: "POST", body: envelopePayload
+  });
+  assert.equal(retry.status, 200);
+  assert.equal(await retry.json(), storedId);
+
+  const activated = await rest("rpc/research_activate_study_key_version", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_study_id: studyId, p_key_version: 1, p_reason: "Synthetic activation test" }
+  });
+  assert.equal(activated.status, 204);
+
+  const retrieved = await rest("rpc/research_get_study_key_envelope", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_study_id: studyId, p_key_version: 1, p_device_registration_id: deviceA }
+  });
+  const rows = await retrieved.json();
+  assert.equal(retrieved.status, 200);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].algorithm, "ECDH-P256-HKDF-SHA256-AES-KW-256");
+  assert.equal(rows[0].key_algorithm, "AES-GCM-256");
+  assert.equal(rows[0].recipient_device_registration_id, deviceA);
+  assert.equal(rows[0].wrapped_study_key, "B".repeat(54));
+
+  const noPermission = await rest("rpc/research_get_study_key_envelope", {
+    token: userC.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_study_id: studyId, p_key_version: 1, p_device_registration_id: "19191919-1919-4191-8191-191919191913" }
+  });
+  assert.equal(noPermission.ok, false, "A device owner without study-key permission must be denied");
+
+  const foreignDevice = await rest("rpc/research_get_study_key_envelope", {
+    token: userB.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_study_id: studyId, p_key_version: 1, p_device_registration_id: deviceB }
+  });
+  assert.equal(foreignDevice.ok, false, "A VDC B device must not retrieve a VDC A envelope");
+
+  const directTable = await rest("research_study_key_envelopes?select=id", { token: userA.token });
+  assert.ok(directTable.status === 401 || directTable.status === 403);
+  assert.ok(versionId);
+});
+
+
 test("external statistics RLS isolates source, observation and event rows between VDCs", async () => {
   const aSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcA, { token: userA.token });
   const bSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcB, { token: userA.token });
