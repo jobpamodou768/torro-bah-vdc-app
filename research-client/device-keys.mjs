@@ -14,7 +14,7 @@ export async function generateResearchDeviceKeyMaterial() {
       { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey", "deriveBits"]
     ),
     crypto.subtle.generateKey(
-      { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]
+      { name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]
     )
   ]);
 
