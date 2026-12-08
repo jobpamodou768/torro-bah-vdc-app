@@ -698,30 +698,22 @@ reset role;
 do $encrypted_storage_assertions$
 begin
   if not exists (
-    select 1 from public.research_sensitive_responses
-    where interview_id='00000000-0000-0000-0000-000000000000'::uuid
-      and question_id='60000000-0000-4000-8000-000000000006'
+    select 1 from public.research_sensitive_responses sr
+    join public.research_interviews i on i.id=sr.interview_id and i.vdc_id=sr.vdc_id
+    where i.client_submission_id='70000000-0000-4000-8000-000000000007'
+      and sr.question_id='60000000-0000-4000-8000-000000000006'
+      and sr.key_version='synthetic-device-key-v1'
+      and sr.consent_confirmed=false and sr.consent_confirmed_at is null
+      and sr.consent_purpose is null and sr.consent_scope is null
+      and encode(sr.ciphertext,'base64')='QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB'
   ) then
-    -- The synthetic interview id is generated inside the workflow test; identify
-    -- the matching protected answer by its immutable synthetic ciphertext value.
-    if not exists (
-      select 1 from public.research_sensitive_responses sr
-      join public.research_interviews i on i.id=sr.interview_id and i.vdc_id=sr.vdc_id
-      where sr.question_id='60000000-0000-4000-8000-000000000006'
-        and i.enumerator_user_id='10000000-0000-4000-8000-000000000001'
-        and sr.key_version='synthetic-device-key-v1'
-        and sr.consent_confirmed=false and sr.consent_confirmed_at is null
-        and sr.consent_purpose is null and sr.consent_scope is null
-        and encode(sr.ciphertext,'base64')='QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB'
-    ) then
-      raise exception 'Protected encrypted answer was not stored as ciphertext without sensitive-data consent fields';
-    end if;
+    raise exception 'Protected encrypted answer was not stored as ciphertext without sensitive-data consent fields';
   end if;
   if exists (
     select 1 from public.research_responses r
     join public.research_interviews i on i.id=r.interview_id and i.vdc_id=r.vdc_id
-    where r.question_id='60000000-0000-4000-8000-000000000006'
-      and i.enumerator_user_id='10000000-0000-4000-8000-000000000001'
+    where i.client_submission_id='70000000-0000-4000-8000-000000000007'
+      and r.question_id='60000000-0000-4000-8000-000000000006'
   ) then
     raise exception 'Protected encrypted answer was also written to plaintext response storage';
   end if;
