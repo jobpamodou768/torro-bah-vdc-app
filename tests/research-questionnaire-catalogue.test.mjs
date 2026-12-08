@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  RESEARCH_QUESTIONNAIRE_CATALOGUE,
+  ADAPTIVE_OCCUPATION_QUESTIONS,
+  validateResearchQuestionnaireCatalogue,
+  getQuestionsForAnswers
+} from "../research-client/questionnaire-catalogue.mjs";
+
+test("the Research catalogue contains 20 valid, uniquely coded questionnaire templates", () => {
+  assert.equal(RESEARCH_QUESTIONNAIRE_CATALOGUE.length, 20);
+  assert.deepEqual(validateResearchQuestionnaireCatalogue(), []);
+  const codes = RESEARCH_QUESTIONNAIRE_CATALOGUE.map(form => form.code);
+  assert.equal(new Set(codes).size, 20);
+});
+
+test("mason occupation activates construction-specific questions only", () => {
+  const questions = getQuestionsForAnswers("LIVELIHOODS_OCCUPATIONS", { PRIMARY_OCCUPATION: "mason" });
+  const codes = questions.map(item => item.code);
+  assert.ok(codes.includes("MASON_WORK_TYPE"));
+  assert.ok(codes.includes("MASON_SAFETY"));
+  assert.ok(!codes.includes("FARM_CROPS"));
+  assert.equal(questions.length, 10);
+});
+
+test("farmer and trader answers activate their own relevant question sets", () => {
+  const farmer = getQuestionsForAnswers("LIVELIHOODS_OCCUPATIONS", { PRIMARY_OCCUPATION: "farmer" }).map(item => item.code);
+  const trader = getQuestionsForAnswers("LIVELIHOODS_OCCUPATIONS", { PRIMARY_OCCUPATION: "trader" }).map(item => item.code);
+  assert.ok(farmer.includes("FARM_WATER_ACCESS"));
+  assert.ok(!farmer.includes("TRADE_GOODS"));
+  assert.ok(trader.includes("TRADE_MARKET_ACCESS"));
+  assert.ok(!trader.includes("MASON_TOOLS"));
+});
+
+test("community identity questions are disabled by default and remain optional and skippable", () => {
+  const form = RESEARCH_QUESTIONNAIRE_CATALOGUE.find(item => item.code === "COMMUNITY_REPRESENTATION");
+  assert.equal(form.activation, "requires_vdc_approval_and_specific_consent");
+  const identity = form.questions.find(item => item.code === "VOLUNTARY_GROUP_SELF_DESCRIPTION");
+  assert.equal(identity.sensitive, true);
+  assert.equal(identity.required, false);
+  assert.equal(identity.allowPreferNotToAnswer, true);
+  assert.ok(identity.sensitivityReason);
+});
+
+test("all adaptive question definitions use supported response types and optional answers", () => {
+  const supported = new Set(["short_text", "long_text", "integer", "decimal", "date", "boolean", "single_choice", "multiple_choice", "location", "none"]);
+  for (const items of Object.values(ADAPTIVE_OCCUPATION_QUESTIONS)) {
+    for (const item of items) {
+      assert.ok(supported.has(item.responseType), item.code);
+      assert.equal(item.required, false, item.code);
+      assert.equal(item.allowPreferNotToAnswer, true, item.code);
+    }
+  }
+});
