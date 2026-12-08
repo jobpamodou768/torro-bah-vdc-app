@@ -7,8 +7,8 @@ const root = process.cwd();
 // Build the fixture-only setting names without embedding their exact values
 // in this guard's own source text.
 const forbiddenSettings = [
-  ["app", "test_allowed", "permissions"].join("_"),
-  ["app", "test_allowed", "vdc"].join("_")
+  ["app.test_allowed", "permissions"].join("_"),
+  ["app.test_allowed", "vdc"].join("_")
 ];
 
 const protectedRoots = [
