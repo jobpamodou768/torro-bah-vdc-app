@@ -54,12 +54,12 @@ An account suspension, loss of approved membership, removal from the VDC, role/a
 
 1. User signs in through the existing authentication provider.
 2. Server verifies active account, approved VDC membership and the authority to request a device enrolment.
-3. Device creates a fresh asymmetric key pair using the strongest supported platform facility:
+3. Device creates two distinct key pairs using the strongest supported platform facility. The ECDH key is exclusively for DEK wrapping; a separate ECDSA key is exclusively for proof-of-possession. Never attempt to sign with the ECDH key:
    - Android native: Android Keystore, non-exportable private key, hardware-backed where available;
    - PWA: WebCrypto non-extractable private key persisted only where browser structured-clone support and security testing permit.
-4. Device submits public key, algorithm/version, VDC scope and minimal platform capability data.
-5. Server issues a single-use, short-lived enrolment challenge bound to user ID, VDC ID, device-registration ID, public-key fingerprint and challenge expiry.
-6. Device signs the challenge with its private key; server verifies signature, one-time use, expiry and exact scope.
+4. Device submits both public keys, separate algorithm identifiers and RFC 7638 public-key thumbprints, VDC scope and minimal platform capability data. The server recomputes both thumbprints from canonical public JWKs; it does not trust client-supplied fingerprints.
+5. Server issues a single-use, five-minute enrolment challenge bound to user ID, VDC ID, device-registration ID, ECDH-key thumbprint, ECDSA proof-key thumbprint and expiry.
+6. Device signs the challenge with its separate ECDSA private key; a trusted Edge verifier recomputes key thumbprints and verifies the signature, one-time use, expiry and exact scope. The database does not pretend to verify ECDSA itself.
 7. Device remains pending until the VDC-approved authority completes the required approval. Do not assume a particular executive officer is a device custodian or approver.
 8. On approval, server marks the registration active and records the approver, reason, timestamp and device event.
 9. Only after the encryption trust model is approved may a separate key-release service consider this active device. Enrolment by itself never returns a DEK or KEK.
@@ -142,11 +142,11 @@ Never log private keys, DEKs, KEKs, recovery secrets, challenge signatures beyon
 
 ## Decisions still required
 
-- Encryption trust model: server-authorised unwrap or device-held end-to-end.
+- Whether a second approved device can be enrolled for recovery and how recipient envelopes are rewrapped.
 - Which VDC authority may approve device enrolment and revocation, with separation of duties.
 - Whether the VDC permits PWA offline protected work or limits it to the Android native app.
 - Maximum offline lease duration and what data classes may be taken offline.
 - Key recovery custodians, dual-control threshold and succession procedure.
 - Provider, data-residency region, costs and any paid service approval.
 
-Until these decisions and tests are complete, device enrolment and protected offline collection remain disabled. No role mapping or production schema change is authorised by this design.
+Until authority mapping, the proof-verification Edge Function, service-only proof completion, key custody/recovery and adversarial tests are complete, device enrolment and protected offline collection remain disabled. No role mapping or production schema change is authorised by this design.
