@@ -230,6 +230,7 @@ jobs:
             docs/sql-drafts/research-question-eligibility-ledger-patch.sql \
             docs/sql-drafts/research-response-storage-classification-guard-patch.sql \
             docs/sql-drafts/research-community-intelligence-rpc-draft.sql \
+            docs/sql-drafts/research-device-bound-encrypted-response-rpc.sql \
             docs/sql-drafts/research-study-management-rpc-draft.sql \
             docs/sql-drafts/research-questionnaire-authoring-rpc-draft.sql \
             docs/sql-drafts/research-community-intelligence-automatic-calculator.sql \
