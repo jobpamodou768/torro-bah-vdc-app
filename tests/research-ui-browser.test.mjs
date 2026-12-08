@@ -18,7 +18,7 @@ const supabaseStub = `
 window.supabase = {
   createClient: () => ({
     auth: {
-      getSession: async () => ({data:{session:null},error:null}),
+      getSession: async () => { window.__authRestoreFinished = true; return {data:{session:null},error:null}; },
       onAuthStateChange: () => ({data:{subscription:{unsubscribe(){}}}}),
       signOut: async () => ({error:null})
     },
@@ -67,6 +67,7 @@ test("Research module renders, checks access and hides management pages from enu
     });
     await page.goto("http://127.0.0.1:4173/index.html",{waitUntil:"domcontentloaded"});
     await page.waitForSelector("#loginScreen");
+    await page.waitForFunction(() => window.__authRestoreFinished === true);
     assert.equal(await page.locator("#researchTab").isHidden(),true);
 
     await page.evaluate(async()=>{
