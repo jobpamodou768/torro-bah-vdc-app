@@ -1,0 +1,53 @@
+# Research device trust implementation record
+
+Prepared 8 December 2026. Working branch:
+`work/research-integration-reconciliation-2026-12-08`.
+
+## Scope delivered in source
+
+The Research device-proof endpoint is implemented as source code at:
+
+- `supabase/functions/research-device-proof/index.ts`
+- `supabase/functions/_shared/device-proof-crypto.mjs`
+
+The endpoint does not activate a device. It verifies possession of the registered ECDSA P-256 signing key and advances a valid registration from `pending_proof` to `pending_approval`. A separate authorised VDC officer must still approve the device through the existing `research_approve_device_enrolment` RPC.
+
+## Proof protocol
+
+1. An authenticated collector requests device enrolment through `research_request_device_enrolment`.
+2. The database creates a pending device registration and a five-minute, single-use challenge bound to the VDC, user, device registration, encryption-key fingerprint and signing-key fingerprint.
+3. The client signs the exact UTF-8 challenge value with its ECDSA P-256 private signing key using SHA-256. The signature is submitted as base64url IEEE-P1363 `r || s` bytes.
+4. The Edge Function validates the caller JWT with Supabase Auth, loads the challenge and device using the server-only service client, and checks user, VDC, device and fingerprint bindings.
+5. It recomputes each public-key fingerprint from canonical JSON containing `crv`, `kty`, `x` and `y`, in that order. The fingerprint is lowercase SHA-256 hex. Private JWK material is rejected.
+6. Web Crypto verifies the ECDSA signature over the exact challenge. Invalid proofs are recorded through the service-only failure RPC; valid proofs are consumed through the service-only completion RPC.
+7. A verified device remains pending until independent VDC approval.
+
+## Security boundaries
+
+- The service-role key is read only from the Edge Function environment and is never returned to clients.
+- The Edge Function authenticates the end-user JWT and binds both the challenge and device registration to that authenticated user.
+- Challenge values, signatures, private keys and respondent plaintext are not logged.
+- Challenge rows have no authenticated direct read policy or grant.
+- The proof completion and failed-proof RPCs are executable only by `service_role`.
+- The database failure recorder locks the challenge row, expires challenges terminally and invalidates after five failed attempts.
+- Device registration, approval, suspension, reactivation and revocation remain separate lifecycle actions.
+- Hardware-backed assurance is not inferred from a browser or client-provided label; device assurance still needs platform-specific attestation and real-device validation.
+
+## Tests now in the working branch
+
+- Node Web Crypto tests cover valid P-256 signatures, altered challenges, private-key rejection, malformed signature length and deterministic public-key fingerprint derivation.
+- Static contract tests check JWT authentication, challenge/device/user binding, key fingerprint recomputation and absence of sensitive logging.
+- Deno type-check of the Edge Function is included in Research CI.
+- Local Supabase Auth/RLS tests verify that authenticated clients cannot read challenge rows, directly write device registrations or call service-only proof RPCs.
+- PostgreSQL tests verify service-role-only failure recording, five-attempt terminal lockout, consumed-challenge replay denial and expiry handling.
+
+## Not yet complete
+
+- This source has not been deployed to Preview or production.
+- No device-enrolment user interface or client-side secure key-generation/storage workflow has been integrated.
+- No Android hardware-backed key attestation has been implemented or certified.
+- The encryption/decryption key lifecycle, recovery, rotation, lost-device response and encrypted offline cache remain separate release gates.
+- Full end-to-end tests must exercise an actual Edge Function request against a disposable Supabase stack, including concurrent replay attempts and real P-256 browser/device keys.
+- VDC permission-to-role mappings remain intentionally absent pending a VDC-approved authority matrix.
+
+This record documents source implementation and test scope; it is not a production security certification.
