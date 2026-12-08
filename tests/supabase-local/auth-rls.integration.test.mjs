@@ -485,6 +485,25 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
   `);
   assert.ok(userBSessionGuard.endsWith("true"), "service-only guard must recognise the active session");
 
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  assert.ok(serviceRoleKey, "disposable local service-role key must be available only to this test process");
+  const directSessionGuard = await fetch(`${apiUrl}/rest/v1/rpc/research_device_auth_session_active`, {
+    method: "POST",
+    headers: {
+      apikey: serviceRoleKey,
+      Authorization: `Bearer ${serviceRoleKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      p_session_id: userBSessionId,
+      p_user_id: userB.id
+    })
+  });
+  const directSessionGuardBody = await directSessionGuard.json();
+  assert.equal(directSessionGuard.status, 200,
+    `service-role PostgREST session guard failed: ${JSON.stringify(directSessionGuardBody)}`);
+  assert.equal(directSessionGuardBody, true);
+
   const ownerMismatch = await invokeDeviceProof(userB, {
     ...payload,
     signature: await signDeviceProofChallenge({
