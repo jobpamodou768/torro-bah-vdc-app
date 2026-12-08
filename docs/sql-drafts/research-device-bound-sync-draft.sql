@@ -114,7 +114,8 @@ create or replace function public.research_issue_device_sync_challenge(
  p_payload_sha256 bytea
 )
 returns table(challenge_id uuid, nonce bytea, expires_at timestamptz,
- device_proof_fingerprint text, assignment_id uuid, questionnaire_version_id uuid)
+ device_proof_fingerprint text, assignment_id uuid, questionnaire_version_id uuid,
+ already_committed boolean, saved_count integer, new_revision integer)
 language plpgsql security definer
 set search_path = ''
 as $function$
@@ -153,8 +154,7 @@ begin
  for update;
  if not found or v_interview.enumerator_user_id<>p_actor_user_id
   or v_interview.assignment_id is null
-  or v_interview.status not in ('draft','returned')
-  or v_interview.revision_number<>p_expected_revision then
+  or v_interview.status not in ('draft','returned') then
   raise exception using errcode='42501',message='ASSIGNED_EDITABLE_INTERVIEW_REQUIRED';
  end if;
 
@@ -171,6 +171,26 @@ begin
   raise exception using errcode='42501',message='ACTIVE_ASSIGNMENT_REQUIRED';
  end if;
 
+ -- Exact retry after a successful commit returns the recorded result without
+ -- creating a new challenge or incrementing the interview revision again.
+ if v_interview.revision_number<>p_expected_revision then
+  return query
+   select null::uuid,null::bytea,null::timestamptz,
+    v_device.proof_signing_fingerprint,v_interview.assignment_id,
+    v_interview.questionnaire_version_id,true,b.saved_count,b.new_revision
+   from public.research_response_batches b
+   where b.interview_id=v_interview.id
+    and b.client_batch_id=p_client_batch_id
+    and b.vdc_id=p_vdc_id
+    and b.created_by=p_actor_user_id
+    and b.expected_revision=p_expected_revision
+    and b.device_registration_id=v_device.id
+    and b.protocol_version='research-device-sync-v1'
+    and b.payload_sha256=p_payload_sha256;
+  if found then return; end if;
+  raise exception using errcode='40001',message='REVISION_CONFLICT';
+ end if;
+
  v_nonce := extensions.gen_random_bytes(32);
  insert into public.research_device_sync_challenges(
   vdc_id,actor_user_id,device_registration_id,device_proof_fingerprint,
@@ -185,7 +205,7 @@ begin
 
  return query select v_challenge_id,v_nonce,v_expires,
   v_device.proof_signing_fingerprint,v_interview.assignment_id,
-  v_interview.questionnaire_version_id;
+  v_interview.questionnaire_version_id,false,null::integer,null::integer;
 end;
 $function$;
 
