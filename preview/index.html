@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/torro-bah-vdc-icon.svg">
   <link rel="stylesheet" href="styles-v60.css">
+  <link rel="stylesheet" href="research-module.css?v=2">
   <title>Torro Bah VDC</title>
 </head>
 <body>
@@ -111,6 +112,12 @@
         </div>
       </details>
       <details class="nav-group">
+        <summary><span class="nav-group-icon">▥</span><span><strong>Community research & statistics</strong><small>Studies, fieldwork and village data</small></span><span class="nav-chevron">⌄</span></summary>
+        <div class="nav-group-links">
+          <button class="tab" data-tab="research" id="researchTab" hidden>Research & Statistics</button>
+        </div>
+      </details>
+      <details class="nav-group">
         <summary><span class="nav-group-icon">G</span><span><strong>Finance & accountability</strong><small>Payments and officer reports</small></span><span class="nav-chevron">⌄</span></summary>
         <div class="nav-group-links">
           <button class="tab" data-tab="finance" id="financeTab" hidden>Finance</button>
@@ -204,6 +211,134 @@
       </div>
 
       <p class="hint">The membership register, applications and officer appointments are now available in Preview. Committee management and other modules remain under development.</p>
+    </section>
+
+    <section id="research" class="panel" aria-labelledby="researchTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">COMMUNITY RESEARCH & STATISTICS</p>
+          <h2 id="researchTitle">Research & Statistics</h2>
+          <p class="muted">Structured village research, ethical fieldwork and evidence-based development planning.</p>
+        </div>
+      </div>
+      <div id="researchModuleStatus" class="research-module-status" role="status" aria-live="polite">
+        Checking Research access and service readiness...
+      </div>
+      <nav class="research-subnav" aria-label="Research module pages">
+        <button type="button" class="active" data-research-page="overview" aria-selected="true">Overview</button>
+        <button type="button" data-research-page="studies" aria-selected="false">Studies & questionnaires</button>
+        <button type="button" data-research-page="fieldwork" aria-selected="false">Fieldwork & consent</button>
+        <button type="button" data-research-page="offline" aria-selected="false">Offline collection</button>
+        <button type="button" data-research-page="devices" aria-selected="false">Devices & recovery</button>
+        <button type="button" data-research-page="reports" aria-selected="false">Statistics & reports</button>
+        <button type="button" data-research-page="privacy" aria-selected="false">Privacy & security</button>
+      </nav>
+
+      <section class="research-page" data-research-panel="overview" aria-labelledby="researchOverviewHeading">
+        <h3 id="researchOverviewHeading">Module overview</h3>
+        <p class="hint">This module is being built as a protected VDC research workspace. Real respondent information must not be entered until the complete interface and release controls are approved.</p>
+        <div class="research-overview-grid">
+          <article class="research-overview-card">
+            <h3>Study design</h3>
+            <p>Separate research studies, questionnaire versions, question groups and adaptive interview paths.</p>
+          </article>
+          <article class="research-overview-card">
+            <h3>Ethical fieldwork</h3>
+            <p>Consent, withdrawal, enumerator assignments and privacy controls before any interview begins.</p>
+          </article>
+          <article class="research-overview-card">
+            <h3>Secure offline work</h3>
+            <p>Encrypted offline batches, registered-device signatures, safe retry and server-side acceptance checks.</p>
+          </article>
+          <article class="research-overview-card">
+            <h3>Village statistics</h3>
+            <p>Reviewed statistics, disclosure safeguards and approved evidence for development planning.</p>
+          </article>
+        </div>
+        <div class="research-progress-list">
+          <div class="research-progress-item"><span class="research-progress-number">1</span><div><strong>Security and sync foundation</strong><small>Cryptography, dual-control key recovery and real HTTP gateway tests have passed in isolated CI.</small></div></div>
+          <div class="research-progress-item"><span class="research-progress-number">2</span><div><strong>Research workflow interface</strong><small>Study management, adaptive questionnaires, consent and fieldwork screens remain in development.</small></div></div>
+          <div class="research-progress-item"><span class="research-progress-number">3</span><div><strong>Statistics and Master Development Record</strong><small>Reporting, disclosure review and approved development-record integration remain to be completed.</small></div></div>
+        </div>
+        <div class="research-locked-note"><strong>Development safeguard:</strong> no respondent-data entry, interview submission or public statistical release is enabled in this Preview.</div>
+      </section>
+
+      <section class="research-page" data-research-panel="studies" hidden aria-labelledby="researchStudiesHeading">
+        <h3 id="researchStudiesHeading">Studies & questionnaires</h3>
+        <p class="hint">The planned workspace will support separate studies, controlled questionnaire versions, question libraries, branching rules and adaptive interview paths.</p>
+        <div class="research-overview-card">
+          <h3>Adaptive questionnaire example</h3>
+          <p><strong>Occupation = Mason</strong> can reveal trade-specialism and construction-work questions. Other occupations follow their own relevant path. The server rechecks eligibility before accepting responses.</p>
+        </div>
+        <div id="researchStudyWorkspace" hidden>
+          <form id="researchStudyForm" class="research-study-form" autocomplete="off">
+            <h3>Create a research project</h3>
+            <p class="hint">Create a project record only. This does not authorise fieldwork or respondent data collection.</p>
+            <label for="researchStudyCode">Project code</label>
+            <input id="researchStudyCode" name="study_code" type="text" required minlength="3" maxlength="40"
+              pattern="[A-Z0-9][A-Z0-9_-]{2,39}" placeholder="TB-RESEARCH-001" autocapitalize="characters">
+            <small class="hint">Use uppercase letters, numbers, hyphens or underscores.</small>
+            <label for="researchStudyTitle">Project title</label>
+            <input id="researchStudyTitle" name="title" type="text" required minlength="3" maxlength="160"
+              placeholder="e.g. Household water access study">
+            <label for="researchStudyPurpose">Purpose and objectives</label>
+            <textarea id="researchStudyPurpose" name="purpose" required minlength="10" maxlength="4000" rows="4"
+              placeholder="Explain what the project intends to understand and why."></textarea>
+            <label for="researchStudyMethodology">Proposed methodology (optional)</label>
+            <textarea id="researchStudyMethodology" name="methodology" maxlength="4000" rows="3"
+              placeholder="Describe the proposed approach, if already known."></textarea>
+            <div class="research-study-date-grid">
+              <div>
+                <label for="researchStudyStartDate">Planned start date (optional)</label>
+                <input id="researchStudyStartDate" name="start_date" type="date">
+              </div>
+              <div>
+                <label for="researchStudyEndDate">Planned end date (optional)</label>
+                <input id="researchStudyEndDate" name="end_date" type="date">
+              </div>
+            </div>
+            <button id="researchCreateStudyButton" type="submit" class="primary">Create project</button>
+          </form>
+          <p id="researchStudiesMessage" class="notice" role="status" aria-live="polite"></p>
+          <div>
+            <h3>Research projects</h3>
+            <div id="researchStudiesList" class="research-study-list" aria-live="polite">
+              <p class="hint">Loading authorised project records...</p>
+            </div>
+          </div>
+        </div>
+        <div id="researchStudiesLockedNote" class="research-locked-note">Project management is unavailable until the Research database and permission-gated project services are installed and verified.</div>
+      </section>
+
+      <section class="research-page" data-research-panel="fieldwork" hidden aria-labelledby="researchFieldworkHeading">
+        <h3 id="researchFieldworkHeading">Fieldwork & consent</h3>
+        <p class="hint">The planned workflow will verify an approved enumerator assignment, explain the study, record informed consent and apply question-level eligibility before accepting answers.</p>
+        <div class="research-locked-note">Interview and respondent-data entry are disabled. Consent, withdrawal and adaptive interview screens still require implementation and review.</div>
+      </section>
+
+      <section class="research-page" data-research-panel="offline" hidden aria-labelledby="researchOfflineHeading">
+        <h3 id="researchOfflineHeading">Offline collection</h3>
+        <p class="hint">The encrypted offline queue and signed synchronisation client have passed synthetic tests against the local HTTP Edge Function.</p>
+        <div class="research-locked-note">The fieldwork interface, queue count, retry controls, conflict resolution and user-visible sync receipts are not connected yet.</div>
+      </section>
+
+      <section class="research-page" data-research-panel="devices" hidden aria-labelledby="researchDevicesHeading">
+        <h3 id="researchDevicesHeading">Devices & recovery</h3>
+        <p class="hint">The security foundation supports device-bound signing keys, wrapped study keys, revocation safeguards and two-person recovery approval.</p>
+        <div class="research-locked-note">Device enrolment, officer approval, one-time recovery-code backup, recovery request/approval screens and replacement-device restore drills remain to be implemented.</div>
+      </section>
+
+      <section class="research-page" data-research-panel="reports" hidden aria-labelledby="researchReportsHeading">
+        <h3 id="researchReportsHeading">Statistics & reports</h3>
+        <p class="hint">The reporting workflow will calculate approved village statistics, apply small-group suppression and disclosure controls, and retain publication review history.</p>
+        <div class="research-locked-note">No research statistics or reports are available in this Preview. Public release and Master Development Record integration remain disabled.</div>
+      </section>
+
+      <section class="research-page" data-research-panel="privacy" hidden aria-labelledby="researchPrivacyHeading">
+        <h3 id="researchPrivacyHeading">Privacy & security</h3>
+        <p class="hint">Research records must be collected only for a defined purpose, with appropriate consent, restricted access, retention limits and safe reporting.</p>
+        <div class="research-locked-note">The security foundation has passed isolated synthetic tests. Privacy notices, retention/deletion, anonymisation, independent ethical review and production approval are still required.</div>
+      </section>
     </section>
 
     <section id="membership" class="panel">
@@ -1032,6 +1167,7 @@ window.addEventListener("unhandledrejection", function(event) {
 <script src="qr-canvas-adapter.js"></script>
 <script defer src="app-v80.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
+<script defer src="research-module.js?v=2"></script>
 
 
   <dialog id="officerAppointmentReviewDialog" aria-labelledby="officerAppointmentReviewTitle">
