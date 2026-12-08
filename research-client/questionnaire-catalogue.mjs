@@ -224,3 +224,21 @@ export function validateResearchQuestionnaireCatalogue(catalogue = RESEARCH_QUES
   }
   return errors;
 }
+
+
+export function getQuestionsForAnswers(questionnaireCode, answers = {}) {
+  const form = RESEARCH_QUESTIONNAIRE_CATALOGUE.find(item => item.code === questionnaireCode);
+  if (!form) throw new RangeError("UNKNOWN_RESEARCH_QUESTIONNAIRE");
+  const visible = [...form.questions];
+  for (const branch of form.adaptiveBranches ?? []) {
+    if (answers[branch.when.question] === branch.when.value) {
+      const branchQuestions = ADAPTIVE_OCCUPATION_QUESTIONS[branch.when.value] ?? [];
+      const byCode = new Map(branchQuestions.map(item => [item.code, item]));
+      for (const code of branch.show) {
+        const item = byCode.get(code);
+        if (item) visible.push(item);
+      }
+    }
+  }
+  return visible;
+}
