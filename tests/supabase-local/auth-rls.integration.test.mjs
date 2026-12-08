@@ -1445,6 +1445,41 @@ test("VDC B manager cannot withdraw consent for a VDC A respondent by substituti
     where respondent_key='${respondentKey}'::uuid and vdc_id='${vdcA}'::uuid
   `);
   assert.equal(after, before, "Denied foreign consent withdrawal must leave consent, ciphertext and audit history unchanged");
+
+  const foreignSchedule = await rest("rpc/research_schedule_respondent_retention", {
+    token: userB.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_review_at: new Date().toISOString().slice(0, 10) }
+  });
+  assert.equal(foreignSchedule.ok, false, "VDC B manager must not schedule retention for a VDC A respondent");
+
+  const foreignAnonymise = await rest("rpc/research_anonymise_expired_respondent", {
+    token: userB.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_reason: "Synthetic foreign-tenant anonymisation attempt" }
+  });
+  assert.equal(foreignAnonymise.ok, false, "VDC B manager must not anonymise a VDC A respondent");
+
+  const authorisedSchedule = await rest("rpc/research_schedule_respondent_retention", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_review_at: new Date().toISOString().slice(0, 10) }
+  });
+  assert.equal(authorisedSchedule.ok, true, "VDC A manager should be able to schedule an explicit retention review");
+  const anonymised = await rest("rpc/research_anonymise_expired_respondent", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_reason: "Synthetic retention lifecycle verification" }
+  });
+  assert.equal(anonymised.ok, true, "VDC A manager should be able to anonymise after the scheduled review date");
+  const finalState = querySql(`
+    select (identity_ciphertext is null)::text || ':' || (consent_recorded=false)::text || ':' ||
+      (anonymised_at is not null)::text || ':' ||
+      (nullif(anonymisation_reason,'') is not null)::text
+    from public.research_respondents_private
+    where vdc_id='${vdcA}'::uuid and id=(
+      select id from public.research_respondents_private
+      where vdc_id='${vdcA}'::uuid and anonymised_at is not null
+      order by anonymised_at desc limit 1
+    )
+  `);
+  assert.equal(finalState, "true:true:true:true", "Anonymisation must erase identity ciphertext and record the audited outcome");
 });
 
 test("event ledger writes remain RPC-only for authenticated API callers", async () => {
