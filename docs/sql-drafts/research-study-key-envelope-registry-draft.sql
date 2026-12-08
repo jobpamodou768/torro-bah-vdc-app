@@ -93,6 +93,7 @@ declare
  v_item jsonb;
  v_device public.research_device_registrations%rowtype;
  v_count integer := 0;
+ v_latest_version integer;
 begin
  if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='STUDY_KEY_MANAGEMENT_NOT_AUTHORISED';
@@ -106,6 +107,17 @@ begin
  where s.id=p_study_id and s.vdc_id=p_vdc_id and s.status in ('draft','active','paused')
  for update;
  if not found then raise exception using errcode='P0002',message='STUDY_NOT_FOUND_OR_NOT_CONFIGURABLE'; end if;
+ select coalesce(max(k.key_version),0) into v_latest_version
+ from public.research_study_key_versions k
+ where k.vdc_id=p_vdc_id and k.study_id=p_study_id;
+ if p_key_version<>v_latest_version+1 then
+  raise exception using errcode='22023',message='STUDY_KEY_VERSION_MUST_INCREMENT_BY_ONE';
+ end if;
+ -- Rotation retires the previous server-distributable version. Previously
+ -- cached keys remain usable offline; this is not remote cryptographic erasure.
+ update public.research_study_key_versions
+ set status='retired',retired_at=now()
+ where vdc_id=p_vdc_id and study_id=p_study_id and status='active';
 
  insert into public.research_study_key_versions(
   vdc_id,study_id,key_version,created_by
