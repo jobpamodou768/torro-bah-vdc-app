@@ -61,7 +61,7 @@ export async function createResearchDeviceSyncResponses(responses, dataKey, cont
       ));
       continue;
     }
-    if (!Object.hasOwn(response,"value")) {
+    if (!Object.hasOwn(response,"value") || response.value === undefined) {
       throw new TypeError("ANSWERED_RESEARCH_RESPONSE_VALUE_REQUIRED");
     }
     if (response.storageClassification === "aggregate_safe") {
