@@ -216,15 +216,12 @@ test("sensitive reads require a purpose and append an access event", () => {
   assert.match(body, /view_restricted_research/);
 });
 
-test("aggregate snapshot RPC accepts supplied cells and does not calculate them from raw responses", () => {
+test("aggregate snapshot insertion and editing helpers are not callable by authenticated clients", () => {
   const sql = compact(rpc);
-  const start = sql.indexOf("create or replace function public.research_create_aggregate_snapshot");
-  assert.notEqual(start, -1);
-  const end = sql.indexOf("$function$;", start);
-  assert.notEqual(end, -1);
-  const body = sql.slice(start, end);
-  assert.match(body, /p_aggregate_data jsonb/);
-  assert.doesNotMatch(body, /from public\.research_responses/);
+  assert.match(sql, /revoke execute on function public\.research_create_aggregate_snapshot\(uuid,uuid,uuid,text,date,date,text,integer,jsonb\) from public, anon, authenticated/);
+  assert.match(sql, /revoke execute on function public\.research_update_aggregate_snapshot\(uuid,text,integer,jsonb\) from public, anon, authenticated/);
+  assert.doesNotMatch(sql, /grant execute on function public\.research_create_aggregate_snapshot[^;]*to authenticated/);
+  assert.doesNotMatch(sql, /grant execute on function public\.research_update_aggregate_snapshot[^;]*to authenticated/);
 });
 
 test("question eligibility ledger is tenant-scoped, RLS-protected and excludes sensitive answers", () => {
