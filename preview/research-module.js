@@ -74,6 +74,42 @@
     }
   }
 
+  async function rejectStudy(studyId, button) {
+    if (!activeResearchClient || !activeResearchVdcId
+      || !activeResearchPermissions.has("approve_research_projects")) return;
+    const reason = window.prompt("Enter the written reason for rejecting this research project (at least 5 characters):");
+    if (reason === null) return;
+    if (reason.trim().length < 5 || reason.trim().length > 2000) {
+      studiesMessage("A written rejection reason of 5–2,000 characters is required.", "warning");
+      return;
+    }
+    if (!window.confirm("Submit this rejection? The reason will be retained in the immutable project history.")) return;
+    button.disabled = true;
+    studiesMessage("Submitting project rejection...");
+    try {
+      const { error } = await activeResearchClient.rpc("research_reject_study", {
+        p_vdc_id: activeResearchVdcId,
+        p_study_id: studyId,
+        p_reason: reason.trim()
+      });
+      if (error) {
+        studiesMessage(
+          error.message?.includes("SELF_DECISION")
+            ? "The project creator cannot decide their own submission."
+            : "Rejection was not recorded. Check your authority, reason and project status.",
+          "error"
+        );
+        return;
+      }
+      await loadStudies();
+      studiesMessage("Project rejection and written reason recorded successfully.", "success");
+    } catch {
+      studiesMessage("A connection error prevented rejection. Refresh the project list before retrying.", "error");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   function renderStudies(studies) {
     const list = document.getElementById("researchStudiesList");
     if (!list) return;
@@ -112,6 +148,12 @@
         approve.textContent = "Review and approve";
         approve.addEventListener("click", () => approveStudy(study.id, approve));
         card.append(approve);
+        const reject = document.createElement("button");
+        reject.type = "button";
+        reject.className = "danger";
+        reject.textContent = "Reject with written reason";
+        reject.addEventListener("click", () => rejectStudy(study.id, reject));
+        card.append(reject);
       }
       list.append(card);
     }
