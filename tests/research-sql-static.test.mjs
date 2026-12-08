@@ -6,6 +6,7 @@ const schemaPath = new URL("../docs/sql-drafts/research-community-intelligence-s
 const rpcPath = new URL("../docs/sql-drafts/research-community-intelligence-rpc-draft.sql", import.meta.url);
 const eligibilityPath = new URL("../docs/sql-drafts/research-question-eligibility-ledger-patch.sql", import.meta.url);
 const storageGuardPath = new URL("../docs/sql-drafts/research-response-storage-classification-guard-patch.sql", import.meta.url);
+const deviceBindingPatchPath = new URL("../docs/sql-drafts/research-session-device-binding-patch.sql", import.meta.url);
 const calculatorPath = new URL("../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql", import.meta.url);
 const studyManagementPath = new URL("../docs/sql-drafts/research-study-management-rpc-draft.sql", import.meta.url);
 const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-review-rpc-draft.sql", import.meta.url);
@@ -15,6 +16,7 @@ const schema = await readFile(schemaPath, "utf8");
 const rpc = await readFile(rpcPath, "utf8");
 const eligibility = await readFile(eligibilityPath, "utf8");
 const storageGuard = await readFile(storageGuardPath, "utf8");
+const deviceBindingPatch = await readFile(deviceBindingPatchPath, "utf8");
 const calculator = await readFile(calculatorPath, "utf8");
 const studyManagement = await readFile(studyManagementPath, "utf8");
 const statisticsReview = await readFile(statisticsReviewPath, "utf8");
@@ -165,6 +167,35 @@ test("device proof verifier requires an active Supabase Auth session", () => {
   assert.match(sql, /auth\.jwt\(\)->>'role'.*service_role/);
   assert.match(sql, /revoke execute on function public\.research_device_auth_session_active\(uuid,uuid\) from public,anon,authenticated/);
   assert.match(sql, /grant execute on function public\.research_device_auth_session_active\(uuid,uuid\) to service_role/);
+});
+
+test("all protected Research access paths require a live session and approved device binding", () => {
+  const patch = compact(deviceBindingPatch);
+  const protectedRpcFiles = [
+    rpc, studyManagement, statisticsReview, calculator,
+    // The external-statistics RPCs and compatibility patch are checked separately
+    // by CI SQL execution and the repository-level audit.
+  ].map(compact).join(" ");
+  assert.match(patch, /alter table public\.research_device_enrolment_challenges alter column session_id set not null/);
+  assert.match(patch, /create table public\.research_device_session_bindings/);
+  assert.match(patch, /unique \(session_id,vdc_id\)/);
+  assert.match(patch, /create or replace function public\.research_active_device_session/);
+  assert.match(patch, /from auth\.sessions s on s\.id=b\.session_id and s\.user_id=b\.user_id/);
+  assert.match(patch, /d\.status='active'/);
+  assert.match(patch, /m\.status='approved'/);
+  assert.match(patch, /create or replace function public\.research_has_vdc_permission/);
+  assert.match(patch, /and public\.has_vdc_permission\(p_permission_code,p_vdc_id\)/);
+  assert.match(patch, /alter policy .*research_active_device_session\(vdc_id\)/);
+  assert.match(rpc, /research_device_session_bindings\(vdc_id,user_id,device_registration_id,session_id\)/);
+  assert.match(rpc, /user_id,session_id,challenge_value/);
+  assert.equal((rpc.match(/public\.has_vdc_permission\(/g) || []).length, 1,
+    "only initial enrolment may use the unbound bootstrap permission check");
+  assert.ok((rpc.match(/public\.research_has_vdc_permission\(/g) || []).length >= 40,
+    "protected Research RPCs must use the session/device-aware permission wrapper");
+  for (const source of [studyManagement, statisticsReview, calculator]) {
+    assert.doesNotMatch(source, /public\.has_vdc_permission\(/,
+      "Research workflow RPCs must not bypass the device-aware permission wrapper");
+  }
 });
 
 test("question storage classification defaults to protected and guards plaintext/ciphertext writes", () => {
