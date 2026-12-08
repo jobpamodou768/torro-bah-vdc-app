@@ -32,15 +32,15 @@ begin
   if v_count <> 38 then raise exception 'Expected 38 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 73 then raise exception 'Expected 68 research functions including encrypted-response RPC and aggregate/statistics helpers, found %', v_count; end if;
+  if v_count <> 75 then raise exception 'Expected 68 research functions including encrypted-response RPC and aggregate/statistics helpers, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 73 then raise exception 'Expected empty search_path on all 73 research functions, found %', v_count; end if;
+  if v_count <> 75 then raise exception 'Expected empty search_path on all 75 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 66 then raise exception 'Expected 66 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 68 then raise exception 'Expected 68 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind='r'
@@ -1905,6 +1905,20 @@ begin
  perform public.research_approve_device_enrolment(v_device,'Synthetic independent approval');
  select status into v_status from public.research_device_registrations where id=v_device;
  if v_status<>'active' then raise exception 'Independent approval did not activate device'; end if;
+ perform public.research_suspend_device_registration(v_device,'Synthetic security review');
+ select status into v_status from public.research_device_registrations where id=v_device;
+ if v_status<>'suspended' then raise exception 'Device suspension did not take effect'; end if;
+ update public.user_accounts set account_status='suspended' where id=v_owner;
+ begin
+  perform public.research_reactivate_device_registration(v_device,'Synthetic invalid reactivation');
+  raise exception 'Suspended device was reactivated after owner membership suspension';
+ exception when insufficient_privilege then
+  if sqlerrm<>'DEVICE_OWNER_MEMBERSHIP_NOT_ACTIVE' then raise; end if;
+ end;
+ update public.user_accounts set account_status='active' where id=v_owner;
+ perform public.research_reactivate_device_registration(v_device,'Synthetic membership restored');
+ select status into v_status from public.research_device_registrations where id=v_device;
+ if v_status<>'active' then raise exception 'Device did not reactivate after membership restoration'; end if;
  perform public.research_revoke_device_registration(v_device,'Synthetic lost-device exercise');
  select status into v_status from public.research_device_registrations where id=v_device;
  if v_status<>'revoked' then raise exception 'Device revocation was not terminal'; end if;
