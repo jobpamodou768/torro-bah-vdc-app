@@ -49,6 +49,16 @@ grant execute on function public.is_approved_vdc_member(uuid)
 revoke all on function public.has_vdc_role(text, uuid)
   from public, anon, authenticated, service_role;
 
+-- Internal-only helpers: no direct app RPC call or RLS policy reference was
+-- found for these signatures. Their remaining callsites are SECURITY DEFINER
+-- functions owned by postgres (or none), so API-role EXECUTE is unnecessary.
+revoke all on function public.can_use_financial_delegation(uuid, uuid, uuid, uuid)
+  from public, anon, authenticated, service_role;
+revoke all on function public.can_use_financial_transaction_delegation(uuid, uuid, uuid, uuid, text)
+  from public, anon, authenticated, service_role;
+revoke all on function public.has_active_vdc_role(text)
+  from public, anon, authenticated, service_role;
+
 -- Authenticated officer-report RPCs used by the active preview client.
 revoke all on function public.submit_vdc_officer_report(uuid)
   from public, anon;
