@@ -190,7 +190,13 @@ jobs:
             echo "SUPABASE_DB_URL=$DB_URL"
           } >> "$GITHUB_ENV"
       - name: Serve the device proof Edge Function in the local stack
+        working-directory: tests/supabase-local
         run: |
+          mkdir -p supabase/functions/_shared
+          cp ../../supabase/functions/research-device-proof/index.ts supabase/functions/research-device-proof-index.tmp
+          mkdir -p supabase/functions/research-device-proof
+          mv supabase/functions/research-device-proof-index.tmp supabase/functions/research-device-proof/index.ts
+          cp ../../supabase/functions/_shared/research-device-proof.ts supabase/functions/_shared/research-device-proof.ts
           supabase functions serve research-device-proof --no-verify-jwt > /tmp/research-device-proof-edge.log 2>&1 &
           echo $! > /tmp/research-device-proof-edge.pid
           for attempt in {1..45}; do
