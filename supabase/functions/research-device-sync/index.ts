@@ -1,7 +1,8 @@
 // DESIGN DRAFT — NOT DEPLOYED.
 // Trusted gateway for device-bound Research batch sync.
 // Required environment variables:
-// SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEARCH_SYNC_ENVIRONMENT
+// SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEARCH_SYNC_ENVIRONMENT,
+// RESEARCH_SYNC_ALLOWED_ORIGIN (one exact trusted PWA origin)
 // The Edge Function is the only component permitted to hold the service key.
 // Never expose the service key to the PWA or Android client.
 
