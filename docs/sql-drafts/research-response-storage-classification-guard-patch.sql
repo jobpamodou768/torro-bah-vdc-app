@@ -76,7 +76,10 @@ begin
   raise exception using errcode='23503',message='RESPONSE_QUESTION_NOT_FOUND';
  end if;
 
- if v_classification<>'aggregate_safe' then
+ -- A status-only row for a non-answered protected/sensitive question
+ -- contains no respondent answer. Actual answers remain ciphertext-only.
+ if v_classification<>'aggregate_safe'
+   and not (new.answer_status<>'answered' and new.answer_value is null) then
   raise exception using errcode='23514',message='PLAINTEXT_RESPONSE_STORAGE_FORBIDDEN';
  end if;
 
