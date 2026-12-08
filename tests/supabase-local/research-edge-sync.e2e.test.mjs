@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID, webcrypto } from "node:crypto";
+import "fake-indexeddb/auto";
+import { generateResearchDeviceKeyMaterial } from "../../research-client/device-keys.mjs";
+import { enqueueResearchInterviewResponses, syncResearchOfflineBatch } from "../../research-client/sync-client.mjs";
 
 const api = process.env.SUPABASE_URL;
 const anon = process.env.SUPABASE_ANON_KEY;
@@ -21,10 +24,6 @@ const psql = sql => execFileSync("psql",[db,"-X","-v","ON_ERROR_STOP=1","-At","-
 const headers = token => ({apikey:anon,Authorization:`Bearer ${token}`,Origin:origin,"Content-Type":"application/json"});
 const post = (body,token,originValue=origin) => fetch(endpoint,{method:"POST",headers:{...headers(token),Origin:originValue},body:JSON.stringify(body)});
 const hex = b => Buffer.from(b).toString("hex");
-async function fp(jwk){
- const canonical=JSON.stringify(Object.fromEntries(Object.entries(jwk).sort(([a],[b])=>a.localeCompare(b))));
- return hex(await webcrypto.subtle.digest("SHA-256",Buffer.from(canonical)));
-}
 async function createAuthUser(){
  const email=`research-edge-${randomUUID()}@example.test`;
  const r=await fetch(`${api}/auth/v1/signup`,{method:"POST",headers:{apikey:anon,"Content-Type":"application/json"},body:JSON.stringify({email,password,data:{test_fixture:true,purpose:"research_edge_gateway_e2e"}})});
@@ -35,11 +34,10 @@ async function createAuthUser(){
 }
 async function seed(user){
  const member=randomUUID(),assignment=randomUUID(),interview=randomUUID(),device=randomUUID(),submission=randomUUID();
- const sign=await webcrypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
- const wrap=await webcrypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveBits"]);
- const signJwk=await webcrypto.subtle.exportKey("jwk",sign.publicKey);
- const wrapJwk=await webcrypto.subtle.exportKey("jwk",wrap.publicKey);
- const signFp=await fp(signJwk),wrapFp=await fp(wrapJwk);
+ const keys=await generateResearchDeviceKeyMaterial();
+ const signJwk=keys.signingPublicKeyJwk;
+ const wrapJwk=keys.encryptionPublicKeyJwk;
+ const signFp=keys.signingKeyFingerprint,wrapFp=keys.encryptionKeyFingerprint;
  psql(`
   insert into public.members(id,full_name,status,user_id,vdc_id) values (${q(member)},'Synthetic Edge Enumerator','approved',${q(user.id)},${q(vdc)});
   insert into public.user_accounts(id,member_id,account_status) values (${q(user.id)},${q(member)},'active');
@@ -68,7 +66,7 @@ async function seed(user){
    now(),${q(user.id)},now(),'Synthetic local Edge gateway test approval'
   );
  `);
- return {interview,device,signingPrivateKey:sign.privateKey};
+ return {interview,device,signingPrivateKey:keys.signingPrivateKey};
 }
 async function sign(privateKey,messageBase64){
  const sig=await webcrypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},privateKey,Buffer.from(messageBase64,"base64"));
@@ -168,4 +166,26 @@ test("HTTP Edge gateway verifies Auth, device signature, atomic sync and replay 
   (select answer_value::text from public.research_responses where interview_id=${q(fixture.interview)} and question_id=${q(question)})
   from public.research_interviews where id=${q(fixture.interview)}`);
  assert.equal(state,"3:1:false","Only the two valid signed batches may commit; replay, bad signature and payload tampering must not write");
+
+ const dataKey=await webcrypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+ const queueContext={
+  vdcId:vdc,studyId:study,interviewId:fixture.interview,
+  deviceRegistrationId:fixture.device,clientBatchId:randomUUID(),
+  keyVersion:1,expectedRevision:3,schemaVersion:1
+ };
+ const queueId=await enqueueResearchInterviewResponses({
+  responses:[{questionId:question,answerStatus:"answered",storageClassification:"aggregate_safe",value:true}],
+  dataKey,context:queueContext
+ });
+ const clientSync=await syncResearchOfflineBatch({
+  queueId,dataKey,signingPrivateKey:fixture.signingPrivateKey,
+  accessToken:user.token,anonKey:anon,supabaseUrl:api,origin,
+  fetchImpl:fetch
+ });
+ assert.deepEqual(clientSync,{status:"accepted",saved_count:1,new_revision:4});
+ const finalState=psql(`select revision_number||':'||
+  (select count(*) from public.research_responses where interview_id=${q(fixture.interview)} and question_id=${q(question)})||':'||
+  (select answer_value::text from public.research_responses where interview_id=${q(fixture.interview)} and question_id=${q(question)})
+  from public.research_interviews where id=${q(fixture.interview)}`);
+ assert.equal(finalState,"4:1:true","The encrypted offline queue must sync through the signed HTTP gateway and commit once");
 });
