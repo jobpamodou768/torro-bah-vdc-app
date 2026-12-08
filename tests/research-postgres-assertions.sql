@@ -493,6 +493,19 @@ begin
     '70000000-0000-4000-8000-000000000007',true,'verbal'
   );
 
+  begin
+    perform * from public.research_save_response_batch(
+      v_interview_id,1,'81000000-0000-4000-8000-000000000081',
+      jsonb_build_array(jsonb_build_object(
+        'question_id','60000000-0000-4000-8000-000000000006',
+        'answer_status','answered','answer_value','plaintext must be rejected'
+      ))
+    );
+    raise exception 'Protected free-text answer was accepted into plaintext response storage';
+  exception when insufficient_privilege then
+    null;
+  end;
+
   select b.saved_count,b.new_revision into v_saved,v_revision
   from public.research_save_response_batch(
     v_interview_id,1,'80000000-0000-4000-8000-000000000008',
