@@ -85,6 +85,13 @@ test("device sync ledger enforces device and protocol binding", () => {
   assert.match(sql, /research_response_batches_device_protocol_check[\s\S]*?protocol_version='research-device-sync-v1'/);
 });
 
+test("device sync successes and idempotent retries enter the append-only audit ledger", () => {
+  assert.match(sql, /sync_challenge_issued/);
+  assert.match(sql, /sync_batch_accepted/);
+  assert.match(sql, /sync_batch_retry/);
+  assert.match(sql, /insert into public\.research_device_events/);
+});
+
 test("exact committed retry returns the original result without a second write", () => {
   assert.match(sql, /if v_interview\.revision_number<>p_expected_revision then[\s\S]*?true,b\.saved_count[\s\S]*?b\.payload_sha256=p_payload_sha256/);
   assert.match(sql, /b\.device_registration_id=v_device\.id/);
