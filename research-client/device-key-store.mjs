@@ -34,6 +34,7 @@ function validateKeyMaterial(keyMaterial) {
     || encryptionKey.algorithm?.namedCurve !== "P-256"
     || encryptionKey.extractable !== false
     || !encryptionKey.usages.includes("deriveKey")
+    || !encryptionKey.usages.includes("deriveBits")
     || !signingKey || signingKey.type !== "private"
     || signingKey.algorithm?.name !== "ECDSA"
     || signingKey.algorithm?.namedCurve !== "P-256"
