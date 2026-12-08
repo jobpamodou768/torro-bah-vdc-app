@@ -68,15 +68,25 @@ test("Research module renders, checks access and hides management pages from enu
     await page.goto("http://127.0.0.1:4173/index.html",{waitUntil:"domcontentloaded"});
     await page.waitForSelector("#loginScreen");
     await page.waitForFunction(() => window.__authRestoreFinished === true);
+    await page.waitForTimeout(50);
     assert.equal(await page.locator("#researchTab").isHidden(),true);
 
-    await page.evaluate(async()=>{
+    const readiness = await page.evaluate(async()=>{
       currentUser={id:"synthetic-secretary"};
       currentVdcId="synthetic-vdc";
       currentRoleCodes=new Set(["secretary_general"]);
       await window.initializeResearchModule();
+      return {
+        user:currentUser?.id,
+        vdc:currentVdcId,
+        roles:Array.from(currentRoleCodes),
+        client:typeof supabaseClient,
+        initializer:typeof window.initializeResearchModule,
+        tabHidden:document.getElementById("researchTab").hidden,
+        groupHidden:document.getElementById("researchTab").closest(".nav-group").hidden
+      };
     });
-    assert.equal(await page.locator("#researchTab").isHidden(),false);
+    assert.equal(readiness.tabHidden,false,JSON.stringify(readiness));
     assert.match(await page.locator("#researchModuleStatus").innerText(),/not installed|not accessible/i);
     await page.locator("#researchTab").evaluate(el=>{el.closest("details").open=true;});
     await page.locator("#researchTab").click();
