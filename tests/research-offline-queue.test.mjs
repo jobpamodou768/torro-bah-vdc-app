@@ -74,7 +74,7 @@ test("offline batch envelope encrypts the complete payload and binds all sync co
 test("offline batch decryption rejects tampering and any context substitution", async () => {
   const key = await makeKey();
   const envelope = await encryptResearchOfflineBatch(payload, key, context);
-  const tampered = { ...envelope, ciphertext: envelope.ciphertext.slice(0, -1) + (envelope.ciphertext.endsWith("A") ? "B" : "A") };
+  const tampered = { ...envelope, ciphertext: (envelope.ciphertext[0] === "A" ? "B" : "A") + envelope.ciphertext.slice(1) };
   await assert.rejects(decryptResearchOfflineBatch(tampered, key, context));
   await assert.rejects(decryptResearchOfflineBatch(envelope, key, {
     ...context,
