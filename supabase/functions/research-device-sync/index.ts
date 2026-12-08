@@ -8,10 +8,14 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import { canonicalizeJcs } from "../_shared/research-jcs.mjs";
+import {
+  buildDeviceSyncSigningMessage,
+  RESEARCH_DEVICE_SYNC_PROTOCOL,
+} from "../_shared/research-device-sync-message.mjs";
 
 const encoder = new TextEncoder();
 const MAX_PAYLOAD_BYTES = 2 * 1024 * 1024;
-const PROTOCOL = "torro-bah-research-device-sync-v1";
+const PROTOCOL = RESEARCH_DEVICE_SYNC_PROTOCOL;
 
 const allowedOrigin = Deno.env.get("RESEARCH_SYNC_ALLOWED_ORIGIN") ?? "";
 const corsHeaders = {
@@ -157,24 +161,7 @@ function challengeSigningMessage(input: {
   payloadSha256: string;
   nonceBase64: string;
 }) {
-  // RFC 8785 canonical JSON, domain-separated. The client must construct the
-  // exact same object and use the same protocol/environment constants.
-  return encoder.encode(canonicalizeJcs({
-    domain: PROTOCOL,
-    environment: input.environment,
-    challenge_id: input.challengeId,
-    actor_user_id: input.actorUserId,
-    vdc_id: input.vdcId,
-    device_registration_id: input.deviceId,
-    device_proof_fingerprint: input.deviceFingerprint,
-    interview_id: input.interviewId,
-    assignment_id: input.assignmentId,
-    questionnaire_version_id: input.questionnaireVersionId,
-    expected_revision: input.expectedRevision,
-    client_batch_id: input.clientBatchId,
-    payload_sha256: input.payloadSha256,
-    nonce_base64: input.nonceBase64,
-  })!);
+  return buildDeviceSyncSigningMessage(input);
 }
 
 async function handleChallenge(body: Record<string, unknown>, actor: string,
