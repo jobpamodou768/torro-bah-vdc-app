@@ -13,7 +13,6 @@ const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-rev
 const publicationGatePath = new URL("../docs/sql-drafts/research-disclosure-publication-gate.sql", import.meta.url);
 const deviceBoundResponsePath = new URL("../docs/sql-drafts/research-device-bound-encrypted-response-rpc.sql", import.meta.url);
 const studyKeyEnvelopePath = new URL("../docs/sql-drafts/research-study-key-envelope-lifecycle.sql", import.meta.url);
-const studyManagementPath = new URL("../docs/sql-drafts/research-study-management-rpc-draft.sql", import.meta.url);
 const researchUiPath = new URL("../preview/research-module.js", import.meta.url);
 const researchIndexPath = new URL("../preview/index.html", import.meta.url);
 const researchAppPath = new URL("../preview/app-v81.js", import.meta.url);
