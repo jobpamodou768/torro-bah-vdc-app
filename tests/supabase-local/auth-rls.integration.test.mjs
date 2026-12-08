@@ -1486,6 +1486,41 @@ test("external statistics lifecycle enforces manager, reviewer and approver sepa
 
 
 
+
+test("authenticated clients cannot read device challenges, write device records or invoke service-only proof helpers", async () => {
+  const challengeRead = await rest("research_device_enrolment_challenges?select=id", { token: userA.token });
+  assert.ok(challengeRead.status === 401 || challengeRead.status === 403,
+    "Challenge records must not be directly readable by authenticated clients");
+
+  const deviceInsert = await rest("research_device_registrations", {
+    token: userA.token, method: "POST",
+    body: {
+      vdc_id: vdcA, user_id: userA.id, device_label: "Synthetic unauthorised device",
+      platform: "pwa", key_algorithm: "ECDH-P256", public_key_jwk: {},
+      public_key_fingerprint: "a".repeat(64), proof_algorithm: "ECDSA-P256-SHA256",
+      proof_signing_public_key_jwk: {}, proof_signing_fingerprint: "b".repeat(64)
+    }
+  });
+  assert.ok(deviceInsert.status === 401 || deviceInsert.status === 403,
+    "Device registration must be created only through the controlled enrolment RPC");
+
+  for (const [rpc, body] of [
+    ["research_complete_device_proof", {
+      p_challenge_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      p_device_registration_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+    }],
+    ["research_fail_device_proof", {
+      p_challenge_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      p_device_registration_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+    }]
+  ]) {
+    const denied = await rest("rpc/" + rpc, {
+      token: userA.token, method: "POST", body
+    });
+    assert.equal(denied.ok, false, rpc + " must remain service-role-only");
+  }
+});
+
 test("reviewer from VDC A cannot transition a VDC B finding or append its audit history", async () => {
   const findingId = "c4c4c4c4-c4c4-44c4-84c4-c4c4c4c4c4c4";
   const before = querySql(`
