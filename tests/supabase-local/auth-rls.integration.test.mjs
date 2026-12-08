@@ -482,7 +482,7 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
     select public.research_device_auth_session_active(
       '${userBSessionId}'::uuid,'${userB.id}'::uuid
     )::text
-  `).split(/\\r?\\n/).at(-1);
+  `).split(/\r?\n/).at(-1);
   assert.equal(userBSessionGuard, "true", "service-only guard must recognise the active session");
 
   const ownerMismatch = await invokeDeviceProof(userB, {
