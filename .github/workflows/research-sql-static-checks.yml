@@ -23,6 +23,7 @@ on:
       - "tests/research-postgres-*.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
       - "tests/supabase-local/**"
+      - "supabase/functions/**"
       - ".github/workflows/research-sql-static-checks.yml"
   workflow_dispatch:
 
