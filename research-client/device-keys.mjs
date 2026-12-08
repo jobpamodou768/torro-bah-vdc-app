@@ -11,7 +11,7 @@ function toBase64Url(bytes) {
 export async function generateResearchDeviceKeyMaterial() {
   const [encryptionPair, signingPair] = await Promise.all([
     crypto.subtle.generateKey(
-      { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]
+      { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey", "deriveBits"]
     ),
     crypto.subtle.generateKey(
       { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]
