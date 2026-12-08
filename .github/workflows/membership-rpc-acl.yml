@@ -40,6 +40,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f tests/membership-acl-fixture.sql
       - name: Apply membership RPC ACL migration to disposable PostgreSQL
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612080001_harden_security_definer_rpc_execute_privileges.sql
+      - name: Revoke anonymous VDC governance table privileges
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612080002_revoke_anon_vdc_governance_table_privileges.sql
       - name: Verify vacancy SECURITY DEFINER RPCs pin an empty search path
         shell: bash
         run: |
