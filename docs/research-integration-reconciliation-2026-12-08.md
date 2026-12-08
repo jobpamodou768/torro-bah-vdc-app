@@ -70,6 +70,24 @@ The existing main-branch permission helper `get_my_vdc_permissions(target_vdc_id
 
 The current research SQL assertion file contains synthetic fixtures and test-specific permission setup. Before execution, inspect every test helper and confirm no test-only bypass or custom-GUC override can be enabled in a real application session. A passing static assertion suite alone is not production authorisation evidence.
 
+
+## Live Preview database baseline — read-only inspection, 8 December 2026
+
+The connected Supabase project named **Torro Bah Finance Preview** was inspected using read-only catalogue queries. No schema or data was changed.
+
+Observed facts:
+
+- Existing `public.permissions` contains 26 permission definitions.
+- The current catalogue includes membership, groups, finance, documents, reports, accounts, roles, procurement, projects and welfare capabilities.
+- No table matching `public.research_%` currently exists.
+- No existing role-permission link has a permission code containing `research`.
+- The deployed `public.has_vdc_permission(requested_permission, target_vdc_id)` is a `STABLE SECURITY DEFINER` SQL function with an empty search path. It derives the actor from `auth.uid()` and checks active account, approved member, matching VDC, active/date-valid role assignment, active role and matching permission code.
+- The Preview project is healthy and runs PostgreSQL 17.
+
+This confirms that the Research module is not yet deployed in this Preview database and that its permission definitions have not been granted to any role. The existing 26-code permission catalogue is the correct integration baseline; the research draft's ten proposed codes are additional candidates, not fourteen previously agreed codes.
+
+No role mappings should be created until the VDC approves a separate role-to-permission matrix. Do not alter the existing 26 permissions or their role links as part of this integration.
+
 ## Current verified status
 
 - Clean integration branch created from `main`.
