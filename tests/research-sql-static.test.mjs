@@ -87,7 +87,7 @@ test("schema and RPC drafts each have one balanced transaction", () => {
 
 test("all 38 RPC functions are SECURITY DEFINER with an empty search_path", () => {
   const starts = [...rpc.matchAll(/create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)/gi)];
-  assert.equal(starts.length, 37, "RPC function count changed");
+  assert.equal(starts.length, 38, "RPC function count changed");
   for (const start of starts) {
     const end = rpc.indexOf("as $function$", start.index);
     assert.notEqual(end, -1, `function body marker missing for ${start[1]}`);
