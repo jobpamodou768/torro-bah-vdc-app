@@ -287,3 +287,80 @@ export function getQuestionsForAnswers(questionnaireCode, answers = {}) {
   }
   return visible;
 }
+
+
+function optionLabel(code) {
+  return String(code).replace(/[_-]+/g, " ").replace(/\\b\\w/g, character => character.toUpperCase());
+}
+
+function draftQuestion(question, displayOrder, rules = []) {
+  return {
+    code: question.code,
+    text: question.text,
+    helpText: question.helpText ?? null,
+    sectionCode: question.sectionCode ?? null,
+    displayOrder,
+    responseType: question.responseType,
+    required: question.required === true,
+    sensitive: question.sensitive === true,
+    sensitivityReason: question.sensitivityReason ?? null,
+    allowPreferNotToAnswer: question.allowPreferNotToAnswer !== false,
+    storageClassification: question.storageClassification,
+    validationRules: question.validationRules ?? {},
+    options: (question.options ?? []).map((code, index) => ({
+      code,
+      label: optionLabel(code),
+      displayOrder: index + 1
+    })),
+    rules
+  };
+}
+
+export function buildQuestionnaireCreateArgs(vdcId, form, consentText, activationApproved = false) {
+  if (typeof vdcId !== "string" || !vdcId.trim() || !form?.code
+    || typeof consentText !== "string" || consentText.trim().length < 20) {
+    throw new TypeError("QUESTIONNAIRE_CREATE_DETAILS_REQUIRED");
+  }
+  if (form.activation === "requires_vdc_approval_and_specific_consent" && activationApproved !== true) {
+    throw new Error("VDC_APPROVAL_REQUIRED_FOR_THIS_QUESTIONNAIRE");
+  }
+  return {
+    p_vdc_id: vdcId,
+    p_questionnaire_code: form.code,
+    p_title: form.title,
+    p_category: form.category,
+    p_description: form.purpose,
+    p_consent_text: consentText.trim(),
+    p_instrument_notes: "Draft template. VDC study approval and field-use checks are required before collection."
+  };
+}
+
+export function buildQuestionnaireSaveDraftArgs(vdcId, versionId, form) {
+  if (typeof vdcId !== "string" || !vdcId.trim()
+    || typeof versionId !== "string" || !versionId.trim()
+    || !form || !Array.isArray(form.questions)) {
+    throw new TypeError("QUESTIONNAIRE_DRAFT_DETAILS_REQUIRED");
+  }
+  const questions = form.questions.map((item, index) => draftQuestion(item, index + 1));
+  const codeSet = new Set(questions.map(item => item.code));
+  for (const branch of form.adaptiveBranches ?? []) {
+    const branchQuestions = ADAPTIVE_OCCUPATION_QUESTIONS[branch.when.value] ?? [];
+    for (const code of branch.show) {
+      const item = branchQuestions.find(candidate => candidate.code === code);
+      if (!item || codeSet.has(code)) throw new Error("ADAPTIVE_QUESTION_CATALOGUE_INVALID");
+      const rules = [{
+        sourceQuestionCode: branch.when.question,
+        ruleType: "show",
+        operator: branch.when.operator,
+        comparisonValue: branch.when.value
+      }];
+      questions.push(draftQuestion(item, questions.length + 1, rules));
+      codeSet.add(code);
+    }
+  }
+  return {
+    p_vdc_id: vdcId,
+    p_version_id: versionId,
+    p_questions: questions
+  };
+}
