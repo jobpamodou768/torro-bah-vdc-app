@@ -478,7 +478,7 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
   `);
   assert.equal(userBSessionExists, "true", "local Auth must retain the JWT's active session row");
   const userBSessionGuard = querySql(`
-    set request.jwt.claim.role = 'service_role';
+    set request.jwt.claims = '{"role":"service_role"}';
     select public.research_device_auth_session_active(
       '${userBSessionId}'::uuid,'${userB.id}'::uuid
     )::text
@@ -608,7 +608,7 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
 
   const authSessionId = jwtSessionId(userA.token);
   const activeSession = querySql(`
-    set request.jwt.claim.role = 'service_role';
+    set request.jwt.claims = '{"role":"service_role"}';
     select public.research_device_auth_session_active(
       '${authSessionId}'::uuid,'${userA.id}'::uuid
     )::text
