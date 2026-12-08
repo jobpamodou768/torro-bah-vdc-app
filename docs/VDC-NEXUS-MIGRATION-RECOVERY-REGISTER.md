@@ -154,6 +154,52 @@ Their recovered statements explicitly drop and recreate the affected INSERT, eve
 
 This is stronger provenance evidence than the initial filename comparison. It does not prove that every other database object is free of later manual changes, but the identified policy-scope discrepancy appears to have been corrected by recorded follow-up migrations.
 
+##  Historical branch source mapping — Finance and initial schema
+
+A preserved branch, `feature/finance-review-receipts` (reviewed head `6abc38397b1ebaa517ddd4a41cfbb257e20bcc5a`), contains 19 historical migration files. Eighteen map by migration name to SQL-bearing ledger entries across the two projects; the nineteenth is the same-version/name candidate for the Preview entry whose ledger statement payload is null.
+
+### Historical migration-file comparison
+
+| Project | Ledger version | Ledger name | Historical branch file | Source blob SHA | Comparison |
+|---|---|---|---|---|---|
+| Generic | `20261130102043` | `financial_action_receipts` | `20261130102000_financial_action_receipts.sql` | `98815963750ea5efd2a327c4c713b7f5c00bfdf0` | Same after comments/whitespace normalization |
+| Generic | `20261130111727` | `tighten_financial_action_receipt_privileges` | `20261130113000_tighten_financial_action_receipt_privileges.sql` | `c937396170f10f3cbfc89a0183e53bddbc44268e` | Same after comments/whitespace normalization |
+| Preview | `20261130113907` | `create_membership_number_sequence_if_missing` | `20261130113500_create_membership_number_sequence.sql` | `8160992dde812516760307f2feaef94f59d3731b` | Exact |
+| Preview | `20261130113130` | `harden_function_execution_and_search_paths` | `20261130114000_harden_function_execution_and_search_paths.sql` | `2fd93bdf67897185163e3a1d41a9219184ece14a` | Exact |
+| Preview | `20261130113133` | `apply_authenticated_table_privilege_allowlist` | `20261130115000_apply_authenticated_table_privilege_allowlist.sql` | `97732e709bb31724a1a44a4d1a44a4d` | Exact |
+| Preview | `20261130113142` | `preview_explicit_function_execute_allowlist` | `20261130120000_explicit_function_execute_allowlist.sql` | `a96e47ba2af4abc016e99a23a904629d1f7f89b5` | Same after comments/whitespace normalization |
+| Preview | `20261130113450` | `secure_financial_actor_labels` | `20261130121000_secure_financial_actor_labels.sql` | `8ce081c1140e3097106f111ac6cf425ff169f431` | Structural difference; review required |
+| Preview | `20261130123000` | `multi_currency_foundation` | `20261130123000_multi_currency_foundation.sql` | `cb372683c2ffdeed5fc20daae74e43ea8ca89b24` | Historical candidate only; ledger payload is NULL |
+| Preview | `20261130125625` | `add_cross_currency_transfer_snapshots` | `20261130125625_add_cross_currency_transfer_snapshots.sql` | `08a49eb1d1349091d31cdf693492ad54dec86b0f` | Same after comments/whitespace normalization |
+| Preview | `20261130125645` | `validate_cross_currency_transfer_snapshots` | `20261130125645_validate_cross_currency_transfer_snapshots.sql` | `1590e39670c38c3c4644ee80542d763a84050f59` | Same after comments/whitespace normalization |
+| Preview | `20261130125755` | `remove_gmd_only_financial_trigger_checks` | `20261130125755_remove_gmd_only_financial_trigger_checks.sql` | `5efa155b78d8e65b3d19caade5558d48866c4104` | Structural difference; review required |
+| Preview | `20261130125820` | `make_delegations_and_approvals_currency_aware` | `20261130125820_make_delegations_and_approvals_currency_aware.sql` | `46df32eea832d163b29d3d856c74802f33b25f33` | Structural difference; review required |
+| Preview | `20261130125844` | `support_multicurrency_transaction_submission_and_posting` | `20261130125844_support_multicurrency_transaction_submission_and_posting.sql` | `c60a15d2d623fb9930cf20321dddfc862b30faab` | Structural difference; review required |
+| Preview | `20261130130155` | `protect_enabled_currencies_used_by_open_finance` | `20261130130155_protect_enabled_currencies_used_by_open_finance.sql` | `2a25b823126798d3f4602a41c1e81e1b5d739145` | Same after comments/whitespace normalization |
+| Preview | `20261130141025` | `allow_verifiers_and_rejectors_to_review_finance_accounts` | `20261130142000_allow_verifiers_and_rejectors_to_review_finance_accounts.sql` | `a84b6ae677741a042aa9179eb2a1558e68d12e6e` | Exact |
+| Preview | `20261130131612` | `20261130190000_financial_transaction_action_receipts` | `20261130190000_financial_transaction_action_receipts.sql` | `f38e4b057fa1eced38a2780dc0ffff58ec2b581b` | Exact |
+| Preview | `20261130131630` | `20261130190500_revoke_transaction_receipt_trigger_function_execute` | `20261130190500_revoke_transaction_receipt_trigger_function_execute.sql` | `dbffea8f222b1998f58b99a54847a24abe9a6f8c` | Exact |
+| Preview | `20261130133027` | `20261130194000_validate_financial_transaction_currency_precision` | `20261130194000_validate_financial_transaction_currency_precision.sql` | `462b700c6d1534dc31ffaac9176b6626a8672034` | Exact |
+| Preview | `20261130161601` | `restrict_finance_account_visibility_by_role` | `20261130202000_restrict_finance_account_visibility_by_role.sql` | `5509cb968730c4f0ad302c8ee4ebc32a9943ab48` | Same after comments/whitespace normalization |
+
+The table contains **7 exact matches, 7 comment/format-normalized matches and 4 structural differences** among the 18 SQL-bearing candidates. The currency foundation is a separate same-name/same-version historical candidate, not a ledger-recovered statement. The four structural differences are not assumed equivalent; they need targeted comparison against current function definitions, constraints, policies and later migrations.
+
+### Initial schema-capture evidence on the same branch
+
+The same historical branch contains `docs/schema-capture/` drafts. Comparison against the first Preview ledger entries found that 13 ledger statements normalize identically (after removing comments and whitespace) to these catalog-capture files:
+
+- base public tables;
+- public indexes;
+- public RLS policies;
+- public triggers;
+- RLS enablement;
+- functions batch 1–4;
+- functions split 1–4.
+
+The two ledger constraint migrations (`preview_add_primary_unique_check_constraints` and `preview_add_foreign_key_constraints`) are separate, while the branch has one combined `02-constraints-draft.sql`. The combined draft does not normalize identically to the two ledger statements joined together, so it is supporting catalog evidence rather than an exact source match.
+
+These schema-capture files are explicitly labelled draft/catalog-capture artifacts, not canonical migration files. They must not be replayed. The 13 normalized matches materially strengthen source corroboration for the initial schema and function batches, but do not replace a full current-schema and permission review.
+
 ## Redaction notes
 
 - `preview/20261130113018_preview_create_public_functions_batch_2.recovered.sql`: fixed VDC UUID redacted.
