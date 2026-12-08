@@ -1206,7 +1206,7 @@ begin
   if (select status from public.research_aggregate_snapshots where id=v_snapshot_id)<>'approved' then
     raise exception 'Blocked publication changed the approved snapshot state';
   end if;
-end $;
+end $$;
 reset role;
 revoke execute on function public.research_create_aggregate_snapshot(uuid,uuid,uuid,text,date,date,text,integer,jsonb)
  from authenticated;
