@@ -545,7 +545,7 @@ create table public.research_device_events (
  actor_user_id uuid references auth.users(id) on delete restrict,
  event_type text not null check (event_type in (
   'enrolment_requested','proof_verified','proof_failed','approval_granted',
-  'approval_denied','suspended','reactivated','revoked','operation_denied'
+  'approval_denied','suspended','reactivated','revoked','operation_denied','session_bound'
  )),
  reason_code text,
  outcome text not null check (outcome in ('success','denied','failed')),
