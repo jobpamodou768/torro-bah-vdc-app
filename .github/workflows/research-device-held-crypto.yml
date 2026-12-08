@@ -3,7 +3,7 @@ name: Research device-held encryption tests
 on:
   push:
     branches:
-      - work/research-device-held-crypto-2026-12-08
+      - work/research-device-key-vault-2026-12-08
     paths:
       - "preview/research-crypto-v1.mjs"
       - "preview/research-key-vault-v1.mjs"
@@ -12,7 +12,6 @@ on:
       - "tests/research-ui-noncollection.test.mjs"
       - "preview/sw-v95.js"
       - "preview/index.html"
-      - "tests/research-ui-noncollection.test.mjs"
       - ".github/workflows/research-device-held-crypto.yml"
   pull_request:
     branches:
