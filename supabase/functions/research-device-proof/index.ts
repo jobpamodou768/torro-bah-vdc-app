@@ -112,11 +112,12 @@ Deno.serve(async (req) => {
 
   const { data: challenge, error: challengeError } = await service
     .from("research_device_enrolment_challenges")
-    .select("id,device_registration_id,vdc_id,user_id,challenge_value,key_fingerprint,proof_signing_fingerprint,expires_at,consumed_at,verification_result")
+    .select("id,device_registration_id,vdc_id,user_id,session_id,challenge_purpose,challenge_value,key_fingerprint,proof_signing_fingerprint,expires_at,consumed_at,verification_result")
     .eq("id", challengeId)
     .eq("device_registration_id", deviceRegistrationId)
     .maybeSingle();
   if (challengeError || !challenge) return reply(404, { error: "DEVICE_CHALLENGE_NOT_FOUND" });
+  if (challenge.session_id !== sessionId) return reply(403, { error: "DEVICE_CHALLENGE_SESSION_MISMATCH" });
 
   const { data: device, error: deviceError } = await service
     .from("research_device_registrations")
@@ -128,7 +129,9 @@ Deno.serve(async (req) => {
   if (device.user_id !== authData.user.id || challenge.user_id !== authData.user.id) {
     return reply(403, { error: "DEVICE_ENROLMENT_OWNER_MISMATCH" });
   }
-  if (device.status !== "pending_proof" || challenge.consumed_at || challenge.verification_result) {
+  const isNewDeviceChallenge = challenge.challenge_purpose === "new_device" && device.status === "pending_proof";
+  const isSessionRebindChallenge = challenge.challenge_purpose === "session_rebind" && device.status === "active";
+  if ((!isNewDeviceChallenge && !isSessionRebindChallenge) || challenge.consumed_at || challenge.verification_result) {
     return reply(409, { error: "DEVICE_CHALLENGE_NOT_PENDING" });
   }
   if (Date.parse(challenge.expires_at) <= Date.now()) {
@@ -172,7 +175,7 @@ Deno.serve(async (req) => {
       p_device_registration_id: device.id,
     });
     if (completeError) return reply(409, { error: "DEVICE_PROOF_COMPLETION_REJECTED" });
-    return reply(200, { status: "pending_approval" });
+    return reply(200, { status: isSessionRebindChallenge ? "session_bound" : "pending_approval" });
   } catch {
     return reply(400, { error: "DEVICE_PROOF_VALIDATION_FAILED" });
   }
