@@ -99,10 +99,13 @@ function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
 }
 
 function decodeBase64(value: unknown, expectedLength?: number): Uint8Array {
-  if (typeof value !== "string" || value.length > 8_000_000) {
+  if (typeof value !== "string" || value.length > 8_000_000
+    || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(value)) {
     throw new Error("INVALID_BASE64");
   }
-  const binary = atob(value);
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+  const binary = atob(padded);
   const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
   if (expectedLength !== undefined && bytes.length !== expectedLength) {
     throw new Error("INVALID_BINARY_LENGTH");
