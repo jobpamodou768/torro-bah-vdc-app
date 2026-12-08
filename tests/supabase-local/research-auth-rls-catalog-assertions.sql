@@ -24,10 +24,10 @@ begin
       and tgname='research_encrypted_response_storage_guard' and not tgisinternal) then
     raise exception 'Encrypted response storage guard trigger is missing';
   end if;
-  if v_count <> 30 then raise exception 'Expected 30 research tables including study key envelope registry, found %', v_count; end if;
+  if v_count <> 31 then raise exception 'Expected 31 research tables including dual-control recovery requests, found %', v_count; end if;
   select count(*) into v_count from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='public' and c.relkind='r' and c.relname like 'research\_%' escape '\' and c.relrowsecurity;
-  if v_count <> 30 then raise exception 'Expected RLS on all 30 research tables, found %', v_count; end if;
+  if v_count <> 31 then raise exception 'Expected RLS on all 31 research tables, found %', v_count; end if;
   select count(*) into v_count from pg_policies where schemaname='public' and tablename like 'research\_%' escape '\';
   if v_count <> 38 then raise exception 'Expected 38 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
@@ -40,7 +40,7 @@ begin
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 73 then raise exception 'Expected 73 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 75 then raise exception 'Expected 75 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind='r'
@@ -121,7 +121,7 @@ begin
     raise exception 'Study key RPC grants or trigger-only helper grants are too broad';
   end if;
   if not has_function_privilege('authenticated','public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)','EXECUTE')
-     or not has_function_privilege('authenticated','public.research_get_study_key_recovery_envelope(uuid,uuid,integer)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_get_study_key_recovery_envelope(uuid,uuid,integer,uuid)','EXECUTE')
      or not has_function_privilege('authenticated','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
      or not has_function_privilege('authenticated','public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)','EXECUTE')
      or not has_function_privilege('authenticated','public.research_revoke_study_key_version(uuid,uuid,integer,text)','EXECUTE') then
