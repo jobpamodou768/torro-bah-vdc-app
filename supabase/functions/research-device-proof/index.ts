@@ -51,6 +51,7 @@ Deno.serve(async (req) => {
     const raw = await req.text();
     if (raw.length > 8192) return json(413, { error: "REQUEST_TOO_LARGE" });
     body = JSON.parse(raw);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json(400, { error: "INVALID_REQUEST" });
   } catch {
     return json(400, { error: "INVALID_REQUEST" });
   }
@@ -95,6 +96,10 @@ Deno.serve(async (req) => {
     return json(409, { error: "DEVICE_CHALLENGE_NOT_PENDING" });
   }
   if (Date.parse(challenge.expires_at) <= Date.now()) {
+    await service.rpc("research_fail_device_proof", {
+      p_challenge_id: challenge.id,
+      p_device_registration_id: device.id,
+    });
     return json(410, { error: "DEVICE_CHALLENGE_EXPIRED" });
   }
 
@@ -115,15 +120,12 @@ Deno.serve(async (req) => {
       signature,
     );
     if (!valid) {
-      await service.from("research_device_events").insert({
-        vdc_id: device.vdc_id,
-        device_registration_id: device.id,
-        actor_user_id: authData.user.id,
-        event_type: "proof_failed",
-        reason_code: "ecdsa_signature_invalid",
-        outcome: "failed",
+      await service.rpc("research_fail_device_proof", {
+        p_challenge_id: challenge.id,
+        p_device_registration_id: device.id,
       });
       return json(403, { error: "DEVICE_PROOF_INVALID" });
+    }
     }
     const { error: completeError } = await service.rpc("research_complete_device_proof", {
       p_challenge_id: challenge.id,
