@@ -46,8 +46,10 @@ begin
  if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='STUDY_KEY_RECOVERY_MANAGEMENT_NOT_AUTHORISED';
  end if;
- if jsonb_typeof(p_recovery_envelope) is distinct from 'object'
-  or (select count(*) from jsonb_object_keys(p_recovery_envelope))<>6
+ if jsonb_typeof(p_recovery_envelope) is distinct from 'object' then
+  raise exception using errcode='22023',message='STUDY_KEY_RECOVERY_ENVELOPE_FIELDS_INVALID';
+ end if;
+ if (select count(*) from jsonb_object_keys(p_recovery_envelope))<>6
   or not (p_recovery_envelope ?& array[
    'algorithm','keyAlgorithm','vdcId','studyId','keyVersion','wrappedStudyKey'
   ]) then
@@ -138,8 +140,10 @@ begin
  if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='STUDY_KEY_RECIPIENT_MANAGEMENT_NOT_AUTHORISED';
  end if;
- if jsonb_typeof(p_envelope) is distinct from 'object'
-  or (select count(*) from jsonb_object_keys(p_envelope))<>10
+ if jsonb_typeof(p_envelope) is distinct from 'object' then
+  raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_FIELDS_INVALID';
+ end if;
+ if (select count(*) from jsonb_object_keys(p_envelope))<>10
   or not (p_envelope ?& array[
    'recipientDeviceRegistrationId','recipientKeyFingerprint','algorithm',
    'keyAlgorithm','vdcId','studyId','keyVersion','ephemeralPublicKeyJwk',
