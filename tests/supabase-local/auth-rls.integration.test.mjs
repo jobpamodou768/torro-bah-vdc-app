@@ -1042,6 +1042,18 @@ test("aggregate publication fails closed without approved disclosure policy and 
   assert.equal(clientInsertDenied.ok, false, "Clients must not submit aggregate cells directly");
   assert.equal(querySql("select count(*) from public.research_aggregate_snapshots where snapshot_code='CLIENT-FORGED-SNAPSHOT'"), "0");
 
+  const clientUpdateDenied = await rest("rpc/research_update_aggregate_snapshot", {
+    token: userA.token, method: "POST",
+    body: {
+      p_snapshot_id: snapshotId,
+      p_methodology: "Forged replacement",
+      p_denominator: 999,
+      p_aggregate_data: { cells: [{ label: "Forged", count: 999, percentage: 100, suppressed: false }] }
+    }
+  });
+  assert.equal(clientUpdateDenied.ok, false, "Clients must not replace aggregate cells or denominators");
+  assert.equal(querySql(`select denominator from public.research_aggregate_snapshots where id='${snapshotId}'`), "10");
+
   const reviewed = await rest("rpc/research_review_snapshot_disclosure", {
     token: userL.token,
     method: "POST",
