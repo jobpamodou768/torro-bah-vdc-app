@@ -31,7 +31,8 @@ declare
   v_auditor uuid := '14000000-0000-4000-8000-000000000014';
   v_unprivileged uuid := '15000000-0000-4000-8000-000000000015';
   v_study uuid;
-  v_self_study uuid;\n  v_reject_study uuid;
+  v_self_study uuid;
+  v_reject_study uuid;
   v_count integer;
 begin
   perform set_config('request.jwt.claim.sub', v_manager::text, true);
