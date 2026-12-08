@@ -164,3 +164,31 @@ A further source scan confirms the wider fourteen-code draft set:
 - **External statistics (4):** `manage_external_statistics`, `review_external_statistics`, `approve_external_statistics`, `view_external_statistics`.
 
 This is now the accurate source-branch inventory. It does not contradict the read-only Preview baseline of 26 existing permissions and zero research-related role links. No role-permission mapping has been added to Preview or to the clean integration branch.
+
+
+## Checkpoint — CI repair and application integration review, 8 December 2026
+
+The latest available GitHub Actions run for the research work branch failed in three jobs. The failures were traced as follows:
+
+- PostgreSQL runtime and local Supabase Auth/RLS catalog checks stopped at a stale expected table count of 27; the current assembled SQL drafts define 28 research tables.
+- The questionnaire-authoring static test had over-escaped regular-expression literals for the audit table/RLS/grant checks and transaction-boundary checks. The assertions have been corrected on the working branch.
+- The local Auth/RLS catalog assertion had a stale function-count error message (68 instead of 75); the message has been corrected. The actual SECURITY DEFINER count remains separately asserted as 68.
+
+The assertion and workflow repairs are committed on this branch. The latest working-branch commit at this checkpoint is `03961a5d4851f636e6eb36aa6af76298fa32a2dc`. The CI workflow was updated to include the repair branch in its push filters, but the GitHub Actions connector did not return a new run for the repaired commits. Therefore the corrections are **not yet confirmed by a fresh passing run**. Do not mark the tests as passed.
+
+### Application/UI integration inspection
+
+The existing Torro Bah Preview application files were inspected. The current `preview/app.js` contains no Research/Statistics integration, and `preview/index.html` has no Research navigation tab or Research panel. The separate `research-client/questionnaire-catalogue.mjs` contains the 20-template catalogue and adaptive occupation questions, but it is not yet connected to the authenticated VDC application.
+
+This means the current work is a backend/client-library foundation and reconciliation effort, not a completed user-facing Research module. UI integration must follow the security and backend gates, reuse the existing Supabase sign-in and VDC permission model, and must not assign any Research permissions to VDC roles without separate approval.
+
+### Release blockers remain unchanged
+
+- No hosted Supabase migration or role-permission assignment has been made.
+- No real respondent data or field collection is authorised.
+- Device key enrolment UI, secure key custody/recovery/rotation and end-to-end encrypted offline workflow remain incomplete.
+- Server-derived aggregate calculation and repeated-query disclosure controls require further validation.
+- The 28-table/38-policy/75-function catalog assertions and local Auth/RLS tenant-isolation suite require a fresh successful run after the repairs.
+- The broader adversarial record-ID substitution and no-side-effect matrix remains incomplete.
+
+**Next action:** obtain a fresh CI execution on the repaired commit, resolve any newly exposed runtime/Auth failures, then continue the missing adversarial tenant-isolation tests before wiring the Research interface into the Torro Bah Preview app.
