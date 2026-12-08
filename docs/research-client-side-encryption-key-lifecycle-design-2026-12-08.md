@@ -73,3 +73,18 @@ The following are not yet implemented or certified:
 8. Independent security review and recovery drills using synthetic data.
 
 **Current status:** P-256 device proof and PWA key-generation helpers are implemented as un-deployed source with unit/type-check coverage. Non-extractable private CryptoKeys can be persisted in a separate IndexedDB store, but the helper is not integrated into the app and is not yet a complete at-rest protection or recovery solution. This does not yet implement or certify end-to-end encryption of research records.
+
+
+## Additional client-side cryptography source added
+
+The working branch now includes:
+
+- Study-key distribution using ephemeral P-256 ECDH, HKDF-SHA-256 and AES-KW-256. Each recipient device receives a distinct envelope bound to VDC, study, key version and device registration ID.
+- Study data keys are imported as non-extractable AES-256-GCM keys for local use. Wrapped envelopes contain no plaintext key bytes.
+- AES-256-GCM response encryption uses a fresh random 96-bit IV and a 128-bit authentication tag. AAD binds VDC, study, interview, questionnaire version, question, storage classification and key version.
+- Sensitive responses require explicit purpose and scope consent; those values are also bound into AAD.
+- A compact versioned payload is prepared for the existing encrypted-response RPC, including the IV and GCM ciphertext/tag. Client API wrappers expose only the approved RPC.
+
+Unit tests cover two-device key distribution, wrong-device and wrong-context rejection, AES-GCM round trips, cross-question/interview/study ciphertext swapping, sensitive-consent checks and RPC payload mapping.
+
+These are client-side source helpers, not a deployed system. Wrapped-key envelopes do not yet have their final database persistence and lifecycle RPC integration. The IndexedDB key stores are not encrypted by an application recovery key and do not defeat same-origin script compromise. Key recovery, verified rotation, offline sync integration, UI wiring and independent review remain release gates.
