@@ -889,7 +889,7 @@ grant select, insert, update on public.research_studies,
 grant select, insert, update on public.research_assignments to authenticated;
 -- Workflow writes are RPC-only. Direct authenticated access is read-only;
 -- controlled RPCs must be implemented and tested before enabling writes.
-grant select on public.research_interviews, public.research_responses,
+grant select on public.research_device_registrations, public.research_device_events to authenticated;\ngrant select on public.research_interviews, public.research_responses,
  public.research_review_events, public.research_findings, public.research_finding_events,
  public.research_aggregate_snapshots, public.research_snapshot_events, public.research_access_events to authenticated;
 -- No direct grants on research_respondents_private.
