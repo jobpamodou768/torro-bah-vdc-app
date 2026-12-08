@@ -75,7 +75,7 @@ test("Research module renders, checks access and hides management pages from enu
     await page.waitForTimeout(50);
     assert.equal(await page.locator("#researchTab").isHidden(),true);
 
-    const readiness = await page.evaluate(async()=>{
+    const readiness = await page.evaluate(async()=>{\n      window.__mockPermissions=[{permission_code:"create_research_projects"}];
       const context={
         user:{id:"synthetic-secretary"},
         vdcId:"synthetic-vdc",
