@@ -159,7 +159,7 @@ test("PostgreSQL workflow grants the internal aggregate helper only inside its d
   assert.match(sql, /revoke execute on function public\.research_create_aggregate_snapshot\(uuid,uuid,uuid,text,date,date,text,integer,jsonb\) from authenticated/);
   assert.ok(sql.indexOf("grant execute on function public.research_create_aggregate_snapshot") <
     sql.indexOf("revoke execute on function public.research_create_aggregate_snapshot"));
-  assert.match(sql, /end \\$\\$;\\s*reset role;\\s*revoke execute on function public\\.research_create_aggregate_snapshot/);
+  assert.ok(sql.includes("end $; reset role; revoke execute on function public.research_create_aggregate_snapshot"));
 });
 
 test("question storage classification defaults to protected and guards plaintext/ciphertext writes", () => {
