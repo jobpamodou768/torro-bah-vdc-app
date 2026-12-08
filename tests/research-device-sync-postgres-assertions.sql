@@ -70,6 +70,15 @@ begin
   end if;
 
   if not exists (
+    select 1 from pg_constraint
+    where conrelid='public.research_device_events'::regclass
+      and conname='research_device_events_event_type_check'
+      and pg_get_constraintdef(oid) like '%sync_batch_accepted%'
+  ) then
+    raise exception 'Device sync audit event types are missing from the append-only ledger';
+  end if;
+
+  if not exists (
     select 1 from information_schema.columns
     where table_schema='public' and table_name='research_response_batches'
       and column_name='payload_sha256' and data_type='bytea'
