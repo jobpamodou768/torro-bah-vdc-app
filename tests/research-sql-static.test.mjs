@@ -8,6 +8,7 @@ const eligibilityPath = new URL("../docs/sql-drafts/research-question-eligibilit
 const storageGuardPath = new URL("../docs/sql-drafts/research-response-storage-classification-guard-patch.sql", import.meta.url);
 const calculatorPath = new URL("../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql", import.meta.url);
 const studyManagementPath = new URL("../docs/sql-drafts/research-study-management-rpc-draft.sql", import.meta.url);
+const questionnaireAuthoringPath = new URL("../docs/sql-drafts/research-questionnaire-authoring-rpc-draft.sql", import.meta.url);
 const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-review-rpc-draft.sql", import.meta.url);
 const publicationGatePath = new URL("../docs/sql-drafts/research-disclosure-publication-gate.sql", import.meta.url);
 const postgresAssertionsPath = new URL("../tests/research-postgres-assertions.sql", import.meta.url);
@@ -19,6 +20,7 @@ const eligibility = await readFile(eligibilityPath, "utf8");
 const storageGuard = await readFile(storageGuardPath, "utf8");
 const calculator = await readFile(calculatorPath, "utf8");
 const studyManagement = await readFile(studyManagementPath, "utf8");
+const questionnaireAuthoring = await readFile(questionnaireAuthoringPath, "utf8");
 const statisticsReview = await readFile(statisticsReviewPath, "utf8");
 const compact = (sql) => sql.replace(/--[^\n]*/g, " ").replace(/\s+/g, " ").toLowerCase();
 
@@ -209,6 +211,35 @@ test("protected and sensitive answers use ciphertext storage with distinct conse
   assert.doesNotMatch(saveRpc, /insert into public\.research_responses/);
   assert.match(rpcSql, /revoke execute on function public\.research_save_encrypted_response/);
   assert.match(rpcSql, /grant execute on function public\.research_save_encrypted_response/);
+});
+
+test("questionnaire authoring RPCs are hardened, version-scoped and audit immutable changes", () => {
+  const sql = compact(questionnaireAuthoring);
+  for (const name of [
+    "research_create_questionnaire",
+    "research_create_questionnaire_version",
+    "research_save_questionnaire_draft"
+  ]) {
+    const start = sql.indexOf("create or replace function public." + name);
+    const end = sql.indexOf("as $function$", start);
+    assert.ok(start >= 0 && end > start, name + " definition missing");
+    const header = sql.slice(start, end);
+    assert.match(header, /security definer/, name + " must be SECURITY DEFINER");
+    assert.match(header, /set search_path = ''/, name + " must use an empty search_path");
+    assert.match(sql, new RegExp("grant execute on function public\\." + name + "\\([^;]+ to authenticated"));
+  }
+  assert.match(sql, /create table public\\.research_questionnaire_events/);
+  assert.match(sql, /alter table public\\.research_questionnaire_events enable row level security/);
+  assert.match(sql, /create trigger research_questionnaire_events_immutable/);
+  assert.match(sql, /create trigger research_questionnaire_publish_event/);
+  assert.doesNotMatch(sql, /grant (insert|update|delete|all)[^;]*on public\\.research_questionnaire_events/);
+  assert.doesNotMatch(sql, /grant execute on function public\\.research_record_questionnaire_publish_event/);
+});
+
+test("questionnaire authoring SQL draft has one balanced transaction", () => {
+  const sql = compact(questionnaireAuthoring);
+  assert.equal((sql.match(/\\bbegin\\s*;/gi) || []).length, 1);
+  assert.equal((sql.match(/\\bcommit\\s*;/gi) || []).length, 1);
 });
 
 test("research SQL does not assign new permissions to VDC roles", () => {
