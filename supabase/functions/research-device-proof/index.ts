@@ -20,40 +20,41 @@ function json(status: number, body: Record<string, unknown>, origin?: string | n
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
+  const reply = (status: number, body: Record<string, unknown>) => json(status, body, origin);
   if (req.method === "OPTIONS") {
     const allowed = (Deno.env.get("APP_ALLOWED_ORIGINS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-    if (!origin || !allowed.includes(origin)) return json(403, { error: "ORIGIN_NOT_ALLOWED" });
+    if (!origin || !allowed.includes(origin)) return reply(403, { error: "ORIGIN_NOT_ALLOWED" });
     const response = json(204, {}, origin);
     response.headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
     response.headers.set("Access-Control-Allow-Headers", "authorization, apikey, content-type");
     response.headers.set("Access-Control-Max-Age", "600");
     return response;
   }
-  if (req.method !== "POST") return json(405, { error: "METHOD_NOT_ALLOWED" });
+  if (req.method !== "POST") return reply(405, { error: "METHOD_NOT_ALLOWED" });
   if (origin) {
     const allowed = (Deno.env.get("APP_ALLOWED_ORIGINS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-    if (!allowed.includes(origin)) return json(403, { error: "ORIGIN_NOT_ALLOWED" });
+    if (!allowed.includes(origin)) return reply(403, { error: "ORIGIN_NOT_ALLOWED" });
   }
 
   const authorization = req.headers.get("authorization") ?? "";
   const match = authorization.match(/^Bearer\s+(.+)$/i);
-  if (!match) return json(401, { error: "AUTH_REQUIRED" });
+  if (!match) return reply(401, { error: "AUTH_REQUIRED" });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !anonKey || !serviceKey) {
-    return json(503, { error: "DEVICE_VERIFIER_NOT_CONFIGURED" });
+    return reply(503, { error: "DEVICE_VERIFIER_NOT_CONFIGURED" });
   }
 
   let body: Record<string, unknown>;
   try {
     const raw = await req.text();
-    if (raw.length > 8192) return json(413, { error: "REQUEST_TOO_LARGE" });
+    if (raw.length > 8192) return reply(413, { error: "REQUEST_TOO_LARGE" });
     body = JSON.parse(raw);
-    if (!body || typeof body !== "object" || Array.isArray(body)) return json(400, { error: "INVALID_REQUEST" });
+    if (!body || typeof body !== "object" || Array.isArray(body)) return reply(400, { error: "INVALID_REQUEST" });
   } catch {
-    return json(400, { error: "INVALID_REQUEST" });
+    return reply(400, { error: "INVALID_REQUEST" });
   }
   const challengeId = body.challengeId;
   const deviceRegistrationId = body.deviceRegistrationId;
@@ -61,7 +62,7 @@ Deno.serve(async (req) => {
   if (typeof challengeId !== "string" || !UUID.test(challengeId) ||
       typeof deviceRegistrationId !== "string" || !UUID.test(deviceRegistrationId) ||
       typeof signature !== "string") {
-    return json(400, { error: "INVALID_REQUEST" });
+    return reply(400, { error: "INVALID_REQUEST" });
   }
 
   const authClient = createClient(supabaseUrl, anonKey, {
@@ -69,7 +70,7 @@ Deno.serve(async (req) => {
     global: { headers: { Authorization: `Bearer ${match[1]}` } },
   });
   const { data: authData, error: authError } = await authClient.auth.getUser(match[1]);
-  if (authError || !authData.user) return json(401, { error: "INVALID_SESSION" });
+  if (authError || !authData.user) return reply(401, { error: "INVALID_SESSION" });
 
   const service = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -80,7 +81,7 @@ Deno.serve(async (req) => {
     .eq("id", challengeId)
     .eq("device_registration_id", deviceRegistrationId)
     .maybeSingle();
-  if (challengeError || !challenge) return json(404, { error: "DEVICE_CHALLENGE_NOT_FOUND" });
+  if (challengeError || !challenge) return reply(404, { error: "DEVICE_CHALLENGE_NOT_FOUND" });
 
   const { data: device, error: deviceError } = await service
     .from("research_device_registrations")
@@ -88,19 +89,19 @@ Deno.serve(async (req) => {
     .eq("id", deviceRegistrationId)
     .eq("vdc_id", challenge.vdc_id)
     .maybeSingle();
-  if (deviceError || !device) return json(404, { error: "DEVICE_REGISTRATION_NOT_FOUND" });
+  if (deviceError || !device) return reply(404, { error: "DEVICE_REGISTRATION_NOT_FOUND" });
   if (device.user_id !== authData.user.id || challenge.user_id !== authData.user.id) {
-    return json(403, { error: "DEVICE_ENROLMENT_OWNER_MISMATCH" });
+    return reply(403, { error: "DEVICE_ENROLMENT_OWNER_MISMATCH" });
   }
   if (device.status !== "pending_proof" || challenge.consumed_at || challenge.verification_result) {
-    return json(409, { error: "DEVICE_CHALLENGE_NOT_PENDING" });
+    return reply(409, { error: "DEVICE_CHALLENGE_NOT_PENDING" });
   }
   if (Date.parse(challenge.expires_at) <= Date.now()) {
     await service.rpc("research_fail_device_proof", {
       p_challenge_id: challenge.id,
       p_device_registration_id: device.id,
     });
-    return json(410, { error: "DEVICE_CHALLENGE_EXPIRED" });
+    return reply(410, { error: "DEVICE_CHALLENGE_EXPIRED" });
   }
 
   try {
@@ -112,7 +113,7 @@ Deno.serve(async (req) => {
         encryptionFingerprint !== challenge.key_fingerprint ||
         proofFingerprint !== device.proof_signing_fingerprint ||
         proofFingerprint !== challenge.proof_signing_fingerprint) {
-      return json(403, { error: "DEVICE_PUBLIC_KEY_FINGERPRINT_MISMATCH" });
+      return reply(403, { error: "DEVICE_PUBLIC_KEY_FINGERPRINT_MISMATCH" });
     }
     const valid = await verifyP256DeviceProof(
       device.proof_signing_public_key_jwk,
@@ -124,16 +125,15 @@ Deno.serve(async (req) => {
         p_challenge_id: challenge.id,
         p_device_registration_id: device.id,
       });
-      return json(403, { error: "DEVICE_PROOF_INVALID" });
-    }
+      return reply(403, { error: "DEVICE_PROOF_INVALID" });
     }
     const { error: completeError } = await service.rpc("research_complete_device_proof", {
       p_challenge_id: challenge.id,
       p_device_registration_id: device.id,
     });
-    if (completeError) return json(409, { error: "DEVICE_PROOF_COMPLETION_REJECTED" });
-    return json(200, { status: "pending_approval" }, origin);
+    if (completeError) return reply(409, { error: "DEVICE_PROOF_COMPLETION_REJECTED" });
+    return reply(200, { status: "pending_approval" });
   } catch {
-    return json(400, { error: "DEVICE_PROOF_VALIDATION_FAILED" });
+    return reply(400, { error: "DEVICE_PROOF_VALIDATION_FAILED" });
   }
 });
