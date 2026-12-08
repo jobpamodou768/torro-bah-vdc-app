@@ -10,6 +10,10 @@ const edge = await readFile(
   new URL("../supabase/functions/research-device-sync/index.ts", import.meta.url),
   "utf8",
 );
+const storageGuard = await readFile(
+  new URL("../docs/sql-drafts/research-response-storage-classification-guard-patch.sql", import.meta.url),
+  "utf8",
+);
 
 test("sync challenges bind tenant, actor, device, interview, assignment and exact batch", () => {
   for (const field of [
@@ -167,4 +171,10 @@ test("Edge gateway never trusts actor identity from request JSON", () => {
   assert.match(edge, /const actor = await verifiedActor\(req, supabase\)/);
   assert.match(edge, /p_actor_user_id: actor/);
   assert.doesNotMatch(edge, /p_actor_user_id:\s*body\./);
+});
+
+test("unanswered encrypted questions store status only, never plaintext answer values", () => {
+  assert.match(storageGuard, /new\.answer_status<>'answered' and new\.answer_value is null/);
+  assert.match(sql, /insert into public\.research_responses[\s\S]*?v_question_id,null,v_answer_status/);
+  assert.match(sql, /delete from public\.research_sensitive_responses[\s\S]*?captured_by=p_actor_user_id/);
 });
