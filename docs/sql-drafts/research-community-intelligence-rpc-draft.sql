@@ -169,6 +169,49 @@ begin
 end;
 $function$;
 
+create or replace function public.research_suspend_device_registration(p_device_registration_id uuid,p_suspension_reason text)
+returns void language plpgsql security definer set search_path = ''
+as $function$
+declare v_actor uuid := (select auth.uid()); v_device public.research_device_registrations%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select d.* into v_device from public.research_device_registrations d where d.id=p_device_registration_id for update;
+ if not found then raise exception using errcode='P0002',message='DEVICE_REGISTRATION_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('manage_research_devices',v_device.vdc_id) then raise exception using errcode='42501',message='DEVICE_SUSPENSION_NOT_AUTHORISED'; end if;
+ if v_device.status<>'active' then raise exception using errcode='55000',message='ONLY_ACTIVE_DEVICE_CAN_BE_SUSPENDED'; end if;
+ if nullif(btrim(coalesce(p_suspension_reason,'')),'') is null then raise exception using errcode='22023',message='DEVICE_SUSPENSION_REASON_REQUIRED'; end if;
+ update public.research_device_registrations set status='suspended',suspended_by=v_actor,suspended_at=now(),updated_at=now() where id=v_device.id;
+ insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,reason_code,outcome)
+ values(v_device.vdc_id,v_device.id,v_actor,'suspended',btrim(p_suspension_reason),'success');
+end;
+$function$;
+
+create or replace function public.research_reactivate_device_registration(p_device_registration_id uuid,p_reactivation_reason text)
+returns void language plpgsql security definer set search_path = ''
+as $function$
+declare v_actor uuid := (select auth.uid()); v_device public.research_device_registrations%rowtype;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select d.* into v_device from public.research_device_registrations d where d.id=p_device_registration_id for update;
+ if not found then raise exception using errcode='P0002',message='DEVICE_REGISTRATION_NOT_FOUND'; end if;
+ if not public.has_vdc_permission('manage_research_devices',v_device.vdc_id) then raise exception using errcode='42501',message='DEVICE_REACTIVATION_NOT_AUTHORISED'; end if;
+ if v_device.status<>'suspended' then raise exception using errcode='55000',message='ONLY_SUSPENDED_DEVICE_CAN_BE_REACTIVATED'; end if;
+ if nullif(btrim(coalesce(p_reactivation_reason,'')),'') is null then raise exception using errcode='22023',message='DEVICE_REACTIVATION_REASON_REQUIRED'; end if;
+ if not exists (select 1 from public.user_accounts ua join public.members m on m.id=ua.member_id
+  where ua.id=v_device.user_id and ua.account_status='active' and m.user_id=ua.id
+   and m.vdc_id=v_device.vdc_id and m.status='approved') then
+  raise exception using errcode='42501',message='DEVICE_OWNER_MEMBERSHIP_NOT_ACTIVE';
+ end if;
+ update public.research_device_registrations set status='active',updated_at=now() where id=v_device.id;
+ insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,reason_code,outcome)
+ values(v_device.vdc_id,v_device.id,v_actor,'reactivated',btrim(p_reactivation_reason),'success');
+end;
+$function$;
+
+revoke execute on function public.research_suspend_device_registration(uuid,text) from public,anon;
+grant execute on function public.research_suspend_device_registration(uuid,text) to authenticated;
+revoke execute on function public.research_reactivate_device_registration(uuid,text) from public,anon;
+grant execute on function public.research_reactivate_device_registration(uuid,text) to authenticated;
 create or replace function public.research_revoke_device_registration(p_device_registration_id uuid,p_revocation_reason text)
 returns void language plpgsql security definer set search_path = ''
 as $function$
