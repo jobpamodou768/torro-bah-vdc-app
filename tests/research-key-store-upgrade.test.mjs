@@ -18,7 +18,7 @@ test("version-2 unscoped study-key cache is purged on the version-3 upgrade", as
 
   const legacyDb = await requestResult(indexedDB.open(DATABASE_NAME, 2));
   legacyDb.createObjectStore("deviceKeys", { keyPath: "deviceRegistrationId" });
-  const legacyStudyKeys = legacyDb.createObjectStore("studyKeys", { keyPath: "studyKeyId" });
+  legacyDb.createObjectStore("studyKeys", { keyPath: "studyKeyId" });
   const write = legacyDb.transaction("studyKeys", "readwrite");
   write.objectStore("studyKeys").add({
     studyKeyId: "legacy-vdc|legacy-study|1",
