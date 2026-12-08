@@ -2233,10 +2233,6 @@ begin
   end if;
  end if;
 
- if not public.research_question_is_visible(v_interview.id,p_question_id) then
-  raise exception using errcode='22023',message='QUESTION_NOT_VISIBLE_IN_ACTIVE_ROUTE';
- end if;
-
  v_payload_fingerprint := md5(concat_ws(chr(31),
   p_question_id::text,encode(v_ciphertext,'base64'),btrim(p_key_version),
   p_sensitive_consent_confirmed::text,
@@ -2267,6 +2263,10 @@ begin
   end if;
   return query select v_response_id,v_existing_batch.new_revision;
   return;
+ end if;
+
+ if not public.research_question_is_visible(v_interview.id,p_question_id) then
+  raise exception using errcode='22023',message='QUESTION_NOT_VISIBLE_IN_ACTIVE_ROUTE';
  end if;
 
  if v_interview.status not in ('draft','returned') then
