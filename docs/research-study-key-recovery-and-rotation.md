@@ -31,8 +31,9 @@ The database never sees the recovery code or plaintext data key during this proc
 
 ## Lost-code and lost-device limits
 
+- Before replacing a device, export its pending offline batches. The export contains only an AES-GCM-encrypted batch envelope; it can be imported on the replacement device and decrypted after the relevant study key is recovered. The original device ID remains bound into the local envelope's authenticated context, while the replacement device signs the new sync request.
 - If the recovery code is lost but another trusted device still has the study key, the VDC can use that device to create a new key version and migrate/re-encrypt the relevant data under a controlled process.
-- If every trusted device and the recovery code are lost, the server cannot reconstruct the study key. This is intentional: there is no plaintext key escrow or administrator backdoor.
+- If every trusted device and the recovery code are lost, the server cannot reconstruct the study key. If the device's pending offline queue was not exported before loss, those unsynced records are also unrecoverable. This is intentional: there is no plaintext key escrow or administrator backdoor.
 - Revoking a device or key version blocks future authorised retrieval and sync. It cannot remotely erase a key already cached or previously unlocked on a compromised device.
 - After suspected compromise, revoke the affected device/key version, issue a new key version, and plan migration of historical data. Do not assume revocation alone makes old ciphertext safe.
 
