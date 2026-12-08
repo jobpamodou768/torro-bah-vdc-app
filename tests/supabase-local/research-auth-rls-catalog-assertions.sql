@@ -98,6 +98,24 @@ begin
      or has_function_privilege('anon','public.research_read_sensitive_response_from_device(uuid,text,uuid)','EXECUTE') then
     raise exception 'Device-bound private identity/ciphertext RPC ACLs are incorrect';
   end if;
+  if not has_function_privilege('authenticated','public.research_create_study_key_version(uuid,uuid,integer,text)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_store_study_key_envelope(uuid,uuid,integer,uuid,text,jsonb,text,text)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_activate_study_key_version(uuid,uuid,integer,text)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_get_study_key_envelope(uuid,uuid,integer,uuid)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_revoke_study_key_version(uuid,uuid,integer,text)','EXECUTE')
+     or has_function_privilege('anon','public.research_create_study_key_version(uuid,uuid,integer,text)','EXECUTE')
+     or has_function_privilege('anon','public.research_store_study_key_envelope(uuid,uuid,integer,uuid,text,jsonb,text,text)','EXECUTE')
+     or has_function_privilege('anon','public.research_activate_study_key_version(uuid,uuid,integer,text)','EXECUTE')
+     or has_function_privilege('anon','public.research_get_study_key_envelope(uuid,uuid,integer,uuid)','EXECUTE')
+     or has_function_privilege('anon','public.research_revoke_study_key_version(uuid,uuid,integer,text)','EXECUTE') then
+    raise exception 'Study key envelope RPC ACLs are incorrect';
+  end if;
+  if has_table_privilege('authenticated','public.research_study_key_versions','SELECT')
+     or has_table_privilege('authenticated','public.research_study_key_versions','INSERT')
+     or has_table_privilege('authenticated','public.research_study_key_envelopes','SELECT')
+     or has_table_privilege('authenticated','public.research_study_key_envelopes','INSERT') then
+    raise exception 'Client roles have direct access to protected study key metadata or envelopes';
+  end if;
   if not exists (select 1 from public.permissions where permission_code='manage_research_devices') then
     raise exception 'Research device-management permission catalogue entry is missing';
   end if;
