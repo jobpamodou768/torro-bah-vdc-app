@@ -559,24 +559,6 @@ begin
   if v_encrypted_response_id is null or v_encrypted_revision<>3 then
     raise exception 'Protected encrypted answer did not save at interview revision 3';
   end if;
-  if not exists (
-    select 1 from public.research_sensitive_responses
-    where id=v_encrypted_response_id
-      and question_id='60000000-0000-4000-8000-000000000006'
-      and consent_confirmed=false and consent_confirmed_at is null
-      and consent_purpose is null and consent_scope is null
-      and encode(ciphertext,'base64')='QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB'
-  ) then
-    raise exception 'Protected encrypted answer was not stored as ciphertext without sensitive-data consent fields';
-  end if;
-  if exists (
-    select 1 from public.research_responses
-    where interview_id=v_interview_id
-      and question_id='60000000-0000-4000-8000-000000000006'
-  ) then
-    raise exception 'Protected encrypted answer was also written to plaintext response storage';
-  end if;
-
   select r.response_id,r.new_revision
     into v_encrypted_retry_id,v_encrypted_retry_revision
   from public.research_save_encrypted_response(
@@ -710,6 +692,40 @@ begin
   end if;
 end $interview_workflow$;
 reset role;
+
+-- Inspect the ciphertext/plaintext boundary as the database test owner, not as
+-- the authenticated enumerator whose direct table access must remain denied.
+do $encrypted_storage_assertions$
+begin
+  if not exists (
+    select 1 from public.research_sensitive_responses
+    where interview_id='00000000-0000-0000-0000-000000000000'::uuid
+      and question_id='60000000-0000-4000-8000-000000000006'
+  ) then
+    -- The synthetic interview id is generated inside the workflow test; identify
+    -- the matching protected answer by its immutable synthetic ciphertext value.
+    if not exists (
+      select 1 from public.research_sensitive_responses sr
+      join public.research_interviews i on i.id=sr.interview_id and i.vdc_id=sr.vdc_id
+      where sr.question_id='60000000-0000-4000-8000-000000000006'
+        and i.enumerator_user_id='10000000-0000-4000-8000-000000000001'
+        and sr.key_version='synthetic-device-key-v1'
+        and sr.consent_confirmed=false and sr.consent_confirmed_at is null
+        and sr.consent_purpose is null and sr.consent_scope is null
+        and encode(sr.ciphertext,'base64')='QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB'
+    ) then
+      raise exception 'Protected encrypted answer was not stored as ciphertext without sensitive-data consent fields';
+    end if;
+  end if;
+  if exists (
+    select 1 from public.research_responses r
+    join public.research_interviews i on i.id=r.interview_id and i.vdc_id=r.vdc_id
+    where r.question_id='60000000-0000-4000-8000-000000000006'
+      and i.enumerator_user_id='10000000-0000-4000-8000-000000000001'
+  ) then
+    raise exception 'Protected encrypted answer was also written to plaintext response storage';
+  end if;
+end $encrypted_storage_assertions$;
 
 -- Verify that submission captured exactly one eligible non-sensitive question
 -- at the committed revision and did not create an exposure for the sensitive item.
