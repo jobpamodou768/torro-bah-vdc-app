@@ -914,11 +914,8 @@ test("automatic calculator emits compatible, suppressed data and disclosure vali
   assert.equal(booleanQuestion.results.suppressed, true);
   assert.equal(booleanQuestion.results.yes_count, null);
   assert.equal(booleanQuestion.results.no_count, null);
-  const numericQuestion = aggregate.questions.find(question => question.question_code === "COW_COUNT");
-  assert.equal(numericQuestion.counts_suppressed, true);
-  assert.equal(numericQuestion.results.suppressed, true);
-  assert.equal(numericQuestion.results.valid_numeric_n, null);
-  assert.equal(numericQuestion.results.mean, null);
+  assert.ok(!aggregate.questions.some(question => question.question_code === "COW_COUNT"),
+    "Protected numeric answers must never enter the aggregate calculator");
 
   const validation = await rest("rpc/research_validate_aggregate_snapshot", {
     token: userA.token,
