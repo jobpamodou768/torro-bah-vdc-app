@@ -100,8 +100,18 @@ async function loadResearchOverview() {
   if (!researchCanManage() && !researchCanCollect()) {
     research$("#researchStudyCount").textContent = "—";
     research$("#researchAssignmentCount").textContent = "—";
-    research$("#researchInterviewCount").textContent = "—";
-    research$("#researchAccessNotice").textContent = "Your account has no Research management or field-collection permission. Research access must be approved and assigned through VDC governance before any records can be opened.";
+    const mayReviewInterviews = ["review_research","verify_research","approve_research_findings","audit_research_history"]
+      .some(permission => researchPermissionCodes.has(permission));
+    if (mayReviewInterviews) {
+      const { data, error } = await context.supabaseClient.from("research_interviews")
+        .select("id,status").eq("vdc_id", context.currentVdcId);
+      if (error) throw error;
+      research$("#researchInterviewCount").textContent = String(data?.length ?? 0);
+      research$("#researchAccessNotice").textContent = "Interview counts reflect only records permitted to your review or audit role. Study management and field assignments are not available to this account.";
+    } else {
+      research$("#researchInterviewCount").textContent = "—";
+      research$("#researchAccessNotice").textContent = "Your account has no Research management or field-collection permission. Research access must be approved and assigned through VDC governance before any records can be opened.";
+    }
     return;
   }
   const [studies, assignments, interviews] = await Promise.all([
