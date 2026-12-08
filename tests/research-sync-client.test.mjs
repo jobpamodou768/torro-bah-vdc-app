@@ -86,6 +86,9 @@ test("response builder rejects missing consent, duplicate questions and client m
   await assert.rejects(createResearchDeviceSyncResponses([
     {questionId:"q1",answerStatus:"answered",storageClassification:"aggregate_safe"}
   ],dataKey,context),/ANSWERED_RESEARCH_RESPONSE_VALUE_REQUIRED/);
+  await assert.rejects(createResearchDeviceSyncResponses([
+    {questionId:"q1",answerStatus:"answered",storageClassification:"aggregate_safe",value:undefined}
+  ],dataKey,context),/ANSWERED_RESEARCH_RESPONSE_VALUE_REQUIRED/);
 });
 
 test("offline queue sync obtains challenge, signs, accepts and deletes only the committed batch",async()=>{
