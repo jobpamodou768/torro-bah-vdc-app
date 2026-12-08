@@ -1,0 +1,86 @@
+-- Disposable PostgreSQL fixture for the membership SECURITY DEFINER ACL test.
+-- This is synthetic only; it does not represent or modify a hosted VDC database.
+create role anon nologin;
+create role authenticated nologin;
+
+do $fixture$
+declare
+  signature text;
+begin
+  foreach signature in array array[
+    'approve_user_account(uuid)',
+    'can_post_financial_transaction(uuid)',
+    'decide_vdc_group_appointment(uuid,text,text)',
+    'get_financial_account_labels(uuid)',
+    'get_financial_actor_labels(uuid,uuid[])',
+    'get_my_vdc_permissions(uuid)',
+    'get_my_vdc_role_codes(uuid)',
+    'get_vdc_membership_card_details(uuid)',
+    'get_vdc_membership_card_history(uuid)',
+    'has_permission(text)',
+    'has_vdc_financial_permission(uuid,text)',
+    'issue_vdc_membership_card(uuid,text)',
+    'post_financial_transaction(uuid)',
+    'publish_vdc_officer_vacancy(uuid)',
+    'record_financial_approval(uuid,text,text,text,uuid)',
+    'record_financial_transaction_decision(uuid,text,text,uuid)',
+    'record_financial_transaction_verification(uuid,text,text)',
+    'record_membership_verification(uuid,text,text)',
+    'record_officer_appointment_decision(uuid,text,text)',
+    'review_vdc_officer_position_application(uuid,text,text)',
+    'review_vdc_officer_report(uuid,text,text)',
+    'submit_financial_transaction(uuid)',
+    'verify_vdc_membership_card(text)',
+    'internal_admin_action()'
+  ]
+  loop
+    execute format(
+      'create function public.%s returns boolean language sql security definer as %L',
+      signature,
+      'select true'
+    );
+  end loop;
+
+  -- Simulate the pre-migration app contract: only these RPCs had an explicit
+  -- authenticated grant. Other SECURITY DEFINER functions have PUBLIC default
+  -- EXECUTE only, which must not be mistaken for an explicit app grant.
+  foreach signature in array array[
+    'approve_user_account(uuid)',
+    'can_post_financial_transaction(uuid)',
+    'decide_vdc_group_appointment(uuid,text,text)',
+    'get_financial_account_labels(uuid)',
+    'get_financial_actor_labels(uuid,uuid[])',
+    'get_my_vdc_permissions(uuid)',
+    'get_my_vdc_role_codes(uuid)',
+    'get_vdc_membership_card_details(uuid)',
+    'get_vdc_membership_card_history(uuid)',
+    'has_permission(text)',
+    'has_vdc_financial_permission(uuid,text)',
+    'issue_vdc_membership_card(uuid,text)',
+    'post_financial_transaction(uuid)',
+    'publish_vdc_officer_vacancy(uuid)',
+    'record_financial_approval(uuid,text,text,text,uuid)',
+    'record_financial_transaction_decision(uuid,text,text,uuid)',
+    'record_financial_transaction_verification(uuid,text,text)',
+    'record_membership_verification(uuid,text,text)',
+    'record_officer_appointment_decision(uuid,text,text)',
+    'review_vdc_officer_position_application(uuid,text,text)',
+    'review_vdc_officer_report(uuid,text,text)',
+    'submit_financial_transaction(uuid)'
+  ]
+  loop
+    execute format('grant execute on function public.%s to authenticated', signature);
+  end loop;
+end;
+$fixture$;
+
+create table public.acl_trigger_fixture(id integer primary key);
+create function public.acl_trigger_fixture_fn()
+returns trigger language plpgsql security definer as $trigger$
+begin
+  return new;
+end;
+$trigger$;
+create trigger acl_trigger_fixture_before_insert
+before insert on public.acl_trigger_fixture
+for each row execute function public.acl_trigger_fixture_fn();
