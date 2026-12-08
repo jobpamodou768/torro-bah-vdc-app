@@ -57,3 +57,12 @@ This record documents source implementation and test scope; it is not a producti
 Additional source helpers now exist at `research-client/device-keys.mjs` and `research-client/device-key-store.mjs`. They generate separate P-256 ECDH and ECDSA key pairs with non-extractable private CryptoKeys, derive public-key fingerprints, prepare the authenticated enrolment RPC payload, sign the exact challenge and persist/reload the CryptoKey objects through a separate IndexedDB store. Tests verify signing after IndexedDB restoration and reject extractable private signing keys.
 
 These helpers are not yet wired into the Research interface or enrolment flow. Non-extractability is not equivalent to encrypted-at-rest storage: same-origin code can still invoke a stored key, browser profile compromise remains a risk, and no backup/recovery or key-wrapping process exists. The PWA assurance level is always labelled `browser_non_hardware`; it must not be represented as hardware-backed security.
+
+
+## Study-key and response-encryption helpers
+
+The client library now also contains `research-client/key-wrapping.mjs` and `research-client/response-encryption.mjs`. Study data keys are distributed to individual device public keys with ephemeral P-256 ECDH, HKDF-SHA-256 and AES-KW-256. The resulting envelopes are bound to VDC, study, key version and recipient device. Local response values can be encrypted with AES-256-GCM using a fresh random IV and AAD binding the record and question context. Sensitive answer encryption requires specific purpose/scope consent.
+
+Study-key versions can be persisted in the separate IndexedDB study-key store. Unit tests cover multiple recipients, wrong-device/context rejection, non-extractable key persistence, response round-trips, anti-swapping AAD and RPC payload mapping.
+
+No wrapped-key database table/RPC, consent workflow UI, recovery backup or verified key-rotation process has been integrated. These helpers remain un-deployed source. IndexedDB persistence is not equivalent to application-level at-rest encryption or protection against same-origin script compromise.
