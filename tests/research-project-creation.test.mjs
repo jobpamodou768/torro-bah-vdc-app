@@ -7,6 +7,8 @@ const html = await readFile(new URL("preview/index.html", root), "utf8");
 const client = await readFile(new URL("preview/research-module.js", root), "utf8");
 const css = await readFile(new URL("preview/research-module.css", root), "utf8");
 const sql = await readFile(new URL("docs/sql-drafts/research-study-management-rpc-draft.sql", root), "utf8");
+const migration = await readFile(new URL("supabase/migrations/202612080001_research_project_creation.sql", root), "utf8");
+const workflow = await readFile(new URL(".github/workflows/research-sql-static-checks.yml", root), "utf8");
 const runtime = await readFile(new URL("tests/research-postgres-study-creation.sql", root), "utf8");
 
 test("project creation UI is present but hidden until the authorised backend list RPC succeeds", () => {
@@ -64,4 +66,18 @@ test("runtime acceptance covers success, duplicates, invalid input, permissions 
     "Unauthorised account created a study",
     "Cross-VDC study creation was allowed"
   ]) assert.ok(runtime.includes(phrase), "missing runtime assertion: " + phrase);
+});
+
+test("standalone migration installs only the project registry and keeps role assignment explicit", () => {
+  assert.match(migration, /create table if not exists public\\.research_studies/);
+  assert.match(migration, /create table if not exists public\\.research_study_events/);
+  assert.match(migration, /alter table public\\.research_studies enable row level security/);
+  assert.match(migration, /alter table public\\.research_study_events enable row level security/);
+  assert.match(migration, /has_vdc_permission\\('manage_research'/);
+  assert.match(migration, /revoke all on public\\.research_studies, public\\.research_study_events from public, anon, authenticated/);
+  assert.match(migration, /revoke all on function public\\.research_create_study/);
+  assert.match(migration, /set search_path = ''/);
+  assert.doesNotMatch(migration, /insert into public\\.role_permissions/i);
+  assert.match(workflow, /research_project_test/);
+  assert.match(workflow, /202612080001_research_project_creation\\.sql/);
 });
