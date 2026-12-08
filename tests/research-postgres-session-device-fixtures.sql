@@ -1,6 +1,6 @@
 -- Test-only authenticated session/device fixtures for the disposable PostgreSQL harness.
 -- Never copy this file into a hosted project or production migration.
-create or replace function public.research_test_bind_active_device(p_user_id uuid,p_vdc_id uuid)
+create or replace function public.test_research_bind_active_device(p_user_id uuid,p_vdc_id uuid)
 returns void language plpgsql
 as $test$
 declare
@@ -59,10 +59,10 @@ insert into public.vdcs(id) values
  ('21000000-0000-4000-8000-000000000021')
 on conflict do nothing;
 
-select public.research_test_bind_active_device('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002');
-select public.research_test_bind_active_device('11000000-0000-4000-8000-000000000011','20000000-0000-4000-8000-000000000002');
-select public.research_test_bind_active_device('12000000-0000-4000-8000-000000000012','20000000-0000-4000-8000-000000000002');
-select public.research_test_bind_active_device('13000000-0000-4000-8000-000000000013','20000000-0000-4000-8000-000000000002');
-select public.research_test_bind_active_device('14000000-0000-4000-8000-000000000014','20000000-0000-4000-8000-000000000002');
-select public.research_test_bind_active_device('15000000-0000-4000-8000-000000000015','20000000-0000-4000-8000-000000000002');
-select public.research_test_bind_active_device('18000000-0000-4000-8000-000000000018','21000000-0000-4000-8000-000000000021');
+select public.test_research_bind_active_device('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002');
+select public.test_research_bind_active_device('11000000-0000-4000-8000-000000000011','20000000-0000-4000-8000-000000000002');
+select public.test_research_bind_active_device('12000000-0000-4000-8000-000000000012','20000000-0000-4000-8000-000000000002');
+select public.test_research_bind_active_device('13000000-0000-4000-8000-000000000013','20000000-0000-4000-8000-000000000002');
+select public.test_research_bind_active_device('14000000-0000-4000-8000-000000000014','20000000-0000-4000-8000-000000000002');
+select public.test_research_bind_active_device('15000000-0000-4000-8000-000000000015','20000000-0000-4000-8000-000000000002');
+select public.test_research_bind_active_device('18000000-0000-4000-8000-000000000018','21000000-0000-4000-8000-000000000021');
