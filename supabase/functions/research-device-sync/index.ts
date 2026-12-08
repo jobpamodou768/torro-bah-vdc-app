@@ -6,7 +6,7 @@
 // Never expose the service key to the PWA or Android client.
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
-import canonicalize from "npm:canonicalize@2.1.0";
+import { canonicalizeJcs } from "../_shared/research-jcs.mjs";
 
 const encoder = new TextEncoder();
 const MAX_PAYLOAD_BYTES = 2 * 1024 * 1024;
@@ -75,17 +75,19 @@ function toPostgresBytea(bytes: Uint8Array): string {
 }
 
 function canonicalBytes(value: unknown): Uint8Array {
-  const canonical = canonicalize(value);
-  if (typeof canonical !== "string") throw new Error("CANONICAL_JSON_FAILED");
-  const bytes = encoder.encode(canonical);
+  const bytes = encoder.encode(canonicalizeJcs(value));
   if (bytes.length === 0 || bytes.length > MAX_PAYLOAD_BYTES) {
     throw new Error("PAYLOAD_SIZE_OUT_OF_RANGE");
   }
   return bytes;
 }
 
+function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  return Uint8Array.from(bytes).buffer as ArrayBuffer;
+}
+
 async function sha256(bytes: Uint8Array): Promise<Uint8Array> {
-  return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", asArrayBuffer(bytes)));
 }
 
 function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
@@ -153,7 +155,7 @@ function challengeSigningMessage(input: {
 }) {
   // RFC 8785 canonical JSON, domain-separated. The client must construct the
   // exact same object and use the same protocol/environment constants.
-  return encoder.encode(canonicalize({
+  return encoder.encode(canonicalizeJcs({
     domain: PROTOCOL,
     environment: input.environment,
     challenge_id: input.challengeId,
@@ -307,8 +309,8 @@ async function handleAccept(body: Record<string, unknown>, actor: string,
   const signatureValid = await crypto.subtle.verify(
     { name: "ECDSA", hash: "SHA-256" },
     publicKey,
-    signature,
-    message,
+    asArrayBuffer(signature),
+    asArrayBuffer(message),
   );
   if (!signatureValid) return response(403, { error: "DEVICE_SIGNATURE_INVALID" });
 
