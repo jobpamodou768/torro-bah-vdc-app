@@ -55,6 +55,19 @@ grant all on public.research_device_sync_challenges to service_role;
 -- lifecycle state before verifying a signature. No client receives this grant.
 grant select on public.research_device_registrations to service_role;
 
+-- Preserve existing lifecycle event types and extend the append-only device
+-- audit ledger to record successful sync challenges, accepted batches and
+-- exact idempotent retries.
+alter table public.research_device_events
+ drop constraint if exists research_device_events_event_type_check;
+alter table public.research_device_events
+ add constraint research_device_events_event_type_check
+ check (event_type in (
+  'enrolment_requested','proof_verified','proof_failed','approval_granted',
+  'approval_denied','suspended','reactivated','revoked','operation_denied',
+  'sync_challenge_issued','sync_batch_accepted','sync_batch_retry'
+ ));
+
 -- Preserve the existing 32-character MD5 compatibility fingerprint for
 -- historical rows. Device sync uses the separate 32-byte payload_sha256 field
 -- as its authoritative integrity and idempotency digest; never reinterpret old
@@ -207,7 +220,15 @@ begin
     and b.device_registration_id=v_device.id
     and b.protocol_version='research-device-sync-v1'
     and b.payload_sha256=p_payload_sha256;
-  if found then return; end if;
+  if found then
+   insert into public.research_device_events(
+    vdc_id,device_registration_id,actor_user_id,event_type,reason_code,outcome
+   ) values (
+    p_vdc_id,v_device.id,p_actor_user_id,'sync_batch_retry',
+    'exact_idempotent_retry','success'
+   );
+   return;
+  end if;
   raise exception using errcode='40001',message='REVISION_CONFLICT';
  end if;
 
@@ -226,6 +247,13 @@ begin
   p_expected_revision,p_client_batch_id,p_payload_sha256,
   extensions.digest(v_nonce,'sha256'),v_expires
  ) returning id into v_challenge_id;
+
+ insert into public.research_device_events(
+  vdc_id,device_registration_id,actor_user_id,event_type,reason_code,outcome
+ ) values (
+  p_vdc_id,v_device.id,p_actor_user_id,'sync_challenge_issued',
+  'device_bound_batch_challenge','success'
+ );
 
  return query select v_challenge_id,v_nonce,v_expires,
   v_device.proof_signing_fingerprint,v_interview.assignment_id,
@@ -421,6 +449,13 @@ begin
  set consumed_at=now()
  where id=v_challenge.id and consumed_at is null;
  if not found then raise exception using errcode='40001',message='SYNC_CHALLENGE_RACE'; end if;
+
+ insert into public.research_device_events(
+  vdc_id,device_registration_id,actor_user_id,event_type,reason_code,outcome
+ ) values (
+  v_challenge.vdc_id,v_device.id,p_actor_user_id,'sync_batch_accepted',
+  'signed_response_batch_accepted','success'
+ );
 
  return query select v_saved,v_interview.revision_number+1;
 end;
