@@ -244,3 +244,10 @@ The workflow itself runs three separate gates: static SQL/client-contract tests,
 - The GitHub connector returned no workflow runs for this commit. The test is committed but not executed or passed in CI; it remains an unverified test addition.
 - This is a focused additional guard, not proof that all interview, respondent, device-key, or tenant-isolation paths are complete.
 - Next: obtain a fresh CI execution for the active branch; inspect and test remaining cross-VDC ID substitution paths for respondent identity, device registration/challenges, questionnaire versions, and finding/aggregate lifecycle RPCs. Only after backend tests pass should authenticated Research UI integration begin.
+
+
+### Additional adversarial test authored — device UUID substitution
+
+A synthetic active VDC A device fixture is now used to test a VDC B authenticated actor attempting to revoke it by supplying its registration UUID. The test asserts both the device status and its device-event count remain unchanged after the denied RPC. This specifically exercises row-derived VDC authorization in the device lifecycle, rather than relying only on direct-table denial or service-role-only proof checks.
+
+The test is committed source code only until a fresh disposable local-Supabase CI run executes it. It is not yet a passing result. Device enrolment/approval/suspend/reactivate paths still require their own positive and negative lifecycle coverage.
