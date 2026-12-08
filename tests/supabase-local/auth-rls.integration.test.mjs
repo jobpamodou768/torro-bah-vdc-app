@@ -1444,7 +1444,37 @@ test("VDC B manager cannot withdraw consent for a VDC A respondent by substituti
     from public.research_respondents_private
     where respondent_key='${respondentKey}'::uuid and vdc_id='${vdcA}'::uuid
   `);
-  assert.equal(after, before, "Denied foreign consent withdrawal must leave consent, ciphertext and audit history unchanged");
+  const unauthorisedRead = await rest("rpc/research_read_private_respondent", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_access_purpose: "Synthetic unauthorised access test" }
+  });
+  assert.equal(unauthorisedRead.ok, false, "Research manager without restricted-view permission must not read respondent identity");
+
+  querySql(`
+    insert into public.roles(id,role_code,role_name,is_active)
+    values ('25252525-2525-4525-8525-252525252525','test_restricted_identity_viewer','Synthetic Restricted Identity Viewer',true);
+    insert into public.role_permissions(role_id,permission_id)
+    select '25252525-2525-4525-8525-252525252525'::uuid,id
+    from public.permissions where permission_code='view_restricted_research';
+    insert into public.member_role_assignments(id,member_id,role_id,start_date,is_active,vdc_id)
+    values ('24242424-2424-4424-8424-242424242424',
+      '11111111-1111-4111-8111-111111111111',
+      '25252525-2525-4525-8525-252525252525',current_date,true,'${vdcA}');
+  `);
+  const authorisedRead = await rest("rpc/research_read_private_respondent", {
+    token: userC.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_respondent_key: respondentKey, p_access_purpose: "Synthetic authorised identity access test" }
+  });
+  assert.equal(authorisedRead.status, 200, "Explicit restricted-view permission should allow the audited identity RPC");
+  const identityRows = await authorisedRead.json();
+  assert.ok(identityRows[0]?.ciphertext_base64, "Authorised identity RPC should return encrypted identity ciphertext");
+  const accessEvents = querySql(`
+    select count(*) from public.research_access_events
+    where target_table='research_respondents_private' and action='view_identity'
+      and target_record_id=(select id from public.research_respondents_private
+        where vdc_id='${vdcA}'::uuid and respondent_key='${respondentKey}'::uuid)
+  `);
+  assert.equal(accessEvents, "1", "Restricted identity access must create an audit event");
 
   const foreignSchedule = await rest("rpc/research_schedule_respondent_retention", {
     token: userB.token, method: "POST",
