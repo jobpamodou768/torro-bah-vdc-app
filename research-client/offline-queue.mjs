@@ -285,6 +285,47 @@ export async function listResearchOfflineBatches({ vdcId, studyId, interviewId, 
   }
 }
 
+export async function claimResearchOfflineBatch(queueId, { leaseMs = 120000 } = {}) {
+  if (typeof queueId !== "string" || !UUID_PATTERN.test(queueId)
+    || !Number.isInteger(leaseMs) || leaseMs < 1000 || leaseMs > 15 * 60 * 1000) {
+    throw new TypeError("INVALID_OFFLINE_BATCH_CLAIM");
+  }
+  const database = await openDatabase();
+  try {
+    const transaction = database.transaction(STORE_NAME, "readwrite");
+    const done = transactionComplete(transaction);
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.get(queueId);
+    const row = await new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result ?? null);
+      request.onerror = () => reject(request.error ?? new Error("OFFLINE_QUEUE_READ_FAILED"));
+    });
+    let failure = null;
+    if (!row) {
+      failure = new Error("OFFLINE_BATCH_NOT_FOUND");
+    } else if (!STATUSES.has(row.status)) {
+      failure = new Error("OFFLINE_BATCH_STATUS_INVALID");
+    } else {
+      const lastUpdated = Date.parse(row.updatedAt ?? row.createdAt ?? "");
+      const leaseActive = row.status === "sending" && Number.isFinite(lastUpdated)
+        && Date.now() - lastUpdated < leaseMs;
+      if (leaseActive) {
+        failure = new Error("OFFLINE_BATCH_ALREADY_SENDING");
+      } else {
+        row.status = "sending";
+        row.updatedAt = new Date().toISOString();
+        store.put(row);
+      }
+    }
+    await done;
+    if (failure) throw failure;
+    const { queueId: _queueId, ...envelope } = row;
+    return envelope;
+  } finally {
+    database.close();
+  }
+}
+
 export async function setResearchOfflineBatchStatus(queueId, status) {
   if (typeof queueId !== "string" || !UUID_PATTERN.test(queueId) || !STATUSES.has(status)) {
     throw new TypeError("INVALID_OFFLINE_BATCH_STATUS");
