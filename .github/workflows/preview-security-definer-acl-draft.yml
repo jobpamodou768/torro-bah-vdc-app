@@ -1,0 +1,53 @@
+name: Preview SECURITY DEFINER ACL draft tests
+
+on:
+  push:
+    branches:
+      - automation/vdc-nexus-foundation
+    paths:
+      - "docs/sql-drafts/preview-security-definer-execute-allowlist.draft.sql"
+      - "tests/security/preview-security-definer-acl-draft.sql"
+      - ".github/workflows/preview-security-definer-acl-draft.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "docs/sql-drafts/preview-security-definer-execute-allowlist.draft.sql"
+      - "tests/security/preview-security-definer-acl-draft.sql"
+      - ".github/workflows/preview-security-definer-acl-draft.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-acl-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: vdc_acl_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d vdc_acl_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Apply the draft ACL matrix to a disposable synthetic database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d vdc_acl_test \
+            -X -v ON_ERROR_STOP=1 \
+            -f tests/security/preview-security-definer-acl-draft.sql
