@@ -103,8 +103,8 @@ test("all 43 RPC functions are SECURITY DEFINER with an empty search_path", () =
 test("device registry is VDC-scoped, RLS-protected and has no direct authenticated writes", () => {
   const sql = compact(schema);
   for (const table of ["research_device_registrations", "research_device_enrolment_challenges", "research_device_events"]) {
-    assert.match(sql, new RegExp("alter table public\\\\." + table + "\\\\s+enable row level security"));
-    assert.doesNotMatch(sql, new RegExp("grant (?!select)[^;]* on public\\\\." + table + "\\\\b"));
+    assert.match(sql, new RegExp("alter table public\\." + table + "\\s+enable row level security"));
+    assert.doesNotMatch(sql, new RegExp("grant (?!select)[^;]* on public\\." + table + "\\b"));
   }
   assert.match(sql, /proof_algorithm text not null check \\(proof_algorithm='ecdsa-p256-sha256'\\)/);
   assert.match(sql, /key_algorithm text not null check \\(key_algorithm='ecdh-p256'\\)/);
@@ -117,8 +117,8 @@ test("device proof completion and failed-proof RPCs are service-role-only", () =
   const sql = compact(rpc);
   for (const name of ["research_complete_device_proof", "research_fail_device_proof"]) {
     assert.match(sql, new RegExp("if coalesce\\(auth\\.role\\(\\),''\\)<>'service_role'"));
-    assert.match(sql, new RegExp("grant execute on function public\\\\." + name + "\\\\([^;]+ to service_role"));
-    assert.doesNotMatch(sql, new RegExp("grant execute on function public\\\\." + name + "\\\\([^;]+ to authenticated"));
+    assert.match(sql, new RegExp("grant execute on function public\\." + name + "\\([^;]+ to service_role"));
+    assert.doesNotMatch(sql, new RegExp("grant execute on function public\\." + name + "\\([^;]+ to authenticated"));
   }
   assert.match(sql, /research_approve_device_enrolment/);
   assert.match(sql, /self_approval_not_allowed/);
