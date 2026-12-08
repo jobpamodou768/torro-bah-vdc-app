@@ -59,7 +59,7 @@ test("non-mason answer hides construction follow-ups and skip-to routes forward"
   const states=evaluateResearchQuestionStates({questions,rules,answers});
   assert.equal(states.find(state=>state.questionId==="trade").isVisible,false);
   assert.equal(states.find(state=>state.questionId==="building").isVisible,false);
-  assert.equal(states.find(state=>state.questionId==="closing").skipToQuestionId,"closing");
+  assert.equal(states.find(state=>state.questionId==="occupation").skipToQuestionId,"closing");
   assert.equal(getNextResearchQuestionId("occupation",questions,states),"closing");
 });
 
@@ -116,8 +116,8 @@ test("questionnaire validation rejects sensitive routing sources, invalid skip r
   ];
   const localRules=[
     {id:"r1",sourceQuestionId:"c",targetQuestionId:"a",ruleType:"show",operator:"answered"},
-    {id:"r2",sourceQuestionId:"a",targetQuestionId:"b",ruleType:"skip_to",operator:"equals",comparisonValue:"mason"},
-    {id:"r3",sourceQuestionId:"b",targetQuestionId:"a",ruleType:"show",operator:"answered"}
+    {id:"r2",sourceQuestionId:"b",targetQuestionId:"a",ruleType:"skip_to",operator:"answered"},
+    {id:"r3",sourceQuestionId:"a",targetQuestionId:"b",ruleType:"show",operator:"answered"}
   ];
   const issues=validateResearchQuestionnaireDefinition({questions:localQuestions,rules:localRules});
   const codes=new Set(issues.map(item=>item.issueCode));
