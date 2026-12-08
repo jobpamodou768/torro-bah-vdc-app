@@ -20,7 +20,7 @@ on:
     branches:
       - main
     paths:
-      - "docs/sql-drafts/research-community-intelligence-*.sql"
+      - "docs/sql-drafts/research-*.sql"
       - "tests/research-*.test.mjs"
       - "tests/research-postgres-*.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
@@ -78,6 +78,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-community-intelligence-schema-draft.sql
+      - name: Enforce session-bound Research device access
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-session-device-binding-patch.sql
       - name: Execute question eligibility ledger patch
         env:
           PGPASSWORD: postgres
@@ -225,6 +229,7 @@ jobs:
           set -euo pipefail
           for file in \
             docs/sql-drafts/research-community-intelligence-schema-draft.sql \
+            docs/sql-drafts/research-session-device-binding-patch.sql \
             docs/sql-drafts/research-question-eligibility-ledger-patch.sql \
             docs/sql-drafts/research-response-storage-classification-guard-patch.sql \
             docs/sql-drafts/research-community-intelligence-rpc-draft.sql \
