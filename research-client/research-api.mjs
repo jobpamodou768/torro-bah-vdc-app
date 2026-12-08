@@ -45,6 +45,7 @@ const RPC = Object.freeze({
   suspendDevice: "research_suspend_device_registration",
   reactivateDevice: "research_reactivate_device_registration",
   revokeDevice: "research_revoke_device_registration",
+  assignEnumerator: "research_assign_enumerator",
   createStudyKeyVersion: "research_create_study_key_version",
   storeStudyKeyEnvelope: "research_store_study_key_envelope",
   activateStudyKeyVersion: "research_activate_study_key_version",
