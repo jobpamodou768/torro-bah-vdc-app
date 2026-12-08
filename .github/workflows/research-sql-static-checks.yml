@@ -14,6 +14,7 @@ on:
       - "tests/supabase-local/**"
       - "supabase/functions/**"
       - "supabase/migrations/**"
+      - "research-client/**"
       - ".github/workflows/research-sql-static-checks.yml"
   pull_request:
     branches:
