@@ -63,8 +63,8 @@ AAD prevents ciphertext from being moved between VDCs, studies, interviews, ques
 
 The following are not yet implemented or certified:
 
-1. Client-side key-generation, key wrapping, recovery and restore flows.
-2. IndexedDB persistence of protected CryptoKeys and encrypted offline queues.
+1. Client-side P-256 key generation and challenge signing now exist as source helpers. IndexedDB persistence of non-extractable CryptoKey objects also exists as a separate, unintegrated source helper; browser storage-at-rest protection and same-origin script/XSS exposure are not solved by non-extractability.
+2. Device-key wrapping, encrypted-at-rest key persistence, recovery and restore flows.
 3. AES-GCM record envelopes and AAD binding, including separate sensitive-data access.
 4. Study key distribution to approved devices and secure key rotation.
 5. A VDC-approved recovery-custodian and threshold policy.
@@ -72,4 +72,4 @@ The following are not yet implemented or certified:
 7. Adversarial tests for key substitution, nonce reuse, cross-record ciphertext swaps, lost-device revocation, offline cache exposure and interrupted rotation.
 8. Independent security review and recovery drills using synthetic data.
 
-**Current status:** the P-256 device proof service is implemented as un-deployed source and has unit/type-check coverage. That proves only possession of a signing key at enrolment; it does not yet implement or certify end-to-end encryption of research records.
+**Current status:** P-256 device proof and PWA key-generation helpers are implemented as un-deployed source with unit/type-check coverage. Non-extractable private CryptoKeys can be persisted in a separate IndexedDB store, but the helper is not integrated into the app and is not yet a complete at-rest protection or recovery solution. This does not yet implement or certify end-to-end encryption of research records.
