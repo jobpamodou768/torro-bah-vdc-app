@@ -375,7 +375,7 @@ $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true});
 populateRoles();updateCounts();renderRecords();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw-v95.js",{updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw-v96.js",{updateViaCache:"none"}).catch(()=>{});
 
 // SUPABASE LOGIN AND ACCOUNT ACCESS
 function showLoginMessage(message) {
@@ -561,6 +561,8 @@ async function openUserAccount(user) {
   await initializeFinancePanel();
   await initializeReportsPanel();
   await initializeDocumentsPanel();
+  try { await window.initializeResearchModule?.(user); }
+  catch (error) { console.error("Research module initialisation failed", error); }
 }
 
 async function initializeUserContext(user) {
