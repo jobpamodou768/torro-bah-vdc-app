@@ -126,7 +126,7 @@ This is a release-blocking provenance issue, not a reason to reset or repair eit
 
 ### Required next reconciliation work
 
-The row-by-row recovery register is staged in draft PR #22. The officer-report foundation's one structural difference was traced to two later recorded policy-scope migrations; current live INSERT, UPDATE and event SELECT policies use the qualified references from those follow-up migrations. Seven other non-exact candidates differ only by comments/formatting after normalization. Remaining work is to compare recovered statements against current live schema definitions, grants, triggers, constraints, storage policies and data effects, and to keep the null-payload currency migration labelled unrecovered unless independent exact source is found. Do not create a replacement migration or mark a migration as applied just to make the lists align.
+The row-by-row recovery register is staged in draft PR #22. The officer-report foundation's one structural difference was traced to two later recorded policy-scope migrations; current live INSERT, UPDATE and event SELECT policies use the qualified references from those follow-up migrations. Seven other non-exact root candidates differ only by comments/formatting after normalization. A preserved historical finance branch provides 18 additional migration candidates for SQL-bearing rows: seven exact matches, seven comment/format-normalized matches and four structural differences requiring review. Its schema-capture drafts normalize identically to 13 initial schema/function ledger statements; the two constraint migrations remain a combined non-exact draft. A same-name historical currency migration candidate was found for the null-payload entry, but exact identity cannot be proven. Remaining work is to review the four structural finance differences and compare all recovered/candidate statements against current live schema, grants, triggers, constraints, storage policies and data effects. Do not create a replacement migration or mark a migration as applied just to make the lists align.
 
 ### Prohibited until reconciliation is complete
 
@@ -144,8 +144,8 @@ The row-by-row recovery register is staged in draft PR #22. The officer-report f
 | PR #14 service-worker allowlist | Reviewed at source level | Retain; require asset-path regression check |
 | Research UI | Prototype | Synthetic/test data only |
 | Research SQL | Isolated drafts and test harness | Do not promote to root migrations yet |
-| Preview migration ledger | 79 applied entries; 78 SQL payloads recovered | 5 exact root matches; 7 comment/format-only differences; 1 structural difference corrected by follow-up migrations; 65 unmatched SQL snapshots recovered; 1 null payload |
-| Generic project migration ledger | 13 applied entries; all 13 SQL payloads recovered | Separate project archive staged in PR #22 |
+| Preview migration ledger | 79 applied entries; 78 SQL payloads recovered; one null payload has a historical candidate | Root and historical branch comparisons recorded in PR #22; four finance candidates require structural review |
+| Generic project migration ledger | 13 applied entries; all 13 SQL payloads recovered | Two historical branch candidates corroborated; archive staged in PR #22 |
 | Hosted database changes | None | Preserve current state |
 | PR #14 | Draft, unmerged | Keep draft pending review gates |
 
