@@ -1,0 +1,9 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const root=new URL("../",import.meta.url);
+const registry=JSON.parse(await readFile(new URL("docs/questionnaires/questionnaire-catalogue-registry-v0.1.json",root),"utf8"));
+const schema=JSON.parse(await readFile(new URL("docs/questionnaires/normalised/PRJ-IMP-20-v0.1.schema.json",root),"utf8"));
+test("PRJ-IMP-20 preserves all registered source IDs and exact labels",()=>{const src=registry.instruments.find(x=>x.instrument_id==="PRJ-IMP-20");assert.ok(src);assert.equal(src.items.length,20);assert.equal(schema.items.length,20);for(const item of schema.items){const original=src.items.find(x=>x.id===item.id);assert.ok(original);assert.equal(item.label,original.label);assert.equal(item.sub_items[0].source_item_id,item.id);}});
+test("PRJ-IMP-20 distinguishes monitoring, outputs, outcomes and causal evaluation",()=>{assert.equal(schema.collection_authorised,false);assert.equal(schema.project_record_model.indicator_dictionary.includes("versioned definition"),true);assert.equal(schema.reporting_controls.no_causal_claim_without_credible_evaluation,true);assert.equal(schema.release_gates.fieldwork_authorised,false);});
+test("PRJ-IMP-20 protects financial and personal data and prevents unauthorised decisions",()=>{assert.equal(schema.privacy_controls.no_named_beneficiary_or_household_rosters,true);assert.equal(schema.privacy_controls.no_private_bank_or_payment_details,true);assert.equal(schema.privacy_controls.restricted_source_documents_remain_in_authorised_systems,true);assert.equal(schema.privacy_controls.offline_collection_enabled,false);assert.equal(schema.privacy_controls.plaintext_local_storage,false);assert.equal(schema.validation_rules.some(x=>x.includes("No automatic project-performance score")),true);});

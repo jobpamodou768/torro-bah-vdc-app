@@ -1,0 +1,2506 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "NEE-PRI-18",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "sensitivity": "community_needs_planning_and_evidence",
+  "collection_units": [
+    "distinct_community_need_record",
+    "separately_attributed_submission",
+    "separate_evidence_item",
+    "separate_review_or_decision_event"
+  ],
+  "respondent_eligibility": {
+    "minimum_age": 18,
+    "adult_respondent_self_report_only": true,
+    "group_or_committee_authority_required": true,
+    "institutional_record_sharing_authority_required": true,
+    "observer_or_technical_role_authorisation_required": true,
+    "consent_required": true,
+    "no_direct_minor_interviews": true,
+    "no_proxy_named_child_circumstance_reporting": true,
+    "stop_if_consent_or_authority_refused_or_unclear": true
+  },
+  "submission_pathways": [
+    "adult_community_respondent",
+    "authorised_group_or_committee_submission",
+    "authorised_institutional_or_administrative_evidence",
+    "authorised_observation_or_technical_assessment"
+  ],
+  "evidence_classes": [
+    "respondent_or_community_concern",
+    "authorised_direct_observation",
+    "vdc_or_committee_record",
+    "public_administrative_record",
+    "authorised_service_provider_record",
+    "competent_technical_assessment",
+    "not_yet_verified"
+  ],
+  "answer_states": [
+    "answered",
+    "not_known",
+    "not_observed",
+    "prefer_not_to_answer",
+    "not_applicable"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Submission pathway, consent and authority",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    },
+    {
+      "code": "B",
+      "title": "Area, domain and issue description",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    },
+    {
+      "code": "C",
+      "title": "Evidence, timing and perceived impact",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    },
+    {
+      "code": "D",
+      "title": "Affected groups and existing response",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    },
+    {
+      "code": "E",
+      "title": "Possible actions, benefits and participation",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    },
+    {
+      "code": "F",
+      "title": "Stakeholders, dependencies, alternatives and next step",
+      "enabled_by_default": false,
+      "gate": "formal_vdc_approval_and_authorised_pathway"
+    }
+  ],
+  "items": [
+    {
+      "id": "NEE-01",
+      "source_item_id": "NEE-01",
+      "label": "Submission pathway",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-01.a",
+          "source_item_id": "NEE-01",
+          "label": "In what capacity is this need being submitted?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "adult_community_respondent",
+              "label": "adult community respondent"
+            },
+            {
+              "value": "authorised_vdc_committee_or_group_representative",
+              "label": "authorised vdc committee or group representative"
+            },
+            {
+              "value": "authorised_independent_community_organisation",
+              "label": "authorised independent community organisation"
+            },
+            {
+              "value": "authorised_public_institution_or_service_representative",
+              "label": "authorised public institution or service representative"
+            },
+            {
+              "value": "authorised_ngo_cso_donor_or_development_partner",
+              "label": "authorised ngo cso donor or development partner"
+            },
+            {
+              "value": "authorised_observer_or_technical_professional",
+              "label": "authorised observer or technical professional"
+            },
+            {
+              "value": "other_vdc_approved_pathway",
+              "label": "other vdc approved pathway"
+            },
+            {
+              "value": "authority_not_confirmed",
+              "label": "authority not confirmed"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-01",
+            "source_label": "Submission pathway",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "NEE-01.a",
+            "child_label": "In what capacity is this need being submitted?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-01",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": true,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-02",
+      "source_item_id": "NEE-02",
+      "label": "Consent and authority",
+      "source_format": "question_section",
+      "section": "A",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-02.a",
+          "source_item_id": "NEE-02",
+          "label": "Are you authorised to provide this information, and do you freely agree to submit it for VDC planning review?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "yes",
+              "label": "yes"
+            },
+            {
+              "value": "no",
+              "label": "no"
+            },
+            {
+              "value": "authority_needs_confirmation",
+              "label": "authority needs confirmation"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-02",
+            "source_label": "Consent and authority",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "NEE-02.a",
+            "child_label": "Are you authorised to provide this information, and do you freely agree to submit it for VDC planning review?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-02",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": true,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-03",
+      "source_item_id": "NEE-03",
+      "label": "Broad area affected",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-03.a",
+          "source_item_id": "NEE-03",
+          "label": "Which VDC-approved broad area or areas are affected?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "whole_village",
+              "label": "whole village"
+            },
+            {
+              "value": "one_approved_zone",
+              "label": "one approved zone"
+            },
+            {
+              "value": "several_approved_zones",
+              "label": "several approved zones"
+            },
+            {
+              "value": "shared_facility_or_route_serving_multiple_areas",
+              "label": "shared facility or route serving multiple areas"
+            },
+            {
+              "value": "wider_area_beyond_village",
+              "label": "wider area beyond village"
+            },
+            {
+              "value": "not_yet_known",
+              "label": "not yet known"
+            },
+            {
+              "value": "prefer_not_to_specify",
+              "label": "prefer not to specify"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-03",
+            "source_label": "Broad area affected",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "NEE-03.a",
+            "child_label": "Which VDC-approved broad area or areas are affected?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-03",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-04",
+      "source_item_id": "NEE-04",
+      "label": "Main need domain",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-04.a",
+          "source_item_id": "NEE-04",
+          "label": "Which broad subject best describes this need?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "water_supply",
+              "label": "water supply"
+            },
+            {
+              "value": "sanitation_drainage_or_solid_waste",
+              "label": "sanitation drainage or solid waste"
+            },
+            {
+              "value": "education_learning_or_skills",
+              "label": "education learning or skills"
+            },
+            {
+              "value": "health_service_access",
+              "label": "health service access"
+            },
+            {
+              "value": "roads_paths_bridges_or_transport_access",
+              "label": "roads paths bridges or transport access"
+            },
+            {
+              "value": "public_or_community_buildings_and_facilities",
+              "label": "public or community buildings and facilities"
+            },
+            {
+              "value": "agriculture_livestock_or_food_production",
+              "label": "agriculture livestock or food production"
+            },
+            {
+              "value": "employment_livelihoods_or_enterprise",
+              "label": "employment livelihoods or enterprise"
+            },
+            {
+              "value": "youth_opportunities_and_participation",
+              "label": "youth opportunities and participation"
+            },
+            {
+              "value": "womens_participation_and_opportunities",
+              "label": "womens participation and opportunities"
+            },
+            {
+              "value": "disability_inclusion_and_accessibility",
+              "label": "disability inclusion and accessibility"
+            },
+            {
+              "value": "environment_and_natural_resources",
+              "label": "environment and natural resources"
+            },
+            {
+              "value": "energy_lighting_or_telecommunications",
+              "label": "energy lighting or telecommunications"
+            },
+            {
+              "value": "markets_and_community_economic_facilities",
+              "label": "markets and community economic facilities"
+            },
+            {
+              "value": "community_organisation_or_coordination",
+              "label": "community organisation or coordination"
+            },
+            {
+              "value": "disaster_preparedness_or_resilience",
+              "label": "disaster preparedness or resilience"
+            },
+            {
+              "value": "governance_information_or_public_participation",
+              "label": "governance information or public participation"
+            },
+            {
+              "value": "other_vdc_approved_domain",
+              "label": "other vdc approved domain"
+            },
+            {
+              "value": "domain_not_yet_clear",
+              "label": "domain not yet clear"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-04",
+            "source_label": "Main need domain",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "NEE-04.a",
+            "child_label": "Which broad subject best describes this need?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-04",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": true,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-05",
+      "source_item_id": "NEE-05",
+      "label": "Plain-language issue description",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "text",
+      "required": true,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-05.a",
+          "source_item_id": "NEE-05",
+          "label": "What shared community need or service gap should the VDC consider?",
+          "response_type": "text",
+          "required": true,
+          "options": [],
+          "max_length": 700,
+          "redaction_required": true,
+          "prompt_excludes_named_personal_case": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-05",
+            "source_label": "Plain-language issue description",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "NEE-05.a",
+            "child_label": "What shared community need or service gap should the VDC consider?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-05",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "not_observed",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-06",
+      "source_item_id": "NEE-06",
+      "label": "Shared service, facility or resource affected",
+      "source_format": "question_section",
+      "section": "B",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-06.a",
+          "source_item_id": "NEE-06",
+          "label": "What shared service, public facility, route or community resource is affected, if known?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "existing_public_or_community_facility",
+              "label": "existing public or community facility"
+            },
+            {
+              "value": "shared_service",
+              "label": "shared service"
+            },
+            {
+              "value": "public_route_or_access",
+              "label": "public route or access"
+            },
+            {
+              "value": "natural_or_community_resource",
+              "label": "natural or community resource"
+            },
+            {
+              "value": "no_specific_shared_asset_identified",
+              "label": "no specific shared asset identified"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            },
+            {
+              "value": "other_approved_category",
+              "label": "other approved category"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-06",
+            "source_label": "Shared service, facility or resource affected",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "NEE-06.a",
+            "child_label": "What shared service, public facility, route or community resource is affected, if known?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-06",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-07",
+      "source_item_id": "NEE-07",
+      "label": "Evidence basis",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-07.a",
+          "source_item_id": "NEE-07",
+          "label": "What is the basis for this description?",
+          "response_type": "multiple_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "respondent_or_community_concern",
+              "label": "respondent or community concern"
+            },
+            {
+              "value": "direct_observation_by_authorised_person",
+              "label": "direct observation by authorised person"
+            },
+            {
+              "value": "vdc_or_committee_record",
+              "label": "vdc or committee record"
+            },
+            {
+              "value": "public_administrative_record",
+              "label": "public administrative record"
+            },
+            {
+              "value": "service_provider_record_shared_with_authority",
+              "label": "service provider record shared with authority"
+            },
+            {
+              "value": "technical_assessment_or_professional_report",
+              "label": "technical assessment or professional report"
+            },
+            {
+              "value": "more_than_one_of_these",
+              "label": "more than one of these"
+            },
+            {
+              "value": "not_yet_verified",
+              "label": "not yet verified"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-07",
+            "source_label": "Evidence basis",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "NEE-07.a",
+            "child_label": "What is the basis for this description?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-07",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": true,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-08",
+      "source_item_id": "NEE-08",
+      "label": "Evidence reference and date",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-08.a",
+          "source_item_id": "NEE-08",
+          "label": "Is there a non-confidential record or report that can support this submission?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "reference_available_and_authorised_to_share",
+              "label": "reference available and authorised to share"
+            },
+            {
+              "value": "permission_needed",
+              "label": "permission needed"
+            },
+            {
+              "value": "no_supporting_record",
+              "label": "no supporting record"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "optional_fields": [
+            "non_confidential_document_reference",
+            "issuing_body_category",
+            "issue_date",
+            "observation_period",
+            "permission_status"
+          ],
+          "confidential_uploads_prohibited": true,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-08",
+            "source_label": "Evidence reference and date",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "NEE-08.a",
+            "child_label": "Is there a non-confidential record or report that can support this submission?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-08",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-09",
+      "source_item_id": "NEE-09",
+      "label": "Frequency and reference period",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-09.a",
+          "source_item_id": "NEE-09",
+          "label": "How often is the issue reported or observed, and over what period?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "continuous_or_ongoing",
+              "label": "continuous or ongoing"
+            },
+            {
+              "value": "daily_or_almost_daily",
+              "label": "daily or almost daily"
+            },
+            {
+              "value": "weekly",
+              "label": "weekly"
+            },
+            {
+              "value": "monthly_or_occasional",
+              "label": "monthly or occasional"
+            },
+            {
+              "value": "seasonal",
+              "label": "seasonal"
+            },
+            {
+              "value": "one_off_event",
+              "label": "one off event"
+            },
+            {
+              "value": "frequency_not_known",
+              "label": "frequency not known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-09",
+            "source_label": "Frequency and reference period",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "NEE-09.a",
+            "child_label": "How often is the issue reported or observed, and over what period?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-09",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-10",
+      "source_item_id": "NEE-10",
+      "label": "Seasonal or time-sensitive pattern",
+      "source_format": "question_section",
+      "section": "C",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-10.a",
+          "source_item_id": "NEE-10",
+          "label": "Does the need become more serious at a particular time?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "dry_season",
+              "label": "dry season"
+            },
+            {
+              "value": "rainy_season",
+              "label": "rainy season"
+            },
+            {
+              "value": "specific_agricultural_or_school_period",
+              "label": "specific agricultural or school period"
+            },
+            {
+              "value": "particular_community_events_or_service_cycles",
+              "label": "particular community events or service cycles"
+            },
+            {
+              "value": "no_known_seasonal_pattern",
+              "label": "no known seasonal pattern"
+            },
+            {
+              "value": "timing_not_known",
+              "label": "timing not known"
+            },
+            {
+              "value": "other_approved_period",
+              "label": "other approved period"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-10",
+            "source_label": "Seasonal or time-sensitive pattern",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "NEE-10.a",
+            "child_label": "Does the need become more serious at a particular time?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-10",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-11",
+      "source_item_id": "NEE-11",
+      "label": "Perceived impact or seriousness",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-11.a",
+          "source_item_id": "NEE-11",
+          "label": "From your perspective, how serious is the effect on the community?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "limited",
+              "label": "limited"
+            },
+            {
+              "value": "moderate",
+              "label": "moderate"
+            },
+            {
+              "value": "serious",
+              "label": "serious"
+            },
+            {
+              "value": "very_serious",
+              "label": "very serious"
+            },
+            {
+              "value": "not_able_to_assess",
+              "label": "not able to assess"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-11",
+            "source_label": "Perceived impact or seriousness",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "NEE-11.a",
+            "child_label": "From your perspective, how serious is the effect on the community?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-11",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-12",
+      "source_item_id": "NEE-12",
+      "label": "Broad population or service groups affected",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-12.a",
+          "source_item_id": "NEE-12",
+          "label": "Which broad groups or service users may be affected?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "community_generally",
+              "label": "community generally"
+            },
+            {
+              "value": "households_in_approved_broad_zone",
+              "label": "households in approved broad zone"
+            },
+            {
+              "value": "users_of_shared_facility_or_service",
+              "label": "users of shared facility or service"
+            },
+            {
+              "value": "farmers_or_livestock_keepers",
+              "label": "farmers or livestock keepers"
+            },
+            {
+              "value": "traders_or_local_enterprises",
+              "label": "traders or local enterprises"
+            },
+            {
+              "value": "learners_or_education_service_users",
+              "label": "learners or education service users"
+            },
+            {
+              "value": "adult_women",
+              "label": "adult women"
+            },
+            {
+              "value": "adult_youth_under_vdc_approved_age_definition",
+              "label": "adult youth under vdc approved age definition"
+            },
+            {
+              "value": "people_needing_accessible_facilities_or_services",
+              "label": "people needing accessible facilities or services"
+            },
+            {
+              "value": "other_broad_non_sensitive_group",
+              "label": "other broad non sensitive group"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-12",
+            "source_label": "Broad population or service groups affected",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "NEE-12.a",
+            "child_label": "Which broad groups or service users may be affected?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-12",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-13",
+      "source_item_id": "NEE-13",
+      "label": "Existing service or response",
+      "source_format": "question_section",
+      "section": "D",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-13.a",
+          "source_item_id": "NEE-13",
+          "label": "What service, resource or response is already available for this need?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "existing_service_generally_adequate",
+              "label": "existing service generally adequate"
+            },
+            {
+              "value": "existing_service_unreliable_or_insufficient",
+              "label": "existing service unreliable or insufficient"
+            },
+            {
+              "value": "temporary_or_community_led_response",
+              "label": "temporary or community led response"
+            },
+            {
+              "value": "response_planned_not_delivered",
+              "label": "response planned not delivered"
+            },
+            {
+              "value": "no_known_response",
+              "label": "no known response"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-13",
+            "source_label": "Existing service or response",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "NEE-13.a",
+            "child_label": "What service, resource or response is already available for this need?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-13",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-14",
+      "source_item_id": "NEE-14",
+      "label": "Possible action type",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-14.a",
+          "source_item_id": "NEE-14",
+          "label": "What type of action might help address this need?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "maintenance_or_routine_servicing",
+              "label": "maintenance or routine servicing"
+            },
+            {
+              "value": "repair_or_rehabilitation",
+              "label": "repair or rehabilitation"
+            },
+            {
+              "value": "improvement_or_expansion_existing_service",
+              "label": "improvement or expansion existing service"
+            },
+            {
+              "value": "new_facility_or_service_subject_to_feasibility_and_authority",
+              "label": "new facility or service subject to feasibility and authority"
+            },
+            {
+              "value": "training_or_capacity_building",
+              "label": "training or capacity building"
+            },
+            {
+              "value": "information_or_community_awareness",
+              "label": "information or community awareness"
+            },
+            {
+              "value": "coordination_or_referral",
+              "label": "coordination or referral"
+            },
+            {
+              "value": "advocacy_or_formal_request",
+              "label": "advocacy or formal request"
+            },
+            {
+              "value": "technical_assessment_or_feasibility_study",
+              "label": "technical assessment or feasibility study"
+            },
+            {
+              "value": "further_consultation_or_data_collection",
+              "label": "further consultation or data collection"
+            },
+            {
+              "value": "alternative_action_to_be_assessed",
+              "label": "alternative action to be assessed"
+            },
+            {
+              "value": "no_action_proposed_yet",
+              "label": "no action proposed yet"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-14",
+            "source_label": "Possible action type",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "NEE-14.a",
+            "child_label": "What type of action might help address this need?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-14",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-15",
+      "source_item_id": "NEE-15",
+      "label": "Expected community benefit",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "text",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-15.a",
+          "source_item_id": "NEE-15",
+          "label": "What improvement do you hope this action would provide?",
+          "response_type": "text",
+          "required": false,
+          "options": [],
+          "max_length": 500,
+          "text_classification": "expected_benefit_not_guaranteed_outcome",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-15",
+            "source_label": "Expected community benefit",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "NEE-15.a",
+            "child_label": "What improvement do you hope this action would provide?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-15",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "not_observed",
+        "prefer_not_to_answer",
+        "not_applicable"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-16",
+      "source_item_id": "NEE-16",
+      "label": "Community participation or contribution",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-16.a",
+          "source_item_id": "NEE-16",
+          "label": "Is there a form of community participation that may be considered?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "consultation_and_planning",
+              "label": "consultation and planning"
+            },
+            {
+              "value": "voluntary_labour_subject_to_safe_fair_arrangements",
+              "label": "voluntary labour subject to safe fair arrangements"
+            },
+            {
+              "value": "local_knowledge_or_monitoring",
+              "label": "local knowledge or monitoring"
+            },
+            {
+              "value": "in_kind_support_subject_to_later_approval",
+              "label": "in kind support subject to later approval"
+            },
+            {
+              "value": "no_contribution_identified",
+              "label": "no contribution identified"
+            },
+            {
+              "value": "not_yet_discussed",
+              "label": "not yet discussed"
+            },
+            {
+              "value": "prefer_not_to_answer",
+              "label": "prefer not to answer"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-16",
+            "source_label": "Community participation or contribution",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "NEE-16.a",
+            "child_label": "Is there a form of community participation that may be considered?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-16",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-17",
+      "source_item_id": "NEE-17",
+      "label": "Potential responsible institution or stakeholder category",
+      "source_format": "question_section",
+      "section": "E",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-17.a",
+          "source_item_id": "NEE-17",
+          "label": "Which type of institution may need to be consulted or may have a relevant mandate?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "vdc_or_community_committee",
+              "label": "vdc or community committee"
+            },
+            {
+              "value": "ward_development_committee_or_area_council",
+              "label": "ward development committee or area council"
+            },
+            {
+              "value": "government_department_or_public_service_provider",
+              "label": "government department or public service provider"
+            },
+            {
+              "value": "ngo_or_civil_society_organisation",
+              "label": "ngo or civil society organisation"
+            },
+            {
+              "value": "donor_or_development_partner",
+              "label": "donor or development partner"
+            },
+            {
+              "value": "private_sector_service_provider",
+              "label": "private sector service provider"
+            },
+            {
+              "value": "community_organisation_or_cooperative",
+              "label": "community organisation or cooperative"
+            },
+            {
+              "value": "more_than_one_stakeholder_category",
+              "label": "more than one stakeholder category"
+            },
+            {
+              "value": "responsibility_not_yet_known",
+              "label": "responsibility not yet known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-17",
+            "source_label": "Potential responsible institution or stakeholder category",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "NEE-17.a",
+            "child_label": "Which type of institution may need to be consulted or may have a relevant mandate?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-17",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-18",
+      "source_item_id": "NEE-18",
+      "label": "Dependencies, risks and further checks",
+      "source_format": "question_section",
+      "section": "F",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-18.a",
+          "source_item_id": "NEE-18",
+          "label": "What would need to be checked before an action could safely proceed?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "land_access_or_permission",
+              "label": "land access or permission"
+            },
+            {
+              "value": "technical_design_or_professional_assessment",
+              "label": "technical design or professional assessment"
+            },
+            {
+              "value": "environmental_or_social_safeguards",
+              "label": "environmental or social safeguards"
+            },
+            {
+              "value": "legal_or_institutional_authority",
+              "label": "legal or institutional authority"
+            },
+            {
+              "value": "procurement_and_value_for_money_review",
+              "label": "procurement and value for money review"
+            },
+            {
+              "value": "recurrent_operating_or_maintenance_costs",
+              "label": "recurrent operating or maintenance costs"
+            },
+            {
+              "value": "staffing_skills_or_training",
+              "label": "staffing skills or training"
+            },
+            {
+              "value": "community_consultation_or_inclusion",
+              "label": "community consultation or inclusion"
+            },
+            {
+              "value": "coordination_with_another_project_or_service",
+              "label": "coordination with another project or service"
+            },
+            {
+              "value": "funding_or_cost_information",
+              "label": "funding or cost information"
+            },
+            {
+              "value": "no_dependency_identified_yet",
+              "label": "no dependency identified yet"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "selection_limit": "vdc_approved_maximum_if_applicable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-18",
+            "source_label": "Dependencies, risks and further checks",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "NEE-18.a",
+            "child_label": "What would need to be checked before an action could safely proceed?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-18",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-19",
+      "source_item_id": "NEE-19",
+      "label": "Alternatives and no-action consideration",
+      "source_format": "question_section",
+      "section": "F",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-19.a",
+          "source_item_id": "NEE-19",
+          "label": "Have alternative ways of addressing the need been considered?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "one_or_more_alternatives_identified",
+              "label": "one or more alternatives identified"
+            },
+            {
+              "value": "including_maintenance_or_improvement_existing_service",
+              "label": "including maintenance or improvement existing service"
+            },
+            {
+              "value": "referral_to_existing_service_or_responsible_institution",
+              "label": "referral to existing service or responsible institution"
+            },
+            {
+              "value": "alternatives_still_need_assessment",
+              "label": "alternatives still need assessment"
+            },
+            {
+              "value": "no_action_may_be_appropriate_at_this_time",
+              "label": "no action may be appropriate at this time"
+            },
+            {
+              "value": "not_known",
+              "label": "not known"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-19",
+            "source_label": "Alternatives and no-action consideration",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "NEE-19.a",
+            "child_label": "Have alternative ways of addressing the need been considered?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-19",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "NEE-20",
+      "source_item_id": "NEE-20",
+      "label": "Suggested next step and review outcome",
+      "source_format": "question_section",
+      "section": "F",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "sub_items": [
+        {
+          "id": "NEE-20.a",
+          "source_item_id": "NEE-20",
+          "label": "What should happen next, subject to the VDC's approved review process?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [
+            {
+              "value": "seek_further_evidence",
+              "label": "seek further evidence"
+            },
+            {
+              "value": "consult_affected_community_areas_or_service_users",
+              "label": "consult affected community areas or service users"
+            },
+            {
+              "value": "refer_to_competent_institution",
+              "label": "refer to competent institution"
+            },
+            {
+              "value": "request_technical_or_feasibility_assessment",
+              "label": "request technical or feasibility assessment"
+            },
+            {
+              "value": "consider_for_future_plan_or_proposal_pipeline",
+              "label": "consider for future plan or proposal pipeline"
+            },
+            {
+              "value": "consider_maintenance_through_existing_arrangement",
+              "label": "consider maintenance through existing arrangement"
+            },
+            {
+              "value": "defer_pending_stated_dependency",
+              "label": "defer pending stated dependency"
+            },
+            {
+              "value": "do_not_proceed_with_recorded_reason",
+              "label": "do not proceed with recorded reason"
+            },
+            {
+              "value": "next_step_not_yet_decided",
+              "label": "next step not yet decided"
+            }
+          ],
+          "options_source": "source_draft_proposed_placeholders_require_vdc_review_and_versioned_approval",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "not_observed",
+            "prefer_not_to_answer",
+            "not_applicable"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "NEE-20",
+            "source_label": "Suggested next step and review outcome",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "NEE-20.a",
+            "child_label": "What should happen next, subject to the VDC's approved review process?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "normalisation_status": "draft_technical_mapping",
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "source_provenance": {
+        "document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+        "source_section_id": "NEE-20",
+        "registry_label_exact": true
+      },
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "NEE-LOG-01",
+      "when": "NEE-01 authority_not_confirmed",
+      "action": "retain_only_as_unverified_lead_if_approved; no_restricted_details_or_verified_status"
+    },
+    {
+      "id": "NEE-LOG-02",
+      "when": "NEE-02 is no",
+      "action": "stop_and_save_no_substantive_submission_payload"
+    },
+    {
+      "id": "NEE-LOG-03",
+      "when": "NEE-02 authority_needs_confirmation",
+      "action": "pause_restricted_details_and_route_for_authority_check"
+    },
+    {
+      "id": "NEE-LOG-04",
+      "when": "NEE-07 includes technical assessment",
+      "action": "require competent_body_report_reference_scope_date_and_limitations_before_technical_evidence_class"
+    },
+    {
+      "id": "NEE-LOG-05",
+      "when": "sensitive personal case, allegation or precise location is disclosed",
+      "action": "do_not_store_narrative_in_general_needs_register; use_separate_approved_confidential_referral"
+    },
+    {
+      "id": "NEE-LOG-06",
+      "when": "potential duplicate need is detected",
+      "action": "flag_for_human_review; preserve_each_submission_and_evidence_reference; no_automatic_merge"
+    },
+    {
+      "id": "NEE-LOG-07",
+      "when": "review status or proposed next step changes",
+      "action": "require_authorised_role_reason_date_and_auditable_event; no_automatic_project_or_budget_approval"
+    }
+  ],
+  "review_lifecycle_proposal": [
+    "received",
+    "authority_check",
+    "under_review",
+    "further_information_required",
+    "evidence_checked",
+    "validated_need_for_planning_consideration",
+    "prioritisation_consideration_only_under_approved_method",
+    "referred_planned_deferred_or_not_proceeding",
+    "closed_or_completed_with_authorised_evidence"
+  ],
+  "record_model": {
+    "need_record": "one distinct shared issue considered for planning",
+    "submission": "one separately attributed report or supporting view",
+    "evidence_item": "one dated source, observation or technical report",
+    "review_event": "one auditable review or decision action",
+    "duplicate_merge": "human decision only; preserve source submissions and challenge route"
+  },
+  "validation_rules": [
+    "This instrument records planning needs; it is not a sector-specific technical assessment, feasibility study, engineering inspection, legal opinion, budget, procurement plan, funding application or project approval.",
+    "Adult community respondents must be at least 18; no direct minor interviews or proxy accounts about named children's circumstances.",
+    "Group, committee, institution and technical contributors must have authority for the specific information shared; do not infer that a group submission is a VDC resolution.",
+    "Consent and authority refusal or uncertainty must stop or pause the relevant pathway without retaining unnecessary identifying details.",
+    "Use only VDC-approved broad zones; no exact household addresses, GPS or sensitive locations.",
+    "No named vulnerable people, patient/welfare histories, personal financial details, political/religious/ethnic identity, private phone numbers, passwords, confidential donor communications or allegations identifying a person.",
+    "Sensitive disclosures must not be stored in the general needs register; use a separately approved confidential referral process.",
+    "Evidence classes are not interchangeable; opinion or repeated mentions do not establish technical fact, legal responsibility, funding eligibility or a VDC decision.",
+    "Technical conclusions must be attributed to competent professional/institution with report reference, scope, date and limitations; community observation cannot be relabelled as technical finding.",
+    "Do not upload confidential correspondence, personal records, restricted government/donor files or private contracts.",
+    "A missing supporting document does not automatically invalidate a community concern; it affects evidence status and confidence.",
+    "Distinguish frequency recollection from measured frequency; do not infer trends without comparable dated observations.",
+    "Perceived impact is a respondent perception, not objective engineering, medical, safety or technical rating.",
+    "Broad affected-group categories must not become named lists or sensitive identity estimates; suppress small groups.",
+    "Community participation or in-kind contribution options are not pledges, levies, cash commitments, land donations or binding promises; never pressure respondents.",
+    "Potential stakeholder category does not assign legal responsibility or establish that an institution accepted an obligation.",
+    "Dependencies do not establish land ownership, technical safety, legal authority or procurement compliance.",
+    "Alternatives and no-action must remain valid options; do not force a project solution.",
+    "Do not calculate numeric weighted priority scores until transparent criteria, weights, authority, review cycle and appeal process are formally approved; mention counts alone must never determine rank.",
+    "Do not invent costs or fill missing estimates with assumed prices; any later estimate must preserve source, date, currency, scope, assumptions and review status.",
+    "One need record, submissions, evidence items, validated needs and formally approved projects are distinct units and must not be conflated.",
+    "Potential duplicates require human review and an auditable merge/link decision; preserve original submissions and challenge route; do not discard low-frequency concerns solely due to few mentions.",
+    "Do not promise funding, delivery, referral success, priority rank or project approval.",
+    "Convenience submissions cannot be represented as complete village coverage; report respondent universe, method, reference period, missing states and evidence class.",
+    "No public release without separate disclosure approval, minimum-cell, complementary suppression and repeated-query review.",
+    "No plaintext localStorage; offline collection remains disabled pending independent security acceptance."
+  ],
+  "privacy_controls": {
+    "no_minor_or_proxy_child_data": true,
+    "no_personal_case_histories": true,
+    "no_named_vulnerable_person_registers": true,
+    "no_exact_household_addresses_or_gps": true,
+    "no_sensitive_location_storage": true,
+    "no_private_contact_or_financial_credentials": true,
+    "no_sensitive_identity_data": true,
+    "no_confidential_documents_or_donor_records": true,
+    "no_allegation_or_safeguarding_narratives": true,
+    "no_automatic_publication": true,
+    "role_and_purpose_limited_access": true,
+    "field_level_restrictions_required": true,
+    "tenant_isolation_required": true,
+    "audited_status_changes_and_corrections": true,
+    "secure_exports_and_recipient_controls_required": true,
+    "retention_withdrawal_correction_and_downstream_copy_rules_required": true,
+    "minimum_cell_complementary_suppression_and_repeated_query_controls": true,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false
+  },
+  "reporting_controls": {
+    "separate_counts_for_need_records_submissions_evidence_items_validated_needs_and_approved_projects": true,
+    "submission_pathway_and_evidence_class_required": true,
+    "numerator_denominator_reference_period_and_geographic_coverage_required": true,
+    "respondent_universe_and_selection_method_required": true,
+    "missing_refused_not_known_treatment_required": true,
+    "no_numeric_priority_score_without_formal_approval": true,
+    "no_rank_by_mention_count_alone": true,
+    "perceived_impact_labelled_as_perception": true,
+    "no_unsupported_technical_or_legal_claims": true,
+    "no_invented_costs_or_assumed_prices": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true
+  },
+  "release_gates": {
+    "purpose_and_relationship_to_other_instruments_approved": true,
+    "domain_taxonomy_and_broad_geography_approved": true,
+    "respondent_pathways_authority_and_consent_approved": true,
+    "evidence_classes_and_validation_authority_approved": true,
+    "duplicate_merge_preservation_and_challenge_procedure_approved": true,
+    "prioritisation_method_or_numeric_ranking_disabled_by_resolution": true,
+    "underrepresented_low_frequency_concern_protection_approved": true,
+    "role_permissions_and_separation_of_duties_approved": true,
+    "planning_referral_resolution_budget_and_project_authorisation_distinguished": true,
+    "cost_estimate_provenance_and_technical_evidence_rules_approved": true,
+    "accessibility_and_consultation_arrangements_approved": true,
+    "retention_correction_withdrawal_and_downstream_copy_rules_approved": true,
+    "visibility_and_disclosure_review_approved": true,
+    "print_digital_parity_and_independent_security_review_completed": true,
+    "offline_security_review_and_separate_authorisation_required": true,
+    "controlled_synthetic_or_separately_authorised_pilot_required": true,
+    "formal_vdc_approval_of_exact_version_required": true,
+    "fieldwork_authorised": false
+  },
+  "source_registry_version": "0.1",
+  "respondent_pathways": {
+    "status": "mapped_from_existing_pathways",
+    "pathways": [
+      "adult_community_respondent",
+      "authorised_group_or_committee_submission",
+      "authorised_institutional_or_administrative_evidence",
+      "authorised_observation_or_technical_assessment"
+    ],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": "submission_pathways",
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "minimum_age": 18,
+      "adult_respondent_self_report_only": true,
+      "group_or_committee_authority_required": true,
+      "institutional_record_sharing_authority_required": true,
+      "observer_or_technical_role_authorisation_required": true,
+      "consent_required": true,
+      "no_direct_minor_interviews": true,
+      "no_proxy_named_child_circumstance_reporting": true,
+      "stop_if_consent_or_authority_refused_or_unclear": true
+    },
+    "consent_requirement": true,
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true,
+    "candidate_consent_gate_source_ids": [
+      "NEE-02",
+      "NEE-02.a"
+    ],
+    "candidate_authority_gate_source_ids": [
+      "NEE-01.a",
+      "NEE-02",
+      "NEE-17.a"
+    ],
+    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation",
+    "sharing_authority_states": [
+      "not_authorised_to_share"
+    ],
+    "sharing_authority_state_source": "reclassified_from_instrument_answer_states"
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "not_observed",
+      "prefer_not_to_answer",
+      "not_applicable"
+    ],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
+    "evidence_states": [
+      "respondent_or_community_concern",
+      "authorised_direct_observation",
+      "vdc_or_committee_record",
+      "public_administrative_record",
+      "authorised_service_provider_record",
+      "competent_technical_assessment",
+      "not_yet_verified"
+    ],
+    "dimensions_not_defined_in_source": [
+      "interview_lifecycle_states",
+      "logic_eligibility_states",
+      "data_quality_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version",
+      "missing_collection_error"
+    ],
+    "state_sources": {
+      "question_answer_states": "instrument_schema",
+      "interview_lifecycle_states": "shared_contract_default_plus_reclassified_instrument_state",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "instrument_schema",
+      "data_quality_states": "shared_contract_default_plus_reclassified_instrument_state"
+    },
+    "reclassified_source_states": [
+      {
+        "state": "not_authorised_to_share",
+        "target_dimension": "sharing_authority_states"
+      },
+      {
+        "state": "missing_collection_error",
+        "target_dimension": "data_quality_states"
+      },
+      {
+        "state": "withdrawn",
+        "target_dimension": "interview_lifecycle_states"
+      }
+    ]
+  },
+  "logic_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 7,
+    "representation": "prose_when_conditions",
+    "review_status": "pending_canonical_rule_normalisation",
+    "reference_audit_status": "text_reference_scan_only_no_unresolved_source_item_ids",
+    "unresolved_source_item_references": [],
+    "reason": "Draft rule definitions are not yet canonical executable rules; operator, dependency and server-side enforcement review remains mandatory."
+  },
+  "source_answer_states_legacy": [
+    "answered",
+    "not_known",
+    "not_observed",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_authorised_to_share",
+    "missing_collection_error",
+    "withdrawn"
+  ],
+  "answer_states_semantics": "canonical_question_answer_states_only",
+  "rendering_enabled": false,
+  "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
+  "fieldwork_authorised": false,
+  "validation_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 26,
+    "representation": "prose_validation_requirements",
+    "review_status": "pending_canonical_validation_normalisation",
+    "server_side_enforcement_enabled": false,
+    "reason": "Draft validation notes and legacy mappings are not executable validators; field-level types, constraints, stable error codes and server-side enforcement require separate technical review."
+  }
+}

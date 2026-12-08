@@ -1,0 +1,1536 @@
+{
+  "schema_version": "0.1",
+  "instrument_id": "EMP-OCC-06",
+  "instrument_version": "0.1-draft",
+  "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+  "source_registry_version": "0.1",
+  "status": "draft_schema_for_technical_review",
+  "vdc_approval_status": "not_approved",
+  "collection_authorised": false,
+  "source_id_semantics": "Registry identifiers EMP-01 to EMP-14 identify source questionnaire sections, not necessarily atomic questions. Parent IDs are preserved; child prompts use stable suffixes and map back to the parent source ID.",
+  "respondent_eligibility": {
+    "adult_only": true,
+    "minimum_age": 18,
+    "no_direct_minor_interviews": true,
+    "self_report_preferred": true,
+    "household_proxy_only_for_approved_aggregate_adult_counts": true,
+    "no_proxy_individual_work_history": true
+  },
+  "reference_period_policy": {
+    "must_be_explicit_and_versioned": true,
+    "current_status_and_recent_work_activity_separate": true,
+    "job_search_period_requires_vdc_approval": true,
+    "seasonal_period_requires_local_calendar_approval": true,
+    "no_unapproved_unemployment_rate": true
+  },
+  "answer_states": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title": "Respondent and collection mode",
+      "enabled_by_default": false,
+      "gate": "vdc_purpose_eligibility_and_consent_approved"
+    },
+    {
+      "code": "B",
+      "title": "Work activity and work characteristics",
+      "enabled_by_default": false,
+      "gate": "adult_self_report_and_reference_period_approved"
+    },
+    {
+      "code": "C",
+      "title": "Current situation where no work reported",
+      "enabled_by_default": false,
+      "gate": "EMP_02_no_and_adult_self_report"
+    },
+    {
+      "code": "D",
+      "title": "Training interest and barriers",
+      "enabled_by_default": false,
+      "gate": "adult_self_report_and_local_category_approval"
+    },
+    {
+      "code": "E",
+      "title": "Optional hours and income-related items",
+      "enabled_by_default": false,
+      "gate": "separate_vdc_approval_and_privacy_review"
+    },
+    {
+      "code": "F",
+      "title": "Enumerator quality check",
+      "enabled_by_default": false,
+      "gate": "enumerator_administered_mode"
+    }
+  ],
+  "items": [
+    {
+      "id": "EMP-01",
+      "source_item_id": "EMP-01",
+      "label": "Respondent and collection mode",
+      "section": "A",
+      "source_format": "question_section",
+      "response_type": "none",
+      "required": true,
+      "options": [],
+      "options_status": "not_applicable_or_requires_approved_configuration",
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Respondent eligibility and mode",
+      "sub_items": [
+        {
+          "id": "EMP-01.a",
+          "source_item_id": "EMP-01",
+          "label": "Is this information about you, or are you answering as a household proxy?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "self_report",
+              "label": "Self-report"
+            },
+            {
+              "value": "household_proxy",
+              "label": "Household proxy"
+            }
+          ],
+          "proxy_restrictions": "Aggregate adult counts only; no individual proxy answers",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "EMP-01",
+            "source_label": "Respondent and collection mode",
+            "source_format": "question_section",
+            "source_section": "A",
+            "child_field_id": "EMP-01.a",
+            "child_label": "Is this information about you, or are you answering as a household proxy?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-01",
+        "registry_label_exact": true
+      },
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "persisted_as_answer": false,
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-02",
+      "source_item_id": "EMP-02",
+      "label": "Work activity in the reference period",
+      "section": "B",
+      "source_format": "question_section",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "options_status": "draft_options_from_source",
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Adult self-report; proxy must not answer individual status",
+      "sub_items": [],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-02",
+        "registry_label_exact": true
+      },
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-03",
+      "source_item_id": "EMP-03",
+      "label": "Main current work arrangement",
+      "section": "B",
+      "source_format": "question_section",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "employee",
+          "label": "Employee"
+        },
+        {
+          "value": "self_employed",
+          "label": "Self-employed"
+        },
+        {
+          "value": "casual_or_daily_work",
+          "label": "Casual or daily work"
+        },
+        {
+          "value": "seasonal_work",
+          "label": "Seasonal work"
+        },
+        {
+          "value": "contributing_family_work",
+          "label": "Contributing family work"
+        },
+        {
+          "value": "multiple_equal_work_arrangements",
+          "label": "Multiple equal work arrangements"
+        },
+        {
+          "value": "other_approved_category",
+          "label": "Other approved category"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "options_status": "draft_options_from_source",
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Conditional on EMP-02 yes; locally approve labels",
+      "sub_items": [],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-03",
+        "registry_label_exact": true
+      },
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-04",
+      "source_item_id": "EMP-04",
+      "label": "Broad occupation",
+      "section": "B",
+      "source_format": "question_section",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "options_status": "not_applicable_or_requires_approved_configuration",
+      "normalisation_status": "disabled_or_unconfigured",
+      "technical_note": "Conditional on EMP-02 yes; versioned VDC-approved occupation list",
+      "sub_items": [
+        {
+          "id": "EMP-04.a",
+          "source_item_id": "EMP-04",
+          "label": "What kind of work do you mainly do?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_occupation_categories",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "EMP-04",
+            "source_label": "Broad occupation",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "EMP-04.a",
+            "child_label": "What kind of work do you mainly do?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-04",
+        "registry_label_exact": true
+      },
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-05",
+      "source_item_id": "EMP-05",
+      "label": "Broad economic sector",
+      "section": "B",
+      "source_format": "question_section",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "options_status": "not_applicable_or_requires_approved_configuration",
+      "normalisation_status": "disabled_or_unconfigured",
+      "technical_note": "Conditional on EMP-02 yes; versioned local sector list",
+      "sub_items": [
+        {
+          "id": "EMP-05.a",
+          "source_item_id": "EMP-05",
+          "label": "Which broad area of economic activity best describes this work?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_sector_categories",
+          "unconfigured_state": "non_renderable",
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "EMP-05",
+            "source_label": "Broad economic sector",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "EMP-05.a",
+            "child_label": "Which broad area of economic activity best describes this work?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-05",
+        "registry_label_exact": true
+      },
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "group_required": false,
+      "persisted_as_answer": false,
+      "record_kind": "question_group_container",
+      "grouping_only": true,
+      "response_type_reason": "Child prompt contains the actual answerable question; parent preserves the source section label and identifier.",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-06",
+      "source_item_id": "EMP-06",
+      "label": "Work pattern and seasonality",
+      "section": "B",
+      "source_format": "question_section",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "regular_year_round",
+          "label": "Regular year-round"
+        },
+        {
+          "value": "seasonal",
+          "label": "Seasonal"
+        },
+        {
+          "value": "occasional_casual",
+          "label": "Occasional/casual"
+        },
+        {
+          "value": "variable_or_multiple",
+          "label": "Variable or multiple"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "options_status": "draft_options_from_source",
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Conditional on EMP-02 yes; seasonal follow-up list unconfigured",
+      "sub_items": [
+        {
+          "id": "EMP-06.a",
+          "source_item_id": "EMP-06",
+          "label": "During which locally approved broad seasons or months is this work usually available?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "versioned_vdc_approved_season_calendar",
+          "unconfigured_state": "non_renderable",
+          "visible_when": {
+            "parent_answer_in": [
+              "seasonal",
+              "variable_or_multiple"
+            ]
+          },
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "EMP-06",
+            "source_label": "Work pattern and seasonality",
+            "source_format": "question_section",
+            "source_section": "B",
+            "child_field_id": "EMP-06.a",
+            "child_label": "During which locally approved broad seasons or months is this work usually available?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-06",
+        "registry_label_exact": true
+      },
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-07",
+      "source_item_id": "EMP-07",
+      "label": "Current situation when no work was reported",
+      "section": "C",
+      "source_format": "question_section",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "seeking_work_available",
+          "label": "Seeking work and available"
+        },
+        {
+          "value": "seeking_work_not_available",
+          "label": "Seeking work but not available"
+        },
+        {
+          "value": "not_seeking_work",
+          "label": "Not seeking work"
+        },
+        {
+          "value": "student_or_in_training",
+          "label": "Student or in training"
+        },
+        {
+          "value": "retired",
+          "label": "Retired"
+        },
+        {
+          "value": "household_care_or_other_unpaid_care",
+          "label": "Household care or other unpaid care"
+        },
+        {
+          "value": "other_personal_situation",
+          "label": "Other personal situation"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "options_status": "draft_options_from_source",
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Conditional on EMP-02 no; avoid health or diagnosis inference",
+      "sub_items": [],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-07",
+        "registry_label_exact": true
+      },
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-08",
+      "source_item_id": "EMP-08",
+      "label": "Job search and availability",
+      "section": "C",
+      "source_format": "question_section",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_applicable",
+          "label": "Not applicable"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "options_status": "draft_options_from_source",
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Conditional on EMP-07 seeking work; search methods child list requires approval",
+      "sub_items": [
+        {
+          "id": "EMP-08.a",
+          "source_item_id": "EMP-08",
+          "label": "Which broad methods did you use to look for work?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_job_search_methods",
+          "unconfigured_state": "non_renderable",
+          "visible_when": {
+            "parent_answer": "yes"
+          },
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "EMP-08",
+            "source_label": "Job search and availability",
+            "source_format": "question_section",
+            "source_section": "C",
+            "child_field_id": "EMP-08.a",
+            "child_label": "Which broad methods did you use to look for work?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-08",
+        "registry_label_exact": true
+      },
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-09",
+      "source_item_id": "EMP-09",
+      "label": "Broad work location",
+      "section": "B",
+      "source_format": "question_section",
+      "response_type": "single_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "within_village",
+          "label": "Within village"
+        },
+        {
+          "value": "elsewhere_in_district",
+          "label": "Elsewhere in district"
+        },
+        {
+          "value": "elsewhere_in_gambia",
+          "label": "Elsewhere in The Gambia"
+        },
+        {
+          "value": "outside_gambia",
+          "label": "Outside The Gambia"
+        },
+        {
+          "value": "varies_or_multiple_locations",
+          "label": "Varies or multiple locations"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "options_status": "draft_options_from_source",
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Optional; no exact worksite or GPS",
+      "sub_items": [],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-09",
+        "registry_label_exact": true
+      },
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-10",
+      "source_item_id": "EMP-10",
+      "label": "Work-related skills and training",
+      "section": "D",
+      "source_format": "question_section",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "options_status": "draft_options_from_source",
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Optional interest; training areas require VDC-approved list",
+      "sub_items": [
+        {
+          "id": "EMP-10.a",
+          "source_item_id": "EMP-10",
+          "label": "Which work-related skills or training areas interest you?",
+          "response_type": "multiple_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_training_categories",
+          "unconfigured_state": "non_renderable",
+          "max_selections": 3,
+          "visible_when": {
+            "parent_answer": "yes"
+          },
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "EMP-10",
+            "source_label": "Work-related skills and training",
+            "source_format": "question_section",
+            "source_section": "D",
+            "child_field_id": "EMP-10.a",
+            "child_label": "Which work-related skills or training areas interest you?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-10",
+        "registry_label_exact": true
+      },
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-11",
+      "source_item_id": "EMP-11",
+      "label": "Barriers to finding or continuing work",
+      "section": "D",
+      "source_format": "question_section",
+      "response_type": "multiple_choice",
+      "required": false,
+      "options": [
+        {
+          "value": "limited_training_or_skills",
+          "label": "Limited training or skills"
+        },
+        {
+          "value": "limited_tools_or_equipment",
+          "label": "Limited tools or equipment"
+        },
+        {
+          "value": "limited_startup_capital",
+          "label": "Limited start-up capital"
+        },
+        {
+          "value": "transport_or_distance",
+          "label": "Transport or distance"
+        },
+        {
+          "value": "limited_market_or_customer_access",
+          "label": "Limited market or customer access"
+        },
+        {
+          "value": "seasonal_or_unreliable_demand",
+          "label": "Seasonal or unreliable demand"
+        },
+        {
+          "value": "care_responsibilities",
+          "label": "Care responsibilities"
+        },
+        {
+          "value": "work_schedule",
+          "label": "Work schedule"
+        },
+        {
+          "value": "safety_or_accessibility_of_workplace",
+          "label": "Safety or accessibility of workplace"
+        },
+        {
+          "value": "lack_of_information",
+          "label": "Lack of information"
+        },
+        {
+          "value": "other_approved_barrier",
+          "label": "Other approved barrier"
+        },
+        {
+          "value": "no_barrier_reported",
+          "label": "No barrier reported"
+        },
+        {
+          "value": "not_sure",
+          "label": "Not sure"
+        },
+        {
+          "value": "prefer_not_to_answer",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "options_status": "draft_options_from_source",
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Optional; no sensitive personal detail; none exclusive",
+      "sub_items": [],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-11",
+        "registry_label_exact": true
+      },
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-12",
+      "source_item_id": "EMP-12",
+      "label": "Work hours or underemployment (optional)",
+      "section": "E",
+      "source_format": "question_section",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "options_status": "not_applicable_or_requires_approved_configuration",
+      "normalisation_status": "disabled_or_unconfigured",
+      "technical_note": "Disabled by default; requires separate indicator and privacy approval",
+      "sub_items": [
+        {
+          "id": "EMP-12.a",
+          "source_item_id": "EMP-12",
+          "label": "Would you provide a broad estimate of usual weekly work hours?",
+          "response_type": "single_choice",
+          "required": false,
+          "options": [],
+          "options_source": "vdc_approved_hour_ranges",
+          "unconfigured_state": "non_renderable",
+          "enabled_by_default": false,
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "EMP-12",
+            "source_label": "Work hours or underemployment (optional)",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "EMP-12.a",
+            "child_label": "Would you provide a broad estimate of usual weekly work hours?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-12",
+        "registry_label_exact": true
+      },
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "persisted_as_answer": false,
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-13",
+      "source_item_id": "EMP-13",
+      "label": "Income information (not enabled in v0.1)",
+      "section": "E",
+      "source_format": "question_section",
+      "response_type": "none",
+      "required": false,
+      "options": [],
+      "options_status": "not_applicable_or_requires_approved_configuration",
+      "normalisation_status": "disabled_or_unconfigured",
+      "technical_note": "Disabled; no income data fields in this version",
+      "sub_items": [
+        {
+          "id": "EMP-13.a",
+          "source_item_id": "EMP-13",
+          "label": "Income information collection",
+          "response_type": "none",
+          "required": false,
+          "options": [],
+          "enabled": false,
+          "persisted_as_answer": false,
+          "answer_states_allowed": [],
+          "sensitivity": "restricted",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "EMP-13",
+            "source_label": "Income information (not enabled in v0.1)",
+            "source_format": "question_section",
+            "source_section": "E",
+            "child_field_id": "EMP-13.a",
+            "child_label": "Income information collection",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-13",
+        "registry_label_exact": true
+      },
+      "sensitivity": "restricted",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "persisted_as_answer": false,
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    },
+    {
+      "id": "EMP-14",
+      "source_item_id": "EMP-14",
+      "label": "Enumerator quality check",
+      "section": "F",
+      "source_format": "question_section",
+      "response_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "value": "confirmed",
+          "label": "Confirmed"
+        },
+        {
+          "value": "clarification_given",
+          "label": "Clarification given"
+        },
+        {
+          "value": "unable_to_confirm",
+          "label": "Unable to confirm"
+        }
+      ],
+      "options_status": "draft_options_from_source",
+      "normalisation_status": "draft_technical_mapping",
+      "technical_note": "Enumerator-administered interviews only",
+      "sub_items": [
+        {
+          "id": "EMP-14.a",
+          "source_item_id": "EMP-14",
+          "label": "Has the respondent understood the reference period and the distinction between work types?",
+          "response_type": "single_choice",
+          "required": true,
+          "options": [
+            {
+              "value": "confirmed",
+              "label": "Confirmed"
+            },
+            {
+              "value": "clarification_given",
+              "label": "Clarification given"
+            },
+            {
+              "value": "unable_to_confirm",
+              "label": "Unable to confirm"
+            }
+          ],
+          "answer_states_allowed": [
+            "answered",
+            "not_known",
+            "prefer_not_to_answer",
+            "not_applicable",
+            "not_observed",
+            "not_available_from_source"
+          ],
+          "sensitivity": "internal",
+          "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+          "access_class": "restricted_pending_role_access_review",
+          "statistics_eligibility": false,
+          "enumerator_guidance": {
+            "status": "not_approved",
+            "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+          },
+          "normalisation_status": "draft_technical_mapping_pending_review",
+          "source_provenance": {
+            "document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+            "source_registry_version": "0.1",
+            "source_id": "EMP-14",
+            "source_label": "Enumerator quality check",
+            "source_format": "question_section",
+            "source_section": "F",
+            "child_field_id": "EMP-14.a",
+            "child_label": "Has the respondent understood the reference period and the distinction between work types?",
+            "registry_label_exact": false
+          },
+          "answer_states_source": "instrument_schema",
+          "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+          "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+        }
+      ],
+      "source_provenance": {
+        "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+        "source_section_id": "EMP-14",
+        "registry_label_exact": true
+      },
+      "sensitivity": "internal",
+      "statistics_eligibility": false,
+      "answer_states_allowed": [
+        "answered",
+        "not_known",
+        "prefer_not_to_answer",
+        "not_applicable",
+        "not_observed",
+        "not_available_from_source"
+      ],
+      "purpose_limitation": "pending_vdc_purpose_approval_no_secondary_use",
+      "access_class": "restricted_pending_role_access_review",
+      "enumerator_guidance": {
+        "status": "not_approved",
+        "instruction": "Technical draft only. Do not administer or collect responses until the exact version has formal VDC approval and fieldwork authorisation."
+      },
+      "answer_states_source": "instrument_schema",
+      "statistics_eligibility_status": "excluded_pending_indicator_denominator_and_disclosure_review",
+      "render_status": "non_renderable_pending_formal_vdc_approval_and_fieldwork_authorisation"
+    }
+  ],
+  "logic_rules": [
+    {
+      "id": "EMP-LOG-001",
+      "when": {
+        "question_id": "EMP-01.a",
+        "operator": "equals",
+        "value": "household_proxy"
+      },
+      "action": "restrict_to_separate_approved_aggregate_adult_proxy_schedule"
+    },
+    {
+      "id": "EMP-LOG-002",
+      "when": {
+        "question_id": "EMP-02",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "action": "enable_EMP_03_to_EMP_06_and_EMP_09"
+    },
+    {
+      "id": "EMP-LOG-003",
+      "when": {
+        "question_id": "EMP-02",
+        "operator": "equals",
+        "value": "no"
+      },
+      "action": "enable_EMP_07"
+    },
+    {
+      "id": "EMP-LOG-004",
+      "when": {
+        "question_id": "EMP-02",
+        "operator": "in",
+        "value": [
+          "not_sure",
+          "prefer_not_to_answer"
+        ]
+      },
+      "action": "skip_work_status_followups_without_recoding_as_no"
+    },
+    {
+      "id": "EMP-LOG-005",
+      "when": {
+        "question_id": "EMP-07",
+        "operator": "in",
+        "value": [
+          "seeking_work_available",
+          "seeking_work_not_available"
+        ]
+      },
+      "action": "enable_EMP_08"
+    },
+    {
+      "id": "EMP-LOG-006",
+      "when": {
+        "question_id": "EMP-10.a",
+        "operator": "equals",
+        "value": "yes"
+      },
+      "action": "enable_training_area_followup"
+    },
+    {
+      "id": "EMP-LOG-007",
+      "when": {
+        "question_id": "EMP-11",
+        "operator": "contains",
+        "value": "no_barrier_reported"
+      },
+      "action": "enforce_no_barrier_exclusive"
+    },
+    {
+      "id": "EMP-LOG-008",
+      "when": {
+        "question_id": "EMP-12",
+        "operator": "always"
+      },
+      "action": "keep_hours_section_disabled_until_separate_approval"
+    },
+    {
+      "id": "EMP-LOG-009",
+      "when": {
+        "question_id": "EMP-13",
+        "operator": "always"
+      },
+      "action": "do_not_render_or_collect_income_information"
+    },
+    {
+      "id": "EMP-LOG-010",
+      "when": {
+        "question_id": "EMP-14.a",
+        "operator": "equals",
+        "value": "unable_to_confirm"
+      },
+      "action": "flag_supervisor_review_without_silent_recoding"
+    }
+  ],
+  "validation_rules": [
+    {
+      "id": "EMP-VAL-001",
+      "rule": "No names, identity numbers, phone numbers, exact employer/worksite, account details, GPS or personal employment documents."
+    },
+    {
+      "id": "EMP-VAL-002",
+      "rule": "Occupation, sector, season, job-search, training and barrier lists must be versioned and VDC-approved before rendering."
+    },
+    {
+      "id": "EMP-VAL-003",
+      "rule": "Do not equate no wages with no work; approved definition must include or exclude contributing family work consistently."
+    },
+    {
+      "id": "EMP-VAL-004",
+      "rule": "Proxy responses are a distinct collection mode and may contain only approved aggregate adult counts; do not merge with self-report as equivalent."
+    },
+    {
+      "id": "EMP-VAL-005",
+      "rule": "No official unemployment rate unless definition, sampling, eligibility universe, reference period and independent quality review are approved."
+    },
+    {
+      "id": "EMP-VAL-006",
+      "rule": "Hours and income are disabled by default; income fields do not exist in v0.1."
+    },
+    {
+      "id": "EMP-VAL-007",
+      "rule": "No linkage to ethnicity, religion, health, disability, migration/legal status, union membership or political affiliation."
+    },
+    {
+      "id": "EMP-VAL-008",
+      "rule": "Multiple response indicators must disclose that percentages may exceed 100%; denominators and reference periods mandatory."
+    },
+    {
+      "id": "EMP-VAL-009",
+      "rule": "Unknown, refusal, not applicable, zero and missing remain distinct."
+    },
+    {
+      "id": "EMP-VAL-010",
+      "rule": "Server validates adult eligibility, consent, respondent mode, reference period, approved category versions, skip logic, immutable instrument version and payload shape."
+    }
+  ],
+  "privacy_controls": {
+    "no_names_or_identity_numbers": true,
+    "no_private_contact_details": true,
+    "no_exact_employer_or_worksite": true,
+    "no_gps": true,
+    "no_income_collection_v01": true,
+    "no_hours_collection_by_default": true,
+    "no_sensitive_cross_instrument_linkage": true,
+    "no_minor_interviews": true,
+    "free_text_default": false,
+    "offline_collection_enabled": false,
+    "plaintext_local_storage": false,
+    "role_based_purpose_bound_access": true,
+    "retention_and_deletion_schedule_required": true,
+    "paper_custody_controls_required": true
+  },
+  "reporting_controls": {
+    "self_report_and_proxy_separate": true,
+    "denominator_and_reference_period_required": true,
+    "unknown_refusal_and_missing_reported_separately": true,
+    "no_unapproved_official_unemployment_rate": true,
+    "multiple_response_percentages_may_exceed_100": true,
+    "minimum_cell_and_complementary_suppression_required": true,
+    "repeated_query_differencing_review_required": true,
+    "small_occupational_groups_not_published": true
+  },
+  "release_gates": {
+    "purpose_and_indicator_approval_required": true,
+    "work_definition_and_reference_period_approval_required": true,
+    "adult_eligibility_and_proxy_method_approval_required": true,
+    "occupation_sector_and_season_categories_approved": true,
+    "job_search_and_training_category_approval_required": true,
+    "privacy_access_retention_and_paper_custody_approval_required": true,
+    "disclosure_and_sampling_review_required": true,
+    "offline_security_review_required": true,
+    "formal_vdc_approval_required": true,
+    "fieldwork_authorised": false
+  },
+  "collection_units": [
+    "not_yet_defined_in_draft"
+  ],
+  "respondent_pathways": {
+    "status": "pathway_not_separately_defined_pending_review",
+    "pathways": [],
+    "eligibility_source_field": "respondent_eligibility",
+    "legacy_pathway_source_field": null,
+    "no_additional_pathways_inferred": true
+  },
+  "consent_and_authority": {
+    "status": "requirements_mapped_from_existing_eligibility_pending_vdc_review",
+    "respondent_eligibility_source_field": "respondent_eligibility",
+    "respondent_eligibility_requirements": {
+      "adult_only": true,
+      "minimum_age": 18,
+      "no_direct_minor_interviews": true,
+      "self_report_preferred": true,
+      "household_proxy_only_for_approved_aggregate_adult_counts": true,
+      "no_proxy_individual_work_history": true
+    },
+    "consent_requirement": "not_explicitly_declared",
+    "consent_and_authority_are_separate": true,
+    "respondent_consent_does_not_authorise_third_party_disclosure": true,
+    "no_unlisted_authority_or_consent_rule_inferred": true,
+    "candidate_consent_gate_source_ids": [],
+    "candidate_authority_gate_source_ids": [],
+    "candidate_gate_reference_status": "text_match_candidates_only_not_executable_authorisation",
+    "sharing_authority_states": [],
+    "sharing_authority_state_source": "not_used_in_source"
+  },
+  "answer_state_policy": {
+    "question_answer_states": [
+      "answered",
+      "not_known",
+      "prefer_not_to_answer",
+      "not_applicable",
+      "not_observed",
+      "not_available_from_source"
+    ],
+    "interview_lifecycle_states": [
+      "not_started",
+      "consent_pending",
+      "consent_declined",
+      "in_progress",
+      "paused",
+      "withdrawal_requested",
+      "withdrawn",
+      "submitted",
+      "returned_for_correction",
+      "under_review",
+      "verified",
+      "approved",
+      "rejected",
+      "closed"
+    ],
+    "evidence_states": [
+      "respondent_reported",
+      "administrative_record_supported",
+      "financial_record_supported",
+      "directly_observed",
+      "technically_assessed",
+      "independently_evaluated",
+      "unverified",
+      "conflicting_evidence",
+      "not_assessed"
+    ],
+    "dimensions_not_defined_in_source": [
+      "interview_lifecycle_states",
+      "evidence_states",
+      "logic_eligibility_states",
+      "data_quality_states"
+    ],
+    "separation_rule": "Question answer, interview lifecycle, evidence and data-quality states are distinct; do not coerce one dimension into another.",
+    "status": "shared_state_model_mapped_pending_instrument_review",
+    "logic_eligibility_states": [
+      "not_asked_by_design",
+      "not_shown_by_logic",
+      "not_reached"
+    ],
+    "data_quality_states": [
+      "not_recorded",
+      "invalid_value",
+      "stale_instrument_version"
+    ],
+    "state_sources": {
+      "question_answer_states": "instrument_schema",
+      "interview_lifecycle_states": "shared_contract_default_pending_instrument_review",
+      "logic_eligibility_states": "shared_contract_default",
+      "evidence_states": "shared_contract_default_pending_instrument_review",
+      "data_quality_states": "shared_contract_default"
+    },
+    "reclassified_source_states": []
+  },
+  "logic_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 10,
+    "representation": "structured_condition_objects",
+    "review_status": "pending_canonical_rule_normalisation",
+    "reference_audit_status": "source_item_references_checked_no_unresolved_item_ids",
+    "unresolved_source_item_references": [],
+    "reason": "Draft rule objects have not yet been normalised against the approved canonical operator set, dependency graph and server-side execution contract."
+  },
+  "source_answer_states_legacy": [
+    "answered",
+    "not_known",
+    "prefer_not_to_answer",
+    "not_applicable",
+    "not_observed",
+    "not_available_from_source"
+  ],
+  "answer_states_semantics": "canonical_question_answer_states_only",
+  "rendering_enabled": false,
+  "rendering_status": "blocked_pending_formal_vdc_approval_and_fieldwork_authorisation",
+  "fieldwork_authorised": false,
+  "validation_rules_status": {
+    "execution_enabled": false,
+    "source_rule_count": 10,
+    "representation": "prose_validation_requirements",
+    "review_status": "pending_canonical_validation_normalisation",
+    "server_side_enforcement_enabled": false,
+    "reason": "Draft validation notes and legacy mappings are not executable validators; field-level types, constraints, stable error codes and server-side enforcement require separate technical review."
+  }
+}

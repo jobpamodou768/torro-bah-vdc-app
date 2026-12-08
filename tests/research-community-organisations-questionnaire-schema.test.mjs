@@ -1,0 +1,9 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const root=new URL("../",import.meta.url);
+const registry=JSON.parse(await readFile(new URL("docs/questionnaires/questionnaire-catalogue-registry-v0.1.json",root),"utf8"));
+const schema=JSON.parse(await readFile(new URL("docs/questionnaires/normalised/COM-ORG-17-v0.1.schema.json",root),"utf8"));
+test("COM-ORG-17 preserves all registered source IDs and exact labels",()=>{const src=registry.instruments.find(x=>x.instrument_id==="COM-ORG-17");assert.ok(src);assert.equal(src.items.length,20);assert.equal(schema.items.length,20);for(const item of schema.items){const original=src.items.find(x=>x.id===item.id);assert.ok(original);assert.equal(item.label,original.label);assert.equal(item.sub_items[0].source_item_id,item.id);}});
+test("COM-ORG-17 requires authority and consent before organisational details",()=>{assert.equal(schema.collection_authorised,false);assert.equal(schema.respondent_eligibility.minimum_age,18);assert.equal(schema.respondent_eligibility.organisation_authority_required,true);assert.equal(schema.logic_rules.some(x=>x.id==="COM-LOG-02"),true);assert.equal(schema.release_gates.fieldwork_authorised,false);});
+test("COM-ORG-17 separates directory visibility and protects personal and confidential data",()=>{assert.deepEqual(schema.directory_visibility_levels,["internal_restricted","vdc_member_visible","public_approved"]);assert.equal(schema.privacy_controls.no_individual_membership_or_beneficiary_registers,true);assert.equal(schema.privacy_controls.no_personal_contact_details_by_default,true);assert.equal(schema.privacy_controls.no_safeguarding_case_narratives,true);assert.equal(schema.programme_summary.enabled,false);assert.equal(schema.privacy_controls.offline_collection_enabled,false);assert.equal(schema.privacy_controls.plaintext_local_storage,false);});

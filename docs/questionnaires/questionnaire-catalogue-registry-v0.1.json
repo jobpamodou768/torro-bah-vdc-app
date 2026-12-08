@@ -1,0 +1,2794 @@
+{
+  "schema_version": "0.1",
+  "status": "draft_registry_only_not_authorised_for_fieldwork",
+  "note": "Stable identifiers and source labels only. Q01-Q05 use table field IDs; Q06-Q20 use question-section IDs. The combined count is not a count of equivalent question units. Response schemas, consent, branching, validation, permissions, retention and statistics remain to be normalised and approved.",
+  "summary": {
+    "instruments": 20,
+    "table_field_ids_q01_q05": 162,
+    "question_section_ids_q06_q20": 264,
+    "total_identifiers": 426,
+    "duplicate_identifiers": 0,
+    "approved_instruments": 0,
+    "real_data_authorised": false
+  },
+  "instruments": [
+    {
+      "number": 1,
+      "instrument_id": "POP-DEM-01",
+      "title": "Questionnaire 01 — Population and Demographics",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/01-population-demographics-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "POP-A01",
+          "label": "Study, instrument version, VDC, enumerator, interview date and household code",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-A02",
+          "label": "Broad community zone / settlement area",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-A03",
+          "label": "Who is answering?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-A04",
+          "label": "Has the approved study purpose, voluntary nature, privacy limits and withdrawal process been explained?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-A05",
+          "label": "Does the respondent freely consent to this interview?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-A06",
+          "label": "Is the respondent comfortable answering household population totals?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-B01",
+          "label": "How many people usually live in this household and regard it as their normal home, using the approved definition?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-B02",
+          "label": "Are any usual residents temporarily away today but still part of this household?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-B03",
+          "label": "If yes, how many usual residents are temporarily away?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-B04",
+          "label": "Are there any people staying here temporarily who do not usually live in this household?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-B05",
+          "label": "If yes, how many temporary visitors are staying here?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-C01",
+          "label": "Under 5 years",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-C02",
+          "label": "5–9 years",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-C03",
+          "label": "10–14 years",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-C04",
+          "label": "15–17 years",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-C05",
+          "label": "18–24 years",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-C06",
+          "label": "25–34 years",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-C07",
+          "label": "35–44 years",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-C08",
+          "label": "45–54 years",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-C09",
+          "label": "55–64 years",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-C10",
+          "label": "65 years and over",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-C11",
+          "label": "Age band not known",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-D01",
+          "label": "Did anyone become a usual resident of this household during the reference period?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-D02",
+          "label": "If yes, how many people became usual residents?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-D03",
+          "label": "Did anyone who was a usual resident leave this household and cease to be a usual resident during the reference period?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-D04",
+          "label": "If yes, how many people ceased to be usual residents?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-D05",
+          "label": "Is the household aware of any usual resident who is temporarily away for an extended period?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-D06",
+          "label": "If yes, how many?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-E01",
+          "label": "During the previous 12 months, were there any births to people who were usual members of this household?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-E02",
+          "label": "If yes, how many births?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-E03",
+          "label": "During the previous 12 months, did any usual member of this household die?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-E04",
+          "label": "If yes, how many deaths?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-F01",
+          "label": "Was the household population total reviewed with the respondent before submission?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-F02",
+          "label": "Is any answer an estimate rather than a number the respondent knows with confidence?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-F03",
+          "label": "Is there any non-identifying note about a counting difficulty?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "POP-F04",
+          "label": "Enumerator confirms no names, phone numbers, exact coordinates or identifying details were entered",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        }
+      ],
+      "response_schema_path": "docs/questionnaires/normalised/POP-DEM-01-v0.1.schema.json",
+      "response_schema_status": "draft_schema_for_technical_review"
+    },
+    {
+      "number": 2,
+      "instrument_id": "HH-FAM-02",
+      "title": "Questionnaire 02 — Households and Family Arrangements",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/02-households-families-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "HH-A01",
+          "label": "Study, VDC, instrument version, enumerator, interview date and household code",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-A02",
+          "label": "Approved broad community zone / settlement area",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-A03",
+          "label": "Who is answering?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-A04",
+          "label": "Has the study purpose, voluntary nature, privacy limits and withdrawal process been explained?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-A05",
+          "label": "Does the respondent freely consent to this interview?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-A06",
+          "label": "Is the respondent sufficiently familiar with the household's general arrangements?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-B01",
+          "label": "Using the approved household definition, does this dwelling or compound contain one household or more than one separately organised household?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-B02",
+          "label": "Does this household usually share food preparation or meals?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-B03",
+          "label": "Does this household share any regular household budget or essential daily expenses?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-B04",
+          "label": "Are there people living in the same compound who should be counted as a separate household under the approved definition?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-B05",
+          "label": "If yes, how many separate households are believed to be in the compound, including this one?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-B06",
+          "label": "Is there any uncertainty about who belongs to this household under the proposed definition?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-C01",
+          "label": "How many anonymous member slots will be used to describe the household's current arrangement?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-C02",
+          "label": "For each anonymous member slot, what is this person's relationship to the household reference person?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-C03",
+          "label": "Is this member slot part of the same family unit as the household reference person?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-C04",
+          "label": "Does this household contain more than one family unit under the approved definition?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-C05",
+          "label": "If yes, how many family units are represented?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-C06",
+          "label": "Are there household members who are not related to the household reference person but share household arrangements?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-C07",
+          "label": "If yes, how many such member slots are there?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-D01",
+          "label": "Do household members regularly share responsibility for caring for children, older relatives or other dependants?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-D02",
+          "label": "If yes, is care generally shared by more than one adult?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-D03",
+          "label": "Does the household have a usual arrangement for helping a member who temporarily needs support with daily activities?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-D04",
+          "label": "Are household responsibilities generally organised jointly or mainly by one adult?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-D05",
+          "label": "Is there any household responsibility arrangement the respondent wants recorded for planning purposes?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-E01",
+          "label": "Are any people regarded as members of this household but currently living or staying elsewhere for part of the time?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-E02",
+          "label": "If yes, how many anonymous member slots are affected?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-E03",
+          "label": "What is the broad reason for the arrangement?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-E04",
+          "label": "Does the household still regard these people as part of its normal household under the approved definition?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-E05",
+          "label": "Has the household arrangement changed during the previous 12 months?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-E06",
+          "label": "If yes, what broad type of change occurred?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-F01",
+          "label": "Does the household know where to seek help if it faces a serious household-related difficulty?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-F02",
+          "label": "What broad type of community support would be useful to households generally?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-F03",
+          "label": "Would the household like information about available VDC or partner support services?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-F04",
+          "label": "Is there a non-identifying note about a household-arrangement counting difficulty?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-G01",
+          "label": "Were the household definition and reference-person concept explained before questions began?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-G02",
+          "label": "Were anonymous member slots used without names or direct identifiers?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-G03",
+          "label": "Are any answers estimates or uncertain?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-G04",
+          "label": "Has the respondent had an opportunity to correct or decline an answer?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HH-G05",
+          "label": "Enumerator confirms no names, phone numbers, exact addresses, GPS coordinates or identifying narratives were entered",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "instrument_id": "ETH-CULT-03",
+      "title": "Questionnaire 03 — Ethnic and Cultural Composition",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/03-ethnic-cultural-composition-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "ETH-A01",
+          "label": "Approved study, VDC, instrument version and approval reference",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-A02",
+          "label": "Has the specific purpose and necessity for collecting this sensitive information been approved?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-A03",
+          "label": "Has the privacy and human-rights impact assessment been approved?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-A04",
+          "label": "Is the respondent an adult aged 18 or older answering for themselves?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-A05",
+          "label": "Has the respondent been told that participation is voluntary, refusal has no penalty and the answer will not affect access to VDC services?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-A06",
+          "label": "Has the respondent been told who can access the information, how long it is retained and the limits of confidentiality?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-A07",
+          "label": "Does the respondent freely consent to this optional sensitive-data questionnaire?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-A08",
+          "label": "Does the respondent wish to continue with the identity question?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-B01",
+          "label": "How, if at all, would you describe your own ethnic identity?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-B02",
+          "label": "Would you describe yourself using more than one ethnic identity?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-B03",
+          "label": "If you selected more than one identity, may the approved system record each selected category separately for protected aggregate analysis?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-B04",
+          "label": "Would you like to provide a cultural identity description beyond the approved categories?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-B05",
+          "label": "Does the approved category list adequately allow you to describe your identity?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-C01",
+          "label": "During the approved reference period, did you voluntarily take part in any community cultural activity or event?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-C02",
+          "label": "Which broad types of cultural activity did you choose to take part in?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-C03",
+          "label": "Would improved access to cultural information or community events be useful?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-C04",
+          "label": "Which communication format would be most accessible?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-D01",
+          "label": "Would you prefer important VDC information in a language other than the current default?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-D02",
+          "label": "Which approved language would you prefer for receiving VDC information?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-D03",
+          "label": "Would an audio explanation or translated printed information improve access?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-E01",
+          "label": "Does the respondent wish to withdraw any identity answer before submission?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-E02",
+          "label": "Has the respondent been reminded that they may stop without penalty?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-E03",
+          "label": "Enumerator confirms that no identity was inferred, assigned or guessed",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-E04",
+          "label": "Enumerator confirms that no names, lineage details, political or religious views, contact details or exact locations were collected",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ETH-E05",
+          "label": "Interview completion state",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "instrument_id": "REL-INS-04",
+      "title": "Questionnaire 04 — Religion and Religious Institutions",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/04-religion-institutions-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "REL-A01",
+          "label": "VDC, study, instrument version, enumerator and reference date",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A02",
+          "label": "Is the respondent authorised to provide information for this institution?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A03",
+          "label": "Institution's name as it wishes to be listed",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A04",
+          "label": "Does the institution consent to inclusion in the VDC directory?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A05",
+          "label": "Broad village zone or commonly understood area",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A06",
+          "label": "What type of institution or service is this, using the VDC-approved neutral classification?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A07",
+          "label": "Is the institution currently operating or providing services?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A08",
+          "label": "Which community-facing services does the institution choose to report?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A09",
+          "label": "Are any facilities or services accessible to people with mobility or other access needs?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A10",
+          "label": "Are there public opening or service times the institution wishes to share?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A11",
+          "label": "Is there a public contact channel the institution authorises the VDC to list?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A12",
+          "label": "May the VDC contact the institution for development coordination?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A13",
+          "label": "Which VDC coordination topics may the institution wish to discuss?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A14",
+          "label": "Has the institution reviewed the information recorded in this form?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A15",
+          "label": "Does the institution request correction, restricted visibility or removal of any information?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-A16",
+          "label": "Verification notes and evidence reference",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-B01",
+          "label": "Has the approved purpose, necessity assessment and privacy review for this sensitive question been authorised?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-B02",
+          "label": "Is the respondent an adult aged 18 or older answering for themselves?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-B03",
+          "label": "Have you been told that answering is voluntary, refusal has no penalty, and the answer will not affect services or assistance?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-B04",
+          "label": "Have you been told who may access the answer, its retention period and the limits of confidentiality?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-B05",
+          "label": "Do you freely consent to this optional sensitive question?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-B06",
+          "label": "Would you like to describe your own religious affiliation or belief, if any?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-B07",
+          "label": "How would you describe your own religious affiliation or belief, if you choose to answer?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-B08",
+          "label": "Would you prefer not to have this answer included in any aggregate analysis?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "REL-B09",
+          "label": "Do you wish to withdraw this answer now?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "instrument_id": "EDU-LIT-05",
+      "title": "Questionnaire 05 — Education and Literacy",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/05-education-literacy-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "EDU-A01",
+          "label": "VDC, study, questionnaire version, enumerator and reference period",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-A02",
+          "label": "Is the respondent an adult aged 18 or older?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-A03",
+          "label": "Is the respondent sufficiently familiar with the household's general education circumstances, or answering about their own learning?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-A04",
+          "label": "Has the respondent been told the purpose, voluntary nature, intended use and access rules?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-A05",
+          "label": "Does the respondent freely consent to this questionnaire?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-A06",
+          "label": "Which response mode is being used?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-B01",
+          "label": "During the approved reference period, how many household members in each approved age band are currently participating in an early-learning programme?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-B02",
+          "label": "How many household members in each approved age band are currently participating in primary-level learning?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-B03",
+          "label": "How many household members in each approved age band are currently participating in lower or upper secondary-level learning?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-B04",
+          "label": "How many household members in each approved age band are participating in post-secondary, tertiary or professional education?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-B05",
+          "label": "How many household members are currently participating in technical, vocational, apprenticeship or skills training?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-B06",
+          "label": "How many household members are participating in adult or community learning programmes?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-B07",
+          "label": "Are any household members who would otherwise be expected to participate currently not participating?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-B08",
+          "label": "If Yes, how many people are not currently participating, by approved broad age band?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-B09",
+          "label": "Has participation changed during the approved reference period?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-C01",
+          "label": "What broad factors make it difficult for household members to participate in learning?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-C02",
+          "label": "Is the main barrier different for adults and younger household members?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-C03",
+          "label": "Are learning materials or suitable study space difficult to access?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-C04",
+          "label": "Is transport or travel to a learning location a barrier?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-C05",
+          "label": "Are there language or communication barriers to participating in learning?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-C06",
+          "label": "Would flexible schedules, local classes or community learning options help?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-D01",
+          "label": "Would you like to answer optional questions about your own everyday reading and writing?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-D02",
+          "label": "In a language you use, how comfortable are you reading and understanding a short everyday message?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-D03",
+          "label": "In a language you use, how comfortable are you writing a simple everyday message?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-D04",
+          "label": "How comfortable are you with everyday number tasks, such as counting or simple calculations?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-D05",
+          "label": "In which language or languages would you prefer adult learning materials or classes?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-D06",
+          "label": "Would you be interested in an adult literacy, numeracy or continuing-learning opportunity?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-D07",
+          "label": "What learning format would be easiest for you to access?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-E01",
+          "label": "Are there learning opportunities in or reasonably accessible from the community?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-E02",
+          "label": "Which types of learning opportunities would be useful to the community?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-E03",
+          "label": "What improvements should the VDC prioritise when discussing education with relevant authorities or partners?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-E04",
+          "label": "Is there a specific education concern the respondent wishes to raise privately with an authorised VDC officer?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-F01",
+          "label": "Were any answers estimated rather than known by the respondent?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-F02",
+          "label": "Were any questions skipped or declined?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-F03",
+          "label": "Was the respondent able to answer privately and without pressure?",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-F04",
+          "label": "Enumerator quality note",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EDU-F05",
+          "label": "Respondent confirms the interview is complete",
+          "source_format": "table_field",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "instrument_id": "EMP-OCC-06",
+      "title": "EMP-OCC-06 — Employment and Occupations Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/06-employment-occupations-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "EMP-01",
+          "label": "Respondent and collection mode",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-02",
+          "label": "Work activity in the reference period",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-03",
+          "label": "Main current work arrangement",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-04",
+          "label": "Broad occupation",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-05",
+          "label": "Broad economic sector",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-06",
+          "label": "Work pattern and seasonality",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-07",
+          "label": "Current situation when no work was reported",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-08",
+          "label": "Job search and availability",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-09",
+          "label": "Broad work location",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-10",
+          "label": "Work-related skills and training",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-11",
+          "label": "Barriers to finding or continuing work",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-12",
+          "label": "Work hours or underemployment (optional)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-13",
+          "label": "Income information (not enabled in v0.1)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "EMP-14",
+          "label": "Enumerator quality check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "instrument_id": "AGR-LIV-07",
+      "title": "AGR-LIV-07 — Agriculture and Livestock Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/07-agriculture-livestock-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "AGR-01",
+          "label": "Respondent and activity role",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-02",
+          "label": "Crop or garden activity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-03",
+          "label": "Broad crop categories",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-04",
+          "label": "Main production purpose",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-05",
+          "label": "Cultivated area (optional)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-06",
+          "label": "Land access arrangement (optional)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-07",
+          "label": "Water and irrigation for crop activity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-08",
+          "label": "Agricultural inputs and equipment",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-09",
+          "label": "Crop output and losses (optional)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-10",
+          "label": "Livestock activity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-11",
+          "label": "Broad livestock categories",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-12",
+          "label": "Main livestock purpose",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-13",
+          "label": "Animal care and service access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-14",
+          "label": "Livestock losses or constraints (optional)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-15",
+          "label": "Seasonal activity calendar",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-16",
+          "label": "Main agricultural constraints",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-17",
+          "label": "Support and development priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AGR-18",
+          "label": "Enumerator completion and quality check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "instrument_id": "HLT-WEL-08",
+      "title": "HLT-WEL-08 — Health and Welfare Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/08-health-welfare-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "HLT-01",
+          "label": "Respondent eligibility and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-02",
+          "label": "General health-service access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-03",
+          "label": "Broad service types",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-04",
+          "label": "Main access barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-05",
+          "label": "Travel time band",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-06",
+          "label": "Emergency referral and transport readiness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-07",
+          "label": "General health information access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-08",
+          "label": "Preventive and outreach service awareness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-09",
+          "label": "General welfare-support awareness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-10",
+          "label": "Community welfare access barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-11",
+          "label": "Community service improvement priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-12",
+          "label": "Optional service-provider key-informant schedule",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HLT-13",
+          "label": "Enumerator safety and completion check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "instrument_id": "DIS-INC-09",
+      "title": "DIS-INC-09 — Disability and Inclusion Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/09-disability-inclusion-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "DIS-01",
+          "label": "Adult eligibility and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-02",
+          "label": "Accessibility of VDC meetings",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-03",
+          "label": "Public-space access barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-04",
+          "label": "Information and communication access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-05",
+          "label": "Access to community services",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-06",
+          "label": "Participation in community activities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-07",
+          "label": "Inclusion practices and awareness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-08",
+          "label": "Optional adult self-reported functional-difficulty section",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-09",
+          "label": "Inclusion improvement priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "DIS-10",
+          "label": "Enumerator completion and dignity check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "instrument_id": "HOU-LIV-10",
+      "title": "HOU-LIV-10 — Housing and Living Conditions Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/10-housing-living-conditions-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "HOU-01",
+          "label": "Adult eligibility and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-02",
+          "label": "Household and dwelling relationship",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-03",
+          "label": "Main dwelling type",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-04",
+          "label": "Main construction materials",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-05",
+          "label": "General dwelling condition",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-06",
+          "label": "Main occupancy arrangement",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-07",
+          "label": "Occupancy stability (optional)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-08",
+          "label": "Household occupancy and sleeping-space summary",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-09",
+          "label": "Household facilities (limited summary)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-10",
+          "label": "Main household energy and cooking arrangement",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-11",
+          "label": "Housing-related environmental exposure",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-12",
+          "label": "Maintenance and improvement needs",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "HOU-13",
+          "label": "Enumerator quality and privacy check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "instrument_id": "WAT-SAN-11",
+      "title": "WAT-SAN-11 — Water and Sanitation Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/11-water-sanitation-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "WAT-01",
+          "label": "Adult eligibility and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-02",
+          "label": "Main drinking-water source",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-03",
+          "label": "Main other-domestic water source",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-04",
+          "label": "Source location and collection arrangement",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-05",
+          "label": "Water availability and reliability",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-06",
+          "label": "Seasonal changes",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-07",
+          "label": "Collection time and access burden",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-08",
+          "label": "Water affordability and purchase",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-09",
+          "label": "Household water storage",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-10",
+          "label": "Water treatment and handling (self-reported)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-11",
+          "label": "Water quality concerns (perception only)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-12",
+          "label": "Household sanitation facility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-13",
+          "label": "Sanitation sharing and maintenance",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-14",
+          "label": "Handwashing facility and materials",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-15",
+          "label": "Drainage, wastewater and solid-waste concerns",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-16",
+          "label": "Community water-point/service observation",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-17",
+          "label": "Water and sanitation improvement priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WAT-18",
+          "label": "Enumerator completion and safety check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "instrument_id": "INF-FAC-12",
+      "title": "INF-FAC-12 — Infrastructure and Community Facilities Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/12-infrastructure-facilities-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "INF-01",
+          "label": "Purpose, respondent authority and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-02",
+          "label": "Facility or infrastructure category",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-03",
+          "label": "Facility identification and general location",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-04",
+          "label": "Intended community use",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-05",
+          "label": "Access and availability",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-06",
+          "label": "General condition (evidence-qualified)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-07",
+          "label": "Service functionality and interruption",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-08",
+          "label": "Roads, paths and crossings",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-09",
+          "label": "Public buildings and community facilities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-10",
+          "label": "Electricity and public lighting",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-11",
+          "label": "Telecommunications and internet",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-12",
+          "label": "Public transport access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-13",
+          "label": "Drainage and flood-management infrastructure",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-14",
+          "label": "Accessibility features and barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-15",
+          "label": "Maintenance and service responsibility (broad)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-16",
+          "label": "Reported maintenance priority",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-17",
+          "label": "Evidence source and confidence",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "INF-18",
+          "label": "Enumerator completion and safety check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "instrument_id": "YTH-13",
+      "title": "YTH-13 — Youth Participation, Opportunities and Priorities Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/13-youth-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "YTH-01",
+          "label": "Interview pathway and adult eligibility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-02",
+          "label": "Consent and information",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-03",
+          "label": "Broad age band",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-04",
+          "label": "Community connection",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-05",
+          "label": "Current learning or skills activity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-06",
+          "label": "Skills and training priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-07",
+          "label": "Work and livelihood opportunity access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-08",
+          "label": "Enterprise and self-employment support",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-09",
+          "label": "Participation in community activities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-10",
+          "label": "Voice in decisions",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-11",
+          "label": "Access to information",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-12",
+          "label": "Digital access and capability barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-13",
+          "label": "Recreation, culture and safe shared spaces",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-14",
+          "label": "Inclusion and participation barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-15",
+          "label": "Youth programme availability (key-informant pathway)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-16",
+          "label": "Programme participation totals (key-informant pathway)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-17",
+          "label": "Community-level youth support needs",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-18",
+          "label": "Respondent's suggested action",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-19",
+          "label": "Evidence and response quality",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "YTH-20",
+          "label": "Safeguarding and completion check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "instrument_id": "WOM-14",
+      "title": "WOM-14 — Women's Participation, Opportunities and Priorities Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/14-women-participation-opportunities-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "WOM-01",
+          "label": "Interview pathway and eligibility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-02",
+          "label": "Information and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-03",
+          "label": "Broad community connection",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-04",
+          "label": "Access to learning and skills opportunities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-05",
+          "label": "Skills development priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-06",
+          "label": "Livelihood and work opportunity barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-07",
+          "label": "Enterprise and self-employment support",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-08",
+          "label": "Access to markets and productive opportunities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-09",
+          "label": "Participation in community activities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-10",
+          "label": "Voice and influence in community decisions",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-11",
+          "label": "Access to VDC information",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-12",
+          "label": "Digital access barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-13",
+          "label": "Time and care-related participation barriers",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-14",
+          "label": "Mobility and access to public opportunities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-15",
+          "label": "Access to public/community facilities and services",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-16",
+          "label": "Women's groups and collective opportunities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-17",
+          "label": "Leadership and representation opportunities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-18",
+          "label": "Programme and service availability (key-informant pathway)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-19",
+          "label": "Aggregate programme information (key-informant pathway)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "WOM-20",
+          "label": "Priorities, suggestions and completion check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "instrument_id": "BUS-ENT-15",
+      "title": "BUS-ENT-15 — Business and Entrepreneurship Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/15-business-entrepreneurship-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "BUS-01",
+          "label": "Interview pathway and eligibility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-02",
+          "label": "Information and consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-03",
+          "label": "Broad enterprise activity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-04",
+          "label": "Enterprise operating status",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-05",
+          "label": "Business establishment and operating arrangement",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-06",
+          "label": "Broad enterprise scale",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-07",
+          "label": "Business start-up and development stage",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-08",
+          "label": "Main operating constraints",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-09",
+          "label": "Access to customers and markets",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-10",
+          "label": "Supplier and input access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-11",
+          "label": "Workspace, facilities and utilities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-12",
+          "label": "Skills and business knowledge",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-13",
+          "label": "Digital tools and information access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-14",
+          "label": "Finance information and responsible access",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-15",
+          "label": "Business registration and regulatory information",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-16",
+          "label": "Cooperation and local value chains",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-17",
+          "label": "Local procurement and supplier opportunities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-18",
+          "label": "Business support programmes (key-informant pathway)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-19",
+          "label": "Aggregate programme information (key-informant pathway)",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "BUS-20",
+          "label": "Priorities and completion check",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "instrument_id": "ENV-NAT-16",
+      "title": "ENV-NAT-16 — Environment and Natural Resources Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/16-environment-natural-resources-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "ENV-01",
+          "label": "Respondent pathway and eligibility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-02",
+          "label": "Consent",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-03",
+          "label": "Broad environmental features",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-04",
+          "label": "Observed environmental change",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-05",
+          "label": "Type of change noticed",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-06",
+          "label": "Natural-resource use and management",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-07",
+          "label": "Tree and woodland pressures",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-08",
+          "label": "Household and community energy-resource concerns",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-09",
+          "label": "Land and soil condition concerns",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-10",
+          "label": "Waste and pollution concerns",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-11",
+          "label": "Wildlife and biodiversity awareness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-12",
+          "label": "Wetlands and surface-water environmental concerns",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-13",
+          "label": "Weather and seasonal variability",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-14",
+          "label": "Perceived local effects",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-15",
+          "label": "Environmental hazards and preparedness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-16",
+          "label": "Community conservation activity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-17",
+          "label": "Resource-management awareness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-18",
+          "label": "Consultation and management priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-19",
+          "label": "Environmental priorities for the VDC",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "ENV-20",
+          "label": "Practical suggestions",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "instrument_id": "COM-ORG-17",
+      "title": "COM-ORG-17 — Community Organisations Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/17-community-organisations-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "COM-01",
+          "label": "Respondent authority",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-02",
+          "label": "Consent to provide organisational information",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-03",
+          "label": "Organisation or group name",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-04",
+          "label": "Organisation category",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-05",
+          "label": "VDC recognition or relationship",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-06",
+          "label": "Main purpose and activities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-07",
+          "label": "Operating status",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-08",
+          "label": "Area of work",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-09",
+          "label": "Aggregate membership or participation range",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-10",
+          "label": "Governance arrangements",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-11",
+          "label": "Leadership continuity and accountability",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-12",
+          "label": "Meetings and communication",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-13",
+          "label": "Coordination with the VDC and other groups",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-14",
+          "label": "Partnerships and external relationships",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-15",
+          "label": "Services and community contribution",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-16",
+          "label": "Resources and operational constraints",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-17",
+          "label": "Inclusion and accessibility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-18",
+          "label": "Safeguarding and safe participation arrangements",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-19",
+          "label": "Organisational priorities",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "COM-20",
+          "label": "Additional organisational suggestions",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "instrument_id": "NEE-PRI-18",
+      "title": "NEE-PRI-18 — Community Needs and Priorities Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/18-needs-priorities-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "NEE-01",
+          "label": "Submission pathway",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-02",
+          "label": "Consent and authority",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-03",
+          "label": "Broad area affected",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-04",
+          "label": "Main need domain",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-05",
+          "label": "Plain-language issue description",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-06",
+          "label": "Shared service, facility or resource affected",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-07",
+          "label": "Evidence basis",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-08",
+          "label": "Evidence reference and date",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-09",
+          "label": "Frequency and reference period",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-10",
+          "label": "Seasonal or time-sensitive pattern",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-11",
+          "label": "Perceived impact or seriousness",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-12",
+          "label": "Broad population or service groups affected",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-13",
+          "label": "Existing service or response",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-14",
+          "label": "Possible action type",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-15",
+          "label": "Expected community benefit",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-16",
+          "label": "Community participation or contribution",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-17",
+          "label": "Potential responsible institution or stakeholder category",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-18",
+          "label": "Dependencies, risks and further checks",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-19",
+          "label": "Alternatives and no-action consideration",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "NEE-20",
+          "label": "Suggested next step and review outcome",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "instrument_id": "VIL-AST-19",
+      "title": "VIL-AST-19 — Village Assets and Resources Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/19-village-assets-resources-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "AST-01",
+          "label": "Contributor pathway and authority",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-02",
+          "label": "Consent and information-sharing authority",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-03",
+          "label": "Asset or resource name",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-04",
+          "label": "Asset category",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-05",
+          "label": "Asset type and intended purpose",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-06",
+          "label": "Broad location",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-07",
+          "label": "Ownership or legal control status",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-08",
+          "label": "Custody and day-to-day responsibility",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-09",
+          "label": "Evidence of existence and status",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-10",
+          "label": "Acquisition or provision pathway",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-11",
+          "label": "Acquisition date and record reference",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-12",
+          "label": "Current operational status",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-13",
+          "label": "Observed condition",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-14",
+          "label": "Maintenance and service history",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-15",
+          "label": "Use, access and beneficiary scope",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-16",
+          "label": "Income or productive use",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-17",
+          "label": "Operating and maintenance resource needs",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-18",
+          "label": "Risks, dependencies and restrictions",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-19",
+          "label": "Records, images and disclosure permission",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "AST-20",
+          "label": "Verification, review and next action",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "instrument_id": "PRJ-IMP-20",
+      "title": "PRJ-IMP-20 — Development Project Impact Questionnaire",
+      "version": "0.1-draft",
+      "source_document": "docs/questionnaires/20-development-project-impact-v0.1.md",
+      "status": "draft_not_approved",
+      "collection_authorised": false,
+      "items": [
+        {
+          "id": "PRJ-01",
+          "label": "Contributor pathway and authority",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-02",
+          "label": "Consent and permitted use",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-03",
+          "label": "Project identity",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-04",
+          "label": "Project title and broad purpose",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-05",
+          "label": "Approval, authorisation and funding status",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-06",
+          "label": "Implementing organisations and roles",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-07",
+          "label": "Objectives and intended results",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-08",
+          "label": "Theory of change and assumptions",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-09",
+          "label": "Indicator definition and measurement plan",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-10",
+          "label": "Baseline and target",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-11",
+          "label": "Inputs and resources",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-12",
+          "label": "Activities and implementation progress",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-13",
+          "label": "Outputs delivered",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-14",
+          "label": "Outcomes and observed changes",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-15",
+          "label": "Reach, access and inclusion",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-16",
+          "label": "Unintended effects and feedback",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-17",
+          "label": "Sustainability and continued operation",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-18",
+          "label": "Costs, value for money and financial evidence",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-19",
+          "label": "Evaluation design, external factors and limitations",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        },
+        {
+          "id": "PRJ-20",
+          "label": "Review, learning and next action",
+          "source_format": "question_section",
+          "response_schema_status": "pending_normalisation"
+        }
+      ]
+    }
+  ]
+}
