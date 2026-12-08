@@ -123,6 +123,18 @@ begin
 
   perform set_config('request.jwt.claim.sub',v_approver::text,false);
   perform public.research_approve_study_key_recovery(v_recovery_request);
+  v_failed:=false;
+  begin
+    perform public.research_get_study_key_recovery_envelope(
+      v_fixture.vdc_id,
+      (select study_id from public.research_interviews where id=v_fixture.interview_id),
+      1,v_recovery_request
+    );
+  exception when others then
+    if sqlerrm='STUDY_KEY_RECOVERY_APPROVAL_REQUIRED_OR_ALREADY_USED' then v_failed:=true;
+    else raise; end if;
+  end;
+  if not v_failed then raise exception 'APPROVER_COULD_RETRIEVE_REQUESTED_RECOVERY_ENVELOPE'; end if;
   perform set_config('request.jwt.claim.sub',v_fixture.actor_user_id::text,false);
   v_recovery_returned:=public.research_get_study_key_recovery_envelope(
     v_fixture.vdc_id,
