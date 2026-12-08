@@ -180,6 +180,7 @@ declare
  v_assignment_id uuid;
  v_member_id uuid;
  v_active_devices integer;
+ v_latest_key_version_id uuid;
 begin
  if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
@@ -217,6 +218,23 @@ begin
  where d.vdc_id=p_vdc_id and d.user_id=p_assigned_to and d.status='active';
  if v_active_devices=0 then
   raise exception using errcode='55000',message='ACTIVE_RESEARCH_DEVICE_REQUIRED_BEFORE_ASSIGNMENT';
+ end if;
+ select k.id into v_latest_key_version_id
+ from public.research_study_key_versions k
+ where k.vdc_id=p_vdc_id and k.study_id=p_study_id
+  and k.status in ('staging','active')
+ order by k.key_version desc
+ limit 1
+ for share;
+ if found and not exists (
+  select 1 from public.research_study_key_envelopes e
+  where e.key_version_id=v_latest_key_version_id
+   and e.device_registration_id in (
+    select d.id from public.research_device_registrations d
+    where d.vdc_id=p_vdc_id and d.user_id=p_assigned_to and d.status='active'
+   )
+ ) then
+  raise exception using errcode='55000',message='LATEST_STUDY_KEY_ENVELOPE_REQUIRED_FOR_ASSIGNEE';
  end if;
  if exists (
   select 1 from public.research_assignments a
