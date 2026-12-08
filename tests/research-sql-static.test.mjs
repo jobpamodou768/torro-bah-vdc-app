@@ -180,7 +180,7 @@ test("all protected Research access paths require a live session and approved de
   assert.match(patch, /create table public\.research_device_session_bindings/);
   assert.match(patch, /unique \(session_id,vdc_id\)/);
   assert.match(patch, /create or replace function public\.research_active_device_session/);
-  assert.match(patch, /from auth\.sessions s on s\.id=b\.session_id and s\.user_id=b\.user_id/);
+  assert.match(patch, /join auth\.sessions s on s\.id=b\.session_id and s\.user_id=b\.user_id/);
   assert.match(patch, /d\.status='active'/);
   assert.match(patch, /m\.status='approved'/);
   assert.match(patch, /create or replace function public\.research_has_vdc_permission/);
