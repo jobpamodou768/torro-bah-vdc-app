@@ -4,7 +4,9 @@ import {
   RESEARCH_QUESTIONNAIRE_CATALOGUE,
   ADAPTIVE_OCCUPATION_QUESTIONS,
   validateResearchQuestionnaireCatalogue,
-  getQuestionsForAnswers
+  getQuestionsForAnswers,
+  buildQuestionnaireCreateArgs,
+  buildQuestionnaireSaveDraftArgs
 } from "../research-client/questionnaire-catalogue.mjs";
 
 test("the Research catalogue contains 20 valid, uniquely coded questionnaire templates", () => {
@@ -58,6 +60,51 @@ test("question storage classifications keep sensitive and free-text data out of 
       assert.notEqual(item.storageClassification, "aggregate_safe", item.code);
     }
   }
+});
+
+
+test("questionnaire templates compile into secure authoring RPC payloads with adaptive rules", () => {
+  const form = RESEARCH_QUESTIONNAIRE_CATALOGUE.find(item => item.code === "LIVELIHOODS_OCCUPATIONS");
+  const createArgs = buildQuestionnaireCreateArgs(
+    "a2020202-0202-4202-8202-a20202020202", form,
+    "This study is voluntary. You may skip any question or stop at any time."
+  );
+  assert.equal(createArgs.p_questionnaire_code, "LIVELIHOODS_OCCUPATIONS");
+  const saveArgs = buildQuestionnaireSaveDraftArgs(
+    "a2020202-0202-4202-8202-a20202020202",
+    "d5050505-0505-4505-8505-d50505050505",
+    form
+  );
+  const mason = saveArgs.p_questions.find(item => item.code === "MASON_WORK_TYPE");
+  assert.ok(mason);
+  assert.equal(mason.rules[0].sourceQuestionCode, "PRIMARY_OCCUPATION");
+  assert.equal(mason.rules[0].operator, "equals");
+  assert.equal(mason.rules[0].comparisonValue, "mason");
+  assert.equal(mason.storageClassification, "aggregate_safe");
+  assert.equal(mason.options[0].label, "Blockwork");
+});
+
+test("sensitive community representation questionnaire requires explicit approval and purpose-specific consent text", () => {
+  const form = RESEARCH_QUESTIONNAIRE_CATALOGUE.find(item => item.code === "COMMUNITY_REPRESENTATION");
+  assert.throws(() => buildQuestionnaireCreateArgs(
+    "a2020202-0202-4202-8202-a20202020202", form,
+    "This study is voluntary. You may skip any question or stop at any time."
+  ), /VDC_APPROVAL_REQUIRED_FOR_THIS_QUESTIONNAIRE/);
+  const args = buildQuestionnaireCreateArgs(
+    "a2020202-0202-4202-8202-a20202020202", form,
+    "This study is voluntary. You may skip any question or stop at any time.",
+    true
+  );
+  assert.equal(args.p_questionnaire_code, "COMMUNITY_REPRESENTATION");
+  const saveArgs = buildQuestionnaireSaveDraftArgs(
+    "a2020202-0202-4202-8202-a20202020202",
+    "d5050505-0505-4505-8505-d50505050505",
+    form
+  );
+  const identity = saveArgs.p_questions.find(item => item.code === "VOLUNTARY_GROUP_SELF_DESCRIPTION");
+  assert.equal(identity.storageClassification, "sensitive_encrypted");
+  assert.equal(identity.required, false);
+  assert.equal(identity.allowPreferNotToAnswer, true);
 });
 
 test("all adaptive question definitions use supported response types and optional answers", () => {
