@@ -118,6 +118,10 @@ test("Edge gateway authenticates JWT and validates canonical payload and P-256 s
   assert.match(edge, /body\.responses\.length === 0/);
   assert.match(sql, /SYNC_RESPONSES_MUST_BE_ARRAY/);
   assert.match(sql, /SYNC_RESPONSES_MUST_BE_NONEMPTY_ARRAY/);
+  assert.match(sql, /SYNC_RESPONSE_COUNT_EXCEEDED/);
+  assert.match(sql, /jsonb_array_length\(v_payload\)>500/);
+  assert.match(sql, /UNEXPECTED_RESPONSE_FIELDS/);
+  assert.match(sql, /INVALID_RESPONSE_FIELD_TYPE/);
 });
 
 test("Edge gateway never trusts actor identity from request JSON", () => {
