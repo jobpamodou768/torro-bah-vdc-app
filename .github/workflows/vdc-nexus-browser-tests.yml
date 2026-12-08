@@ -1,0 +1,37 @@
+name: VDC Nexus browser quality checks
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - automation/vdc-nexus-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vdc-nexus-browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview-browser-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned browser-test dependency
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Run preview security regression checks
+        run: npm run test:security
+      - name: Run preview and mobile browser tests
+        run: npm run test:e2e
