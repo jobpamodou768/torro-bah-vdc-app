@@ -40,6 +40,7 @@ test("every Research API method maps to a declared authenticated RPC and no priv
   const paths = [
     "../docs/sql-drafts/research-community-intelligence-rpc-draft.sql",
     "../docs/sql-drafts/research-device-bound-encrypted-response-rpc.sql",
+    "../docs/sql-drafts/research-study-key-envelope-lifecycle.sql",
     "../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql",
     "../docs/sql-drafts/research-study-management-rpc-draft.sql",
     "../docs/sql-drafts/research-questionnaire-authoring-rpc-draft.sql",
@@ -97,4 +98,27 @@ test("encrypted response API uses the device-bound RPC and carries device regist
     "research_read_sensitive_response_from_device"
   ]);
   assert.ok(calls.slice(2).every(call => call.args.p_device_registration_id === "synthetic-active-device"));
+});
+
+
+test("study key lifecycle API exposes only the device-scoped envelope RPCs", async () => {
+  const calls = [];
+  const api = createResearchApi({ rpc: async (name, args) => {
+    calls.push({ name, args });
+    return { data: "synthetic-result", error: null };
+  } });
+  await api.createStudyKeyVersion({ p_vdc_id: "vdc", p_study_id: "study", p_key_version: 1, p_reason: "test" });
+  await api.storeStudyKeyEnvelope({ p_vdc_id: "vdc", p_study_id: "study", p_key_version: 1, p_device_registration_id: "device" });
+  await api.activateStudyKeyVersion({ p_vdc_id: "vdc", p_study_id: "study", p_key_version: 1, p_reason: "test" });
+  await api.getStudyKeyEnvelope({ p_vdc_id: "vdc", p_study_id: "study", p_key_version: 1, p_device_registration_id: "device" });
+  await api.revokeStudyKeyVersion({ p_vdc_id: "vdc", p_study_id: "study", p_key_version: 1, p_reason: "test" });
+  assert.deepEqual(calls.map(call => call.name), [
+    "research_create_study_key_version",
+    "research_store_study_key_envelope",
+    "research_activate_study_key_version",
+    "research_get_study_key_envelope",
+    "research_revoke_study_key_version"
+  ]);
+  assert.equal(calls[1].args.p_device_registration_id, "device");
+  assert.equal(calls[3].args.p_device_registration_id, "device");
 });
