@@ -88,4 +88,13 @@ test("encrypted response API uses the device-bound RPC and carries device regist
   });
   assert.equal(calls[1].name, "research_save_sensitive_response_from_device");
   assert.equal(calls[1].args.p_device_registration_id, "synthetic-active-device");
+  await api.createPrivateRespondent({ p_vdc_id: "synthetic-vdc", p_device_registration_id: "synthetic-active-device" });
+  await api.readPrivateRespondent({ p_vdc_id: "synthetic-vdc", p_device_registration_id: "synthetic-active-device" });
+  await api.readSensitiveResponse({ p_sensitive_response_id: "synthetic-response", p_device_registration_id: "synthetic-active-device" });
+  assert.deepEqual(calls.slice(2).map(call => call.name), [
+    "research_create_private_respondent_from_device",
+    "research_read_private_respondent_from_device",
+    "research_read_sensitive_response_from_device"
+  ]);
+  assert.ok(calls.slice(2).every(call => call.args.p_device_registration_id === "synthetic-active-device"));
 });
