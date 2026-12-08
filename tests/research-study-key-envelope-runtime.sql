@@ -19,6 +19,14 @@ begin
   where fixture_key='single-race';
   if not found then raise exception 'KEY_ENVELOPE_FIXTURE_NOT_FOUND'; end if;
 
+  insert into public.permissions(id,permission_code,permission_name)
+  values ('a0000000-0000-4000-8000-000000000011','manage_research','Manage Research')
+  on conflict (permission_code) do update set id=excluded.id,permission_name=excluded.permission_name;
+  insert into public.role_permissions(role_id,permission_id)
+  select 'b0000000-0000-4000-8000-000000000001',p.id
+  from public.permissions p where p.permission_code='manage_research'
+  on conflict do nothing;
+
   perform set_config('request.jwt.claim.sub',v_fixture.actor_user_id::text,true);
   perform set_config('app.test_allowed_vdc',v_fixture.vdc_id::text,true);
   perform set_config('app.test_allowed_permissions','manage_research,collect_research',true);
