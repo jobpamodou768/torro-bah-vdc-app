@@ -22,7 +22,7 @@ declare
   v_batch_two constant uuid := 'e1000000-0000-4000-8000-000000000009';
   v_batch_three constant uuid := 'e1000000-0000-4000-8000-000000000010';
   v_batch_bad constant uuid := 'e1000000-0000-4000-8000-000000000012';
-  v_batch_four constant uuid := 'e1000000-0000-4000-8000-000000000012';
+  v_batch_four constant uuid := 'e1000000-0000-4000-8000-000000000014';
   v_batch_five constant uuid := 'e1000000-0000-4000-8000-000000000013';
   v_payload_one bytea := convert_to('[{"answer_status":"answered","answer_value":true,"question_id":"e1000000-0000-4000-8000-000000000004"}]','UTF8');
   v_payload_two bytea := convert_to('[{"answer_status":"answered","answer_value":false,"question_id":"e1000000-0000-4000-8000-000000000004"}]','UTF8');
