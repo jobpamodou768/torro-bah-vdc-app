@@ -86,6 +86,8 @@ function updateResearchTemplateSafeguard() {
   if (!form) {
     notice.textContent = "Choose a template to review its purpose, sensitive questions and safeguards.";
     if (consent) consent.value = "";
+    const preview = research$("#researchQuestionnairePreview");
+    if (preview) preview.innerHTML = '<p class="hint">Select a template to preview its questions and adaptive branches.</p>';
     return;
   }
   const sensitiveCount = form.questions.filter(question => question.sensitive).length;
