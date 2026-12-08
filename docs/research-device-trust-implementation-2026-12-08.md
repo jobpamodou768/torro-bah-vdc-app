@@ -101,3 +101,16 @@ Recovery remains a deliberate release gate:
 - Revocation is blocked while protected records still reference that key version.
 - Device revocation blocks future server operations, but cannot remotely erase a previously cached non-extractable key from a lost or compromised device.
 - There is no administrator plaintext-key escrow or complete offline recovery ceremony yet. If every authorised device and its protected local key are lost, the server-held wrapped envelopes alone cannot restore the plaintext key. A separately approved recovery design, backup protection, and key-rotation runbook are required before production use.
+
+
+### Authenticated VDC app integration status
+
+The Research & Statistics workspace has been added to the authenticated VDC app with separate Overview, Studies, Questionnaires, Assignments and aggregate Reports sections. The UI obtains the current authenticated Supabase client and VDC context from the app; it checks the permission catalogue before showing Research access or management controls. It does not grant officer permissions or expose private respondent identity or sensitive-response tables directly.
+
+Study and questionnaire authoring call the existing SECURITY DEFINER RPCs. Questionnaire templates are bundled for offline catalogue access, and the template preview shows base questions, sensitive classifications and occupation-dependent adaptive branches before a manager creates a draft. Publication remains a separate confirmation and validated RPC operation; published versions are immutable. Enumerator assignment calls the audited RPC, which independently checks approved membership, active device registration, study/instrument state and required key-envelope eligibility.
+
+The aggregate Reports page calls `research_list_aggregate_snapshots`. The database RPC controls which statuses a manager/reviewer or aggregate viewer can see; aggregate viewers receive only approved or published snapshots. The UI does not read respondent identities or individual sensitive answers for reporting.
+
+The PWA service worker precaches the Research module and questionnaire catalogue and uses versioned app/cache assets. Automated CI run #1476 passed PostgreSQL runtime, static security and local Supabase Auth/RLS checks for the Research app integration and adaptive questionnaire preview. The later aggregate Reports page and subsequent UI edits are pending a new validation run. Browser-level Playwright testing has not yet been completed.
+
+The UI is still an integration stage, not a production release. Remaining Research completion work includes the complete device-enrolment and key-envelope onboarding experience, field interview/response workflow, review/verification/approval and disclosure workflow screens, published research contribution into the VDC Master Development Record, recovery/rotation runbooks, and browser-level tests. No real respondent data, officer permission assignments or hosted Supabase migrations were performed.
