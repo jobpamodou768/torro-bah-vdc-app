@@ -229,11 +229,11 @@ test("questionnaire authoring RPCs are hardened, version-scoped and audit immuta
     assert.match(sql, new RegExp("grant execute on function public\\." + name + "\\([^;]+ to authenticated"));
   }
   assert.match(sql, /create table public\.research_questionnaire_events/);
-  assert.match(sql, /alter table public\\.research_questionnaire_events enable row level security/);
+  assert.match(sql, /alter table public\.research_questionnaire_events enable row level security/);
   assert.match(sql, /create trigger research_questionnaire_events_immutable/);
   assert.match(sql, /create trigger research_questionnaire_publish_event/);
-  assert.doesNotMatch(sql, /grant (insert|update|delete|all)[^;]*on public\\.research_questionnaire_events/);
-  assert.doesNotMatch(sql, /grant execute on function public\\.research_record_questionnaire_publish_event/);
+  assert.doesNotMatch(sql, /grant (insert|update|delete|all)[^;]*on public\.research_questionnaire_events/);
+  assert.doesNotMatch(sql, /grant execute on function public\.research_record_questionnaire_publish_event/);
 });
 
 test("questionnaire authoring SQL draft has one balanced transaction", () => {
