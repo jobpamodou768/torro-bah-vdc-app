@@ -17,6 +17,7 @@ const researchUiPath = new URL("../preview/research-module.js", import.meta.url)
 const researchIndexPath = new URL("../preview/index.html", import.meta.url);
 const researchAppPath = new URL("../preview/app-v81.js", import.meta.url);
 const researchStylesPath = new URL("../preview/styles-v61.css", import.meta.url);
+const researchSwPath = new URL("../preview/sw-v96.js", import.meta.url);
 const postgresAssertionsPath = new URL("../tests/research-postgres-assertions.sql", import.meta.url);
 const publicationGate = await readFile(publicationGatePath, "utf8");
 const deviceBoundResponse = await readFile(deviceBoundResponsePath, "utf8");
@@ -25,6 +26,7 @@ const researchUi = await readFile(researchUiPath, "utf8");
 const researchIndex = await readFile(researchIndexPath, "utf8");
 const researchApp = await readFile(researchAppPath, "utf8");
 const researchStyles = await readFile(researchStylesPath, "utf8");
+const researchSw = await readFile(researchSwPath, "utf8");
 const postgresAssertions = await readFile(postgresAssertionsPath, "utf8");
 const schema = await readFile(schemaPath, "utf8");
 const rpc = await readFile(rpcPath, "utf8");
@@ -572,6 +574,11 @@ test("protected data RPCs require and lock the matching active device study-key 
 
 test("Research UI is integrated into the authenticated VDC app with permission and privacy gates", () => {
   assert.match(researchIndex, /id="researchTab"/);
+  assert.match(researchIndex, /styles-v61\.css/);
+  assert.match(researchIndex, /app-v81\.js/);
+  assert.match(researchApp, /sw-v96\.js/);
+  assert.match(researchSw, /v106/);
+  assert.match(researchSw, /research-module\.js/);
   assert.match(researchIndex, /<section id="research" class="panel">/);
   assert.match(researchIndex, /src="research-module\.js"/);
   assert.match(researchApp, /getTorroBahResearchContext/);
