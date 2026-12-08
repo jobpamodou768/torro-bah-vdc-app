@@ -17,6 +17,8 @@ const researchCanManage = () => researchPermissionCodes.has("manage_research");
 const researchCanCollect = () => researchPermissionCodes.has("collect_research");
 const researchCanReview = () => ["review_research","verify_research","approve_research_findings","view_research_aggregates","view_restricted_research","audit_research_history"]
   .some(permission => researchPermissionCodes.has(permission));
+const researchCanViewReports = () => ["manage_research","verify_research","approve_research_findings","publish_research_statistics","audit_research_history","view_research_aggregates"]
+  .some(permission => researchPermissionCodes.has(permission));
 
 async function researchContext() {
   const context = window.getTorroBahResearchContext?.();
@@ -39,7 +41,8 @@ function setResearchPage(page) {
     overview: "#researchOverviewPage",
     studies: "#researchStudiesPage",
     questionnaires: "#researchQuestionnairesPage",
-    assignments: "#researchAssignmentsPage"
+    assignments: "#researchAssignmentsPage",
+    reports: "#researchReportsPage"
   };
   Object.entries(pages).forEach(([key, selector]) => {
     const node = research$(selector);
@@ -212,6 +215,32 @@ function populateResearchAttachOptions() {
   if (section) section.hidden = !researchCanManage() || !researchStudies.length || !published.length;
 }
 
+async function loadResearchReports() {
+  const context = await researchContext();
+  const host = research$("#researchReportsList");
+  host.innerHTML = '<p class="hint">Loading aggregate reports...</p>';
+  const { data, error } = await context.supabaseClient.rpc("research_list_aggregate_snapshots", {
+    p_vdc_id: context.currentVdcId,
+    p_study_id: null,
+    p_status: null,
+    p_limit: 50,
+    p_offset: 0
+  });
+  if (error) throw error;
+  const reports = data || [];
+  host.innerHTML = reports.length ? reports.map(report => {
+    const metrics = report.aggregate_data && typeof report.aggregate_data === "object"
+      ? JSON.stringify(report.aggregate_data, null, 2) : "No aggregate metrics returned.";
+    return `<article class="research-record">
+      <h4>${researchEscape(report.study_title || "Research study")}</h4>
+      <p><strong>${researchEscape(report.snapshot_code)}</strong> · ${researchEscape(report.status)}</p>
+      <p class="hint">Period: ${researchEscape(researchDate(report.period_start))} – ${researchEscape(researchDate(report.period_end))} · Denominator: ${researchEscape(report.denominator)} · Minimum cell size: ${researchEscape(report.minimum_cell_size)}</p>
+      <p class="hint">Disclosure review: ${report.disclosure_reviewed ? "completed" : "pending"}${report.published_at ? " · Published " + researchEscape(researchDate(report.published_at)) : ""}</p>
+      <details><summary>View aggregate results</summary><pre class="research-report-json">${researchEscape(metrics)}</pre></details>
+    </article>`;
+  }).join("") : '<p class="hint">No aggregate report snapshots are currently visible to this account.</p>';
+}
+
 async function loadResearchAssignments() {
   const context = await researchContext();
   const host = research$("#researchAssignmentsList");
@@ -274,6 +303,7 @@ async function loadResearchPage(page) {
       if (!researchStudies.length) await loadResearchStudies();
       await loadResearchAssignments();
     }
+    if (page === "reports") await loadResearchReports();
   } catch (error) {
     const message = research$("#researchMessage");
     if (message) message.textContent = "Research records could not be loaded: " + (error?.message || "Please try again.");
@@ -304,6 +334,8 @@ async function initializeResearchPanel() {
   research$("#researchCreateStudySection").hidden = !researchCanManage();
   research$("#researchCreateQuestionnaireSection").hidden = !researchCanManage();
   research$("#researchAttachInstrumentSection").hidden = !researchCanManage();
+  const reportsTab = research$("[data-research-page='reports']");
+  if (reportsTab) reportsTab.hidden = !researchCanViewReports();
   document.querySelectorAll("[data-research-page='studies'],[data-research-page='questionnaires'],[data-research-page='assignments']")
     .forEach(button => { button.hidden = !(researchCanManage() || researchCanCollect()); });
   if (!canAccess) {
