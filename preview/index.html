@@ -270,7 +270,44 @@
           <h3>Adaptive questionnaire example</h3>
           <p><strong>Occupation = Mason</strong> can reveal trade-specialism and construction-work questions. Other occupations follow their own relevant path. The server rechecks eligibility before accepting responses.</p>
         </div>
-        <div class="research-locked-note">Study creation and questionnaire editing are not enabled yet. No study form is available in this Preview.</div>
+        <div id="researchStudyWorkspace" hidden>
+          <form id="researchStudyForm" class="research-study-form" autocomplete="off">
+            <h3>Create a research project</h3>
+            <p class="hint">Create a project record only. This does not authorise fieldwork or respondent data collection.</p>
+            <label for="researchStudyCode">Project code</label>
+            <input id="researchStudyCode" name="study_code" type="text" required minlength="3" maxlength="40"
+              pattern="[A-Z0-9][A-Z0-9_-]{2,39}" placeholder="TB-RESEARCH-001" autocapitalize="characters">
+            <small class="hint">Use uppercase letters, numbers, hyphens or underscores.</small>
+            <label for="researchStudyTitle">Project title</label>
+            <input id="researchStudyTitle" name="title" type="text" required minlength="3" maxlength="160"
+              placeholder="e.g. Household water access study">
+            <label for="researchStudyPurpose">Purpose and objectives</label>
+            <textarea id="researchStudyPurpose" name="purpose" required minlength="10" maxlength="4000" rows="4"
+              placeholder="Explain what the project intends to understand and why."></textarea>
+            <label for="researchStudyMethodology">Proposed methodology (optional)</label>
+            <textarea id="researchStudyMethodology" name="methodology" maxlength="4000" rows="3"
+              placeholder="Describe the proposed approach, if already known."></textarea>
+            <div class="research-study-date-grid">
+              <div>
+                <label for="researchStudyStartDate">Planned start date (optional)</label>
+                <input id="researchStudyStartDate" name="start_date" type="date">
+              </div>
+              <div>
+                <label for="researchStudyEndDate">Planned end date (optional)</label>
+                <input id="researchStudyEndDate" name="end_date" type="date">
+              </div>
+            </div>
+            <button id="researchCreateStudyButton" type="submit" class="primary">Create project</button>
+          </form>
+          <p id="researchStudiesMessage" class="notice" role="status" aria-live="polite"></p>
+          <div>
+            <h3>Research projects</h3>
+            <div id="researchStudiesList" class="research-study-list" aria-live="polite">
+              <p class="hint">Loading authorised project records...</p>
+            </div>
+          </div>
+        </div>
+        <div id="researchStudiesLockedNote" class="research-locked-note">Project management is unavailable until the Research database and permission-gated project services are installed and verified.</div>
       </section>
 
       <section class="research-page" data-research-panel="fieldwork" hidden aria-labelledby="researchFieldworkHeading">
