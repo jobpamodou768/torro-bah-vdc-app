@@ -201,10 +201,11 @@ begin
   v_bad_envelope:=jsonb_set(v_bad_envelope,'{keyVersion}','3'::jsonb);
   v_failed:=false;
   begin
+    v_recovery_envelope:=jsonb_set(v_recovery_envelope,'{keyVersion}','3'::jsonb);
     perform public.research_register_study_key_version(
       v_fixture.vdc_id,
       (select study_id from public.research_interviews where id=v_fixture.interview_id),
-      3,jsonb_build_array(v_bad_envelope)
+      3,jsonb_build_array(v_bad_envelope),v_recovery_envelope
     );
   exception when others then
     if sqlerrm='STUDY_KEY_ENVELOPE_FIELDS_INVALID' then v_failed:=true;
