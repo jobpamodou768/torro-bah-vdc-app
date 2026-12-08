@@ -90,6 +90,28 @@ begin
 end;
 $function$;
 
+-- The Edge verifier uses this service-only guard after Auth validates the JWT.
+-- Supabase access tokens remain cryptographically valid until expiry even after a
+-- session is terminated; checking auth.sessions makes logout/revocation effective
+-- for this sensitive device-proof endpoint before the JWT expires.
+create or replace function public.research_device_auth_session_active(
+ p_session_id uuid,p_user_id uuid
+)
+returns boolean language plpgsql security definer set search_path = ''
+as $function$
+begin
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then
+  raise exception using errcode='42501',message='DEVICE_SESSION_CHECK_SERVICE_ONLY';
+ end if;
+ return exists (
+  select 1 from auth.sessions s
+  where s.id=p_session_id and s.user_id=p_user_id
+ );
+end;
+$function$;
+revoke execute on function public.research_device_auth_session_active(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.research_device_auth_session_active(uuid,uuid) to service_role;
+
 -- Authenticated user requests enrolment. This never activates a device.
 create or replace function public.research_request_device_enrolment(
  p_vdc_id uuid,p_device_label text,p_platform text,p_public_key_jwk jsonb,
