@@ -100,6 +100,10 @@ Deno.serve(async (req) => {
     { p_session_id: sessionId, p_user_id: authData.user.id },
   );
   if (sessionError) {
+    console.error("Research device Auth session check failed", {
+      code: sessionError.code ?? null,
+      message: sessionError.message ?? null,
+    });
     return reply(503, { error: "AUTH_SESSION_CHECK_UNAVAILABLE" });
   }
   if (sessionActive !== true) {
