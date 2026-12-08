@@ -11,7 +11,7 @@ const questions=[
   {
     id:"occupation",questionCode:"OCCUPATION",displayOrder:1,responseType:"single_choice",
     isRequired:true,isSensitive:false,storageClassification:"aggregate_safe",
-    options:[{optionCode:"farmer",label:"Farmer"},{optionCode:"mason",label:"Mason"},{optionCode:"trader",label:"Trader"},{optionCode:"other",label:"Other"}]
+    options:[{optionCode:"farmer",option_label:"Farmer"},{optionCode:"mason",option_label:"Mason"},{optionCode:"trader",option_label:"Trader"},{optionCode:"other",option_label:"Other"}]
   },
   {
     id:"trade",questionCode:"TRADE_SPECIALISM",displayOrder:2,responseType:"short_text",
@@ -21,14 +21,14 @@ const questions=[
   {
     id:"building",questionCode:"CONSTRUCTION_WORK",displayOrder:3,responseType:"multiple_choice",
     isRequired:false,isSensitive:false,storageClassification:"aggregate_safe",
-    options:[{optionCode:"masonry",label:"Masonry"},{optionCode:"roofing",label:"Roofing"},{optionCode:"finishing",label:"Finishing"}]
+    options:[{optionCode:"masonry",option_label:"Masonry"},{optionCode:"roofing",option_label:"Roofing"},{optionCode:"finishing",option_label:"Finishing"}]
   },
   {
     id:"religion",questionCode:"OPTIONAL_COMMUNITY_AFFILIATION",displayOrder:4,responseType:"single_choice",
     isRequired:false,isSensitive:true,sensitivityCategory:"religion",
     sensitivityReason:"Only if an independently approved study demonstrates a necessary community-service planning purpose.",
     allowPreferNotToAnswer:true,storageClassification:"sensitive_encrypted",
-    options:[{optionCode:"choice_a",label:"Choice A"},{optionCode:"choice_b",label:"Choice B"}]
+    options:[{optionCode:"choice_a",option_label:"Choice A"},{optionCode:"choice_b",option_label:"Choice B"}]
   },
   {
     id:"closing",questionCode:"CLOSING_NOTE",displayOrder:5,responseType:"short_text",
