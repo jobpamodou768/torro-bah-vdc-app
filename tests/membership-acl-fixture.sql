@@ -30,6 +30,16 @@ begin
     'review_vdc_officer_position_application(uuid,text,text)',
     'review_vdc_officer_report(uuid,text,text)',
     'submit_financial_transaction(uuid)',
+    'can_use_financial_delegation(uuid,uuid,uuid,uuid)',
+    'can_use_financial_delegation_for_action(uuid,uuid,uuid,uuid,text)',
+    'can_use_financial_transaction_delegation(uuid,uuid,uuid,uuid,text)',
+    'can_view_pending_user_account(uuid)',
+    'has_active_vdc_role(text)',
+    'has_vdc_permission(text,uuid)',
+    'has_vdc_role(text,uuid)',
+    'is_approved_vdc_member(uuid)',
+    'resubmit_vdc_officer_report(uuid)',
+    'submit_vdc_officer_report(uuid)',
     'verify_vdc_membership_card(text)',
     'internal_admin_action()'
   ]
@@ -66,7 +76,17 @@ begin
     'record_officer_appointment_decision(uuid,text,text)',
     'review_vdc_officer_position_application(uuid,text,text)',
     'review_vdc_officer_report(uuid,text,text)',
-    'submit_financial_transaction(uuid)'
+    'submit_financial_transaction(uuid)',
+    'can_use_financial_delegation(uuid,uuid,uuid,uuid)',
+    'can_use_financial_delegation_for_action(uuid,uuid,uuid,uuid,text)',
+    'can_use_financial_transaction_delegation(uuid,uuid,uuid,uuid,text)',
+    'can_view_pending_user_account(uuid)',
+    'has_active_vdc_role(text)',
+    'has_vdc_permission(text,uuid)',
+    'has_vdc_role(text,uuid)',
+    'is_approved_vdc_member(uuid)',
+    'resubmit_vdc_officer_report(uuid)',
+    'submit_vdc_officer_report(uuid)'
   ]
   loop
     execute format('grant execute on function public.%s to authenticated', signature);
