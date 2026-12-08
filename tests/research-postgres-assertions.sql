@@ -1839,6 +1839,11 @@ declare
 begin
  insert into auth.users(id) values(v_owner),(v_approver);
  insert into public.vdcs(id) values(v_vdc);
+ insert into public.members(id,full_name,status,user_id,vdc_id)
+ values(v_owner,'Synthetic device owner','approved',v_owner,v_vdc),
+       (v_approver,'Synthetic independent approver','approved',v_approver,v_vdc);
+ insert into public.user_accounts(id,member_id,account_status)
+ values(v_owner,v_owner,'active'),(v_approver,v_approver,'active');
  perform set_config('request.jwt.claim.sub',v_owner::text,true);
  perform set_config('request.jwt.claim.role','authenticated',true);
  perform set_config('app.test_allowed_vdc',v_vdc::text,true);
@@ -1878,6 +1883,17 @@ begin
 
  perform set_config('request.jwt.claim.role','authenticated',true);
  perform set_config('app.test_allowed_permissions','manage_research_devices',true);
+ perform set_config('request.jwt.claim.sub',v_approver::text,true);
+ update public.user_accounts set account_status='suspended' where id=v_owner;
+ begin
+  perform public.research_approve_device_enrolment(v_device,'Synthetic inactive-member approval');
+  raise exception 'Device was approved after owner membership was suspended';
+ exception when insufficient_privilege then
+  if sqlerrm<>'DEVICE_OWNER_MEMBERSHIP_NOT_ACTIVE' then raise; end if;
+ end;
+ update public.user_accounts set account_status='active' where id=v_owner;
+
+ perform set_config('request.jwt.claim.sub',v_owner::text,true);
  begin
   perform public.research_approve_device_enrolment(v_device,'Synthetic self approval');
   raise exception 'Device owner approved their own enrolment';
