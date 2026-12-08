@@ -645,6 +645,77 @@ test("questionnaire authoring creates immutable versions, adaptive rules and aud
   assert.ok(nextVersionId);
   assert.equal(querySql(`select version_number from public.research_questionnaire_versions where id='${nextVersionId}'`), "2");
 
+  // A VDC B manager must not use a real VDC A version UUID with VDC B's
+  // otherwise-valid management permission, nor may a rejected call append events.
+  const beforeForeignQuestionCount = querySql(
+    `select count(*) from public.research_questions where questionnaire_version_id='${nextVersionId}'`
+  );
+  const beforeForeignEventCount = querySql(
+    `select count(*) from public.research_questionnaire_events where questionnaire_version_id='${nextVersionId}'`
+  );
+
+  const foreignDraftSave = await rest("rpc/research_save_questionnaire_draft", {
+    token: userB.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcB,
+      p_version_id: nextVersionId,
+      p_questions: [{
+        code: "FOREIGN_TENANT_INJECTION", text: "Must never be inserted into another VDC questionnaire.",
+        responseType: "short_text", required: false, sensitive: false,
+        allowPreferNotToAnswer: true, storageClassification: "protected_encrypted",
+        validationRules: {}, options: [], rules: []
+      }]
+    }
+  });
+  assert.equal(foreignDraftSave.ok, false,
+    "VDC B manager must not save a draft against a VDC A version UUID");
+
+  const foreignValidation = await rest("rpc/research_validate_questionnaire_version", {
+    token: userB.token,
+    method: "POST",
+    body: { p_version_id: nextVersionId }
+  });
+  assert.equal(foreignValidation.ok, false,
+    "VDC B manager must not validate a VDC A questionnaire version");
+
+  const foreignPublish = await rest("rpc/research_publish_questionnaire_version", {
+    token: userB.token,
+    method: "POST",
+    body: { p_version_id: nextVersionId }
+  });
+  assert.equal(foreignPublish.ok, false,
+    "VDC B manager must not publish a VDC A questionnaire version");
+
+  const foreignCreateVersion = await rest("rpc/research_create_questionnaire_version", {
+    token: userB.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcB,
+      p_questionnaire_id: createdRow.questionnaire_id,
+      p_consent_text: "Foreign version injection. Participation is voluntary and answers may be skipped.",
+      p_instrument_notes: null
+    }
+  });
+  assert.equal(foreignCreateVersion.ok, false,
+    "VDC B manager must not create a version under a VDC A questionnaire UUID");
+
+  assert.equal(
+    querySql(`select count(*) from public.research_questions where questionnaire_version_id='${nextVersionId}'`),
+    beforeForeignQuestionCount,
+    "Rejected cross-VDC draft save must not insert questions"
+  );
+  assert.equal(
+    querySql(`select count(*) from public.research_questionnaire_events where questionnaire_version_id='${nextVersionId}'`),
+    beforeForeignEventCount,
+    "Rejected cross-VDC questionnaire operations must not append audit events"
+  );
+  assert.equal(
+    querySql(`select status from public.research_questionnaire_versions where id='${nextVersionId}'`),
+    "draft",
+    "Rejected cross-VDC validation/publication must leave the foreign version in draft"
+  );
+
   const foreignVersion = await rest("rpc/research_create_questionnaire_version", {
     token: userB.token,
     method: "POST",
