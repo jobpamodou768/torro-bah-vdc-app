@@ -126,6 +126,17 @@ test("device proof completion and failed-proof RPCs are service-role-only", () =
   assert.match(sql, /research_revoke_device_registration/);
 });
 
+test("expired device proof completion does not rely on a rolled-back update", () => {
+  const sql = compact(rpc);
+  const start = sql.indexOf("create or replace function public.research_complete_device_proof");
+  const end = sql.indexOf("$function$;", start);
+  assert.ok(start >= 0 && end > start, "device proof completion RPC must exist");
+  const body = sql.slice(start, end);
+  const expiredBranch = body.match(/if v_challenge\\.expires_at<=now\\(\\) then([\\s\\S]*?)end if;/)?.[1] ?? "";
+  assert.match(expiredBranch, /device_challenge_expired/);
+  assert.doesNotMatch(expiredBranch, /update public\\.research_device_enrolment_challenges/);
+});
+
 test("trigger-only research helpers revoke direct execution from API roles", () => {
   const sql = compact(schema);
   for (const name of ["research_guard_published_version", "research_reject_event_mutation"]) {
