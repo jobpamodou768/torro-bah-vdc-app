@@ -22,7 +22,7 @@ window.supabase = {
       onAuthStateChange: () => ({data:{subscription:{unsubscribe(){}}}}),
       signOut: async () => ({error:null})
     },
-    rpc: async () => ({data:[],error:null}),
+    rpc: async (name) => {\n      if (name === "get_my_vdc_permissions") return {data:window.__mockPermissions || [],error:null};\n      if (name === "research_list_studies") return {data:[],error:null};\n      return {data:null,error:null};\n    },
     from: () => ({
       select(){return this;},
       eq(){return this;},
@@ -90,7 +90,7 @@ test("Research module renders, checks access and hides management pages from enu
       };
     });
     assert.equal(readiness.tabHidden,false,JSON.stringify(readiness));
-    assert.match(await page.locator("#researchModuleStatus").innerText(),/project management is connected/i);
+    assert.match(await page.locator("#researchModuleStatus").innerText(),/project registry is connected/i);
     await page.evaluate(()=>{document.getElementById("loginScreen").hidden=true;document.getElementById("appShell").hidden=false;});
     await page.locator("#researchTab").evaluate(el=>{el.closest("details").open=true;});
     await page.locator("#researchTab").click();
