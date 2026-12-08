@@ -15,9 +15,9 @@ const deviceBoundResponsePath = new URL("../docs/sql-drafts/research-device-boun
 const studyKeyEnvelopePath = new URL("../docs/sql-drafts/research-study-key-envelope-lifecycle.sql", import.meta.url);
 const researchUiPath = new URL("../preview/research-module.js", import.meta.url);
 const researchIndexPath = new URL("../preview/index.html", import.meta.url);
-const researchAppPath = new URL("../preview/app-v84.js", import.meta.url);
+const researchAppPath = new URL("../preview/app-v85.js", import.meta.url);
 const researchStylesPath = new URL("../preview/styles-v61.css", import.meta.url);
-const researchSwPath = new URL("../preview/sw-v99.js", import.meta.url);
+const researchSwPath = new URL("../preview/sw-v100.js", import.meta.url);
 const researchCatalogueSourcePath = new URL("../research-client/questionnaire-catalogue.mjs", import.meta.url);
 const researchCataloguePreviewPath = new URL("../preview/research-questionnaire-catalogue.mjs", import.meta.url);
 const postgresAssertionsPath = new URL("../tests/research-postgres-assertions.sql", import.meta.url);
@@ -582,16 +582,16 @@ test("protected data RPCs require and lock the matching active device study-key 
 test("Research UI is integrated into the authenticated VDC app with permission and privacy gates", () => {
   assert.match(researchIndex, /id="researchTab"/);
   assert.match(researchIndex, /styles-v61\.css/);
-  assert.match(researchIndex, /app-v84\.js/);
-  assert.match(researchApp, /sw-v99\.js/);
-  assert.match(researchSw, /v109/);
+  assert.match(researchIndex, /app-v85\.js/);
+  assert.match(researchApp, /sw-v100\.js/);
+  assert.match(researchSw, /v110/);
   assert.match(researchSw, /research-module\.js/);
   assert.match(researchSw, /research-questionnaire-catalogue\.mjs/);
   assert.match(researchUi, /research-questionnaire-catalogue\.mjs/);
   assert.equal(researchCataloguePreview, researchCatalogueSource, "offline questionnaire catalogue must match the canonical source");
   assert.match(researchIndex, /<section id="research" class="panel">/);
   assert.match(researchIndex, /src="research-module\.js"/);
-  assert.ok(researchIndex.indexOf('src="research-module.js"') < researchIndex.indexOf('src="app-v84.js"'),
+  assert.ok(researchIndex.indexOf('src="research-module.js"') < researchIndex.indexOf('src="app-v85.js"'),
     "Research hooks must load before authenticated app initialization");
   assert.match(researchApp, /getTorroBahResearchContext/);
   assert.match(researchApp, /initializeResearchPanel/);
