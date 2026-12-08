@@ -703,6 +703,7 @@
         <button type="button" class="module-subtab" data-research-page="studies" aria-selected="false">Studies</button>
         <button type="button" class="module-subtab" data-research-page="questionnaires" aria-selected="false">Questionnaires</button>
         <button type="button" class="module-subtab" data-research-page="assignments" aria-selected="false">Assignments</button>
+        <button type="button" class="module-subtab" data-research-page="reports" aria-selected="false" hidden>Reports</button>
       </nav>
 
       <section id="researchOverviewPage" class="module-page">
@@ -788,6 +789,14 @@
           </form>
         </div>
         <div class="info-card"><h3>Research assignments</h3><p class="hint">Managers can see the VDC assignment register. Field officers see only assignments permitted for their own account.</p><div id="researchAssignmentsList" class="record-list"><p class="hint">Loading assignments...</p></div></div>
+      </section>
+
+      <section id="researchReportsPage" class="module-page" hidden>
+        <div class="info-card">
+          <h3>Reviewed statistical reports</h3>
+          <p class="hint">Aggregate snapshots only. Respondent identities and individual answers are not displayed here. Aggregate viewers see approved or published reports only; authorised managers and reviewers may also see workflow drafts.</p>
+          <div id="researchReportsList" class="record-list"><p class="hint">Reports have not been loaded.</p></div>
+        </div>
       </section>
     </section>
 
