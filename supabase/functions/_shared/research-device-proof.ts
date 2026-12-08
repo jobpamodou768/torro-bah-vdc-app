@@ -47,7 +47,7 @@ export async function verifyP256DeviceProof(
   signatureBase64Url: string,
 ): Promise<boolean> {
   if (!isPublicP256Jwk(publicJwk)) throw new Error("INVALID_PUBLIC_P256_JWK");
-  if (typeof challengeValue !== "string" || challengeValue.length !== 64) {
+  if (typeof challengeValue !== "string" || challengeValue.length !== 64 || !/^[a-f0-9]{64}$/.test(challengeValue)) {
     throw new Error("INVALID_CHALLENGE");
   }
   const key = await crypto.subtle.importKey(
