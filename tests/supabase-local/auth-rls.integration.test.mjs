@@ -407,6 +407,7 @@ let userJ;
 let userK;
 let userL;
 let userM;
+let userAResearchDeviceId;
 
 function deviceKeyFingerprint(jwk) {
   const canonical = JSON.stringify({ crv: "P-256", kty: "EC", x: jwk.x, y: jwk.y });
@@ -610,6 +611,7 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
     }
   });
   assert.equal(approved.status, 204);
+  userAResearchDeviceId = enrolment.device_registration_id;
 
   const suspended = await rest("rpc/research_suspend_device_registration", {
     token: userI.token, method: "POST",
@@ -619,6 +621,12 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
     }
   });
   assert.equal(suspended.status, 204);
+  const suspendedAccess = await rest("rpc/research_get_question_states", {
+    token: userA.token, method: "POST",
+    body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1" }
+  });
+  assert.ok([401,403].includes(suspendedAccess.status),
+    "a suspended device must lose access to protected Research RPCs immediately");
 
   const reactivated = await rest("rpc/research_reactivate_device_registration", {
     token: userI.token, method: "POST",
@@ -628,15 +636,12 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
     }
   });
   assert.equal(reactivated.status, 204);
-
-  const revoked = await rest("rpc/research_revoke_device_registration", {
-    token: userI.token, method: "POST",
-    body: {
-      p_device_registration_id: enrolment.device_registration_id,
-      p_revocation_reason: "Synthetic terminal revocation test"
-    }
+  const reactivatedAccess = await rest("rpc/research_get_question_states", {
+    token: userA.token, method: "POST",
+    body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1" }
   });
-  assert.equal(revoked.status, 204);
+  assert.equal(reactivatedAccess.status, 200,
+    "reactivating an approved device must restore its still-live bound session");
 
   const state = querySql(`
     select d.status || '|' || c.verification_result || '|' ||
@@ -646,45 +651,8 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
       on c.device_registration_id=d.id
     where d.id='${enrolment.device_registration_id}'
   `);
-  assert.equal(state, "revoked|verified|true|1",
-    "final device state and proof challenge history must remain auditable");
-
-  const authSessionId = jwtSessionId(userA.token);
-  const activeSession = querySql(`
-    set request.jwt.claims = '{"role":"service_role"}';
-    select public.research_device_auth_session_active(
-      '${authSessionId}'::uuid,'${userA.id}'::uuid
-    )::text
-  `);
-  assert.ok(activeSession.endsWith("true"), "the current Auth session must be recognised before revocation");
-
-  querySql(`delete from auth.sessions where id='${authSessionId}'::uuid and user_id='${userA.id}'::uuid`);
-  const inactiveSessionGuard = await fetch(`${apiUrl}/rest/v1/rpc/research_device_auth_session_active`, {
-    method: "POST",
-    headers: {
-      apikey: serviceRoleKey,
-      Authorization: `Bearer ${serviceRoleKey}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      p_session_id: authSessionId,
-      p_user_id: userA.id
-    })
-  });
-  assert.equal(inactiveSessionGuard.status, 200);
-  assert.equal(await inactiveSessionGuard.json(), false,
-    "the service-only guard must report a deleted Auth session as inactive");
-
-  const revokedSessionProof = await invokeDeviceProof(userA, {
-    ...payload,
-    signature: await signDeviceProofChallenge({
-      privateKey: proofPair.privateKey, challengeValue: enrolment.challenge_value
-    })
-  });
-  assert.equal(revokedSessionProof.status, 401);
-  const revokedSessionBody = await revokedSessionProof.json();
-  assert.ok(["AUTH_SESSION_REVOKED", "INVALID_SESSION"].includes(revokedSessionBody.error),
-    `a revoked Auth session must not prove a device: ${JSON.stringify(revokedSessionBody)}`);
+  assert.equal(state, "active|verified|true|1",
+    "active device state and proof challenge history must remain auditable");
 });
 
 test("external statistics RLS isolates source, observation and event rows between VDCs", async () => {
@@ -1783,4 +1751,79 @@ test("external statistics lifecycle enforces manager, reviewer and approver sepa
     "' and (source_id='" + sourceId + "' or observation_id in ('" + firstObservationId + "','" + revisedObservationId + "'))"
   );
   assert.equal(Number(eventCount), 10, "source registration/activation and both observation revisions must append their expected audit events");
+});
+
+
+test("device revocation and Auth logout deny all protected Research access paths", async () => {
+  assert.ok(userAResearchDeviceId, "device enrolment test must retain the approved device id");
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  assert.ok(serviceRoleKey, "local service-role key is required for the service-only session check");
+
+  const revoked = await rest("rpc/research_revoke_device_registration", {
+    token: userI.token, method: "POST",
+    body: {
+      p_device_registration_id: userAResearchDeviceId,
+      p_revocation_reason: "Synthetic terminal revocation test"
+    }
+  });
+  assert.equal(revoked.status, 204);
+
+  const revokedAccess = await rest("rpc/research_get_question_states", {
+    token: userA.token, method: "POST",
+    body: { p_interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1" }
+  });
+  assert.ok([401,403].includes(revokedAccess.status),
+    "revoking a device must immediately deny protected Research RPCs even while its JWT is otherwise valid");
+
+  const deviceState = querySql(`
+    select status from public.research_device_registrations where id='${userAResearchDeviceId}'::uuid
+  `);
+  assert.equal(deviceState, "revoked", "terminal device revocation must remain auditable");
+
+  const authSessionId = jwtSessionId(userB.token);
+  const preLogout = await rest("rpc/research_create_study", {
+    token: userB.token, method: "POST",
+    body: {
+      p_vdc_id: vdcB, p_study_code: "SESSION-LOGOUT-PRECHECK",
+      p_title: "Synthetic session test", p_purpose: "Pre-logout access check",
+      p_methodology: null, p_start_date: null, p_end_date: null
+    }
+  });
+  assert.equal(preLogout.status, 200, "active session/device binding should permit the authorised RPC");
+
+  const activeSessionGuard = await fetch(`${apiUrl}/rest/v1/rpc/research_device_auth_session_active`, {
+    method: "POST",
+    headers: {
+      apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ p_session_id: authSessionId, p_user_id: userB.id })
+  });
+  assert.equal(activeSessionGuard.status, 200);
+  assert.equal(await activeSessionGuard.json(), true);
+
+  querySql(`delete from auth.sessions where id='${authSessionId}'::uuid and user_id='${userB.id}'::uuid`);
+
+  const postLogout = await rest("rpc/research_create_study", {
+    token: userB.token, method: "POST",
+    body: {
+      p_vdc_id: vdcB, p_study_code: "SESSION-LOGOUT-DENIED",
+      p_title: "Synthetic session test", p_purpose: "Post-logout access attempt",
+      p_methodology: null, p_start_date: null, p_end_date: null
+    }
+  });
+  assert.ok([401,403].includes(postLogout.status),
+    "a still-unexpired JWT with a deleted Auth session must not access Research RPCs");
+
+  const inactiveSessionGuard = await fetch(`${apiUrl}/rest/v1/rpc/research_device_auth_session_active`, {
+    method: "POST",
+    headers: {
+      apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ p_session_id: authSessionId, p_user_id: userB.id })
+  });
+  assert.equal(inactiveSessionGuard.status, 200);
+  assert.equal(await inactiveSessionGuard.json(), false,
+    "the service-only guard must report a deleted Auth session as inactive");
 });
