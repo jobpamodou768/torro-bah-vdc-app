@@ -2,7 +2,9 @@
 
 ## Status and scope
 
-Design only. This document does not create device tables, permissions, keys, credentials, device registrations or production integrations. It does not select the encryption trust model. It is intended to define the security contract before implementation.
+Design only. This document does not create device tables, permissions, production credentials, device registrations or production integrations. It defines the security contract before implementation.
+
+The encryption trust model has since been selected for the first implementation stage: device-held end-to-end encryption using per-record DEKs wrapped to separately approved device public keys. See [the device-held key custody decision](research-device-held-key-custody-decision.md). This selection does not approve production key creation, fieldwork, offline collection or a key-release service.
 
 The Research module remains non-collecting. Use synthetic test identities only.
 
