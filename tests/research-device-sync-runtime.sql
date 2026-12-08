@@ -15,6 +15,9 @@ declare
   v_questionnaire constant uuid := 'e1000000-0000-4000-8000-000000000002';
   v_version constant uuid := 'e1000000-0000-4000-8000-000000000003';
   v_question constant uuid := 'e1000000-0000-4000-8000-000000000004';
+  v_protected_question constant uuid := 'e1000000-0000-4000-8000-000000000015';
+  v_sensitive_question constant uuid := 'e1000000-0000-4000-8000-000000000016';
+  v_unanswered_sensitive_question constant uuid := 'e1000000-0000-4000-8000-000000000017';
   v_assignment constant uuid := 'e1000000-0000-4000-8000-000000000005';
   v_interview constant uuid := 'e1000000-0000-4000-8000-000000000006';
   v_device constant uuid := 'e1000000-0000-4000-8000-000000000007';
@@ -24,9 +27,17 @@ declare
   v_batch_bad constant uuid := 'e1000000-0000-4000-8000-000000000012';
   v_batch_four constant uuid := 'e1000000-0000-4000-8000-000000000014';
   v_batch_five constant uuid := 'e1000000-0000-4000-8000-000000000013';
+  v_batch_encrypted constant uuid := 'e1000000-0000-4000-8000-000000000018';
+  v_batch_bad_consent constant uuid := 'e1000000-0000-4000-8000-000000000019';
   v_payload_one bytea := convert_to('[{"answer_status":"answered","answer_value":true,"question_id":"e1000000-0000-4000-8000-000000000004"}]','UTF8');
   v_payload_two bytea := convert_to('[{"answer_status":"answered","answer_value":false,"question_id":"e1000000-0000-4000-8000-000000000004"}]','UTF8');
   v_payload_bad bytea := convert_to('[{"question_id":"e1000000-0000-4000-8000-000000000004","answer_value":true,"actor_user_id":"spoofed"}]','UTF8');
+  v_ciphertext bytea;
+  v_ciphertext_base64 text;
+  v_encrypted_payload bytea;
+  v_bad_consent_payload bytea;
+  v_encrypted_issue record;
+  v_encrypted_result record;
   v_issue record;
   v_bad_issue record;
   v_result record;
@@ -75,6 +86,24 @@ begin
   ) values (
     v_question,v_vdc,v_version,'SYNC_BOOL','Synthetic yes/no answer','boolean',
     false,false,'aggregate_safe'
+  );
+  insert into public.research_questions(
+    id,vdc_id,questionnaire_version_id,question_code,question_text,response_type,
+    is_required,is_sensitive,sensitivity_reason,storage_classification
+  ) values
+  (
+    v_protected_question,v_vdc,v_version,'SYNC_PROTECTED_TEXT',
+    'Synthetic protected answer','short_text',false,false,null,'protected_encrypted'
+  ),
+  (
+    v_sensitive_question,v_vdc,v_version,'SYNC_SENSITIVE_TEXT',
+    'Synthetic sensitive answer','short_text',false,true,
+    'Synthetic CI-only sensitivity classification','sensitive_encrypted'
+  ),
+  (
+    v_unanswered_sensitive_question,v_vdc,v_version,'SYNC_SENSITIVE_SKIP',
+    'Synthetic unanswered sensitive question','short_text',false,true,
+    'Synthetic CI-only sensitivity classification','sensitive_encrypted'
   );
   insert into public.research_assignments(
     id,vdc_id,study_id,assigned_to,assigned_by,status
