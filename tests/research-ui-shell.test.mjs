@@ -40,7 +40,7 @@ test("Research module initializes only after the authenticated VDC context is lo
 });
 
 test("PWA worker caches the Research UI assets under a new cache version",()=>{
-  assert.match(worker,/torro-bah-vdc-preview-v106/);
+  assert.match(worker,/CACHE_PREFIX \+ "v106"/);
   assert.match(worker,/research-module\.js\?v=1/);
   assert.match(worker,/research-module\.css\?v=1/);
   assert.match(app,/sw-v96\.js/);
