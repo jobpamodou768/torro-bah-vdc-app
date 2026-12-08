@@ -201,7 +201,8 @@ export function validateResearchQuestionnaireDefinition(definition) {
       for (const option of active) {
         const optionCode=option.optionCode??option.option_code;
         if (!optionCode || optionCodes.has(optionCode)) issues.push(issue("DUPLICATE_OR_INVALID_OPTION_CODE",code??null));
-        if (typeof option.label!=="string" || !option.label.trim()) issues.push(issue("CHOICE_OPTION_LABEL_REQUIRED",code??null));
+        const optionLabel=option.optionLabel??option.option_label??option.label;
+        if (typeof optionLabel!=="string" || !optionLabel.trim()) issues.push(issue("CHOICE_OPTION_LABEL_REQUIRED",code??null));
         optionCodes.add(optionCode);
       }
     }
