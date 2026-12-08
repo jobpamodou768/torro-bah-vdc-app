@@ -79,11 +79,23 @@ test("session lock clears protected UI while preserving local drafts", async ({ 
   expect(state.protectedTabsHidden).toBe(true);
 });
 
-
-test("research and statistics prototype is available but fieldwork remains locked", async ({ page }) => {
+test("research prototype is visible only inside the authenticated shell and fieldwork remains non-collecting", async ({ page }) => {
   await page.goto("/preview/", { waitUntil: "load" });
   const researchTab = page.locator("#researchTab");
-  await expect(researchTab).toBeVisible({ timeout: 10000 });
+
+  // The real sign-in gate must hide all protected navigation before authentication.
+  await expect(page.locator("#loginScreen")).toBeVisible();
+  await expect(page.locator("#appShell")).toBeHidden();
+  await expect(researchTab).toBeHidden();
+
+  // Reveal the shell only for UI regression testing. This is not an authentication
+  // bypass in the application and no credentials or backend session are fabricated.
+  await page.evaluate(() => {
+    document.querySelector("#loginScreen").hidden = true;
+    document.querySelector("#appShell").hidden = false;
+  });
+
+  await expect(researchTab).toBeVisible();
   await researchTab.click();
   await expect(page.locator("#research")).toBeVisible();
   await expect(page.getByText("Development preview — data collection is not enabled")).toBeVisible();
