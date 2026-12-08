@@ -138,7 +138,7 @@ test("every RPC is revoked from PUBLIC and anon", () => {
 test("only intended public RPCs are executable by authenticated; helper RPCs stay private", () => {
   const sql = compact(rpc);
   const names = declarations(rpc, /create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)/gi);
-  const granted = new Set([...sql.matchAll(/grant execute on function public\.([a-z0-9_]+)\(/g)].map((m) => m[1]));
+  const granted = new Set([...sql.matchAll(/grant execute on function public\.([a-z0-9_]+)\([^;]+ to authenticated;/g)].map((m) => m[1]));
   for (const name of names) {
     if (internalHelpers.has(name)) {
       assert.equal(granted.has(name), false, `internal helper ${name} must not be granted to authenticated`);
