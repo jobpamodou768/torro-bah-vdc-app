@@ -461,6 +461,7 @@ declare
  v_study uuid;
  v_version_one uuid;
  v_version_two uuid;
+ v_envelope_id uuid;
  v_envelope record;
  v_ephemeral jsonb := jsonb_build_object('kty','EC','crv','P-256','x',repeat('A',43),'y',repeat('B',43));
 begin
@@ -486,10 +487,16 @@ begin
  exception when insufficient_privilege then null;
  end;
 
- perform public.research_store_study_key_envelope(
+ v_envelope_id:=public.research_store_study_key_envelope(
   v_vdc,v_study,1,'19000000-0000-4000-8000-000000000001',repeat('a',64),
   v_ephemeral,repeat('A',43),repeat('B',54)
  );
+ if public.research_store_study_key_envelope(
+  v_vdc,v_study,1,'19000000-0000-4000-8000-000000000001',repeat('a',64),
+  v_ephemeral,repeat('A',43),repeat('B',54)
+ ) is distinct from v_envelope_id then
+  raise exception 'Idempotent study key envelope retry changed the stored envelope';
+ end if;
  perform public.research_activate_study_key_version(v_vdc,v_study,1,'Synthetic initial activation');
 
  perform set_config('app.test_allowed_permissions','collect_research',true);
