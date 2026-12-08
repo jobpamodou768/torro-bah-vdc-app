@@ -94,6 +94,24 @@ function updateResearchTemplateSafeguard() {
     ? "This template is disabled until a documented VDC approval and a specific informed-consent protocol are in place."
     : `${form.questions.length} base questions; ${sensitiveCount} sensitive questions; ${(form.adaptiveBranches || []).length} adaptive branches. Sensitive questions remain optional and separately encrypted.`;
   if (consent) consent.value = form.consentSummary || "";
+  const preview = research$("#researchQuestionnairePreview");
+  if (preview) {
+    const questionMarkup = item => `<li><strong>${researchEscape(item.text)}</strong>
+      <span class="hint"> · ${researchEscape(item.responseType)}${item.sensitive ? " · sensitive / separately encrypted" : ""}</span>
+      ${item.options?.length ? `<p class="hint">Options: ${item.options.map(researchEscape).join(", ")}</p>` : ""}
+    </li>`;
+    const adaptiveMarkup = (form.adaptiveBranches || []).map(branch => {
+      const questions = (researchCatalogueModule?.ADAPTIVE_OCCUPATION_QUESTIONS?.[branch.when.value] || [])
+        .filter(item => branch.show.includes(item.code));
+      return `<li><strong>When ${researchEscape(branch.when.question)} = ${researchEscape(branch.when.value)}</strong>
+        <ul>${questions.map(questionMarkup).join("")}</ul></li>`;
+    }).join("");
+    preview.innerHTML = `<h4>Base questions (${form.questions.length})</h4>
+      <ol>${form.questions.map(questionMarkup).join("")}</ol>
+      <h4>Adaptive branches (${(form.adaptiveBranches || []).length})</h4>
+      ${adaptiveMarkup ? `<ul>${adaptiveMarkup}</ul>` : '<p class="hint">No adaptive branches for this template.</p>'}
+      <p class="hint">This is a draft preview only. Review wording, answer options, consent and sensitive-data necessity before publication.</p>`;
+  }
 }
 
 async function loadResearchOverview() {
