@@ -46,7 +46,7 @@ const RPC = Object.freeze({
   reactivateDevice: "research_reactivate_device_registration",
   revokeDevice: "research_revoke_device_registration",
   readSensitiveResponse: "research_read_sensitive_response",
-  saveSensitiveResponse: "research_save_sensitive_response",
+  saveSensitiveResponse: "research_save_sensitive_response_from_device",
   externalRegisterSource: "research_external_register_source",
   externalTransitionSource: "research_external_transition_source",
   externalSubmitObservation: "research_external_submit_observation",
