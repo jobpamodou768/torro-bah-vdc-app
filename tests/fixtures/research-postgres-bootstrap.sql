@@ -28,7 +28,7 @@ as $function$
   select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
     || jsonb_build_object(
       'session_id',
-      coalesce(nullif(current_setting('app.test_session_id',true),''), md5('research-test-session:' || coalesce(nullif(current_setting('request.jwt.claim.sub',true),''),'anonymous'))::uuid),
+      coalesce(nullif(current_setting('app.test_session_id',true),'')::uuid, md5('research-test-session:' || coalesce(nullif(current_setting('request.jwt.claim.sub',true),''),'anonymous'))::uuid),
       'role',nullif(current_setting('request.jwt.claim.role',true),'')
     )
 $function$;
