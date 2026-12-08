@@ -40,8 +40,12 @@ function contextOf(value) {
 function aad(ctx, purpose, deviceId = "") {
   return encoder.encode(canonical({ format: FORMAT, version: VERSION, context: ctx, purpose, deviceId }));
 }
+function validateDeviceId(value) {
+  if (typeof value !== "string" || !value.trim() || value.length > 160) throw new Error("INVALID_RECIPIENT_DEVICE");
+}
 function publicJwkOk(jwk) {
-  if (!jwk || jwk.kty !== "EC" || jwk.crv !== "P-256" || typeof jwk.x !== "string" || typeof jwk.y !== "string" || "d" in jwk) throw new Error("INVALID_DEVICE_PUBLIC_KEY");
+  const coordinate = value => typeof value === "string" && value.length === 43 && /^[A-Za-z0-9_-]+$/.test(value);
+  if (!jwk || jwk.kty !== "EC" || jwk.crv !== "P-256" || !coordinate(jwk.x) || !coordinate(jwk.y) || "d" in jwk) throw new Error("INVALID_DEVICE_PUBLIC_KEY");
 }
 function privateKeyOk(key) {
   if (!key || key.type !== "private" || key.algorithm?.name !== "ECDH" || key.algorithm?.namedCurve !== "P-256" || key.extractable !== false || !key.usages.includes("deriveBits")) throw new Error("INVALID_DEVICE_PRIVATE_KEY");
@@ -72,7 +76,8 @@ async function deriveWrappingKey(privateKey, publicKey, salt, ctx, deviceId) {
   } finally { new Uint8Array(shared).fill(0); }
 }
 async function wrapForDevice(dek, ctx, recipient) {
-  if (!recipient || typeof recipient.deviceId !== "string" || !recipient.deviceId.trim() || recipient.deviceId.length > 160) throw new Error("INVALID_RECIPIENT_DEVICE");
+  if (!recipient) throw new Error("INVALID_RECIPIENT_DEVICE");
+  validateDeviceId(recipient.deviceId);
   const publicKey = await importPublic(recipient.publicKeyJwk);
   const ephemeral = await keyPair();
   const salt = wc().getRandomValues(new Uint8Array(16));
@@ -122,10 +127,16 @@ export async function encryptResearchRecord({ payload, context, recipients }) {
 }
 export async function decryptResearchRecord({ envelope, context, deviceId, privateKey }) {
   const ctx = contextOf(context);
+  validateDeviceId(deviceId);
   privateKeyOk(privateKey);
   if (!envelope || envelope.format !== FORMAT || envelope.version !== VERSION ||
       envelope.algorithm !== "AES-256-GCM" || canonical(contextOf(envelope.context)) !== canonical(ctx) ||
-      !Array.isArray(envelope.recipients) || envelope.recipients.length > 20) throw new Error("INVALID_OR_MISMATCHED_ENVELOPE");
+      !Array.isArray(envelope.recipients) || envelope.recipients.length < 1 || envelope.recipients.length > 20) throw new Error("INVALID_OR_MISMATCHED_ENVELOPE");
+  const recipientIds = envelope.recipients.map(r => {
+    validateDeviceId(r?.deviceId);
+    return r.deviceId;
+  });
+  if (new Set(recipientIds).size !== recipientIds.length) throw new Error("INVALID_OR_MISMATCHED_ENVELOPE");
   const recipient = envelope.recipients.find(r => r.deviceId === deviceId);
   if (!recipient || recipient.algorithm !== "ECDH-P256-HKDF-SHA256-A256GCM") throw new Error("DEVICE_NOT_A_RECIPIENT");
   const salt = unb64(recipient.salt, 16, 16);
