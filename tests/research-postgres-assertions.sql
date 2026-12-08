@@ -1820,3 +1820,106 @@ begin
  set aggregate_data=v_original
  where id=v_snapshot_id;
 end $calculator_validator_unknown_fields$;
+
+-- Exercise the device enrolment, proof-verification service boundary, approval,
+-- five-attempt limit and terminal revocation with synthetic identities only.
+do $device_trust_tests$
+declare
+ v_vdc uuid := gen_random_uuid();
+ v_owner uuid := gen_random_uuid();
+ v_approver uuid := gen_random_uuid();
+ v_device uuid;
+ v_challenge uuid;
+ v_challenge_value text;
+ v_expiry timestamptz;
+ v_status text;
+ v_attempts integer;
+ v_result text;
+ v_jwk jsonb := jsonb_build_object('kty','EC','crv','P-256','x',repeat('A',43),'y',repeat('B',43));
+begin
+ insert into auth.users(id) values(v_owner),(v_approver);
+ insert into public.vdcs(id) values(v_vdc);
+ perform set_config('request.jwt.claim.sub',v_owner::text,true);
+ perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('app.test_allowed_vdc',v_vdc::text,true);
+ perform set_config('app.test_allowed_permissions','collect_research',true);
+
+ select device_registration_id,challenge_id,challenge_value,challenge_expires_at
+ into v_device,v_challenge,v_challenge_value,v_expiry
+ from public.research_request_device_enrolment(
+  v_vdc,'Synthetic test handset','android_native',v_jwk,repeat('a',64),
+  v_jwk,repeat('b',64),'unverified'
+ );
+ if length(v_challenge_value)<>64 or v_expiry<=now() or v_expiry>now()+interval '6 minutes' then
+  raise exception 'Device challenge is malformed or has an invalid expiry';
+ end if;
+ select status into v_status from public.research_device_registrations where id=v_device;
+ if v_status<>'pending_proof' then raise exception 'Device did not remain pending proof'; end if;
+
+ perform set_config('app.test_allowed_permissions','manage_research_devices',true);
+ begin
+  perform public.research_approve_device_enrolment(v_device,'Synthetic premature approval');
+  raise exception 'Device was approved before proof verification';
+ exception when sqlstate '55000' then
+  if sqlerrm<>'VERIFIED_DEVICE_PROOF_REQUIRED' then raise; end if;
+ end;
+
+ begin
+  perform public.research_complete_device_proof(v_challenge,v_device);
+  raise exception 'Authenticated caller executed service-only proof completion';
+ exception when insufficient_privilege then
+  if sqlerrm<>'DEVICE_PROOF_VERIFIER_SERVICE_ONLY' then raise; end if;
+ end;
+
+ perform set_config('request.jwt.claim.role','service_role',true);
+ perform public.research_complete_device_proof(v_challenge,v_device);
+ select status into v_status from public.research_device_registrations where id=v_device;
+ if v_status<>'pending_approval' then raise exception 'Verified device did not enter pending approval'; end if;
+
+ perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('app.test_allowed_permissions','manage_research_devices',true);
+ begin
+  perform public.research_approve_device_enrolment(v_device,'Synthetic self approval');
+  raise exception 'Device owner approved their own enrolment';
+ exception when insufficient_privilege then
+  if sqlerrm<>'SELF_APPROVAL_NOT_ALLOWED' then raise; end if;
+ end;
+
+ perform set_config('request.jwt.claim.sub',v_approver::text,true);
+ perform public.research_approve_device_enrolment(v_device,'Synthetic independent approval');
+ select status into v_status from public.research_device_registrations where id=v_device;
+ if v_status<>'active' then raise exception 'Independent approval did not activate device'; end if;
+ perform public.research_revoke_device_registration(v_device,'Synthetic lost-device exercise');
+ select status into v_status from public.research_device_registrations where id=v_device;
+ if v_status<>'revoked' then raise exception 'Device revocation was not terminal'; end if;
+
+ perform set_config('request.jwt.claim.sub',v_owner::text,true);
+ perform set_config('app.test_allowed_permissions','collect_research',true);
+ select device_registration_id,challenge_id into v_device,v_challenge
+ from public.research_request_device_enrolment(
+  v_vdc,'Synthetic retry-limit handset','pwa',v_jwk,repeat('c',64),
+  v_jwk,repeat('d',64),'browser_non_hardware'
+ );
+ perform set_config('request.jwt.claim.role','service_role',true);
+ for i in 1..5 loop
+  perform public.research_fail_device_proof(v_challenge,v_device);
+ end loop;
+ select attempt_count,verification_result into v_attempts,v_result
+ from public.research_device_enrolment_challenges where id=v_challenge;
+ if v_attempts<>5 or v_result<>'invalid' then
+  raise exception 'Device challenge did not stop after five invalid proofs';
+ end if;
+ begin
+  perform public.research_fail_device_proof(v_challenge,v_device);
+  raise exception 'Consumed device challenge accepted another failure attempt';
+ exception when sqlstate '55000' then
+  if sqlerrm<>'DEVICE_CHALLENGE_ALREADY_CONSUMED' then raise; end if;
+ end;
+ perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('request.jwt.claim.sub',v_approver::text,true);
+ perform set_config('app.test_allowed_permissions','manage_research_devices',true);
+ perform public.research_revoke_device_registration(v_device,'Synthetic pending-device cancellation');
+ select status into v_status from public.research_device_registrations where id=v_device;
+ if v_status<>'revoked' then raise exception 'Pending proof device could not be revoked'; end if;
+end;
+$device_trust_tests$;
