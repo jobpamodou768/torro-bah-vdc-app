@@ -602,6 +602,10 @@ test("Research UI is integrated into the authenticated VDC app with permission a
   assert.match(researchUi, /research_publish_questionnaire_version/);
   assert.match(researchUi, /research_attach_study_instrument/);
   assert.match(researchUi, /option\.disabled = approvalRequired/);
+  assert.match(researchIndex, /id="researchQuestionnairePreview"/);
+  assert.match(researchUi, /ADAPTIVE_OCCUPATION_QUESTIONS/);
+  assert.match(researchUi, /separately encrypted/);
+  assert.match(researchUi, /Review wording, answer options, consent and sensitive-data necessity/);
   assert.doesNotMatch(researchUi, /from\(["']research_respondents_private["']\)/);
   assert.doesNotMatch(researchUi, /from\(["']research_sensitive_responses["']\)/);
   assert.match(researchStyles, /#research \.module-subnav/);
