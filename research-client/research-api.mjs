@@ -83,6 +83,20 @@ export function createResearchApi(supabaseClient) {
       failure.code = error.code ?? "RESEARCH_REQUEST_FAILED";
       throw failure;
     }
+    if (method === "getStudyKeyEnvelope" && Array.isArray(data)) {
+      return data.map(row => ({
+        algorithm: row.algorithm,
+        keyAlgorithm: row.key_algorithm,
+        vdcId: row.vdc_id,
+        studyId: row.study_id,
+        keyVersion: row.key_version,
+        recipientDeviceRegistrationId: row.recipient_device_registration_id,
+        recipientKeyFingerprint: row.recipient_key_fingerprint,
+        ephemeralPublicKeyJwk: row.ephemeral_public_key_jwk,
+        hkdfSalt: row.hkdf_salt,
+        wrappedStudyKey: row.wrapped_study_key
+      }));
+    }
     return data;
   }
 
