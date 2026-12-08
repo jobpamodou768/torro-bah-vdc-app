@@ -44,6 +44,8 @@ The service-only completion RPC must check `auth.role() = 'service_role'`, have 
 
 The SQL draft includes:
 - `research_approve_device_enrolment`: requires the new `manage_research_devices` permission, a verified `pending_approval` registration, an active account linked to an approved member in the same VDC, and a reason. The approver must be a different user from the device owner. It records the approver and reason.
+- `research_suspend_device_registration`: permits a reasoned temporary suspension only for an active device.
+- `research_reactivate_device_registration`: permits reactivation only after the owner's account and approved VDC membership are current again.
 - `research_revoke_device_registration`: requires the same explicit permission, requires a reason, and makes revocation terminal.
 
 The permission is added to the permission catalogue only. No role is granted this permission by this draft. VDC authority mapping and separation of duties must be separately approved. A device cannot approve itself; the device owner must not gain approval authority merely by requesting enrolment.
