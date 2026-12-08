@@ -30,7 +30,12 @@ create table public.research_study_key_versions (
  unique (id,vdc_id,study_id),
  foreign key (study_id,vdc_id)
   references public.research_studies(id,vdc_id) on delete restrict,
- check ((status<>'retired') or retired_at is not null),
+ check ((status<>'active') or
+  (retired_at is null and revoked_at is null and revoked_by is null
+   and revocation_reason is null)),
+ check ((status<>'retired') or
+  (retired_at is not null and revoked_at is null and revoked_by is null
+   and revocation_reason is null)),
  check ((status<>'revoked') or
   (revoked_at is not null and revoked_by is not null
    and nullif(btrim(coalesce(revocation_reason,'')),'') is not null))
@@ -419,6 +424,7 @@ begin
   or new.key_version is distinct from old.key_version
   or new.wrapping_algorithm is distinct from old.wrapping_algorithm
   or new.data_key_algorithm is distinct from old.data_key_algorithm
+  or new.recovery_envelope is distinct from old.recovery_envelope
   or new.created_by is distinct from old.created_by
   or new.created_at is distinct from old.created_at then
   raise exception using errcode='55000',message='STUDY_KEY_VERSION_METADATA_IMMUTABLE';
