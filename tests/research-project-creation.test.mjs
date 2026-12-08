@@ -62,8 +62,8 @@ test("independent approval is enforced by distinct backend permissions and immut
   assert.match(approvalMigration, /status='rejected'/);
   assert.match(approvalMigration, /RESEARCH_SELF_APPROVAL_NOT_ALLOWED/);
   assert.match(approvalMigration, /RESEARCH_REJECTION_REASON_REQUIRED/);
-  assert.match(approvalMigration, /create or replace function public\\.research_reject_study/);
-  assert.match(approvalMigration, /grant execute on function public\\.research_reject_study/);
+  assert.match(approvalMigration, /create or replace function public\.research_reject_study/);
+  assert.match(approvalMigration, /grant execute on function public\.research_reject_study/);
   assert.match(approvalMigration, /create or replace function public\.research_approve_study/);
   assert.match(approvalMigration, /study_approved/);
   assert.match(approvalMigration, /research_study_events_read/);
