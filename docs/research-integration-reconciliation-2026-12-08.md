@@ -53,6 +53,23 @@ These definitions do not assign any permission to any role. The permission-secur
 
 Device registration must remain disabled for field use until the trusted Edge proof verifier is implemented and tested. A client must never complete proof verification itself or pass a boolean claiming proof succeeded. Device approval requires independent authority and reason; revocation is terminal. No key release, offline lease or respondent plaintext is enabled by device registration alone.
 
+
+## Branch divergence evidence
+
+A GitHub comparison of `main` and `feature/research-community-intelligence-foundation` reports:
+
+- Status: `diverged`
+- Research branch: 1,058 commits ahead
+- Research branch: 129 commits behind
+- Merge base: `5887cbf8b1af5b4f93f21e8b1b814e974496f343`
+- Current `main` comparison commit: `1ad41085f05e5aa12e0e51d2307d53e67467dcad`
+
+The research branch contains a broad set of assets, including 20 questionnaire drafts, normalised questionnaire schemas, security and workflow specifications, SQL drafts, static-check workflows and PostgreSQL assertion tests. The commit divergence makes a wholesale merge inappropriate. Port selected files only after each dependency and current-main compatibility check.
+
+The existing main-branch permission helper `get_my_vdc_permissions(target_vdc_id)` derives the user from `auth.uid()`, checks active account, approved membership, VDC scope, active/date-valid role assignment and active role, then returns effective permission codes. Research should integrate with this established contract rather than introduce a parallel permission engine.
+
+The current research SQL assertion file contains synthetic fixtures and test-specific permission setup. Before execution, inspect every test helper and confirm no test-only bypass or custom-GUC override can be enabled in a real application session. A passing static assertion suite alone is not production authorisation evidence.
+
 ## Current verified status
 
 - Clean integration branch created from `main`.
