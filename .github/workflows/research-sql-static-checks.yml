@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/research-community-intelligence-foundation
+      - work/research-backend-integration-2026-12-08
       - main
     paths:
       - "docs/sql-drafts/research-*.sql"
+      - "supabase/migrations/**"
       - "tests/research-*.test.mjs"
       - "tests/research-postgres-*.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
@@ -15,8 +17,10 @@ on:
   pull_request:
     branches:
       - main
+      - feature/app-wide-action-status-2026-12-07
     paths:
       - "docs/sql-drafts/research-community-intelligence-*.sql"
+      - "supabase/migrations/**"
       - "tests/research-*.test.mjs"
       - "tests/research-postgres-*.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
