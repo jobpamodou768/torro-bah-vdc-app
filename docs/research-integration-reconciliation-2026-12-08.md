@@ -143,3 +143,15 @@ The old statement that the draft has 19 tables is superseded by the current asse
 ### Remaining release boundary
 
 No change to the hosted Preview database has been made. No migration has been applied, no actual VDC role has been granted a research permission, no field research has been collected, and no official aggregate has been published. Application-side encryption key lifecycle, device trust and revocation, offline protected sync, retention governance, complete cross-resource tenant-isolation testing, and cross-snapshot disclosure policy remain release blockers.
+
+
+## Current application integration boundary — 8 December 2026
+
+A read-only inspection of current `main` confirms:
+
+- The main Preview dashboard currently labels “Research, statistics & surveys” as **Specification approved**; it is not yet an operational research module.
+- The main Preview app is an established Supabase-connected application with separate membership and finance areas. Research UI must be integrated into this app's authenticated VDC context and existing permission model, not shipped as an isolated local-only form.
+- The separate `interim-app` explicitly warns users not to enter real research/respondent data and has no user accounts, role-based permissions, or encryption at rest. Its local record architecture is not an acceptable host for sensitive research collection.
+- The interim app's module navigation does not include Research. Do not add real research collection to it or remove its safety warning.
+
+**Frontend status:** research UI, questionnaire authoring, adaptive interview rendering, assigned fieldwork, review/verification screens, aggregate review and Master Development Record integration remain to be built and connected to the secured backend contracts. The approved specification and SQL drafts are not evidence that those screens or end-to-end workflows exist.
