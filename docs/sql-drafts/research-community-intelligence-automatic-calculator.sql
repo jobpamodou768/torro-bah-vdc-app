@@ -47,7 +47,7 @@ begin
  if v_actor is null then
   raise exception using errcode='28000',message='AUTH_REQUIRED';
  end if;
- if not public.has_vdc_permission('manage_research',p_vdc_id) then
+ if not public.research_has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_snapshot_code,'')),'') is null then
