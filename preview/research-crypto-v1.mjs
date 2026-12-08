@@ -98,7 +98,11 @@ export async function encryptResearchRecord({ payload, context, recipients }) {
   const ids = recipients.map(r => r?.deviceId);
   if (new Set(ids).size !== ids.length) throw new Error("DUPLICATE_RECIPIENT_DEVICE");
   let plaintext;
-  try { plaintext = encoder.encode(JSON.stringify(payload)); } catch { throw new Error("PAYLOAD_NOT_JSON_SERIALISABLE"); }
+  try {
+    const serialised = JSON.stringify(payload);
+    if (typeof serialised !== "string") throw new Error("not_json");
+    plaintext = encoder.encode(serialised);
+  } catch { throw new Error("PAYLOAD_NOT_JSON_SERIALISABLE"); }
   if (!plaintext.length || plaintext.length > MAX_BYTES) { plaintext.fill(0); throw new Error("PAYLOAD_SIZE_INVALID"); }
   const dek = wc().getRandomValues(new Uint8Array(32));
   try {
