@@ -50,6 +50,15 @@ test("service RPCs re-check current VDC membership and collect permission", () =
   ]) assert.ok(sql.includes(fragment), `missing authorization condition: ${fragment}`);
 });
 
+test("challenge and acceptance lock the security context through commit", () => {
+  assert.match(sql, /from public\.research_device_sync_challenges c[\s\S]*?for update/);
+  assert.match(sql, /from public\.research_device_registrations d[\s\S]*?for update/);
+  assert.match(sql, /from public\.research_interviews i[\s\S]*?for update/);
+  assert.match(sql, /for share of ua,m,mra,r,rp,p/);
+  assert.match(sql, /for share of a,st/);
+  assert.match(sql, /insert into public\.research_responses[\s\S]*?update public\.research_interviews[\s\S]*?insert into public\.research_response_batches[\s\S]*?set consumed_at=now\(\)/);
+});
+
 test("only service_role can issue and accept sync challenges", () => {
   assert.match(sql, /if coalesce\(auth\.role\(\),''\)<>'service_role'/);
   assert.match(sql, /grant execute on function public\.research_issue_device_sync_challenge[\s\S]*?to service_role;/);
