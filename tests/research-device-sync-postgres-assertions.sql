@@ -126,6 +126,7 @@ begin
       'research_sync_actor_is_authorised',
       'research_issue_device_sync_challenge',
       'research_accept_device_sync_batch'
+      ,'research_record_device_sync_failure'
     )
     and coalesce(array_to_string(p.proconfig,','),'') like '%search_path=""%';
   if v_count<>4 then
