@@ -44,7 +44,8 @@ begin
   foreach v_function in array array[
     'public.research_sync_actor_is_authorised(uuid,uuid)'::regprocedure,
     'public.research_issue_device_sync_challenge(uuid,uuid,uuid,uuid,integer,uuid,bytea)'::regprocedure,
-    'public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea)'::regprocedure
+    'public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea)'::regprocedure,
+    'public.research_record_device_sync_failure(uuid,uuid,text)'::regprocedure
   ] loop
     if has_function_privilege('anon',v_function,'EXECUTE')
        or has_function_privilege('authenticated',v_function,'EXECUTE') then
@@ -55,12 +56,29 @@ begin
   if not has_function_privilege('service_role',
       'public.research_issue_device_sync_challenge(uuid,uuid,uuid,uuid,integer,uuid,bytea)','EXECUTE')
      or not has_function_privilege('service_role',
-      'public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea)','EXECUTE') then
+      'public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea)','EXECUTE')
+     or has_function_privilege('authenticated',
+      'public.research_record_device_sync_failure(uuid,uuid,text)','EXECUTE')
+     or has_function_privilege('anon',
+      'public.research_record_device_sync_failure(uuid,uuid,text)','EXECUTE') then
     raise exception 'Service role is missing required device sync RPC execution grants';
   end if;
 
   if not has_table_privilege('service_role','public.research_device_registrations','SELECT') then
     raise exception 'Trusted service role cannot read approved public device key material';
+  end if;
+
+  if not has_function_privilege('service_role',
+      'public.research_record_device_sync_failure(uuid,uuid,text)','EXECUTE') then
+    raise exception 'Service role is missing sync failure audit RPC execution';
+  end if;
+
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema='public' and table_name='research_device_sync_challenges'
+      and column_name='failed_attempt_count' and data_type='integer'
+  ) then
+    raise exception 'Sync challenge failed-attempt counter is missing';
   end if;
 
   if not has_table_privilege('service_role','public.research_device_sync_challenges','SELECT')
@@ -110,8 +128,8 @@ begin
       'research_accept_device_sync_batch'
     )
     and coalesce(array_to_string(p.proconfig,','),'') like '%search_path=""%';
-  if v_count<>3 then
-    raise exception 'Expected empty search_path on all 3 device sync functions, found %',v_count;
+  if v_count<>4 then
+    raise exception 'Expected empty search_path on all 4 device sync functions, found %',v_count;
   end if;
 end;
 $device_sync_postpatch$;
