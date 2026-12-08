@@ -217,3 +217,60 @@ One Preview entry, `20261130123000 multi_currency_foundation`, has no stored sta
 - The Preview and Generic projects are separate environments; do not combine their migration histories.
 - Recovery does not establish that the current database still has only the effects of its original migrations. Later migrations, manual SQL, and drift may have changed objects.
 - Before any future migration-chain reconstruction, compare recovered statements against live schema definitions, grants, policies, triggers, constraints, storage policies, functions and data effects. Recovered scripts are evidence, not instructions to replay.
+
+
+## Follow-up review — historical structural differences
+
+**Review date:** 2026-12-08  
+**Scope:** Four historical Preview migration/source-candidate differences, plus a read-only check of the current Preview catalog and function definitions. No SQL was executed against the database and no hosted object was changed.
+
+### 1. `secure_financial_actor_labels` — later recorded null-safety correction
+
+The historical branch candidate wraps the OR-chain that determines `finance_reviewer` in `COALESCE(..., false)`; the first recorded ledger version does not. This is a meaningful null-semantics difference and the historical candidate must not be substituted for the original ledger statement.
+
+The next recorded Preview migration, `20261130113835 harden_financial_actor_lookup_null_permissions`, explicitly replaces the function with the null-safe `COALESCE(..., false)` version. A read-only inspection of the current live function confirms that null-safe behavior is present. The current live function also recognises `view_finances`, which is additional later evolution beyond the recovered 20261130113835 statement.
+
+**Assessment:** The initial discrepancy is explained by a recorded follow-up correction. Current live state is later than both the initial statement and the null-safety correction. Keep all historical snapshots intact; do not replace the initial ledger statement with the candidate.
+
+### 2. `remove_gmd_only_financial_trigger_checks` — equivalent expression forms
+
+A token-level comparison found only these expression-form differences between the recovered ledger statement and historical branch candidate:
+
+- `tg_op = 'UPDATE' OR tg_op = 'DELETE'` versus `tg_op IN ('UPDATE','DELETE')`;
+- boolean predicates written as `column = true` versus the equivalent boolean expression `column`;
+- formatting and statement-terminator differences.
+
+No different table, column, permission code, role check, or business-rule predicate was identified in the comparison.
+
+**Assessment:** The identified differences are equivalent SQL expression forms; no behavioral divergence was identified in this pair. The ledger snapshot remains the authoritative record of what was applied.
+
+### 3. `make_delegations_and_approvals_currency_aware` — diagnostic wording only
+
+The five token differences are limited to exception-message wording used when a guarded text replacement does not produce the expected function definition. The actual replacement patterns and replacement expressions are otherwise the same; the only additional difference is a statement terminator.
+
+**Assessment:** No change to the intended currency-matching predicates or function targets was identified. Treat the branch file as a corroborating historical candidate, not as a replacement for the recorded statement.
+
+### 4. `support_multicurrency_transaction_submission_and_posting` — statement terminators only
+
+Token-level comparison found only two semicolon differences. No identifiers, conditions, permission checks, data writes, or transaction-flow tokens differ between the recovered ledger statement and the historical branch candidate.
+
+**Assessment:** No behavioral difference was identified in the compared SQL bodies. The ledger snapshot remains authoritative.
+
+### 5. Missing `multi_currency_foundation` payload — candidate remains unverified
+
+The preserved historical branch contains a same-version/name `multi_currency_foundation` SQL file. The current Preview catalog independently confirms the presence of `currency_catalog`, `vdc_currency_settings`, `vdc_enabled_currencies`, and `vdc_exchange_rates`; all four tables currently have RLS enabled. Read-only catalog inspection also confirms current authenticated policies and related validation/immutability triggers across the currency and financial tables. Subsequent recorded currency migrations reference the currency catalogue and exchange-rate objects.
+
+This is strong corroboration that the historical file belongs to the relevant currency-foundation work, but the hosted ledger row has a NULL statement payload. The current catalog is a post-migration state and cannot prove the exact original SQL or attribute every present-day policy/trigger to that initial migration.
+
+**Assessment:** Keep the historical SQL labelled **candidate only — not proven exact**. Do not recreate the missing ledger payload, promote the candidate to canonical migration history, or replay it.
+
+### Current Preview catalog cross-check
+
+Read-only inspection confirmed:
+
+- The four currency-model tables exist and have RLS enabled.
+- Authenticated policies currently exist for currency catalogue read, VDC currency settings read/insert/update, enabled-currency read/insert/update, and exchange-rate read/insert.
+- Current validation/immutability triggers exist for currency configuration, enabled-currency state, exchange rates, bank accounts, cashbooks, approval limits, delegations, payment requests, transactions, ledger entries and debts.
+- Current transaction submission/posting functions contain later enabled-currency checks and posting eligibility controls; the live posting function also checks for an existing posting and delegates eligibility to `can_post_financial_transaction`. These are later live-state safeguards and must not be attributed to the earlier recovered multicurrency migration alone.
+
+This review is provenance analysis, not a full security certification. The Preview and Generic projects remain separate. All recovered SQL remains archival evidence only; no migrations were applied, no data or settings were changed, and no release or merge was performed.
