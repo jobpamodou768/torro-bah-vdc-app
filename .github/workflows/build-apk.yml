@@ -53,6 +53,8 @@ jobs:
             node --check "$file"
           done
 
+          node tests/interim-app-regressions.mjs
+
           mkdir -p www/assets
           cp assets/torro-bah-vdc-icon.svg www/assets/
           npx esbuild interim-app/native-backup-entry.js --bundle --format=iife --outfile=www/native-backup.js
