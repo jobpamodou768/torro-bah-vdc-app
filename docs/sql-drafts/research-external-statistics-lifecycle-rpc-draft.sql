@@ -1,7 +1,7 @@
 -- DESIGN DRAFT ONLY — DO NOT EXECUTE ON MAIN OR PREVIEW.
 -- Permission-controlled External Statistics Register lifecycle RPCs.
 -- Requires research-external-statistics-register-draft.sql and the existing
--- public.has_vdc_permission(text,uuid) VDC permission engine.
+-- public.research_has_vdc_permission(text,uuid) VDC permission engine.
 -- All actor identities come from auth.uid(); writes and audit events are atomic.
 -- No direct client table writes are granted by this draft.
 
@@ -48,7 +48,7 @@ as $function$
 declare v_actor uuid:=auth.uid(); v_id uuid;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('manage_external_statistics',p_vdc_id) then
+ if not public.research_has_vdc_permission('manage_external_statistics',p_vdc_id) then
   raise exception using errcode='42501',message='EXTERNAL_STATISTICS_MANAGE_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_source_code,'')),'') is null
@@ -104,7 +104,7 @@ as $function$
 declare v_actor uuid:=auth.uid(); v_old text;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('manage_external_statistics',p_vdc_id) then
+ if not public.research_has_vdc_permission('manage_external_statistics',p_vdc_id) then
   raise exception using errcode='42501',message='EXTERNAL_STATISTICS_MANAGE_NOT_AUTHORISED';
  end if;
  if p_new_status not in ('active','archived') or nullif(btrim(coalesce(p_reason,'')),'') is null then
@@ -143,7 +143,7 @@ as $function$
 declare v_actor uuid:=auth.uid(); v_id uuid; v_revision integer:=1;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('manage_external_statistics',p_vdc_id) then
+ if not public.research_has_vdc_permission('manage_external_statistics',p_vdc_id) then
   raise exception using errcode='42501',message='EXTERNAL_STATISTICS_MANAGE_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_indicator_code,'')),'') is null
@@ -217,7 +217,7 @@ as $function$
 declare v_actor uuid:=auth.uid(); v_row public.research_external_observations%rowtype;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('review_external_statistics',p_vdc_id) then
+ if not public.research_has_vdc_permission('review_external_statistics',p_vdc_id) then
   raise exception using errcode='42501',message='EXTERNAL_STATISTICS_REVIEW_NOT_AUTHORISED';
  end if;
  select o.* into v_row from public.research_external_observations o
@@ -246,7 +246,7 @@ as $function$
 declare v_actor uuid:=auth.uid(); v_row public.research_external_observations%rowtype;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('review_external_statistics',p_vdc_id) then
+ if not public.research_has_vdc_permission('review_external_statistics',p_vdc_id) then
   raise exception using errcode='42501',message='EXTERNAL_STATISTICS_REVIEW_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_reason,'')),'') is null or length(p_reason)>2000 then
@@ -274,7 +274,7 @@ as $function$
 declare v_actor uuid:=auth.uid(); v_row public.research_external_observations%rowtype;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('review_external_statistics',p_vdc_id) then
+ if not public.research_has_vdc_permission('review_external_statistics',p_vdc_id) then
   raise exception using errcode='42501',message='EXTERNAL_STATISTICS_REVIEW_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_review_notes,'')),'') is null or length(p_review_notes)>4000 then
@@ -306,7 +306,7 @@ as $function$
 declare v_actor uuid:=auth.uid(); v_row public.research_external_observations%rowtype;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('approve_external_statistics',p_vdc_id) then
+ if not public.research_has_vdc_permission('approve_external_statistics',p_vdc_id) then
   raise exception using errcode='42501',message='EXTERNAL_STATISTICS_APPROVAL_NOT_AUTHORISED';
  end if;
  select o.* into v_row from public.research_external_observations o
@@ -336,7 +336,7 @@ as $function$
 declare v_actor uuid:=auth.uid(); v_row public.research_external_observations%rowtype;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('approve_external_statistics',p_vdc_id) then
+ if not public.research_has_vdc_permission('approve_external_statistics',p_vdc_id) then
   raise exception using errcode='42501',message='EXTERNAL_STATISTICS_APPROVAL_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_reason,'')),'') is null or length(p_reason)>2000 then
@@ -368,7 +368,7 @@ as $function$
 declare v_actor uuid:=auth.uid(); v_old text;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('manage_external_statistics',p_vdc_id) then
+ if not public.research_has_vdc_permission('manage_external_statistics',p_vdc_id) then
   raise exception using errcode='42501',message='EXTERNAL_STATISTICS_ARCHIVE_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_reason,'')),'') is null then
@@ -410,7 +410,7 @@ as $function$
 declare v_actor uuid:=auth.uid(); v_old public.research_external_sources%rowtype;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('manage_external_statistics',p_vdc_id) then
+ if not public.research_has_vdc_permission('manage_external_statistics',p_vdc_id) then
   raise exception using errcode='42501',message='EXTERNAL_STATISTICS_MANAGE_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_publisher,'')),'') is null
