@@ -720,8 +720,8 @@ begin
   perform * from public.research_save_response_batch(
     v_withdraw_interview,1,'73000000-0000-4000-8000-000000000073',
     jsonb_build_array(jsonb_build_object(
-      'question_id','60000000-0000-4000-8000-000000000006',
-      'answer_status','answered','answer_value','synthetic withdrawable answer'
+      'question_id','66000000-0000-4000-8000-000000000066',
+      'answer_status','answered','answer_value',true
     ))
   );
   v_sensitive_withdraw_id := public.research_save_sensitive_response(
@@ -788,8 +788,8 @@ begin
   perform * from public.research_save_response_batch(
     v_retention_interview,1,'76000000-0000-4000-8000-000000000076',
     jsonb_build_array(jsonb_build_object(
-      'question_id','60000000-0000-4000-8000-000000000006',
-      'answer_status','answered','answer_value','synthetic retention-erasure answer'
+      'question_id','66000000-0000-4000-8000-000000000066',
+      'answer_status','answered','answer_value',true
     ))
   );
 
@@ -1155,12 +1155,9 @@ begin
   from public.research_save_response_batch(
    v_interview_id,1,gen_random_uuid(),
    jsonb_build_array(
-    jsonb_build_object('question_id','66000000-0000-4000-8000-000000000066','answer_status','answered','answer_value',true),
-    ,
     jsonb_build_object('question_id','64000000-0000-4000-8000-000000000046','answer_status','answered','answer_value',jsonb_build_array('BOREHOLE','WELL')),
     jsonb_build_object('question_id','65000000-0000-4000-8000-000000000056','answer_status','answered','answer_value','A'),
-    jsonb_build_object('question_id','66000000-0000-4000-8000-000000000066','answer_status','answered','answer_value',true),
-    
+    jsonb_build_object('question_id','66000000-0000-4000-8000-000000000066','answer_status','answered','answer_value',true)
    )
   ) b;
   if v_saved<>3 or v_revision<>2 then
