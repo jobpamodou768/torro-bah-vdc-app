@@ -153,6 +153,14 @@ begin
  if not found then raise exception using errcode='P0002',message='DEVICE_REGISTRATION_NOT_FOUND'; end if;
  if not public.has_vdc_permission('manage_research_devices',v_device.vdc_id) then raise exception using errcode='42501',message='DEVICE_APPROVAL_NOT_AUTHORISED'; end if;
  if v_device.status<>'pending_approval' or v_device.proof_verified_at is null then raise exception using errcode='55000',message='VERIFIED_DEVICE_PROOF_REQUIRED'; end if;
+ if not exists (
+  select 1 from public.user_accounts ua
+  join public.members m on m.id=ua.member_id
+  where ua.id=v_device.user_id and ua.account_status='active'
+   and m.user_id=ua.id and m.vdc_id=v_device.vdc_id and m.status='approved'
+ ) then
+  raise exception using errcode='42501',message='DEVICE_OWNER_MEMBERSHIP_NOT_ACTIVE';
+ end if;
  if v_device.user_id=v_actor then raise exception using errcode='42501',message='SELF_APPROVAL_NOT_ALLOWED'; end if;
  if nullif(btrim(coalesce(p_approval_reason,'')),'') is null then raise exception using errcode='22023',message='DEVICE_APPROVAL_REASON_REQUIRED'; end if;
  update public.research_device_registrations set status='active',approved_by=v_actor,approved_at=now(),approval_reason=btrim(p_approval_reason),updated_at=now() where id=v_device.id;
