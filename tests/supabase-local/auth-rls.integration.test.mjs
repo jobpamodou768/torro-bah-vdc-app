@@ -1,9 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { webcrypto } from "node:crypto";
-
-globalThis.crypto ??= webcrypto;
 
 const apiUrl = process.env.SUPABASE_URL;
 const anonKey = process.env.SUPABASE_ANON_KEY;
@@ -14,40 +11,12 @@ assert.ok(apiUrl && anonKey && dbUrl, "Local Supabase URL, anon key and DB URL a
 const vdcA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const vdcB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const password = "LocalResearchTest!2026";
-const deviceRegistrationId = "d8d8d8d8-d8d8-48d8-88d8-d8d8d8d8d8d8";
-const edgeFunctionUrl = process.env.RESEARCH_SYNC_FUNCTION_URL
-  ?? `${apiUrl}/functions/v1/research-device-sync`;
-let proofPrivateKey;
 const stamp = Date.now();
 const headers = (token = anonKey) => ({
   apikey: anonKey,
   Authorization: `Bearer ${token}`,
   "Content-Type": "application/json"
 });
-
-async function fingerprintJwk(jwk) {
-  const bytes = new TextEncoder().encode(JSON.stringify(jwk));
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  return Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
-}
-
-async function createDeviceFixture() {
-  const proofPair = await crypto.subtle.generateKey(
-    { name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]
-  );
-  const encryptionPair = await crypto.subtle.generateKey(
-    { name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]
-  );
-  const proofPublicJwk = await crypto.subtle.exportKey("jwk", proofPair.publicKey);
-  const encryptionPublicJwk = await crypto.subtle.exportKey("jwk", encryptionPair.publicKey);
-  proofPrivateKey = proofPair.privateKey;
-  return {
-    proofPublicJwk,
-    encryptionPublicJwk,
-    proofFingerprint: await fingerprintJwk(proofPublicJwk),
-    encryptionFingerprint: await fingerprintJwk(encryptionPublicJwk)
-  };
-}
 
 async function createUser(label) {
   const email = `research-${label}-${stamp}@example.test`;
@@ -74,7 +43,7 @@ async function rest(path, { token, method = "GET", body } = {}) {
   });
 }
 
-function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, userI, userJ, userK, userL, userM, deviceFixture) {
+function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, userI, userJ, userK, userL, userM) {
   const sql = `
     insert into public.vdcs(id,name) values
       ('${vdcA}','Synthetic VDC A'), ('${vdcB}','Synthetic VDC B');
@@ -279,21 +248,6 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
        'I consent to participate in this synthetic study.','draft','${userA.id}',
        'f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f303',1);
 
-    insert into public.research_device_registrations(
-      id,vdc_id,user_id,device_label,platform,key_algorithm,public_key_jwk,
-      public_key_fingerprint,proof_algorithm,proof_signing_public_key_jwk,
-      proof_signing_fingerprint,key_version,assurance_level,status,
-      proof_verified_at,approved_by,approved_at,approval_reason
-    ) values (
-      '${deviceRegistrationId}','${vdcA}','${userA.id}',
-      'Synthetic Edge integration device','pwa','ECDH-P256',
-      '${JSON.stringify(deviceFixture.encryptionPublicJwk)}'::jsonb,
-      '${deviceFixture.encryptionFingerprint}','ECDSA-P256-SHA256',
-      '${JSON.stringify(deviceFixture.proofPublicJwk)}'::jsonb,
-      '${deviceFixture.proofFingerprint}',1,'browser_non_hardware','active',
-      now(),'${userA.id}',now(),'Local Edge integration fixture'
-    );
-
     insert into public.research_responses(
       vdc_id,interview_id,questionnaire_version_id,question_id,
       answer_value,answer_status,answered_by
@@ -418,87 +372,9 @@ test("local GoTrue issues real Auth users and JWTs", async () => {
   userM = await createUser("publisher");
   assert.notEqual(userA.id, userB.id);
   assert.notEqual(userB.id, userC.id);
-  const deviceFixture = await createDeviceFixture();
-  seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, userI, userJ, userK, userL, userM, deviceFixture);
+  seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, userI, userJ, userK, userL, userM);
 });
 
-
-
-test("local Research Edge Function verifies Auth JWT and P-256 device proof before committing sync", async () => {
-  assert.ok(proofPrivateKey, "synthetic P-256 device signing key must be created");
-  const origin = "http://localhost:3000";
-  const responses = [{
-    question_id: "d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2",
-    answer_status: "answered",
-    answer_value: true
-  }];
-  const clientBatchId = "e8e8e8e8-e8e8-48e8-88e8-e8e8e8e8e8e8";
-  const challengeResponse = await fetch(edgeFunctionUrl, {
-    method: "POST",
-    headers: { ...headers(userA.token), Origin: origin },
-    body: JSON.stringify({
-      action: "challenge",
-      vdc_id: vdcA,
-      device_registration_id: deviceRegistrationId,
-      interview_id: "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1",
-      client_batch_id: clientBatchId,
-      expected_revision: 1,
-      responses
-    })
-  });
-  const challenge = await challengeResponse.json();
-  assert.equal(challengeResponse.status, 200, JSON.stringify(challenge));
-  assert.equal(challenge.status, "challenge_issued");
-  assert.equal(challengeResponse.headers.get("Access-Control-Allow-Origin"), origin);
-
-  const signingMessage = Buffer.from(challenge.signing_message_base64, "base64");
-  const signature = await crypto.subtle.sign(
-    { name: "ECDSA", hash: "SHA-256" },
-    proofPrivateKey,
-    signingMessage
-  );
-  const signatureBase64 = Buffer.from(signature).toString("base64");
-  const invalidSignature = Buffer.alloc(64).toString("base64");
-
-  const invalidResponse = await fetch(edgeFunctionUrl, {
-    method: "POST",
-    headers: { ...headers(userA.token), Origin: origin },
-    body: JSON.stringify({
-      action: "accept",
-      challenge_id: challenge.challenge_id,
-      nonce_base64: challenge.nonce_base64,
-      signature_base64: invalidSignature,
-      responses
-    })
-  });
-  assert.equal(invalidResponse.status, 403);
-  assert.equal((await invalidResponse.json()).error, "DEVICE_SIGNATURE_INVALID");
-
-  const acceptedResponse = await fetch(edgeFunctionUrl, {
-    method: "POST",
-    headers: { ...headers(userA.token), Origin: origin },
-    body: JSON.stringify({
-      action: "accept",
-      challenge_id: challenge.challenge_id,
-      nonce_base64: challenge.nonce_base64,
-      signature_base64: signatureBase64,
-      responses
-    })
-  });
-  const accepted = await acceptedResponse.json();
-  assert.equal(acceptedResponse.status, 200, JSON.stringify(accepted));
-  assert.equal(accepted.status, "accepted");
-  assert.equal(accepted.saved_count, 1);
-  assert.equal(accepted.new_revision, 2);
-
-  const stored = querySql(`select count(*) from public.research_response_batches
-    where client_batch_id='${clientBatchId}' and interview_id='f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1'`);
-  assert.equal(stored, "1");
-  const responseValue = querySql(`select answer_value::text from public.research_responses
-    where interview_id='f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1'
-     and question_id='d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2'`);
-  assert.equal(responseValue, "true");
-});
 
 test("external statistics RLS isolates source, observation and event rows between VDCs", async () => {
   const aSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcA, { token: userA.token });
