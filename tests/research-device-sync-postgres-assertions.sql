@@ -76,9 +76,9 @@ begin
     select 1 from pg_constraint
     where conrelid='public.research_response_batches'::regclass
       and conname='research_response_batches_payload_fingerprint_check'
-      and pg_get_constraintdef(oid) like '%length(payload_fingerprint) = 64%'
+      and pg_get_constraintdef(oid) like '%length(payload_fingerprint) = 32%'
   ) then
-    raise exception 'Response batch fingerprint has not been upgraded to SHA-256 hex';
+    raise exception 'Historical 32-character response batch fingerprint compatibility constraint is missing';
   end if;
   if not exists (
     select 1 from pg_constraint
