@@ -122,3 +122,35 @@ test("study key lifecycle API exposes only the device-scoped envelope RPCs", asy
   assert.equal(calls[1].args.p_device_registration_id, "device");
   assert.equal(calls[3].args.p_device_registration_id, "device");
 });
+
+
+test("study key envelope retrieval maps PostgREST fields into the client unwrap contract", async () => {
+  const api = createResearchApi({ rpc: async () => ({
+    data: [{
+      algorithm: "ECDH-P256-HKDF-SHA256-AES-KW-256",
+      key_algorithm: "AES-GCM-256",
+      vdc_id: "synthetic-vdc",
+      study_id: "synthetic-study",
+      key_version: 3,
+      recipient_device_registration_id: "synthetic-device",
+      recipient_key_fingerprint: "a".repeat(64),
+      ephemeral_public_key_jwk: { kty: "EC", crv: "P-256" },
+      hkdf_salt: "A".repeat(43),
+      wrapped_study_key: "B".repeat(54)
+    }],
+    error: null
+  }) });
+  const [envelope] = await api.getStudyKeyEnvelope({
+    p_vdc_id: "synthetic-vdc",
+    p_study_id: "synthetic-study",
+    p_key_version: 3,
+    p_device_registration_id: "synthetic-device"
+  });
+  assert.equal(envelope.keyAlgorithm, "AES-GCM-256");
+  assert.equal(envelope.vdcId, "synthetic-vdc");
+  assert.equal(envelope.studyId, "synthetic-study");
+  assert.equal(envelope.keyVersion, 3);
+  assert.equal(envelope.recipientDeviceRegistrationId, "synthetic-device");
+  assert.equal(envelope.recipientKeyFingerprint, "a".repeat(64));
+  assert.equal(envelope.wrappedStudyKey, "B".repeat(54));
+});
