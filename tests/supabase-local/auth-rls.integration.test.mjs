@@ -323,6 +323,49 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
     stdio: "pipe",
     env: { ...process.env, PGCONNECT_TIMEOUT: "10" }
   });
+
+  // Seed trusted synthetic device/session bindings for every eligible actor except
+  // user A, whose binding is created by the real enrolment/proof flow below.
+  const trustedActors = [
+    [userB, vdcB], [userC, vdcA], [userD, vdcA], [userE, vdcA],
+    [userH, vdcA], [userI, vdcA], [userJ, vdcA], [userK, vdcA],
+    [userL, vdcA], [userM, vdcA]
+  ];
+  const sessionValues = trustedActors.map(([user, vdc]) =>
+    `('${user.id}'::uuid,'${vdc}'::uuid,'${jwtSessionId(user.token)}'::uuid)`
+  ).join(",\n");
+  const deviceSql = `
+    with actors(user_id,vdc_id,session_id) as (values ${sessionValues}),
+    sessions as (
+      insert into auth.sessions(id,user_id)
+      select session_id,user_id from actors
+      on conflict(id) do nothing
+      returning id
+    ),
+    registrations as (
+      insert into public.research_device_registrations(
+        vdc_id,user_id,device_label,platform,key_algorithm,public_key_jwk,public_key_fingerprint,
+        proof_algorithm,proof_signing_public_key_jwk,proof_signing_fingerprint,
+        assurance_level,status,proof_verified_at,approved_by,approved_at,approval_reason
+      )
+      select a.vdc_id,a.user_id,'Synthetic local CI device','pwa','ECDH-P256',
+        jsonb_build_object('kty','EC','crv','P-256','x',repeat('A',43),'y',repeat('B',43)),
+        repeat(md5(a.user_id::text||a.vdc_id::text),2),
+        'ECDSA-P256-SHA256',
+        jsonb_build_object('kty','EC','crv','P-256','x',repeat('C',43),'y',repeat('D',43)),
+        md5(a.user_id::text||':proof:1')||md5(a.user_id::text||':proof:2'),
+        'browser_non_hardware','active',now(),a.user_id,now(),'Local integration fixture'
+      from actors a
+      returning id,vdc_id,user_id
+    )
+    insert into public.research_device_session_bindings(vdc_id,user_id,device_registration_id,session_id)
+    select r.vdc_id,r.user_id,r.id,a.session_id
+    from registrations r join actors a using(user_id,vdc_id);
+  `;
+  execFileSync("psql", [dbUrl, "-X", "-v", "ON_ERROR_STOP=1", "-c", deviceSql], {
+    stdio: "pipe",
+    env: { ...process.env, PGCONNECT_TIMEOUT: "10" }
+  });
 }
 
 
