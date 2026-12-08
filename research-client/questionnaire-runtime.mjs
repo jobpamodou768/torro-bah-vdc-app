@@ -14,8 +14,9 @@ const ANSWER_STATUSES = new Set([
   "answered","not_applicable","dont_know","prefer_not_to_answer","skipped"
 ]);
 const SENSITIVE_CATEGORIES = new Set([
-  "religion","belief","ethnicity","race","political_affiliation",
-  "health","sexual_orientation","sex_life","criminal_history"
+  "religion","religious_affiliation","religious_group","belief","ethnicity","ethnic_group","race",
+  "political_affiliation","political_opinion","health","medical_history","disability",
+  "sexual_orientation","sex_life","criminal_history","biometric"
 ]);
 const AGGREGATE_SAFE_TYPES = new Set(["boolean","single_choice","multiple_choice"]);
 
