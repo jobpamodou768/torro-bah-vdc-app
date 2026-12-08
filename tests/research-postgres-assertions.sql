@@ -100,29 +100,18 @@ begin
      or has_table_privilege('authenticated','public.research_study_key_versions','UPDATE') then
     raise exception 'Authenticated role has direct table access to study key material or history';
   end if;
-  if has_table_privilege('authenticated','public.research_study_key_recovery_envelopes','SELECT')
-     or has_table_privilege('authenticated','public.research_study_key_recovery_envelopes','INSERT')
-     or has_table_privilege('authenticated','public.research_study_key_recovery_envelopes','UPDATE') then
-    raise exception 'Authenticated role has direct access to study key recovery envelopes';
-  end if;
-  if has_function_privilege('anon','public.research_register_study_key_recovery_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
+  if has_function_privilege('anon','public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)','EXECUTE')
      or has_function_privilege('anon','public.research_get_study_key_recovery_envelope(uuid,uuid,integer)','EXECUTE')
-     or has_function_privilege('anon','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE') then
-    raise exception 'Anonymous role can execute study key recovery RPCs';
-  end if;
-  if not has_function_privilege('authenticated','public.research_register_study_key_recovery_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
-     or not has_function_privilege('authenticated','public.research_get_study_key_recovery_envelope(uuid,uuid,integer)','EXECUTE')
-     or not has_function_privilege('authenticated','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE') then
-    raise exception 'Authenticated study key recovery RPC grants are missing';
-  end if;
-  if has_function_privilege('anon','public.research_register_study_key_version(uuid,uuid,integer,jsonb)','EXECUTE')
+     or has_function_privilege('anon','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
      or has_function_privilege('anon','public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)','EXECUTE')
      or has_function_privilege('anon','public.research_revoke_study_key_version(uuid,uuid,integer,text)','EXECUTE')
      or has_function_privilege('anon','public.research_guard_study_key_version_lifecycle()','EXECUTE')
      or has_function_privilege('authenticated','public.research_guard_study_key_version_lifecycle()','EXECUTE') then
     raise exception 'Study key RPC or trigger-only helper grants are too broad';
   end if;
-  if not has_function_privilege('authenticated','public.research_register_study_key_version(uuid,uuid,integer,jsonb)','EXECUTE')
+  if not has_function_privilege('authenticated','public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_get_study_key_recovery_envelope(uuid,uuid,integer)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
      or not has_function_privilege('authenticated','public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)','EXECUTE')
      or not has_function_privilege('authenticated','public.research_revoke_study_key_version(uuid,uuid,integer,text)','EXECUTE') then
     raise exception 'Authenticated study key RPC grants are missing';
