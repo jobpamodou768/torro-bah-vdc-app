@@ -478,11 +478,11 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
   `);
   assert.equal(userBSessionExists, "true", "local Auth must retain the JWT's active session row");
   const userBSessionGuard = querySql(`
-    select set_config('request.jwt.claim.role','service_role',true);
+    set request.jwt.claim.role = 'service_role';
     select public.research_device_auth_session_active(
       '${userBSessionId}'::uuid,'${userB.id}'::uuid
     )::text
-  `).split(/\r?\n/).at(-1);
+  `);
   assert.equal(userBSessionGuard, "true", "service-only guard must recognise the active session");
 
   const ownerMismatch = await invokeDeviceProof(userB, {
