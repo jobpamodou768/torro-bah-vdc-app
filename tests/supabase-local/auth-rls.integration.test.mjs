@@ -867,14 +867,15 @@ test("independent publisher can publish the approved, disclosure-cleared finding
 
 
 test("interview submission captures conditional eligibility at the committed revision", async () => {
-  for (const interviewId of [
-    "f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1",
-    "f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2"
+  for (const [interviewId, expectedRevision] of [
+    ["f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1", 1],
+    // f2 has one protected encrypted answer saved by the encrypted-response RPC.
+    ["f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2", 2]
   ]) {
     const response = await rest("rpc/research_submit_interview", {
       token: userA.token,
       method: "POST",
-      body: { p_interview_id: interviewId, p_expected_revision: 1 }
+      body: { p_interview_id: interviewId, p_expected_revision: expectedRevision }
     });
     assert.equal(response.status, 200);
     assert.equal(await response.json(), "submitted");
@@ -893,7 +894,7 @@ test("interview submission captures conditional eligibility at the committed rev
 
   assert.ok(rows.includes("f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1|d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2|2|eligible"));
   assert.ok(rows.includes("f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1|d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3|2|hidden_by_rule"));
-  assert.ok(rows.includes("f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2|d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3|2|eligible"));
+  assert.ok(rows.includes("f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2|d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3|3|eligible"));
   assert.equal(querySql("select count(*) from public.research_question_exposures where question_id='d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4'"), "0");
 });
 
