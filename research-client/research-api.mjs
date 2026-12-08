@@ -85,3 +85,4 @@ export function createResearchApi(supabaseClient) {
 }
 
 export const RESEARCH_RPC_METHODS = Object.freeze(Object.keys(RPC));
+export const RESEARCH_RPC_NAMES = Object.freeze(Object.values(RPC));
