@@ -485,6 +485,141 @@ test("study key envelopes are staged, activated and retrieved only by the approv
 });
 
 
+test("research assignment RPC requires an active study, published instrument and registered device", async () => {
+  const studyResponse = await rest("rpc/research_create_study", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_study_code: "ASSIGNMENT-TEST",
+      p_title: "Synthetic Assignment Test",
+      p_purpose: "Verify device-ready enumerator assignment workflow",
+      p_methodology: "Synthetic integration test",
+      p_start_date: null,
+      p_end_date: null
+    }
+  });
+  assert.equal(studyResponse.status, 200);
+  const studyId = await studyResponse.json();
+
+  const questionnaireResponse = await rest("rpc/research_create_questionnaire", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_questionnaire_code: "ASSIGNMENT-TEST-Q",
+      p_title: "Synthetic Assignment Questionnaire",
+      p_category: "population",
+      p_description: "A synthetic questionnaire for assignment integration tests",
+      p_consent_text: "I understand this is a synthetic test and consent to participate.",
+      p_instrument_notes: "No real community information is used."
+    }
+  });
+  assert.equal(questionnaireResponse.status, 200);
+  const [questionnaire] = await questionnaireResponse.json();
+  assert.ok(questionnaire?.version_id);
+
+  querySql(`
+    insert into public.research_questions(
+      vdc_id,questionnaire_version_id,question_code,question_text,
+      response_type,is_required,storage_classification
+    ) values (
+      '${vdcA}','${questionnaire.version_id}','ASSIGNMENT_TEST_Q1',
+      'Synthetic assignment test question','short_text',false,'aggregate_safe'
+    )
+  `);
+
+  const published = await rest("rpc/research_publish_questionnaire_version", {
+    token: userA.token, method: "POST",
+    body: { p_version_id: questionnaire.version_id }
+  });
+  assert.equal(published.status, 200);
+
+  const attached = await rest("rpc/research_attach_study_instrument", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_study_id: studyId, p_questionnaire_version_id: questionnaire.version_id, p_is_required: true }
+  });
+  assert.equal(attached.status, 200);
+
+  const activatedStudy = await rest("rpc/research_transition_study", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_study_id: studyId, p_new_status: "active", p_reason: "Synthetic assignment test" }
+  });
+  assert.equal(activatedStudy.status, 204);
+
+  const startsAt = new Date(Date.now() - 60_000).toISOString();
+  const endsAt = new Date(Date.now() + 3_600_000).toISOString();
+  const assignmentResponse = await rest("rpc/research_assign_enumerator", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_study_id: studyId, p_assigned_to: userC.id,
+      p_starts_at: startsAt, p_ends_at: endsAt, p_assignment_scope: { area: "synthetic-test" }
+    }
+  });
+  assert.equal(assignmentResponse.status, 200);
+  const assignmentId = await assignmentResponse.json();
+  assert.ok(assignmentId);
+
+  const duplicate = await rest("rpc/research_assign_enumerator", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_study_id: studyId, p_assigned_to: userC.id,
+      p_starts_at: startsAt, p_ends_at: endsAt, p_assignment_scope: { area: "duplicate" }
+    }
+  });
+  assert.equal(duplicate.ok, false, "Overlapping active assignments must be rejected");
+
+  const noDevice = await rest("rpc/research_assign_enumerator", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_study_id: studyId, p_assigned_to: userD.id,
+      p_starts_at: startsAt, p_ends_at: endsAt, p_assignment_scope: {}
+    }
+  });
+  assert.equal(noDevice.ok, false, "A member without an active registered device cannot be assigned");
+
+  const version = await rest("rpc/research_create_study_key_version", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_study_id: studyId, p_key_version: 1, p_reason: "Synthetic assignment key" }
+  });
+  assert.equal(version.status, 200);
+  const storedEnvelope = await rest("rpc/research_store_study_key_envelope", {
+    token: userA.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_study_id: studyId, p_key_version: 1,
+      p_device_registration_id: "19191919-1919-4191-8191-191919191913",
+      p_recipient_key_fingerprint: "c".repeat(64),
+      p_ephemeral_public_key_jwk: { kty: "EC", crv: "P-256", x: "A".repeat(43), y: "B".repeat(43) },
+      p_hkdf_salt: "C".repeat(43), p_wrapped_study_key: "D".repeat(54)
+    }
+  });
+  assert.equal(storedEnvelope.status, 200);
+  const activatedKey = await rest("rpc/research_activate_study_key_version", {
+    token: userA.token, method: "POST",
+    body: { p_vdc_id: vdcA, p_study_id: studyId, p_key_version: 1, p_reason: "Synthetic assignment key activation" }
+  });
+  assert.equal(activatedKey.status, 204);
+
+  const assignedUserWithoutCollectionPermission = await rest("rpc/research_get_study_key_envelope", {
+    token: userC.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_study_id: studyId, p_key_version: 1,
+      p_device_registration_id: "19191919-1919-4191-8191-191919191913"
+    }
+  });
+  assert.equal(assignedUserWithoutCollectionPermission.ok, false,
+    "Assignment alone must not grant the separate collect_research permission");
+
+  const directWrite = await rest("research_assignments", {
+    token: userA.token, method: "POST",
+    body: {
+      vdc_id: vdcA, study_id: studyId, assigned_to: userC.id,
+      assigned_by: userA.id, status: "active"
+    }
+  });
+  assert.equal(directWrite.ok, false, "Assignment writes must use the audited RPC");
+  assert.ok(assignmentId);
+});
+
+
 test("external statistics RLS isolates source, observation and event rows between VDCs", async () => {
   const aSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcA, { token: userA.token });
   const bSource = await rest("research_external_sources?select=id&vdc_id=eq." + vdcB, { token: userA.token });
