@@ -1,0 +1,43 @@
+name: Research fixture boundary guard
+
+on:
+  push:
+    branches:
+      - work/research-integration-reconciliation-2026-12-08
+    paths:
+      - "src/**"
+      - "app/**"
+      - "supabase/migrations/**"
+      - "supabase/functions/**"
+      - "docs/sql-drafts/**"
+      - "tests/research-test-fixture-boundary.test.mjs"
+      - ".github/workflows/research-fixture-boundary.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "app/**"
+      - "supabase/migrations/**"
+      - "supabase/functions/**"
+      - "docs/sql-drafts/**"
+      - "tests/research-test-fixture-boundary.test.mjs"
+      - ".github/workflows/research-fixture-boundary.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixture-boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Reject disposable test-only authorization settings in runtime and migration sources
+        run: node --test tests/research-test-fixture-boundary.test.mjs
