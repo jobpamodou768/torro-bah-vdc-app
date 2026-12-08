@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createResearchStudyKeyDistribution } from "../research-client/key-wrapping.mjs";
 import { generateResearchDeviceKeyMaterial } from "../research-client/device-keys.mjs";
 import { unwrapResearchStudyKey } from "../research-client/key-wrapping.mjs";
-import { encryptResearchResponse, decryptResearchResponse, decryptResearchResponseFromRpcCiphertext, createResearchEncryptedResponseRpcArgs } from "../research-client/response-encryption.mjs";
+import { encryptResearchResponse, decryptResearchResponse, decryptResearchResponseFromRpcCiphertext, createResearchEncryptedResponseRpcArgs, createResearchEncryptedDeviceSyncResponse, createResearchUnansweredDeviceSyncResponse } from "../research-client/response-encryption.mjs";
 
 const base = {
   vdcId: "a2020202-0202-4202-8202-a20202020202",
@@ -91,4 +91,43 @@ test("aggregate-safe questions cannot be routed through encrypted protected-resp
     encryptResearchResponse("value", key, { ...base, storageClassification: "aggregate_safe" }),
     /INVALID_RESEARCH_RESPONSE_CONTEXT/
   );
+});
+
+
+test("encrypted response envelopes become ciphertext-only signed sync payload items", async () => {
+  const key = await makeDataKey();
+  const protectedEnvelope = await encryptResearchResponse("protected synthetic value", key, base);
+  const protectedItem = createResearchEncryptedDeviceSyncResponse(protectedEnvelope);
+  assert.equal(protectedItem.question_id, base.questionId);
+  assert.equal(protectedItem.answer_status, "answered");
+  assert.equal(protectedItem.key_version, "1");
+  assert.equal(protectedItem.sensitive_consent_confirmed, false);
+  assert.equal(protectedItem.answer_value, undefined);
+  assert.equal(protectedItem.ciphertext_base64, protectedEnvelope.rpcCiphertextBase64);
+
+  const sensitiveContext = {
+    ...base,
+    storageClassification: "sensitive_encrypted",
+    consentConfirmed: true,
+    consentPurpose: "synthetic consent purpose",
+    consentScope: "restricted synthetic scope"
+  };
+  const sensitiveEnvelope = await encryptResearchResponse("sensitive synthetic value", key, sensitiveContext);
+  const sensitiveItem = createResearchEncryptedDeviceSyncResponse(sensitiveEnvelope);
+  assert.equal(sensitiveItem.sensitive_consent_confirmed, true);
+  assert.equal(sensitiveItem.consent_purpose, sensitiveContext.consentPurpose);
+  assert.equal(sensitiveItem.consent_scope, sensitiveContext.consentScope);
+  assert.equal(sensitiveItem.answer_value, undefined);
+});
+
+test("encrypted unanswered items carry status only and never plaintext or key material", () => {
+  const item = createResearchUnansweredDeviceSyncResponse(base.questionId, "prefer_not_to_answer");
+  assert.deepEqual(item, {
+    question_id: base.questionId,
+    answer_status: "prefer_not_to_answer"
+  });
+  assert.equal(item.ciphertext_base64, undefined);
+  assert.equal(item.key_version, undefined);
+  assert.equal(item.answer_value, undefined);
+  assert.throws(() => createResearchUnansweredDeviceSyncResponse(base.questionId, "answered"));
 });
