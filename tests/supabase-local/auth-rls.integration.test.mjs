@@ -183,6 +183,11 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
       ('d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7','${vdcA}',
        'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1','SKIP_TARGET',
        'Synthetic skip destination question','short_text',false,false,null,6);
+ 
+    -- The closed boolean answer is the only plaintext aggregate-safe fixture.
+    update public.research_questions
+    set storage_classification='aggregate_safe'
+    where id='d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2';
 
     insert into public.research_question_rules(
       vdc_id,questionnaire_version_id,source_question_id,target_question_id,
@@ -191,9 +196,6 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
       ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
        'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3',
        'show','equals','true'::jsonb),
-      ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
-       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3',
-       'require','equals','true'::jsonb),
       ('${vdcA}','d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
        'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','d5d5d5d5-d5d5-45d5-85d5-d5d5d5d5d5d5',
        'follow_up','equals','true'::jsonb),
@@ -256,15 +258,9 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
       ('${vdcA}','f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2',
        'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
        'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','true'::jsonb,'answered','${userA.id}'),
-      ('${vdcA}','f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2',
-       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
-       'd3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3','3'::jsonb,'answered','${userA.id}'),
       ('${vdcA}','f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3',
        'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
-       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','true'::jsonb,'answered','${userA.id}'),
-      ('${vdcA}','f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3',
-       'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
-       'd3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3','4'::jsonb,'answered','${userA.id}');
+       'd2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','true'::jsonb,'answered','${userA.id}');
 
     insert into public.research_external_sources(
       id,vdc_id,source_code,publisher,title,source_type,access_classification,source_url,created_by
@@ -1054,7 +1050,6 @@ test("returned interview resubmission records a new eligibility revision without
       p_client_batch_id: "f4f4f4f4-f4f4-44f4-84f4-f4f4f4f4f404",
       p_responses: [
         { question_id: "d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2", answer_status: "answered", answer_value: true },
-        { question_id: "d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3", answer_status: "answered", answer_value: 5 }
       ]
     }
   });
