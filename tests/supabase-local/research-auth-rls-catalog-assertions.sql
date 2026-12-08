@@ -107,7 +107,9 @@ begin
      or has_table_privilege('authenticated','public.research_study_key_events','SELECT')
      or has_table_privilege('authenticated','public.research_study_key_events','INSERT')
      or has_table_privilege('authenticated','public.research_study_key_recovery_requests','SELECT')
-     or has_table_privilege('authenticated','public.research_study_key_recovery_requests','INSERT') then
+     or has_table_privilege('authenticated','public.research_study_key_recovery_requests','INSERT')
+     or has_table_privilege('authenticated','public.research_study_key_recovery_requests','UPDATE')
+     or has_table_privilege('authenticated','public.research_study_key_recovery_requests','DELETE') then
     raise exception 'Authenticated role has direct access to study key envelope registry tables';
   end if;
   if has_function_privilege('anon','public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)','EXECUTE')
@@ -121,6 +123,8 @@ begin
     raise exception 'Study key RPC grants or trigger-only helper grants are too broad';
   end if;
   if not has_function_privilege('authenticated','public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_request_study_key_recovery(uuid,uuid,integer,text)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_approve_study_key_recovery(uuid)','EXECUTE')
      or not has_function_privilege('authenticated','public.research_get_study_key_recovery_envelope(uuid,uuid,integer,uuid)','EXECUTE')
      or not has_function_privilege('authenticated','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
      or not has_function_privilege('authenticated','public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)','EXECUTE')
