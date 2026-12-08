@@ -170,6 +170,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-real-permission-engine.sql
+      - name: Verify permission-gated Research project creation and audit history
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-study-creation.sql
       - name: Apply device-bound Research sync hardening after baseline tests
         env:
           PGPASSWORD: postgres
