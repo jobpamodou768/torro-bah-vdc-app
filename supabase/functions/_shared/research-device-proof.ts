@@ -58,10 +58,12 @@ export async function verifyP256DeviceProof(
     ["verify"],
   );
   const signature = decodeBase64Url(signatureBase64Url);
+  const signatureBuffer = new ArrayBuffer(signature.byteLength);
+  new Uint8Array(signatureBuffer).set(signature);
   return await crypto.subtle.verify(
     { name: "ECDSA", hash: "SHA-256" },
     key,
-    signature,
+    signatureBuffer,
     encoder.encode(challengeValue),
   );
 }
