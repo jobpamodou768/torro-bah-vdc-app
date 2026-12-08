@@ -24,23 +24,23 @@ begin
       and tgname='research_encrypted_response_storage_guard' and not tgisinternal) then
     raise exception 'Encrypted response storage guard trigger is missing';
   end if;
-  if v_count <> 28 then raise exception 'Expected 28 research tables including external statistics register, found %', v_count; end if;
+  if v_count <> 30 then raise exception 'Expected 30 research tables including external statistics register, found %', v_count; end if;
   select count(*) into v_count from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='public' and c.relkind='r' and c.relname like 'research\_%' escape '\' and c.relrowsecurity;
-  if v_count <> 28 then raise exception 'Expected RLS on all 28 research tables, found %', v_count; end if;
+  if v_count <> 30 then raise exception 'Expected RLS on all 30 research tables, found %', v_count; end if;
   select count(*) into v_count from pg_policies where schemaname='public' and tablename like 'research\_%' escape '\';
-  if v_count <> 39 then raise exception 'Expected 39 research policies, found %', v_count; end if;
+  if v_count <> 41 then raise exception 'Expected 41 research policies, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\';
-  if v_count <> 84 then raise exception 'Expected 84 research functions including device-bound encrypted-response RPC and aggregate/statistics helpers, found %', v_count; end if;
+  if v_count <> 89 then raise exception 'Expected 89 research functions including device-bound encrypted-response RPC and aggregate/statistics helpers, found %', v_count; end if;
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\'
     and coalesce(array_to_string(p.proconfig, ','),'') like '%search_path=""%';
-  if v_count <> 84 then raise exception 'Expected empty search_path on all 84 research functions, found %', v_count; end if;
+  if v_count <> 89 then raise exception 'Expected empty search_path on all 89 research functions, found %', v_count; end if;
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 77 then raise exception 'Expected 77 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 82 then raise exception 'Expected 82 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind='r'
