@@ -115,6 +115,8 @@ test("Edge gateway authenticates JWT and validates canonical payload and P-256 s
   assert.match(edge, /canonicalizeJcs\(value\)/);
   assert.match(edge, /crypto\.subtle\.digest\("SHA-256"/);
   assert.match(edge, /crypto\.subtle\.verify\([\s\S]*?ECDSA[\s\S]*?P-256|crypto\.subtle\.verify\([\s\S]*?ECDSA[\s\S]*?SHA-256/);
+  assert.match(edge, /buildDeviceSyncSigningMessage\(input\)/);
+  assert.match(edge, /RESEARCH_DEVICE_SYNC_PROTOCOL/);
   assert.match(edge, /research_issue_device_sync_challenge/);
   assert.match(edge, /research_accept_device_sync_batch/);
   assert.match(edge, /RESEARCH_SYNC_ENVIRONMENT/);
