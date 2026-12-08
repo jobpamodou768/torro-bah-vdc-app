@@ -27,18 +27,20 @@ const expectedTables = [
   "research_interviews", "research_responses", "research_sensitive_responses",
   "research_response_batches", "research_review_events", "research_findings",
   "research_finding_events", "research_aggregate_snapshots", "research_snapshot_events",
-  "research_access_events"
+  "research_access_events", "research_device_registrations",
+  "research_device_enrolment_challenges", "research_device_events"
 ];
 const internalHelpers = new Set([
   "research_rule_matches", "research_question_is_visible",
-  "research_question_is_required_visible", "research_validate_response_value"
+  "research_question_is_required_visible", "research_validate_response_value",
+  "research_complete_device_proof", "research_fail_device_proof"
 ]);
 
 function declarations(sql, pattern) {
   return [...sql.matchAll(pattern)].map((match) => match[1]);
 }
 
-test("schema defines exactly the approved 19 research tables", () => {
+test("schema defines the approved 22 research and device-trust tables", () => {
   const sql = compact(schema);
   const names = declarations(sql, /create\s+table\s+public\.([a-z0-9_]+)/gi);
   assert.equal(names.length, expectedTables.length, "unexpected table count");
@@ -52,7 +54,7 @@ test("row-level security is enabled for every research table", () => {
     assert.match(sql, new RegExp("alter table public\\." + table + "\\s+enable row level security"),
       `RLS is not enabled on ${table}`);
   }
-  assert.equal((sql.match(/create policy /g) || []).length, 32,
+  assert.equal((sql.match(/create policy /g) || []).length, 34,
     "policy count changed; inspect the policy coverage before updating this guard");
 });
 
@@ -85,9 +87,9 @@ test("schema and RPC drafts each have one balanced transaction", () => {
   }
 });
 
-test("all 38 RPC functions are SECURITY DEFINER with an empty search_path", () => {
+test("all 43 RPC functions are SECURITY DEFINER with an empty search_path", () => {
   const starts = [...rpc.matchAll(/create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)/gi)];
-  assert.equal(starts.length, 38, "RPC function count changed");
+  assert.equal(starts.length, 43, "RPC function count changed");
   for (const start of starts) {
     const end = rpc.indexOf("as $function$", start.index);
     assert.notEqual(end, -1, `function body marker missing for ${start[1]}`);
@@ -95,6 +97,32 @@ test("all 38 RPC functions are SECURITY DEFINER with an empty search_path", () =
     assert.match(header, /security\s+definer/, `${start[1]} is not SECURITY DEFINER`);
     assert.match(header, /set\s+search_path\s*=\s*''/, `${start[1]} lacks empty search_path`);
   }
+});
+
+
+test("device registry is VDC-scoped, RLS-protected and has no direct authenticated writes", () => {
+  const sql = compact(schema);
+  for (const table of ["research_device_registrations", "research_device_enrolment_challenges", "research_device_events"]) {
+    assert.match(sql, new RegExp("alter table public\\\\." + table + "\\\\s+enable row level security"));
+    assert.doesNotMatch(sql, new RegExp("grant (?!select)[^;]* on public\\\\." + table + "\\\\b"));
+  }
+  assert.match(sql, /proof_algorithm text not null check \\(proof_algorithm='ecdsa-p256-sha256'\\)/);
+  assert.match(sql, /key_algorithm text not null check \\(key_algorithm='ecdh-p256'\\)/);
+  assert.match(sql, /attempt_count integer not null default 0 check \\(attempt_count between 0 and 5\\)/);
+  assert.match(sql, /research_device_events_append_only/);
+  assert.match(sql, /manage_research_devices/);
+});
+
+test("device proof completion and failed-proof RPCs are service-role-only", () => {
+  const sql = compact(rpc);
+  for (const name of ["research_complete_device_proof", "research_fail_device_proof"]) {
+    assert.match(sql, new RegExp("if coalesce\\(auth\\.role\\(\\),''\\)<>'service_role'"));
+    assert.match(sql, new RegExp("grant execute on function public\\\\." + name + "\\\\([^;]+ to service_role"));
+    assert.doesNotMatch(sql, new RegExp("grant execute on function public\\\\." + name + "\\\\([^;]+ to authenticated"));
+  }
+  assert.match(sql, /research_approve_device_enrolment/);
+  assert.match(sql, /self_approval_not_allowed/);
+  assert.match(sql, /research_revoke_device_registration/);
 });
 
 test("every RPC is revoked from PUBLIC and anon", () => {
