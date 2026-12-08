@@ -121,3 +121,10 @@ Remaining tests:
 - Confirm the VDC's final governance policy for whether one person may hold more than one of these capabilities.
 
 The static review found no basis to declare the workflow separation complete; these controls require adversarial runtime tests.
+
+
+## Follow-up remediation — aggregate snapshot write boundary
+
+The initial review identified that `research_create_aggregate_snapshot` and `research_update_aggregate_snapshot` accepted caller-supplied aggregate JSON and were executable by authenticated clients. The working branch now revokes EXECUTE on both helpers from `PUBLIC`, `anon` and `authenticated`. The authorised `research_calculate_aggregate_snapshot` SECURITY DEFINER function remains the client-facing creation path and invokes the insertion helper internally after calculating from verified, current-revision, eligible, aggregate-safe responses. The update helper is no longer client-callable; managers must create a fresh calculated snapshot rather than edit cells.
+
+A local Auth/RLS integration assertion now attempts forged client creation and update and checks denial/no side effect. The publication-policy test uses a synthetic database-owner-seeded snapshot only to isolate the independent disclosure/approval/publication workflow. This source-level remediation still requires the latest CI run to pass before the finding is marked tested.
