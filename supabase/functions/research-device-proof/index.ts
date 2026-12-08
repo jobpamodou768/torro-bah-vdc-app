@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { verifyP256ChallengeProof } from "../_shared/device-proof-crypto.mjs";
+import { fingerprintP256PublicKey, verifyP256ChallengeProof } from "../_shared/device-proof-crypto.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -66,7 +66,7 @@ Deno.serve(async (request: Request) => {
 
   const { data: device, error: deviceError } = await serviceClient
     .from("research_device_registrations")
-    .select("id,vdc_id,user_id,public_key_fingerprint,proof_signing_public_key_jwk,proof_signing_fingerprint,status")
+    .select("id,vdc_id,user_id,public_key_jwk,public_key_fingerprint,proof_signing_public_key_jwk,proof_signing_fingerprint,status")
     .eq("id", deviceId)
     .eq("vdc_id", challenge.vdc_id)
     .maybeSingle();
@@ -85,6 +85,14 @@ Deno.serve(async (request: Request) => {
 
   let valid = false;
   try {
+    const [encryptionKeyFingerprint, signingKeyFingerprint] = await Promise.all([
+      fingerprintP256PublicKey(device.public_key_jwk),
+      fingerprintP256PublicKey(device.proof_signing_public_key_jwk)
+    ]);
+    if (encryptionKeyFingerprint !== device.public_key_fingerprint
+      || signingKeyFingerprint !== device.proof_signing_fingerprint) {
+      return response(403, { error: "DEVICE_PUBLIC_KEY_FINGERPRINT_MISMATCH" });
+    }
     valid = await verifyP256ChallengeProof(
       device.proof_signing_public_key_jwk,
       challenge.challenge_value,
