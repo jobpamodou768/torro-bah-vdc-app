@@ -439,7 +439,7 @@ declare
  v_key public.research_study_key_versions%rowtype;
  v_request public.research_study_key_recovery_requests%rowtype;
 begin
- if v_actor is null then
+ if v_actor is null or not public.has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='STUDY_KEY_RECOVERY_ACCESS_NOT_AUTHORISED';
  end if;
  select r.* into v_request from public.research_study_key_recovery_requests r
