@@ -437,6 +437,18 @@ test("study key envelopes are staged, activated and retrieved only by the approv
   assert.equal(retry.status, 200);
   assert.equal(await retry.json(), storedId);
 
+  const viewerEnvelope = await rest("rpc/research_store_study_key_envelope", {
+    token: userA.token, method: "POST",
+    body: {
+      ...envelopePayload,
+      p_device_registration_id: "19191919-1919-4191-8191-191919191913",
+      p_recipient_key_fingerprint: "c".repeat(64),
+      p_hkdf_salt: "C".repeat(43),
+      p_wrapped_study_key: "D".repeat(54)
+    }
+  });
+  assert.equal(viewerEnvelope.status, 200);
+
   const activated = await rest("rpc/research_activate_study_key_version", {
     token: userA.token, method: "POST",
     body: { p_vdc_id: vdcA, p_study_id: studyId, p_key_version: 1, p_reason: "Synthetic activation test" }
@@ -884,7 +896,7 @@ test("enumerator stores protected answers as ciphertext without sensitive-data c
     p_client_batch_id: "f5f5f5f5-f5f5-45f5-85f5-f5f5f5f5f505",
     p_question_id: "d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3",
     p_ciphertext_base64: "QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
-    p_key_version: "synthetic-device-key-v1",
+    p_key_version: "1",
     p_device_registration_id: "19191919-1919-4191-8191-191919191911",
     p_sensitive_consent_confirmed: false,
     p_consent_purpose: null,
@@ -930,7 +942,7 @@ test("sensitive encrypted answers require separate purpose-specific consent", as
       p_client_batch_id: "f6f6f6f6-f6f6-46f6-86f6-f6f6f6f6f606",
       p_question_id: "d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4",
       p_ciphertext_base64: "QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
-      p_key_version: "synthetic-device-key-v1",
+      p_key_version: "1",
       p_device_registration_id: "19191919-1919-4191-8191-191919191911",
       p_sensitive_consent_confirmed: false,
       p_consent_purpose: null,
@@ -980,7 +992,7 @@ test("VDC B actor cannot mutate VDC A interview data by substituting a foreign i
       p_client_batch_id: "f8f8f8f8-f8f8-48f8-88f8-f8f8f8f8f808",
       p_question_id: "d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3",
       p_ciphertext_base64: "Q0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND",
-      p_key_version: "synthetic-foreign-tenant-key-v1",
+      p_key_version: "1",
       p_device_registration_id: "19191919-1919-4191-8191-191919191912",
       p_sensitive_consent_confirmed: false,
       p_consent_purpose: null,
