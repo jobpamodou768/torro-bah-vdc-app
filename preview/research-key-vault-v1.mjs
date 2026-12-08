@@ -24,6 +24,18 @@ function validatePair(pair) {
     throw new Error("PUBLIC_DEVICE_KEY_REQUIRED");
   }
 }
+
+function validateProofPair(pair) {
+  const key = pair?.privateKey;
+  const jwk = pair?.publicKeyJwk;
+  if (!key || key.type !== "private" || key.extractable !== false ||
+      key.algorithm?.name !== "ECDSA" || key.algorithm?.namedCurve !== "P-256" ||
+      !key.usages.includes("sign")) throw new Error("NON_EXTRACTABLE_ECDSA_PROOF_KEY_REQUIRED");
+  if (!jwk || jwk.kty !== "EC" || jwk.crv !== "P-256" ||
+      typeof jwk.x !== "string" || typeof jwk.y !== "string" || "d" in jwk) {
+    throw new Error("PUBLIC_DEVICE_PROOF_KEY_REQUIRED");
+  }
+}
 function openVault() {
   assertEnvironment();
   return new Promise((resolve, reject) => {
@@ -59,14 +71,18 @@ function metadata(record) {
     deviceId: record.deviceId,
     algorithm: record.algorithm,
     publicKeyJwk: record.publicKeyJwk,
+    proofAlgorithm: record.proofAlgorithm ?? null,
+    proofPublicKeyJwk: record.proofPublicKeyJwk ?? null,
+    hasProofSigningKey: Boolean(record.proofPrivateKey),
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
     localState: "not-enrolled"
   };
 }
-export async function storeDevicePrivateKey({ deviceId, keyPair }) {
+export async function storeDevicePrivateKey({ deviceId, keyPair, proofKeyPair }) {
   validateDeviceId(deviceId);
   validatePair(keyPair);
+  if (proofKeyPair) validateProofPair(proofKeyPair);
   const db = await openVault();
   try {
     const tx = db.transaction(STORE_NAME, "readwrite");
@@ -83,6 +99,13 @@ export async function storeDevicePrivateKey({ deviceId, keyPair }) {
         x: keyPair.publicKeyJwk.x, y: keyPair.publicKeyJwk.y,
         ext: true, key_ops: []
       },
+      proofPrivateKey: proofKeyPair?.privateKey ?? existing?.proofPrivateKey ?? null,
+      proofPublicKeyJwk: proofKeyPair ? {
+        kty: "EC", crv: "P-256",
+        x: proofKeyPair.publicKeyJwk.x, y: proofKeyPair.publicKeyJwk.y,
+        ext: true, key_ops: ["verify"]
+      } : existing?.proofPublicKeyJwk ?? null,
+      proofAlgorithm: proofKeyPair ? "ECDSA-P256-SHA256" : existing?.proofAlgorithm ?? null,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now
     };
@@ -117,6 +140,35 @@ export async function loadDevicePrivateKey(deviceId) {
     db.close();
   }
 }
+export async function loadDeviceKeyBundle(deviceId) {
+  validateDeviceId(deviceId);
+  const db = await openVault();
+  try {
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const done = transactionDone(tx);
+    const record = await requestValue(tx.objectStore(STORE_NAME).get(deviceId));
+    await done;
+    if (!record) return null;
+    validatePair({ privateKey: record.privateKey, publicKeyJwk: record.publicKeyJwk });
+    if (record.proofPrivateKey || record.proofPublicKeyJwk) {
+      validateProofPair({ privateKey: record.proofPrivateKey, publicKeyJwk: record.proofPublicKeyJwk });
+    }
+    return {
+      deviceId: record.deviceId,
+      algorithm: record.algorithm,
+      privateKey: record.privateKey,
+      publicKeyJwk: record.publicKeyJwk,
+      proofAlgorithm: record.proofAlgorithm ?? null,
+      proofPrivateKey: record.proofPrivateKey ?? null,
+      proofPublicKeyJwk: record.proofPublicKeyJwk ?? null,
+      createdAt: record.createdAt,
+      updatedAt: record.updatedAt
+    };
+  } finally {
+    db.close();
+  }
+}
+
 export async function listDeviceKeyMetadata() {
   const db = await openVault();
   try {
@@ -146,6 +198,7 @@ export const researchDeviceVaultInfo = Object.freeze({
   database: DB_NAME,
   version: DB_VERSION,
   storesPrivateCryptoKeyObjects: true,
+  storesProofSigningKeyObjects: true,
   exportsPrivateKeyBytes: false,
   storesRespondentData: false
 });
