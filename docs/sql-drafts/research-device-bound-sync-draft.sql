@@ -70,6 +70,19 @@ alter table public.research_response_batches
 alter table public.research_response_batches
  add constraint research_response_batches_payload_sha256_check
  check (payload_sha256 is null or octet_length(payload_sha256)=32);
+alter table public.research_response_batches
+ add constraint research_response_batches_device_registration_fk
+ foreign key (device_registration_id,vdc_id)
+ references public.research_device_registrations(id,vdc_id) on delete restrict;
+alter table public.research_response_batches
+ add constraint research_response_batches_device_protocol_check
+ check (
+  (device_registration_id is null and protocol_version is null and payload_sha256 is null)
+  or
+  (device_registration_id is not null
+   and protocol_version='research-device-sync-v1'
+   and payload_sha256 is not null)
+ );
 
 create or replace function public.research_sync_actor_is_authorised(
  p_actor_user_id uuid, p_vdc_id uuid
