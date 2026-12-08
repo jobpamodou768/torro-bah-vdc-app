@@ -214,3 +214,14 @@ The transaction-delegation helper is called by the SECURITY DEFINER transaction-
 - Keep public card verification as a deliberate, separately reviewed disclosure endpoint only if the VDC accepts the returned member fields and rate-limit/abuse controls are demonstrated.
 
 No grants or revocations were applied to either hosted Supabase project. The updated SQL remains at `docs/sql-drafts/preview-security-definer-execute-allowlist.draft.sql` and is not executable release material.
+
+
+### 4.5 Generic project — separate account-approval and card-verification review (2026-12-08)
+
+A separate read-only inspection of `jobpamodou768's Project` (`epijlomphuouyrucwcqg`) confirmed its own advisor shape: one anonymous-executable SECURITY DEFINER function (`verify_vdc_membership_card(text)`) and 17 authenticated-executable SECURITY DEFINER functions. This project must not inherit Preview ACL assumptions.
+
+The Generic `approve_user_account(uuid)` function is authenticated-only and does require a signed-in actor, prevents self-approval, checks `approve_accounts`, enforces that the approver and target are in the same VDC, and requires the target account to be pending with an approved membership. However, its approver lookup checks that the account is active but does not also require the approver's membership status to be approved. Its `has_permission(text)` helper checks active account and active role assignment but does not include an approved-member status predicate or a VDC argument. A read-only inspection of `has_active_vdc_role(text)` also found a hard-coded VDC UUID.
+
+**Assessment:** These are concrete differences from the active Preview implementation, whose account-approval function explicitly requires the approver's membership to be approved and uses a VDC-scoped permission check. Before the Generic project is considered a reusable multi-VDC baseline, test stale/inactive membership with retained active role assignments, then redesign account approval around explicit VDC-scoped permission and approved-member status. Remove hard-coded VDC identifiers from reusable permission helpers. No changes were made.
+
+The Generic card-verification function is a separate model: it accepts a 32–256 character token, hashes the supplied token with SHA-256, and compares the hash to the stored `token_hash`. It returns verification status, VDC name, member name, membership number, membership status, card serial and issue timestamp. This differs from Preview's UUID-token model and should remain a separate privacy/ACL review.
