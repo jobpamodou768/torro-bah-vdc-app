@@ -31,8 +31,10 @@
   async function initializeResearchModule() {
     const tab = document.getElementById("researchTab");
     const panel = document.getElementById("research");
+    const group = tab?.closest(".nav-group");
     if (!tab || !panel || !window.supabaseClient || !currentUser?.id || !currentVdcId) {
       if (tab) tab.hidden = true;
+      if (group) group.hidden = true;
       return;
     }
 
@@ -52,6 +54,7 @@
     const canView = Array.from(roles).some(role => visibleRoles.has(role))
       || Array.from(granted).some(permission => visiblePermissions.has(permission));
     tab.hidden = !canView;
+    if (group) group.hidden = !canView;
     if (!canView) return;
 
     if (panel.dataset.researchInitialized !== "true") {
@@ -85,7 +88,7 @@
         "warning"
       );
       const count = document.getElementById("researchStudyAvailability");
-      if (count) count.textContent = Array.isArray(data) ? String(data.length) : "Available";
+      if (count) count.textContent = "Available";
     } catch {
       status(
         "Research services could not be verified. No collection controls are enabled.",
