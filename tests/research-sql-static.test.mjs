@@ -11,6 +11,9 @@ const devicePolicyGuardPath = new URL("../docs/sql-drafts/research-session-devic
 const calculatorPath = new URL("../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql", import.meta.url);
 const studyManagementPath = new URL("../docs/sql-drafts/research-study-management-rpc-draft.sql", import.meta.url);
 const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-review-rpc-draft.sql", import.meta.url);
+const externalLifecyclePath = new URL("../docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql", import.meta.url);
+const externalComparisonPath = new URL("../docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql", import.meta.url);
+const compatibilityPatchPath = new URL("../docs/sql-drafts/research-aggregate-calculator-disclosure-compatibility-patch.sql", import.meta.url);
 const publicationGatePath = new URL("../docs/sql-drafts/research-disclosure-publication-gate.sql", import.meta.url);
 const publicationGate = await readFile(publicationGatePath, "utf8");
 const schema = await readFile(schemaPath, "utf8");
@@ -22,6 +25,9 @@ const devicePolicyGuard = await readFile(devicePolicyGuardPath, "utf8");
 const calculator = await readFile(calculatorPath, "utf8");
 const studyManagement = await readFile(studyManagementPath, "utf8");
 const statisticsReview = await readFile(statisticsReviewPath, "utf8");
+const externalLifecycle = await readFile(externalLifecyclePath, "utf8");
+const externalComparison = await readFile(externalComparisonPath, "utf8");
+const compatibilityPatch = await readFile(compatibilityPatchPath, "utf8");
 const compact = (sql) => sql.replace(/--[^\n]*/g, " ").replace(/\s+/g, " ").toLowerCase();
 
 const expectedTables = [
@@ -174,9 +180,8 @@ test("device proof verifier requires an active Supabase Auth session", () => {
 test("all protected Research access paths require a live session and approved device binding", () => {
   const patch = compact(deviceBindingPatch);
   const protectedRpcFiles = [
-    rpc, studyManagement, statisticsReview, calculator,
-    // The external-statistics RPCs and compatibility patch are checked separately
-    // by CI SQL execution and the repository-level audit.
+    studyManagement, statisticsReview, calculator,
+    externalLifecycle, externalComparison, compatibilityPatch, eligibility
   ].map(compact).join(" ");
   assert.match(patch, /alter table public\.research_device_enrolment_challenges alter column session_id set not null/);
   assert.match(patch, /create table public\.research_device_session_bindings/);
@@ -200,7 +205,9 @@ test("all protected Research access paths require a live session and approved de
     "only initial enrolment may use the unbound bootstrap permission check");
   assert.ok((rpc.match(/public\.research_has_vdc_permission\(/g) || []).length >= 40,
     "protected Research RPCs must use the session/device-aware permission wrapper");
-  for (const source of [studyManagement, statisticsReview, calculator]) {
+  assert.doesNotMatch(protectedRpcFiles, /public\.has_vdc_permission\(/,
+    "all secondary Research RPC drafts must use the device-aware permission wrapper");
+  for (const source of [studyManagement, statisticsReview, calculator, externalLifecycle, externalComparison, compatibilityPatch, eligibility]) {
     assert.doesNotMatch(source, /public\.has_vdc_permission\(/,
       "Research workflow RPCs must not bypass the device-aware permission wrapper");
   }
