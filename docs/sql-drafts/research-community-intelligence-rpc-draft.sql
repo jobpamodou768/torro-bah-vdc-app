@@ -75,6 +75,9 @@ begin
   or v_device.proof_signing_fingerprint<>v_challenge.proof_signing_fingerprint then
   raise exception using errcode='42501',message='DEVICE_CHALLENGE_BINDING_MISMATCH';
  end if;
+ if v_challenge.session_id is null or not exists (select 1 from auth.sessions s where s.id=v_challenge.session_id and s.user_id=v_challenge.user_id) then
+  raise exception using errcode='28000',message='DEVICE_ENROLMENT_AUTH_SESSION_EXPIRED';
+ end if;
  if v_challenge.consumed_at is not null or v_challenge.verification_result is not null then
   raise exception using errcode='55000',message='DEVICE_CHALLENGE_ALREADY_CONSUMED';
  end if;
@@ -85,6 +88,8 @@ begin
  if v_device.status<>'pending_proof' then raise exception using errcode='55000',message='DEVICE_NOT_PENDING_PROOF'; end if;
  update public.research_device_enrolment_challenges set consumed_at=now(),verification_result='verified' where id=v_challenge.id;
  update public.research_device_registrations set status='pending_approval',proof_verified_at=now(),updated_at=now() where id=v_device.id;
+ insert into public.research_device_session_bindings(vdc_id,user_id,device_registration_id,session_id)
+ values(v_device.vdc_id,v_device.user_id,v_device.id,v_challenge.session_id);
  insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,reason_code,outcome)
  values(v_device.vdc_id,v_device.id,null,'proof_verified','ecdsa_p256_signature_validated','success');
 end;
@@ -129,7 +134,8 @@ declare
  v_expiry timestamptz := now()+interval '5 minutes';
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('collect_research',p_vdc_id) then
+ if public.research_current_auth_session_id() is null
+  or not public.has_vdc_permission('collect_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_DEVICE_ENROLMENT_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_device_label,'')),'') is null or length(p_device_label)>80
@@ -156,8 +162,8 @@ begin
   p_public_key_fingerprint,'ECDSA-P256-SHA256',p_proof_signing_public_key_jwk,
   p_proof_signing_fingerprint,p_assurance_level,'pending_proof') returning id into v_device_id;
  insert into public.research_device_enrolment_challenges(
-  device_registration_id,vdc_id,user_id,challenge_value,key_fingerprint,proof_signing_fingerprint,expires_at
- ) values (v_device_id,p_vdc_id,v_actor,v_challenge,p_public_key_fingerprint,p_proof_signing_fingerprint,v_expiry)
+  device_registration_id,vdc_id,user_id,session_id,challenge_value,key_fingerprint,proof_signing_fingerprint,expires_at
+ ) values (v_device_id,p_vdc_id,v_actor,public.research_current_auth_session_id(),v_challenge,p_public_key_fingerprint,p_proof_signing_fingerprint,v_expiry)
  returning id into v_challenge_id;
  insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,reason_code,outcome)
  values(p_vdc_id,v_device_id,v_actor,'enrolment_requested','awaiting_device_signature','success');
@@ -173,7 +179,7 @@ begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
  select d.* into v_device from public.research_device_registrations d where d.id=p_device_registration_id for update;
  if not found then raise exception using errcode='P0002',message='DEVICE_REGISTRATION_NOT_FOUND'; end if;
- if not public.has_vdc_permission('manage_research_devices',v_device.vdc_id) then raise exception using errcode='42501',message='DEVICE_APPROVAL_NOT_AUTHORISED'; end if;
+ if not public.research_has_vdc_permission('manage_research_devices',v_device.vdc_id) then raise exception using errcode='42501',message='DEVICE_APPROVAL_NOT_AUTHORISED'; end if;
  if v_device.status<>'pending_approval' or v_device.proof_verified_at is null then raise exception using errcode='55000',message='VERIFIED_DEVICE_PROOF_REQUIRED'; end if;
  if not exists (
   select 1 from public.user_accounts ua
@@ -199,7 +205,7 @@ begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
  select d.* into v_device from public.research_device_registrations d where d.id=p_device_registration_id for update;
  if not found then raise exception using errcode='P0002',message='DEVICE_REGISTRATION_NOT_FOUND'; end if;
- if not public.has_vdc_permission('manage_research_devices',v_device.vdc_id) then raise exception using errcode='42501',message='DEVICE_SUSPENSION_NOT_AUTHORISED'; end if;
+ if not public.research_has_vdc_permission('manage_research_devices',v_device.vdc_id) then raise exception using errcode='42501',message='DEVICE_SUSPENSION_NOT_AUTHORISED'; end if;
  if v_device.status<>'active' then raise exception using errcode='55000',message='ONLY_ACTIVE_DEVICE_CAN_BE_SUSPENDED'; end if;
  if nullif(btrim(coalesce(p_suspension_reason,'')),'') is null then raise exception using errcode='22023',message='DEVICE_SUSPENSION_REASON_REQUIRED'; end if;
  update public.research_device_registrations set status='suspended',suspended_by=v_actor,suspended_at=now(),updated_at=now() where id=v_device.id;
@@ -216,7 +222,7 @@ begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
  select d.* into v_device from public.research_device_registrations d where d.id=p_device_registration_id for update;
  if not found then raise exception using errcode='P0002',message='DEVICE_REGISTRATION_NOT_FOUND'; end if;
- if not public.has_vdc_permission('manage_research_devices',v_device.vdc_id) then raise exception using errcode='42501',message='DEVICE_REACTIVATION_NOT_AUTHORISED'; end if;
+ if not public.research_has_vdc_permission('manage_research_devices',v_device.vdc_id) then raise exception using errcode='42501',message='DEVICE_REACTIVATION_NOT_AUTHORISED'; end if;
  if v_device.status<>'suspended' then raise exception using errcode='55000',message='ONLY_SUSPENDED_DEVICE_CAN_BE_REACTIVATED'; end if;
  if nullif(btrim(coalesce(p_reactivation_reason,'')),'') is null then raise exception using errcode='22023',message='DEVICE_REACTIVATION_REASON_REQUIRED'; end if;
  if not exists (select 1 from public.user_accounts ua join public.members m on m.id=ua.member_id
@@ -242,7 +248,7 @@ begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
  select d.* into v_device from public.research_device_registrations d where d.id=p_device_registration_id for update;
  if not found then raise exception using errcode='P0002',message='DEVICE_REGISTRATION_NOT_FOUND'; end if;
- if not public.has_vdc_permission('manage_research_devices',v_device.vdc_id) then raise exception using errcode='42501',message='DEVICE_REVOCATION_NOT_AUTHORISED'; end if;
+ if not public.research_has_vdc_permission('manage_research_devices',v_device.vdc_id) then raise exception using errcode='42501',message='DEVICE_REVOCATION_NOT_AUTHORISED'; end if;
  if v_device.status='revoked' then raise exception using errcode='55000',message='DEVICE_ALREADY_REVOKED'; end if;
  if nullif(btrim(coalesce(p_revocation_reason,'')),'') is null then raise exception using errcode='22023',message='DEVICE_REVOCATION_REASON_REQUIRED'; end if;
  update public.research_device_registrations set status='revoked',revoked_by=v_actor,revoked_at=now(),revocation_reason=btrim(p_revocation_reason),updated_at=now() where id=v_device.id;
@@ -278,7 +284,7 @@ begin
  if v_actor is null then
   raise exception using errcode='28000', message='AUTH_REQUIRED';
  end if;
- if not public.has_vdc_permission('collect_research',p_vdc_id) then
+ if not public.research_has_vdc_permission('collect_research',p_vdc_id) then
   raise exception using errcode='42501', message='RESEARCH_COLLECTION_NOT_AUTHORISED';
  end if;
  if p_client_submission_id is null then
@@ -381,7 +387,7 @@ declare
  v_existing public.research_respondents_private%rowtype;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('collect_research',p_vdc_id) then
+ if not public.research_has_vdc_permission('collect_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_COLLECTION_NOT_AUTHORISED';
  end if;
  if p_client_identity_id is null or p_respondent_type is null
@@ -489,7 +495,7 @@ begin
  where rp.respondent_key=p_respondent_key and rp.vdc_id=p_vdc_id
  for share;
  if not found then raise exception using errcode='P0002',message='RESPONDENT_NOT_FOUND'; end if;
- if not public.has_vdc_permission('view_restricted_research',v_respondent.vdc_id) then
+ if not public.research_has_vdc_permission('view_restricted_research',v_respondent.vdc_id) then
   raise exception using errcode='42501',message='RESTRICTED_RESEARCH_ACCESS_DENIED';
  end if;
  if v_respondent.consent_recorded is not true or v_respondent.identity_ciphertext is null then
@@ -535,7 +541,7 @@ begin
   return 'already_withdrawn_or_unavailable';
  end if;
  if v_respondent.created_by<>v_actor
-   and not public.has_vdc_permission('manage_research',v_respondent.vdc_id) then
+   and not public.research_has_vdc_permission('manage_research',v_respondent.vdc_id) then
   raise exception using errcode='42501',message='CONSENT_WITHDRAWAL_NOT_AUTHORISED';
  end if;
 
@@ -618,7 +624,7 @@ begin
  where rp.vdc_id=p_vdc_id and rp.respondent_key=p_respondent_key
  for update;
  if not found then raise exception using errcode='P0002',message='RESPONDENT_NOT_FOUND'; end if;
- if not public.has_vdc_permission('manage_research',v_respondent.vdc_id) then
+ if not public.research_has_vdc_permission('manage_research',v_respondent.vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
  if v_respondent.consent_recorded is not true or v_respondent.identity_ciphertext is null
@@ -663,7 +669,7 @@ begin
  where rp.vdc_id=p_vdc_id and rp.respondent_key=p_respondent_key
  for update;
  if not found then raise exception using errcode='P0002',message='RESPONDENT_NOT_FOUND'; end if;
- if not public.has_vdc_permission('manage_research',v_respondent.vdc_id) then
+ if not public.research_has_vdc_permission('manage_research',v_respondent.vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
  if v_respondent.retention_review_at is null
@@ -915,7 +921,7 @@ begin
   raise exception using errcode='P0002', message='INTERVIEW_NOT_FOUND';
  end if;
  if v_interview.enumerator_user_id <> v_actor
-   or not public.has_vdc_permission('collect_research',v_interview.vdc_id) then
+   or not public.research_has_vdc_permission('collect_research',v_interview.vdc_id) then
   raise exception using errcode='42501', message='INTERVIEW_NOT_ASSIGNED_TO_ACTOR';
  end if;
  select b.* into v_existing_batch
@@ -1056,7 +1062,7 @@ begin
  where qv.id=p_version_id
  for update;
  if not found then raise exception using errcode='P0002',message='QUESTIONNAIRE_VERSION_NOT_FOUND'; end if;
- if not public.has_vdc_permission('manage_research',v_vdc_id) then
+ if not public.research_has_vdc_permission('manage_research',v_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
  if v_status not in ('draft','field_test') then
@@ -1212,8 +1218,8 @@ begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
  select i.* into v_interview from public.research_interviews i where i.id=p_interview_id;
  if not found then raise exception using errcode='P0002',message='INTERVIEW_NOT_FOUND'; end if;
- if not ((v_interview.enumerator_user_id=v_actor and public.has_vdc_permission('collect_research',v_interview.vdc_id))
-   or public.has_vdc_permission('review_research',v_interview.vdc_id)) then
+ if not ((v_interview.enumerator_user_id=v_actor and public.research_has_vdc_permission('collect_research',v_interview.vdc_id))
+   or public.research_has_vdc_permission('review_research',v_interview.vdc_id)) then
   raise exception using errcode='42501',message='QUESTION_ROUTE_NOT_AUTHORISED';
  end if;
  if v_interview.enumerator_user_id=v_actor and not exists (
@@ -1263,7 +1269,7 @@ begin
  from public.research_questionnaire_versions qv
  where qv.id=p_version_id;
  if not found then raise exception using errcode='P0002',message='QUESTIONNAIRE_VERSION_NOT_FOUND'; end if;
- if not public.has_vdc_permission('manage_research',v_vdc_id) then
+ if not public.research_has_vdc_permission('manage_research',v_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
 
@@ -1433,7 +1439,7 @@ begin
   raise exception using errcode='P0002', message='INTERVIEW_NOT_FOUND';
  end if;
  if v_interview.enumerator_user_id <> v_actor
-   or not public.has_vdc_permission('collect_research',v_interview.vdc_id) then
+   or not public.research_has_vdc_permission('collect_research',v_interview.vdc_id) then
   raise exception using errcode='42501', message='INTERVIEW_NOT_ASSIGNED_TO_ACTOR';
  end if;
  if v_interview.status not in ('draft','returned') then
@@ -1515,7 +1521,7 @@ begin
  select i.* into v_interview from public.research_interviews i
  where i.id=p_interview_id for update;
  if not found then raise exception using errcode='P0002',message='INTERVIEW_NOT_FOUND'; end if;
- if not public.has_vdc_permission('review_research',v_interview.vdc_id) then
+ if not public.research_has_vdc_permission('review_research',v_interview.vdc_id) then
   raise exception using errcode='42501',message='REVIEW_NOT_AUTHORISED';
  end if;
  if v_interview.enumerator_user_id=v_actor then
@@ -1552,7 +1558,7 @@ begin
  select i.* into v_interview from public.research_interviews i
  where i.id=p_interview_id for update;
  if not found then raise exception using errcode='P0002',message='INTERVIEW_NOT_FOUND'; end if;
- if not public.has_vdc_permission('review_research',v_interview.vdc_id) then
+ if not public.research_has_vdc_permission('review_research',v_interview.vdc_id) then
   raise exception using errcode='42501',message='REVIEW_NOT_AUTHORISED';
  end if;
  if v_interview.enumerator_user_id=v_actor then
@@ -1584,7 +1590,7 @@ begin
  select i.* into v_interview from public.research_interviews i
  where i.id=p_interview_id for update;
  if not found then raise exception using errcode='P0002',message='INTERVIEW_NOT_FOUND'; end if;
- if not public.has_vdc_permission('verify_research',v_interview.vdc_id) then
+ if not public.research_has_vdc_permission('verify_research',v_interview.vdc_id) then
   raise exception using errcode='42501',message='VERIFICATION_NOT_AUTHORISED';
  end if;
  if v_interview.enumerator_user_id=v_actor then
@@ -1625,7 +1631,7 @@ declare
  v_id uuid;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('manage_research',p_vdc_id) then
+ if not public.research_has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_title,'')),'') is null
@@ -1666,7 +1672,7 @@ begin
  where f.id=p_finding_id for update;
  if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
  if v_finding.prepared_by<>v_actor
-   or not public.has_vdc_permission('manage_research',v_finding.vdc_id) then
+   or not public.research_has_vdc_permission('manage_research',v_finding.vdc_id) then
   raise exception using errcode='42501',message='FINDING_EDIT_NOT_AUTHORISED';
  end if;
  if v_finding.status not in ('draft','returned') then
@@ -1701,7 +1707,7 @@ begin
  where f.id=p_finding_id for update;
  if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
  if v_finding.prepared_by<>v_actor
-   or not public.has_vdc_permission('manage_research',v_finding.vdc_id) then
+   or not public.research_has_vdc_permission('manage_research',v_finding.vdc_id) then
   raise exception using errcode='42501',message='FINDING_SUBMISSION_NOT_AUTHORISED';
  end if;
  if v_finding.status not in ('draft','returned') then
@@ -1729,7 +1735,7 @@ begin
  select f.* into v_finding from public.research_findings f
  where f.id=p_finding_id for update;
  if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
- if not public.has_vdc_permission('review_research',v_finding.vdc_id) then
+ if not public.research_has_vdc_permission('review_research',v_finding.vdc_id) then
   raise exception using errcode='42501',message='FINDING_REVIEW_NOT_AUTHORISED';
  end if;
  if v_finding.prepared_by=v_actor then
@@ -1763,7 +1769,7 @@ begin
  select f.* into v_finding from public.research_findings f
  where f.id=p_finding_id for update;
  if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
- if not public.has_vdc_permission('review_research',v_finding.vdc_id)
+ if not public.research_has_vdc_permission('review_research',v_finding.vdc_id)
    or v_finding.prepared_by=v_actor then
   raise exception using errcode='42501',message='FINDING_REVIEW_NOT_AUTHORISED';
  end if;
@@ -1792,7 +1798,7 @@ begin
  select f.* into v_finding from public.research_findings f
  where f.id=p_finding_id for update;
  if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
- if not public.has_vdc_permission('verify_research',v_finding.vdc_id) then
+ if not public.research_has_vdc_permission('verify_research',v_finding.vdc_id) then
   raise exception using errcode='42501',message='FINDING_VERIFICATION_NOT_AUTHORISED';
  end if;
  if v_finding.prepared_by=v_actor then
@@ -1828,7 +1834,7 @@ begin
  select f.* into v_finding from public.research_findings f
  where f.id=p_finding_id for update;
  if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
- if not public.has_vdc_permission('approve_research_findings',v_finding.vdc_id) then
+ if not public.research_has_vdc_permission('approve_research_findings',v_finding.vdc_id) then
   raise exception using errcode='42501',message='FINDING_APPROVAL_NOT_AUTHORISED';
  end if;
  if v_finding.status<>'verified' or v_finding.prepared_by=v_actor then
@@ -1862,7 +1868,7 @@ begin
  select f.* into v_finding from public.research_findings f
  where f.id=p_finding_id for update;
  if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
- if not public.has_vdc_permission('verify_research',v_finding.vdc_id)
+ if not public.research_has_vdc_permission('verify_research',v_finding.vdc_id)
    or v_finding.status<>'approved'
    or v_actor in (v_finding.prepared_by,v_finding.approved_by) then
   raise exception using errcode='42501',message='FINDING_DISCLOSURE_REVIEW_NOT_AUTHORISED';
@@ -1895,7 +1901,7 @@ begin
  select f.* into v_finding from public.research_findings f
  where f.id=p_finding_id for update;
  if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
- if not public.has_vdc_permission('publish_research_statistics',v_finding.vdc_id) then
+ if not public.research_has_vdc_permission('publish_research_statistics',v_finding.vdc_id) then
   raise exception using errcode='42501',message='FINDING_PUBLICATION_NOT_AUTHORISED';
  end if;
  if v_finding.status<>'approved' or not v_finding.disclosure_reviewed
@@ -1933,7 +1939,7 @@ begin
  select f.* into v_finding from public.research_findings f
  where f.id=p_finding_id for update;
  if not found then raise exception using errcode='P0002',message='FINDING_NOT_FOUND'; end if;
- if not public.has_vdc_permission('approve_research_findings',v_finding.vdc_id)
+ if not public.research_has_vdc_permission('approve_research_findings',v_finding.vdc_id)
    or v_finding.status<>'verified'
    or v_actor=v_finding.prepared_by then
   raise exception using errcode='42501',message='FINDING_REJECTION_NOT_AUTHORISED';
@@ -1967,11 +1973,11 @@ begin
  where s.id=p_snapshot_id;
  if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
  if not (
-  public.has_vdc_permission('manage_research',v_snapshot.vdc_id)
-  or public.has_vdc_permission('verify_research',v_snapshot.vdc_id)
-  or public.has_vdc_permission('approve_research_findings',v_snapshot.vdc_id)
-  or public.has_vdc_permission('publish_research_statistics',v_snapshot.vdc_id)
-  or public.has_vdc_permission('audit_research_history',v_snapshot.vdc_id)
+  public.research_has_vdc_permission('manage_research',v_snapshot.vdc_id)
+  or public.research_has_vdc_permission('verify_research',v_snapshot.vdc_id)
+  or public.research_has_vdc_permission('approve_research_findings',v_snapshot.vdc_id)
+  or public.research_has_vdc_permission('publish_research_statistics',v_snapshot.vdc_id)
+  or public.research_has_vdc_permission('audit_research_history',v_snapshot.vdc_id)
  ) then
   raise exception using errcode='42501',message='AGGREGATE_VALIDATION_NOT_AUTHORISED';
  end if;
@@ -2051,7 +2057,7 @@ declare
  v_id uuid;
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
- if not public.has_vdc_permission('manage_research',p_vdc_id) then
+ if not public.research_has_vdc_permission('manage_research',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_MANAGEMENT_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_snapshot_code,'')),'') is null
@@ -2102,7 +2108,7 @@ begin
  where s.id=p_snapshot_id for update;
  if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
  if v_snapshot.created_by<>v_actor
-   or not public.has_vdc_permission('manage_research',v_snapshot.vdc_id) then
+   or not public.research_has_vdc_permission('manage_research',v_snapshot.vdc_id) then
   raise exception using errcode='42501',message='AGGREGATE_EDIT_NOT_AUTHORISED';
  end if;
  if v_snapshot.status not in ('draft','returned') then
@@ -2138,7 +2144,7 @@ begin
  select s.* into v_snapshot from public.research_aggregate_snapshots s
  where s.id=p_snapshot_id for update;
  if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
- if not public.has_vdc_permission('verify_research',v_snapshot.vdc_id)
+ if not public.research_has_vdc_permission('verify_research',v_snapshot.vdc_id)
    or v_snapshot.status not in ('draft','returned')
    or v_snapshot.disclosure_reviewed
    or v_actor=v_snapshot.created_by then
@@ -2170,7 +2176,7 @@ begin
  select s.* into v_snapshot from public.research_aggregate_snapshots s
  where s.id=p_snapshot_id for update;
  if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
- if not public.has_vdc_permission('approve_research_findings',v_snapshot.vdc_id)
+ if not public.research_has_vdc_permission('approve_research_findings',v_snapshot.vdc_id)
    or v_snapshot.status not in ('draft','returned')
    or not v_snapshot.disclosure_reviewed
    or v_actor in (v_snapshot.created_by,v_snapshot.disclosure_reviewed_by) then
@@ -2199,7 +2205,7 @@ begin
  select s.* into v_snapshot from public.research_aggregate_snapshots s
  where s.id=p_snapshot_id for update;
  if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
- if not public.has_vdc_permission('publish_research_statistics',v_snapshot.vdc_id)
+ if not public.research_has_vdc_permission('publish_research_statistics',v_snapshot.vdc_id)
    or v_snapshot.status<>'approved' or not v_snapshot.disclosure_reviewed
    or v_actor in (v_snapshot.created_by,v_snapshot.disclosure_reviewed_by,v_snapshot.approved_by) then
   raise exception using errcode='42501',message='AGGREGATE_PUBLICATION_NOT_AUTHORISED';
@@ -2233,7 +2239,7 @@ begin
  select s.* into v_snapshot from public.research_aggregate_snapshots s
  where s.id=p_snapshot_id for update;
  if not found then raise exception using errcode='P0002',message='AGGREGATE_SNAPSHOT_NOT_FOUND'; end if;
- if not public.has_vdc_permission('verify_research',v_snapshot.vdc_id)
+ if not public.research_has_vdc_permission('verify_research',v_snapshot.vdc_id)
    or v_snapshot.status not in ('draft','returned')
    or v_snapshot.created_by=v_actor then
   raise exception using errcode='42501',message='AGGREGATE_RETURN_NOT_AUTHORISED';
@@ -2293,7 +2299,7 @@ begin
  for update;
  if not found then raise exception using errcode='P0002',message='INTERVIEW_NOT_FOUND'; end if;
  if v_interview.enumerator_user_id<>v_actor
-   or not public.has_vdc_permission('collect_research',v_interview.vdc_id) then
+   or not public.research_has_vdc_permission('collect_research',v_interview.vdc_id) then
   raise exception using errcode='42501',message='INTERVIEW_NOT_ASSIGNED_TO_ACTOR';
  end if;
  if v_interview.status not in ('draft','returned') then
@@ -2426,7 +2432,7 @@ begin
   raise exception using errcode='P0002',message='INTERVIEW_NOT_FOUND';
  end if;
  if v_interview.enumerator_user_id<>v_actor
-   or not public.has_vdc_permission('collect_research',v_interview.vdc_id) then
+   or not public.research_has_vdc_permission('collect_research',v_interview.vdc_id) then
   raise exception using errcode='42501',message='INTERVIEW_NOT_ASSIGNED_TO_ACTOR';
  end if;
 
@@ -2592,7 +2598,7 @@ begin
  where sr.id=p_sensitive_response_id
  for share;
  if not found then raise exception using errcode='P0002',message='SENSITIVE_RESPONSE_NOT_FOUND'; end if;
- if not public.has_vdc_permission('view_restricted_research',v_response.vdc_id) then
+ if not public.research_has_vdc_permission('view_restricted_research',v_response.vdc_id) then
   raise exception using errcode='42501',message='RESTRICTED_RESEARCH_ACCESS_DENIED';
  end if;
  if not exists (
