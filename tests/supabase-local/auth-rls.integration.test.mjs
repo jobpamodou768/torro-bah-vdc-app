@@ -1473,3 +1473,61 @@ test("external statistics lifecycle enforces manager, reviewer and approver sepa
   );
   assert.equal(Number(eventCount), 10, "source registration/activation and both observation revisions must append their expected audit events");
 });
+
+
+test("correct VDC paired with a foreign source or observation UUID is denied without changing the foreign tenant", async () => {
+  const before = querySql(`
+    select
+      (select status from public.research_external_sources
+       where id='9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b') || '|' ||
+      (select status from public.research_external_observations
+       where id='8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b') || '|' ||
+      (select count(*)::text from public.research_external_statistics_events
+       where vdc_id='${vdcB}')
+  `);
+
+  const foreignSourceAsA = await rest("rpc/research_external_transition_source", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_source_id: "9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b",
+      p_new_status: "archived",
+      p_reason: "Synthetic foreign-row substitution test"
+    }
+  });
+  assert.equal(foreignSourceAsA.ok, false, "VDC A manager must not transition a VDC B source while claiming VDC A");
+
+  const foreignObservationAsA = await rest("rpc/research_external_begin_review", {
+    token: userI.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_observation_id: "8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8"
+    }
+  });
+  assert.equal(foreignObservationAsA.ok, false, "VDC A reviewer must not begin review of a VDC B observation while claiming VDC A");
+
+  const foreignSourceAsB = await rest("rpc/research_external_transition_source", {
+    token: userB.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcB,
+      p_source_id: "9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a",
+      p_new_status: "archived",
+      p_reason: "Synthetic reverse foreign-row substitution test"
+    }
+  });
+  assert.equal(foreignSourceAsB.ok, false, "VDC B manager must not transition a VDC A source while claiming VDC B");
+
+  const after = querySql(`
+    select
+      (select status from public.research_external_sources
+       where id='9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b') || '|' ||
+      (select status from public.research_external_observations
+       where id='8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b') || '|' ||
+      (select count(*)::text from public.research_external_statistics_events
+       where vdc_id='${vdcB}')
+  `);
+  assert.equal(after, before, "Denied foreign-row attempts must not change VDC B source/observation state or event count");
+});
