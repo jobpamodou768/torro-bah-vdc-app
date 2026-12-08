@@ -25,7 +25,7 @@ The original feature-branch CI runs for device-held crypto and device-proof veri
 
 1. **Not imported by the active application.** The crypto and vault modules are not wired into the Research UI, forms, local persistence, upload/sync or account lifecycle. The Research UI remains display-only and non-collecting.
 2. **No Android Keystore implementation.** The current vault is IndexedDB/WebCrypto only. It is not equivalent to Android Keystore and has not been verified on physical target Android devices.
-3. **Signing-key storage is missing.** The server enrolment schema and Edge Function require a separate P-256 ECDSA proof-signing public key. The current IndexedDB vault stores only the ECDH encryption private key. A separately scoped, non-extractable signing-key lifecycle and recovery/re-enrolment path are required; do not reuse an ECDH key with deriveBits-only usage for signing.
+3. **Separate signing-key prototype now exists; app integration remains missing.** Clean-main PR #34 adds a distinct non-extractable P-256 ECDSA proof-signing key to the IndexedDB vault and a client challenge-signing function. The updated synthetic test reloads that key from IndexedDB and verifies its signature. It remains prototype-only: it is not wired to device enrolment, and signing-key rotation, recovery and re-enrolment are not implemented. Do not reuse an ECDH key with deriveBits-only usage for signing.
 4. **No end-to-end device lifecycle integration.** Device registration, proof, independent approval, suspension, reactivation, terminal revocation, short-lived online authorisation and offline lease expiry are not connected to the app's login/session state or cryptographic key use.
 5. **No approved recovery and custody process.** At least two VDC key custodians, dual-control recovery, succession, device loss, key rotation/revocation, backup and outage procedures remain unapproved. Loss of every authorised device key may make protected records unrecoverable.
 6. **No physical-device/browser compatibility evidence.** IndexedDB structured cloning of non-extractable CryptoKeys must be tested on supported Android Chrome versions and actual devices. Browser-profile/XSS compromise remains a residual risk; deleting IndexedDB is not forensic secure erasure.
@@ -43,7 +43,7 @@ This is a useful fail-closed database boundary. It does not replace an approved 
 
 1. Keep Research non-collecting and the existing UI display-only.
 2. Keep the clean-main crypto/vault/device-proof prototypes in draft PR #34 until independent review.
-3. Implement a separate non-extractable ECDSA proof-signing key in the vault with explicit algorithm, scope, rotation and deletion rules.
+3. Integrate the separate non-extractable ECDSA proof-signing key from PR #34 with the device-enrolment challenge flow; define its scope, rotation, recovery and deletion rules.
 4. Integrate device creation, public-key registration, signed challenge proof, independent VDC approval, suspension, revocation and offline lease checks.
 5. Add Android Keystore implementation and physical-device verification; maintain a lower-assurance PWA profile that fails closed where required capabilities are absent.
 6. Connect ciphertext-only client encryption/decryption to the Research forms and sync RPCs. Test that plaintext is never persisted or logged and that server-side membership, assignment, consent, tenant and version checks remain authoritative.
@@ -55,4 +55,4 @@ This is a useful fail-closed database boundary. It does not replace an approved 
 
 This audit does not authorise real-data collection, production key generation, enabling Research UI persistence, creating a hosted key provider, deploying the Edge Function, applying SQL to hosted Supabase, or assigning Research permissions. The interim Torro Bah Record-Keeping App remains separate and frozen.
 
-**Conclusion:** Cryptographic primitives, an IndexedDB ECDH key vault and a server-side ECDSA proof verifier exist as development prototypes and have passed clean-main automated checks. They are not integrated into the active application, do not provide Android Keystore assurance, and do not complete the device lifecycle or recovery model. Research collection remains disabled.
+**Conclusion:** Cryptographic primitives, an IndexedDB ECDH key vault and a server-side ECDSA proof verifier exist as development prototypes and have passed clean-main automated checks, including a separate ECDSA proof-signing key round trip. They are not integrated into the active application, do not provide Android Keystore assurance, and do not complete the device lifecycle or recovery model. Research collection remains disabled.
