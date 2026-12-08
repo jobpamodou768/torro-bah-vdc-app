@@ -23,10 +23,9 @@ The first structured questionnaire catalogue contains 20 topic templates:
 17. Social Support & Inclusion
 18. Community Representation & Cohesion
 19. Community Participation & Governance
-20. Development Priorities & Projects
-21. Community Assets & Income-Generating Activities
+20. Development Priorities, Community Assets & Income-Generating Activities
 
-The code catalogue currently has 21 topic entries because asset/enterprise research is kept separate from development priorities. The target of 20 should be reconciled before the catalogue is published as a VDC instrument; do not silently remove either topic.
+The final template combines development priorities with community assets and enterprise opportunities so the catalogue contains exactly 20 topic templates without losing either area.
 
 ## Adaptive interview behaviour
 
