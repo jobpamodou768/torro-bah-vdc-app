@@ -90,13 +90,14 @@ test("Research module renders, checks access and hides management pages from enu
       };
     });
     assert.equal(readiness.tabHidden,false,JSON.stringify(readiness));
-    assert.match(await page.locator("#researchModuleStatus").innerText(),/not installed|not accessible/i);
+    assert.match(await page.locator("#researchModuleStatus").innerText(),/project management is connected/i);
     await page.evaluate(()=>{document.getElementById("loginScreen").hidden=true;document.getElementById("appShell").hidden=false;});
     await page.locator("#researchTab").evaluate(el=>{el.closest("details").open=true;});
     await page.locator("#researchTab").click();
     assert.equal(await page.locator("#research").evaluate(el=>el.classList.contains("active")),true);
     assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
-    assert.equal(await page.locator("#research form, #research input, #research textarea, #research select").count(),0);
+    assert.equal(await page.locator("#researchStudyForm").isVisible(),true);
+    assert.equal(await page.locator('[data-research-panel="fieldwork"] form, [data-research-panel="fieldwork"] input, [data-research-panel="fieldwork"] textarea, [data-research-panel="fieldwork"] select, [data-research-panel="offline"] form, [data-research-panel="offline"] input, [data-research-panel="offline"] textarea, [data-research-panel="offline"] select').count(),0);
 
     await page.evaluate(async()=>{
       await window.initializeResearchModule({
@@ -110,6 +111,7 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator('[data-research-page="offline"]').isVisible(),true);
     assert.equal(await page.locator('[data-research-page="devices"]').isHidden(),true);
     assert.equal(await page.locator('[data-research-page="reports"]').isHidden(),true);
+    assert.equal(await page.locator("#researchStudyWorkspace").isHidden(),true);
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
