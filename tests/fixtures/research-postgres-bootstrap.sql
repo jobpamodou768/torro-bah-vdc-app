@@ -19,6 +19,18 @@ as $function$
 $function$;
 grant execute on function auth.role() to anon, authenticated, service_role;
 create table if not exists public.vdcs (id uuid primary key);
+create table if not exists public.members (
+  id uuid primary key,
+  full_name text not null,
+  status text not null,
+  user_id uuid references auth.users(id),
+  vdc_id uuid references public.vdcs(id)
+);
+create table if not exists public.user_accounts (
+  id uuid primary key references auth.users(id),
+  member_id uuid references public.members(id),
+  account_status text not null
+);
 create table if not exists public.permissions (
   permission_code text primary key,
   permission_name text not null,
