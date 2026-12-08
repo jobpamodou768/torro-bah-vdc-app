@@ -456,11 +456,12 @@ revoke execute on function public.research_save_sensitive_response(uuid,uuid,tex
 commit;
 
 -- RELEASE GATES:
--- A) Add the Edge Function which verifies JWT via Auth getUser(), computes the
---    JCS bytes/digest itself, verifies P-256 ECDSA over the bound challenge, and
---    calls only these service_role RPCs. The SQL layer does not verify ECDSA.
--- B) Add/verify the direct INSERT/UPDATE grants, RLS and every alternate write
---    RPC so the two legacy routes cannot be bypassed.
+-- A) The companion Edge Function draft verifies JWT via Auth getUser(),
+--    computes JCS bytes/digest, verifies P-256 ECDSA over the bound challenge,
+--    and calls only these service_role RPCs. It still requires runtime and
+--    adversarial tests; the SQL layer does not verify ECDSA.
+-- B) Verify the direct INSERT/UPDATE grants, RLS and every alternate write
+--    RPC so no unbound response-write route can bypass the Edge gateway.
 -- C) Test on disposable Supabase/PostgreSQL: challenge expiry, nonce replay,
 --    payload mutation, signature failure, concurrent accept, device revocation,
 --    permission removal, assignment expiry/revocation, stale revision, exact
