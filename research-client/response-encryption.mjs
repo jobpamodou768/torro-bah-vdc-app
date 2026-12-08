@@ -173,7 +173,8 @@ export async function decryptResearchResponseFromRpcCiphertext(rpcCiphertextBase
 export function createResearchEncryptedResponseRpcArgs(envelope, { expectedRevision, clientBatchId }) {
   if (!envelope || typeof envelope.rpcCiphertextBase64 !== "string"
     || !Number.isInteger(expectedRevision) || expectedRevision < 0
-    || typeof clientBatchId !== "string" || !clientBatchId) {
+    || typeof clientBatchId !== "string"
+    || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(clientBatchId)) {
     throw new TypeError("INVALID_ENCRYPTED_RESPONSE_RPC_ARGUMENTS");
   }
   const sensitive = envelope.storageClassification === "sensitive_encrypted";
