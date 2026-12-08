@@ -27,7 +27,7 @@ test("P-256 device proof rejects a changed challenge", async () => {
   const signature = await webcrypto.subtle.sign(
     { name: "ECDSA", hash: "SHA-256" }, pair.privateKey, encoder.encode("original-challenge-value-0001")
   );
-  assert.equal(await verifyP256ChallengeProof(publicJwk, "different-challenge-value-0001", toBase64Url(signature)), false);
+  assert.equal(await verifyP256ChallengeProof(publicJwk, "different-synthetic-device-challenge-0001", toBase64Url(signature)), false);
 });
 
 test("P-256 device proof rejects private JWK material and malformed signatures", async () => {
@@ -37,11 +37,11 @@ test("P-256 device proof rejects private JWK material and malformed signatures",
   const publicJwk = await webcrypto.subtle.exportKey("jwk", pair.publicKey);
   const privateJwk = await webcrypto.subtle.exportKey("jwk", pair.privateKey);
   await assert.rejects(
-    verifyP256ChallengeProof(privateJwk, "synthetic-challenge-value-0001", "A".repeat(86)),
+    verifyP256ChallengeProof(privateJwk, "synthetic-device-challenge-value-0001", "A".repeat(86)),
     /INVALID_DEVICE_PROOF_INPUT/
   );
   await assert.rejects(
-    verifyP256ChallengeProof(publicJwk, "synthetic-challenge-value-0001", "not-a-signature"),
+    verifyP256ChallengeProof(publicJwk, "synthetic-device-challenge-value-0001", "not-a-signature"),
     /INVALID_ECDSA_SIGNATURE_LENGTH/
   );
 });
