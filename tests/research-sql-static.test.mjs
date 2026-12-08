@@ -132,9 +132,9 @@ test("expired device proof completion does not rely on a rolled-back update", ()
   const end = sql.indexOf("$function$;", start);
   assert.ok(start >= 0 && end > start, "device proof completion RPC must exist");
   const body = sql.slice(start, end);
-  const expiredBranch = body.match(/if v_challenge\\.expires_at<=now\\(\\) then([\\s\\S]*?)end if;/)?.[1] ?? "";
+  const expiredBranch = body.match(/if v_challenge\.expires_at<=now\(\) then([\s\S]*?)end if;/)?.[1] ?? "";
   assert.match(expiredBranch, /device_challenge_expired/);
-  assert.doesNotMatch(expiredBranch, /update public\\.research_device_enrolment_challenges/);
+  assert.doesNotMatch(expiredBranch, /update public\.research_device_enrolment_challenges/);
 });
 
 test("trigger-only research helpers revoke direct execution from API roles", () => {
