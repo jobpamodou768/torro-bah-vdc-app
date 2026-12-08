@@ -1,8 +1,9 @@
 const CACHE_PREFIX = "torro-bah-vdc-preview-";
-const CACHE = CACHE_PREFIX + "v106";
+const CACHE = CACHE_PREFIX + "v107";
 const FILES = [
   "./", "./index.html", "./styles-v60.css", "./app-v80.js", "./config-v51.js",
   "./qrcode-generator.js", "./qr-canvas-adapter.js",
+  "./research-v1.js", "./research-v1.css",
   "./manifest.webmanifest", "./assets/torro-bah-vdc-icon.svg"
 ];
 const STATIC_PATHS = new Set(FILES.map(path => new URL(path, self.location.href).pathname));
