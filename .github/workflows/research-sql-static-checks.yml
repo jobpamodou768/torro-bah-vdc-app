@@ -18,7 +18,7 @@ on:
       - "tests/research-study-key-envelope-runtime.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
       - "tests/supabase-local/**"
-      - "supabase/config.toml"
+      - "tests/supabase-local/supabase/config.toml"
       - ".github/workflows/research-sql-static-checks.yml"
   pull_request:
     branches:
@@ -210,6 +210,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
       - name: Start the isolated local Supabase stack
+        working-directory: tests/supabase-local
         run: |
           supabase start -x studio,imgproxy,logflare,vector,supavisor,inbucket > /tmp/research-supabase-start.log 2>&1 || {
             echo "Local Supabase failed to start. Sanitized diagnostics follow:"
@@ -263,8 +264,11 @@ jobs:
       - name: Prove real Auth JWTs cannot bypass the signed sync gateway
         run: node --test tests/supabase-local/device-sync-hardening.integration.test.mjs
       - name: Start the Research sync Edge Function over local HTTP
+        working-directory: tests/supabase-local
         run: |
           set -euo pipefail
+          mkdir -p supabase/functions
+          cp -R ../../supabase/functions/. supabase/functions/
           cat > /tmp/research-edge.env <<EOF
           SUPABASE_URL=$SUPABASE_URL
           SUPABASE_SERVICE_ROLE_KEY=$SUPABASE_SERVICE_ROLE_KEY
@@ -295,4 +299,5 @@ jobs:
         run: node --test tests/supabase-local/research-edge-sync.e2e.test.mjs
       - name: Stop disposable local Supabase stack
         if: always()
+        working-directory: tests/supabase-local
         run: supabase stop --no-backup
