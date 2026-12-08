@@ -115,6 +115,36 @@ grant execute on function public.research_has_vdc_permission(text,uuid) to authe
 -- Apply research-session-device-policy-guard-patch.sql after every Research table policy is created.
 commit;
 
+
+-- This authenticated helper is called from assignment RLS policies and is also
+-- directly executable by authenticated clients. Keep its own permission check
+-- behind the same live session/device guard, not only the outer RLS policy.
+create or replace function public.research_has_active_assignment_for_version(
+ p_vdc_id uuid,p_study_id uuid,p_questionnaire_version_id uuid
+)
+returns boolean
+language sql
+security definer
+stable
+set search_path = ''
+as $function$
+ select exists (
+  select 1
+  from public.research_assignments a
+  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+  join public.research_study_instruments si on si.study_id=st.id and si.vdc_id=st.vdc_id
+  join public.research_questionnaire_versions qv
+   on qv.id=si.questionnaire_version_id and qv.vdc_id=si.vdc_id
+  where a.vdc_id=p_vdc_id and a.study_id=p_study_id
+   and si.questionnaire_version_id=p_questionnaire_version_id
+   and a.assigned_to=(select auth.uid()) and a.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+   and st.status='active' and qv.status='published'
+   and public.research_has_vdc_permission('collect_research',p_vdc_id)
+ );
+$function$;
+
 -- RPC integration requirements:
 -- 1. In the Research RPC draft, use research_has_vdc_permission(permission,vdc)
 --    for every authenticated Research operation that currently calls has_vdc_permission.
