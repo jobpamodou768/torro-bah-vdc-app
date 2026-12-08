@@ -258,3 +258,6 @@ The test is committed source code only until a fresh disposable local-Supabase C
 The first fresh run for the device UUID test completed with static security checks passing, but both database jobs stopped at a stale policy-catalog assertion: the assembled SQL installed 39 Research RLS policies while the two catalog assertion files expected 38. The runtime database job did not progress to its later runtime assertions; the Auth/RLS job stopped before its JWT integration tests. The test source therefore remains unverified.
 
 Both expected policy counts have now been updated to 39 based on the observed disposable database catalog. No policy or permission was added or changed by this correction; only the expected count in test assertions changed. A fresh CI run is required to verify this correction and reach the deeper tests.
+
+
+The next run cleared the prior 39-policy catalog gate and exposed a second stale catalog expectation: the assembled Research SQL contains 79 functions, while both database assertion files expected 75. The expected total was updated to 79 in both files. The separate SECURITY DEFINER count (previously expected 68) is intentionally unchanged pending a fresh catalog result. CI run 48058156228 has started for the updated assertions; no database job is yet confirmed passing.
