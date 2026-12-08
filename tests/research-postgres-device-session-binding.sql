@@ -52,6 +52,14 @@ begin
  if public.research_active_device_session(v_vdc) then
   raise exception 'Revoked device retained Research access';
  end if;
+
+ -- Restore the disposable fixture for the following independent CI scenarios.
+ update public.research_device_registrations
+ set status='active',revoked_by=null,revoked_at=null,revocation_reason=null
+ where id=v_device;
+ if not public.research_active_device_session(v_vdc) then
+  raise exception 'Synthetic fixture was not restored after the revocation assertion';
+ end if;
 end
 $session_device_runtime$;
 
