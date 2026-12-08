@@ -31,4 +31,4 @@ jobs:
         with:
           node-version: "20"
       - name: Run device-held encryption contract tests
-        run: node --test tests/research-device-held-crypto.test.mjs tests/research-ui-noncollection.test.mjs
+        run: node --test tests/research-device-held-crypto.test.mjs tests/research-ui-noncollection.test.mjs tests/research-ui-noncollection.test.mjs
