@@ -350,10 +350,104 @@ begin
     raise exception 'SYNC_RUNTIME_SECOND_ACCEPT_FAILED';
   end if;
 
+  -- Exercise ciphertext-only protected/sensitive answers through the same
+  -- signed, device-bound batch path. The fixture ciphertext is synthetic.
+  v_ciphertext:=decode('5231'||repeat('00',12)||repeat('11',32),'hex');
+  v_ciphertext_base64:=encode(v_ciphertext,'base64');
+  v_encrypted_payload:=convert_to(jsonb_build_array(
+    jsonb_build_object(
+      'question_id',v_protected_question::text,'answer_status','answered',
+      'ciphertext_base64',v_ciphertext_base64,'key_version','1',
+      'sensitive_consent_confirmed',false,'consent_purpose',null,'consent_scope',null
+    ),
+    jsonb_build_object(
+      'question_id',v_sensitive_question::text,'answer_status','answered',
+      'ciphertext_base64',v_ciphertext_base64,'key_version','1',
+      'sensitive_consent_confirmed',true,
+      'consent_purpose','Synthetic approved research purpose',
+      'consent_scope','Restricted synthetic research team'
+    ),
+    jsonb_build_object(
+      'question_id',v_unanswered_sensitive_question::text,
+      'answer_status','prefer_not_to_answer'
+    )
+  )::text,'UTF8');
+  v_bad_consent_payload:=convert_to(jsonb_build_array(
+    jsonb_build_object(
+      'question_id',v_sensitive_question::text,'answer_status','answered',
+      'ciphertext_base64',v_ciphertext_base64,'key_version','1',
+      'sensitive_consent_confirmed',false,'consent_purpose',null,'consent_scope',null
+    )
+  )::text,'UTF8');
+
+  select * into v_encrypted_issue
+  from public.research_issue_device_sync_challenge(
+    v_actor,v_vdc,v_device,v_interview,3,v_batch_bad_consent,
+    extensions.digest(v_bad_consent_payload,'sha256')
+  );
+  v_failed:=false;
+  begin
+    perform * from public.research_accept_device_sync_batch(
+      v_actor,v_encrypted_issue.challenge_id,v_encrypted_issue.nonce,v_bad_consent_payload
+    );
+  exception when others then
+    if sqlerrm='SPECIFIC_SENSITIVE_DATA_CONSENT_REQUIRED' then v_failed:=true;
+    else raise; end if;
+  end;
+  if not v_failed then raise exception 'SYNC_RUNTIME_SENSITIVE_CONSENT_BYPASS'; end if;
+  if exists (
+    select 1 from public.research_sensitive_responses
+    where interview_id=v_interview and question_id=v_sensitive_question
+  ) or (select revision_number from public.research_interviews where id=v_interview)<>3 then
+    raise exception 'SYNC_RUNTIME_BAD_SENSITIVE_CONSENT_PARTIALLY_COMMITTED';
+  end if;
+
+  select * into v_encrypted_issue
+  from public.research_issue_device_sync_challenge(
+    v_actor,v_vdc,v_device,v_interview,3,v_batch_encrypted,
+    extensions.digest(v_encrypted_payload,'sha256')
+  );
+  select * into v_encrypted_result
+  from public.research_accept_device_sync_batch(
+    v_actor,v_encrypted_issue.challenge_id,v_encrypted_issue.nonce,v_encrypted_payload
+  );
+  if v_encrypted_result.saved_count<>3 or v_encrypted_result.new_revision<>4 then
+    raise exception 'SYNC_RUNTIME_ENCRYPTED_BATCH_ACCEPT_FAILED';
+  end if;
+  if (select count(*) from public.research_sensitive_responses
+      where interview_id=v_interview
+       and question_id in (v_protected_question,v_sensitive_question))<>2 then
+    raise exception 'SYNC_RUNTIME_ENCRYPTED_RESPONSES_NOT_STORED';
+  end if;
+  if exists (
+    select 1 from public.research_responses
+    where interview_id=v_interview
+     and question_id in (v_protected_question,v_sensitive_question)
+  ) then raise exception 'SYNC_RUNTIME_ENCRYPTED_PLAINTEXT_ROW_CREATED'; end if;
+  if not exists (
+    select 1 from public.research_sensitive_responses
+    where interview_id=v_interview and question_id=v_protected_question
+     and key_version='1' and consent_confirmed=false
+     and consent_purpose is null and consent_scope is null
+     and substring(ciphertext from 1 for 2)=decode('5231','hex')
+  ) then raise exception 'SYNC_RUNTIME_PROTECTED_CIPHERTEXT_OR_METADATA_INVALID'; end if;
+  if not exists (
+    select 1 from public.research_sensitive_responses
+    where interview_id=v_interview and question_id=v_sensitive_question
+     and key_version='1' and consent_confirmed=true
+     and consent_purpose='Synthetic approved research purpose'
+     and consent_scope='Restricted synthetic research team'
+  ) then raise exception 'SYNC_RUNTIME_SENSITIVE_CONSENT_NOT_STORED'; end if;
+  if not exists (
+    select 1 from public.research_responses
+    where interview_id=v_interview and question_id=v_unanswered_sensitive_question
+     and answer_status='prefer_not_to_answer' and answer_value is null
+  ) then raise exception 'SYNC_RUNTIME_UNANSWERED_SENSITIVE_STATUS_NOT_STORED'; end if;
+
   -- Expired challenges must not be accepted.
   select * into v_issue
   from public.research_issue_device_sync_challenge(
-    v_actor,v_vdc,v_device,v_interview,3,v_batch_three,
+    v_actor,v_vdc,v_device,v_interview,4,v_batch_three,
     extensions.digest(v_payload_one,'sha256')
   );
   update public.research_device_sync_challenges
@@ -374,7 +468,7 @@ begin
   -- challenge was issued. Restore it after confirming the denial.
   select * into v_issue
   from public.research_issue_device_sync_challenge(
-    v_actor,v_vdc,v_device,v_interview,3,v_batch_four,
+    v_actor,v_vdc,v_device,v_interview,4,v_batch_four,
     extensions.digest(v_payload_one,'sha256')
   );
   delete from public.role_permissions
@@ -394,12 +488,12 @@ begin
   on conflict do nothing;
 
   -- The per-device challenge issuance cap is 10 within 10 minutes.
-  -- Five challenges already exist; issue five more, then verify the eleventh
+  -- Seven challenges already exist; issue three more, then verify the eleventh
   -- is refused. The last issued challenge is retained for revocation testing.
-  for v_i in 1..5 loop
+  for v_i in 1..3 loop
     select * into v_issue
     from public.research_issue_device_sync_challenge(
-      v_actor,v_vdc,v_device,v_interview,3,gen_random_uuid(),
+      v_actor,v_vdc,v_device,v_interview,4,gen_random_uuid(),
       extensions.digest(v_payload_one,'sha256')
     );
     if v_issue.challenge_id is null then
@@ -409,7 +503,7 @@ begin
   v_failed:=false;
   begin
     perform * from public.research_issue_device_sync_challenge(
-      v_actor,v_vdc,v_device,v_interview,3,v_batch_five,
+      v_actor,v_vdc,v_device,v_interview,4,v_batch_five,
       extensions.digest(v_payload_one,'sha256')
     );
   exception when others then
@@ -434,7 +528,7 @@ begin
   end;
   if not v_failed then raise exception 'SYNC_RUNTIME_REVOKED_DEVICE_ACCEPTED'; end if;
 
-  if (select revision_number from public.research_interviews where id=v_interview)<>3 then
+  if (select revision_number from public.research_interviews where id=v_interview)<>4 then
     raise exception 'SYNC_RUNTIME_FAILED_CASE_CHANGED_REVISION';
   end if;
   if not exists (
