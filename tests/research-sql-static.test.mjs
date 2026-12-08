@@ -103,7 +103,8 @@ test("all 43 RPC functions are SECURITY DEFINER with an empty search_path", () =
 test("device registry is VDC-scoped, RLS-protected and has no direct authenticated writes", () => {
   const sql = compact(schema);
   for (const table of ["research_device_registrations", "research_device_enrolment_challenges", "research_device_events"]) {
-    assert.match(sql, new RegExp("alter table public\\." + table + "\\s+enable row level security"));
+    assert.ok(sql.includes("alter table public." + table + " enable row level security"),
+      `RLS missing on ${table}`);
     assert.doesNotMatch(sql, new RegExp("grant (?!select)[^;]* on public\\." + table + "\\b"));
   }
   assert.match(sql, /proof_algorithm text not null check \\(proof_algorithm='ecdsa-p256-sha256'\\)/);
