@@ -13,6 +13,8 @@ declare
   v_bad_envelope jsonb;
   v_key_one uuid;
   v_key_two uuid;
+  v_replacement_device uuid := gen_random_uuid();
+  v_replacement_envelope jsonb;
   v_returned jsonb;
   v_failed boolean;
 begin
@@ -129,6 +131,50 @@ begin
   );
   if v_returned->>'keyVersion'<>'1' then
     raise exception 'RETIRED_KEY_NOT_AVAILABLE_FOR_HISTORICAL_DECRYPTION';
+  end if;
+
+  -- Recovery creates a fresh envelope for a newly approved device without
+  -- exposing the recovery code or raw data key to PostgreSQL.
+  insert into public.research_device_registrations(
+    id,vdc_id,user_id,device_label,platform,key_algorithm,public_key_jwk,
+    public_key_fingerprint,proof_algorithm,proof_signing_public_key_jwk,
+    proof_signing_fingerprint,key_version,assurance_level,status,
+    proof_verified_at,approved_by,approved_at,approval_reason
+  ) values (
+    v_replacement_device,v_fixture.vdc_id,v_fixture.actor_user_id,
+    'Synthetic replacement device','pwa','ECDH-P256',
+    '{"kty":"EC","crv":"P-256","x":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","y":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"}',
+    repeat('f',64),'ECDSA-P256-SHA256',
+    '{"kty":"EC","crv":"P-256","x":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","y":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"}',
+    repeat('e',64),1,'browser_non_hardware','active',
+    now(),v_fixture.actor_user_id,now(),'Synthetic recovery approval'
+  );
+  v_replacement_envelope:=jsonb_build_object(
+    'recipientDeviceRegistrationId',v_replacement_device::text,
+    'recipientKeyFingerprint',repeat('f',64),
+    'algorithm','ECDH-P256-HKDF-SHA256-AES-KW-256',
+    'keyAlgorithm','AES-GCM-256',
+    'vdcId',v_fixture.vdc_id::text,
+    'studyId',(select study_id::text from public.research_interviews where id=v_fixture.interview_id),
+    'keyVersion',1,
+    'ephemeralPublicKeyJwk',jsonb_build_object(
+      'kty','EC','crv','P-256','x',repeat('F',43),'y',repeat('G',43)
+    ),
+    'hkdfSalt',repeat('H',43),
+    'wrappedStudyKey',repeat('I',54)
+  );
+  perform public.research_add_study_key_envelope(
+    v_fixture.vdc_id,
+    (select study_id from public.research_interviews where id=v_fixture.interview_id),
+    1,v_replacement_envelope
+  );
+  v_returned:=public.research_get_my_study_key_envelope(
+    v_fixture.vdc_id,
+    (select study_id from public.research_interviews where id=v_fixture.interview_id),
+    v_replacement_device,1
+  );
+  if v_returned is distinct from v_replacement_envelope then
+    raise exception 'RECOVERED_REPLACEMENT_DEVICE_ENVELOPE_RETRIEVAL_FAILED';
   end if;
 
   perform public.research_revoke_study_key_version(
