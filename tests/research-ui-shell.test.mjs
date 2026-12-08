@@ -33,7 +33,7 @@ test("Research access is role and permission gated and database readiness is che
   assert.match(moduleJs,/visiblePermissions/);
   assert.match(moduleJs,/get_my_vdc_permissions/);
   assert.match(moduleJs,/research_studies/);
-  assert.match(moduleJs,/typeof supabaseClient === "undefined"/);
+  assert.match(moduleJs,/const client = context\.supabaseClient/);
   assert.match(moduleJs,/tab\.hidden = !canView/);
   assert.match(moduleJs,/group\.hidden = !canView/);
   assert.match(moduleJs,/availablePages = new Set/);
@@ -43,7 +43,7 @@ test("Research access is role and permission gated and database readiness is che
 });
 
 test("Research module initializes only after the authenticated VDC context is loaded",()=>{
-  assert.match(app,/await initializeDocumentsPanel\(\);\s*try \{ Promise\.resolve\(window\.initializeResearchModule\?\.\(user\)\)\.catch/);
+  assert.match(app,/await initializeDocumentsPanel\(\);\s*try \{ Promise\.resolve\(window\.initializeResearchModule\?\.\(\{ user, vdcId: currentVdcId, roleCodes: Array\.from\(currentRoleCodes\), supabaseClient \}\)\)\.catch/);
 });
 
 test("PWA worker caches the Research UI assets under a new cache version",()=>{
