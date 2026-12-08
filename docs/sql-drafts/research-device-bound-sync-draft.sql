@@ -432,6 +432,17 @@ revoke all on function public.research_accept_device_sync_batch(uuid,uuid,bytea,
 grant execute on function public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea)
  to service_role;
 
+-- Close direct client table-write paths as well as unbound RPCs. RLS and
+-- explicit table privileges are separate controls; neither is substituted for
+-- the service-only Edge acceptance route.
+revoke insert,update,delete,truncate on table
+ public.research_interviews,
+ public.research_responses,
+ public.research_sensitive_responses,
+ public.research_response_batches,
+ public.research_device_sync_challenges
+ from public,anon,authenticated;
+
 -- Close the old unbound authenticated write routes. No fieldwork release is
 -- possible until the complete signed Edge route and negative grant tests pass.
 revoke execute on function public.research_save_response_batch(uuid,integer,uuid,jsonb)
