@@ -241,13 +241,13 @@ as $function$
 declare
  v_actor uuid := auth.uid();
  v_envelope jsonb;
- v_device_id uuid;
+ v_device_fingerprint text;
  v_key public.research_study_key_versions%rowtype;
 begin
  if v_actor is null or not public.has_vdc_permission('collect_research',p_vdc_id) then
   raise exception using errcode='42501',message='STUDY_KEY_RETRIEVAL_NOT_AUTHORISED';
  end if;
- select d.id into strict v_device_id
+ select d.public_key_fingerprint into strict v_device_fingerprint
  from public.research_device_registrations d
  where d.id=p_device_registration_id and d.vdc_id=p_vdc_id
   and d.user_id=v_actor and d.status='active'
@@ -257,19 +257,22 @@ begin
   and k.key_version=p_key_version and k.status in ('active','retired')
  for share;
  if not found then raise exception using errcode='P0002',message='ACTIVE_STUDY_KEY_NOT_FOUND'; end if;
- if not exists (
-  select 1 from public.research_studies s
-  join public.research_assignments a on a.study_id=s.id and a.vdc_id=s.vdc_id
-  where s.id=p_study_id and s.vdc_id=p_vdc_id and s.status='active'
-   and a.assigned_to=v_actor and a.status='active'
-   and (a.starts_at is null or a.starts_at<=now())
-   and (a.ends_at is null or a.ends_at>=now())
- ) then raise exception using errcode='42501',message='ACTIVE_STUDY_ASSIGNMENT_REQUIRED'; end if;
+ perform 1 from public.research_studies s
+ join public.research_assignments a on a.study_id=s.id and a.vdc_id=s.vdc_id
+ where s.id=p_study_id and s.vdc_id=p_vdc_id and s.status='active'
+  and a.assigned_to=v_actor and a.status='active'
+  and (a.starts_at is null or a.starts_at<=now())
+  and (a.ends_at is null or a.ends_at>=now())
+ for share of s,a;
+ if not found then raise exception using errcode='42501',message='ACTIVE_STUDY_ASSIGNMENT_REQUIRED'; end if;
  select e.envelope into v_envelope
  from public.research_study_key_envelopes e
  where e.study_key_version_id=v_key.id
   and e.device_registration_id=p_device_registration_id
-  and e.vdc_id=p_vdc_id and e.study_id=p_study_id;
+  and e.vdc_id=p_vdc_id and e.study_id=p_study_id
+  and e.recipient_key_fingerprint=v_device_fingerprint
+  and e.envelope->>'recipientKeyFingerprint'=v_device_fingerprint
+  and e.envelope->>'recipientDeviceRegistrationId'=p_device_registration_id::text;
  if not found then raise exception using errcode='P0002',message='DEVICE_STUDY_KEY_ENVELOPE_NOT_FOUND'; end if;
  insert into public.research_study_key_events(
   vdc_id,study_id,study_key_version_id,actor_user_id,event_type,details
