@@ -1400,6 +1400,53 @@ test("private respondent identity remains inaccessible through direct table API"
   assert.ok(response.status === 401 || response.status === 403, `Expected denial, got ${response.status}`);
 });
 
+test("VDC B manager cannot withdraw consent for a VDC A respondent by substituting its respondent UUID", async () => {
+  const respondentKey = "abababab-abab-4bab-8bab-abababababac";
+  querySql(`
+    insert into public.research_respondents_private(
+      vdc_id,study_id,client_identity_id,respondent_key,respondent_type,
+      identity_ciphertext,identity_encryption_algorithm,identity_key_version,
+      consent_recorded,consent_recorded_at,consent_method,consent_purpose,
+      consent_scope,consent_questionnaire_version_id,consent_text_snapshot,created_by
+    ) values (
+      '${vdcA}','a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+      'abababab-abab-4bab-8bab-ababababab01','${respondentKey}',
+      'individual',decode(repeat('ab',32),'hex'),'AES-256-GCM','synthetic-key-v1',
+      true,now(),'verbal','synthetic cross-VDC security test','identity linkage only',
+      'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+      'I consent to participate in this synthetic study.','${userA.id}'
+    )
+  `);
+  const before = querySql(`
+    select consent_recorded::text || ':' || encode(identity_ciphertext,'hex') || ':' ||
+      (select count(*) from public.research_access_events
+       where target_table='research_respondents_private'
+         and target_record_id=(select id from public.research_respondents_private
+           where respondent_key='${respondentKey}'::uuid and vdc_id='${vdcA}'::uuid))
+    from public.research_respondents_private
+    where respondent_key='${respondentKey}'::uuid and vdc_id='${vdcA}'::uuid
+  `);
+  const denied = await rest("rpc/research_withdraw_respondent_consent", {
+    token: userB.token, method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_respondent_key: respondentKey,
+      p_reason: "Synthetic foreign-tenant substitution attempt"
+    }
+  });
+  assert.equal(denied.ok, false, "VDC B manager must not withdraw VDC A respondent consent");
+  const after = querySql(`
+    select consent_recorded::text || ':' || encode(identity_ciphertext,'hex') || ':' ||
+      (select count(*) from public.research_access_events
+       where target_table='research_respondents_private'
+         and target_record_id=(select id from public.research_respondents_private
+           where respondent_key='${respondentKey}'::uuid and vdc_id='${vdcA}'::uuid))
+    from public.research_respondents_private
+    where respondent_key='${respondentKey}'::uuid and vdc_id='${vdcA}'::uuid
+  `);
+  assert.equal(after, before, "Denied foreign consent withdrawal must leave consent, ciphertext and audit history unchanged");
+});
+
 test("event ledger writes remain RPC-only for authenticated API callers", async () => {
   const response = await rest("research_study_events", {
     token: userA.token,
