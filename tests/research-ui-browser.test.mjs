@@ -76,7 +76,7 @@ test("Research module renders, checks access and hides management pages from enu
         user:{id:"synthetic-secretary"},
         vdcId:"synthetic-vdc",
         roleCodes:["secretary_general"],
-        supabaseClient
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
       };
       await window.initializeResearchModule(context);
       return {
@@ -102,7 +102,7 @@ test("Research module renders, checks access and hides management pages from enu
         user:{id:"synthetic-enumerator"},
         vdcId:"synthetic-vdc",
         roleCodes:["research_enumerator"],
-        supabaseClient
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
       });
     });
     assert.equal(await page.locator('[data-research-page="fieldwork"]').isVisible(),true);
