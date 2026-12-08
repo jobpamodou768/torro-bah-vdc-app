@@ -598,16 +598,16 @@ begin
      v_consent_scope:=null;
     end if;
 
-    if not exists (
-     select 1 from public.research_study_key_versions k
-     join public.research_study_key_envelopes e
-      on e.study_key_version_id=k.id and e.vdc_id=k.vdc_id and e.study_id=k.study_id
-     where k.vdc_id=v_interview.vdc_id and k.study_id=v_interview.study_id
-      and k.key_version=v_key_version and k.status in ('active','retired')
-      and e.device_registration_id=v_device.id
-      and e.recipient_key_fingerprint=v_device.public_key_fingerprint
-      and e.envelope->>'recipientKeyFingerprint'=v_device.public_key_fingerprint
-    ) then
+    perform 1 from public.research_study_key_versions k
+    join public.research_study_key_envelopes e
+     on e.study_key_version_id=k.id and e.vdc_id=k.vdc_id and e.study_id=k.study_id
+    where k.vdc_id=v_interview.vdc_id and k.study_id=v_interview.study_id
+     and k.key_version=v_key_version and k.status in ('active','retired')
+     and e.device_registration_id=v_device.id
+     and e.recipient_key_fingerprint=v_device.public_key_fingerprint
+     and e.envelope->>'recipientKeyFingerprint'=v_device.public_key_fingerprint
+    for share of k;
+    if not found then
      raise exception using errcode='42501',message='ACTIVE_DEVICE_STUDY_KEY_ENVELOPE_REQUIRED';
     end if;
 
