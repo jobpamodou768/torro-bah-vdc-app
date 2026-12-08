@@ -5,6 +5,7 @@ on:
     branches:
       - feature/research-community-intelligence-foundation
       - work/research-integration-reconciliation-2026-12-08
+      - work/research-ci-repair-2026-12-08
       - main
     paths:
       - "docs/sql-drafts/research-*.sql"
