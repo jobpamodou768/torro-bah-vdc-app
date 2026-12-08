@@ -88,3 +88,17 @@ test("external statistics and pairwise comparison workspaces are present but saf
   assert.match(researchUi, /Trend analysis, unit conversion, geographic roll-up\/down/);
   assert.match(researchUi, /data collection is not enabled/i);
 });
+
+test("device-held crypto module is static-only and not yet connected to research collection", async () => {
+  const cryptoModule = await readFile(new URL("../preview/research-crypto-v1.mjs", import.meta.url), "utf8");
+  const indexHtml = await readFile(new URL("../preview/index.html", import.meta.url), "utf8");
+  assert.match(serviceWorker, /research-crypto-v1\\.mjs/);
+  assert.doesNotMatch(indexHtml, /research-crypto-v1\\.mjs/);
+  assert.doesNotMatch(researchUi, /research-crypto-v1/);
+  for (const pattern of [/localStorage\\s*\\./i, /sessionStorage\\s*\\./i, /indexedDB\\s*\\./i, /\\bfetch\\s*\\(/i, /XMLHttpRequest/i, /WebSocket/i, /supabaseClient/i]) {
+    assert.doesNotMatch(cryptoModule, pattern, "crypto primitives must not persist or transmit data");
+  }
+  assert.match(cryptoModule, /extractable, false/);
+  assert.match(cryptoModule, /AES-GCM/);
+  assert.match(cryptoModule, /ECDH/);
+});
