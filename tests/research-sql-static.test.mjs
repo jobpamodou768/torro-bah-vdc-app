@@ -13,6 +13,7 @@ const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-rev
 const publicationGatePath = new URL("../docs/sql-drafts/research-disclosure-publication-gate.sql", import.meta.url);
 const deviceBoundResponsePath = new URL("../docs/sql-drafts/research-device-bound-encrypted-response-rpc.sql", import.meta.url);
 const studyKeyEnvelopePath = new URL("../docs/sql-drafts/research-study-key-envelope-lifecycle.sql", import.meta.url);
+const studyManagementPath = new URL("../docs/sql-drafts/research-study-management-rpc-draft.sql", import.meta.url);
 const researchUiPath = new URL("../preview/research-module.js", import.meta.url);
 const researchIndexPath = new URL("../preview/index.html", import.meta.url);
 const researchAppPath = new URL("../preview/app-v81.js", import.meta.url);
@@ -24,6 +25,7 @@ const postgresAssertionsPath = new URL("../tests/research-postgres-assertions.sq
 const publicationGate = await readFile(publicationGatePath, "utf8");
 const deviceBoundResponse = await readFile(deviceBoundResponsePath, "utf8");
 const studyKeyEnvelope = await readFile(studyKeyEnvelopePath, "utf8");
+const studyManagement = await readFile(studyManagementPath, "utf8");
 const researchUi = await readFile(researchUiPath, "utf8");
 const researchIndex = await readFile(researchIndexPath, "utf8");
 const researchApp = await readFile(researchAppPath, "utf8");
@@ -603,4 +605,19 @@ test("Research UI is integrated into the authenticated VDC app with permission a
   assert.doesNotMatch(researchUi, /from\(["']research_respondents_private["']\)/);
   assert.doesNotMatch(researchUi, /from\(["']research_sensitive_responses["']\)/);
   assert.match(researchStyles, /#research \.module-subnav/);
+});
+
+
+test("research enumerator assignment is audited, device-ready and RPC-only", () => {
+  const sql = compact(studyManagement);
+  assert.match(sql, /create or replace function public\.research_assign_enumerator/);
+  assert.match(sql, /security definer/);
+  assert.match(sql, /set search_path = ''/);
+  assert.match(sql, /active_approved_vdc_member_required/);
+  assert.match(sql, /active_research_device_required_before_assignment/);
+  assert.match(sql, /latest_study_key_envelope_required_for_assignee/);
+  assert.match(sql, /overlapping_active_research_assignment_exists/);
+  assert.match(sql, /enumerator_assigned/);
+  assert.match(sql, /revoke insert,update,delete on public\.research_assignments from authenticated/);
+  assert.match(sql, /grant execute on function public\.research_assign_enumerator/);
 });
