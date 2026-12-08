@@ -15,6 +15,7 @@ on:
       - "tests/research-device-sync-concurrency-setup.sql"
       - "tests/research-device-sync-concurrent-accept.sql"
       - "tests/research-device-sync-concurrent-accept.sh"
+      - "tests/research-study-key-envelope-runtime.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
       - "tests/supabase-local/**"
       - ".github/workflows/research-sql-static-checks.yml"
@@ -30,6 +31,7 @@ on:
       - "tests/research-postgres-*.sql"
       - "tests/research-device-sync-*.sql"
       - "tests/research-device-sync-*.sh"
+      - "tests/research-study-key-envelope-runtime.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
       - "tests/supabase-local/**"
       - ".github/workflows/research-sql-static-checks.yml"
@@ -183,6 +185,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: bash tests/research-device-sync-concurrent-accept.sh
+      - name: Exercise study key envelope registration, rotation and revocation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-study-key-envelope-runtime.sql
 
   supabase-auth-rls-integration:
     runs-on: ubuntu-latest
@@ -233,6 +239,7 @@ jobs:
             docs/sql-drafts/research-response-storage-classification-guard-patch.sql \
             docs/sql-drafts/research-community-intelligence-rpc-draft.sql \
             docs/sql-drafts/research-study-management-rpc-draft.sql \
+            docs/sql-drafts/research-study-key-envelope-registry-draft.sql \
             docs/sql-drafts/research-community-intelligence-automatic-calculator.sql \
              docs/sql-drafts/research-aggregate-calculator-disclosure-compatibility-patch.sql \
             docs/sql-drafts/research-disclosure-publication-gate.sql \
