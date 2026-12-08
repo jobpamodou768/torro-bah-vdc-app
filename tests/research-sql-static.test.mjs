@@ -137,6 +137,39 @@ test("question storage classification defaults to protected and guards plaintext
   assert.match(compact(calculator), /q\.storage_classification='aggregate_safe'/);
 });
 
+test("protected and sensitive answers use ciphertext storage with distinct consent requirements", () => {
+  const schemaSql = compact(schema);
+  const rpcSql = compact(rpc);
+  const tableStart = schemaSql.indexOf("create table public.research_sensitive_responses");
+  const tableEnd = schemaSql.indexOf("-- idempotency ledger", tableStart);
+  const encryptedTable = schemaSql.slice(tableStart, tableEnd);
+  assert.ok(tableStart >= 0 && tableEnd > tableStart, "encrypted response table definition must exist");
+  assert.match(encryptedTable, /consent_purpose text,/);
+  assert.match(encryptedTable, /consent_scope text,/);
+  assert.match(encryptedTable, /consent_confirmed=false and consent_confirmed_at is null/);
+  assert.match(encryptedTable, /octet_length\(ciphertext\) between 32 and 2097152/);
+
+  const start = rpcSql.indexOf("create or replace function public.research_save_encrypted_response");
+  const end = rpcSql.indexOf("$function$;", start + 40);
+  const saveRpc = rpcSql.slice(start, end);
+  assert.ok(start >= 0 && end > start, "encrypted-response RPC must exist");
+  assert.match(saveRpc, /security definer/);
+  assert.match(saveRpc, /set search_path = ''/);
+  assert.match(saveRpc, /auth\.uid\(\)/);
+  assert.match(saveRpc, /has_vdc_permission\('collect_research'/);
+  assert.match(saveRpc, /storage_classification/);
+  assert.match(saveRpc, /protected_encrypted/);
+  assert.match(saveRpc, /sensitive_encrypted/);
+  assert.match(saveRpc, /specific_sensitive_data_consent_required/);
+  assert.match(saveRpc, /research_question_is_visible/);
+  assert.match(saveRpc, /research_response_batches/);
+  assert.match(saveRpc, /revision_conflict/);
+  assert.match(saveRpc, /insert into public\.research_sensitive_responses/);
+  assert.doesNotMatch(saveRpc, /insert into public\.research_responses/);
+  assert.match(rpcSql, /revoke execute on function public\.research_save_encrypted_response/);
+  assert.match(rpcSql, /grant execute on function public\.research_save_encrypted_response/);
+});
+
 test("research SQL does not assign new permissions to VDC roles", () => {
   assert.doesNotMatch(compact(schema), /insert\s+into\s+public\.role_permissions/);
   assert.doesNotMatch(compact(rpc), /insert\s+into\s+public\.role_permissions/);
