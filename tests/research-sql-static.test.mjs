@@ -12,9 +12,11 @@ const questionnaireAuthoringPath = new URL("../docs/sql-drafts/research-question
 const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-review-rpc-draft.sql", import.meta.url);
 const publicationGatePath = new URL("../docs/sql-drafts/research-disclosure-publication-gate.sql", import.meta.url);
 const deviceBoundResponsePath = new URL("../docs/sql-drafts/research-device-bound-encrypted-response-rpc.sql", import.meta.url);
+const studyKeyEnvelopePath = new URL("../docs/sql-drafts/research-study-key-envelope-lifecycle.sql", import.meta.url);
 const postgresAssertionsPath = new URL("../tests/research-postgres-assertions.sql", import.meta.url);
 const publicationGate = await readFile(publicationGatePath, "utf8");
 const deviceBoundResponse = await readFile(deviceBoundResponsePath, "utf8");
+const studyKeyEnvelope = await readFile(studyKeyEnvelopePath, "utf8");
 const postgresAssertions = await readFile(postgresAssertionsPath, "utf8");
 const schema = await readFile(schemaPath, "utf8");
 const rpc = await readFile(rpcPath, "utf8");
@@ -492,4 +494,55 @@ test("device enrolment never trusts client-asserted hardware assurance", () => {
   const body = sql.slice(start, end);
   assert.match(body, /p_proof_signing_fingerprint,'unverified','pending_proof'/);
   assert.doesNotMatch(body, /assurance_level,p_assurance_level/);
+});
+
+
+test("study key envelope storage is device-scoped, RLS-protected and stores no plaintext data key", () => {
+  const sql = compact(studyKeyEnvelope);
+  const tables = declarations(sql, /create\\s+table\\s+public\\.(research_study_key_[a-z0-9_]+)/gi);
+  assert.deepEqual(tables.sort(), [
+    "research_study_key_envelopes",
+    "research_study_key_versions"
+  ]);
+  for (const table of tables) {
+    assert.match(sql, new RegExp("alter table public\\\\." + table + "\\\\s+enable row level security"));
+    assert.match(sql, new RegExp("create policy [a-z0-9_]+ on public\\\\." + table + " for all to authenticated using \\(false\\) with check \\(false\\)"));
+    assert.doesNotMatch(sql, new RegExp("grant [^;]* on public\\\\." + table + "\\\\b"));
+  }
+  assert.match(sql, /unique \(key_version_id,device_registration_id\)/);
+  assert.match(sql, /recipient_key_fingerprint=d\.public_key_fingerprint/);
+  assert.match(sql, /wrapped_study_key text not null/);
+  assert.doesNotMatch(sql, /data_key/);
+});
+
+test("study key lifecycle RPCs are hardened and have explicit client ACLs", () => {
+  const sql = compact(studyKeyEnvelope);
+  const names = [
+    "research_create_study_key_version",
+    "research_store_study_key_envelope",
+    "research_activate_study_key_version",
+    "research_get_study_key_envelope",
+    "research_revoke_study_key_version"
+  ];
+  const starts = [...sql.matchAll(/create or replace function public\\.(research_[a-z0-9_]+)/g)]
+    .map(match => match[1]);
+  assert.deepEqual(starts, names);
+  for (const name of names) {
+    const start = sql.indexOf("create or replace function public." + name);
+    const end = sql.indexOf("$function$;", start);
+    assert.notEqual(end, -1, "missing function body terminator for " + name);
+    const body = sql.slice(start, end);
+    assert.match(body, /security definer/);
+    assert.match(body, /set search_path = ''/);
+    assert.match(body, /auth\.uid\(\)/);
+    assert.match(sql, new RegExp("revoke all on function public\\\\." + name + "\\\\([^;]+ from public,anon,authenticated"));
+    assert.match(sql, new RegExp("grant execute on function public\\\\." + name + "\\\\([^;]+ to authenticated"));
+  }
+  assert.match(sql, /d\.status='active'/);
+  assert.match(sql, /d\.public_key_fingerprint=p_recipient_key_fingerprint/);
+  assert.match(sql, /d\.user_id=v_actor/);
+  assert.match(sql, /m\.status='approved'/);
+  assert.match(sql, /study_key_envelope_missing_for_assigned_device/);
+  assert.match(sql, /study_key_version_still_protects_stored_data/);
+  assert.match(sql, /status in \('active','retired'\)/);
 });
