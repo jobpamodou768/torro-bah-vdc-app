@@ -19,7 +19,7 @@ test("key retrieval is restricted to the caller's active assigned device and stu
   assert.match(sql, /d\.user_id=v_actor and d\.status='active'/);
   assert.match(sql, /public\.has_vdc_permission\('collect_research',p_vdc_id\)/);
   assert.match(sql, /a\.assigned_to=v_actor and a\.status='active'/);
-  assert.match(sql, /k\.status='active'/);
+  assert.match(sql, /k\.status in \('active','retired'\)/);
   assert.match(sql, /for share/);
 });
 
@@ -27,7 +27,10 @@ test("key registration checks recipient fingerprint and exact envelope fields", 
   assert.match(sql, /jsonb_object_keys\(v_item\)\)<>10/);
   assert.match(sql, /d\.public_key_fingerprint=v_item->>'recipientKeyFingerprint'/);
   assert.match(sql, /d\.status='active'/);
-  assert.match(sql, /STUDY_KEY_RECIPIENT_DEVICE_NOT_ACTIVE_OR_KEY_MISMATCH/);
+  assert.match(sql, /STUDY_KEY_RECIPIENT_DEVICE_NOT_ACTIVE_OR_ASSIGNED/);
+  assert.match(sql, /ua\.account_status='active'/);
+  assert.match(sql, /m\.status='approved'/);
+  assert.match(sql, /a\.assigned_to=d\.user_id and a\.status='active'/);
 });
 
 test("key rotation is sequential, retires prior distribution, and revocation is audited", () => {
