@@ -38,7 +38,6 @@ const rpc = await readFile(rpcPath, "utf8");
 const eligibility = await readFile(eligibilityPath, "utf8");
 const storageGuard = await readFile(storageGuardPath, "utf8");
 const calculator = await readFile(calculatorPath, "utf8");
-const studyManagement = await readFile(studyManagementPath, "utf8");
 const questionnaireAuthoring = await readFile(questionnaireAuthoringPath, "utf8");
 const statisticsReview = await readFile(statisticsReviewPath, "utf8");
 const compact = (sql) => sql.replace(/--[^\n]*/g, " ").replace(/\s+/g, " ").toLowerCase();
