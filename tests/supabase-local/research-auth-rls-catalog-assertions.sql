@@ -108,6 +108,21 @@ begin
      or has_table_privilege('authenticated','public.research_study_key_events','INSERT') then
     raise exception 'Authenticated role has direct access to study key envelope registry tables';
   end if;
+  if has_function_privilege('anon','public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)','EXECUTE')
+     or has_function_privilege('anon','public.research_get_study_key_recovery_envelope(uuid,uuid,integer)','EXECUTE')
+     or has_function_privilege('anon','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
+     or has_function_privilege('anon','public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)','EXECUTE')
+     or has_function_privilege('anon','public.research_revoke_study_key_version(uuid,uuid,integer,text)','EXECUTE')
+     or has_function_privilege('authenticated','public.research_guard_study_key_version_lifecycle()','EXECUTE') then
+    raise exception 'Study key RPC grants or trigger-only helper grants are too broad';
+  end if;
+  if not has_function_privilege('authenticated','public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_get_study_key_recovery_envelope(uuid,uuid,integer)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_revoke_study_key_version(uuid,uuid,integer,text)','EXECUTE') then
+    raise exception 'Authenticated study key RPC grants are missing';
+  end if;
   if has_table_privilege('authenticated','public.research_question_exposures','SELECT')
      or has_table_privilege('authenticated','public.research_question_exposures','INSERT')
      or has_table_privilege('anon','public.research_question_exposures','SELECT') then
