@@ -2,6 +2,7 @@
 // Object keys are sorted by JavaScript's UTF-16 code-unit ordering, as required by JCS.
 // Number serialization and string escaping use ECMAScript JSON.stringify semantics.
 
+/** @param {string} value */
 function assertWellFormedUnicode(value) {
   for (let i = 0; i < value.length; i++) {
     const code = value.charCodeAt(i);
@@ -17,6 +18,7 @@ function assertWellFormedUnicode(value) {
   }
 }
 
+/** @param {unknown} value @returns {string} */
 export function canonicalizeJcs(value) {
   if (value === null) return "null";
   if (typeof value === "string") {
@@ -36,10 +38,11 @@ export function canonicalizeJcs(value) {
     if (prototype !== Object.prototype && prototype !== null) {
       throw new TypeError("JCS_UNSUPPORTED_OBJECT");
     }
-    const keys = Object.keys(value).sort();
+    const record = value;
+    const keys = Object.keys(record).sort();
     const entries = keys.map((key) => {
       assertWellFormedUnicode(key);
-      return JSON.stringify(key) + ":" + canonicalizeJcs(value[key]);
+      return JSON.stringify(key) + ":" + canonicalizeJcs(record[key]);
     });
     return "{" + entries.join(",") + "}";
   }
