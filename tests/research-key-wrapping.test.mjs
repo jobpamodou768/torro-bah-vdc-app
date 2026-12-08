@@ -150,5 +150,5 @@ test("recovery envelope rejects a wrong code, wrong study and malformed recovery
   ), /STUDY_KEY_RECOVERY_CONTEXT_MISMATCH/);
   await assert.rejects(recoverResearchStudyKeyForDevice(
     distribution.recoveryEnvelope, "invalid", recipient, context
-  ), /INVALID_KEY_ENVELOPE_ENCODING/);
+  ), /INVALID_STUDY_KEY_RECOVERY_CODE/);
 });
