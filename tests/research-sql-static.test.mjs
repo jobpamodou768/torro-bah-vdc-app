@@ -11,8 +11,10 @@ const studyManagementPath = new URL("../docs/sql-drafts/research-study-managemen
 const questionnaireAuthoringPath = new URL("../docs/sql-drafts/research-questionnaire-authoring-rpc-draft.sql", import.meta.url);
 const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-review-rpc-draft.sql", import.meta.url);
 const publicationGatePath = new URL("../docs/sql-drafts/research-disclosure-publication-gate.sql", import.meta.url);
+const deviceBoundResponsePath = new URL("../docs/sql-drafts/research-device-bound-encrypted-response-rpc.sql", import.meta.url);
 const postgresAssertionsPath = new URL("../tests/research-postgres-assertions.sql", import.meta.url);
 const publicationGate = await readFile(publicationGatePath, "utf8");
+const deviceBoundResponse = await readFile(deviceBoundResponsePath, "utf8");
 const postgresAssertions = await readFile(postgresAssertionsPath, "utf8");
 const schema = await readFile(schemaPath, "utf8");
 const rpc = await readFile(rpcPath, "utf8");
@@ -421,4 +423,21 @@ test("aggregate publication fails closed until approved disclosure policy and in
   assert.match(sql, /disclosure_publication_policy_not_approved/);
   assert.match(sql, /before insert or update on public\.research_aggregate_snapshots/);
   assert.doesNotMatch(sql, /grant .*research_private/i);
+});
+
+
+test("encrypted response submission requires a live device owned by the authenticated VDC member", () => {
+  const sql = compact(deviceBoundResponse);
+  assert.match(sql, /revoke execute on function public\.research_save_encrypted_response\([^;]+ from public, anon, authenticated/);
+  assert.match(sql, /create or replace function public\.research_save_encrypted_response_from_device/);
+  assert.match(sql, /d\.id=p_device_registration_id/);
+  assert.match(sql, /d\.vdc_id=v_interview_vdc/);
+  assert.match(sql, /d\.user_id=v_actor/);
+  assert.match(sql, /d\.status='active'/);
+  assert.match(sql, /ua\.account_status='active'/);
+  assert.match(sql, /m\.status='approved'/);
+  assert.match(sql, /for share of d/);
+  assert.match(sql, /research_save_encrypted_response\(/);
+  assert.match(sql, /grant execute on function public\.research_save_encrypted_response_from_device\([^;]+ to authenticated/);
+  assert.doesNotMatch(sql, /grant execute on function public\.research_save_encrypted_response\([^;]+ to authenticated/);
 });
