@@ -134,7 +134,12 @@ begin
   or p_recovery_envelope->>'vdcId' is distinct from p_vdc_id::text
   or p_recovery_envelope->>'studyId' is distinct from p_study_id::text
   or (p_recovery_envelope->>'keyVersion')::integer<>p_key_version
-  or coalesce(p_recovery_envelope->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}
+  or length(coalesce(p_recovery_envelope->>'wrappedStudyKey',''))<40 or length(coalesce(p_recovery_envelope->>'wrappedStudyKey',''))>100 or translate(coalesce(p_recovery_envelope->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'' then
+  raise exception using errcode='22023',message='STUDY_KEY_RECOVERY_ENVELOPE_INVALID';
+ end if;
+ perform 1 from public.research_studies s
+ where s.id=p_study_id and s.vdc_id=p_vdc_id and s.status in ('draft','active','paused')
+ for update;
  if not found then raise exception using errcode='P0002',message='STUDY_NOT_FOUND_OR_NOT_CONFIGURABLE'; end if;
  select coalesce(max(k.key_version),0) into v_latest_version
  from public.research_study_key_versions k
@@ -203,11 +208,11 @@ begin
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -574,11 +579,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -966,11 +971,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -1359,11 +1364,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -1751,11 +1756,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -2143,11 +2148,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -2581,11 +2586,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -2862,11 +2867,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -3233,11 +3238,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -3625,11 +3630,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -4018,11 +4023,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -4410,11 +4415,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -4802,11 +4807,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -5240,11 +5245,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -5524,11 +5529,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -5895,11 +5900,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -6287,11 +6292,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -6680,11 +6685,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -7072,11 +7077,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -7464,11 +7469,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -7902,11 +7907,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -8183,11 +8188,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -8554,11 +8559,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -8946,11 +8951,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -9339,11 +9344,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -9731,11 +9736,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -10123,11 +10128,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
@@ -10561,11 +10566,11 @@ commit;
    or (v_item->>'keyVersion')::integer<>p_key_version
    or v_item->'ephemeralPublicKeyJwk'->>'kty'<>'EC'
    or v_item->'ephemeralPublicKeyJwk'->>'crv'<>'P-256'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'x','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->'ephemeralPublicKeyJwk'->>'y','') !~ '^[-A-Za-z0-9_]{43}$'
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'x',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''))<>43 or translate(coalesce(v_item->'ephemeralPublicKeyJwk'->>'y',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or v_item->'ephemeralPublicKeyJwk' ? 'd'
-   or coalesce(v_item->>'hkdfSalt','') !~ '^[-A-Za-z0-9_]{43}$'
-   or coalesce(v_item->>'wrappedStudyKey','') !~ '^[-A-Za-z0-9_]{40,100}$'
+   or (length(coalesce(v_item->>'hkdfSalt',''))<>43 or translate(coalesce(v_item->>'hkdfSalt',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
+   or (length(coalesce(v_item->>'wrappedStudyKey',''))<40 or length(coalesce(v_item->>'wrappedStudyKey',''))>100 or translate(coalesce(v_item->>'wrappedStudyKey',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-','')<>'')
    or coalesce(v_item->>'recipientKeyFingerprint','') !~ '^[a-f0-9]{64}$' then
    raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_INVALID';
   end if;
