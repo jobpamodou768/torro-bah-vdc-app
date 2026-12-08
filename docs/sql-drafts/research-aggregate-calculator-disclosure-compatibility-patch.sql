@@ -202,11 +202,11 @@ begin
   end if;
 
   if not (
-    public.has_vdc_permission('manage_research',v_snapshot.vdc_id)
-    or public.has_vdc_permission('verify_research',v_snapshot.vdc_id)
-    or public.has_vdc_permission('approve_research_findings',v_snapshot.vdc_id)
-    or public.has_vdc_permission('publish_research_statistics',v_snapshot.vdc_id)
-    or public.has_vdc_permission('audit_research_history',v_snapshot.vdc_id)
+    public.research_has_vdc_permission('manage_research',v_snapshot.vdc_id)
+    or public.research_has_vdc_permission('verify_research',v_snapshot.vdc_id)
+    or public.research_has_vdc_permission('approve_research_findings',v_snapshot.vdc_id)
+    or public.research_has_vdc_permission('publish_research_statistics',v_snapshot.vdc_id)
+    or public.research_has_vdc_permission('audit_research_history',v_snapshot.vdc_id)
   ) then
     raise exception using errcode='42501',message='AGGREGATE_VALIDATION_NOT_AUTHORISED';
   end if;
