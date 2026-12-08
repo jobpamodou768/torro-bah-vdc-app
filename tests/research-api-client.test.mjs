@@ -40,6 +40,7 @@ test("every Research API method maps to a declared authenticated RPC and no priv
   const paths = [
     "../docs/sql-drafts/research-community-intelligence-rpc-draft.sql",
     "../docs/sql-drafts/research-device-bound-encrypted-response-rpc.sql",
+    "../docs/sql-drafts/research-study-management-rpc-draft.sql",
     "../docs/sql-drafts/research-study-key-envelope-lifecycle.sql",
     "../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql",
     "../docs/sql-drafts/research-study-management-rpc-draft.sql",
@@ -153,4 +154,21 @@ test("study key envelope retrieval maps PostgREST fields into the client unwrap 
   assert.equal(envelope.recipientDeviceRegistrationId, "synthetic-device");
   assert.equal(envelope.recipientKeyFingerprint, "a".repeat(64));
   assert.equal(envelope.wrappedStudyKey, "B".repeat(54));
+});
+
+
+test("enumerator assignment API uses the audited assignment RPC", async () => {
+  const calls = [];
+  const api = createResearchApi({ rpc: async (name, args) => {
+    calls.push({ name, args });
+    return { data: "synthetic-assignment-id", error: null };
+  } });
+  await api.assignEnumerator({
+    p_vdc_id: "vdc", p_study_id: "study", p_assigned_to: "member-user",
+    p_starts_at: null, p_ends_at: null, p_assignment_scope: { area: "test" }
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].name, "research_assign_enumerator");
+  assert.equal(calls[0].args.p_assigned_to, "member-user");
+  assert.deepEqual(calls[0].args.p_assignment_scope, { area: "test" });
 });
