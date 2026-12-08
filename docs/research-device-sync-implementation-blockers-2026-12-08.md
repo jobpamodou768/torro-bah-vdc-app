@@ -38,22 +38,34 @@ Reviewed 8 December 2026. Work remains on draft PR #36 in branch `work/research-
 
 13. **Synthetic runtime and concurrency tests.** Tests cover valid acceptance, exact idempotent retry, consumed-challenge replay, payload mutation, undeclared fields, expiry, permission removal, device revocation, five-strike failure lockout, challenge rate limiting, encrypted response consent, key-envelope lifecycle, recovery approval, replacement-device access, append-only history and offline queue encryption/export/import. A two-session race test proves that exactly one of two simultaneous accepts using the same challenge commits.
 
+14. **Client-side offline sync orchestration.** The new client coordinator builds response payloads from their storage classification, encrypts protected and sensitive answers before queuing, encrypts the complete batch at rest, claims a batch with an IndexedDB send lease, obtains a server challenge, signs with the non-extractable device key, and deletes the queue entry only after confirmed acceptance. Failed batches remain encrypted and retryable. An exact retry after an uncertain network result resolves through the server's idempotent already-committed response.
+
 ## Verification status
 
-- Full static security, PostgreSQL runtime and local Supabase Auth/RLS integration passed on tested revision `437cb79f8f94bcf015dc0295af06b9bd5519f07c` before the latest encrypted-sync/offline-queue additions.
-- The subsequent encrypted-sync runtime run passed, including protected/sensitive response handling and the concurrent acceptance race.
-- The offline queue encryption/export/import contract tests and the static security suite passed on the newer CI run.
-- The latest local Supabase Auth/RLS job was still running at the last check. Do not treat the previous green commit as proof that the newest head has passed every job.
+Latest fully verified revision at the time of this record: 81a12c6d524acca90fcfba7cd39cfd8290d1f8c7.
+
+All three CI jobs passed on that revision:
+
+- Static security and contract tests, including the new offline sync client and deterministic ciphertext-tampering checks.
+- PostgreSQL runtime tests, including study-key registration, rotation, revocation, two-person recovery, concurrency and append-only history.
+- Disposable local Supabase Auth/RLS integration, including a real HTTP request through the Research sync Edge Function.
+
+The HTTP integration exercised real local Auth JWT validation, device challenge issuance, P-256 signature verification, valid response commit, invalid-signature rejection, payload-tampering rejection, consumed-challenge replay rejection, exact idempotent retry, and the browser offline queue client sending a batch through the same HTTP endpoint.
+
+The offline queue client contract tests also verify classification-aware encryption, non-extractable device signing, single-tab batch claiming, retry retention and safe deletion after server confirmation.
+
+No live Supabase project was changed. The local test project is isolated under tests/supabase-local and uses synthetic identities and records only.
 
 ## Remaining release gates
 
-1. **Run the Edge Function as a local service.** Static checks and direct PostgreSQL tests do not yet prove a complete HTTP round-trip from real JWT verification through P-256 signature acceptance/rejection to database commit.
-2. **Integrate the collection UI.** The current app screens do not yet expose the full research workflow: study/questionnaire management, consent capture, adaptive interviews, device enrolment, recovery request/approval, one-time recovery-code reveal/backup, pending offline count, queue retry/acknowledgement, and encrypted queue export/import.
-3. **Complete PWA and Android integration.** Confirm service-worker lifecycle, offline cache boundaries, IndexedDB key handling, device revocation UX and Android Keystore assurance. The current browser assurance label is `browser_non_hardware`; do not describe it as hardware-backed.
-4. **Complete recovery and restore drills.** Test recovery-code custody, two-person approval, one-time retrieval, replacement-device rewrap, export/import of pending offline batches, rotation and historical-data migration under realistic failure conditions.
-5. **Complete end-to-end research and reporting integration.** Validate questionnaire branching, consent, field interviews, statistics, disclosure/publication gates and the Torro Bah VDC Master Development Record with synthetic data.
-6. **Complete independent privacy/security and ethical review.** Confirm data minimisation, consent wording, retention/deletion, access roles, audit review and respondent protections before any real collection.
-7. **Obtain final acceptance before release.** Keep real field collection disabled until all gates pass and the user explicitly approves deployment.
+1. **Integrate the Research UI into the VDC app.** Build role-gated study management, questionnaire builder, adaptive interview forms, consent capture, enumerator assignments, device enrolment/approval, offline queue status and retry, review screens, recovery request/approval and one-time recovery-code backup UI.
+2. **Complete PWA and Android platform integration.** Verify service-worker cache boundaries, IndexedDB lifecycle, device revocation UX and Android Keystore integration. The current browser assurance is browser_non_hardware and must not be described as hardware-backed.
+3. **Complete recovery and restore drills.** Test reveal-once recovery-code custody, backup confirmation, two-person approval, one-time retrieval, replacement-device rewrap, encrypted queue export/import, rotation and historical-record migration under realistic failure conditions.
+4. **Complete consent, retention and respondent protections.** Implement consent and withdrawal workflows, purpose/scope records, retention schedules, deletion/anonymisation, restricted access and audit review.
+5. **Complete statistics and reporting.** Validate aggregate calculations, suppression/disclosure controls, publication approval and reports generated from approved research data.
+6. **Integrate the Torro Bah VDC Master Development Record.** Only approved, appropriately aggregated results should flow into the village development record; confidential individual responses must remain restricted.
+7. **Complete independent privacy, security and ethical review.** Review questionnaire design, sensitive group representation, consent wording, data minimisation, access roles, offline risk and disclosure thresholds.
+8. **Obtain explicit deployment approval.** Prepare a separate migration and Edge Function release plan, review production JWT/CORS/service-role settings, test rollback and backups, and obtain the user's approval before changing either connected Preview project.
 
 ## Explicit non-goals
 
