@@ -472,6 +472,7 @@ declare
  v_version_one uuid;
  v_version_two uuid;
  v_envelope_id uuid;
+ v_assignment_id uuid;
  v_envelope record;
  v_ephemeral jsonb := jsonb_build_object('kty','EC','crv','P-256','x',repeat('A',43),'y',repeat('B',43));
 begin
@@ -540,6 +541,26 @@ begin
   v_ephemeral,repeat('G',43),repeat('H',54)
  );
  perform public.research_activate_study_key_version(v_vdc,v_study,2,'Synthetic second version activation');
+ v_assignment_id:=public.research_assign_enumerator(
+  v_vdc,v_study,'11000000-0000-4000-8000-000000000011',
+  now()-interval '1 minute',now()+interval '1 hour',jsonb_build_object('area','synthetic-test')
+ );
+ if not exists (
+  select 1 from public.research_study_events e
+  where e.id is not null and e.vdc_id=v_vdc and e.study_id=v_study
+   and e.event_type='enumerator_assigned'
+   and e.event_data->>'assignment_id'=v_assignment_id::text
+ ) then
+  raise exception 'Enumerator assignment was not recorded in the immutable study event ledger';
+ end if;
+ begin
+  perform public.research_assign_enumerator(
+   v_vdc,v_study,'11000000-0000-4000-8000-000000000011',
+   now()-interval '1 minute',now()+interval '1 hour',jsonb_build_object('area','duplicate')
+  );
+  raise exception 'Overlapping active enumerator assignment was accepted';
+ exception when unique_violation then null;
+ end;
  begin
   perform public.research_revoke_study_key_version(v_vdc,v_study,2,'Cannot revoke active key');
   raise exception 'Active study key version was revoked';
