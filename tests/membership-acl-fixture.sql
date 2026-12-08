@@ -3,6 +3,27 @@
 create role anon nologin;
 create role authenticated nologin;
 
+create table public.vdc_custom_positions(id integer);
+create table public.vdc_officer_appointments(id integer);
+create table public.vdc_officer_report_events(id integer);
+create table public.vdc_officer_reports(id integer);
+
+-- Reproduce the current Preview's direct anon grants; RLS policies in the
+-- hosted database are authenticated-only, but table grants should still be least privilege.
+grant all privileges on table
+  public.vdc_custom_positions,
+  public.vdc_officer_appointments,
+  public.vdc_officer_report_events,
+  public.vdc_officer_reports
+to anon;
+grant all privileges on table
+  public.vdc_custom_positions,
+  public.vdc_officer_appointments,
+  public.vdc_officer_report_events,
+  public.vdc_officer_reports
+to authenticated;
+
+
 do $fixture$
 declare
   signature text;
