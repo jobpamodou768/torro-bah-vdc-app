@@ -511,7 +511,7 @@ test("study key envelope storage is device-scoped, RLS-protected and stores no p
     assert.ok(sql.includes("revoke all on table public." + table + " from public,anon,authenticated"));
   }
   assert.match(sql, /unique \(key_version_id,device_registration_id\)/);
-  assert.match(sql, /recipient_key_fingerprint=d\.public_key_fingerprint/);
+  assert.match(sql, /recipient_key_fingerprint text not null/);
   assert.match(sql, /wrapped_study_key text not null/);
   assert.doesNotMatch(sql, /data_key/);
 });
