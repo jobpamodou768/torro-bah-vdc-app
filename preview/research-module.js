@@ -188,7 +188,7 @@
     studiesMessage(
       canCreate ? "Project service verified. New projects will require independent Chairperson approval."
         : canApprove ? "Project register loaded. Review pending submissions and approve only projects created by another officer."
-        : canAudit ? "Read-only research project and audit-history access is active."
+        : canAudit ? "Read-only research project register access is active."
         : "Project register loaded.",
       "success"
     );
