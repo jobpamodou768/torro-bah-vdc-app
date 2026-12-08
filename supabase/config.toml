@@ -12,4 +12,4 @@ port = 54322
 major_version = 17
 
 [functions.research-device-sync]
-verify_jwt = true
+verify_jwt = false
