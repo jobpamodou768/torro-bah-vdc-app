@@ -16,9 +16,16 @@ function requestResult(request) {
 test("version-2 unscoped study-key cache is purged on the version-3 upgrade", async () => {
   await requestResult(indexedDB.deleteDatabase(DATABASE_NAME));
 
-  const legacyDb = await requestResult(indexedDB.open(DATABASE_NAME, 2));
-  legacyDb.createObjectStore("deviceKeys", { keyPath: "deviceRegistrationId" });
-  legacyDb.createObjectStore("studyKeys", { keyPath: "studyKeyId" });
+  const legacyDb = await new Promise((resolve, reject) => {
+    const request = indexedDB.open(DATABASE_NAME, 2);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      database.createObjectStore("deviceKeys", { keyPath: "deviceRegistrationId" });
+      database.createObjectStore("studyKeys", { keyPath: "studyKeyId" });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
   const write = legacyDb.transaction("studyKeys", "readwrite");
   write.objectStore("studyKeys").add({
     studyKeyId: "legacy-vdc|legacy-study|1",
