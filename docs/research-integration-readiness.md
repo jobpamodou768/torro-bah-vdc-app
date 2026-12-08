@@ -99,6 +99,21 @@ This ordering is a provisional dependency hypothesis. It must be proven with a c
 
 **Important reconciliation finding:** the 14 permission codes are introduced in two separate draft files (10 in the core schema and four in the external-statistics register). The device, interview, restricted identity, approval and publication routes must all be traced to these definitions and their RPC grants before a single permission catalogue change is considered. No role mapping is part of this batch.
 
+
+### 4.2 SECURITY DEFINER and trigger call-chain review
+
+A static review parsed all 77 function declarations across the 12 SQL drafts:
+
+- 70 are declared `SECURITY DEFINER`.
+- All 70 explicitly set an empty `search_path`.
+- Eleven SECURITY DEFINER functions do not call `auth.uid()`; these include service-role-only device proof handlers, pure validation/routing helpers, a permission-gated aggregate validator, and trigger functions. Each must be classified by intended caller and EXECUTE ACL rather than treated as an automatic defect.
+- The two device-proof completion/failure functions explicitly reject non-`service_role` callers and grant EXECUTE only to `service_role`.
+- The question-eligibility capture helper is revoked from client roles and is intended to be called within the trusted submission RPC.
+
+**Unresolved trigger call-chain concern:** `research_suppress_snapshot_before_write()` is a non-SECURITY-DEFINER trigger function. It calls `research_suppress_calculated_aggregate_data(jsonb,smallint)`, whose EXECUTE privilege is revoked from `PUBLIC`, `anon` and `authenticated`, with no explicit `service_role` grant in that patch. The normal aggregate-creation RPCs are SECURITY DEFINER and may invoke this trigger under their owner context, but a direct `service_role` write would execute the trigger under the service-role context and may fail when the helper call is checked. This path has not yet been runtime-tested.
+
+Before integration, test the trigger via (a) the authorised aggregate calculator RPC, (b) any supported service-role write path, and (c) an unauthorised authenticated direct write. If service-role writes are supported, prefer a narrowly scoped, explicitly owned SECURITY DEFINER trigger wrapper with empty `search_path` and fully qualified helper calls, or another reviewed ACL design. Do not solve this by granting helper execution to `PUBLIC` or `anon`.
+
 ## 5. Governance and activation gates
 
 The existing Research governance decision pack records G1–G9 as open. It does not authorise production repeated-query enforcement, respondent linkage, real-data fieldwork or public/donor-facing statistics.
