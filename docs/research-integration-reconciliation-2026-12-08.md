@@ -1,0 +1,68 @@
+# Research integration reconciliation — 8 December 2026
+
+**Branch:** `work/research-integration-reconciliation-2026-12-08`  
+**Base:** current `main` at branch creation  
+**Status:** controlled integration work in progress; no database deployment performed.
+
+## Safety boundary
+
+- This branch was created from `main`; the older research foundation branch is not merged or rewritten.
+- Research SQL remains design/draft material. Do not copy it into `supabase/migrations` or apply it to Preview/production until reconciliation and adversarial tests pass.
+- Do not create role-permission assignments. Permission catalogue definitions are capabilities only; no role receives them from this work.
+- Use synthetic users and synthetic VDCs only. Do not enter real respondent/member data.
+- Keep the interim local-only app separate and unchanged.
+
+## Existing integration points to preserve
+
+The research design is intended to reuse the current VDC governance and authorisation model:
+`public.vdcs`, `public.members`, `public.user_accounts`, `public.member_role_assignments`, `public.roles`, `public.role_permissions`, `public.permissions`, and `public.has_vdc_permission(permission_code, target_vdc_id)`.
+
+The existing permission check must remain the authority for active account, approved membership, VDC scope, active role assignment, date validity and permission membership. Research must not introduce duplicate users, members, roles or VDC tables.
+
+## Research capability catalogue found in the draft
+
+The research SQL draft currently defines these ten permission codes, using `ON CONFLICT (permission_code) DO NOTHING`:
+
+1. `manage_research`
+2. `collect_research`
+3. `review_research`
+4. `verify_research`
+5. `approve_research_findings`
+6. `publish_research_statistics`
+7. `view_research_aggregates`
+8. `view_restricted_research`
+9. `audit_research_history`
+10. `manage_research_devices`
+
+These definitions do not assign any permission to any role. The permission-security matrix explicitly leaves role assignment blank. This ten-code draft catalogue is not, by itself, evidence that the separate fourteen-definition reconciliation is complete; the remaining definitions and their canonical source must be identified and compared against `main` before sign-off. Do not invent or silently add four codes.
+
+## Required reconciliation before schema adoption
+
+1. Enumerate the canonical fourteen permission definitions from the current `main` schema/migrations and all research drafts.
+2. Compare code, name, description and intended capability. Preserve existing canonical codes; resolve duplicates and naming conflicts explicitly.
+3. Confirm every research RPC calls the existing `has_vdc_permission` with the correct VDC derived from the target row, not a client-trusted VDC claim.
+4. Confirm no research migration inserts rows into `role_permissions` and no role assignments are changed.
+5. Confirm authenticated table grants, RLS, views, sequences and RPC EXECUTE grants independently.
+6. Preserve separation between ordinary collection/review, restricted identity access, auditing, findings approval and statistics publication.
+7. Run positive and negative tests with synthetic users belonging to at least two VDCs, including guessed UUIDs, cross-VDC foreign keys, inactive accounts, unapproved members, expired assignments, revoked permissions and unauthorised RPC execution.
+8. Keep the SQL under `docs/sql-drafts` until all gates pass and a separately reviewed migration is prepared.
+
+## Device security gate
+
+Device registration must remain disabled for field use until the trusted Edge proof verifier is implemented and tested. A client must never complete proof verification itself or pass a boolean claiming proof succeeded. Device approval requires independent authority and reason; revocation is terminal. No key release, offline lease or respondent plaintext is enabled by device registration alone.
+
+## Current verified status
+
+- Clean integration branch created from `main`.
+- Existing research foundation branch is materially diverged from `main`; it must not be merged wholesale.
+- Research foundation includes extensive questionnaires, SQL drafts, security contracts and synthetic test assertions that can be selectively reconciled.
+- Research SQL is not a deployment migration.
+- No hosted database migration, role assignment, production secret change or research data collection has been performed.
+
+## Next execution sequence
+
+A. Identify and reconcile the canonical fourteen permission definitions.  
+B. Build the research schema/RPC integration against current `main` conventions without role assignments.  
+C. Execute isolated SQL tests with synthetic users in at least two VDCs.  
+D. Resolve every failing security assertion before preparing a migration.  
+E. Only after approval, integrate the research UI and backend contract; keep collection disabled until device, consent, encryption, offline sync and workflow gates are verified.
