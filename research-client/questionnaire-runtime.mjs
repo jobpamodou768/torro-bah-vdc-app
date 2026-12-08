@@ -321,7 +321,7 @@ export function validateResearchAnswer(question,answer,state) {
   if (!question || !answer || !state) return [issue("RESEARCH_ANSWER_CONTEXT_REQUIRED")];
   if (!state.isVisible) return [issue("QUESTION_NOT_ELIGIBLE",question.questionCode??question.question_code)];
   const status=answer.answerStatus??answer.answer_status;
-  const value=answer.answerValue??answer.answer_value;
+  const value=answer.answerValue??answer.answer_value??answer.value;
   const code=question.questionCode??question.question_code;
   if (!ANSWER_STATUSES.has(status)) return [issue("INVALID_ANSWER_STATUS",code)];
   if (status!=="answered") {
