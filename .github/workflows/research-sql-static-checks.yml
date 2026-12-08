@@ -107,6 +107,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-study-management-rpc-draft.sql
+      - name: Execute questionnaire authoring RPC draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-questionnaire-authoring-rpc-draft.sql
       - name: Execute automatic aggregate calculator draft
         env:
           PGPASSWORD: postgres
@@ -222,6 +226,7 @@ jobs:
             docs/sql-drafts/research-response-storage-classification-guard-patch.sql \
             docs/sql-drafts/research-community-intelligence-rpc-draft.sql \
             docs/sql-drafts/research-study-management-rpc-draft.sql \
+            docs/sql-drafts/research-questionnaire-authoring-rpc-draft.sql \
             docs/sql-drafts/research-community-intelligence-automatic-calculator.sql \
              docs/sql-drafts/research-aggregate-calculator-disclosure-compatibility-patch.sql \
             docs/sql-drafts/research-disclosure-publication-gate.sql \
