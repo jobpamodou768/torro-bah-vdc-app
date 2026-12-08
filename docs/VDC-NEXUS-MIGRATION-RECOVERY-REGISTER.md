@@ -166,7 +166,7 @@ A preserved branch, `feature/finance-review-receipts` (reviewed head `6abc38397b
 | Generic | `20261130111727` | `tighten_financial_action_receipt_privileges` | `20261130113000_tighten_financial_action_receipt_privileges.sql` | `c937396170f10f3cbfc89a0183e53bddbc44268e` | Same after comments/whitespace normalization |
 | Preview | `20261130113907` | `create_membership_number_sequence_if_missing` | `20261130113500_create_membership_number_sequence.sql` | `8160992dde812516760307f2feaef94f59d3731b` | Exact |
 | Preview | `20261130113130` | `harden_function_execution_and_search_paths` | `20261130114000_harden_function_execution_and_search_paths.sql` | `2fd93bdf67897185163e3a1d41a9219184ece14a` | Exact |
-| Preview | `20261130113133` | `apply_authenticated_table_privilege_allowlist` | `20261130115000_apply_authenticated_table_privilege_allowlist.sql` | `97732e709bb31724a1a44a4d1a44a4d` | Exact |
+| Preview | `20261130113133` | `apply_authenticated_table_privilege_allowlist` | `20261130115000_apply_authenticated_table_privilege_allowlist.sql` | `97732e709bb31724a1a44a4d8fba28e834febe7f` | Exact |
 | Preview | `20261130113142` | `preview_explicit_function_execute_allowlist` | `20261130120000_explicit_function_execute_allowlist.sql` | `a96e47ba2af4abc016e99a23a904629d1f7f89b5` | Same after comments/whitespace normalization |
 | Preview | `20261130113450` | `secure_financial_actor_labels` | `20261130121000_secure_financial_actor_labels.sql` | `8ce081c1140e3097106f111ac6cf425ff169f431` | Structural difference; review required |
 | Preview | `20261130123000` | `multi_currency_foundation` | `20261130123000_multi_currency_foundation.sql` | `cb372683c2ffdeed5fc20daae74e43ea8ca89b24` | Historical candidate only; ledger payload is NULL |
