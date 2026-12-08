@@ -7,6 +7,10 @@ begin;
 do $key_envelope_test$
 declare
   v_fixture record;
+  v_approver uuid := gen_random_uuid();
+  v_approver_member uuid := gen_random_uuid();
+  v_approver_role uuid := gen_random_uuid();
+  v_recovery_request uuid;
   v_envelope jsonb;
   v_recovery_envelope jsonb;
   v_recovery_returned jsonb;
@@ -36,6 +40,22 @@ begin
     and m.status='approved'
     and a.vdc_id=v_fixture.vdc_id
     and a.is_active=true
+  on conflict do nothing;
+
+  -- A second, distinct synthetic manager is required to approve recovery.
+  insert into auth.users(id) values (v_approver);
+  insert into public.members(id,full_name,status,user_id,vdc_id)
+  values (v_approver_member,'Synthetic independent recovery approver','approved',v_approver,v_fixture.vdc_id);
+  insert into public.roles(id,role_code,role_name,is_active)
+  values (v_approver_role,'research_recovery_approver_'||substr(v_approver::text,1,8),
+   'Synthetic Research Recovery Approver',true);
+  insert into public.user_accounts(id,member_id,account_status)
+  values (v_approver,v_approver_member,'active');
+  insert into public.member_role_assignments(
+   id,member_id,role_id,start_date,end_date,is_active,vdc_id
+  ) values (gen_random_uuid(),v_approver_member,v_approver_role,current_date,null,true,v_fixture.vdc_id);
+  insert into public.role_permissions(role_id,permission_id)
+  select v_approver_role,id from public.permissions where permission_code='manage_research'
   on conflict do nothing;
 
   perform set_config('request.jwt.claim.sub',v_fixture.actor_user_id::text,false);
@@ -75,15 +95,56 @@ begin
     (select study_id from public.research_interviews where id=v_fixture.interview_id),
     1,jsonb_build_array(v_envelope),v_recovery_envelope
   );
+  v_recovery_request:=public.research_request_study_key_recovery(
+    v_fixture.vdc_id,
+    (select study_id from public.research_interviews where id=v_fixture.interview_id),
+    1,'Synthetic replacement-device recovery acceptance test'
+  );
+  v_failed:=false;
+  begin
+    perform public.research_approve_study_key_recovery(v_recovery_request);
+  exception when others then
+    if sqlerrm='STUDY_KEY_RECOVERY_SELF_APPROVAL_FORBIDDEN' then v_failed:=true;
+    else raise; end if;
+  end;
+  if not v_failed then raise exception 'STUDY_KEY_RECOVERY_SELF_APPROVAL_WAS_ALLOWED'; end if;
+  v_failed:=false;
+  begin
+    perform public.research_get_study_key_recovery_envelope(
+      v_fixture.vdc_id,
+      (select study_id from public.research_interviews where id=v_fixture.interview_id),
+      1,v_recovery_request
+    );
+  exception when others then
+    if sqlerrm='STUDY_KEY_RECOVERY_APPROVAL_REQUIRED_OR_ALREADY_USED' then v_failed:=true;
+    else raise; end if;
+  end;
+  if not v_failed then raise exception 'UNAPPROVED_RECOVERY_ENVELOPE_WAS_RETRIEVED'; end if;
+
+  perform set_config('request.jwt.claim.sub',v_approver::text,false);
+  perform public.research_approve_study_key_recovery(v_recovery_request);
+  perform set_config('request.jwt.claim.sub',v_fixture.actor_user_id::text,false);
   v_recovery_returned:=public.research_get_study_key_recovery_envelope(
     v_fixture.vdc_id,
     (select study_id from public.research_interviews where id=v_fixture.interview_id),
-    1
+    1,v_recovery_request
   );
   if v_recovery_returned is distinct from v_recovery_envelope
      or v_recovery_returned ? 'recoveryCode' then
     raise exception 'KEY_RECOVERY_ENVELOPE_NOT_PERSISTED_SAFELY';
   end if;
+  v_failed:=false;
+  begin
+    perform public.research_get_study_key_recovery_envelope(
+      v_fixture.vdc_id,
+      (select study_id from public.research_interviews where id=v_fixture.interview_id),
+      1,v_recovery_request
+    );
+  exception when others then
+    if sqlerrm='STUDY_KEY_RECOVERY_APPROVAL_REQUIRED_OR_ALREADY_USED' then v_failed:=true;
+    else raise; end if;
+  end;
+  if not v_failed then raise exception 'STUDY_KEY_RECOVERY_REQUEST_REUSED'; end if;
   if not exists (
     select 1 from public.research_study_key_envelopes
     where study_key_version_id=v_key_one
