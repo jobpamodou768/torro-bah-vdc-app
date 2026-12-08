@@ -579,8 +579,8 @@ test("protected data RPCs require and lock the matching active device study-key 
 test("Research UI is integrated into the authenticated VDC app with permission and privacy gates", () => {
   assert.match(researchIndex, /id="researchTab"/);
   assert.match(researchIndex, /styles-v61\.css/);
-  assert.match(researchIndex, /app-v81\.js/);
-  assert.match(researchApp, /sw-v96\.js/);
+  assert.match(researchIndex, /app-v82\.js/);
+  assert.match(researchApp, /sw-v97\.js/);
   assert.match(researchSw, /v107/);
   assert.match(researchSw, /research-module\.js/);
   assert.match(researchSw, /research-questionnaire-catalogue\.mjs/);
