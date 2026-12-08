@@ -53,13 +53,15 @@ function getAnswer(answers,questionId) {
 }
 
 function ruleMatches(rule,answers) {
-  const {status,value}=answerParts(getAnswer(answers,rule.sourceQuestionId));
+  const sourceId=rule.sourceQuestionId??rule.source_question_id;
+  const operator=rule.operator;
+  const {status,value}=answerParts(getAnswer(answers,sourceId));
   const answered=status==="answered" && value!==null && value!==undefined;
-  if (rule.operator==="answered") return answered;
-  if (rule.operator==="not_answered") return !answered;
+  if (operator==="answered") return answered;
+  if (operator==="not_answered") return !answered;
   if (!answered) return false;
-  const comparison=rule.comparisonValue;
-  switch(rule.operator) {
+  const comparison=rule.comparisonValue??rule.comparison_value;
+  switch(operator) {
     case "equals": return deepEqual(value,comparison);
     case "not_equals": return !deepEqual(value,comparison);
     case "contains":
@@ -336,10 +338,13 @@ export function validateResearchAnswer(question,answer,state) {
   let valid=true;
   switch(type) {
     case "short_text":
-    case "long_text":
-      valid=typeof value==="string"
+    case "long_text": {
+      const hardMax=type==="short_text"?2000:20000;
+      valid=typeof value==="string"&&value.length<=hardMax
         &&(validation.min_length===undefined||value.length>=validation.min_length)
         &&(validation.max_length===undefined||value.length<=validation.max_length);
+      break;
+    }
       break;
     case "integer":
       valid=Number.isInteger(value)
@@ -368,11 +373,16 @@ export function validateResearchAnswer(question,answer,state) {
         &&value.every(item=>typeof item==="string"&&allowed.has(item));
       break;
     }
-    case "location":
-      valid=isObject(value)&&typeof value.latitude==="number"&&Number.isFinite(value.latitude)
-        &&typeof value.longitude==="number"&&Number.isFinite(value.longitude)
-        &&value.latitude>=-90&&value.latitude<=90&&value.longitude>=-180&&value.longitude<=180;
+    case "location": {
+      const hasLat=Object.hasOwn(value,"lat"),hasLong=Object.hasOwn(value,"long");
+      valid=isObject(value)&&hasLat===hasLong;
+      if(valid&&hasLat){
+        valid=typeof value.lat==="number"&&Number.isFinite(value.lat)
+          &&typeof value.long==="number"&&Number.isFinite(value.long)
+          &&value.lat>=-90&&value.lat<=90&&value.long>=-180&&value.long<=180;
+      }
       break;
+    }
     default: valid=false;
   }
   return valid?[]:[issue("ANSWER_VALUE_TYPE_INVALID",code)];
