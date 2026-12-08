@@ -99,8 +99,10 @@ begin
   raise exception using errcode='42501',message='STUDY_KEY_MANAGEMENT_NOT_AUTHORISED';
  end if;
  if p_key_version is null or p_key_version<1
-  or jsonb_typeof(p_envelopes)<>'array'
-  or jsonb_array_length(p_envelopes)<1 or jsonb_array_length(p_envelopes)>100 then
+  or jsonb_typeof(p_envelopes) is distinct from 'array' then
+  raise exception using errcode='22023',message='STUDY_KEY_INPUT_INVALID';
+ end if;
+ if jsonb_array_length(p_envelopes)<1 or jsonb_array_length(p_envelopes)>100 then
   raise exception using errcode='22023',message='STUDY_KEY_INPUT_INVALID';
  end if;
  perform 1 from public.research_studies s
@@ -127,8 +129,10 @@ begin
  for v_item in select value from jsonb_array_elements(p_envelopes)
  loop
   v_count:=v_count+1;
-  if jsonb_typeof(v_item)<>'object'
-   or (select count(*) from jsonb_object_keys(v_item))<>10
+  if jsonb_typeof(v_item) is distinct from 'object' then
+   raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_FIELDS_INVALID';
+  end if;
+  if (select count(*) from jsonb_object_keys(v_item))<>10
    or not (v_item ?& array[
     'recipientDeviceRegistrationId','recipientKeyFingerprint','algorithm',
     'keyAlgorithm','vdcId','studyId','keyVersion','ephemeralPublicKeyJwk',
