@@ -106,6 +106,7 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator('[data-research-panel="fieldwork"] form, [data-research-panel="fieldwork"] input, [data-research-panel="fieldwork"] textarea, [data-research-panel="fieldwork"] select, [data-research-panel="offline"] form, [data-research-panel="offline"] input, [data-research-panel="offline"] textarea, [data-research-panel="offline"] select').count(),0);
 
     await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"collect_research"}];
       await window.initializeResearchModule({
         user:{id:"synthetic-enumerator"},
         vdcId:"synthetic-vdc",
