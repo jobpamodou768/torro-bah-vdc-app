@@ -2,10 +2,25 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { verifyP256ChallengeProof } from "../supabase/functions/_shared/device-proof-crypto.mjs";
+import { fingerprintP256PublicKey, verifyP256ChallengeProof } from "../supabase/functions/_shared/device-proof-crypto.mjs";
 
 const encoder = new TextEncoder();
 const toBase64Url = bytes => Buffer.from(bytes).toString("base64url");
+
+test("public-key fingerprints are derived deterministically from public JWK coordinates", async () => {
+  const pair = await webcrypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]
+  );
+  const publicJwk = await webcrypto.subtle.exportKey("jwk", pair.publicKey);
+  const first = await fingerprintP256PublicKey(publicJwk);
+  const second = await fingerprintP256PublicKey(publicJwk);
+  assert.match(first, /^[a-f0-9]{64}$/);
+  assert.equal(first, second);
+  await assert.rejects(
+    fingerprintP256PublicKey(await webcrypto.subtle.exportKey("jwk", pair.privateKey)),
+    /INVALID_PUBLIC_KEY_JWK/
+  );
+});
 
 test("P-256 device proof accepts a valid signature over the exact challenge", async () => {
   const pair = await webcrypto.subtle.generateKey(
@@ -52,6 +67,8 @@ test("Edge verifier authenticates the user, binds challenge and device, and call
   assert.match(source, /challenge\.user_id !== actor\.id/);
   assert.match(source, /device\.user_id !== actor\.id/);
   assert.match(source, /challenge\.key_fingerprint !== device\.public_key_fingerprint/);
+  assert.match(source, /fingerprintP256PublicKey\(device\.public_key_jwk\)/);
+  assert.match(source, /fingerprintP256PublicKey\(device\.proof_signing_public_key_jwk\)/);
   assert.match(source, /research_fail_device_proof/);
   assert.match(source, /research_complete_device_proof/);
   assert.doesNotMatch(source, /console\.(log|error|warn)\s*\(/);
