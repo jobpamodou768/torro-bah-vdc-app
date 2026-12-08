@@ -51,9 +51,9 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - name: Install pinned IndexedDB, bundler and browser test dependencies
-        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4 esbuild@0.24.2 playwright@1.56.1
+        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4 esbuild@0.24.2 playwright@1.65.2
       - name: Install Chromium for Research UI browser smoke test
         run: npx playwright install --with-deps chromium
       - name: Run all research contract and SQL static tests
