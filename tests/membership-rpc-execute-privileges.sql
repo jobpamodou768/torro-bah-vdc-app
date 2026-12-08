@@ -127,6 +127,21 @@ begin
     raise exception 'Missing or overexposed app RPCs: %', v_missing_rpc;
   end if;
 
+
+  -- Table grants and RLS are separate controls. Anonymous API roles must not
+  -- retain direct privileges on governance tables whose policies are auth-only.
+  if has_table_privilege('anon', 'public.vdc_custom_positions', 'SELECT')
+     or has_table_privilege('anon', 'public.vdc_officer_appointments', 'INSERT')
+     or has_table_privilege('anon', 'public.vdc_officer_report_events', 'SELECT')
+     or has_table_privilege('anon', 'public.vdc_officer_reports', 'INSERT') then
+    raise exception 'Anonymous table privileges remain on VDC governance data';
+  end if;
+
+  if not has_table_privilege('authenticated', 'public.vdc_officer_appointments', 'INSERT')
+     or not has_table_privilege('authenticated', 'public.vdc_officer_reports', 'SELECT') then
+    raise exception 'Authenticated governance table privileges were unexpectedly removed';
+  end if;
+
   if not has_function_privilege('anon', 'public.verify_vdc_membership_card(text)'::regprocedure, 'EXECUTE') then
     raise exception 'Public QR membership-card verification endpoint was unintentionally disabled';
   end if;
