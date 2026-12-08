@@ -209,6 +209,8 @@ jobs:
           } >> "$GITHUB_ENV"
       - name: Install synthetic VDC and permission fixture
         run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/supabase-local/fixtures/research-base-schema.sql
+      - name: Apply Research permission catalogue to isolated local Supabase
+        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/202612080001_research_permissions_catalog.sql
       - name: Apply Research schema and RPC drafts to local Supabase only
         run: |
           set -euo pipefail
