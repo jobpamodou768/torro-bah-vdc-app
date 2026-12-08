@@ -100,7 +100,7 @@ create or replace function public.research_device_auth_session_active(
 returns boolean language plpgsql security definer set search_path = ''
 as $function$
 begin
- if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then
   raise exception using errcode='42501',message='DEVICE_SESSION_CHECK_SERVICE_ONLY';
  end if;
  return exists (
