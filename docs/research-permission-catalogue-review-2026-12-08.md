@@ -69,3 +69,8 @@ Do not assume that Secretary General, Chairperson, Treasurer, Auditor, Organiser
 - External-statistics viewers cannot read draft/rejected observations or change source records.
 - All permission grants and revocations are effective immediately and are tested for stale sessions/cached authorisation.
 
+
+
+## Additive permission-catalogue migration preparation
+
+A reviewable migration now exists at `supabase/migrations/202612080001_research_permissions_catalog.sql`. It inserts the 14 candidate Research permission definitions only, uses conflict-safe insertion, and verifies that any pre-existing definition matches the expected name and description. It intentionally creates no role mappings, member assignments, VDC grants or records. The migration is executed only in disposable CI databases; it has not been applied to the hosted Preview or production project. Role-to-permission mapping remains blocked pending an explicit VDC-approved authority matrix.
