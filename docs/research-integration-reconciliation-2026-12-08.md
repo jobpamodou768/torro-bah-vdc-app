@@ -36,7 +36,7 @@ The research SQL draft currently defines ten permission codes:
 
 These definitions do not assign any permission to any role. The permission-security matrix explicitly leaves role assignment blank.
 
-**Correction to the earlier working note:** A review of the available prior project discussion found no previously agreed fourteen-code research permission catalogue. The earlier reference to fourteen definitions was unsupported and is withdrawn. Do not search for or invent four additional codes to satisfy that number. The ten draft codes above are the current candidate catalogue; their final scope and necessity still require review against the actual database schema and workflow.
+**Clarification on the fourteen-code count:** No user-approved fourteen-code permission catalogue has been found in the prior project decisions. However, source-branch SQL does define fourteen candidate permission codes across the wider Research & Statistics scope: the ten core research codes listed above, plus four external-statistics register codes (`manage_external_statistics`, `review_external_statistics`, `approve_external_statistics`, `view_external_statistics`). The earlier statement that the source itself contained no fourteen-code set was too broad. These fourteen are draft definitions, not approved role assignments; their final scope, overlap and necessity still require review against the actual database schema and workflow.
 
 ## Required reconciliation before schema adoption
 
@@ -84,7 +84,7 @@ Observed facts:
 - The deployed `public.has_vdc_permission(requested_permission, target_vdc_id)` is a `STABLE SECURITY DEFINER` SQL function with an empty search path. It derives the actor from `auth.uid()` and checks active account, approved member, matching VDC, active/date-valid role assignment, active role and matching permission code.
 - The Preview project is healthy and runs PostgreSQL 17.
 
-This confirms that the Research module is not yet deployed in this Preview database and that its permission definitions have not been granted to any role. The existing 26-code permission catalogue is the correct integration baseline; the research draft's ten proposed codes are additional candidates, not fourteen previously agreed codes.
+This confirms that the Research module is not yet deployed in this Preview database and that its permission definitions have not been granted to any role. The existing 26-code permission catalogue is the correct integration baseline. The wider research source drafts contain fourteen additional candidate definitions (ten core research and four external-statistics codes); they are not user-approved role assignments.
 
 No role mappings should be created until the VDC approves a separate role-to-permission matrix. Do not alter the existing 26 permissions or their role links as part of this integration.
 
@@ -155,3 +155,12 @@ A read-only inspection of current `main` confirms:
 - The interim app's module navigation does not include Research. Do not add real research collection to it or remove its safety warning.
 
 **Frontend status:** research UI, questionnaire authoring, adaptive interview rendering, assigned fieldwork, review/verification screens, aggregate review and Master Development Record integration remain to be built and connected to the secured backend contracts. The approved specification and SQL drafts are not evidence that those screens or end-to-end workflows exist.
+
+
+### Permission-catalogue reconciliation detail
+
+A further source scan confirms the wider fourteen-code draft set:
+- **Core research (10):** `manage_research`, `collect_research`, `review_research`, `verify_research`, `approve_research_findings`, `publish_research_statistics`, `view_research_aggregates`, `view_restricted_research`, `audit_research_history`, `manage_research_devices`.
+- **External statistics (4):** `manage_external_statistics`, `review_external_statistics`, `approve_external_statistics`, `view_external_statistics`.
+
+This is now the accurate source-branch inventory. It does not contradict the read-only Preview baseline of 26 existing permissions and zero research-related role links. No role-permission mapping has been added to Preview or to the clean integration branch.
