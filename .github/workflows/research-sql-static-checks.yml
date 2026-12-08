@@ -214,7 +214,7 @@ jobs:
             docs/sql-drafts/research-statistics-review-rpc-draft.sql \
             docs/sql-drafts/research-external-statistics-register-draft.sql \
             docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql \
-            docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql \
+            docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql
           do
             psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f "$file"
           done
