@@ -14,6 +14,11 @@ const wrapping = await readFile(
 test("study key registry stores envelopes and never accepts plaintext data keys", () => {
   assert.match(sql, /create table public\.research_study_key_versions/);
   assert.match(sql, /create table public\.research_study_key_envelopes/);
+  assert.match(sql, /recovery_envelope jsonb not null/);
+  assert.match(sql, /AES-KW-256-RECOVERY-CODE-V1/);
+  assert.match(sql, /STUDY_KEY_RECOVERY_ENVELOPE_INVALID/);
+  assert.match(sql, /research_get_study_key_recovery_envelope/);
+  assert.match(sql, /recovery_envelope_retrieved/);
   assert.match(sql, /wrappedStudyKey/);
   assert.match(sql, /ephemeralPublicKeyJwk/);
   assert.match(sql, /or v_item->'ephemeralPublicKeyJwk' \? 'd'/);
