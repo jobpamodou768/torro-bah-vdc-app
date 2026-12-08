@@ -165,6 +165,8 @@ insert into auth.users(id) values ('12000000-0000-4000-8000-000000000012') on co
 insert into auth.users(id) values ('13000000-0000-4000-8000-000000000013') on conflict do nothing;
 insert into auth.users(id) values ('14000000-0000-4000-8000-000000000014') on conflict do nothing;
 insert into auth.users(id) values ('15000000-0000-4000-8000-000000000015') on conflict do nothing;
+insert into public.vdcs(id) values ('20000000-0000-4000-8000-000000000002') on conflict do nothing;
+insert into public.vdcs(id) values ('21000000-0000-4000-8000-000000000021') on conflict do nothing;
 insert into public.members(id,full_name,status,user_id,vdc_id) values
  ('10000000-0000-4000-8000-000000000001','Synthetic enumerator','approved','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002'),
  ('11000000-0000-4000-8000-000000000011','Synthetic reviewer','approved','11000000-0000-4000-8000-000000000011','20000000-0000-4000-8000-000000000002'),
@@ -184,10 +186,8 @@ insert into public.research_device_registrations(
  ('19000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','11000000-0000-4000-8000-000000000011','Synthetic reviewer device','pwa','ECDH-P256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('E',43),'y',repeat('F',43)),repeat('c',64),'ECDSA-P256-SHA256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('G',43),'y',repeat('H',43)),repeat('d',64),'unverified','active',now(),'15000000-0000-4000-8000-000000000015',now(),'Synthetic runtime fixture'),
  ('19000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000002','14000000-0000-4000-8000-000000000014','Synthetic auditor device','pwa','ECDH-P256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('I',43),'y',repeat('J',43)),repeat('e',64),'ECDSA-P256-SHA256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('K',43),'y',repeat('L',43)),repeat('f',64),'unverified','active',now(),'15000000-0000-4000-8000-000000000015',now(),'Synthetic runtime fixture')
 on conflict (id) do nothing;
-insert into public.vdcs(id) values ('20000000-0000-4000-8000-000000000002') on conflict do nothing;
 insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
 values ('20000000-0000-4000-8000-000000000002','RUNTIME-TEST','Runtime test','Synthetic permission test','10000000-0000-4000-8000-000000000001');
-insert into public.vdcs(id) values ('21000000-0000-4000-8000-000000000021') on conflict do nothing;
 insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
 values ('21000000-0000-4000-8000-000000000021','RUNTIME-OTHER-VDC','Other VDC study','Tenant isolation test','10000000-0000-4000-8000-000000000001');
 
@@ -685,7 +685,7 @@ begin
     v_interview_id,'61000000-0000-4000-8000-000000000016',
     'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
     'test-key-v1','Synthetic sensitive-data test purpose',
-    'Synthetic optional test scope',true,${idEnum}
+    'Synthetic optional test scope',true,'19000000-0000-4000-8000-000000000001'
   );
 
   begin
@@ -861,7 +861,7 @@ begin
     null;
   end;
 
-  v_withdraw_key := public.research_create_private_respondent(
+  v_withdraw_key := public.research_create_private_respondent_from_device(
     '20000000-0000-4000-8000-000000000002',
     (select id from public.research_studies where study_code='RUNTIME-TEST'),
     '50000000-0000-4000-8000-000000000005',
@@ -928,7 +928,7 @@ begin
 
   perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
   perform set_config('app.test_allowed_permissions','collect_research',true);
-  v_retention_key := public.research_create_private_respondent(
+  v_retention_key := public.research_create_private_respondent_from_device(
     '20000000-0000-4000-8000-000000000002',
     (select id from public.research_studies where study_code='RUNTIME-TEST'),
     '50000000-0000-4000-8000-000000000005',
@@ -1000,9 +1000,9 @@ begin
   perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
   perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history,view_research',true);
   begin
-    perform * from public.research_read_private_respondent(
+    perform * from public.research_read_private_respondent_from_device(
       '20000000-0000-4000-8000-000000000002',v_old_key,
-      'Synthetic post-anonymisation identity access check'
+      'Synthetic post-anonymisation identity access check','19000000-0000-4000-8000-000000000003'
     );
     raise exception 'Anonymised respondent remained identifiable by the old key';
   exception when no_data_found then
