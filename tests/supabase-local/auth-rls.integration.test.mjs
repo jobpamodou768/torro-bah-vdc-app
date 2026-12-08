@@ -547,6 +547,136 @@ test("external statistics event ledger denies anonymous reads and direct mutatio
   assert.ok(remove.status === 401 || remove.status === 403, "Event DELETE must be denied; got " + remove.status);
 });
 
+test("questionnaire authoring creates immutable versions, adaptive rules and audit history through RPCs", async () => {
+  const created = await rest("rpc/research_create_questionnaire", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA,
+      p_questionnaire_code: "SYNTHETIC-AUTHORING-TEST",
+      p_title: "Synthetic authoring test",
+      p_category: "community",
+      p_description: "Synthetic questionnaire authoring and version lifecycle test.",
+      p_consent_text: "Synthetic test only. Participation is voluntary and answers may be skipped.",
+      p_instrument_notes: "No real community data."
+    }
+  });
+  assert.equal(created.status, 200, await created.text());
+  const createdBody = await created.json();
+  const createdRow = Array.isArray(createdBody) ? createdBody[0] : createdBody;
+  assert.ok(createdRow.questionnaire_id);
+  assert.ok(createdRow.version_id);
+
+  const questions = [
+    {
+      code: "PRIMARY_OCCUPATION", text: "Which occupation best describes your main work?",
+      responseType: "single_choice", required: false, sensitive: false,
+      allowPreferNotToAnswer: true, storageClassification: "aggregate_safe",
+      validationRules: {}, options: [
+        { code: "mason", label: "Mason", displayOrder: 1 },
+        { code: "farmer", label: "Farmer", displayOrder: 2 }
+      ], rules: []
+    },
+    {
+      code: "MASON_WORK_TYPE", text: "Which construction work do you usually undertake?",
+      responseType: "single_choice", required: false, sensitive: false,
+      allowPreferNotToAnswer: true, storageClassification: "aggregate_safe",
+      validationRules: {}, options: [
+        { code: "blockwork", label: "Blockwork", displayOrder: 1 },
+        { code: "plastering", label: "Plastering", displayOrder: 2 }
+      ], rules: [{
+        sourceQuestionCode: "PRIMARY_OCCUPATION", ruleType: "show",
+        operator: "equals", comparisonValue: "mason"
+      }]
+    },
+    {
+      code: "SENSITIVE_OPTIONAL_NOTE", text: "Optional restricted research note.",
+      responseType: "long_text", required: false, sensitive: true,
+      sensitivityReason: "Synthetic test of restricted answer classification.",
+      allowPreferNotToAnswer: true, storageClassification: "sensitive_encrypted",
+      validationRules: {}, options: [], rules: []
+    }
+  ];
+
+  const saved = await rest("rpc/research_save_questionnaire_draft", {
+    token: userA.token,
+    method: "POST",
+    body: { p_vdc_id: vdcA, p_version_id: createdRow.version_id, p_questions: questions }
+  });
+  assert.equal(saved.status, 200, await saved.text());
+  const savedBody = await saved.json();
+  assert.equal(savedBody.question_count, 3);
+  assert.equal(savedBody.option_count, 4);
+  assert.equal(savedBody.rule_count, 1);
+
+  const validate = await rest("rpc/research_validate_questionnaire_version", {
+    token: userA.token,
+    method: "POST",
+    body: { p_version_id: createdRow.version_id }
+  });
+  assert.equal(validate.status, 200, await validate.text());
+
+  const published = await rest("rpc/research_publish_questionnaire_version", {
+    token: userA.token,
+    method: "POST",
+    body: { p_version_id: createdRow.version_id }
+  });
+  assert.equal(published.status, 200, await published.text());
+
+  const immutableSave = await rest("rpc/research_save_questionnaire_draft", {
+    token: userA.token,
+    method: "POST",
+    body: { p_vdc_id: vdcA, p_version_id: createdRow.version_id, p_questions: questions }
+  });
+  assert.equal(immutableSave.ok, false, "Published questionnaire versions must reject edits");
+  assert.equal(querySql(`select count(*) from public.research_questions where questionnaire_version_id='${createdRow.version_id}'`), "3");
+
+  const nextVersion = await rest("rpc/research_create_questionnaire_version", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_questionnaire_id: createdRow.questionnaire_id,
+      p_consent_text: "Synthetic version two. Participation is voluntary and answers may be skipped.",
+      p_instrument_notes: "New empty draft; prior published version remains immutable."
+    }
+  });
+  assert.equal(nextVersion.status, 200, await nextVersion.text());
+  const nextVersionId = await nextVersion.json();
+  assert.ok(nextVersionId);
+  assert.equal(querySql(`select version_number from public.research_questionnaire_versions where id='${nextVersionId}'`), "2");
+
+  const foreignVersion = await rest("rpc/research_create_questionnaire_version", {
+    token: userB.token,
+    method: "POST",
+    body: {
+      p_vdc_id: vdcA, p_questionnaire_id: createdRow.questionnaire_id,
+      p_consent_text: "Foreign tenant attempt. Participation is voluntary and answers may be skipped.",
+      p_instrument_notes: null
+    }
+  });
+  assert.equal(foreignVersion.ok, false, "A VDC B manager must not create a VDC A questionnaire version");
+
+  const events = await rest("research_questionnaire_events?questionnaire_id=eq." + createdRow.questionnaire_id, {
+    token: userA.token, method: "GET"
+  });
+  assert.equal(events.status, 200, await events.text());
+  const eventRows = await events.json();
+  assert.ok(eventRows.some(row => row.event_type === "questionnaire_created"));
+  assert.ok(eventRows.some(row => row.event_type === "draft_saved"));
+  assert.ok(eventRows.some(row => row.event_type === "version_published"));
+
+  const foreignEvents = await rest("research_questionnaire_events?questionnaire_id=eq." + createdRow.questionnaire_id, {
+    token: userB.token, method: "GET"
+  });
+  assert.equal(foreignEvents.status, 200);
+  assert.equal((await foreignEvents.json()).length, 0, "Cross-VDC questionnaire history must remain invisible");
+
+  const directDelete = await rest("research_questionnaire_events?id=eq." + eventRows[0].id, {
+    token: userA.token, method: "DELETE"
+  });
+  assert.ok(directDelete.status === 401 || directDelete.status === 403, "Questionnaire history DELETE must be denied");
+});
+
 test("manager publishes the validated synthetic questionnaire version through its RPC", async () => {
   const response = await rest("rpc/research_publish_questionnaire_version", {
     token: userA.token,
