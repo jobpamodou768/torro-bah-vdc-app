@@ -59,6 +59,10 @@ begin
     raise exception 'Service role is missing required device sync RPC execution grants';
   end if;
 
+  if not has_table_privilege('service_role','public.research_device_registrations','SELECT') then
+    raise exception 'Trusted service role cannot read approved public device key material';
+  end if;
+
   if not has_table_privilege('service_role','public.research_device_sync_challenges','SELECT')
      or not has_table_privilege('service_role','public.research_device_sync_challenges','INSERT')
      or not has_table_privilege('service_role','public.research_device_sync_challenges','UPDATE') then
