@@ -12,12 +12,40 @@ const encoder = new TextEncoder();
 const MAX_PAYLOAD_BYTES = 2 * 1024 * 1024;
 const PROTOCOL = "torro-bah-research-device-sync-v1";
 
+const allowedOrigin = Deno.env.get("RESEARCH_SYNC_ALLOWED_ORIGIN") ?? "";
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "null",
+  "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 };
+const MAX_REQUEST_BYTES = 3 * 1024 * 1024;
+
+async function readJsonLimited(req: Request): Promise<unknown> {
+  const declared = Number(req.headers.get("Content-Length") ?? "0");
+  if (declared > MAX_REQUEST_BYTES) throw new Error("REQUEST_TOO_LARGE");
+  if (!req.body) throw new Error("REQUEST_BODY_REQUIRED");
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > MAX_REQUEST_BYTES) {
+      await reader.cancel();
+      throw new Error("REQUEST_TOO_LARGE");
+    }
+    chunks.push(value);
+  }
+  const joined = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    joined.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(joined));
+}
 
 function response(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
@@ -145,6 +173,9 @@ function challengeSigningMessage(input: {
 
 async function handleChallenge(body: Record<string, unknown>, actor: string,
   supabase: ReturnType<typeof serviceClient>) {
+  // Fail before creating a server challenge if the signing environment is
+  // not configured; an orphan challenge must not be created by misconfiguration.
+  const env = requiredEnv("RESEARCH_SYNC_ENVIRONMENT");
   const vdcId = String(body.vdc_id ?? "");
   const deviceId = String(body.device_registration_id ?? "");
   const interviewId = String(body.interview_id ?? "");
@@ -180,7 +211,6 @@ async function handleChallenge(body: Record<string, unknown>, actor: string,
   }
 
   const nonce = postgresByteaToBytes(row.nonce);
-  const env = requiredEnv("RESEARCH_SYNC_ENVIRONMENT");
   const nonceBase64 = encodeBase64(nonce);
   const message = challengeSigningMessage({
     environment: env,
@@ -298,13 +328,20 @@ async function handleAccept(body: Record<string, unknown>, actor: string,
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const origin = req.headers.get("Origin");
+  if (origin && (!allowedOrigin || origin !== allowedOrigin)) {
+    return response(403, { error: "ORIGIN_NOT_ALLOWED" });
+  }
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
   if (req.method !== "POST") return response(405, { error: "METHOD_NOT_ALLOWED" });
 
   try {
+    if (!allowedOrigin) throw new Error("MISSING_ENV_RESEARCH_SYNC_ALLOWED_ORIGIN");
     const supabase = serviceClient();
     const actor = await verifiedActor(req, supabase);
-    const body = await req.json();
+    const body = await readJsonLimited(req);
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return response(400, { error: "JSON_OBJECT_REQUIRED" });
     }
