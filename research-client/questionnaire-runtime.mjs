@@ -357,7 +357,8 @@ export function validateResearchAnswer(question,answer,state) {
       break;
     case "date":
       valid=typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value)
-        &&!Number.isNaN(Date.parse(value));
+        &&!Number.isNaN(Date.parse(value))
+        &&new Date(value).toISOString().slice(0,10)===value;
       break;
     case "boolean": valid=typeof value==="boolean"; break;
     case "single_choice": {
