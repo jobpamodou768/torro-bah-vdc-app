@@ -42,7 +42,8 @@ function setResearchPage(page) {
     studies: "#researchStudiesPage",
     questionnaires: "#researchQuestionnairesPage",
     assignments: "#researchAssignmentsPage",
-    reports: "#researchReportsPage"
+    reports: "#researchReportsPage",
+    "master-record": "#researchMasterRecordPage"
   };
   Object.entries(pages).forEach(([key, selector]) => {
     const node = research$(selector);
@@ -241,6 +242,32 @@ async function loadResearchReports() {
   }).join("") : '<p class="hint">No aggregate report snapshots are currently visible to this account.</p>';
 }
 
+async function loadResearchMasterRecord() {
+  const context = await researchContext();
+  const host = research$("#researchMasterRecordList");
+  host.innerHTML = '<p class="hint">Loading published research contributions...</p>';
+  const { data, error } = await context.supabaseClient.rpc("research_list_aggregate_snapshots", {
+    p_vdc_id: context.currentVdcId,
+    p_study_id: null,
+    p_status: "published",
+    p_limit: 100,
+    p_offset: 0
+  });
+  if (error) throw error;
+  const contributions = data || [];
+  host.innerHTML = contributions.length ? contributions.map(item => {
+    const metrics = item.aggregate_data && typeof item.aggregate_data === "object"
+      ? JSON.stringify(item.aggregate_data, null, 2) : "No aggregate metrics returned.";
+    return `<article class="research-record">
+      <h4>${researchEscape(item.study_title || "Research study")}</h4>
+      <p><strong>${researchEscape(item.snapshot_code)}</strong> · Published ${researchEscape(researchDate(item.published_at))}</p>
+      <p class="hint">Evidence period: ${researchEscape(researchDate(item.period_start))} – ${researchEscape(researchDate(item.period_end))} · Denominator: ${researchEscape(item.denominator)} · Minimum cell size: ${researchEscape(item.minimum_cell_size)}</p>
+      <p>${researchEscape(item.methodology || "Methodology not supplied.")}</p>
+      <details><summary>Published aggregate evidence</summary><pre class="research-report-json">${researchEscape(metrics)}</pre></details>
+    </article>`;
+  }).join("") : '<p class="hint">No research contributions have been formally published for the Master Development Record yet.</p>';
+}
+
 async function loadResearchAssignments() {
   const context = await researchContext();
   const host = research$("#researchAssignmentsList");
@@ -304,6 +331,7 @@ async function loadResearchPage(page) {
       await loadResearchAssignments();
     }
     if (page === "reports") await loadResearchReports();
+    if (page === "master-record") await loadResearchMasterRecord();
   } catch (error) {
     const message = research$("#researchMessage");
     if (message) message.textContent = "Research records could not be loaded: " + (error?.message || "Please try again.");
@@ -336,6 +364,8 @@ async function initializeResearchPanel() {
   research$("#researchAttachInstrumentSection").hidden = !researchCanManage();
   const reportsTab = research$("[data-research-page='reports']");
   if (reportsTab) reportsTab.hidden = !researchCanViewReports();
+  const masterRecordTab = research$("[data-research-page='master-record']");
+  if (masterRecordTab) masterRecordTab.hidden = !researchCanViewReports();
   document.querySelectorAll("[data-research-page='studies'],[data-research-page='questionnaires'],[data-research-page='assignments']")
     .forEach(button => { button.hidden = !(researchCanManage() || researchCanCollect()); });
   if (!canAccess) {
