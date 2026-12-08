@@ -34,11 +34,15 @@
     node.dataset.state = state;
   }
 
-  async function initializeResearchModule() {
+  async function initializeResearchModule(context = {}) {
     const tab = document.getElementById("researchTab");
     const panel = document.getElementById("research");
     const group = tab?.closest(".nav-group");
-    if (!tab || !panel || typeof supabaseClient === "undefined" || !currentUser?.id || !currentVdcId) {
+    const client = context.supabaseClient;
+    const user = context.user;
+    const vdcId = context.vdcId;
+    const roleCodes = Array.isArray(context.roleCodes) ? context.roleCodes : [];
+    if (!tab || !panel || !client || !user?.id || !vdcId) {
       if (tab) tab.hidden = true;
       if (group) group.hidden = true;
       return;
@@ -46,8 +50,8 @@
 
     let granted = new Set();
     try {
-      const { data, error } = await supabaseClient.rpc("get_my_vdc_permissions", {
-        target_vdc_id: currentVdcId
+      const { data, error } = await client.rpc("get_my_vdc_permissions", {
+        target_vdc_id: vdcId
       });
       if (!error && Array.isArray(data)) {
         granted = new Set(data.map(row => row.permission_code).filter(Boolean));
@@ -56,7 +60,7 @@
       // Role-code fallback is intentionally limited to recognised VDC officers.
     }
 
-    const roles = new Set(Array.from(currentRoleCodes || []));
+    const roles = new Set(roleCodes);
     const seniorOfficer = ["secretary_general","chairperson","system_admin"].some(role => roles.has(role));
     const manager = seniorOfficer || roles.has("research_coordinator") || granted.has("manage_research");
     const collector = manager || roles.has("research_enumerator") || granted.has("collect_research");
@@ -92,10 +96,10 @@
     );
 
     try {
-      const { data, error } = await supabaseClient
+      const { data, error } = await client
         .from("research_studies")
         .select("id")
-        .eq("vdc_id", currentVdcId)
+        .eq("vdc_id", vdcId)
         .limit(1);
       if (error) {
         status(
