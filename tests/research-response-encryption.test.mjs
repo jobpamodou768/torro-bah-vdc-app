@@ -6,11 +6,11 @@ import { unwrapResearchStudyKey } from "../research-client/key-wrapping.mjs";
 import { encryptResearchResponse, decryptResearchResponse, decryptResearchResponseFromRpcCiphertext, createResearchEncryptedResponseRpcArgs } from "../research-client/response-encryption.mjs";
 
 const base = {
-  vdcId: "synthetic-vdc",
-  studyId: "synthetic-study",
-  interviewId: "synthetic-interview",
-  questionnaireVersionId: "synthetic-version",
-  questionId: "synthetic-question",
+  vdcId: "a2020202-0202-4202-8202-a20202020202",
+  studyId: "b3030303-0303-4303-8303-b30303030303",
+  interviewId: "c4040404-0404-4404-8404-c40404040404",
+  questionnaireVersionId: "d5050505-0505-4505-8505-d50505050505",
+  questionId: "e6060606-0606-4606-8606-e60606060606",
   keyVersion: 1,
   storageClassification: "protected_encrypted"
 };
@@ -46,7 +46,7 @@ test("RPC ciphertext envelope round-trips and maps to the database's encrypted-r
   assert.match(envelope.rpcCiphertextBase64, /^[A-Za-z0-9+/]+=*$/);
   assert.deepEqual(await decryptResearchResponseFromRpcCiphertext(envelope.rpcCiphertextBase64, key, base), value);
   const args = createResearchEncryptedResponseRpcArgs(envelope, {
-    expectedRevision: 2, clientBatchId: "synthetic-batch-0001"
+    expectedRevision: 2, clientBatchId: "f7070707-0707-4707-8707-f70707070707"
   });
   assert.equal(args.p_interview_id, base.interviewId);
   assert.equal(args.p_expected_revision, 2);
