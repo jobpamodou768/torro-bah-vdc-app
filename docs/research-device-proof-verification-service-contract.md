@@ -66,3 +66,10 @@ Suspension/reactivation, membership-loss checks on every protected operation, sh
 ## Data handling
 
 Do not log challenge values, signatures, public JWK bodies, key material, session tokens or research payloads. Audit events should contain identifiers, action, reason code, outcome and timestamp only. Retain device metadata only under an approved retention policy.
+
+## Runtime configuration
+
+- Configure `APP_ALLOWED_ORIGINS` as a comma-separated allowlist of the actual production and approved preview web origins. Browser-origin requests fail closed when the origin is not listed.
+- Native Android requests without a browser Origin header still require a valid Supabase user bearer token.
+- Configure `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` only in the Edge Function's server-side secrets. Never expose the service-role key to the PWA, Android app, logs or repository.
+- The function has not been deployed. No production or Preview environment variables have been changed.
