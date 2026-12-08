@@ -91,6 +91,8 @@ end;
 $function$;
 
 -- Authenticated user requests enrolment. This never activates a device.
+-- Client assurance labels are accepted only for API compatibility and are never trusted;
+-- every registration remains unverified until platform attestation is independently validated.
 create or replace function public.research_request_device_enrolment(
  p_vdc_id uuid,p_device_label text,p_platform text,p_public_key_jwk jsonb,
  p_public_key_fingerprint text,p_proof_signing_public_key_jwk jsonb,
@@ -132,7 +134,7 @@ begin
   proof_algorithm,proof_signing_public_key_jwk,proof_signing_fingerprint,assurance_level,status
  ) values (p_vdc_id,v_actor,btrim(p_device_label),p_platform,'ECDH-P256',p_public_key_jwk,
   p_public_key_fingerprint,'ECDSA-P256-SHA256',p_proof_signing_public_key_jwk,
-  p_proof_signing_fingerprint,p_assurance_level,'pending_proof') returning id into v_device_id;
+  p_proof_signing_fingerprint,'unverified','pending_proof') returning id into v_device_id;
  insert into public.research_device_enrolment_challenges(
   device_registration_id,vdc_id,user_id,challenge_value,key_fingerprint,proof_signing_fingerprint,expires_at
  ) values (v_device_id,p_vdc_id,v_actor,v_challenge,p_public_key_fingerprint,p_proof_signing_fingerprint,v_expiry)
