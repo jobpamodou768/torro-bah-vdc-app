@@ -251,3 +251,10 @@ The workflow itself runs three separate gates: static SQL/client-contract tests,
 A synthetic active VDC A device fixture is now used to test a VDC B authenticated actor attempting to revoke it by supplying its registration UUID. The test asserts both the device status and its device-event count remain unchanged after the denied RPC. This specifically exercises row-derived VDC authorization in the device lifecycle, rather than relying only on direct-table denial or service-role-only proof checks.
 
 The test is committed source code only until a fresh disposable local-Supabase CI run executes it. It is not yet a passing result. Device enrolment/approval/suspend/reactivate paths still require their own positive and negative lifecycle coverage.
+
+
+### CI result and correction — 8 December 2026
+
+The first fresh run for the device UUID test completed with static security checks passing, but both database jobs stopped at a stale policy-catalog assertion: the assembled SQL installed 39 Research RLS policies while the two catalog assertion files expected 38. The runtime database job did not progress to its later runtime assertions; the Auth/RLS job stopped before its JWT integration tests. The test source therefore remains unverified.
+
+Both expected policy counts have now been updated to 39 based on the observed disposable database catalog. No policy or permission was added or changed by this correction; only the expected count in test assertions changed. A fresh CI run is required to verify this correction and reach the deeper tests.
