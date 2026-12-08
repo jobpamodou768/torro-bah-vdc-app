@@ -69,7 +69,7 @@ test("active service worker caches only its explicit static asset allowlist", ()
   assert.match(serviceWorker, /if \(!STATIC_PATHS\.has\(url\.pathname\)\) return/);
   assert.match(serviceWorker, /if \(request\.method !== "GET"\) return/);
   assert.match(serviceWorker, /if \(url\.origin !== self\.location\.origin\) return/);
-  assert.match(serviceWorker, /const CACHE = CACHE_PREFIX \+ "v108"/);
+  assert.match(serviceWorker, /const CACHE = CACHE_PREFIX \+ "v109"/);
 });
 
 test("external statistics and pairwise comparison workspaces are present but safely locked", () => {
@@ -87,4 +87,18 @@ test("external statistics and pairwise comparison workspaces are present but saf
   assert.match(researchUi, /Both observations must be approved/);
   assert.match(researchUi, /Trend analysis, unit conversion, geographic roll-up\/down/);
   assert.match(researchUi, /data collection is not enabled/i);
+});
+
+test("device-held crypto module remains disconnected from collection", async () => {
+  const cryptoModule = await readFile(new URL("../preview/research-crypto-v1.mjs", import.meta.url), "utf8");
+  const indexHtml = await readFile(new URL("../preview/index.html", import.meta.url), "utf8");
+  assert.ok(serviceWorker.includes("research-crypto-v1.mjs"));
+  assert.ok(!indexHtml.includes("research-crypto-v1.mjs"));
+  assert.ok(!researchUi.includes("research-crypto-v1"));
+  for (const forbidden of ["localStorage", "sessionStorage", "indexedDB", "fetch(", "XMLHttpRequest", "WebSocket", "supabaseClient"]) {
+    assert.ok(!cryptoModule.includes(forbidden), "crypto primitives must not persist or transmit data: " + forbidden);
+  }
+  assert.ok(cryptoModule.includes("key.extractable !== false"));
+  assert.ok(cryptoModule.includes("AES-GCM"));
+  assert.ok(cryptoModule.includes("ECDH"));
 });
