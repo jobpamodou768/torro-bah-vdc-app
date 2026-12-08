@@ -170,7 +170,7 @@ test("HTTP Edge gateway verifies Auth, device signature, atomic sync and replay 
  const dataKey=await webcrypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
  const queueContext={
   vdcId:vdc,studyId:study,interviewId:fixture.interview,
-  deviceRegistrationId:fixture.device,clientBatchId:randomUUID(),
+  questionnaireVersionId:version,deviceRegistrationId:fixture.device,clientBatchId:randomUUID(),
   keyVersion:1,expectedRevision:3,schemaVersion:1
  };
  const queueId=await enqueueResearchInterviewResponses({
