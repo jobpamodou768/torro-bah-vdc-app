@@ -102,6 +102,14 @@ begin
   p_vdc_id,v_questionnaire_id,1,'draft',btrim(p_consent_text),nullif(btrim(p_instrument_notes),''),v_actor
  ) returning id into v_version_id;
 
+ insert into public.research_questionnaire_events(
+  vdc_id,questionnaire_id,questionnaire_version_id,actor_user_id,event_type,event_data
+ ) values
+  (p_vdc_id,v_questionnaire_id,v_version_id,v_actor,'questionnaire_created',
+   jsonb_build_object('questionnaire_code',p_questionnaire_code,'title',btrim(p_title))),
+  (p_vdc_id,v_questionnaire_id,v_version_id,v_actor,'version_created',
+   jsonb_build_object('version_number',1));
+
  return query select v_questionnaire_id,v_version_id;
 end;
 $function$;
@@ -147,6 +155,13 @@ begin
   p_vdc_id,p_questionnaire_id,v_next_version,'draft',btrim(p_consent_text),
   nullif(btrim(p_instrument_notes),''),v_actor
  ) returning id into v_version_id;
+
+ insert into public.research_questionnaire_events(
+  vdc_id,questionnaire_id,questionnaire_version_id,actor_user_id,event_type,event_data
+ ) values (
+  p_vdc_id,p_questionnaire_id,v_version_id,v_actor,'version_created',
+  jsonb_build_object('version_number',v_next_version)
+ );
 
  return v_version_id;
 end;
@@ -340,6 +355,13 @@ begin
    v_rule_count := v_rule_count+1;
   end loop;
  end loop;
+
+ insert into public.research_questionnaire_events(
+  vdc_id,questionnaire_id,questionnaire_version_id,actor_user_id,event_type,event_data
+ ) values (
+  p_vdc_id,v_version.questionnaire_id,p_version_id,v_actor,'draft_saved',
+  jsonb_build_object('question_count',v_question_count,'option_count',v_option_count,'rule_count',v_rule_count)
+ );
 
  return jsonb_build_object(
   'version_id',p_version_id,
