@@ -588,6 +588,8 @@ test("Research UI is integrated into the authenticated VDC app with permission a
   assert.equal(researchCataloguePreview, researchCatalogueSource, "offline questionnaire catalogue must match the canonical source");
   assert.match(researchIndex, /<section id="research" class="panel">/);
   assert.match(researchIndex, /src="research-module\.js"/);
+  assert.ok(researchIndex.indexOf('src="research-module.js"') < researchIndex.indexOf('src="app-v82.js"'),
+    "Research hooks must load before authenticated app initialization");
   assert.match(researchApp, /getTorroBahResearchContext/);
   assert.match(researchApp, /initializeResearchPanel/);
   assert.match(researchUi, /get_my_vdc_permissions/);
