@@ -410,6 +410,9 @@ test("study management uses permission-gated RPCs, published instruments and app
 test("statistics review RPCs enforce VDC scope and hide drafts from aggregate-only viewers", () => {
   const sql = compact(statisticsReview);
   for (const name of ["research_list_aggregate_snapshots","research_list_snapshot_events"]) {
+  assert.match(researchUi, /p_status: "published"/);
+  assert.match(researchIndex, /id="researchMasterRecordPage"/);
+  assert.match(researchUi, /No research contributions have been formally published/);
     assert.ok(sql.includes("create or replace function public." + name + "("), `missing statistics review RPC ${name}`);
     assert.ok(sql.includes("revoke all on function public." + name + "("), `missing revoke for ${name}`);
     assert.ok(sql.includes("grant execute on function public." + name + "("), `missing authenticated grant for ${name}`);
