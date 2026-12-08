@@ -10,14 +10,20 @@
     "view_research_reports","audit_research"
   ]);
 
+  let availablePages = new Set(["overview"]);
+
   function setPage(page) {
+    if (!availablePages.has(page)) page = "overview";
     document.querySelectorAll("[data-research-page]").forEach(button => {
-      const active = button.dataset.researchPage === page;
+      const allowed = availablePages.has(button.dataset.researchPage);
+      button.hidden = !allowed;
+      const active = allowed && button.dataset.researchPage === page;
       button.classList.toggle("active", active);
       button.setAttribute("aria-selected", String(active));
     });
     document.querySelectorAll("[data-research-panel]").forEach(panel => {
-      panel.hidden = panel.dataset.researchPanel !== page;
+      const allowed = availablePages.has(panel.dataset.researchPanel);
+      panel.hidden = !allowed || panel.dataset.researchPanel !== page;
     });
   }
 
@@ -51,7 +57,22 @@
     }
 
     const roles = new Set(Array.from(currentRoleCodes || []));
-    const canView = Array.from(roles).some(role => visibleRoles.has(role))
+    const seniorOfficer = ["secretary_general","chairperson","system_admin"].some(role => roles.has(role));
+    const manager = seniorOfficer || roles.has("research_coordinator") || granted.has("manage_research");
+    const collector = manager || roles.has("research_enumerator") || granted.has("collect_research");
+    const reviewer = manager || seniorOfficer || roles.has("research_auditor")
+      || granted.has("review_research") || granted.has("view_research_reports") || granted.has("audit_research");
+    const auditor = manager || seniorOfficer || roles.has("research_auditor") || granted.has("audit_research");
+    availablePages = new Set(["overview"]);
+    if (manager) availablePages.add("studies");
+    if (collector) {
+      availablePages.add("fieldwork");
+      availablePages.add("offline");
+    }
+    if (manager) availablePages.add("devices");
+    if (reviewer) availablePages.add("reports");
+    if (auditor) availablePages.add("privacy");
+    const canView = availablePages.size > 1 || Array.from(roles).some(role => visibleRoles.has(role))
       || Array.from(granted).some(permission => visiblePermissions.has(permission));
     tab.hidden = !canView;
     if (group) group.hidden = !canView;
