@@ -5,7 +5,7 @@ import {
 import {
   p256JwkThumbprintHex,
   verifyP256DeviceProof,
-} from "./research-device-proof.ts";
+} from "../supabase/functions/_shared/research-device-proof.ts";
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = "";
