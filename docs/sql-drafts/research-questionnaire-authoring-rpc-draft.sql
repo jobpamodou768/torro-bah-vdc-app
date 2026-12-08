@@ -4,6 +4,61 @@
 
 begin;
 
+create table public.research_questionnaire_events (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null,
+ questionnaire_id uuid not null,
+ questionnaire_version_id uuid not null,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ event_type text not null check (event_type in
+  ('questionnaire_created','version_created','draft_saved','version_published')),
+ event_data jsonb not null default '{}'::jsonb check (jsonb_typeof(event_data)='object'),
+ created_at timestamptz not null default now(),
+ foreign key (questionnaire_id,vdc_id)
+  references public.research_questionnaires(id,vdc_id) on delete restrict,
+ foreign key (questionnaire_version_id,vdc_id)
+  references public.research_questionnaire_versions(id,vdc_id) on delete restrict
+);
+
+create index research_questionnaire_events_vdc_questionnaire_time_idx
+ on public.research_questionnaire_events(vdc_id,questionnaire_id,created_at desc);
+
+alter table public.research_questionnaire_events enable row level security;
+create policy research_questionnaire_events_read on public.research_questionnaire_events
+ for select to authenticated using (
+  public.has_vdc_permission('manage_research',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+);
+create trigger research_questionnaire_events_immutable
+ before update or delete on public.research_questionnaire_events
+ for each row execute function public.research_reject_event_mutation();
+revoke all on public.research_questionnaire_events from public,anon,authenticated;
+grant select on public.research_questionnaire_events to authenticated;
+
+create or replace function public.research_record_questionnaire_publish_event()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+ if old.status is distinct from new.status and new.status='published' then
+  insert into public.research_questionnaire_events(
+   vdc_id,questionnaire_id,questionnaire_version_id,actor_user_id,event_type,event_data
+  ) values (
+   new.vdc_id,new.questionnaire_id,new.id,new.published_by,'version_published',
+   jsonb_build_object('version_number',new.version_number,'published_at',new.published_at)
+  );
+ end if;
+ return new;
+end;
+$function$;
+revoke execute on function public.research_record_questionnaire_publish_event() from public,anon,authenticated;
+
+create trigger research_questionnaire_publish_event
+ after update of status on public.research_questionnaire_versions
+ for each row execute function public.research_record_questionnaire_publish_event();
+
 create or replace function public.research_create_questionnaire(
  p_vdc_id uuid,
  p_questionnaire_code text,
