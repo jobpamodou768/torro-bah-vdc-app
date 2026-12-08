@@ -2419,7 +2419,7 @@ end;
 $function$;
 
 revoke execute on function public.research_request_device_enrolment(uuid,text,text,jsonb,text,jsonb,text,text) from public,anon;
-grant execute on function public.research_request_device_enrolment(uuid,text,text,jsonb,text,text) to authenticated;
+grant execute on function public.research_request_device_enrolment(uuid,text,text,jsonb,text,jsonb,text,text) to authenticated;
 revoke execute on function public.research_approve_device_enrolment(uuid,text) from public,anon;
 grant execute on function public.research_approve_device_enrolment(uuid,text) to authenticated;
 revoke execute on function public.research_revoke_device_registration(uuid,text) from public,anon;
