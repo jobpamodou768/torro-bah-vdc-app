@@ -18,6 +18,7 @@ on:
       - "tests/research-study-key-envelope-runtime.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
       - "tests/supabase-local/**"
+      - "supabase/config.toml"
       - ".github/workflows/research-sql-static-checks.yml"
   pull_request:
     branches:
@@ -209,9 +210,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
       - name: Start the isolated local Supabase stack
-        working-directory: tests/supabase-local
         run: |
-          supabase start -x studio,imgproxy,logflare,vector,edge-runtime,supavisor,inbucket > /tmp/research-supabase-start.log 2>&1 || {
+          supabase start -x studio,imgproxy,logflare,vector,supavisor,inbucket > /tmp/research-supabase-start.log 2>&1 || {
             echo "Local Supabase failed to start. Sanitized diagnostics follow:"
             sed -E 's/eyJ[A-Za-z0-9._-]+/[REDACTED_JWT]/g; s#postgres(ql)?://[^[:space:]]+#[REDACTED_DB_URL]#g; s/(SERVICE_ROLE_KEY|SECRET_KEY|JWT_SECRET)=([^[:space:]]+)/\\1=[REDACTED_SECRET]/g' /tmp/research-supabase-start.log | tail -n 100
             exit 1
@@ -227,6 +227,8 @@ jobs:
             echo "SUPABASE_URL=$API_URL"
             echo "SUPABASE_ANON_KEY=$ANON_KEY"
             echo "SUPABASE_DB_URL=$DB_URL"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "RESEARCH_SYNC_TEST_ORIGIN=http://localhost:4173"
           } >> "$GITHUB_ENV"
       - name: Install synthetic VDC and permission fixture
         run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/supabase-local/fixtures/research-base-schema.sql
@@ -260,7 +262,37 @@ jobs:
         run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/research-device-sync-postgres-assertions.sql
       - name: Prove real Auth JWTs cannot bypass the signed sync gateway
         run: node --test tests/supabase-local/device-sync-hardening.integration.test.mjs
+      - name: Start the Research sync Edge Function over local HTTP
+        run: |
+          set -euo pipefail
+          cat > /tmp/research-edge.env <<EOF
+          SUPABASE_URL=$SUPABASE_URL
+          SUPABASE_SERVICE_ROLE_KEY=$SUPABASE_SERVICE_ROLE_KEY
+          RESEARCH_SYNC_ENVIRONMENT=ci-research-sync-v1
+          RESEARCH_SYNC_ALLOWED_ORIGIN=$RESEARCH_SYNC_TEST_ORIGIN
+          EOF
+          supabase functions serve research-device-sync --env-file /tmp/research-edge.env > /tmp/research-edge-runtime.log 2>&1 &
+          echo $! > /tmp/research-edge-runtime.pid
+          ready=false
+          for attempt in $(seq 1 60); do
+            code=$(curl --silent --show-error --output /tmp/research-edge-probe.json --write-out '%{http_code}' \
+              --request POST http://127.0.0.1:54321/functions/v1/research-device-sync \
+              --header "apikey: $SUPABASE_ANON_KEY" \
+              --header "Authorization: Bearer invalid.jwt.token" \
+              --header "Origin: $RESEARCH_SYNC_TEST_ORIGIN" \
+              --header "Content-Type: application/json" \
+              --data '{"action":"challenge"}' || true)
+            if [ "$code" = "401" ]; then ready=true; break; fi
+            sleep 2
+          done
+          if [ "$ready" != true ]; then
+            echo "Research Edge Function did not become ready. Sanitized logs:"
+            sed -E 's/eyJ[A-Za-z0-9._-]+/[REDACTED_JWT]/g; s#postgres(ql)?://[^[:space:]]+#[REDACTED_DB_URL]#g; s/(SERVICE_ROLE_KEY|SECRET_KEY|JWT_SECRET)=([^[:space:]]+)/\\1=[REDACTED_SECRET]/g' /tmp/research-edge-runtime.log | tail -n 100
+            cat /tmp/research-edge-probe.json || true
+            exit 1
+          fi
+      - name: Exercise signed sync through the real HTTP Edge Function
+        run: node --test tests/supabase-local/research-edge-sync.e2e.test.mjs
       - name: Stop disposable local Supabase stack
         if: always()
-        working-directory: tests/supabase-local
         run: supabase stop --no-backup
