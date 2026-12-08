@@ -579,6 +579,72 @@ test("show, follow_up, hide and skip_to rules produce correct route states", asy
   assert.equal(visibleById["d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2"].skip_to_question_id, "d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7");
 });
 
+test("enumerator stores protected answers as ciphertext without sensitive-data consent and retries idempotently", async () => {
+  const payload = {
+    p_interview_id: "f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2",
+    p_expected_revision: 1,
+    p_client_batch_id: "f5f5f5f5-f5f5-45f5-85f5-f5f5f5f5f505",
+    p_question_id: "d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3",
+    p_ciphertext_base64: "QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
+    p_key_version: "synthetic-device-key-v1",
+    p_sensitive_consent_confirmed: false,
+    p_consent_purpose: null,
+    p_consent_scope: null
+  };
+  const saved = await rest("rpc/research_save_encrypted_response", {
+    token: userA.token, method: "POST", body: payload
+  });
+  const savedBody = await saved.text();
+  assert.equal(saved.status, 200, savedBody);
+  const savedRows = JSON.parse(savedBody);
+  assert.equal(savedRows.length, 1);
+  assert.equal(savedRows[0].new_revision, 2);
+
+  const stored = querySql(`
+    select q.storage_classification || '|' || sr.consent_confirmed::text
+      || '|' || coalesce(sr.consent_purpose,'<null>')
+      || '|' || encode(sr.ciphertext,'base64')
+    from public.research_sensitive_responses sr
+    join public.research_questions q on q.id=sr.question_id and q.vdc_id=sr.vdc_id
+    where sr.interview_id='f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2'
+      and sr.question_id='d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3'
+  `);
+  assert.equal(stored, "protected_encrypted|false|<null>|QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB");
+
+  const retry = await rest("rpc/research_save_encrypted_response", {
+    token: userA.token, method: "POST", body: payload
+  });
+  const retryBody = await retry.text();
+  assert.equal(retry.status, 200, retryBody);
+  const retryRows = JSON.parse(retryBody);
+  assert.equal(retryRows[0].response_id, savedRows[0].response_id);
+  assert.equal(retryRows[0].new_revision, 2);
+});
+
+test("sensitive encrypted answers require separate purpose-specific consent", async () => {
+  const response = await rest("rpc/research_save_encrypted_response", {
+    token: userA.token,
+    method: "POST",
+    body: {
+      p_interview_id: "f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2",
+      p_expected_revision: 2,
+      p_client_batch_id: "f6f6f6f6-f6f6-46f6-86f6-f6f6f6f6f606",
+      p_question_id: "d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4",
+      p_ciphertext_base64: "QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
+      p_key_version: "synthetic-device-key-v1",
+      p_sensitive_consent_confirmed: false,
+      p_consent_purpose: null,
+      p_consent_scope: null
+    }
+  });
+  assert.equal(response.status, 400);
+  assert.equal(querySql(`
+    select count(*) from public.research_sensitive_responses
+    where interview_id='f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2'
+      and question_id='d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4'
+  `), "0");
+});
+
 test("PostgREST enforces VDC row isolation for authenticated users", async () => {
   const response = await rest("research_studies?select=study_code&order=study_code", { token: userA.token });
   assert.equal(response.status, 200);
