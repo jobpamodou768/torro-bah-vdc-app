@@ -20,7 +20,9 @@ test("key retrieval is restricted to the caller's active assigned device and stu
   assert.match(sql, /public\.has_vdc_permission\('collect_research',p_vdc_id\)/);
   assert.match(sql, /a\.assigned_to=v_actor and a\.status='active'/);
   assert.match(sql, /k\.status in \('active','retired'\)/);
-  assert.match(sql, /for share/);
+  assert.match(sql, /for share of s,a/);
+  assert.match(sql, /e\.recipient_key_fingerprint=v_device_fingerprint/);
+  assert.match(sql, /e\.envelope->>'recipientDeviceRegistrationId'=p_device_registration_id::text/);
 });
 
 test("key registration checks recipient fingerprint and exact envelope fields", () => {
