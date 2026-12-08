@@ -134,6 +134,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-assertions.sql
+      - name: Exercise session-bound device access and revocation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-device-session-binding.sql
       - name: Verify revoked Auth sessions fail closed for device proof
         env:
           PGPASSWORD: postgres
