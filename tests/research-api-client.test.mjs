@@ -39,6 +39,7 @@ test("Research API propagates structured Supabase RPC errors", async () => {
 test("every Research API method maps to a declared authenticated RPC and no private helper", async () => {
   const paths = [
     "../docs/sql-drafts/research-community-intelligence-rpc-draft.sql",
+    "../docs/sql-drafts/research-community-intelligence-automatic-calculator.sql",
     "../docs/sql-drafts/research-study-management-rpc-draft.sql",
     "../docs/sql-drafts/research-statistics-review-rpc-draft.sql",
     "../docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql",
