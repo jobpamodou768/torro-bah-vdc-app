@@ -561,7 +561,7 @@ test("questionnaire authoring creates immutable versions, adaptive rules and aud
       p_instrument_notes: "No real community data."
     }
   });
-  assert.equal(created.status, 200, await created.text());
+  assert.equal(created.status, 200);
   const createdBody = await created.json();
   const createdRow = Array.isArray(createdBody) ? createdBody[0] : createdBody;
   assert.ok(createdRow.questionnaire_id);
@@ -603,7 +603,7 @@ test("questionnaire authoring creates immutable versions, adaptive rules and aud
     method: "POST",
     body: { p_vdc_id: vdcA, p_version_id: createdRow.version_id, p_questions: questions }
   });
-  assert.equal(saved.status, 200, await saved.text());
+  assert.equal(saved.status, 200);
   const savedBody = await saved.json();
   assert.equal(savedBody.question_count, 3);
   assert.equal(savedBody.option_count, 4);
@@ -614,14 +614,14 @@ test("questionnaire authoring creates immutable versions, adaptive rules and aud
     method: "POST",
     body: { p_version_id: createdRow.version_id }
   });
-  assert.equal(validate.status, 200, await validate.text());
+  assert.equal(validate.status, 200);
 
   const published = await rest("rpc/research_publish_questionnaire_version", {
     token: userA.token,
     method: "POST",
     body: { p_version_id: createdRow.version_id }
   });
-  assert.equal(published.status, 200, await published.text());
+  assert.equal(published.status, 200);
 
   const immutableSave = await rest("rpc/research_save_questionnaire_draft", {
     token: userA.token,
@@ -640,7 +640,7 @@ test("questionnaire authoring creates immutable versions, adaptive rules and aud
       p_instrument_notes: "New empty draft; prior published version remains immutable."
     }
   });
-  assert.equal(nextVersion.status, 200, await nextVersion.text());
+  assert.equal(nextVersion.status, 200);
   const nextVersionId = await nextVersion.json();
   assert.ok(nextVersionId);
   assert.equal(querySql(`select version_number from public.research_questionnaire_versions where id='${nextVersionId}'`), "2");
@@ -659,7 +659,7 @@ test("questionnaire authoring creates immutable versions, adaptive rules and aud
   const events = await rest("research_questionnaire_events?questionnaire_id=eq." + createdRow.questionnaire_id, {
     token: userA.token, method: "GET"
   });
-  assert.equal(events.status, 200, await events.text());
+  assert.equal(events.status, 200);
   const eventRows = await events.json();
   assert.ok(eventRows.some(row => row.event_type === "questionnaire_created"));
   assert.ok(eventRows.some(row => row.event_type === "draft_saved"));
