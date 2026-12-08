@@ -12,6 +12,7 @@ on:
       - "tests/research-postgres-*.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
       - "tests/supabase-local/**"
+      - "supabase/functions/**"
       - ".github/workflows/research-sql-static-checks.yml"
   pull_request:
     branches:
@@ -43,6 +44,12 @@ jobs:
         run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4
       - name: Run all research contract and SQL static tests
         run: node --test tests/research-*.test.mjs
+      - name: Set up Deno for Edge Function type-check
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check research device proof Edge Function
+        run: deno check supabase/functions/research-device-proof/index.ts
 
   postgres-runtime-checks:
     runs-on: ubuntu-latest
