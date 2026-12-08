@@ -311,6 +311,16 @@ insert into public.research_question_options(
  ('20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','64000000-0000-4000-8000-000000000046','PIPE','Pipe',3),
  ('20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','65000000-0000-4000-8000-000000000056','A','Option A',1),
  ('20000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000005','65000000-0000-4000-8000-000000000056','B','Option B',2);
+ 
+-- Only closed categorical/boolean questions explicitly reviewed for aggregation
+-- are allowed into plaintext response storage in these synthetic fixtures.
+update public.research_questions
+set storage_classification='aggregate_safe'
+where id in (
+ '64000000-0000-4000-8000-000000000046',
+ '65000000-0000-4000-8000-000000000056',
+ '66000000-0000-4000-8000-000000000066'
+);
 
 
 insert into public.research_question_rules(
@@ -319,9 +329,9 @@ insert into public.research_question_rules(
 ) values (
   '20000000-0000-4000-8000-000000000002',
   '50000000-0000-4000-8000-000000000005',
-  '60000000-0000-4000-8000-000000000006',
+  '66000000-0000-4000-8000-000000000066',
   '62000000-0000-4000-8000-000000000026',
-  'hide','equals',to_jsonb('synthetic response'::text)
+  'hide','equals','true'::jsonb
 );
 
 insert into public.research_questions(
@@ -488,12 +498,12 @@ begin
     v_interview_id,1,'80000000-0000-4000-8000-000000000008',
     jsonb_build_array(
       jsonb_build_object(
-        'question_id','60000000-0000-4000-8000-000000000006',
-        'answer_status','answered','answer_value','synthetic response'
+        'question_id','66000000-0000-4000-8000-000000000066',
+        'answer_status','answered','answer_value',true
       ),
       jsonb_build_object(
-        'question_id','63000000-0000-4000-8000-000000000036',
-        'answer_status','answered','answer_value',35
+        'question_id','65000000-0000-4000-8000-000000000056',
+        'answer_status','answered','answer_value','A'
       )
     )
   ) b;
@@ -507,12 +517,12 @@ begin
     v_interview_id,1,'80000000-0000-4000-8000-000000000008',
     jsonb_build_array(
       jsonb_build_object(
-        'question_id','60000000-0000-4000-8000-000000000006',
-        'answer_status','answered','answer_value','synthetic response'
+        'question_id','66000000-0000-4000-8000-000000000066',
+        'answer_status','answered','answer_value',true
       ),
       jsonb_build_object(
-        'question_id','63000000-0000-4000-8000-000000000036',
-        'answer_status','answered','answer_value',35
+        'question_id','65000000-0000-4000-8000-000000000056',
+        'answer_status','answered','answer_value','A'
       )
     )
   ) b;
@@ -525,8 +535,8 @@ begin
     perform * from public.research_save_response_batch(
       v_interview_id,1,'90000000-0000-4000-8000-000000000009',
       jsonb_build_array(jsonb_build_object(
-        'question_id','60000000-0000-4000-8000-000000000006',
-        'answer_status','answered','answer_value','stale response'
+        'question_id','66000000-0000-4000-8000-000000000066',
+        'answer_status','answered','answer_value',false
       ))
     );
     raise exception 'Stale response revision was not rejected';
