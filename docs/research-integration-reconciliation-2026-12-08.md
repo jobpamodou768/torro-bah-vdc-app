@@ -192,3 +192,44 @@ This means the current work is a backend/client-library foundation and reconcili
 - The broader adversarial record-ID substitution and no-side-effect matrix remains incomplete.
 
 **Next action:** obtain a fresh CI execution on the repaired commit, resolve any newly exposed runtime/Auth failures, then continue the missing adversarial tenant-isolation tests before wiring the Research interface into the Torro Bah Preview app.
+
+
+## Follow-up audit — Auth/RLS tenant-boundary coverage, 8 December 2026
+
+A read-only review of `tests/supabase-local/auth-rls.integration.test.mjs` confirms that the integration suite uses real local GoTrue-issued JWTs and currently includes these meaningful cross-tenant checks:
+
+- PostgREST row isolation between two synthetic VDCs.
+- Rejection of direct inserts into another VDC and rejection of attempts to move an existing row across VDCs.
+- Rejection of a manager RPC called with another VDC identifier.
+- Rejection of a VDC A reviewer attempting to transition a VDC B finding, with an explicit before/after comparison proving that the finding status and event count do not change.
+- Rejection of external-statistics source/observation UUID substitution while claiming the caller's own VDC, in both directions, with before/after checks on foreign records and event history.
+- Rejection of a manager from another VDC invoking the aggregate calculator against a foreign study.
+- Separate checks for inactive/expired role assignments, pending membership/account, inactive roles, and independent review/verification/approval roles.
+
+This is stronger than the earlier checkpoint's broad description of tenant-isolation tests as simply partial. The tested paths above are meaningful evidence for those specific operations. They do **not** establish complete tenant isolation for every research resource or operation.
+
+### Remaining adversarial ID-substitution matrix
+
+The current integration test file does not yet show equivalent explicit foreign-record/no-side-effect cases for every resource family. Before backend release, extend and execute the matrix for at least:
+
+- Study and questionnaire lifecycle RPCs, including foreign version IDs and instrument links.
+- Interview creation, submission, review, and revision/batch replay using a foreign interview or assignment UUID.
+- Private respondent lookup, consent withdrawal, retention scheduling/anonymisation, and sensitive-response access using foreign respondent/response UUIDs.
+- Aggregate snapshot review, approval, return and publication using foreign snapshot/finding IDs, including event-history side effects.
+- Device registration approval, suspension, reactivation and revocation using a foreign device UUID.
+- Export, storage-object, cache, offline queue/replay and background-job boundaries, where those features are implemented.
+
+For each denied attempt, assert both the expected denial and that the target record, related records, and append-only event history remain unchanged. A generic 401/403 alone is not enough to prove the operation had no side effects.
+
+### CI trigger and verification
+
+The Research SQL workflow includes both push triggers for the active integration branch and a `workflow_dispatch` trigger. The available GitHub connection in this session can inspect workflow runs and retry failed jobs, but does not expose a workflow-dispatch action. The query for push-triggered runs on commit `3243ee3dc18ca5da1621f9e7e2121beb6aa8ee84` returned an empty run list. Therefore no fresh CI result can be claimed at this checkpoint.
+
+The workflow itself runs three separate gates: static SQL/client-contract tests, disposable PostgreSQL runtime assertions, and disposable local Supabase Auth/RLS/PostgREST tests. All must pass on the repaired source before any hosted Preview migration is considered.
+
+### Updated status decision
+
+- The active branch remains `work/research-integration-reconciliation-2026-12-08`; latest previously confirmed source commit before this note: `3243ee3dc18ca5da1621f9e7e2121beb6aa8ee84`.
+- Existing CI repairs remain unverified by a fresh run.
+- Selected Auth/RLS tests already cover several cross-VDC operations, but the resource-wide ID-substitution/no-side-effect matrix remains incomplete.
+- No Research UI integration, hosted migration, role-permission assignment, field collection, or real respondent data use is authorised by this checkpoint.
