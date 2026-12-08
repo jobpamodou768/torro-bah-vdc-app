@@ -26,7 +26,7 @@ create table public.research_device_session_bindings (
  created_at timestamptz not null default now(),
  foreign key (device_registration_id,vdc_id)
   references public.research_device_registrations(id,vdc_id) on delete restrict,
- unique (session_id)
+ unique (session_id,vdc_id)
 );
 
 create index research_device_session_bindings_device_idx
