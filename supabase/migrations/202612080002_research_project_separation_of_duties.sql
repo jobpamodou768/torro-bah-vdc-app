@@ -45,7 +45,7 @@ alter table public.research_studies
   drop constraint if exists research_studies_status_check;
 alter table public.research_studies
   add constraint research_studies_status_check
-  check (status in ('draft','pending_approval','approved','active','paused','completed','archived'));
+  check (status in ('draft','draft','pending_approval','approved','rejected','active','paused','completed','archived'));
 alter table public.research_studies
   alter column status set default 'pending_approval';
 
@@ -156,6 +156,59 @@ begin
 end;
 $function$;
 
+create or replace function public.research_reject_study(
+  p_vdc_id uuid,
+  p_study_id uuid,
+  p_reason text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_actor uuid := auth.uid();
+  v_creator uuid;
+begin
+  if v_actor is null
+    or not public.has_vdc_permission('approve_research_projects', p_vdc_id) then
+    raise exception using errcode='42501', message='RESEARCH_PROJECT_REJECTION_NOT_AUTHORISED';
+  end if;
+
+  if p_reason is null or length(btrim(p_reason)) not between 5 and 2000 then
+    raise exception using errcode='22023', message='RESEARCH_REJECTION_REASON_REQUIRED';
+  end if;
+
+  select s.created_by into v_creator
+  from public.research_studies s
+  where s.id=p_study_id and s.vdc_id=p_vdc_id
+    and s.status='pending_approval'
+  for update;
+
+  if not found then
+    raise exception using errcode='22023', message='RESEARCH_PROJECT_NOT_PENDING_APPROVAL';
+  end if;
+
+  if v_creator = v_actor then
+    raise exception using errcode='42501', message='RESEARCH_SELF_DECISION_NOT_ALLOWED';
+  end if;
+
+  update public.research_studies
+  set status='rejected', updated_at=now()
+  where id=p_study_id and vdc_id=p_vdc_id;
+
+  insert into public.research_study_events(
+    vdc_id, study_id, actor_user_id, event_type, event_data
+  )
+  values (
+    p_vdc_id, p_study_id, v_actor, 'study_rejected',
+    jsonb_build_object('reason',btrim(p_reason),'rejected_creator',v_creator)
+  );
+
+  return p_study_id;
+end;
+$function$;
+
 create or replace function public.research_approve_study(
   p_vdc_id uuid,
   p_study_id uuid
@@ -207,9 +260,9 @@ $function$;
 revoke all on function public.research_list_studies(uuid) from public, anon, authenticated;
 revoke all on function public.research_create_study(uuid,text,text,text,text,date,date)
   from public, anon, authenticated;
-revoke all on function public.research_approve_study(uuid,uuid) from public, anon, authenticated;
+revoke all on function public.research_approve_study(uuid,uuid) from public, anon, authenticated;\nrevoke all on function public.research_reject_study(uuid,uuid,text) from public, anon, authenticated;
 grant execute on function public.research_list_studies(uuid) to authenticated;
 grant execute on function public.research_create_study(uuid,text,text,text,text,date,date) to authenticated;
-grant execute on function public.research_approve_study(uuid,uuid) to authenticated;
+grant execute on function public.research_approve_study(uuid,uuid) to authenticated;\ngrant execute on function public.research_reject_study(uuid,uuid,text) to authenticated;
 
 commit;
