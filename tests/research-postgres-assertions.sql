@@ -165,6 +165,25 @@ insert into auth.users(id) values ('12000000-0000-4000-8000-000000000012') on co
 insert into auth.users(id) values ('13000000-0000-4000-8000-000000000013') on conflict do nothing;
 insert into auth.users(id) values ('14000000-0000-4000-8000-000000000014') on conflict do nothing;
 insert into auth.users(id) values ('15000000-0000-4000-8000-000000000015') on conflict do nothing;
+insert into public.members(id,full_name,status,user_id,vdc_id) values
+ ('10000000-0000-4000-8000-000000000001','Synthetic enumerator','approved','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002'),
+ ('11000000-0000-4000-8000-000000000011','Synthetic reviewer','approved','11000000-0000-4000-8000-000000000011','20000000-0000-4000-8000-000000000002'),
+ ('14000000-0000-4000-8000-000000000014','Synthetic auditor','approved','14000000-0000-4000-8000-000000000014','20000000-0000-4000-8000-000000000002')
+on conflict (id) do nothing;
+insert into public.user_accounts(id,member_id,account_status) values
+ ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','active'),
+ ('11000000-0000-4000-8000-000000000011','11000000-0000-4000-8000-000000000011','active'),
+ ('14000000-0000-4000-8000-000000000014','14000000-0000-4000-8000-000000000014','active')
+on conflict (id) do nothing;
+insert into public.research_device_registrations(
+ id,vdc_id,user_id,device_label,platform,key_algorithm,public_key_jwk,public_key_fingerprint,
+ proof_algorithm,proof_signing_public_key_jwk,proof_signing_fingerprint,assurance_level,
+ status,proof_verified_at,approved_by,approved_at,approval_reason
+) values
+ ('19000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','Synthetic enumerator device','pwa','ECDH-P256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('A',43),'y',repeat('B',43)),repeat('a',64),'ECDSA-P256-SHA256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('C',43),'y',repeat('D',43)),repeat('b',64),'unverified','active',now(),'15000000-0000-4000-8000-000000000015',now(),'Synthetic runtime fixture'),
+ ('19000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','11000000-0000-4000-8000-000000000011','Synthetic reviewer device','pwa','ECDH-P256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('E',43),'y',repeat('F',43)),repeat('c',64),'ECDSA-P256-SHA256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('G',43),'y',repeat('H',43)),repeat('d',64),'unverified','active',now(),'15000000-0000-4000-8000-000000000015',now(),'Synthetic runtime fixture'),
+ ('19000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000002','14000000-0000-4000-8000-000000000014','Synthetic auditor device','pwa','ECDH-P256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('I',43),'y',repeat('J',43)),repeat('e',64),'ECDSA-P256-SHA256',jsonb_build_object('kty','EC','crv','P-256','x',repeat('K',43),'y',repeat('L',43)),repeat('f',64),'unverified','active',now(),'15000000-0000-4000-8000-000000000015',now(),'Synthetic runtime fixture')
+on conflict (id) do nothing;
 insert into public.vdcs(id) values ('20000000-0000-4000-8000-000000000002') on conflict do nothing;
 insert into public.research_studies(vdc_id,study_code,title,purpose,created_by)
 values ('20000000-0000-4000-8000-000000000002','RUNTIME-TEST','Runtime test','Synthetic permission test','10000000-0000-4000-8000-000000000001');
@@ -602,22 +621,22 @@ begin
 
   select r.response_id,r.new_revision
     into v_encrypted_response_id,v_encrypted_revision
-  from public.research_save_encrypted_response(
+  from public.research_save_encrypted_response_from_device(
     v_interview_id,2,'82000000-0000-4000-8000-000000000082',
     '60000000-0000-4000-8000-000000000006',
     'QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB',
-    'synthetic-device-key-v1',false,null,null
+    'synthetic-device-key-v1','19000000-0000-4000-8000-000000000001',false,null,null
   ) r;
   if v_encrypted_response_id is null or v_encrypted_revision<>3 then
     raise exception 'Protected encrypted answer did not save at interview revision 3';
   end if;
   select r.response_id,r.new_revision
     into v_encrypted_retry_id,v_encrypted_retry_revision
-  from public.research_save_encrypted_response(
+  from public.research_save_encrypted_response_from_device(
     v_interview_id,2,'82000000-0000-4000-8000-000000000082',
     '60000000-0000-4000-8000-000000000006',
     'QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB',
-    'synthetic-device-key-v1',false,null,null
+    'synthetic-device-key-v1','19000000-0000-4000-8000-000000000001',false,null,null
   ) r;
   if v_encrypted_retry_id is distinct from v_encrypted_response_id
     or v_encrypted_retry_revision<>3 then
@@ -625,11 +644,11 @@ begin
   end if;
 
   begin
-    perform * from public.research_save_encrypted_response(
+    perform * from public.research_save_encrypted_response_from_device(
       v_interview_id,3,'83000000-0000-4000-8000-000000000083',
       '60000000-0000-4000-8000-000000000006',
       'QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC',
-      'synthetic-device-key-v1',true,
+      'synthetic-device-key-v1','19000000-0000-4000-8000-000000000001',true,
       'This question is not sensitive','This scope is not applicable'
     );
     raise exception 'Protected question incorrectly accepted sensitive-data consent fields';
@@ -638,11 +657,11 @@ begin
   end;
 
   begin
-    perform * from public.research_save_encrypted_response(
+    perform * from public.research_save_encrypted_response_from_device(
       v_interview_id,2,'84000000-0000-4000-8000-000000000084',
       '60000000-0000-4000-8000-000000000006',
       'QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC',
-      'synthetic-device-key-v1',false,null,null
+      'synthetic-device-key-v1','19000000-0000-4000-8000-000000000001',false,null,null
     );
     raise exception 'Encrypted response accepted a stale interview revision';
   exception when serialization_failure then
@@ -662,11 +681,11 @@ begin
     null;
   end;
 
-  v_sensitive_response_id := public.research_save_sensitive_response(
+  v_sensitive_response_id := public.research_save_sensitive_response_from_device(
     v_interview_id,'61000000-0000-4000-8000-000000000016',
     'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
     'test-key-v1','Synthetic sensitive-data test purpose',
-    'Synthetic optional test scope',true
+    'Synthetic optional test scope',true,${idEnum}
   );
 
   begin
@@ -716,8 +735,8 @@ begin
   perform set_config('request.jwt.claim.sub','11000000-0000-4000-8000-000000000011',true);
   perform set_config('app.test_allowed_permissions','review_research',true);
   begin
-    perform * from public.research_read_sensitive_response(
-      v_sensitive_response_id,'Unauthorised synthetic read attempt'
+    perform * from public.research_read_sensitive_response_from_device(
+      v_sensitive_response_id,'Unauthorised synthetic read attempt','19000000-0000-4000-8000-000000000002'
     );
     raise exception 'Reviewer without restricted-data permission read sensitive response';
   exception when insufficient_privilege then
@@ -727,8 +746,8 @@ begin
   perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
   perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history,view_research',true);
   select r.ciphertext_base64 into v_ciphertext
-  from public.research_read_sensitive_response(
-    v_sensitive_response_id,'Approved synthetic security audit'
+  from public.research_read_sensitive_response_from_device(
+    v_sensitive_response_id,'Approved synthetic security audit','19000000-0000-4000-8000-000000000003'
   ) r;
   if v_ciphertext is distinct from 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' then
     raise exception 'Restricted read did not return the original encrypted payload';
@@ -828,14 +847,14 @@ declare
   v_count integer;
 begin
   begin
-    perform public.research_create_private_respondent(
+    perform public.research_create_private_respondent_from_device(
       '20000000-0000-4000-8000-000000000002',
       (select id from public.research_studies where study_code='RUNTIME-TEST'),
       '50000000-0000-4000-8000-000000000005',
       '71000000-0000-4000-8000-000000000071','individual',
       'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
       'test-key-v1','verbal','synthetic test only','withdrawal test scope',
-      'Altered wording must not be accepted'
+      'Altered wording must not be accepted','19000000-0000-4000-8000-000000000001'
     );
     raise exception 'Private respondent accepted consent wording different from the published version';
   exception when invalid_parameter_value then
@@ -849,7 +868,7 @@ begin
     '71000000-0000-4000-8000-000000000071','individual',
     'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
     'test-key-v1','verbal','synthetic test only','withdrawal test scope',
-    'Synthetic test consent text'
+    'Synthetic test consent text','19000000-0000-4000-8000-000000000001'
   );
 
   v_withdraw_interview := public.research_create_interview(
@@ -868,10 +887,10 @@ begin
       'answer_status','answered','answer_value',true
     ))
   );
-  v_sensitive_withdraw_id := public.research_save_sensitive_response(
+  v_sensitive_withdraw_id := public.research_save_sensitive_response_from_device(
     v_withdraw_interview,'61000000-0000-4000-8000-000000000016',
     'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-    'test-key-v1','synthetic test only','withdrawal test scope',true
+    'test-key-v1','synthetic test only','withdrawal test scope',true,'19000000-0000-4000-8000-000000000001'
   );
 
   v_status := public.research_withdraw_respondent_consent(
@@ -890,17 +909,17 @@ begin
   perform set_config('request.jwt.claim.sub','14000000-0000-4000-8000-000000000014',true);
   perform set_config('app.test_allowed_permissions','view_restricted_research,audit_research_history,view_research',true);
   begin
-    perform * from public.research_read_private_respondent(
+    perform * from public.research_read_private_respondent_from_device(
       '20000000-0000-4000-8000-000000000002',v_withdraw_key,
-      'Synthetic post-withdrawal identity access check'
+      'Synthetic post-withdrawal identity access check','19000000-0000-4000-8000-000000000003'
     );
     raise exception 'Withdrawn respondent identity remained readable';
   exception when sqlstate '55000' then
     null;
   end;
   begin
-    perform * from public.research_read_sensitive_response(
-      v_sensitive_withdraw_id,'Synthetic post-withdrawal sensitive answer check'
+    perform * from public.research_read_sensitive_response_from_device(
+      v_sensitive_withdraw_id,'Synthetic post-withdrawal sensitive answer check','19000000-0000-4000-8000-000000000003'
     );
     raise exception 'Withdrawn sensitive answer remained readable';
   exception when no_data_found then
@@ -916,7 +935,7 @@ begin
     '74000000-0000-4000-8000-000000000074','household',
     'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
     'test-key-v1','written','synthetic test only','retention test scope',
-    'Synthetic test consent text'
+    'Synthetic test consent text','19000000-0000-4000-8000-000000000001'
   );
   v_old_key := v_retention_key;
 
