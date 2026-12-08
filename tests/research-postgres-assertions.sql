@@ -453,6 +453,84 @@ insert into public.research_assignments(
   'active',now()-interval '1 minute',now()+interval '1 hour'
 );
 
+-- Exercise staged per-device envelopes, complete assigned-device coverage,
+-- retrieval isolation, historical key retention and guarded revocation.
+do $study_key_envelope_runtime$
+declare
+ v_vdc uuid := '20000000-0000-4000-8000-000000000002';
+ v_study uuid;
+ v_version_one uuid;
+ v_version_two uuid;
+ v_envelope record;
+ v_ephemeral jsonb := jsonb_build_object('kty','EC','crv','P-256','x',repeat('A',43),'y',repeat('B',43));
+begin
+ select id into v_study from public.research_studies where study_code='RUNTIME-TEST';
+ perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+ perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('app.test_allowed_vdc',v_vdc::text,true);
+ perform set_config('app.test_allowed_permissions','manage_research',true);
+
+ begin
+  perform public.research_create_study_key_version(v_vdc,v_study,2,'Synthetic skipped version');
+  raise exception 'Study key version sequence accepted a skipped version';
+ exception when invalid_parameter_value then null;
+ end;
+
+ v_version_one:=public.research_create_study_key_version(v_vdc,v_study,1,'Synthetic first key version');
+ begin
+  perform public.research_store_study_key_envelope(
+   v_vdc,v_study,1,'19000000-0000-4000-8000-000000000001',repeat('f',64),
+   v_ephemeral,repeat('A',43),repeat('B',54)
+  );
+  raise exception 'Study key envelope accepted a mismatched recipient fingerprint';
+ exception when insufficient_privilege then null;
+ end;
+
+ perform public.research_store_study_key_envelope(
+  v_vdc,v_study,1,'19000000-0000-4000-8000-000000000001',repeat('a',64),
+  v_ephemeral,repeat('A',43),repeat('B',54)
+ );
+ perform public.research_activate_study_key_version(v_vdc,v_study,1,'Synthetic initial activation');
+
+ perform set_config('app.test_allowed_permissions','collect_research',true);
+ select * into v_envelope from public.research_get_study_key_envelope(
+  v_vdc,v_study,1,'19000000-0000-4000-8000-000000000001'
+ );
+ if v_envelope.wrapped_study_key is distinct from repeat('B',54)
+  or v_envelope.recipient_device_registration_id is distinct from '19000000-0000-4000-8000-000000000001'::uuid then
+  raise exception 'Study key retrieval returned the wrong device envelope';
+ end if;
+ begin
+  perform * from public.research_get_study_key_envelope(
+   v_vdc,v_study,1,'19000000-0000-4000-8000-000000000002'
+  );
+  raise exception 'A user retrieved another users device envelope';
+ exception when insufficient_privilege then null;
+ end;
+
+ perform set_config('app.test_allowed_permissions','manage_research',true);
+ v_version_two:=public.research_create_study_key_version(v_vdc,v_study,2,'Synthetic rotation');
+ perform public.research_store_study_key_envelope(
+  v_vdc,v_study,2,'19000000-0000-4000-8000-000000000001',repeat('a',64),
+  v_ephemeral,repeat('C',43),repeat('D',54)
+ );
+ perform public.research_activate_study_key_version(v_vdc,v_study,2,'Synthetic second version activation');
+ begin
+  perform public.research_revoke_study_key_version(v_vdc,v_study,2,'Cannot revoke active key');
+  raise exception 'Active study key version was revoked';
+ exception when object_not_in_prerequisite_state then null;
+ end;
+ perform public.research_revoke_study_key_version(v_vdc,v_study,1,'Synthetic unused retired key revocation');
+ begin
+  perform * from public.research_get_study_key_envelope(
+   v_vdc,v_study,1,'19000000-0000-4000-8000-000000000001'
+  );
+  raise exception 'Revoked study key envelope remained retrievable';
+ exception when object_not_in_prerequisite_state then null;
+ end;
+end;
+$study_key_envelope_runtime$;
+
 select set_config('app.research_publish_authorized','on',false);
 update public.research_questionnaire_versions
 set status='published',immutable_at=now(),
