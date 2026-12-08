@@ -10,7 +10,9 @@ const calculatorPath = new URL("../docs/sql-drafts/research-community-intelligen
 const studyManagementPath = new URL("../docs/sql-drafts/research-study-management-rpc-draft.sql", import.meta.url);
 const statisticsReviewPath = new URL("../docs/sql-drafts/research-statistics-review-rpc-draft.sql", import.meta.url);
 const publicationGatePath = new URL("../docs/sql-drafts/research-disclosure-publication-gate.sql", import.meta.url);
+const postgresAssertionsPath = new URL("../tests/research-postgres-assertions.sql", import.meta.url);
 const publicationGate = await readFile(publicationGatePath, "utf8");
+const postgresAssertions = await readFile(postgresAssertionsPath, "utf8");
 const schema = await readFile(schemaPath, "utf8");
 const rpc = await readFile(rpcPath, "utf8");
 const eligibility = await readFile(eligibilityPath, "utf8");
@@ -149,6 +151,14 @@ test("only intended public RPCs are executable by authenticated; helper RPCs sta
   }
   assert.equal(granted.size, names.length - internalHelpers.size,
     "unexpected authenticated RPC grant or duplicate function name");
+});
+
+test("PostgreSQL workflow grants the internal aggregate helper only inside its disposable assertion and revokes it", () => {
+  const sql = compact(postgresAssertions);
+  assert.match(sql, /grant execute on function public\.research_create_aggregate_snapshot\(uuid,uuid,uuid,text,date,date,text,integer,jsonb\) to authenticated/);
+  assert.match(sql, /revoke execute on function public\.research_create_aggregate_snapshot\(uuid,uuid,uuid,text,date,date,text,integer,jsonb\) from authenticated/);
+  assert.ok(sql.indexOf("grant execute on function public.research_create_aggregate_snapshot") <
+    sql.indexOf("revoke execute on function public.research_create_aggregate_snapshot"));
 });
 
 test("question storage classification defaults to protected and guards plaintext/ciphertext writes", () => {
