@@ -25,6 +25,7 @@ on:
       - "tests/fixtures/research-postgres-bootstrap.sql"
       - "tests/supabase-local/**"
       - "supabase/functions/**"
+      - "supabase/migrations/**"
       - ".github/workflows/research-sql-static-checks.yml"
   workflow_dispatch:
 
