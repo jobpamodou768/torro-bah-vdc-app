@@ -178,7 +178,7 @@ create or replace function public.research_validate_aggregate_snapshot(p_snapsho
 returns table(issue_code text,detail text)
 language plpgsql
 security definer
-stable
+volatile
 set search_path = ''
 as $function$
 declare
