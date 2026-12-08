@@ -144,6 +144,15 @@ function seedFixture(userA, userB, userC, userD, userE, userF, userG, userH, use
     insert into public.research_finding_events(vdc_id,finding_id,event_type,actor_user_id)
     values ('${vdcA}','c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3','submitted','${userA.id}');
 
+    insert into public.research_findings(id,vdc_id,study_id,title,finding_summary,status,prepared_by)
+    values ('c4c4c4c4-c4c4-44c4-84c4-c4c4c4c4c4c4','${vdcB}',
+      'b2b2b2b2-b2b2-42b2-82b2-b2b2b2b2b2b2','Synthetic finding B',
+      'A synthetic VDC B finding used to test foreign target denial',
+      'submitted','${userB.id}');
+
+    insert into public.research_finding_events(vdc_id,finding_id,event_type,actor_user_id)
+    values ('${vdcB}','c4c4c4c4-c4c4-44c4-84c4-c4c4c4c4c4c4','submitted','${userB.id}');
+
     insert into public.research_questionnaires(id,vdc_id,questionnaire_code,title,category,created_by)
     values
       ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','${vdcA}','FORM-A','Synthetic Form A','community','${userA.id}'),
@@ -1474,6 +1483,33 @@ test("external statistics lifecycle enforces manager, reviewer and approver sepa
   assert.equal(Number(eventCount), 10, "source registration/activation and both observation revisions must append their expected audit events");
 });
 
+
+
+
+test("reviewer from VDC A cannot transition a VDC B finding or append its audit history", async () => {
+  const findingId = "c4c4c4c4-c4c4-44c4-84c4-c4c4c4c4c4c4";
+  const before = querySql(`
+    select status || ':' || (
+      select count(*) from public.research_finding_events
+      where finding_id='${findingId}'::uuid
+    )
+    from public.research_findings where id='${findingId}'::uuid
+  `);
+  const denied = await rest("rpc/research_start_finding_review", {
+    token: userI.token,
+    method: "POST",
+    body: { p_finding_id: findingId }
+  });
+  assert.equal(denied.ok, false, "VDC A reviewer must not review a VDC B finding");
+  const after = querySql(`
+    select status || ':' || (
+      select count(*) from public.research_finding_events
+      where finding_id='${findingId}'::uuid
+    )
+    from public.research_findings where id='${findingId}'::uuid
+  `);
+  assert.equal(after, before, "Denied cross-VDC review must leave status and event history unchanged");
+});
 
 test("correct VDC paired with a foreign source or observation UUID is denied without changing the foreign tenant", async () => {
   const before = querySql(`
