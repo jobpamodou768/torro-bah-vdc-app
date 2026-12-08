@@ -52,14 +52,10 @@ alter table public.research_device_sync_challenges enable row level security;
 revoke all on public.research_device_sync_challenges from public,anon,authenticated;
 grant all on public.research_device_sync_challenges to service_role;
 
--- The legacy ledger's MD5 fingerprint cannot be silently reused as SHA-256.
--- This schema draft is not deployed in either connected project; on a clean,
--- disposable install this changes the empty ledger's contract to SHA-256.
-alter table public.research_response_batches
- drop constraint if exists research_response_batches_payload_fingerprint_check;
-alter table public.research_response_batches
- add constraint research_response_batches_payload_fingerprint_check
- check (length(payload_fingerprint)=64 and payload_fingerprint !~ '[^a-f0-9]');
+-- Preserve the existing 32-character MD5 compatibility fingerprint for
+-- historical rows. Device sync uses the separate 32-byte payload_sha256 field
+-- as its authoritative integrity and idempotency digest; never reinterpret old
+-- MD5 values as SHA-256 or force a rewrite of existing response history.
 
 alter table public.research_response_batches
  add column if not exists device_registration_id uuid;
@@ -294,10 +290,9 @@ begin
  if v_sha<>v_challenge.payload_sha256 then
   raise exception using errcode='22000',message='SYNC_PAYLOAD_DIGEST_MISMATCH';
  end if;
- -- The clean-install patch widens the legacy fingerprint column to a
- -- 64-character SHA-256 hex digest. payload_sha256 stores the same digest as
- -- 32 raw bytes for constant-time comparisons and indexing.
- v_fingerprint:=encode(v_sha,'hex');
+ -- Retain the legacy 32-character MD5 field for compatibility only.
+ -- payload_sha256 remains the authoritative SHA-256 integrity digest.
+ v_fingerprint:=md5(convert_from(p_canonical_payload,'UTF8'));
  begin
   v_payload:=convert_from(p_canonical_payload,'UTF8')::jsonb;
  exception when others then
