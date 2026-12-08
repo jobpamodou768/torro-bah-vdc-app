@@ -561,7 +561,7 @@ async function openUserAccount(user) {
   await initializeFinancePanel();
   await initializeReportsPanel();
   await initializeDocumentsPanel();
-  try { await window.initializeResearchModule?.(user); }
+  try { Promise.resolve(window.initializeResearchModule?.(user)).catch(error => console.error("Research module initialisation failed", error)); }
   catch (error) { console.error("Research module initialisation failed", error); }
 }
 
