@@ -40,7 +40,7 @@ begin
 
   select count(*) into v_count from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.proname like 'research\_%' escape '\' and p.prosecdef;
-  if v_count <> 68 then raise exception 'Expected 68 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
+  if v_count <> 72 then raise exception 'Expected 72 SECURITY DEFINER research RPC/helper functions, found %', v_count; end if;
   if exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind='r'
