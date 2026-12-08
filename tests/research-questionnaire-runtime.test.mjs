@@ -139,6 +139,11 @@ test("questionnaire validation enforces optional encrypted sensitive questions a
   assert.ok(codes.has("SENSITIVE_QUESTION_CANNOT_BE_REQUIRED"));
   assert.ok(codes.has("SENSITIVE_QUESTION_MUST_ALLOW_DECLINE"));
   assert.ok(codes.has("SENSITIVE_QUESTION_MUST_BE_ENCRYPTED"));
+  const unclassified=questions.map(question=>({...question}));
+  unclassified[3]={...unclassified[3],isSensitive:false,isRequired:false,
+    storageClassification:"protected_encrypted",sensitivityReason:null,allowPreferNotToAnswer:true};
+  assert.ok(validateResearchQuestionnaireDefinition({questions:unclassified,rules})
+    .some(item=>item.issueCode==="SENSITIVE_CATEGORY_REQUIRES_PRIVACY_CLASSIFICATION"));
 });
 
 test("questionnaire validation rejects sensitive routing sources, invalid skip routes and cycles",()=>{
