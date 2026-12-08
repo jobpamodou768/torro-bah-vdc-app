@@ -260,9 +260,11 @@ $function$;
 revoke all on function public.research_list_studies(uuid) from public, anon, authenticated;
 revoke all on function public.research_create_study(uuid,text,text,text,text,date,date)
   from public, anon, authenticated;
-revoke all on function public.research_approve_study(uuid,uuid) from public, anon, authenticated;\nrevoke all on function public.research_reject_study(uuid,uuid,text) from public, anon, authenticated;
+revoke all on function public.research_approve_study(uuid,uuid) from public, anon, authenticated;
+revoke all on function public.research_reject_study(uuid,uuid,text) from public, anon, authenticated;
 grant execute on function public.research_list_studies(uuid) to authenticated;
 grant execute on function public.research_create_study(uuid,text,text,text,text,date,date) to authenticated;
-grant execute on function public.research_approve_study(uuid,uuid) to authenticated;\ngrant execute on function public.research_reject_study(uuid,uuid,text) to authenticated;
+grant execute on function public.research_approve_study(uuid,uuid) to authenticated;
+grant execute on function public.research_reject_study(uuid,uuid,text) to authenticated;
 
 commit;
