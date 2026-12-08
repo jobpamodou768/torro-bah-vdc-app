@@ -1,0 +1,59 @@
+name: Research client cryptography foundation
+
+on:
+  push:
+    branches:
+      - work/research-client-crypto-foundation-2026-12-08
+    paths:
+      - "research-client/**"
+      - "supabase/functions/_shared/device-proof-crypto.mjs"
+      - "supabase/functions/_shared/research-jcs.mjs"
+      - "supabase/functions/research-device-sync/**"
+      - "docs/sql-drafts/research-device-bound-sync-draft.sql"
+      - "supabase/functions/research-device-sync/**"
+      - "docs/sql-drafts/research-device-bound-sync-draft.sql"
+      - "tests/research-*.test.mjs"
+      - ".github/workflows/research-client-crypto.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "research-client/**"
+      - "supabase/functions/_shared/device-proof-crypto.mjs"
+      - "supabase/functions/_shared/research-jcs.mjs"
+      - "supabase/functions/research-device-sync/**"
+      - "docs/sql-drafts/research-device-bound-sync-draft.sql"
+      - "tests/research-*.test.mjs"
+      - ".github/workflows/research-client-crypto.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  client-crypto-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install isolated IndexedDB test fixture
+        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4
+      - name: Run research client cryptography tests
+        run: |
+          node --test \
+            tests/research-response-encryption.test.mjs \
+            tests/research-device-client-keys.test.mjs \
+            tests/research-key-wrapping.test.mjs \
+            tests/research-device-key-store.test.mjs \
+            tests/research-study-key-store.test.mjs \
+            tests/research-device-sync-contract.test.mjs \
+            tests/research-jcs.test.mjs
+      - name: Set up Deno for Edge Function validation
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check trusted sync Edge Function
+        run: deno check supabase/functions/research-device-sync/index.ts
