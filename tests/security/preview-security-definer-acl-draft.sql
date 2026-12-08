@@ -170,7 +170,7 @@ BEGIN
     'public.is_approved_vdc_member(uuid)',
     'public.submit_vdc_officer_report(uuid)',
     'public.resubmit_vdc_officer_report(uuid)',
-    'public.review_vdc_officer_report(uuid)',
+    'public.review_vdc_officer_report(uuid,text,text)',
     'public.can_use_financial_delegation_for_action(uuid,uuid,uuid,uuid,text)'
   ] LOOP
     IF NOT has_function_privilege('authenticated', fn, 'EXECUTE') THEN
