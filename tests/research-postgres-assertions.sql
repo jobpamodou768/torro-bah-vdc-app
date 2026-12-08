@@ -112,6 +112,11 @@ begin
      or has_function_privilege('anon','public.research_assign_enumerator(uuid,uuid,uuid,timestamptz,timestamptz,jsonb)','EXECUTE') then
     raise exception 'Study key envelope RPC ACLs are incorrect';
   end if;
+  if has_table_privilege('authenticated','public.research_assignments','INSERT')
+     or has_table_privilege('authenticated','public.research_assignments','UPDATE')
+     or has_table_privilege('authenticated','public.research_assignments','DELETE') then
+    raise exception 'Authenticated clients can bypass the audited Research assignment RPC';
+  end if;
   if has_table_privilege('authenticated','public.research_study_key_versions','SELECT')
      or has_table_privilege('authenticated','public.research_study_key_versions','INSERT')
      or has_table_privilege('authenticated','public.research_study_key_envelopes','SELECT')
