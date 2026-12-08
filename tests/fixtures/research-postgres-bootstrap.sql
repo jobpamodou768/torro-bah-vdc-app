@@ -29,7 +29,7 @@ as $function$
     || jsonb_build_object(
       'session_id',
       coalesce(nullif(current_setting('app.test_session_id',true),'')::uuid, md5('research-test-session:' || coalesce(nullif(current_setting('request.jwt.claim.sub',true),''),'anonymous'))::uuid),
-      'role',nullif(current_setting('request.jwt.claim.role',true),'')
+      'role',coalesce(nullif(current_setting('request.jwt.claim.role',true),''), nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'role')
     )
 $function$;
 grant execute on function auth.jwt() to anon, authenticated, service_role;
