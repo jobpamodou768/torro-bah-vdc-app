@@ -10,6 +10,7 @@ import {
   decryptResearchOfflineBatch,
   enqueueResearchOfflineBatch,
   loadResearchOfflineBatch,
+  claimResearchOfflineBatch,
   listResearchOfflineBatches,
   countResearchOfflineBatches,
   setResearchOfflineBatchStatus,
@@ -133,6 +134,26 @@ test("IndexedDB queue stores only encrypted envelopes and supports safe lifecycl
   assert.equal(await loadResearchOfflineBatch(queueId), null);
 });
 
+
+test("offline queue uses an atomic sending lease to prevent two tabs syncing one batch", async () => {
+  const key = await makeKey();
+  const queueContext = {
+    ...context,
+    clientBatchId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+  };
+  const envelope = await encryptResearchOfflineBatch(payload, key, queueContext);
+  const queueId = await enqueueResearchOfflineBatch(envelope);
+
+  const claimed = await claimResearchOfflineBatch(queueId);
+  assert.equal(claimed.status, "sending");
+  await assert.rejects(claimResearchOfflineBatch(queueId), /OFFLINE_BATCH_ALREADY_SENDING/);
+
+  await setResearchOfflineBatchStatus(queueId, "failed");
+  const retryClaim = await claimResearchOfflineBatch(queueId);
+  assert.equal(retryClaim.status, "sending");
+
+  await deleteResearchOfflineBatch(queueId);
+});
 
 test("encrypted offline export can be imported after recovery without exposing plaintext", async () => {
   const key = await makeKey();
