@@ -98,7 +98,7 @@ test("device-held crypto module remains disconnected from collection", async () 
   for (const forbidden of ["localStorage", "sessionStorage", "indexedDB", "fetch(", "XMLHttpRequest", "WebSocket", "supabaseClient"]) {
     assert.ok(!cryptoModule.includes(forbidden), "crypto primitives must not persist or transmit data: " + forbidden);
   }
-  assert.ok(cryptoModule.includes("extractable: false"));
+  assert.ok(cryptoModule.includes("key.extractable !== false"));
   assert.ok(cryptoModule.includes("AES-GCM"));
   assert.ok(cryptoModule.includes("ECDH"));
 });
