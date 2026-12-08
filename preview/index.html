@@ -750,7 +750,8 @@
           <form id="researchCreateQuestionnaireForm" class="record-form">
             <div class="field full"><label for="researchQuestionnaireTemplate">Questionnaire template *</label><select id="researchQuestionnaireTemplate" required><option value="">Choose a template</option></select></div>
             <div class="field full"><label for="researchQuestionnaireConsent">Participant consent wording *</label><textarea id="researchQuestionnaireConsent" rows="4" minlength="20" maxlength="8000" required></textarea></div>
-            <div class="field full"><p id="researchTemplateSafeguard" class="hint" role="status"></p></div>
+            <div class="field full"><p id="researchTemplateSafeguard" class="hint" role="status"></p>
+            <div id="researchQuestionnairePreview" class="research-record" aria-live="polite"><p class="hint">Select a template to preview its questions and adaptive branches.</p></div></div>
             <p id="researchQuestionnaireFormMessage" class="hint" role="status"></p>
             <div class="form-actions"><button type="submit" class="primary">Create questionnaire draft</button></div>
           </form>
