@@ -249,11 +249,15 @@ begin
 
  select count(*) into v_missing_devices
  from public.research_assignments a
+ join public.user_accounts ua on ua.id=a.assigned_to
+ join public.members m on m.id=ua.member_id
  join public.research_device_registrations d
   on d.vdc_id=a.vdc_id and d.user_id=a.assigned_to and d.status='active'
  where a.vdc_id=p_vdc_id and a.study_id=p_study_id and a.status='active'
   and (a.starts_at is null or a.starts_at<=now())
   and (a.ends_at is null or a.ends_at>=now())
+  and ua.account_status='active' and m.user_id=ua.id
+  and m.vdc_id=a.vdc_id and m.status='approved'
   and not exists (
    select 1 from public.research_study_key_envelopes e
    where e.key_version_id=v_version_id and e.device_registration_id=d.id
