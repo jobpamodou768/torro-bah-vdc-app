@@ -8,6 +8,8 @@ do $key_envelope_test$
 declare
   v_fixture record;
   v_envelope jsonb;
+  v_recovery_envelope jsonb;
+  v_recovery_returned jsonb;
   v_bad_envelope jsonb;
   v_key_one uuid;
   v_key_two uuid;
@@ -57,12 +59,29 @@ begin
     'hkdfSalt',repeat('C',43),
     'wrappedStudyKey',repeat('D',54)
   );
+  v_recovery_envelope:=jsonb_build_object(
+    'algorithm','AES-KW-256-RECOVERY-CODE-V1',
+    'keyAlgorithm','AES-GCM-256',
+    'vdcId',v_fixture.vdc_id::text,
+    'studyId',(select study_id::text from public.research_interviews where id=v_fixture.interview_id),
+    'keyVersion',1,
+    'wrappedStudyKey',repeat('E',54)
+  );
 
   v_key_one:=public.research_register_study_key_version(
     v_fixture.vdc_id,
     (select study_id from public.research_interviews where id=v_fixture.interview_id),
-    1,jsonb_build_array(v_envelope)
+    1,jsonb_build_array(v_envelope),v_recovery_envelope
   );
+  v_recovery_returned:=public.research_get_study_key_recovery_envelope(
+    v_fixture.vdc_id,
+    (select study_id from public.research_interviews where id=v_fixture.interview_id),
+    1
+  );
+  if v_recovery_returned is distinct from v_recovery_envelope
+     or v_recovery_returned ? 'recoveryCode' then
+    raise exception 'KEY_RECOVERY_ENVELOPE_NOT_PERSISTED_SAFELY';
+  end if;
   if not exists (
     select 1 from public.research_study_key_envelopes
     where study_key_version_id=v_key_one
@@ -80,10 +99,11 @@ begin
   end if;
 
   v_envelope:=jsonb_set(v_envelope,'{keyVersion}','2'::jsonb);
+  v_recovery_envelope:=jsonb_set(v_recovery_envelope,'{keyVersion}','2'::jsonb);
   v_key_two:=public.research_register_study_key_version(
     v_fixture.vdc_id,
     (select study_id from public.research_interviews where id=v_fixture.interview_id),
-    2,jsonb_build_array(v_envelope)
+    2,jsonb_build_array(v_envelope),v_recovery_envelope
   );
   if not exists (
     select 1 from public.research_study_key_versions
