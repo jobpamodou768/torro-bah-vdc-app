@@ -141,7 +141,7 @@ test("protected and sensitive answers use ciphertext storage with distinct conse
   const schemaSql = compact(schema);
   const rpcSql = compact(rpc);
   const tableStart = schemaSql.indexOf("create table public.research_sensitive_responses");
-  const tableEnd = schemaSql.indexOf("-- idempotency ledger", tableStart);
+  const tableEnd = schemaSql.indexOf("create table public.research_response_batches", tableStart);
   const encryptedTable = schemaSql.slice(tableStart, tableEnd);
   assert.ok(tableStart >= 0 && tableEnd > tableStart, "encrypted response table definition must exist");
   assert.match(encryptedTable, /consent_purpose text,/);
