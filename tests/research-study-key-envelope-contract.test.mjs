@@ -19,6 +19,9 @@ test("study key registry stores envelopes and never accepts plaintext data keys"
   assert.match(sql, /or v_item->'ephemeralPublicKeyJwk' \? 'd'/);
   assert.match(sql, /STUDY_KEY_ENVELOPE_FIELDS_INVALID/);
   assert.match(sql, /STUDY_KEY_ENVELOPE_FIELD_TYPE_INVALID/);
+  assert.match(sql, /wrapping_algorithm,data_key_algorithm,created_by/);
+  assert.match(sql, /d\.key_algorithm='ECDH-P256'/);
+  assert.match(sql, /d\.public_key_jwk->>'crv'='P-256'/);
   assert.match(wrapping, /crypto\.subtle\.wrapKey\("raw", extractableStudyKey, wrappingKey, "AES-KW"\)/);
   assert.match(wrapping, /torro-bah-research-study-key-wrap-v1/);
   assert.match(wrapping, /context\.deviceRegistrationId/);
