@@ -40,7 +40,7 @@ These definitions do not assign any permission to any role. The permission-secur
 
 ## Required reconciliation before schema adoption
 
-1. Enumerate the canonical fourteen permission definitions from the current `main` schema/migrations and all research drafts.
+1. Reconcile the complete permission catalogue from the current `main` schema/migrations with all research drafts. The read-only Preview inspection found 26 existing permission definitions; do not assume a fourteen-code baseline.
 2. Compare code, name, description and intended capability. Preserve existing canonical codes; resolve duplicates and naming conflicts explicitly.
 3. Confirm every research RPC calls the existing `has_vdc_permission` with the correct VDC derived from the target row, not a client-trusted VDC claim.
 4. Confirm no research migration inserts rows into `role_permissions` and no role assignments are changed.
@@ -118,3 +118,28 @@ B. Build the research schema/RPC integration against current `main` conventions 
 C. Execute isolated SQL tests with synthetic users in at least two VDCs.  
 D. Resolve every failing security assertion before preparing a migration.  
 E. Only after approval, integrate the research UI and backend contract; keep collection disabled until device, consent, encryption, offline sync and workflow gates are verified.
+
+
+## Deeper source and test-harness audit — 8 December 2026
+
+The current research foundation branch was inspected beyond the earlier pre-deployment summary. Its draft has expanded since the original 19-table inventory:
+
+- The PostgreSQL assertion script currently expects **27 research tables**, all with RLS enabled, and **38 research RLS policies**.
+- It expects **75 research-named functions** with an empty `search_path`; 68 are expected to be `SECURITY DEFINER` functions and the remainder are trigger/helper functions.
+- The CI workflow applies the research drafts only to disposable PostgreSQL 17 and a disposable local Supabase stack. The local Supabase job obtains actual GoTrue-issued JWTs and exercises PostgREST requests. The workflow does not target the hosted Torro Bah Preview project.
+- The integration fixture seeds synthetic users, memberships, roles, role-permission links and two VDCs using a privileged local database connection. It then tests the application-facing RPC and REST paths using those users' real local Auth JWTs.
+- The test-only SQL uses `set_config('request.jwt.claim.sub', ...)` in privileged fixture/assertion contexts. The inspected integration test does not rely on a client-supplied actor ID or a client-accessible custom-GUC override to authenticate its PostgREST requests. This is a bounded source inspection, not a complete independent audit of every test helper or function.
+
+The old statement that the draft has 19 tables is superseded by the current assertion inventory of 27. Counts are source-branch expectations, not objects present in Preview. The 27-table, 75-function and 38-policy inventory has not been deployed to any hosted project.
+
+### Updated integration findings
+
+1. The local Auth/JWT/PostgREST test design is stronger than a pure SQL simulation and provides useful evidence for selected VDC isolation and workflow paths.
+2. The test permission engine is a synthetic mirror of the inspected Preview function, not a live call into the hosted Preview database. The dedicated PostgreSQL test also recreates the function from a copied body. Keep this distinction explicit.
+3. Test fixtures intentionally create synthetic role-permission links to exercise positive/negative cases. Those are disposable test data only; the production draft still must not assign research permissions to actual Torro Bah roles.
+4. The draft's release gate for aggregate publication is fail-closed when there is no policy/evidence record. It does **not** implement repeated-query differencing detection; no real VDC policy record is approved or enabled.
+5. The questionnaire, external-statistics register and automatic calculator expand the module's scope. Each capability needs its own user-facing workflow, permissions, evidence trail and acceptance tests before the module can be called complete.
+
+### Remaining release boundary
+
+No change to the hosted Preview database has been made. No migration has been applied, no actual VDC role has been granted a research permission, no field research has been collected, and no official aggregate has been published. Application-side encryption key lifecycle, device trust and revocation, offline protected sync, retention governance, complete cross-resource tenant-isolation testing, and cross-snapshot disclosure policy remain release blockers.
