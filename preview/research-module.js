@@ -3,6 +3,7 @@ let researchStudies = [];
 let researchQuestionnaires = [];
 let researchQuestionnaireVersions = [];
 let researchAssignments = [];
+let researchApprovedMembers = [];
 let researchCatalogueModule = null;
 let researchCurrentPage = "overview";
 let researchInitialised = false;
@@ -203,11 +204,17 @@ async function loadResearchAssignments() {
   researchAssignments = data || [];
   const assignedUsers = [...new Set(researchAssignments.map(item => item.assigned_to).filter(Boolean))];
   let memberNames = new Map();
-  if (researchCanManage() && assignedUsers.length) {
-    const members = await context.supabaseClient.from("members").select("user_id,full_name")
-      .eq("vdc_id", context.currentVdcId).in("user_id", assignedUsers);
-    if (!members.error) memberNames = new Map((members.data || []).map(member => [member.user_id, member.full_name]));
+  if (researchCanManage()) {
+    const members = await context.supabaseClient.from("members").select("user_id,full_name,status")
+      .eq("vdc_id", context.currentVdcId).eq("status", "approved");
+    if (!members.error) researchApprovedMembers = members.data || [];
+    if (assignedUsers.length) {
+      const assignedMemberRows = await context.supabaseClient.from("members").select("user_id,full_name")
+        .eq("vdc_id", context.currentVdcId).in("user_id", assignedUsers);
+      if (!assignedMemberRows.error) memberNames = new Map((assignedMemberRows.data || []).map(member => [member.user_id, member.full_name]));
+    }
   }
+  populateResearchAssignmentForm();
   const studyById = new Map(researchStudies.map(study => [study.id, study]));
   host.innerHTML = researchAssignments.length ? researchAssignments.map(assignment => {
     const study = studyById.get(assignment.study_id);
@@ -217,6 +224,21 @@ async function loadResearchAssignments() {
       <p class="hint">Assignment period: ${researchEscape(researchDate(assignment.starts_at))} – ${researchEscape(researchDate(assignment.ends_at))}</p>
     </article>`;
   }).join("") : '<p class="hint">No assignments are visible to this account.</p>';
+}
+
+function populateResearchAssignmentForm() {
+  const section = research$("#researchAssignEnumeratorSection");
+  const studySelect = research$("#researchAssignStudy");
+  const memberSelect = research$("#researchAssignMember");
+  if (!section || !studySelect || !memberSelect) return;
+  const activeStudies = researchStudies.filter(study => study.status === "active");
+  studySelect.innerHTML = activeStudies.map(study =>
+    `<option value="${researchEscape(study.id)}">${researchEscape(study.study_code)} — ${researchEscape(study.title)}</option>`
+  ).join("") || '<option value="">No active studies</option>';
+  memberSelect.innerHTML = researchApprovedMembers.map(member =>
+    `<option value="${researchEscape(member.user_id)}">${researchEscape(member.full_name || "Approved VDC member")}</option>`
+  ).join("") || '<option value="">No approved members visible</option>';
+  section.hidden = !researchCanManage() || !activeStudies.length || !researchApprovedMembers.length;
 }
 
 async function loadResearchPage(page) {
@@ -361,6 +383,45 @@ research$("#researchQuestionnairesList")?.addEventListener("click", async event 
     await loadResearchQuestionnaires();
   } catch (error) {
     window.alert("Questionnaire was not published: " + (error?.message || "Validation failed."));
+  } finally {
+    button.disabled = false;
+  }
+});
+
+research$("#researchAssignEnumeratorForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const context = window.getTorroBahResearchContext?.();
+  const message = research$("#researchAssignMessage");
+  if (!researchCanManage() || !context?.currentVdcId) return;
+  const studyId = research$("#researchAssignStudy").value;
+  const assignedTo = research$("#researchAssignMember").value;
+  if (!studyId || !assignedTo) {
+    message.textContent = "Choose an active study and an approved VDC member.";
+    return;
+  }
+  const startsValue = research$("#researchAssignStart").value;
+  const endsValue = research$("#researchAssignEnd").value;
+  const button = research$("#researchAssignEnumeratorForm button[type='submit']");
+  button.disabled = true;
+  message.textContent = "Checking member eligibility and creating the assignment...";
+  try {
+    const { error } = await context.supabaseClient.rpc("research_assign_enumerator", {
+      p_vdc_id: context.currentVdcId,
+      p_study_id: studyId,
+      p_assigned_to: assignedTo,
+      p_starts_at: startsValue ? new Date(startsValue).toISOString() : null,
+      p_ends_at: endsValue ? new Date(endsValue).toISOString() : null,
+      p_assignment_scope: {
+        notes: research$("#researchAssignScopeNotes").value.trim() || null,
+        source: "Torro Bah VDC Research workspace"
+      }
+    });
+    if (error) throw error;
+    message.textContent = "Assignment created. The officer still needs the separate collect_research permission and an active key envelope before protected collection can proceed.";
+    research$("#researchAssignEnumeratorForm").reset();
+    await Promise.all([loadResearchAssignments(), loadResearchOverview()]);
+  } catch (error) {
+    message.textContent = "Assignment was not created: " + (error?.message || "Check the study, member approval and active device status.");
   } finally {
     button.disabled = false;
   }
