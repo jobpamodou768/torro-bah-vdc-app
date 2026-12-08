@@ -1,19 +1,29 @@
 const DATABASE_NAME = "torro-bah-research-device-keys";
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 const STORE_NAME = "deviceKeys";
 
 function openDatabase() {
   if (!globalThis.indexedDB) throw new Error("SECURE_DEVICE_KEY_STORAGE_UNAVAILABLE");
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = event => {
       const database = request.result;
+      const transaction = request.transaction;
       if (!database.objectStoreNames.contains(STORE_NAME)) {
         database.createObjectStore(STORE_NAME, { keyPath: "deviceRegistrationId" });
       }
+      let studyKeys;
       if (!database.objectStoreNames.contains("studyKeys")) {
-        database.createObjectStore("studyKeys", { keyPath: "studyKeyId" });
+        studyKeys = database.createObjectStore("studyKeys", { keyPath: "studyKeyId" });
+      } else {
+        studyKeys = transaction.objectStore("studyKeys");
       }
+      if (!studyKeys.indexNames.contains("byDeviceRegistrationId")) {
+        studyKeys.createIndex("byDeviceRegistrationId", "deviceRegistrationId", { unique: false });
+      }
+      // Older cached study keys were not scoped to a device. Purge them rather
+      // than guessing which local device is entitled to retain an unwrapped key.
+      if (event.oldVersion > 0 && event.oldVersion < 3) studyKeys.clear();
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error("DEVICE_KEY_DATABASE_OPEN_FAILED"));
@@ -104,9 +114,17 @@ export async function deleteResearchDeviceKeys(deviceRegistrationId) {
   }
   const database = await openDatabase();
   try {
-    const transaction = database.transaction(STORE_NAME, "readwrite");
+    const transaction = database.transaction([STORE_NAME, "studyKeys"], "readwrite");
     const done = transactionComplete(transaction);
     transaction.objectStore(STORE_NAME).delete(deviceRegistrationId);
+    const studyKeys = transaction.objectStore("studyKeys");
+    const cursorRequest = studyKeys.index("byDeviceRegistrationId").openCursor(deviceRegistrationId);
+    cursorRequest.onsuccess = () => {
+      const cursor = cursorRequest.result;
+      if (!cursor) return;
+      cursor.delete();
+      cursor.continue();
+    };
     await done;
   } finally {
     database.close();
