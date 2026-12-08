@@ -137,8 +137,11 @@ begin
  end loop;
 
  insert into public.research_study_key_versions(
-  vdc_id,study_id,key_version,created_by
- ) values (p_vdc_id,p_study_id,p_key_version,v_actor)
+  vdc_id,study_id,key_version,wrapping_algorithm,data_key_algorithm,created_by
+ ) values (
+  p_vdc_id,p_study_id,p_key_version,
+  'ECDH-P256-HKDF-SHA256-AES-KW-256','AES-GCM-256',v_actor
+ )
  returning id into v_key_id;
 
  for v_item in select value from jsonb_array_elements(p_envelopes)
