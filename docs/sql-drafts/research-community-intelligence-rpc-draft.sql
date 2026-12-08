@@ -1208,7 +1208,7 @@ create or replace function public.research_get_question_states(p_interview_id uu
 returns table(question_id uuid,is_visible boolean,is_required boolean,skip_to_question_id uuid)
 language plpgsql
 security definer
-stable
+volatile
 set search_path = ''
 as $function$
 declare
@@ -1259,7 +1259,7 @@ create or replace function public.research_validate_questionnaire_version(p_vers
 returns table(issue_code text,question_code text,rule_id uuid,detail text)
 language plpgsql
 security definer
-stable
+volatile
 set search_path = ''
 as $function$
 declare
@@ -1963,7 +1963,7 @@ create or replace function public.research_validate_aggregate_snapshot(p_snapsho
 returns table(issue_code text,detail text)
 language plpgsql
 security definer
-stable
+volatile
 set search_path = ''
 as $function$
 declare
