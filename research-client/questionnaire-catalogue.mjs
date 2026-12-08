@@ -19,9 +19,17 @@ const questionnaire = (code, title, purpose, questions, options = {}) => ({
 export const RESEARCH_QUESTIONNAIRE_CATALOGUE = [
   questionnaire("HOUSEHOLD_PROFILE", "Household Profile", "Describe household composition and basic living circumstances without collecting names or identity numbers.", [
     question("HOUSEHOLD_SIZE", "How many people usually live in this household?", "integer", { validationRules: { min: 1, max: 40 } }),
-    question("AGE_BANDS", "How many household members fall into each approved age band?", "long_text"),
-    question("RESIDENCE_DURATION", "How long has this household lived in this community?", "single_choice", { options: ["under_1_year", "1_to_5_years", "6_to_10_years", "over_10_years", "prefer_not_to_say"] }),
-    question("HOUSEHOLD_ACCESS_NEEDS", "Are there any general access needs that community services should consider?", "multiple_choice", { options: ["mobility_access", "communication_access", "care_support", "none_reported", "prefer_not_to_say"] })
+    question("AGE_UNDER_5_COUNT", "How many household members are under 5 years old?", "integer", { validationRules: { min: 0, max: 40 } }),
+    question("AGE_5_TO_17_COUNT", "How many household members are 5 to 17 years old?", "integer", { validationRules: { min: 0, max: 40 } }),
+    question("AGE_18_TO_35_COUNT", "How many household members are 18 to 35 years old?", "integer", { validationRules: { min: 0, max: 40 } }),
+    question("AGE_36_TO_60_COUNT", "How many household members are 36 to 60 years old?", "integer", { validationRules: { min: 0, max: 40 } }),
+    question("AGE_60_PLUS_COUNT", "How many household members are over 60 years old?", "integer", { validationRules: { min: 0, max: 40 } }),
+    question("RESIDENCE_DURATION", "How long has this household lived in this community?", "single_choice", { options: ["under_1_year", "1_to_5_years", "6_to_10_years", "over_10_years"] }),
+    question("HOUSEHOLD_ACCESS_NEEDS", "Are there any general access needs that community services should consider?", "multiple_choice", {
+      sensitive: true,
+      sensitivityReason: "Responses may reveal disability or health-related access needs; collect only with specific consent and restricted access.",
+      options: ["mobility_access", "communication_access", "care_support", "none_reported"]
+    })
   ]),
   questionnaire("WATER_SANITATION", "Water Supply & Sanitation", "Understand household water access, reliability, affordability and sanitation conditions.", [
     question("MAIN_WATER_SOURCE", "What is the household's main drinking-water source?", "single_choice", { options: ["borehole", "protected_well", "unprotected_well", "piped_supply", "surface_water", "vendor", "other"] }),
