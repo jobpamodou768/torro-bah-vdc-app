@@ -32,7 +32,9 @@ test("Research access is role and permission gated and database readiness is che
   assert.match(moduleJs,/visibleRoles/);
   assert.match(moduleJs,/visiblePermissions/);
   assert.match(moduleJs,/get_my_vdc_permissions/);
-  assert.match(moduleJs,/research_studies/);
+  assert.match(moduleJs,/research_list_studies/);
+  assert.match(moduleJs,/research_create_study/);
+  assert.match(moduleJs,/researchStudyWorkspace/);
   assert.match(moduleJs,/const client = context\.supabaseClient/);
   assert.match(moduleJs,/tab\.hidden = !canView/);
   assert.match(moduleJs,/group\.hidden = !canView/);
