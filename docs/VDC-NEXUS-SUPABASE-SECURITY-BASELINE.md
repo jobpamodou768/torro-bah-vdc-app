@@ -170,3 +170,47 @@ This audit did not:
 - post or alter financial transactions;
 - enable research collection or grant research permissions;
 - certify the application as production-ready.
+
+
+### 4.4 Authenticated SECURITY DEFINER surface — follow-up review (2026-12-08)
+
+The current Supabase security advisor also reports **38 SECURITY DEFINER functions executable by `authenticated`** in Preview. This count includes the 12 functions already discussed above; it is not 38 additional functions and is not, by itself, proof of a vulnerability. Many are intentional authenticated RPCs or RLS helpers. The correct control is a signature-by-signature allowlist, not a blanket revoke.
+
+A fresh read-only ACL query confirmed that all 38 are owned by `postgres`; 12 are also executable by `anon`. Six functions have an explicit `PUBLIC` EXECUTE ACL entry: the five trigger functions listed in section 4.1 and `has_vdc_role(text, uuid)`. This corrects the earlier subsection 4.1 classification: `has_vdc_role` also has an explicit PUBLIC grant.
+
+#### Confirmed authenticated callsites
+
+Inspection of the active `preview/app-v80.js` confirmed direct client use of the core authenticated RPCs, including account approval, group-appointment decisions, finance account/actor labels, current-user permissions/role codes, membership-card details/history/issuance, finance approval/verification/decision/submission/posting, membership verification, officer appointment decisions, vacancy publication, officer-position application review, and officer-report submission/review. These functions must retain authenticated EXECUTE while their own server-side permission and tenant checks are independently tested.
+
+#### Confirmed RLS-policy callsites
+
+Read-only `pg_policies` inspection confirmed these helpers are used directly in policies and therefore require an authenticated execution path unless the policies are deliberately rewritten and re-tested:
+
+- `can_view_pending_user_account(uuid)` — `user_accounts` SELECT policy.
+- `is_approved_vdc_member(uuid)` — `vdc_documents` SELECT policy.
+- `has_vdc_permission(text, uuid)` — membership, group, account-history, vacancy, and related VDC-scoped policies.
+- `has_vdc_financial_permission(uuid, text)` — finance, documents, currency, and financial-evidence policies.
+- `can_use_financial_delegation_for_action(uuid, uuid, uuid, uuid, text)` — `financial_approvals` INSERT policy.
+
+Do not revoke authenticated EXECUTE from these helpers without first changing the policy path and testing positive and negative cases.
+
+#### Internal helpers with no direct client or RLS callsite found
+
+The source and policy scan found no direct call from the active preview client or RLS policies for:
+
+- `can_use_financial_delegation(uuid, uuid, uuid, uuid)`;
+- `can_use_financial_transaction_delegation(uuid, uuid, uuid, uuid, text)`;
+- `has_active_vdc_role(text)`;
+- `has_vdc_role(text, uuid)`.
+
+The transaction-delegation helper is called by the SECURITY DEFINER transaction-decision function; `has_vdc_role` is called by the SECURITY DEFINER membership-verification function (and the active-role helper). Those nested calls execute in the SECURITY DEFINER owner's context. The current draft allowlist has therefore been extended to revoke API-role EXECUTE from these internal-only helpers while retaining owner execution. This is still a draft recommendation and must be verified in an isolated Supabase environment before any hosted change.
+
+#### Updated disposition
+
+- Preserve authenticated EXECUTE for user-facing RPCs and helpers directly referenced by RLS.
+- Remove API-role EXECUTE from trigger-only functions.
+- Remove anonymous EXECUTE from authenticated-only RPCs/helpers.
+- Remove authenticated and anonymous EXECUTE from internal-only helpers with no direct client/RLS callsite.
+- Keep public card verification as a deliberate, separately reviewed disclosure endpoint only if the VDC accepts the returned member fields and rate-limit/abuse controls are demonstrated.
+
+No grants or revocations were applied to either hosted Supabase project. The updated SQL remains at `docs/sql-drafts/preview-security-definer-execute-allowlist.draft.sql` and is not executable release material.
