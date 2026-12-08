@@ -13,7 +13,7 @@ on conflict (id) do nothing;
 do $$
 declare v_allowed boolean;
 begin
-  perform set_config('request.jwt.claim.role','authenticated',true);
+  perform set_config('request.jwt.claims','{"role":"authenticated"}',true);
   begin
     perform public.research_device_auth_session_active(
       'a9000000-0000-4000-8000-000000000002',
@@ -24,7 +24,7 @@ begin
     null;
   end;
 
-  perform set_config('request.jwt.claim.role','service_role',true);
+  perform set_config('request.jwt.claims','{"role":"service_role"}',true);
   select public.research_device_auth_session_active(
     'a9000000-0000-4000-8000-000000000002',
     'a9000000-0000-4000-8000-000000000001'
