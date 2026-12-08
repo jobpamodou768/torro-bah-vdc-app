@@ -1872,6 +1872,7 @@ declare
  v_challenge_value text;
  v_expiry timestamptz;
  v_status text;
+ v_assurance text;
  v_attempts integer;
  v_result text;
  v_jwk jsonb := jsonb_build_object('kty','EC','crv','P-256','x',repeat('A',43),'y',repeat('B',43));
@@ -1892,8 +1893,12 @@ begin
  into v_device,v_challenge,v_challenge_value,v_expiry
  from public.research_request_device_enrolment(
   v_vdc,'Synthetic test handset','android_native',v_jwk,repeat('a',64),
-  v_jwk,repeat('b',64),'unverified'
+  v_jwk,repeat('b',64),'android_hardware_backed'
  );
+ select assurance_level into v_assurance from public.research_device_registrations where id=v_device;
+ if v_assurance<>'unverified' then
+  raise exception 'Client-supplied hardware assurance was trusted by the server';
+ end if;
  if length(v_challenge_value)<>64 or v_expiry<=now() or v_expiry>now()+interval '6 minutes' then
   raise exception 'Device challenge is malformed or has an invalid expiry';
  end if;
