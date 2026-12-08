@@ -79,7 +79,7 @@ begin
   raise exception using errcode='55000',message='DEVICE_CHALLENGE_ALREADY_CONSUMED';
  end if;
  if v_challenge.expires_at<=now() then
-  update public.research_device_enrolment_challenges set consumed_at=now(),verification_result='expired' where id=v_challenge.id;
+  -- Raising here rolls back the transaction; do not pretend an expiry update will persist.
   raise exception using errcode='55000',message='DEVICE_CHALLENGE_EXPIRED';
  end if;
  if v_device.status<>'pending_proof' then raise exception using errcode='55000',message='DEVICE_NOT_PENDING_PROOF'; end if;
