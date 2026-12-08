@@ -192,6 +192,10 @@ begin
   join public.members m on m.user_id=ua.id and m.vdc_id=d.vdc_id and m.status='approved'
   where d.id=(v_item->>'recipientDeviceRegistrationId')::uuid
    and d.vdc_id=p_vdc_id and d.status='active'
+   and d.key_algorithm='ECDH-P256'
+   and d.public_key_jwk->>'kty'='EC'
+   and d.public_key_jwk->>'crv'='P-256'
+   and not (d.public_key_jwk ? 'd')
    and d.public_key_fingerprint=v_item->>'recipientKeyFingerprint'
    and exists (
     select 1 from public.research_assignments a
