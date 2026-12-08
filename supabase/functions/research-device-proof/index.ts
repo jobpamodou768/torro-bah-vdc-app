@@ -25,7 +25,9 @@ function sessionIdFromValidatedJwt(token: string): string | null {
     const segment = token.split(".")[1];
     if (!segment) return null;
     const base64 = segment.replace(/-/g, "+").replace(/_/g, "/");
-    const payload = JSON.parse(atob(base64 + "=".repeat((4 - base64.length % 4) % 4)));
+    const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    const payload = JSON.parse(new TextDecoder().decode(bytes));
     return typeof payload.session_id === "string" && UUID.test(payload.session_id)
       ? payload.session_id
       : null;
