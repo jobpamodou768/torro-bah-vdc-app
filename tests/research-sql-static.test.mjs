@@ -33,7 +33,8 @@ const expectedTables = [
 const internalHelpers = new Set([
   "research_rule_matches", "research_question_is_visible",
   "research_question_is_required_visible", "research_validate_response_value",
-  "research_complete_device_proof", "research_fail_device_proof"
+  "research_complete_device_proof", "research_fail_device_proof",
+  "research_create_aggregate_snapshot", "research_update_aggregate_snapshot"
 ]);
 
 function declarations(sql, pattern) {
