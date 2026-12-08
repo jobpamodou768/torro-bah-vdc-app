@@ -80,7 +80,7 @@ test("exact committed retry returns the original result without a second write",
 
 test("Edge gateway authenticates JWT and validates canonical payload and P-256 signature", () => {
   assert.match(edge, /supabase\.auth\.getUser\(match\[1\]\)/);
-  assert.match(edge, /canonicalize\(value\)/);
+  assert.match(edge, /canonicalizeJcs\(value\)/);
   assert.match(edge, /crypto\.subtle\.digest\("SHA-256"/);
   assert.match(edge, /crypto\.subtle\.verify\([\s\S]*?ECDSA[\s\S]*?P-256|crypto\.subtle\.verify\([\s\S]*?ECDSA[\s\S]*?SHA-256/);
   assert.match(edge, /research_issue_device_sync_challenge/);
