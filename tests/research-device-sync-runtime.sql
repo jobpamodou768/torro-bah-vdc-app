@@ -21,11 +21,14 @@ declare
   v_batch_one constant uuid := 'e1000000-0000-4000-8000-000000000008';
   v_batch_two constant uuid := 'e1000000-0000-4000-8000-000000000009';
   v_batch_three constant uuid := 'e1000000-0000-4000-8000-000000000010';
+  v_batch_bad constant uuid := 'e1000000-0000-4000-8000-000000000012';
   v_batch_four constant uuid := 'e1000000-0000-4000-8000-000000000012';
   v_batch_five constant uuid := 'e1000000-0000-4000-8000-000000000013';
   v_payload_one bytea := convert_to('[{"answer_status":"answered","answer_value":true,"question_id":"e1000000-0000-4000-8000-000000000004"}]','UTF8');
   v_payload_two bytea := convert_to('[{"answer_status":"answered","answer_value":false,"question_id":"e1000000-0000-4000-8000-000000000004"}]','UTF8');
+  v_payload_bad bytea := convert_to('[{"question_id":"e1000000-0000-4000-8000-000000000004","answer_value":true,"actor_user_id":"spoofed"}]','UTF8');
   v_issue record;
+  v_bad_issue record;
   v_result record;
   v_failed boolean;
 begin
@@ -86,8 +89,34 @@ begin
 
   perform set_config('request.jwt.claim.role','service_role',true);
 
-  -- First challenge: nonce is returned to the trusted caller, but only its
-  -- SHA-256 digest may be stored in the database.
+  -- A correctly signed/digest-bound batch with an undeclared answer field
+  -- must fail the database schema contract, not merely the digest check.
+  select * into v_bad_issue
+  from public.research_issue_device_sync_challenge(
+    v_actor,v_vdc,v_device,v_interview,1,v_batch_bad,
+    extensions.digest(v_payload_bad,'sha256')
+  );
+  v_failed:=false;
+  begin
+    perform * from public.research_accept_device_sync_batch(
+      v_actor,v_bad_issue.challenge_id,v_bad_issue.nonce,v_payload_bad
+    );
+  exception when others then
+    if sqlerrm='UNEXPECTED_RESPONSE_FIELDS' then v_failed:=true;
+    else raise; end if;
+  end;
+  if not v_failed then raise exception 'SYNC_RUNTIME_UNEXPECTED_RESPONSE_FIELDS_ACCEPTED'; end if;
+  if (select revision_number from public.research_interviews where id=v_interview)<>1
+     or exists (select 1 from public.research_responses where interview_id=v_interview) then
+    raise exception 'SYNC_RUNTIME_INVALID_SHAPE_PARTIALLY_COMMITTED';
+  end if;
+  if not exists (
+    select 1 from public.research_device_sync_challenges
+    where id=v_bad_issue.challenge_id and consumed_at is null
+  ) then raise exception 'SYNC_RUNTIME_INVALID_SHAPE_CONSUMED_CHALLENGE'; end if;
+
+  -- First valid challenge: nonce is returned to the trusted caller, but only
+  -- its SHA-256 digest may be stored in the database.
   select * into v_issue
   from public.research_issue_device_sync_challenge(
     v_actor,v_vdc,v_device,v_interview,1,v_batch_one,
@@ -103,25 +132,6 @@ begin
       and c.payload_sha256=extensions.digest(v_payload_one,'sha256')
       and c.consumed_at is null
   ) then raise exception 'SYNC_RUNTIME_NONCE_HASH_OR_BINDING_FAILED'; end if;
-
-  -- A cryptographically bound batch with undeclared answer metadata is still
-  -- invalid. Rejection must be atomic and leave the challenge retryable.
-  v_failed:=false;
-  begin
-    perform * from public.research_accept_device_sync_batch(
-      v_actor,v_issue.challenge_id,v_issue.nonce,
-      convert_to('[{"question_id":"e1000000-0000-4000-8000-000000000004","answer_value":true,"actor_user_id":"spoofed"}]','UTF8')
-    );
-  exception when others then
-    if sqlerrm='SYNC_PAYLOAD_DIGEST_MISMATCH' then
-      -- A changed payload is rejected at the digest boundary before JSON rules.
-      v_failed:=true;
-    else raise; end if;
-  end;
-  if not v_failed then raise exception 'SYNC_RUNTIME_MUTATED_PAYLOAD_WAS_ACCEPTED'; end if;
-  if (select revision_number from public.research_interviews where id=v_interview)<>1 then
-    raise exception 'SYNC_RUNTIME_INVALID_BATCH_CHANGED_REVISION';
-  end if;
 
   select * into v_result
   from public.research_accept_device_sync_batch(
