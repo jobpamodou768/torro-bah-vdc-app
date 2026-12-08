@@ -168,6 +168,31 @@ export const RESEARCH_QUESTIONNAIRE_CATALOGUE = [
   ])
 ];
 
+const aggregateSafeQuestionCodes = new Set([
+  "HOUSEHOLD_SIZE","AGE_UNDER_5_COUNT","AGE_5_TO_17_COUNT","AGE_18_TO_35_COUNT","AGE_36_TO_60_COUNT","AGE_60_PLUS_COUNT","RESIDENCE_DURATION",
+  "MAIN_WATER_SOURCE","WATER_RELIABILITY","WATER_COLLECTION_TIME","SANITATION_TYPE",
+  "DWELLING_TYPE","MAIN_WALL_MATERIAL","HOUSING_REPAIR_NEED","CONSTRUCTION_SKILL_ACCESS",
+  "PRIMARY_OCCUPATION","WORK_FREQUENCY","FARMING_ACTIVITY","LIVESTOCK_TYPES","AGRICULTURE_CONSTRAINTS",
+  "SCHOOL_ACCESS","EDUCATION_BARRIERS","ADULT_LEARNING_NEED","YOUTH_SKILLS_INTEREST","YOUTH_TRAINING_ACCESS","YOUTH_WORK_BARRIERS",
+  "WOMEN_ACTIVITY_TYPES","WOMEN_MARKET_ACCESS","FACILITY_TYPES","FACILITY_CONDITION",
+  "ROAD_CONDITION","TRANSPORT_OPTIONS","SEASONAL_ACCESS","MAIN_ENERGY_SOURCE","ENERGY_RELIABILITY","MOBILE_COVERAGE",
+  "TREE_COVER_CHANGE","ENVIRONMENTAL_PRESSURES","COMMUNITY_FORESTRY","WASTE_DISPOSAL_METHOD","WASTE_COLLECTION_ACCESS","WASTE_TYPES",
+  "FOOD_AVAILABILITY_SEASON","FOOD_ACCESS_BARRIERS","FOOD_STORAGE","BUSINESS_TYPES","MARKET_ACCESS","BUSINESS_CONSTRAINTS",
+  "PARTICIPATION_CHANNELS","PARTICIPATION_BARRIERS","FEEDBACK_CHANNELS","TOP_DEVELOPMENT_NEEDS","COMMUNITY_CONTRIBUTION","PRODUCTIVE_ASSETS",
+  "MASON_WORK_TYPE","MASON_TRAINING","MASON_DEMAND","FARM_LAND_ACCESS","FARM_WATER_ACCESS","TRADE_MARKET_ACCESS","TRADE_STORAGE","TEACHING_LEVEL"
+]);
+
+for (const form of RESEARCH_QUESTIONNAIRE_CATALOGUE) {
+  for (const item of form.questions) {
+    if (aggregateSafeQuestionCodes.has(item.code) && !item.sensitive) item.storageClassification = "aggregate_safe";
+  }
+}
+for (const items of Object.values(ADAPTIVE_OCCUPATION_QUESTIONS ?? {})) {
+  for (const item of items) {
+    if (aggregateSafeQuestionCodes.has(item.code) && !item.sensitive) item.storageClassification = "aggregate_safe";
+  }
+}
+
 export const ADAPTIVE_OCCUPATION_QUESTIONS = {
   mason: [
     question("MASON_WORK_TYPE", "Which construction work do you usually undertake?", "multiple_choice", { options: ["blockwork", "plastering", "concrete", "tiling", "roofing", "finishing", "other"] }),
@@ -215,10 +240,18 @@ export function validateResearchQuestionnaireCatalogue(catalogue = RESEARCH_QUES
     questionnaireCodes.add(form.code);
     const codes = new Set(form.questions.map(item => item.code));
     for (const item of form.questions) {
-      if (item.sensitive && (item.required || !item.sensitivityReason || !item.allowPreferNotToAnswer)) {
-        errors.push("Sensitive question must be optional, justified and skippable: " + item.code);
+      if (item.sensitive && (item.required || !item.sensitivityReason || !item.allowPreferNotToAnswer
+        || item.storageClassification !== "sensitive_encrypted")) {
+        errors.push("Sensitive question must be optional, justified, skippable and separately encrypted: " + item.code);
       }
       if (item.required) errors.push("Default community templates must not force an answer: " + item.code);
+      if (!["protected_encrypted", "sensitive_encrypted", "aggregate_safe"].includes(item.storageClassification)) {
+        errors.push("Unsupported storage classification: " + item.code);
+      }
+      if (item.storageClassification === "aggregate_safe"
+        && (item.sensitive || !["integer", "decimal", "boolean", "single_choice", "multiple_choice", "date"].includes(item.responseType))) {
+        errors.push("Only non-sensitive structured questions may be aggregate-safe: " + item.code);
+      }
       if (item.responseType === "single_choice" || item.responseType === "multiple_choice") {
         if (!item.options.length) errors.push("Choice question has no options: " + item.code);
       }
