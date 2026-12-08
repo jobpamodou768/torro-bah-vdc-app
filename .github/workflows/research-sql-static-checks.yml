@@ -126,6 +126,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql
+      - name: Apply Research active device-session RLS guard to all policies
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-session-device-policy-guard-patch.sql
       - name: Seed disposable session-bound device fixtures
         env:
           PGPASSWORD: postgres
@@ -248,7 +252,8 @@ jobs:
             docs/sql-drafts/research-statistics-review-rpc-draft.sql \
             docs/sql-drafts/research-external-statistics-register-draft.sql \
             docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql \
-            docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql
+            docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql \
+            docs/sql-drafts/research-session-device-policy-guard-patch.sql
           do
             psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f "$file"
           done
