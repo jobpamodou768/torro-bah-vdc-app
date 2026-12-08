@@ -51,7 +51,7 @@ The list is an inventory of references found in the inspected SQL drafts, not an
 
 ## 4. Candidate schema scope — not yet accepted for integration
 
-The core schema draft contains 22 table declarations and 34 policy declarations. The core RPC draft contains 45 function declarations. These counts are source-file checks only; they do not establish that the full multi-file SQL set executes correctly or is safe against the current Preview schema.
+The core schema draft contains 22 table declarations and 34 policy declarations, and the core RPC draft contains 45 function declarations. A second-pass inventory of all 12 SQL draft files found **28 table declarations, 38 policy declarations and 77 function declarations** across the full draft set. One function name, `research_validate_aggregate_snapshot`, is defined in two files, so there are 76 distinct function names; the later compatibility patch replaces the earlier definition. These are static source counts only, not evidence that the complete set executes or is safe against the current Preview schema.
 
 The design principles to preserve are:
 
@@ -69,6 +69,35 @@ The design principles to preserve are:
 - Only approved, disclosure-reviewed aggregates may be published.
 - Android offline storage must be encrypted; plaintext sensitive data in localStorage is prohibited.
 - Idempotent offline submission and explicit conflict handling.
+
+
+### 4.1 Multi-file dependency findings (8 December 2026)
+
+The second-pass inventory identified these additive objects beyond the 22-table core schema:
+
+- `research_private.disclosure_publication_policies` in the separate `research_private` schema.
+- Three external-statistics tables: `research_external_sources`, `research_external_observations`, and `research_external_statistics_events`.
+- `research_question_exposures`, which depends on the base interview and question tables.
+- `research_study_events`, which depends on the base study table and the shared immutable-event trigger function.
+
+The 38 policy declarations comprise 34 core policies, three external-statistics policies and one study-event policy. The 77 function declarations include a deliberate same-name replacement of `research_validate_aggregate_snapshot` in `research-aggregate-calculator-disclosure-compatibility-patch.sql`; applying the files in the wrong order can restore the earlier implementation and bypass the later compatibility/disclosure logic. The patch must therefore be reviewed and tested after both the core RPC and automatic calculator definitions.
+
+Candidate dependency order for isolated testing (not an execution approval):
+
+1. Core Research schema draft.
+2. Core Research RPC draft, which alters/extends the base interview lifecycle and depends on the core schema.
+3. External statistics register schema, before external lifecycle and comparison RPCs.
+4. Study-management RPC draft, after the core schema and shared event trigger function.
+5. Question-eligibility ledger patch, after the base interview/question tables.
+6. Response-storage classification guard patch, after the response and question storage columns exist.
+7. Automatic aggregate calculator, after the core response and aggregate schema/RPC contracts exist.
+8. Disclosure publication gate, after aggregate snapshot structures and relevant lifecycle contracts exist.
+9. Aggregate calculator/disclosure compatibility patch last, after the calculator and original validator have been defined.
+10. External lifecycle and comparison RPCs after the external register schema; exact order between those two files must be confirmed by function-level references.
+
+This ordering is a provisional dependency hypothesis. It must be proven with a clean PostgreSQL 17 database and isolated Supabase Auth/RLS integration, not assumed from filenames. Each file contains its own transaction block; execution tooling must also verify that the selected runner handles those transaction boundaries as intended.
+
+**Important reconciliation finding:** the 14 permission codes are introduced in two separate draft files (10 in the core schema and four in the external-statistics register). The device, interview, restricted identity, approval and publication routes must all be traced to these definitions and their RPC grants before a single permission catalogue change is considered. No role mapping is part of this batch.
 
 ## 5. Governance and activation gates
 
