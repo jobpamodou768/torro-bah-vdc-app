@@ -85,7 +85,25 @@ begin
   update public.research_device_enrolment_challenges set consumed_at=now(),verification_result='expired' where id=v_challenge.id;
   raise exception using errcode='55000',message='DEVICE_CHALLENGE_EXPIRED';
  end if;
- if v_device.status<>'pending_proof' then raise exception using errcode='55000',message='DEVICE_NOT_PENDING_PROOF'; end if;
+ if v_challenge.challenge_purpose='session_rebind' then
+  if v_device.status<>'active' then
+   raise exception using errcode='55000',message='SESSION_REBIND_REQUIRES_ACTIVE_DEVICE';
+  end if;
+  if exists (select 1 from public.research_device_session_bindings b
+   where b.session_id=v_challenge.session_id and b.vdc_id=v_challenge.vdc_id) then
+   raise exception using errcode='23505',message='AUTH_SESSION_ALREADY_BOUND_FOR_VDC';
+  end if;
+  update public.research_device_enrolment_challenges
+   set consumed_at=now(),verification_result='verified' where id=v_challenge.id;
+  insert into public.research_device_session_bindings(vdc_id,user_id,device_registration_id,session_id)
+  values(v_device.vdc_id,v_device.user_id,v_device.id,v_challenge.session_id);
+  insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,reason_code,outcome)
+  values(v_device.vdc_id,v_device.id,v_device.user_id,'session_bound','existing_approved_device_session_rebound','success');
+  return;
+ end if;
+ if v_challenge.challenge_purpose<>'new_device' or v_device.status<>'pending_proof' then
+  raise exception using errcode='55000',message='DEVICE_NOT_PENDING_PROOF';
+ end if;
  update public.research_device_enrolment_challenges set consumed_at=now(),verification_result='verified' where id=v_challenge.id;
  update public.research_device_registrations set status='pending_approval',proof_verified_at=now(),updated_at=now() where id=v_device.id;
  insert into public.research_device_session_bindings(vdc_id,user_id,device_registration_id,session_id)
@@ -135,7 +153,10 @@ declare
 begin
  if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
  if public.research_current_auth_session_id() is null
-  or not public.has_vdc_permission('collect_research',p_vdc_id) then
+  or not (
+   public.has_vdc_permission('collect_research',p_vdc_id)
+   or public.has_vdc_permission('manage_research_devices',p_vdc_id)
+  ) then
   raise exception using errcode='42501',message='RESEARCH_DEVICE_ENROLMENT_NOT_AUTHORISED';
  end if;
  if nullif(btrim(coalesce(p_device_label,'')),'') is null or length(p_device_label)>80
@@ -170,6 +191,61 @@ begin
  return query select v_device_id,v_challenge_id,v_challenge,v_expiry;
 end;
 $function$;
+
+-- Bind a fresh Auth session to an already-approved device by proving possession
+-- of that device's existing signing key. This does not create or approve a new device.
+create or replace function public.research_request_device_session_binding(
+ p_device_registration_id uuid
+)
+returns table(device_registration_id uuid,challenge_id uuid,challenge_value text,challenge_expires_at timestamptz)
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_session_id uuid := public.research_current_auth_session_id();
+ v_device public.research_device_registrations%rowtype;
+ v_challenge_id uuid;
+ v_challenge text;
+ v_expiry timestamptz := now()+interval '5 minutes';
+begin
+ if v_actor is null or v_session_id is null then
+  raise exception using errcode='28000',message='AUTH_SESSION_REQUIRED';
+ end if;
+ select d.* into v_device
+ from public.research_device_registrations d
+ where d.id=p_device_registration_id and d.user_id=v_actor
+ for update;
+ if not found then raise exception using errcode='P0002',message='DEVICE_REGISTRATION_NOT_FOUND'; end if;
+ if v_device.status<>'active' then
+  raise exception using errcode='55000',message='SESSION_REBIND_REQUIRES_ACTIVE_DEVICE';
+ end if;
+ if not (
+  public.has_vdc_permission('collect_research',v_device.vdc_id)
+  or public.has_vdc_permission('manage_research_devices',v_device.vdc_id)
+ ) then
+  raise exception using errcode='42501',message='DEVICE_SESSION_REBIND_NOT_AUTHORISED';
+ end if;
+ if exists (select 1 from public.research_device_session_bindings b
+  where b.session_id=v_session_id and b.vdc_id=v_device.vdc_id) then
+  raise exception using errcode='23505',message='AUTH_SESSION_ALREADY_BOUND_FOR_VDC';
+ end if;
+ v_challenge:=replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-','');
+ insert into public.research_device_enrolment_challenges(
+  device_registration_id,vdc_id,user_id,session_id,challenge_purpose,
+  challenge_value,key_fingerprint,proof_signing_fingerprint,expires_at
+ ) values (
+  v_device.id,v_device.vdc_id,v_actor,v_session_id,'session_rebind',
+  v_challenge,v_device.public_key_fingerprint,v_device.proof_signing_fingerprint,v_expiry
+ ) returning id into v_challenge_id;
+ insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,reason_code,outcome)
+ values(v_device.vdc_id,v_device.id,v_actor,'enrolment_requested','session_rebind','success');
+ return query select v_device.id,v_challenge_id,v_challenge,v_expiry;
+end;
+$function$;
+revoke execute on function public.research_request_device_session_binding(uuid) from public,anon;
+grant execute on function public.research_request_device_session_binding(uuid) to authenticated;
 
 create or replace function public.research_approve_device_enrolment(p_device_registration_id uuid,p_approval_reason text)
 returns void language plpgsql security definer set search_path = ''
