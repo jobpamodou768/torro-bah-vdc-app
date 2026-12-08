@@ -230,3 +230,12 @@ The Generic card-verification function is a separate model: it accepts a 32–25
 ### 4.6 Critical-severity check
 
 A fresh Supabase security-advisor query on 2026-12-08 returned **zero critical-severity security findings** for both hosted projects. This does not clear the warning-level ACL, leaked-password-protection, policy-composition, or privacy findings documented above; those remain open review items.
+
+
+### 4.7 Draft ACL contract test result
+
+The signature-specific ACL proposal was exercised against a disposable PostgreSQL 17 database using synthetic function/table stubs. The test applies the draft SQL, verifies anonymous/authenticated/service-role grants for the targeted functions, checks that the required RLS/client helpers remain callable by authenticated, checks nested SECURITY DEFINER calls to internal-only helpers, and confirms all five trigger functions still fire after API-role EXECUTE is revoked.
+
+The first run exposed a test assertion using the wrong `review_vdc_officer_report` signature. That assertion was corrected. The corrected push and pull-request workflow runs both passed on 2026-12-08. The separate VDC Nexus browser/security workflow also passed, including mobile viewport tests.
+
+**Limit:** This is an ACL contract test with synthetic stubs, not a replay of the complete Preview schema or the actual hosted function bodies. It does not authorise a hosted privilege change. The next gate is an isolated local-Supabase integration test using the recovered Preview schema/functions and synthetic cross-VDC users, before any production migration is considered.
