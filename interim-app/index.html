@@ -27,6 +27,15 @@
       <p>This is a development preview with local record forms. Do not enter real member, personal, confidential, research or financial information. There are no user accounts, sign-in, device lock, role-based permissions or encryption at rest. Anyone with access to this browser profile may be able to view or change its records. Do not share an unlocked device or browser profile between officers. Encrypted backups use browser cryptography, but backup creation and recovery still require real-device testing before operational use. Records are stored only in this browser profile: clearing site data, uninstalling the browser or losing the device may permanently erase them. Never clear browser/app data or change phones until a backup has been downloaded, checked and copied elsewhere. Synchronisation is not enabled.</p>
     </section>
 
+    <section id="operation-status" class="operation-status" data-state="idle" role="status" aria-live="polite" aria-atomic="true">
+      <div class="operation-status-top">
+        <span data-operation-state>READY</span>
+        <strong data-operation-heading>App activity</strong>
+      </div>
+      <p data-operation-detail>When you start an action, its progress and result will appear here.</p>
+      <small data-operation-time>Waiting for an action</small>
+    </section>
+
     <section class="welcome">
       <div>
         <p class="eyebrow">Torro Bah Village Development Committee</p>
@@ -43,7 +52,8 @@
 
     <nav class="module-grid" id="module-grid" aria-label="Record registers">
       <button class="module-card active" data-module="dashboard"><span class="module-icon">⌂</span><span><strong>Overview</strong><small>App status and next steps</small></span><span class="chevron">›</span></button>
-      <button class="module-card" data-module="members"><span class="module-icon">♙</span><span><strong>Members &amp; Officers</strong><small>Membership and appointments</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="members"><span class="module-icon">♙</span><span><strong>Members</strong><small>Membership register and member history</small></span><span class="chevron">›</span></button>
+      <button class="module-card" data-module="officers"><span class="module-icon">♟</span><span><strong>Officers</strong><small>Officer appointments and terms of service</small></span><span class="chevron">›</span></button>
       <button class="module-card" data-module="handovers"><span class="module-icon">⇄</span><span><strong>Handover &amp; Transition</strong><small>Officer changes, records and asset custody</small></span><span class="chevron">›</span></button>
       <button class="module-card" data-module="meetings"><span class="module-icon">▤</span><span><strong>Meetings</strong><small>Agendas, minutes and attendance</small></span><span class="chevron">›</span></button>
       <button class="module-card" data-module="decisions"><span class="module-icon">✓</span><span><strong>Decisions &amp; Actions</strong><small>Resolutions and follow-up</small></span><span class="chevron">›</span></button>
@@ -62,6 +72,7 @@
     </nav>
 
     <section class="detail-panel" id="detail-panel" aria-live="polite">
+      <button class="secondary-button back-to-sections" id="back-to-sections" type="button" hidden>← All sections</button>
       <p class="eyebrow">Current view</p>
       <h2 id="detail-title">Overview</h2>
       <p id="detail-description">The application foundation is being prepared. No real VDC records are being collected or stored at this stage.</p>
@@ -80,6 +91,7 @@
   <script src="./schemas.js" defer></script>
   <script src="./db.js" defer></script>
   <script src="./backup.js" defer></script>
+  <script src="./native-backup.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>

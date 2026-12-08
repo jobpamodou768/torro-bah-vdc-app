@@ -1,0 +1,43 @@
+name: Research device-held encryption tests
+
+on:
+  push:
+    branches:
+      - work/research-device-key-vault-2026-12-08
+    paths:
+      - "preview/research-crypto-v1.mjs"
+      - "preview/research-key-vault-v1.mjs"
+      - "tests/research-device-key-vault.test.mjs"
+      - "tests/research-device-held-crypto.test.mjs"
+      - "tests/research-ui-noncollection.test.mjs"
+      - "preview/sw-v95.js"
+      - "preview/index.html"
+      - ".github/workflows/research-device-held-crypto.yml"
+  pull_request:
+    branches:
+      - feature/app-wide-action-status-2026-12-07
+    paths:
+      - "preview/research-crypto-v1.mjs"
+      - "preview/research-key-vault-v1.mjs"
+      - "tests/research-device-key-vault.test.mjs"
+      - "tests/research-device-held-crypto.test.mjs"
+      - "preview/index.html"
+      - "preview/sw-v95.js"
+      - "tests/research-ui-noncollection.test.mjs"
+      - ".github/workflows/research-device-held-crypto.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  crypto-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install pinned IndexedDB test fixture
+        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4
+      - name: Run device-held encryption and vault tests
+        run: node --test tests/research-device-held-crypto.test.mjs tests/research-device-key-vault.test.mjs tests/research-ui-noncollection.test.mjs

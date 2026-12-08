@@ -1,6 +1,7 @@
 const moduleInfo = {
   dashboard: ["Overview", "The local record foundation is available for preview. Do not enter real or sensitive VDC information until the security and recovery release gates are passed."],
-  members: ["Members & Officers", "Preview register for member details. Real personal information must not be entered until authentication, access controls and encryption are complete.", "members"],
+  members: ["Members", "Preview register for member details. Real personal information must not be entered until authentication, access controls and encryption are complete.", "members"],
+  officers: ["Officers", "Maintain officer appointments separately from the membership register, including position, appointment date, term details and appointment status. Each appointment remains linked to its member record.", "officerAppointments"],
   memberStatusHistory: ["Membership Status History", "Read-only history of membership transitions. New entries are created only when the Membership Lifecycle workflow updates a member's current status.", "memberStatusHistory"],
   memberLifecycle: ["Membership Lifecycle", "Record reinstatement, withdrawal, suspension, administrative inactivation and deceased status changes through one linked, traceable workflow. Historical member records are retained."],
   memberCorrectionReviews: ["Membership Correction & Verification", "Track membership discrepancies, proposed corrections, evidence checks and references to separately recorded VDC decisions. This register records the process; it does not change member records or itself grant approval.", "memberCorrectionReviews"],
@@ -22,10 +23,213 @@ const moduleInfo = {
 };
 
 const grid = document.querySelector("#module-grid");
+const shell = document.querySelector(".shell");
+const sectionHeading = document.querySelector(".section-heading");
+const backToSections = document.querySelector("#back-to-sections");
 const title = document.querySelector("#detail-title");
 const description = document.querySelector("#detail-description");
 const formHost = document.querySelector("#record-form");
 const listHost = document.querySelector("#record-list");
+
+// App-wide action feedback: every interactive action gets a visible state.
+// Local section messages refine this central status to completed, cancelled or failed.
+const operationStatus = document.querySelector("#operation-status");
+let operationTimer = null;
+let operationNumber = 0;
+function setOperationStatus(state, heading, detail) {
+  if (!operationStatus) return;
+  operationNumber += 1;
+  if (operationTimer) clearTimeout(operationTimer);
+  operationStatus.dataset.state = state;
+  const stateNode = operationStatus.querySelector("[data-operation-state]");
+  const headingNode = operationStatus.querySelector("[data-operation-heading]");
+  const detailNode = operationStatus.querySelector("[data-operation-detail]");
+  const timeNode = operationStatus.querySelector("[data-operation-time]");
+  if (stateNode) stateNode.textContent = ({
+    "idle":"READY","in-progress":"IN PROGRESS","completed":"COMPLETED",
+    "cancelled":"CANCELLED","failed":"FAILED"
+  })[state] || "STATUS";
+  if (headingNode) headingNode.textContent = heading || "App activity";
+  if (detailNode) detailNode.textContent = detail || "";
+  if (timeNode) timeNode.textContent = "Updated " + new Date().toLocaleTimeString();
+  if (state === "in-progress") {
+    const current = operationNumber;
+    operationTimer = setTimeout(() => {
+      if (current === operationNumber) {
+        setOperationStatus("failed", "No completion confirmation received",
+          "The app did not report an outcome. Check the relevant register or Downloads before repeating this action; it may have completed without a confirmation.");
+      }
+    }, 30000);
+  }
+}
+function classifyOperationMessage(message) {
+  const value = String(message || "").trim();
+  if (!value) return;
+  if (/selected file or passphrase changed/i.test(value)) {
+    setOperationStatus("idle", "Preview needs refreshing", value);
+  } else if (/\b(error|failed|failure|could not|couldn't|not completed|did not complete|blocked|unsupported|invalid|mismatch|stopped|unavailable|required|already recorded|distinct label|too large|at least|not found|missing|choose .* first)\b/i.test(value)) {
+    setOperationStatus("failed", "Action failed", value);
+  } else if (/\b(cancelled|canceled|not saved|no change was made)\b/i.test(value)) {
+    setOperationStatus("cancelled", "Action cancelled", value);
+  } else if (/\b(validating|saving|encrypting|decrypting|restoring|reviewing|loading|checking|generating|preparing|building|verifying)\b/i.test(value)) {
+    setOperationStatus("in-progress", "Action in progress", value);
+  } else if (/\b(saved|restore complete|restored|generated|verified|preview only|report ready|no issues were detected|review complete)\b/i.test(value)) {
+    setOperationStatus("completed", "Action completed", value);
+  }
+}
+document.addEventListener("input", event => {
+  const form = event.target && event.target.closest ? event.target.closest("form") : null;
+  if (form) form.dataset.dirty = "true";
+}, true);
+document.addEventListener("change", event => {
+  const form = event.target && event.target.closest ? event.target.closest("form") : null;
+  if (form) form.dataset.dirty = "true";
+}, true);
+document.addEventListener("reset", event => {
+  if (event.target && event.target.matches && event.target.matches("form")) event.target.dataset.dirty = "false";
+}, true);
+window.addEventListener("beforeunload", event => {
+  if (!findUnsavedForms().length) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
+document.addEventListener("click", event => {
+  const target = event.target && event.target.closest ? event.target : event.target && event.target.parentElement;
+  const button = target && target.closest ? target.closest("button") : null;
+  if (!button || button.disabled) return;
+  const dirtyForms = findUnsavedForms().filter(form => !form.contains(button));
+  if (dirtyForms.length) {
+    const count = dirtyForms.length;
+    const proceed = window.confirm("You have " + count + " form(s) with unsaved information. If you continue, those entries will be discarded. Choose Cancel to stay and keep them. Continue?");
+    if (!proceed) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    dirtyForms.forEach(form => { form.dataset.dirty = "false"; });
+    setOperationStatus("completed", "Unsaved information discarded after confirmation",
+      "You confirmed leaving the form(s). The unsaved entries were not saved.");
+  }
+  if (button.closest("#module-grid")) return;
+  const label = (button.textContent || button.getAttribute("aria-label") || "App action").trim();
+  setOperationStatus("in-progress", label, "The app has received your request. Please wait for a completion, cancellation or failure message.");
+}, true);
+document.addEventListener("submit", event => {
+  const form = event.target;
+  const submitter = event.submitter;
+  const label = submitter && submitter.textContent ? submitter.textContent.trim() : "Form submission";
+  setOperationStatus("in-progress", label, "Validating the information and processing the request.");
+}, true);
+document.addEventListener("invalid", event => {
+  const control = event.target;
+  const label = control && (control.getAttribute("aria-label") || control.name || control.id) || "Required information";
+  setOperationStatus("failed", "Form needs correction",
+    label + ": " + (control.validationMessage || "Please check this field and try again."));
+}, true);
+const operationObserver = new MutationObserver(mutations => {
+  const changedFeedback = new Set();
+  let listChanged = false;
+  let reportChanged = false;
+  for (const mutation of mutations) {
+    const target = mutation.target;
+    const elementTarget = target && target.nodeType === 1 ? target : target && target.parentElement;
+    const feedbackNode = elementTarget && elementTarget.closest
+      ? elementTarget.closest(".form-feedback,.error-text") : null;
+    if (feedbackNode) changedFeedback.add(feedbackNode);
+    if (listHost && (target === listHost || listHost.contains(target))) listChanged = true;
+    const reportHosts = Array.from(document.querySelectorAll(".report-output"));
+    if (reportHosts.some(host => target === host || host.contains(target))) reportChanged = true;
+    for (const added of Array.from(mutation.addedNodes || [])) {
+      if (added.nodeType !== 1) continue;
+      const reportHosts = Array.from(document.querySelectorAll(".report-output"));
+      if (reportHosts.some(host => added === host || host.contains(added) || (added.contains && added.contains(host)))) reportChanged = true;
+      if (added.matches && added.matches(".form-feedback,.error-text")) changedFeedback.add(added);
+      if (added.querySelectorAll) added.querySelectorAll(".form-feedback,.error-text").forEach(node => changedFeedback.add(node));
+    }
+  }
+  for (const node of changedFeedback) classifyOperationMessage(node.textContent || "");
+  const reportHosts = Array.from(document.querySelectorAll(".report-output"));
+  const reportText = reportHosts.map(host => host.textContent || "").join(" ");
+  const reportHasError = reportHosts.some(host => host.querySelector(".error-text"));
+  const reportHasResult = reportHosts.some(host =>
+    host.querySelector(".report-group,.report-summary,.report-footnote") ||
+    /action\(s\) shown|read-only consistency review|checked \d+ visitor|no follow-up actions match/i.test(host.textContent || "")
+  );
+  if (reportChanged && reportHosts.length && operationStatus && operationStatus.dataset.state === "in-progress" &&
+      !reportHasError && reportHasResult) {
+    setOperationStatus("completed", "Report or review completed",
+      "The requested summary or review has been generated. Check the results displayed in this section.");
+  }
+  const listText = listHost && listHost.textContent || "";
+  if (listChanged && (listText.includes("active record(s) shown") || (listHost && listHost.querySelector(".empty-state")))) {
+    const heading = operationStatus && operationStatus.querySelector("[data-operation-heading]");
+    if (operationStatus && operationStatus.dataset.state === "in-progress" &&
+        /\b(archive|restore|save|refresh|record)\b/i.test(heading ? heading.textContent : "")) {
+      setOperationStatus("completed", "Register updated",
+        "The register has refreshed. Check the displayed records and references to confirm the result.");
+    }
+  }
+});
+operationObserver.observe(document.body, { childList:true, subtree:true, characterData:true });
+const nativeConfirm = window.confirm.bind(window);
+window.confirm = message => {
+  const accepted = nativeConfirm(message);
+  if (!accepted) setOperationStatus("cancelled", "Action cancelled", "No change was made because you declined the confirmation.");
+  return accepted;
+};
+const nativeAlert = window.alert.bind(window);
+window.alert = message => {
+  setOperationStatus("failed", "Action needs attention", String(message || "The app reported a problem."));
+  return nativeAlert(message);
+};
+const nativeOpen = window.open.bind(window);
+window.open = (...args) => {
+  const opened = nativeOpen(...args);
+  const heading = operationStatus && operationStatus.querySelector("[data-operation-heading]");
+  if (heading && /\bprint\b/i.test(heading.textContent || "")) {
+    if (opened) {
+      setOperationStatus("completed", "Print view opened",
+        "The print view is ready. The app will ask you to confirm whether printing or saving actually succeeded.");
+      try {
+        opened.addEventListener("afterprint", () => {
+          const didComplete = nativeConfirm("Did you successfully print or save the document? Choose OK for yes, or Cancel if you cancelled or it failed.");
+          if (didComplete) setOperationStatus("completed", "Print or PDF output confirmed",
+            "You confirmed that the document was printed or saved. Keep the output in your chosen location.");
+          else setOperationStatus("cancelled", "Print or PDF action cancelled",
+            "You reported that printing or saving was cancelled or did not succeed.");
+        }, { once:true });
+      } catch (_) {
+        setOperationStatus("completed", "Print view opened",
+          "The print view opened, but this browser cannot confirm the final print result. Check the saved or printed output yourself.");
+      }
+    } else setOperationStatus("failed", "Print view could not open",
+      "The browser blocked the print window. Allow pop-ups for this app and try again.");
+  }
+  return opened;
+};
+const nativePrint = window.print.bind(window);
+let mainWindowPrintPending = false;
+window.addEventListener("afterprint", () => {
+  if (!mainWindowPrintPending) return;
+  mainWindowPrintPending = false;
+  const didComplete = nativeConfirm("Did you successfully print or save the document? Choose OK for yes, or Cancel if you cancelled or it failed.");
+  if (didComplete) setOperationStatus("completed", "Print or PDF output confirmed",
+    "You confirmed that the document was printed or saved. Keep the output in your chosen location.");
+  else setOperationStatus("cancelled", "Print or PDF action cancelled",
+    "You reported that printing or saving was cancelled or did not succeed.");
+});
+window.print = () => {
+  mainWindowPrintPending = true;
+  setOperationStatus("in-progress", "Print dialog opened", "Choose a printer or Save as PDF. The app will ask you to confirm the result after the print interface closes.");
+  try {
+    nativePrint();
+  } catch (error) {
+    mainWindowPrintPending = false;
+    setOperationStatus("failed", "Print action failed", error.message || "The print interface could not be opened.");
+    throw error;
+  }
+};
+
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -1578,14 +1782,23 @@ function buildBackupControls() {
     try {
       if (exportPass.value !== confirmPass.value) throw new Error("The two passphrases do not match.");
       const serialized = await TBBackup.createEncryptedBackup(exportPass.value);
-      const blob = new Blob([serialized], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = element("a");
       const backupStamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-      link.href = url; link.download = "torro-bah-vdc-encrypted-backup-" + backupStamp + ".tbvdcbackup";
-      document.body.append(link); link.click(); link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      exportFeedback.textContent = "Download requested. The app cannot confirm that your browser saved the file. Open Downloads, check the file size, and run a fresh preview with the passphrase to verify that it decrypts before relying on it. Keep the passphrase separately; the app cannot recover it.";
+      const fileName = "torro-bah-vdc-encrypted-backup-" + backupStamp + ".tbvdcbackup";
+      if (window.TorroBahBackupExport && typeof window.TorroBahBackupExport.saveBackup === "function") {
+        const saveResult = await window.TorroBahBackupExport.saveBackup({ fileName, data: serialized });
+        if (!saveResult || saveResult.verified !== true) {
+          throw new Error("Android did not confirm an exact read-back match. Do not rely on this backup file.");
+        }
+        exportFeedback.textContent = "Encrypted backup saved and verified by reading the file back from Android (" + saveResult.byteLength + " bytes). Still run Decrypt and preview with your passphrase before relying on it. Keep the passphrase separately.";
+      } else {
+        const blob = new Blob([serialized], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = element("a");
+        link.href = url; link.download = fileName;
+        document.body.append(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        exportFeedback.textContent = "Download requested. The app cannot confirm that your browser saved the file. Open Downloads, check the file size, and run a fresh preview with the passphrase to verify that it decrypts before relying on it. Keep the passphrase separately; the app cannot recover it.";
+      }
       exportPass.value = ""; confirmPass.value = "";
     } catch (error) { exportFeedback.textContent = error.message; }
     finally { exportButton.disabled = false; }
@@ -1862,6 +2075,10 @@ async function buildFollowUpRegister() {
 async function showModule(key, focusRecordId = "") {
   const detail = moduleInfo[key];
   if (!detail) return;
+  const isDetailPage = key !== "dashboard";
+  shell.classList.toggle("is-module-page", isDetailPage);
+  if (backToSections) backToSections.hidden = !isDetailPage;
+  if (sectionHeading) sectionHeading.hidden = isDetailPage;
   grid.querySelectorAll("button").forEach((item) => {
     const selected = item.dataset.module === key;
     item.classList.toggle("active", selected);
@@ -2018,8 +2235,8 @@ async function showModule(key, focusRecordId = "") {
     save.disabled = true;
     feedback.textContent = "Saving to this device…";
     try {
-      await TBRecords.addRecord(storeName, values);
-      feedback.textContent = "Saved on this device. This is not a secure backup.";
+      const savedRecord = await TBRecords.addRecord(storeName, values);
+      feedback.textContent = "Saved successfully as " + savedRecord.reference + ". The form is cleared only because the save succeeded; the saved record is listed below. This is not a secure backup.";
       form.reset();
       await renderRecords(storeName, schema);
     } catch (error) {
@@ -2032,11 +2249,40 @@ async function showModule(key, focusRecordId = "") {
   await renderRecords(storeName, schema, focusRecordId);
 }
 
+backToSections.addEventListener("click", () => {
+  if (findUnsavedForms().length) {
+    const proceed = window.confirm("You have unsaved information in this section. Return to all sections and discard it? Choose Cancel to stay here.");
+    if (!proceed) return;
+    findUnsavedForms().forEach(form => { form.dataset.dirty = "false"; });
+  }
+  showModule("dashboard").then(() => {
+    setOperationStatus("completed", "Returned to all sections", "Choose another section from the workspace.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }).catch(error => setOperationStatus("failed", "Could not return to sections", error.message));
+});
+
 grid.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-module]");
-  if (button) showModule(button.dataset.module);
+  if (button) {
+    const label = button.textContent.trim().replace(/\s+/g, " ");
+    setOperationStatus("in-progress", "Opening " + label, "Loading this section and its local records.");
+    showModule(button.dataset.module).then(() => {
+      if (button.dataset.module !== "dashboard") window.scrollTo({ top: 0, behavior: "smooth" });
+      const sectionError = formHost.querySelector(".error-text") || listHost.querySelector(".error-text");
+      if (sectionError) setOperationStatus("failed", label + " could not load fully", sectionError.textContent);
+      else setOperationStatus("completed", label + " opened", "The section is ready. Review the information and available actions below.");
+    }).catch(error => {
+      setOperationStatus("failed", "Could not open " + label, error.message);
+    });
+  }
 });
-showModule("dashboard");
+showModule("dashboard").then(() => {
+  const sectionError = formHost.querySelector(".error-text") || listHost.querySelector(".error-text");
+  if (sectionError) setOperationStatus("failed", "App loaded with an error", sectionError.textContent);
+  else setOperationStatus("completed", "App ready", "The Torro Bah VDC workspace has loaded. Actions will show their progress and result here.");
+}).catch(error => {
+  setOperationStatus("failed", "App could not load", error.message);
+});
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => {

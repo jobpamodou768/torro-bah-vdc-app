@@ -1,0 +1,36 @@
+name: Research UI safety checks
+
+on:
+  push:
+    branches:
+      - work/research-backend-foundation-2026-12-08
+    paths:
+      - "preview/research-v1.js"
+      - "preview/research-v1.css"
+      - "preview/index.html"
+      - "preview/sw-v95.js"
+      - "tests/research-ui-noncollection.test.mjs"
+      - ".github/workflows/research-ui-noncollection.yml"
+  pull_request:
+    branches:
+      - feature/app-wide-action-status-2026-12-07
+    paths:
+      - "preview/research-v1.js"
+      - "preview/research-v1.css"
+      - "preview/index.html"
+      - "preview/sw-v95.js"
+      - "tests/research-ui-noncollection.test.mjs"
+      - ".github/workflows/research-ui-noncollection.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  research-ui-noncollection:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node --test tests/research-ui-noncollection.test.mjs

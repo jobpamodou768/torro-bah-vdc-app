@@ -1,0 +1,30 @@
+name: Research encrypted response contract checks
+
+on:
+  push:
+    branches:
+      - work/research-encrypted-response-contract-2026-12-08
+    paths:
+      - "docs/research-device-held-backend-contract.md"
+      - "tests/research-device-held-backend-contract.test.mjs"
+      - ".github/workflows/research-encrypted-response-contract.yml"
+  pull_request:
+    branches:
+      - feature/app-wide-action-status-2026-12-07
+    paths:
+      - "docs/research-device-held-backend-contract.md"
+      - "tests/research-device-held-backend-contract.test.mjs"
+      - ".github/workflows/research-encrypted-response-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  backend-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node --test tests/research-device-held-backend-contract.test.mjs
