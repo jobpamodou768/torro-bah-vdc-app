@@ -6,13 +6,15 @@
     "research_coordinator","research_enumerator","research_auditor"
   ]);
   const visiblePermissions = new Set([
-    "manage_research","collect_research","review_research",
-    "view_research_reports","audit_research"
+    "create_research_projects","approve_research_projects","audit_research_history",
+    "collect_research","view_research_reports"
   ]);
 
   let availablePages = new Set(["overview"]);
   let activeResearchClient = null;
   let activeResearchVdcId = null;
+  let activeResearchUserId = null;
+  let activeResearchPermissions = new Set();
 
   function setPage(page) {
     if (!availablePages.has(page)) page = "overview";
@@ -24,8 +26,8 @@
       button.setAttribute("aria-selected", String(active));
     });
     document.querySelectorAll("[data-research-panel]").forEach(panel => {
-      const allowed = availablePages.has(panel.dataset.researchPanel);
-      panel.hidden = !allowed || panel.dataset.researchPanel !== page;
+      panel.hidden = !availablePages.has(panel.dataset.researchPanel)
+        || panel.dataset.researchPanel !== page;
     });
   }
 
@@ -41,6 +43,35 @@
     if (!node) return;
     node.textContent = message;
     node.dataset.state = state;
+  }
+
+  async function approveStudy(studyId, button) {
+    if (!activeResearchClient || !activeResearchVdcId
+      || !activeResearchPermissions.has("approve_research_projects")) return;
+    if (!window.confirm("Approve this research project? Approval records your decision and cannot be silently reversed.")) return;
+    button.disabled = true;
+    studiesMessage("Submitting approval...");
+    try {
+      const { error } = await activeResearchClient.rpc("research_approve_study", {
+        p_vdc_id: activeResearchVdcId,
+        p_study_id: studyId
+      });
+      if (error) {
+        studiesMessage(
+          error.message?.includes("SELF_APPROVAL")
+            ? "The project creator cannot approve their own project."
+            : "Approval was not recorded. Check your authority and the project status.",
+          "error"
+        );
+        return;
+      }
+      await loadStudies();
+      studiesMessage("Project approval recorded successfully.", "success");
+    } catch {
+      studiesMessage("A connection error prevented approval. Refresh the project list before retrying.", "error");
+    } finally {
+      button.disabled = false;
+    }
   }
 
   function renderStudies(studies) {
@@ -71,6 +102,17 @@
         study.end_date ? "End: " + study.end_date : ""
       ].filter(Boolean).join(" · ") || "No dates specified";
       card.append(heading, code, purpose, dates);
+
+      if (study.status === "pending_approval"
+        && activeResearchPermissions.has("approve_research_projects")
+        && study.created_by !== activeResearchUserId) {
+        const approve = document.createElement("button");
+        approve.type = "button";
+        approve.className = "primary";
+        approve.textContent = "Review and approve";
+        approve.addEventListener("click", () => approveStudy(study.id, approve));
+        card.append(approve);
+      }
       list.append(card);
     }
   }
@@ -80,26 +122,34 @@
     const locked = document.getElementById("researchStudiesLockedNote");
     if (!activeResearchClient || !activeResearchVdcId) return false;
 
-    studiesMessage("Checking project-management permission and loading projects...");
+    studiesMessage("Checking project access and loading projects...");
     const { data, error } = await activeResearchClient.rpc("research_list_studies", {
       p_vdc_id: activeResearchVdcId
     });
     if (error) {
       if (workspace) workspace.hidden = true;
       if (locked) locked.hidden = false;
-      studiesMessage(
-        "Project management is not available. The Research database may not be installed, or this account may not have the required permission.",
-        "warning"
-      );
-      status("Research project services could not be verified. Project creation remains disabled.", "warning");
+      studiesMessage("Research project services are unavailable or this account lacks project access.", "warning");
+      status("Research project services could not be verified. No project action is enabled.", "warning");
       return false;
     }
 
     if (workspace) workspace.hidden = false;
     if (locked) locked.hidden = true;
+    const form = document.getElementById("researchStudyForm");
+    if (form) form.hidden = !activeResearchPermissions.has("create_research_projects");
     renderStudies(data);
-    studiesMessage("Project-management service verified. You may create a research project.", "success");
-    status("Research project management is connected. Fieldwork and respondent-data collection remain disabled.", "success");
+    const canCreate = activeResearchPermissions.has("create_research_projects");
+    const canApprove = activeResearchPermissions.has("approve_research_projects");
+    const canAudit = activeResearchPermissions.has("audit_research_history");
+    studiesMessage(
+      canCreate ? "Project service verified. New projects will require independent Chairperson approval."
+        : canApprove ? "Project register loaded. Review pending submissions and approve only projects created by another officer."
+        : canAudit ? "Read-only research project and audit-history access is active."
+        : "Project register loaded.",
+      "success"
+    );
+    status("Research project registry is connected. Respondent data collection remains disabled.", "success");
     return true;
   }
 
@@ -110,8 +160,9 @@
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
-      if (!activeResearchClient || !activeResearchVdcId) {
-        studiesMessage("Research project service is not available.", "warning");
+      if (!activeResearchClient || !activeResearchVdcId
+        || !activeResearchPermissions.has("create_research_projects")) {
+        studiesMessage("This account is not authorised to submit research projects.", "warning");
         return;
       }
 
@@ -145,7 +196,7 @@
       }
 
       if (button) button.disabled = true;
-      studiesMessage("Creating research project...");
+      studiesMessage("Submitting research project for independent approval...");
       try {
         const { data, error } = await activeResearchClient.rpc("research_create_study", {
           p_vdc_id: activeResearchVdcId,
@@ -158,23 +209,21 @@
         });
         if (error) {
           studiesMessage(
-            error.code === "23505"
-              ? "That project code is already in use. Choose a different code."
-              : "The project could not be created. Check your permission and the information entered, then try again.",
+            error.code === "23505" ? "That project code is already in use. Choose a different code."
+              : "The project could not be submitted. Check your permission and the information entered.",
             "error"
           );
           return;
         }
         if (!data) {
-          studiesMessage("The service did not return a project reference. Please refresh the project list before retrying.", "error");
+          studiesMessage("The service returned no project reference. Refresh the project list before retrying.", "error");
           return;
         }
         form.reset();
-        studiesMessage("Research project created successfully. Reference: " + String(data), "success");
         await loadStudies();
-        studiesMessage("Research project created successfully.", "success");
+        studiesMessage("Research project submitted and awaiting independent Chairperson approval.", "success");
       } catch {
-        studiesMessage("A connection error prevented project creation. No success has been recorded; check the project list before retrying.", "error");
+        studiesMessage("A connection error prevented submission. Check the project list before retrying.", "error");
       } finally {
         if (button) button.disabled = false;
       }
@@ -204,26 +253,30 @@
         granted = new Set(data.map(row => row.permission_code).filter(Boolean));
       }
     } catch {
-      // The backend study RPC remains the authoritative permission check.
+      // All sensitive project operations are checked again by backend RPCs.
     }
 
-    const roles = new Set(roleCodes);
-    const seniorOfficer = ["secretary_general","chairperson","system_admin"].some(role => roles.has(role));
-    const manager = seniorOfficer || roles.has("research_coordinator") || granted.has("manage_research");
-    const collector = manager || roles.has("research_enumerator") || granted.has("collect_research");
-    const reviewer = manager || seniorOfficer || roles.has("research_auditor")
-      || granted.has("review_research") || granted.has("view_research_reports") || granted.has("audit_research");
-    const auditor = manager || seniorOfficer || roles.has("research_auditor") || granted.has("audit_research");
+    activeResearchClient = client;
+    activeResearchVdcId = vdcId;
+    activeResearchUserId = user.id;
+    activeResearchPermissions = granted;
+
+    const canCreate = granted.has("create_research_projects");
+    const canApprove = granted.has("approve_research_projects");
+    const canAudit = granted.has("audit_research_history");
+    const canCollect = granted.has("collect_research");
+    const canViewReports = granted.has("view_research_reports");
     availablePages = new Set(["overview"]);
-    if (manager) availablePages.add("studies");
-    if (collector) {
+    if (canCreate || canApprove || canAudit) availablePages.add("studies");
+    if (canCollect) {
       availablePages.add("fieldwork");
       availablePages.add("offline");
     }
-    if (manager) availablePages.add("devices");
-    if (reviewer) availablePages.add("reports");
-    if (auditor) availablePages.add("privacy");
-    const canView = availablePages.size > 1 || Array.from(roles).some(role => visibleRoles.has(role))
+    if (canCreate) availablePages.add("devices");
+    if (canViewReports || canApprove || canAudit) availablePages.add("reports");
+    if (canAudit) availablePages.add("privacy");
+    const canView = availablePages.size > 1
+      || roleCodes.some(role => visibleRoles.has(role))
       || Array.from(granted).some(permission => visiblePermissions.has(permission));
     tab.hidden = !canView;
     if (group) group.hidden = !canView;
@@ -236,22 +289,15 @@
       panel.dataset.researchInitialized = "true";
     }
     setPage("overview");
-
-    activeResearchClient = client;
-    activeResearchVdcId = vdcId;
     bindStudyCreationForm();
     const studyWorkspace = document.getElementById("researchStudyWorkspace");
     const studyLockedNote = document.getElementById("researchStudiesLockedNote");
     if (studyWorkspace) studyWorkspace.hidden = true;
     if (studyLockedNote) studyLockedNote.hidden = false;
 
-    status(
-      "Research services are being checked. Do not enter respondent information until fieldwork approval is enabled.",
-      "warning"
-    );
-
-    if (manager) await loadStudies();
-    else status("Research workspace is available. Project creation requires the manage_research permission.", "warning");
+    status("Checking Research access. Respondent data collection remains disabled until its own safeguards and approvals are completed.", "warning");
+    if (canCreate || canApprove || canAudit) await loadStudies();
+    else status("No research project permission is assigned to this account.", "warning");
   }
 
   window.initializeResearchModule = initializeResearchModule;
