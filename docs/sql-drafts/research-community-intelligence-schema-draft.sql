@@ -514,7 +514,7 @@ create table public.research_device_registrations (
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
  unique (id,vdc_id),
- check ((status not in ('pending_approval','active','suspended','revoked')) or proof_verified_at is not null),
+ check ((status not in ('pending_approval','active','suspended')) or proof_verified_at is not null),
  check ((status<>'active') or (approved_by is not null and approved_at is not null)),
  check ((status<>'revoked') or (revoked_by is not null and revoked_at is not null and nullif(btrim(coalesce(revocation_reason,'')),'') is not null))
 );
