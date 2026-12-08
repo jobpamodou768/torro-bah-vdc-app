@@ -100,6 +100,15 @@ test("HTTP Edge gateway verifies Auth, device signature, atomic sync and replay 
 
  const signature=await sign(fixture.signingPrivateKey,issued.signing_message_base64);
  const acceptBody={action:"accept",challenge_id:issued.challenge_id,nonce_base64:issued.nonce_base64,signature_base64:signature,responses};
+ const invalidSignatureResponse=await post({
+  ...acceptBody,signature_base64:Buffer.alloc(64).toString("base64")
+ },user.token);
+ const invalidSignature=await invalidSignatureResponse.json();
+ assert.equal(invalidSignatureResponse.status,403);
+ assert.equal(invalidSignature.error,"DEVICE_SIGNATURE_INVALID");
+ assert.equal(psql(`select revision_number from public.research_interviews where id=${q(fixture.interview)}`),"1",
+  "An invalid device signature must not advance the interview revision");
+
  const acceptedResponse=await post(acceptBody,user.token);
  const accepted=await acceptedResponse.json();
  assert.equal(acceptedResponse.status,200,JSON.stringify(accepted));
@@ -122,6 +131,41 @@ test("HTTP Edge gateway verifies Auth, device signature, atomic sync and replay 
  assert.equal(retry.saved_count,1);
  assert.equal(retry.new_revision,2);
 
- const state=psql(`select revision_number||':'||(select count(*) from public.research_responses where interview_id=${q(fixture.interview)} and question_id=${q(question)}) from public.research_interviews where id=${q(fixture.interview)}`);
- assert.equal(state,"2:1","The signed batch must commit once; replay must not duplicate the response");
+ const nextResponses=[{question_id:question,answer_status:"answered",answer_value:false}];
+ const nextBatch=randomUUID();
+ const nextChallengeResponse=await post({
+  action:"challenge",vdc_id:vdc,device_registration_id:fixture.device,
+  interview_id:fixture.interview,expected_revision:2,client_batch_id:nextBatch,responses:nextResponses
+ },user.token);
+ const nextChallenge=await nextChallengeResponse.json();
+ assert.equal(nextChallengeResponse.status,200,JSON.stringify(nextChallenge));
+ assert.equal(nextChallenge.status,"challenge_issued");
+
+ const tamperedResponse=await post({
+  action:"accept",challenge_id:nextChallenge.challenge_id,
+  nonce_base64:nextChallenge.nonce_base64,
+  signature_base64:await sign(fixture.signingPrivateKey,nextChallenge.signing_message_base64),
+  responses
+ },user.token);
+ const tampered=await tamperedResponse.json();
+ assert.equal(tamperedResponse.status,403);
+ assert.equal(tampered.error,"SYNC_CHALLENGE_BINDING_MISMATCH");
+ assert.equal(psql(`select revision_number from public.research_interviews where id=${q(fixture.interview)}`),"2",
+  "A changed payload must not be committed under an earlier challenge");
+
+ const nextSignature=await sign(fixture.signingPrivateKey,nextChallenge.signing_message_base64);
+ const nextAcceptedResponse=await post({
+  action:"accept",challenge_id:nextChallenge.challenge_id,
+  nonce_base64:nextChallenge.nonce_base64,signature_base64:nextSignature,responses:nextResponses
+ },user.token);
+ const nextAccepted=await nextAcceptedResponse.json();
+ assert.equal(nextAcceptedResponse.status,200,JSON.stringify(nextAccepted));
+ assert.equal(nextAccepted.status,"accepted");
+ assert.equal(nextAccepted.new_revision,3);
+
+ const state=psql(`select revision_number||':'||
+  (select count(*) from public.research_responses where interview_id=${q(fixture.interview)} and question_id=${q(question)})||':'||
+  (select answer_value::text from public.research_responses where interview_id=${q(fixture.interview)} and question_id=${q(question)})
+  from public.research_interviews where id=${q(fixture.interview)}`);
+ assert.equal(state,"3:1:false","Only the two valid signed batches may commit; replay, bad signature and payload tampering must not write");
 });
