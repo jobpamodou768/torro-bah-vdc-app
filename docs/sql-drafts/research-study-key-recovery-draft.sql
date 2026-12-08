@@ -151,6 +151,19 @@ begin
   ]) then
   raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_FIELDS_INVALID';
  end if;
+ if jsonb_typeof(p_envelope->'recipientDeviceRegistrationId') is distinct from 'string'
+  or jsonb_typeof(p_envelope->'recipientKeyFingerprint') is distinct from 'string'
+  or jsonb_typeof(p_envelope->'algorithm') is distinct from 'string'
+  or jsonb_typeof(p_envelope->'keyAlgorithm') is distinct from 'string'
+  or jsonb_typeof(p_envelope->'vdcId') is distinct from 'string'
+  or jsonb_typeof(p_envelope->'studyId') is distinct from 'string'
+  or jsonb_typeof(p_envelope->'keyVersion') is distinct from 'number'
+  or jsonb_typeof(p_envelope->'ephemeralPublicKeyJwk') is distinct from 'object'
+  or jsonb_typeof(p_envelope->'hkdfSalt') is distinct from 'string'
+  or jsonb_typeof(p_envelope->'wrappedStudyKey') is distinct from 'string'
+  or octet_length(p_envelope::text)>4096 then
+  raise exception using errcode='22023',message='STUDY_KEY_ENVELOPE_FIELD_TYPE_INVALID';
+ end if;
  if p_envelope->>'algorithm'<>'ECDH-P256-HKDF-SHA256-AES-KW-256'
   or p_envelope->>'keyAlgorithm'<>'AES-GCM-256'
   or p_envelope->>'vdcId'<>p_vdc_id::text
