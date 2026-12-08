@@ -166,16 +166,30 @@ function transactionComplete(transaction) {
   });
 }
 
-export async function enqueueResearchOfflineBatch(envelope) {
-  if (!envelope || envelope.algorithm !== BATCH_ALGORITHM || !UUID_PATTERN.test(envelope.clientBatchId)) {
+function validateStoredEnvelope(envelope) {
+  if (!envelope || envelope.algorithm !== BATCH_ALGORITHM || envelope.aadVersion !== 1) {
     throw new TypeError("INVALID_OFFLINE_BATCH_ENVELOPE");
   }
+  const context = validateContext(envelope);
+  const iv = fromBase64Url(envelope.iv);
+  const ciphertext = fromBase64Url(envelope.ciphertext);
+  if (iv.byteLength !== 12 || ciphertext.byteLength < 18
+    || ciphertext.byteLength > 2 * 1024 * 1024 + 16
+    || !STATUSES.has(envelope.status)
+    || typeof envelope.createdAt !== "string") {
+    throw new TypeError("INVALID_OFFLINE_BATCH_ENVELOPE");
+  }
+  return context;
+}
+
+export async function enqueueResearchOfflineBatch(envelope) {
+  const context = validateStoredEnvelope(envelope);
   const database = await openDatabase();
   try {
     const transaction = database.transaction(STORE_NAME, "readwrite");
     const done = transactionComplete(transaction);
     transaction.objectStore(STORE_NAME).add({
-      queueId: envelope.clientBatchId,
+      queueId: context.clientBatchId,
       ...envelope
     });
     await done;
@@ -183,6 +197,32 @@ export async function enqueueResearchOfflineBatch(envelope) {
   } finally {
     database.close();
   }
+}
+
+export async function exportResearchOfflineBatch(queueId) {
+  const envelope = await loadResearchOfflineBatch(queueId);
+  if (!envelope) throw new Error("OFFLINE_BATCH_NOT_FOUND");
+  const serialized = JSON.stringify(envelope);
+  if (ENCODER.encode(serialized).byteLength > 3 * 1024 * 1024) {
+    throw new Error("OFFLINE_BATCH_EXPORT_TOO_LARGE");
+  }
+  return serialized;
+}
+
+export async function importResearchOfflineBatch(serialized) {
+  if (typeof serialized !== "string" || ENCODER.encode(serialized).byteLength > 3 * 1024 * 1024) {
+    throw new TypeError("INVALID_OFFLINE_BATCH_IMPORT");
+  }
+  let envelope;
+  try {
+    envelope = JSON.parse(serialized);
+  } catch {
+    throw new TypeError("INVALID_OFFLINE_BATCH_IMPORT");
+  }
+  validateStoredEnvelope(envelope);
+  envelope.status = "pending";
+  envelope.importedAt = new Date().toISOString();
+  return enqueueResearchOfflineBatch(envelope);
 }
 
 export async function loadResearchOfflineBatch(queueId) {
@@ -208,7 +248,8 @@ export async function loadResearchOfflineBatch(queueId) {
 }
 
 export async function listResearchOfflineBatches({ vdcId, studyId, interviewId, deviceRegistrationId }) {
-  if ([vdcId, studyId, interviewId, deviceRegistrationId].some(value => typeof value !== "string" || !value)) {
+  if ([vdcId, studyId, interviewId].some(value => typeof value !== "string" || !value)
+    || (deviceRegistrationId !== undefined && (typeof deviceRegistrationId !== "string" || !deviceRegistrationId))) {
     throw new TypeError("INVALID_OFFLINE_QUEUE_FILTER");
   }
   const database = await openDatabase();
@@ -222,7 +263,8 @@ export async function listResearchOfflineBatches({ vdcId, studyId, interviewId, 
     });
     await done;
     return rows.filter(row => row.vdcId === vdcId && row.studyId === studyId
-      && row.interviewId === interviewId && row.deviceRegistrationId === deviceRegistrationId)
+      && row.interviewId === interviewId
+      && (deviceRegistrationId === undefined || row.deviceRegistrationId === deviceRegistrationId))
       .map(row => ({
         clientBatchId: row.clientBatchId,
         keyVersion: row.keyVersion,
@@ -276,7 +318,8 @@ export async function deleteResearchOfflineBatch(queueId) {
 }
 
 export async function countResearchOfflineBatches({ vdcId, studyId, deviceRegistrationId }) {
-  if ([vdcId, studyId, deviceRegistrationId].some(value => typeof value !== "string" || !value)) {
+  if ([vdcId, studyId].some(value => typeof value !== "string" || !value)
+    || (deviceRegistrationId !== undefined && (typeof deviceRegistrationId !== "string" || !deviceRegistrationId))) {
     throw new TypeError("INVALID_OFFLINE_QUEUE_FILTER");
   }
   const database = await openDatabase();
@@ -290,7 +333,7 @@ export async function countResearchOfflineBatches({ vdcId, studyId, deviceRegist
     });
     await done;
     return rows.filter(row => row.vdcId === vdcId && row.studyId === studyId
-      && row.deviceRegistrationId === deviceRegistrationId).length;
+      && (deviceRegistrationId === undefined || row.deviceRegistrationId === deviceRegistrationId)).length;
   } finally {
     database.close();
   }
