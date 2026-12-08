@@ -5,6 +5,7 @@ do $test$
 declare
   v_unexpected_anon integer;
   v_executable_triggers integer;
+  v_missing_rpc text;
 begin
   select count(*) into v_unexpected_anon
   from pg_proc p
@@ -36,14 +37,41 @@ begin
     raise exception 'Trigger functions remain directly executable by authenticated users: %', v_executable_triggers;
   end if;
 
-  if not has_function_privilege('authenticated', 'public.record_membership_verification(uuid,text,text)'::regprocedure, 'EXECUTE')
-     or not has_function_privilege('authenticated', 'public.record_officer_appointment_decision(uuid,text,text)'::regprocedure, 'EXECUTE')
-     or not has_function_privilege('authenticated', 'public.decide_vdc_group_appointment(uuid,text,text)'::regprocedure, 'EXECUTE')
-     or not has_function_privilege('authenticated', 'public.issue_vdc_membership_card(uuid,text)'::regprocedure, 'EXECUTE')
-     or not has_function_privilege('authenticated', 'public.get_vdc_membership_card_history(uuid)'::regprocedure, 'EXECUTE')
-     or not has_function_privilege('authenticated', 'public.get_my_vdc_permissions(uuid)'::regprocedure, 'EXECUTE')
-     or not has_function_privilege('authenticated', 'public.get_my_vdc_role_codes(uuid)'::regprocedure, 'EXECUTE') then
-    raise exception 'A required authenticated membership/governance RPC is unavailable';
+  select string_agg(signature, ', ') into v_missing_rpc
+  from (values
+    ('approve_user_account(uuid)'),
+    ('can_post_financial_transaction(uuid)'),
+    ('decide_vdc_group_appointment(uuid,text,text)'),
+    ('get_financial_account_labels(uuid)'),
+    ('get_financial_actor_labels(uuid,uuid[])'),
+    ('get_my_vdc_permissions(uuid)'),
+    ('get_my_vdc_role_codes(uuid)'),
+    ('get_vdc_membership_card_details(uuid)'),
+    ('get_vdc_membership_card_history(uuid)'),
+    ('has_permission(text)'),
+    ('has_vdc_financial_permission(uuid,text)'),
+    ('issue_vdc_membership_card(uuid,text)'),
+    ('post_financial_transaction(uuid)'),
+    ('publish_vdc_officer_vacancy(uuid)'),
+    ('record_financial_approval(uuid,text,text,text,uuid)'),
+    ('record_financial_transaction_decision(uuid,text,text,uuid)'),
+    ('record_financial_transaction_verification(uuid,text,text)'),
+    ('record_membership_verification(uuid,text,text)'),
+    ('record_officer_appointment_decision(uuid,text,text)'),
+    ('review_vdc_officer_position_application(uuid,text,text)'),
+    ('review_vdc_officer_report(uuid,text,text)'),
+    ('submit_financial_transaction(uuid)'),
+    ('verify_vdc_membership_card(text)')
+  ) as required(signature)
+  where to_regprocedure('public.' || signature) is null
+     or not has_function_privilege('authenticated', to_regprocedure('public.' || signature), 'EXECUTE')
+     or (
+       signature <> 'verify_vdc_membership_card(text)'
+       and has_function_privilege('anon', to_regprocedure('public.' || signature), 'EXECUTE')
+     );
+
+  if v_missing_rpc is not null then
+    raise exception 'Missing or overexposed app RPCs: %', v_missing_rpc;
   end if;
 
   if not has_function_privilege('anon', 'public.verify_vdc_membership_card(text)'::regprocedure, 'EXECUTE') then
