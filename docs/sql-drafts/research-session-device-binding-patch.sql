@@ -83,7 +83,7 @@ as $function$
    on m.user_id=ua.id and m.vdc_id=b.vdc_id and m.status='approved'
   where b.vdc_id=p_vdc_id
    and b.user_id=auth.uid()
-   and b.session_id=nullif(auth.jwt()->>'session_id','')::uuid
+   and b.session_id=public.research_current_auth_session_id()
    and d.status='active'
  );
 $function$;
