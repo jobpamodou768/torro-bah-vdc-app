@@ -12,6 +12,7 @@ const supabaseClient = window.supabase.createClient(
  
 );
 const $ = s => document.querySelector(s);
+window.getTorroBahResearchContext = () => ({ supabaseClient, currentVdcId, currentUser, currentRoleCodes });
 
 // Register login immediately, before optional modules initialise.
 window.handleLoginSubmit = async event => {
@@ -316,6 +317,7 @@ function switchTab(tab){
  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===tab));
  const panel=document.getElementById(tab);
  if(panel)requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}));
+ if(tab==="research")window.onResearchTabSelected?.();
 }
 function setModuleSubpage(module,page){
  const config=module==="membership"
@@ -561,6 +563,7 @@ async function openUserAccount(user) {
   await initializeFinancePanel();
   await initializeReportsPanel();
   await initializeDocumentsPanel();
+  if(window.initializeResearchPanel)await window.initializeResearchPanel();
 }
 
 async function initializeUserContext(user) {
