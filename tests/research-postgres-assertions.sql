@@ -97,10 +97,16 @@ begin
      or has_table_privilege('authenticated','public.research_study_key_envelopes','SELECT')
      or has_table_privilege('authenticated','public.research_study_key_events','SELECT')
      or has_table_privilege('authenticated','public.research_study_key_envelopes','INSERT')
-     or has_table_privilege('authenticated','public.research_study_key_versions','UPDATE') then
+     or has_table_privilege('authenticated','public.research_study_key_versions','UPDATE')
+     or has_table_privilege('authenticated','public.research_study_key_recovery_requests','SELECT')
+     or has_table_privilege('authenticated','public.research_study_key_recovery_requests','INSERT')
+     or has_table_privilege('authenticated','public.research_study_key_recovery_requests','UPDATE')
+     or has_table_privilege('authenticated','public.research_study_key_recovery_requests','DELETE') then
     raise exception 'Authenticated role has direct table access to study key material or history';
   end if;
   if has_function_privilege('anon','public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)','EXECUTE')
+     or has_function_privilege('anon','public.research_request_study_key_recovery(uuid,uuid,integer,text)','EXECUTE')
+     or has_function_privilege('anon','public.research_approve_study_key_recovery(uuid)','EXECUTE')
      or has_function_privilege('anon','public.research_get_study_key_recovery_envelope(uuid,uuid,integer,uuid)','EXECUTE')
      or has_function_privilege('anon','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
      or has_function_privilege('anon','public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)','EXECUTE')
@@ -110,6 +116,8 @@ begin
     raise exception 'Study key RPC or trigger-only helper grants are too broad';
   end if;
   if not has_function_privilege('authenticated','public.research_register_study_key_version(uuid,uuid,integer,jsonb,jsonb)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_request_study_key_recovery(uuid,uuid,integer,text)','EXECUTE')
+     or not has_function_privilege('authenticated','public.research_approve_study_key_recovery(uuid)','EXECUTE')
      or not has_function_privilege('authenticated','public.research_get_study_key_recovery_envelope(uuid,uuid,integer,uuid)','EXECUTE')
      or not has_function_privilege('authenticated','public.research_add_study_key_envelope(uuid,uuid,integer,jsonb)','EXECUTE')
      or not has_function_privilege('authenticated','public.research_get_my_study_key_envelope(uuid,uuid,uuid,integer)','EXECUTE')
