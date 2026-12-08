@@ -59,6 +59,7 @@ test("only service_role can issue and accept sync challenges", () => {
 });
 
 test("legacy unbound authenticated response writes are revoked", () => {
+  assert.match(sql, /revoke insert,update,delete,truncate on table[\s\S]*?public\.research_device_sync_challenges[\s\S]*?from public,anon,authenticated;/);
   assert.match(sql, /revoke execute on function public\.research_save_response_batch\(uuid,integer,uuid,jsonb\)\s+from public,anon,authenticated;/);
   assert.match(sql, /revoke execute on function public\.research_save_encrypted_response\(uuid,integer,uuid,uuid,text,text,boolean,text,text\)\s+from public,anon,authenticated;/);
   assert.match(sql, /revoke execute on function public\.research_save_sensitive_response\(uuid,uuid,text,text,text,text,boolean\)\s+from public,anon,authenticated;/);
