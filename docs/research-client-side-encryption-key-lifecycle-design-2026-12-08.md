@@ -88,3 +88,11 @@ The working branch now includes:
 Unit tests cover two-device key distribution, wrong-device and wrong-context rejection, AES-GCM round trips, cross-question/interview/study ciphertext swapping, sensitive-consent checks and RPC payload mapping.
 
 These are client-side source helpers, not a deployed system. Wrapped-key envelopes do not yet have their final database persistence and lifecycle RPC integration. The IndexedDB key stores are not encrypted by an application recovery key and do not defeat same-origin script compromise. Key recovery, verified rotation, offline sync integration, UI wiring and independent review remain release gates.
+
+## Device-scoped local key cache hardening
+
+The working branch now scopes each cached study-key record to the tuple of device registration, VDC, study and immutable key version. A device can persist only the wrapped envelope addressed to its own registration ID; the local record no longer stores the full recipient-envelope list. Loading and listing keys require the same device registration context. Local device-key removal deletes that device's cached study-key records in the same IndexedDB transaction while leaving other device registrations' caches intact.
+
+The IndexedDB schema is version 3. On upgrade from version 2, unscoped study-key cache records are cleared because they cannot safely be attributed to a particular device. This is a deliberate local cache reset; study keys can only be restored after a fresh authorised distribution flow.
+
+This is local browser hygiene, not remote wipe or revocation enforcement. A device that is offline, compromised, or has already copied a usable key may retain access to previously downloaded ciphertext. Server-side revocation, key rotation, reconnect enforcement, backup/recovery and re-encryption remain required. The new behaviour must pass isolated IndexedDB tests before it is considered reliable.
