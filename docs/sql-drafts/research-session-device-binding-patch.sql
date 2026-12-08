@@ -124,9 +124,6 @@ grant execute on function public.research_has_vdc_permission(text,uuid) to authe
 -- WITH CHECK expression. This preserves the existing policy logic and combines
 -- the guard with AND; it does not create a permissive policy that could broaden access.
 -- Apply research-session-device-policy-guard-patch.sql after every Research table policy is created.
-commit;
-
-
 -- This authenticated helper is called from assignment RLS policies and is also
 -- directly executable by authenticated clients. Keep its own permission check
 -- behind the same live session/device guard, not only the outer RLS policy.
@@ -171,3 +168,5 @@ $function$;
 --    reads the current device status on every protected request.
 -- 7. Re-test every Research RLS policy and authenticated RPC. Service-role jobs
 --    remain separately allowlisted and must never become user-originated bypasses.
+
+commit;
