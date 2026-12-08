@@ -86,3 +86,38 @@ The draft's revoke/grant statements are not a substitute for checking the result
 4. Complete the trusted device and key-management implementation.
 5. Implement server-derived aggregate calculation and cross-snapshot disclosure controls.
 6. Only then prepare a reviewed migration and integrate the authenticated research UI.
+
+
+## Function inventory — static pass
+
+A name/signature inventory was extracted from the four RPC draft files reviewed:
+
+| Draft | Function definitions |
+|---|---:|
+| Core research/interview/device/findings/aggregate RPCs | 45 |
+| External-statistics lifecycle RPCs | 10 |
+| External-statistics comparison RPCs | 2 |
+| Aggregate review/list RPCs | 2 |
+| **Total** | **59** |
+
+In this static pass, all 59 definitions declare `SECURITY DEFINER` and an empty `search_path`. The 59 functions are not all public application endpoints: the core draft includes internal questionnaire/visibility/validation helpers and two service-role-only device proof functions. Their EXECUTE grants must be reviewed individually; an internal helper must not become callable merely because it is SECURITY DEFINER.
+
+The 45 core definitions include explicit permission checks for the main user-facing actions. Internal helper functions without a direct `has_vdc_permission` call must remain non-executable by ordinary clients unless a separately permission-checked wrapper intentionally exposes them. The two device proof completion/failure endpoints rely on service-role-only checks rather than VDC user permissions.
+
+This inventory is a source-text count, not a live PostgreSQL catalogue check. It does not prove function ownership, actual ACL state, absence of overloads, or runtime behaviour.
+
+## Workflow separation review — static pass
+
+Positive controls observed:
+- Interview review rejects the enumerator as reviewer; verification rejects the enumerator and anyone who performed the review/return stage.
+- Finding review rejects the preparer; verification rejects the preparer and recorded reviewer; approval rejects the preparer and anyone who performed review/return/verification; disclosure review and publication require additional independent actors.
+- External-statistics review rejects the source creator/submitter; approval rejects the creator/submitter and recorded reviewer.
+- Aggregate snapshot disclosure review, approval and publication are separate permission-checked stages with creator/reviewer/approver independence checks.
+
+Remaining tests:
+- Exercise all combinations of multiple simultaneous permissions and role assignments.
+- Test returned/resubmitted cycles and ensure prior actors cannot bypass independence rules through a later transition.
+- Test race conditions and concurrent transitions using row locks.
+- Confirm the VDC's final governance policy for whether one person may hold more than one of these capabilities.
+
+The static review found no basis to declare the workflow separation complete; these controls require adversarial runtime tests.
