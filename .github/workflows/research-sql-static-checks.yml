@@ -121,10 +121,6 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql
-      - name: Execute device-bound Research sync SQL draft
-        env:
-          PGPASSWORD: postgres
-        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-device-bound-sync-draft.sql
       - name: Verify PostgreSQL catalog and grants
         env:
           PGPASSWORD: postgres
@@ -153,6 +149,14 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-postgres-real-permission-engine.sql
+      - name: Apply device-bound Research sync hardening after baseline tests
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-device-bound-sync-draft.sql
+      - name: Verify device sync privilege and ledger hardening
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-postgres-assertions.sql
 
   supabase-auth-rls-integration:
     runs-on: ubuntu-latest
@@ -210,7 +214,6 @@ jobs:
             docs/sql-drafts/research-external-statistics-register-draft.sql \
             docs/sql-drafts/research-external-statistics-lifecycle-rpc-draft.sql \
             docs/sql-drafts/research-external-statistics-comparison-rpc-draft.sql \
-            docs/sql-drafts/research-device-bound-sync-draft.sql
           do
             psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f "$file"
           done
@@ -218,6 +221,12 @@ jobs:
         run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/supabase-local/research-auth-rls-catalog-assertions.sql
       - name: Exercise real local Auth JWTs and PostgREST tenant isolation
         run: node --test tests/supabase-local/auth-rls.integration.test.mjs
+      - name: Apply device-bound sync hardening after baseline Auth/RLS tests
+        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-device-bound-sync-draft.sql
+      - name: Verify post-patch device sync grants in local Supabase
+        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/research-device-sync-postgres-assertions.sql
+      - name: Prove real Auth JWTs cannot bypass the signed sync gateway
+        run: node --test tests/supabase-local/device-sync-hardening.integration.test.mjs
       - name: Stop disposable local Supabase stack
         if: always()
         working-directory: tests/supabase-local
