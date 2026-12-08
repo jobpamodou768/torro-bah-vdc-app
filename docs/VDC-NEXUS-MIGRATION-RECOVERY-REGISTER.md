@@ -274,3 +274,28 @@ Read-only inspection confirmed:
 - Current transaction submission/posting functions contain later enabled-currency checks and posting eligibility controls; the live posting function also checks for an existing posting and delegates eligibility to `can_post_financial_transaction`. These are later live-state safeguards and must not be attributed to the earlier recovered multicurrency migration alone.
 
 This review is provenance analysis, not a full security certification. The Preview and Generic projects remain separate. All recovered SQL remains archival evidence only; no migrations were applied, no data or settings were changed, and no release or merge was performed.
+
+
+## Repository-wide original-source search — reachable branch inventory
+
+**Search date:** 2026-12-08  
+**Scope:** Recursive Git tree inspection of all 32 currently reachable repository branches, looking for SQL files across the full tree (not only `supabase/migrations/`). Repeated copies of the same file on descendant/preservation branches were not counted as independent sources.
+
+### Source-bearing SQL locations found
+
+- `feature/finance-review-receipts`: 19 historical migration files, including the 18 candidates already mapped in this register and the separate same-version/name currency-foundation candidate. It also contains the 13 initial schema/function catalog-capture drafts used for corroboration.
+- `main` and its descendants: the same 13 current root migration files are repeated across many branches; these are not additional independent historical sources.
+- `fix/approved-member-account-provisioning`: one later approved-member account-provisioning migration, unrelated to the earlier 2026-11-30 generic ledger sequence.
+- `research-statistics-foundation`: two later research/statistics migrations, unrelated to the earlier finance/membership ledger sequence.
+- Research branches also contain SQL drafts and test fixtures; these are not original sources for the earlier hosted migration ledger and remain non-executable drafts/fixtures.
+- The migration-recovery branch contains the recovered archival snapshots themselves and the security-definer draft; these are not original source files.
+
+### Generic project — original source status
+
+All 13 Generic ledger SQL payloads remain recovered and archived. The repository-wide scan did not reveal additional original migration files beyond the two historical branch candidates already mapped in the register (`financial_action_receipts` and `tighten_financial_action_receipt_privileges`). The other 11 Generic statements have no matching original source file in the currently reachable branch trees. Their exact applied SQL remains available as ledger-recovered snapshots, but their original authoring files are unlocated.
+
+### Preview project — remaining source status
+
+The scan did not reveal another independent historical migration source set beyond the finance-review branch, current 13-file root set, and the later feature-specific SQL already inventoried. The 78 SQL-bearing Preview ledger statements remain preserved in the recovery archive; the single NULL-payload currency entry remains a candidate-only case. The repository-wide scan is evidence only about currently reachable branches: it cannot rule out deleted/unreachable Git objects, local-only files, or SQL applied directly in the Supabase SQL editor.
+
+**Disposition:** Do not invent missing source files or convert recovered snapshots into a replayable migration chain. Where no original source exists in reachable Git history, keep the ledger snapshot as the authoritative record of applied SQL and mark original-source provenance as unavailable. Keep the two hosted Supabase project histories separate.
