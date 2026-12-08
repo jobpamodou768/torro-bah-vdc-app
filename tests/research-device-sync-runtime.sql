@@ -34,7 +34,9 @@ declare
   v_i integer;
   v_key_id uuid;
   v_key_envelope jsonb;
+  v_recovery_envelope jsonb;
   v_returned_envelope jsonb;
+  v_returned_recovery_envelope jsonb;
   v_key_failed boolean;
 begin
   -- Give one synthetic, approved member the collect_research permission.
@@ -119,9 +121,24 @@ begin
     'hkdfSalt',repeat('C',43),
     'wrappedStudyKey',repeat('D',54)
   );
-  v_key_id:=public.research_register_study_key_version(
-    v_vdc,v_study,1,jsonb_build_array(v_key_envelope)
+  v_recovery_envelope:=jsonb_build_object(
+    'algorithm','AES-KW-256-RECOVERY-CODE-V1',
+    'keyAlgorithm','AES-GCM-256',
+    'vdcId',v_vdc::text,
+    'studyId',v_study::text,
+    'keyVersion',1,
+    'wrappedStudyKey',repeat('E',54)
   );
+  v_key_id:=public.research_register_study_key_version(
+    v_vdc,v_study,1,jsonb_build_array(v_key_envelope),v_recovery_envelope
+  );
+  v_returned_recovery_envelope:=public.research_get_study_key_recovery_envelope(
+    v_vdc,v_study,1
+  );
+  if v_returned_recovery_envelope is distinct from v_recovery_envelope
+     or v_returned_recovery_envelope ? 'recoveryCode' then
+    raise exception 'SYNC_RUNTIME_RECOVERY_ENVELOPE_PERSISTENCE_FAILED';
+  end if;
   v_returned_envelope:=public.research_get_my_study_key_envelope(
     v_vdc,v_study,v_device,1
   );
@@ -131,8 +148,9 @@ begin
 
   -- A second key version automatically retires the previous distribution.
   v_key_envelope:=jsonb_set(v_key_envelope,'{keyVersion}','2'::jsonb);
+  v_recovery_envelope:=jsonb_set(v_recovery_envelope,'{keyVersion}','2'::jsonb);
   perform public.research_register_study_key_version(
-    v_vdc,v_study,2,jsonb_build_array(v_key_envelope)
+    v_vdc,v_study,2,jsonb_build_array(v_key_envelope),v_recovery_envelope
   );
   if not exists (
     select 1 from public.research_study_key_versions
