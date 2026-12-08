@@ -1216,19 +1216,19 @@ begin
    or jsonb_array_length(v_typed_data->'questions')<>3 then
   raise exception 'Typed calculator did not include all six verified synthetic interviews and only three aggregate-safe questions';
  end if;
-  -- Five eligible records meet the disclosure floor. Only reviewed closed-choice
+  -- Six eligible records meet the disclosure floor. Only reviewed closed-choice
   -- and boolean questions are eligible for the aggregate calculator.
   if (v_typed_data->'questions'->0->>'question_code')<>'TEST-MULTI'
-    or (v_typed_data->'questions'->0->>'eligible_n')::integer<>5
-    or (v_typed_data->'questions'->0->>'valid_n')::integer<>5
-    or (v_typed_data->'questions'->0->'results'->0->>'respondent_count')::integer<>5
+    or (v_typed_data->'questions'->0->>'eligible_n')::integer<>6
+    or (v_typed_data->'questions'->0->>'valid_n')::integer<>6
+    or (v_typed_data->'questions'->0->'results'->0->>'respondent_count')::integer<>6
     or (v_typed_data->'questions'->0->'results'->0->>'pct_of_valid_respondents')::numeric<>100
-    or (v_typed_data->'questions'->0->'results'->1->>'respondent_count')::integer<>5
+    or (v_typed_data->'questions'->0->'results'->1->>'respondent_count')::integer<>6
     or (select sum((item->>'pct_of_valid_respondents')::numeric)
         from jsonb_array_elements(v_typed_data->'questions'->0->'results') item)<>200
     or (v_typed_data->'questions'->1->>'question_code')<>'TEST-CHOICE'
-    or (v_typed_data->'questions'->1->'results'->0->>'count')::integer<>5
-    or (v_typed_data->'questions'->2->'results'->>'yes_count')::integer<>5
+    or (v_typed_data->'questions'->1->'results'->0->>'count')::integer<>6
+    or (v_typed_data->'questions'->2->'results'->>'yes_count')::integer<>6
     or (v_typed_data->'questions'->2->'results'->>'no_count')::integer<>0 then
     raise exception 'Calculator aggregate-safe outputs or denominators are incorrect';
   end if;
