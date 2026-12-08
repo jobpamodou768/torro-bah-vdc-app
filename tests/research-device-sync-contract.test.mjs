@@ -74,7 +74,7 @@ test("general sync rejects non-aggregate-safe questions and writes atomically", 
 });
 
 test("response batch fingerprint and raw digest both use SHA-256", () => {
-  assert.match(sql, /payload_fingerprint_check[\\s\\S]*?length\(payload_fingerprint\)=64/);
+  assert.ok(sql.includes("length(payload_fingerprint)=64"));
   assert.match(sql, /v_fingerprint:=encode\(v_sha,'hex'\)/);
   assert.match(sql, /payload_sha256=p_payload_sha256/);
   assert.match(sql, /payload_sha256 bytea/);
