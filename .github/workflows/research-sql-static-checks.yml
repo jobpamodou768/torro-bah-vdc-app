@@ -103,6 +103,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-study-management-rpc-draft.sql
+      - name: Execute server-authoritative study key envelope registry draft
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-study-key-envelope-registry-draft.sql
       - name: Execute automatic aggregate calculator draft
         env:
           PGPASSWORD: postgres
