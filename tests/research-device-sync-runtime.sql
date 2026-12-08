@@ -31,6 +31,7 @@ declare
   v_bad_issue record;
   v_result record;
   v_failed boolean;
+  v_i integer;
 begin
   -- Give one synthetic, approved member the collect_research permission.
   insert into public.permissions(id,permission_code,permission_name)
@@ -114,6 +115,24 @@ begin
     select 1 from public.research_device_sync_challenges
     where id=v_bad_issue.challenge_id and consumed_at is null
   ) then raise exception 'SYNC_RUNTIME_INVALID_SHAPE_CONSUMED_CHALLENGE'; end if;
+
+  -- Five failed proof attempts invalidate the challenge and remain auditable.
+  for v_i in 1..4 loop
+    perform public.research_record_device_sync_failure(
+      v_actor,v_bad_issue.challenge_id,'invalid_signature'
+    );
+  end loop;
+  if not exists (
+    select 1 from public.research_device_sync_challenges
+    where id=v_bad_issue.challenge_id and failed_attempt_count=4 and consumed_at is null
+  ) then raise exception 'SYNC_RUNTIME_FAILURE_COUNTER_EARLY_LOCKOUT'; end if;
+  perform public.research_record_device_sync_failure(
+    v_actor,v_bad_issue.challenge_id,'invalid_signature'
+  );
+  if not exists (
+    select 1 from public.research_device_sync_challenges
+    where id=v_bad_issue.challenge_id and failed_attempt_count=5 and consumed_at is not null
+  ) then raise exception 'SYNC_RUNTIME_FIVE_FAILURE_LOCKOUT_MISSING'; end if;
 
   -- First valid challenge: nonce is returned to the trusted caller, but only
   -- its SHA-256 digest may be stored in the database.
@@ -251,12 +270,32 @@ begin
   values (v_role,'a0000000-0000-4000-8000-000000000010')
   on conflict do nothing;
 
+  -- The per-device challenge issuance cap is 10 within 10 minutes.
+  -- Five challenges already exist; issue five more, then verify the eleventh
+  -- is refused. The last issued challenge is retained for revocation testing.
+  for v_i in 1..5 loop
+    select * into v_issue
+    from public.research_issue_device_sync_challenge(
+      v_actor,v_vdc,v_device,v_interview,3,gen_random_uuid(),
+      extensions.digest(v_payload_one,'sha256')
+    );
+    if v_issue.challenge_id is null then
+      raise exception 'SYNC_RUNTIME_RATE_LIMIT_FIXTURE_CHALLENGE_MISSING';
+    end if;
+  end loop;
+  v_failed:=false;
+  begin
+    perform * from public.research_issue_device_sync_challenge(
+      v_actor,v_vdc,v_device,v_interview,3,v_batch_five,
+      extensions.digest(v_payload_one,'sha256')
+    );
+  exception when others then
+    if sqlerrm='SYNC_CHALLENGE_RATE_LIMITED' then v_failed:=true;
+    else raise; end if;
+  end;
+  if not v_failed then raise exception 'SYNC_RUNTIME_CHALLENGE_RATE_LIMIT_NOT_ENFORCED'; end if;
+
   -- Device revocation after challenge issuance must block the acceptance.
-  select * into v_issue
-  from public.research_issue_device_sync_challenge(
-    v_actor,v_vdc,v_device,v_interview,3,v_batch_five,
-    extensions.digest(v_payload_one,'sha256')
-  );
   update public.research_device_registrations
   set status='revoked',revoked_by=v_actor,revoked_at=now(),
       revocation_reason='Synthetic runtime revocation test'
@@ -290,6 +329,11 @@ begin
     where device_registration_id=v_device
       and event_type='sync_batch_retry'
   ) then raise exception 'SYNC_RUNTIME_RETRY_AUDIT_MISSING'; end if;
+  if (select count(*) from public.research_device_events
+      where device_registration_id=v_device and event_type='operation_denied'
+        and reason_code='invalid_signature')<>5 then
+    raise exception 'SYNC_RUNTIME_FAILED_PROOF_AUDIT_MISSING';
+  end if;
 end;
 $seed$;
 
