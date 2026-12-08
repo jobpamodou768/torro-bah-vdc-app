@@ -582,12 +582,6 @@ begin
 end;
 $study_key_envelope_runtime$;
 
-select set_config('app.research_publish_authorized','on',false);
-update public.research_questionnaire_versions
-set status='published',immutable_at=now(),
-    published_by='10000000-0000-4000-8000-000000000001',published_at=now()
-where id='50000000-0000-4000-8000-000000000005';
-
 -- Exercise study creation, instrument attachment, state transitions and audit events.
 set role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
