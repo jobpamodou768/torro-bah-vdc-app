@@ -10,6 +10,21 @@ export function decodeBase64Url(value) {
   return Uint8Array.from(binary, character => character.charCodeAt(0));
 }
 
+export async function fingerprintP256PublicKey(publicKeyJwk) {
+  if (!publicKeyJwk || typeof publicKeyJwk !== "object"
+    || publicKeyJwk.kty !== "EC" || publicKeyJwk.crv !== "P-256"
+    || typeof publicKeyJwk.x !== "string" || typeof publicKeyJwk.y !== "string"
+    || !BASE64URL.test(publicKeyJwk.x) || !BASE64URL.test(publicKeyJwk.y)
+    || Object.prototype.hasOwnProperty.call(publicKeyJwk, "d")) {
+    throw new TypeError("INVALID_PUBLIC_KEY_JWK");
+  }
+  const canonical = JSON.stringify({
+    crv: "P-256", kty: "EC", x: publicKeyJwk.x, y: publicKeyJwk.y
+  });
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical)));
+  return Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 export async function verifyP256ChallengeProof(publicKeyJwk, challengeValue, signatureBase64Url) {
   if (!publicKeyJwk || typeof publicKeyJwk !== "object"
     || publicKeyJwk.kty !== "EC" || publicKeyJwk.crv !== "P-256"
