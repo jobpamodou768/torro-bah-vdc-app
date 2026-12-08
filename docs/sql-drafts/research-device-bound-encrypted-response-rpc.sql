@@ -154,4 +154,143 @@ revoke all on function public.research_save_sensitive_response_from_device(uuid,
 grant execute on function public.research_save_sensitive_response_from_device(uuid,uuid,text,text,text,text,boolean,uuid)
  to authenticated;
 
+-- Private respondent identity creation and restricted ciphertext reads are also
+-- protected-data paths. They must be bound to the same active device trust state.
+revoke execute on function public.research_create_private_respondent(uuid,uuid,uuid,uuid,text,text,text,text,text,text,text)
+ from public, anon, authenticated;
+
+create or replace function public.research_create_private_respondent_from_device(
+ p_vdc_id uuid,p_study_id uuid,p_questionnaire_version_id uuid,
+ p_client_identity_id uuid,p_respondent_type text,
+ p_identity_ciphertext_base64 text,p_key_version text,
+ p_consent_method text,p_consent_purpose text,p_consent_scope text,
+ p_consent_text_snapshot text,p_device_registration_id uuid
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_device_id uuid;
+ v_respondent_key uuid;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select d.id into v_device_id
+ from public.research_device_registrations d
+ join public.user_accounts ua on ua.id=d.user_id
+ join public.members m on m.id=ua.member_id
+ where d.id=p_device_registration_id and d.vdc_id=p_vdc_id
+  and d.user_id=v_actor and d.status='active'
+  and ua.account_status='active' and m.user_id=ua.id
+  and m.vdc_id=d.vdc_id and m.status='approved'
+ for share of d;
+ if not found then
+  raise exception using errcode='42501',message='ACTIVE_APPROVED_RESEARCH_DEVICE_REQUIRED';
+ end if;
+ v_respondent_key := public.research_create_private_respondent(
+  p_vdc_id,p_study_id,p_questionnaire_version_id,p_client_identity_id,
+  p_respondent_type,p_identity_ciphertext_base64,p_key_version,
+  p_consent_method,p_consent_purpose,p_consent_scope,p_consent_text_snapshot
+ );
+ return v_respondent_key;
+end;
+$function$;
+
+revoke all on function public.research_create_private_respondent_from_device(uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,uuid)
+ from public, anon, authenticated;
+grant execute on function public.research_create_private_respondent_from_device(uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,uuid)
+ to authenticated;
+
+revoke execute on function public.research_read_private_respondent(uuid,uuid,text)
+ from public, anon, authenticated;
+
+create or replace function public.research_read_private_respondent_from_device(
+ p_vdc_id uuid,p_respondent_key uuid,p_access_purpose text,p_device_registration_id uuid
+)
+returns table(ciphertext_base64 text,encryption_algorithm text,key_version text,
+ respondent_type text,consent_purpose text,consent_scope text)
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_respondent_vdc uuid;
+ v_device_id uuid;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select rp.vdc_id into v_respondent_vdc
+ from public.research_respondents_private rp
+ where rp.respondent_key=p_respondent_key and rp.vdc_id=p_vdc_id;
+ if not found then raise exception using errcode='P0002',message='RESPONDENT_NOT_FOUND'; end if;
+ select d.id into v_device_id
+ from public.research_device_registrations d
+ join public.user_accounts ua on ua.id=d.user_id
+ join public.members m on m.id=ua.member_id
+ where d.id=p_device_registration_id and d.vdc_id=v_respondent_vdc
+  and d.user_id=v_actor and d.status='active'
+  and ua.account_status='active' and m.user_id=ua.id
+  and m.vdc_id=d.vdc_id and m.status='approved'
+ for share of d;
+ if not found then
+  raise exception using errcode='42501',message='ACTIVE_APPROVED_RESEARCH_DEVICE_REQUIRED';
+ end if;
+ return query select * from public.research_read_private_respondent(
+  p_vdc_id,p_respondent_key,p_access_purpose
+ );
+end;
+$function$;
+
+revoke all on function public.research_read_private_respondent_from_device(uuid,uuid,text,uuid)
+ from public, anon, authenticated;
+grant execute on function public.research_read_private_respondent_from_device(uuid,uuid,text,uuid)
+ to authenticated;
+
+revoke execute on function public.research_read_sensitive_response(uuid,text)
+ from public, anon, authenticated;
+
+create or replace function public.research_read_sensitive_response_from_device(
+ p_sensitive_response_id uuid,p_access_purpose text,p_device_registration_id uuid
+)
+returns table(ciphertext_base64 text,encryption_algorithm text,key_version text,
+ consent_purpose text,consent_scope text)
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := (select auth.uid());
+ v_response_vdc uuid;
+ v_device_id uuid;
+begin
+ if v_actor is null then raise exception using errcode='28000',message='AUTH_REQUIRED'; end if;
+ select sr.vdc_id into v_response_vdc
+ from public.research_sensitive_responses sr
+ where sr.id=p_sensitive_response_id;
+ if not found then raise exception using errcode='P0002',message='SENSITIVE_RESPONSE_NOT_FOUND'; end if;
+ select d.id into v_device_id
+ from public.research_device_registrations d
+ join public.user_accounts ua on ua.id=d.user_id
+ join public.members m on m.id=ua.member_id
+ where d.id=p_device_registration_id and d.vdc_id=v_response_vdc
+  and d.user_id=v_actor and d.status='active'
+  and ua.account_status='active' and m.user_id=ua.id
+  and m.vdc_id=d.vdc_id and m.status='approved'
+ for share of d;
+ if not found then
+  raise exception using errcode='42501',message='ACTIVE_APPROVED_RESEARCH_DEVICE_REQUIRED';
+ end if;
+ return query select * from public.research_read_sensitive_response(
+  p_sensitive_response_id,p_access_purpose
+ );
+end;
+$function$;
+
+revoke all on function public.research_read_sensitive_response_from_device(uuid,text,uuid)
+ from public, anon, authenticated;
+grant execute on function public.research_read_sensitive_response_from_device(uuid,text,uuid)
+ to authenticated;
+
 commit;
