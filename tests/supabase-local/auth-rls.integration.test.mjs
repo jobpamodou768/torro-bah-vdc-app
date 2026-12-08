@@ -471,14 +471,29 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
     challengeId: enrolment.challenge_id,
     deviceRegistrationId: enrolment.device_registration_id
   };
+  const userBSessionId = jwtSessionId(userB.token);
+  const userBSessionExists = querySql(`
+    select exists(select 1 from auth.sessions
+      where id='${userBSessionId}'::uuid and user_id='${userB.id}'::uuid)::text
+  `);
+  assert.equal(userBSessionExists, "true", "local Auth must retain the JWT's active session row");
+  const userBSessionGuard = querySql(`
+    select set_config('request.jwt.claim.role','service_role',true);
+    select public.research_device_auth_session_active(
+      '${userBSessionId}'::uuid,'${userB.id}'::uuid
+    )::text
+  `).split(/\\r?\\n/).at(-1);
+  assert.equal(userBSessionGuard, "true", "service-only guard must recognise the active session");
+
   const ownerMismatch = await invokeDeviceProof(userB, {
     ...payload,
     signature: await signDeviceProofChallenge({
       privateKey: proofPair.privateKey, challengeValue: enrolment.challenge_value
     })
   });
-  assert.equal(ownerMismatch.status, 403, "another authenticated user must not prove ownership of this challenge");
-  assert.equal((await ownerMismatch.json()).error, "DEVICE_ENROLMENT_OWNER_MISMATCH");
+  const ownerMismatchBody = await ownerMismatch.json();
+  assert.equal(ownerMismatch.status, 403, `another authenticated user must not prove ownership of this challenge: ${JSON.stringify(ownerMismatchBody)}`);
+  assert.equal(ownerMismatchBody.error, "DEVICE_ENROLMENT_OWNER_MISMATCH");
 
   const wrongProofPair = await createDeviceProofKeyPair();
   const invalidProof = await invokeDeviceProof(userA, {
