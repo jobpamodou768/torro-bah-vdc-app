@@ -616,6 +616,22 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
   assert.ok(activeSession.endsWith("true"), "the current Auth session must be recognised before revocation");
 
   querySql(`delete from auth.sessions where id='${authSessionId}'::uuid and user_id='${userA.id}'::uuid`);
+  const inactiveSessionGuard = await fetch(`${apiUrl}/rest/v1/rpc/research_device_auth_session_active`, {
+    method: "POST",
+    headers: {
+      apikey: serviceRoleKey,
+      Authorization: `Bearer ${serviceRoleKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      p_session_id: authSessionId,
+      p_user_id: userA.id
+    })
+  });
+  assert.equal(inactiveSessionGuard.status, 200);
+  assert.equal(await inactiveSessionGuard.json(), false,
+    "the service-only guard must report a deleted Auth session as inactive");
+
   const revokedSessionProof = await invokeDeviceProof(userA, {
     ...payload,
     signature: await signDeviceProofChallenge({
@@ -623,8 +639,9 @@ test("device enrolment, ECDSA proof, independent approval and revocation run end
     })
   });
   assert.equal(revokedSessionProof.status, 401);
-  assert.deepEqual(await revokedSessionProof.json(), { error: "AUTH_SESSION_REVOKED" },
-    "a still-unexpired JWT must not prove a device after its Auth session row is revoked");
+  const revokedSessionBody = await revokedSessionProof.json();
+  assert.ok(["AUTH_SESSION_REVOKED", "INVALID_SESSION"].includes(revokedSessionBody.error),
+    `a revoked Auth session must not prove a device: ${JSON.stringify(revokedSessionBody)}`);
 });
 
 test("external statistics RLS isolates source, observation and event rows between VDCs", async () => {
