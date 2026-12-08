@@ -1867,6 +1867,8 @@ declare
  v_vdc uuid := gen_random_uuid();
  v_owner uuid := gen_random_uuid();
  v_approver uuid := gen_random_uuid();
+ v_owner_session uuid;
+ v_owner_enrol_session uuid;
  v_device uuid;
  v_challenge uuid;
  v_challenge_value text;
@@ -1883,6 +1885,12 @@ begin
        (v_approver,'Synthetic independent approver','approved',v_approver,v_vdc);
  insert into public.user_accounts(id,member_id,account_status)
  values(v_owner,v_owner,'active'),(v_approver,v_approver,'active');
+ v_owner_session:=md5('research-test-session:'||v_owner::text)::uuid;
+ v_owner_enrol_session:=md5('research-test-enrol-session:'||v_owner::text)::uuid;
+ insert into auth.sessions(id,user_id) values(v_owner_session,v_owner),(v_owner_enrol_session,v_owner);
+ perform public.test_research_bind_active_device(v_owner,v_vdc);
+ perform public.test_research_bind_active_device(v_approver,v_vdc);
+ perform set_config('app.test_session_id',v_owner_enrol_session::text,true);
  perform set_config('request.jwt.claim.sub',v_owner::text,true);
  perform set_config('request.jwt.claim.role','authenticated',true);
  perform set_config('app.test_allowed_vdc',v_vdc::text,true);
@@ -1896,6 +1904,9 @@ begin
  );
  if length(v_challenge_value)<>64 or v_expiry<=now() or v_expiry>now()+interval '6 minutes' then
   raise exception 'Device challenge is malformed or has an invalid expiry';
+ end if;
+ if (select session_id from public.research_device_enrolment_challenges where id=v_challenge) is distinct from v_owner_enrol_session then
+  raise exception 'Device challenge was not bound to the requesting Auth session';
  end if;
  select status into v_status from public.research_device_registrations where id=v_device;
  if v_status<>'pending_proof' then raise exception 'Device did not remain pending proof'; end if;
@@ -1919,10 +1930,14 @@ begin
  perform public.research_complete_device_proof(v_challenge,v_device);
  select status into v_status from public.research_device_registrations where id=v_device;
  if v_status<>'pending_approval' then raise exception 'Verified device did not enter pending approval'; end if;
+ if not exists (select 1 from public.research_device_session_bindings b where b.vdc_id=v_vdc and b.user_id=v_owner and b.device_registration_id=v_device and b.session_id=v_owner_enrol_session) then
+  raise exception 'Verified device proof did not create the exact session/device binding';
+ end if;
 
  perform set_config('request.jwt.claim.role','authenticated',true);
  perform set_config('app.test_allowed_permissions','manage_research_devices',true);
  perform set_config('request.jwt.claim.sub',v_approver::text,true);
+ perform set_config('app.test_session_id','',true);
  update public.user_accounts set account_status='suspended' where id=v_owner;
  begin
   perform public.research_approve_device_enrolment(v_device,'Synthetic inactive-member approval');
@@ -1933,6 +1948,7 @@ begin
  update public.user_accounts set account_status='active' where id=v_owner;
 
  perform set_config('request.jwt.claim.sub',v_owner::text,true);
+ perform set_config('app.test_session_id',v_owner_session::text,true);
  begin
   perform public.research_approve_device_enrolment(v_device,'Synthetic self approval');
   raise exception 'Device owner approved their own enrolment';
@@ -1941,6 +1957,7 @@ begin
  end;
 
  perform set_config('request.jwt.claim.sub',v_approver::text,true);
+ perform set_config('app.test_session_id','',true);
  perform public.research_approve_device_enrolment(v_device,'Synthetic independent approval');
  select status into v_status from public.research_device_registrations where id=v_device;
  if v_status<>'active' then raise exception 'Independent approval did not activate device'; end if;
@@ -1963,6 +1980,7 @@ begin
  if v_status<>'revoked' then raise exception 'Device revocation was not terminal'; end if;
 
  perform set_config('request.jwt.claim.sub',v_owner::text,true);
+ perform set_config('app.test_session_id',v_owner_enrol_session::text,true);
  perform set_config('app.test_allowed_permissions','collect_research',true);
  select device_registration_id,challenge_id into v_device,v_challenge
  from public.research_request_device_enrolment(
@@ -1986,6 +2004,7 @@ begin
  end;
  perform set_config('request.jwt.claim.role','authenticated',true);
  perform set_config('request.jwt.claim.sub',v_approver::text,true);
+ perform set_config('app.test_session_id','',true);
  perform set_config('app.test_allowed_permissions','manage_research_devices',true);
  perform public.research_revoke_device_registration(v_device,'Synthetic pending-device cancellation');
  select status into v_status from public.research_device_registrations where id=v_device;
