@@ -104,6 +104,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-community-intelligence-rpc-draft.sql
+      - name: Enforce device-bound encrypted response RPC
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_test -v ON_ERROR_STOP=1 -f docs/sql-drafts/research-device-bound-encrypted-response-rpc.sql
       - name: Execute study management RPC draft
         env:
           PGPASSWORD: postgres
