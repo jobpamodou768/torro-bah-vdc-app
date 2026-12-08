@@ -1,0 +1,410 @@
+-- DESIGN DRAFT ONLY — DO NOT EXECUTE OR DEPLOY.
+-- Device-bound offline sync acceptance contract for the Research module.
+-- Preconditions: load the reviewed research schema/RPC drafts into a disposable
+-- Supabase-compatible database only. No live project has the research schema.
+--
+-- Trust boundary:
+-- 1) The Edge Function validates the Supabase JWT with Auth getUser().
+-- 2) It derives actor_user_id from that verified JWT (never from request JSON).
+-- 3) It validates RFC 8785 JCS canonical UTF-8 payload bytes and P-256 signature.
+-- 4) It calls these service_role-only RPCs using its server-held service key.
+-- 5) These RPCs re-check membership, permission, device, assignment and revision.
+--
+-- pgcrypto must be installed in schema extensions (Supabase default).
+-- This patch is intentionally separate from supabase/migrations.
+
+begin;
+
+create table public.research_device_sync_challenges (
+ id uuid primary key default gen_random_uuid(),
+ vdc_id uuid not null references public.vdcs(id) on delete restrict,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ device_registration_id uuid not null,
+ device_proof_fingerprint text not null check (device_proof_fingerprint ~ '^[a-f0-9]{64}$'),
+ interview_id uuid not null,
+ assignment_id uuid not null,
+ questionnaire_version_id uuid not null,
+ expected_revision integer not null check (expected_revision > 0),
+ client_batch_id uuid not null,
+ payload_sha256 bytea not null check (octet_length(payload_sha256)=32),
+ nonce_sha256 bytea not null check (octet_length(nonce_sha256)=32),
+ expires_at timestamptz not null,
+ consumed_at timestamptz,
+ created_at timestamptz not null default now(),
+ foreign key (device_registration_id,vdc_id)
+  references public.research_device_registrations(id,vdc_id) on delete restrict,
+ foreign key (interview_id,vdc_id)
+  references public.research_interviews(id,vdc_id) on delete restrict,
+ foreign key (assignment_id,vdc_id)
+  references public.research_assignments(id,vdc_id) on delete restrict,
+ foreign key (questionnaire_version_id,vdc_id)
+  references public.research_questionnaire_versions(id,vdc_id) on delete restrict,
+ check (expires_at > created_at)
+);
+
+create index research_device_sync_challenges_pending_idx
+ on public.research_device_sync_challenges(expires_at)
+ where consumed_at is null;
+create index research_device_sync_challenges_interview_idx
+ on public.research_device_sync_challenges(interview_id,created_at desc);
+
+alter table public.research_device_sync_challenges enable row level security;
+revoke all on public.research_device_sync_challenges from public,anon,authenticated;
+grant all on public.research_device_sync_challenges to service_role;
+
+-- The legacy ledger's MD5 fingerprint cannot be silently reused as SHA-256.
+-- This schema draft is not deployed in either connected project; on a clean,
+-- disposable install this changes the empty ledger's contract to SHA-256.
+alter table public.research_response_batches
+ drop constraint if exists research_response_batches_payload_fingerprint_check;
+alter table public.research_response_batches
+ add constraint research_response_batches_payload_fingerprint_check
+ check (length(payload_fingerprint)=64 and payload_fingerprint !~ '[^a-f0-9]');
+
+alter table public.research_response_batches
+ add column if not exists device_registration_id uuid;
+alter table public.research_response_batches
+ add column if not exists protocol_version text;
+alter table public.research_response_batches
+ add column if not exists payload_sha256 bytea;
+alter table public.research_response_batches
+ add constraint research_response_batches_payload_sha256_check
+ check (payload_sha256 is null or octet_length(payload_sha256)=32);
+
+create or replace function public.research_sync_actor_is_authorised(
+ p_actor_user_id uuid, p_vdc_id uuid
+)
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $function$
+ select exists (
+  select 1
+  from public.user_accounts ua
+  join public.members m on m.id=ua.member_id
+  join public.member_role_assignments mra
+   on mra.member_id=m.id and mra.vdc_id=m.vdc_id
+  join public.roles r on r.id=mra.role_id and r.is_active
+  join public.role_permissions rp on rp.role_id=r.id
+  join public.permissions p on p.id=rp.permission_id
+  where ua.id=p_actor_user_id
+   and ua.account_status='active'
+   and m.user_id=ua.id
+   and m.vdc_id=p_vdc_id
+   and m.status='approved'
+   and mra.is_active
+   and (mra.start_date is null or mra.start_date<=current_date)
+   and (mra.end_date is null or mra.end_date>=current_date)
+   and p.permission_code='collect_research'
+ )
+$function$;
+
+revoke all on function public.research_sync_actor_is_authorised(uuid,uuid)
+ from public,anon,authenticated;
+
+-- Edge calls this after authenticating the JWT and validating request structure.
+-- It creates a fresh 32-byte nonce; only its SHA-256 hash is persisted.
+create or replace function public.research_issue_device_sync_challenge(
+ p_actor_user_id uuid,
+ p_vdc_id uuid,
+ p_device_registration_id uuid,
+ p_interview_id uuid,
+ p_expected_revision integer,
+ p_client_batch_id uuid,
+ p_payload_sha256 bytea
+)
+returns table(challenge_id uuid, nonce bytea, expires_at timestamptz,
+ device_proof_fingerprint text, assignment_id uuid, questionnaire_version_id uuid)
+language plpgsql security definer
+set search_path = ''
+as $function$
+declare
+ v_device public.research_device_registrations%rowtype;
+ v_interview public.research_interviews%rowtype;
+ v_nonce bytea;
+ v_challenge_id uuid;
+ v_expires timestamptz := now()+interval '5 minutes';
+begin
+ if coalesce(auth.role(),'')<>'service_role' then
+  raise exception using errcode='42501',message='DEVICE_SYNC_SERVICE_ONLY';
+ end if;
+ if p_actor_user_id is null or p_vdc_id is null or p_device_registration_id is null
+  or p_interview_id is null or p_expected_revision is null or p_expected_revision<1
+  or p_client_batch_id is null or p_payload_sha256 is null
+  or octet_length(p_payload_sha256)<>32 then
+  raise exception using errcode='22023',message='INVALID_SYNC_CHALLENGE_REQUEST';
+ end if;
+ if not public.research_sync_actor_is_authorised(p_actor_user_id,p_vdc_id) then
+  raise exception using errcode='42501',message='ACTIVE_RESEARCH_PERMISSION_REQUIRED';
+ end if;
+
+ select d.* into v_device
+ from public.research_device_registrations d
+ where d.id=p_device_registration_id and d.vdc_id=p_vdc_id
+  and d.user_id=p_actor_user_id
+ for update;
+ if not found or v_device.status<>'active' then
+  raise exception using errcode='42501',message='ACTIVE_APPROVED_DEVICE_REQUIRED';
+ end if;
+
+ select i.* into v_interview
+ from public.research_interviews i
+ where i.id=p_interview_id and i.vdc_id=p_vdc_id
+ for update;
+ if not found or v_interview.enumerator_user_id<>p_actor_user_id
+  or v_interview.assignment_id is null
+  or v_interview.status not in ('draft','returned')
+  or v_interview.revision_number<>p_expected_revision then
+  raise exception using errcode='42501',message='ASSIGNED_EDITABLE_INTERVIEW_REQUIRED';
+ end if;
+
+ if not exists (
+  select 1
+  from public.research_assignments a
+  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+  where a.id=v_interview.assignment_id and a.vdc_id=p_vdc_id
+   and a.study_id=v_interview.study_id and a.assigned_to=p_actor_user_id
+   and a.status='active' and st.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+ ) then
+  raise exception using errcode='42501',message='ACTIVE_ASSIGNMENT_REQUIRED';
+ end if;
+
+ v_nonce := extensions.gen_random_bytes(32);
+ insert into public.research_device_sync_challenges(
+  vdc_id,actor_user_id,device_registration_id,device_proof_fingerprint,
+  interview_id,assignment_id,questionnaire_version_id,expected_revision,
+  client_batch_id,payload_sha256,nonce_sha256,expires_at
+ ) values (
+  p_vdc_id,p_actor_user_id,v_device.id,v_device.proof_signing_fingerprint,
+  v_interview.id,v_interview.assignment_id,v_interview.questionnaire_version_id,
+  p_expected_revision,p_client_batch_id,p_payload_sha256,
+  extensions.digest(v_nonce,'sha256'),v_expires
+ ) returning id into v_challenge_id;
+
+ return query select v_challenge_id,v_nonce,v_expires,
+  v_device.proof_signing_fingerprint,v_interview.assignment_id,
+  v_interview.questionnaire_version_id;
+end;
+$function$;
+
+-- Edge must verify ECDSA-P256/SHA-256 over the domain-separated canonical
+-- challenge message before invoking this function. Only the trusted Edge
+-- Function has service_role credentials. The RPC independently verifies the
+-- nonce and exact payload digest, then commits all database effects atomically.
+create or replace function public.research_accept_device_sync_batch(
+ p_actor_user_id uuid,
+ p_challenge_id uuid,
+ p_nonce bytea,
+ p_canonical_payload bytea
+)
+returns table(saved_count integer,new_revision integer)
+language plpgsql security definer
+set search_path = ''
+as $function$
+declare
+ v_challenge public.research_device_sync_challenges%rowtype;
+ v_device public.research_device_registrations%rowtype;
+ v_interview public.research_interviews%rowtype;
+ v_payload jsonb;
+ v_item jsonb;
+ v_question_id uuid;
+ v_answer_status text;
+ v_answer_value jsonb;
+ v_saved integer:=0;
+ v_rows integer:=0;
+ v_sha bytea;
+ v_fingerprint text;
+begin
+ if coalesce(auth.role(),'')<>'service_role' then
+  raise exception using errcode='42501',message='DEVICE_SYNC_SERVICE_ONLY';
+ end if;
+ if p_actor_user_id is null or p_challenge_id is null
+  or p_nonce is null or octet_length(p_nonce)<>32
+  or p_canonical_payload is null or octet_length(p_canonical_payload)=0
+  or octet_length(p_canonical_payload)>2097152 then
+  raise exception using errcode='22023',message='INVALID_DEVICE_SYNC_PAYLOAD';
+ end if;
+
+ select c.* into v_challenge
+ from public.research_device_sync_challenges c
+ where c.id=p_challenge_id
+ for update;
+ if not found then raise exception using errcode='P0002',message='SYNC_CHALLENGE_NOT_FOUND'; end if;
+ if v_challenge.actor_user_id<>p_actor_user_id
+  or v_challenge.consumed_at is not null then
+  raise exception using errcode='42501',message='SYNC_CHALLENGE_INVALID_OR_CONSUMED';
+ end if;
+ if v_challenge.expires_at<=now() then
+  -- Raising rolls back; expiry is enforced by the predicate and a cleanup job
+  -- may later mark expired rows. Never update then raise expecting persistence.
+  raise exception using errcode='55000',message='SYNC_CHALLENGE_EXPIRED';
+ end if;
+ if extensions.digest(p_nonce,'sha256')<>v_challenge.nonce_sha256 then
+  raise exception using errcode='42501',message='SYNC_NONCE_MISMATCH';
+ end if;
+
+ v_sha:=extensions.digest(p_canonical_payload,'sha256');
+ if v_sha<>v_challenge.payload_sha256 then
+  raise exception using errcode='22000',message='SYNC_PAYLOAD_DIGEST_MISMATCH';
+ end if;
+ v_fingerprint:=encode(v_sha,'hex');
+ begin
+  v_payload:=convert_from(p_canonical_payload,'UTF8')::jsonb;
+ exception when others then
+  raise exception using errcode='22023',message='SYNC_PAYLOAD_INVALID_JSON';
+ end;
+ if jsonb_typeof(v_payload) is distinct from 'array'
+  or jsonb_array_length(v_payload)=0 then
+  raise exception using errcode='22023',message='SYNC_RESPONSES_MUST_BE_NONEMPTY_ARRAY';
+ end if;
+
+ select d.* into v_device
+ from public.research_device_registrations d
+ where d.id=v_challenge.device_registration_id
+  and d.vdc_id=v_challenge.vdc_id
+ for update;
+ if not found or v_device.user_id<>p_actor_user_id
+  or v_device.status<>'active'
+  or v_device.proof_signing_fingerprint<>v_challenge.device_proof_fingerprint then
+  raise exception using errcode='42501',message='ACTIVE_APPROVED_DEVICE_REQUIRED';
+ end if;
+
+ if not public.research_sync_actor_is_authorised(p_actor_user_id,v_challenge.vdc_id) then
+  raise exception using errcode='42501',message='ACTIVE_RESEARCH_PERMISSION_REQUIRED';
+ end if;
+
+ select i.* into v_interview
+ from public.research_interviews i
+ where i.id=v_challenge.interview_id and i.vdc_id=v_challenge.vdc_id
+ for update;
+ if not found or v_interview.enumerator_user_id<>p_actor_user_id
+  or v_interview.assignment_id<>v_challenge.assignment_id
+  or v_interview.questionnaire_version_id<>v_challenge.questionnaire_version_id
+  or v_interview.status not in ('draft','returned') then
+  raise exception using errcode='42501',message='INTERVIEW_BINDING_CHANGED';
+ end if;
+ if v_interview.revision_number<>v_challenge.expected_revision then
+  raise exception using errcode='40001',message='REVISION_CONFLICT';
+ end if;
+ if not exists (
+  select 1 from public.research_assignments a
+  join public.research_studies st on st.id=a.study_id and st.vdc_id=a.vdc_id
+  where a.id=v_challenge.assignment_id and a.vdc_id=v_challenge.vdc_id
+   and a.study_id=v_interview.study_id and a.assigned_to=p_actor_user_id
+   and a.status='active' and st.status='active'
+   and (a.starts_at is null or a.starts_at<=now())
+   and (a.ends_at is null or a.ends_at>=now())
+ ) then
+  raise exception using errcode='42501',message='ACTIVE_ASSIGNMENT_REQUIRED';
+ end if;
+
+ if exists (
+  select 1 from jsonb_array_elements(v_payload) e(value)
+  group by e.value->>'question_id' having count(*)>1
+ ) then raise exception using errcode='22023',message='DUPLICATE_QUESTION_IN_BATCH'; end if;
+
+ for v_item in select value from jsonb_array_elements(v_payload)
+ loop
+  if jsonb_typeof(v_item) is distinct from 'object' then
+   raise exception using errcode='22023',message='EACH_RESPONSE_MUST_BE_OBJECT';
+  end if;
+  begin
+   v_question_id:=(v_item->>'question_id')::uuid;
+  exception when others then
+   raise exception using errcode='22023',message='INVALID_QUESTION_ID';
+  end;
+  v_answer_status:=coalesce(v_item->>'answer_status','answered');
+  v_answer_value:=v_item->'answer_value';
+  if v_answer_status not in ('answered','not_applicable','dont_know','prefer_not_to_answer','skipped') then
+   raise exception using errcode='22023',message='INVALID_ANSWER_STATUS';
+  end if;
+  if not exists (
+   select 1 from public.research_questions q
+   where q.id=v_question_id and q.vdc_id=v_interview.vdc_id
+    and q.questionnaire_version_id=v_interview.questionnaire_version_id
+    and q.storage_classification='aggregate_safe'
+  ) then
+   raise exception using errcode='42501',message='QUESTION_NOT_AVAILABLE_FOR_GENERAL_RESPONSE';
+  end if;
+  if not public.research_question_is_visible(v_interview.id,v_question_id) then
+   raise exception using errcode='22023',message='QUESTION_NOT_VISIBLE_IN_ACTIVE_ROUTE';
+  end if;
+  if v_answer_status='answered' then
+   perform public.research_validate_response_value(v_interview.id,v_question_id,v_answer_value);
+  else
+   v_answer_value:=null;
+  end if;
+
+  insert into public.research_responses(
+   vdc_id,interview_id,questionnaire_version_id,question_id,
+   answer_value,answer_status,answered_by,answered_at
+  ) values (
+   v_interview.vdc_id,v_interview.id,v_interview.questionnaire_version_id,
+   v_question_id,v_answer_value,v_answer_status,p_actor_user_id,now()
+  )
+  on conflict (interview_id,question_id) do update
+   set answer_value=excluded.answer_value,
+    answer_status=excluded.answer_status,
+    answered_by=excluded.answered_by,answered_at=excluded.answered_at
+   where public.research_responses.vdc_id=excluded.vdc_id;
+  get diagnostics v_rows=row_count;
+  if v_rows<>1 then raise exception using errcode='23505',message='RESPONSE_ROW_CONFLICT'; end if;
+  v_saved:=v_saved+1;
+ end loop;
+
+ update public.research_interviews
+ set revision_number=revision_number+1,updated_at=now()
+ where id=v_interview.id and vdc_id=v_interview.vdc_id;
+
+ insert into public.research_response_batches(
+  vdc_id,interview_id,client_batch_id,payload_fingerprint,expected_revision,
+  saved_count,new_revision,created_by,device_registration_id,protocol_version,payload_sha256
+ ) values (
+  v_interview.vdc_id,v_interview.id,v_challenge.client_batch_id,v_fingerprint,
+  v_challenge.expected_revision,v_saved,v_interview.revision_number+1,
+  p_actor_user_id,v_device.id,'research-device-sync-v1',v_sha
+ );
+
+ update public.research_device_sync_challenges
+ set consumed_at=now()
+ where id=v_challenge.id and consumed_at is null;
+ if not found then raise exception using errcode='40001',message='SYNC_CHALLENGE_RACE'; end if;
+
+ return query select v_saved,v_interview.revision_number+1;
+end;
+$function$;
+
+revoke all on function public.research_issue_device_sync_challenge(uuid,uuid,uuid,uuid,integer,uuid,bytea)
+ from public,anon,authenticated;
+grant execute on function public.research_issue_device_sync_challenge(uuid,uuid,uuid,uuid,integer,uuid,bytea)
+ to service_role;
+revoke all on function public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea)
+ from public,anon,authenticated;
+grant execute on function public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea)
+ to service_role;
+
+-- Close the old unbound authenticated write routes. No fieldwork release is
+-- possible until the complete signed Edge route and negative grant tests pass.
+revoke execute on function public.research_save_response_batch(uuid,integer,uuid,jsonb)
+ from public,anon,authenticated;
+revoke execute on function public.research_save_encrypted_response(uuid,integer,uuid,uuid,text,text,boolean,text,text)
+ from public,anon,authenticated;
+
+commit;
+
+-- RELEASE GATES:
+-- A) Add the Edge Function which verifies JWT via Auth getUser(), computes the
+--    JCS bytes/digest itself, verifies P-256 ECDSA over the bound challenge, and
+--    calls only these service_role RPCs. The SQL layer does not verify ECDSA.
+-- B) Add/verify the direct INSERT/UPDATE grants, RLS and every alternate write
+--    RPC so the two legacy routes cannot be bypassed.
+-- C) Test on disposable Supabase/PostgreSQL: challenge expiry, nonce replay,
+--    payload mutation, signature failure, concurrent accept, device revocation,
+--    permission removal, assignment expiry/revocation, stale revision, exact
+--    idempotent retry, cross-VDC IDs, malformed/oversize payload and sensitive
+--    question rejection.
+-- D) Implement and test wrapped study-key envelopes, revocation, recovery and
+--    rotation before enabling protected/sensitive field collection.
+-- E) Never run this file on either connected Preview project or production.
