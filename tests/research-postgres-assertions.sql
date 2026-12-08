@@ -436,6 +436,14 @@ insert into public.research_questions(
   'short_text',false,true,'Optional sensitive-data access test'
 );
 
+do $publish_runtime_questionnaire$
+begin
+ perform set_config('app.test_allowed_vdc','20000000-0000-4000-8000-000000000002',true);
+ perform set_config('app.test_allowed_permissions','manage_research',true);
+ perform public.research_publish_questionnaire_version('50000000-0000-4000-8000-000000000005');
+end;
+$publish_runtime_questionnaire$;
+
 insert into public.research_study_instruments(
   vdc_id,study_id,questionnaire_id,questionnaire_version_id
 ) values (
