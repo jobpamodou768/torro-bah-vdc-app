@@ -101,6 +101,7 @@ test("research prototype is visible only inside the authenticated shell and fiel
   await expect(page.locator("#research")).toBeVisible();
   await expect(page.getByText("Development preview — data collection is not enabled")).toBeVisible();
   await expect(page.locator("#researchCatalogue .research-catalogue-card")).toHaveCount(20);
+  await page.locator("[data-research-page='studies']").click();
   await expect(page.locator("#researchStudyPreviewForm")).toBeVisible();
   await expect(page.locator("#researchStudyPreviewForm button[type='submit']")).toContainText("Check draft fields");
   await expect(page.locator("[data-research-panel='review'] .research-lock")).toContainText("Live approvals are locked");
