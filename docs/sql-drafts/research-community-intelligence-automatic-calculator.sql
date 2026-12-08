@@ -86,7 +86,7 @@ begin
   from public.research_questions q
   where q.vdc_id=p_vdc_id
    and q.questionnaire_version_id=p_questionnaire_version_id
-   and not q.is_sensitive
+   and q.storage_classification='aggregate_safe'
    and q.response_type<>'none'
   order by q.display_order,q.question_code
  loop
