@@ -56,6 +56,8 @@ jobs:
         run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4 esbuild@0.24.2
       - name: Run all research contract and SQL static tests
         run: node --test tests/research-*.test.mjs
+      - name: Syntax-check the Research Edge gateway integration test
+        run: node --check tests/supabase-local/research-edge-sync.e2e.test.mjs
       - name: Syntax-check the Research device sync Edge Function
         run: ./node_modules/.bin/esbuild supabase/functions/research-device-sync/index.ts --bundle --format=esm --platform=neutral --external:npm:* --outfile=/tmp/research-device-sync-check.mjs
 
