@@ -345,7 +345,6 @@ export function validateResearchAnswer(question,answer,state) {
         &&(validation.max_length===undefined||value.length<=validation.max_length);
       break;
     }
-      break;
     case "integer":
       valid=Number.isInteger(value)
         &&(validation.min===undefined||value>=validation.min)
