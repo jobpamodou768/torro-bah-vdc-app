@@ -457,6 +457,7 @@ revoke execute on function public.research_save_sensitive_response(uuid,uuid,tex
  from public,anon,authenticated;
 
 commit;
+notify pgrst, 'reload schema';
 
 -- RELEASE GATES:
 -- A) The companion Edge Function draft verifies JWT via Auth getUser(),
