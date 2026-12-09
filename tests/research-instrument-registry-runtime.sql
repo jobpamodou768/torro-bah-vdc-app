@@ -60,6 +60,17 @@ begin
  end;
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_decide_instrument(v_vdc,v_instrument,'approve','Reviewed against approved study protocol.');
+ select count(*) into v_count from public.research_instruments
+ where id=v_instrument and status='approved' and approved_by=v_chair and approved_at is not null;
+ if v_count<>1 then raise exception 'Independent instrument approval was not retained'; end if;
+ select count(*) into v_count from public.research_instrument_events
+ where instrument_id=v_instrument and event_type in ('instrument_created','instrument_submitted','instrument_approved');
+ if v_count<>3 then raise exception 'Instrument lifecycle events are incomplete'; end if;
+ begin
+  update public.research_instrument_events set event_data='{"tampered":true}'::jsonb where instrument_id=v_instrument;
+  raise exception 'Instrument audit events were mutable';
+ exception when sqlstate '55000' or insufficient_privilege then null;
+ end;
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_instrument:=public.research_create_instrument(v_vdc,v_study,'TB-WATER-02','1.0',
   'Synthetic water access follow-up','Second synthetic instrument used to verify written rejection controls.',v_schema);
@@ -74,17 +85,6 @@ begin
  select count(*) into v_count from public.research_instruments
  where id=v_instrument and status='rejected' and approval_note='Question wording needs further privacy review.';
  if v_count<>1 then raise exception 'Written instrument rejection reason was not retained'; end if;
- select count(*) into v_count from public.research_instruments
- where id=v_instrument and status='approved' and approved_by=v_chair and approved_at is not null;
- if v_count<>1 then raise exception 'Independent instrument approval was not retained'; end if;
- select count(*) into v_count from public.research_instrument_events
- where instrument_id=v_instrument and event_type in ('instrument_created','instrument_submitted','instrument_approved');
- if v_count<>3 then raise exception 'Instrument lifecycle events are incomplete'; end if;
- begin
-  update public.research_instrument_events set event_data='{"tampered":true}'::jsonb where instrument_id=v_instrument;
-  raise exception 'Instrument audit events were mutable';
- exception when sqlstate '55000' or insufficient_privilege then null;
- end;
  perform set_config('request.jwt.claim.sub',v_auditor::text,true);
  select count(*) into v_count from public.research_instruments where id=v_instrument;
  if v_count<>1 then raise exception 'Auditor cannot read instrument register'; end if;
