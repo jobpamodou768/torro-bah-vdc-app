@@ -10,17 +10,17 @@ insert into public.role_permissions(role_id,permission_id)
 select 'b0000000-0000-4000-8000-000000000014'::uuid,p.id
 from public.permissions p where p.permission_code='manage_research_consent'
 on conflict do nothing;
-insert into auth.users(id) values ('16000000-0000-4000-8000-000000000016')
+insert into auth.users(id) values ('20000000-0000-4000-8000-000000000020')
 on conflict do nothing;
 insert into public.members(id,user_id,status,vdc_id)
-values ('c0000000-0000-4000-8000-000000000016','16000000-0000-4000-8000-000000000016',
+values ('c0000000-0000-4000-8000-000000000020','20000000-0000-4000-8000-000000000020',
  'approved','20000000-0000-4000-8000-000000000002')
 on conflict do nothing;
 insert into public.user_accounts(id,member_id,account_status)
-values ('16000000-0000-4000-8000-000000000016','c0000000-0000-4000-8000-000000000016','active')
+values ('20000000-0000-4000-8000-000000000020','c0000000-0000-4000-8000-000000000020','active')
 on conflict(id) do nothing;
 insert into public.member_role_assignments(id,member_id,role_id,vdc_id,is_active,start_date,end_date)
-values ('d0000000-0000-4000-8000-000000000017','c0000000-0000-4000-8000-000000000016',
+values ('d0000000-0000-4000-8000-000000000020','c0000000-0000-4000-8000-000000000020',
  'b0000000-0000-4000-8000-000000000014','20000000-0000-4000-8000-000000000002',true,current_date,null)
 on conflict do nothing;
 insert into public.research_studies(id,vdc_id,study_code,title,purpose,status,created_by)
@@ -46,7 +46,7 @@ do $test$
 declare
  v_vdc uuid:='20000000-0000-4000-8000-000000000002';
  v_other uuid:='21000000-0000-4000-8000-000000000021';
- v_enumerator uuid:='16000000-0000-4000-8000-000000000016';
+ v_enumerator uuid:='20000000-0000-4000-8000-000000000020';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
  v_study uuid:='30000000-0000-4000-8000-000000000041';
  v_auth uuid:='40000000-0000-4000-8000-000000000041';
