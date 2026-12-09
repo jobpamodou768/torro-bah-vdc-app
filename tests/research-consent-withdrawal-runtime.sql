@@ -92,7 +92,7 @@ begin
  end;
  begin
   perform public.research_record_participant_consent(
-   v_vdc,v_study,v_auth,'PSEUDO-0004','CONSENT-PROTOCOL-CI-01','v1.0','agreed','written');
+   v_other,v_study,v_auth,'PSEUDO-0004','CONSENT-PROTOCOL-CI-01','v1.0','agreed','written');
   raise exception 'A VDC B enumerator created a VDC A consent record';
  exception when insufficient_privilege then null;
  end;
