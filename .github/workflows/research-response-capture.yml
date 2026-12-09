@@ -8,6 +8,7 @@ on:
       - "supabase/migrations/202612090015_research_respondent_response_capture.sql"
       - "supabase/migrations/202612090016_research_withdrawal_disposition_review_cases.sql"
       - "supabase/migrations/202612090017_research_disposition_auditor_review.sql"
+      - "supabase/migrations/202612090018_research_disposition_data_controller_decision.sql"
       - "tests/research-response-capture-runtime.sql"
       - "tests/research-response-concurrency-setup.sql"
       - "tests/research-response-negative-paths.sql"
