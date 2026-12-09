@@ -288,7 +288,7 @@ test("Research module renders, checks access and hides management pages from enu
 
     // Secretary General assignment interface: only approved VDC members can be selected for an authorized request.
     await page.evaluate(async()=>{
-      window.__mockPermissions=[{permission_code:"manage_research_enumerator_assignments"}];
+      window.__mockPermissions=[{permission_code:"request_research_fieldwork"},{permission_code:"manage_research_enumerator_assignments"}];
       window.__mockUserId="synthetic-secretary";
       window.__mockFieldworkAuthorizations.push({
         id:"synthetic-fw-authorized-2",study_id:"synthetic-approved-study",request_no:"FW-AUTH-002",
