@@ -69,7 +69,7 @@ create policy research_participant_consent_events_read on public.research_partic
     and a.fieldwork_authorization_id=c.fieldwork_authorization_id
    where c.id=research_participant_consent_events.consent_id
     and c.vdc_id=research_participant_consent_events.vdc_id
-    and a.enumerator_user_id=auth.uid())
+    and a.enumerator_user_id=auth.uid() and a.status='active')
  );
 
 alter table public.research_enumerator_assignments enable row level security;
