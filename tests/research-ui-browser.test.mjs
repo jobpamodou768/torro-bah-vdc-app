@@ -265,7 +265,7 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('[data-research-page="fieldwork"]').click();
     await page.getByRole("button",{name:"Authorize fieldwork"}).waitFor();
     await page.getByRole("button",{name:"Authorize fieldwork"}).click();
-    await page.getByText("authorized",{exact:false}).waitFor();
+    await page.getByText("Status: authorized",{exact:false}).first().waitFor();
 
     await page.evaluate(async()=>{
       window.__mockPermissions=[];
