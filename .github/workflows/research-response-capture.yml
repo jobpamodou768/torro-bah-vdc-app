@@ -7,6 +7,7 @@ on:
     paths:
       - "supabase/migrations/202612090015_research_respondent_response_capture.sql"
       - "supabase/migrations/202612090016_research_withdrawal_disposition_review_cases.sql"
+      - "supabase/migrations/202612090017_research_disposition_auditor_review.sql"
       - "tests/research-response-capture-runtime.sql"
       - "tests/research-response-concurrency-setup.sql"
       - "tests/research-response-negative-paths.sql"
@@ -17,6 +18,7 @@ on:
     paths:
       - "supabase/migrations/202612090015_research_respondent_response_capture.sql"
       - "supabase/migrations/202612090016_research_withdrawal_disposition_review_cases.sql"
+      - "supabase/migrations/202612090017_research_disposition_auditor_review.sql"
       - "tests/research-response-capture-runtime.sql"
       - "tests/research-response-concurrency-setup.sql"
       - "tests/research-response-negative-paths.sql"
@@ -97,6 +99,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_response_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090016_research_withdrawal_disposition_review_cases.sql
+      - name: Apply independent Auditor disposition review migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_response_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090017_research_disposition_auditor_review.sql
       - name: Test response validation, RLS, idempotency and withdrawal
         env:
           PGPASSWORD: postgres
