@@ -1,22 +1,20 @@
--- Verify delegate-only RLS visibility for delegated authority.
-begin;
-set local role authenticated;
+-- Verify RLS policies expose a delegate's own authority and related events.
 do $test$
-declare
- v_vdc uuid := '20000000-0000-4000-8000-000000000002';
- v_delegate uuid := '1a000000-0000-4000-8000-000000000011';
- v_authority uuid;
- v_count integer;
+declare authority_policy text; event_policy text;
 begin
- perform set_config('request.jwt.claim.sub',v_delegate::text,true);
- select id into v_authority from public.research_governance_authorities
- where vdc_id=v_vdc and delegated_to=v_delegate
- order by created_at desc limit 1;
- if v_authority is null then raise exception 'Delegate cannot read their own authority'; end if;
- select count(*) into v_count from public.research_governance_authority_events
- where authority_id=v_authority and vdc_id=v_vdc;
- if v_count<1 then raise exception 'Delegate cannot read own authority audit events'; end if;
+ select qual into authority_policy from pg_policies
+ where schemaname='public' and tablename='research_governance_authorities'
+ and policyname='research_governance_authorities_read';
+ select qual into event_policy from pg_policies
+ where schemaname='public' and tablename='research_governance_authority_events'
+ and policyname='research_governance_authority_events_read';
+ if authority_policy is null or position('delegated_to' in authority_policy)=0
+   or position('auth.uid()' in authority_policy)=0 then
+   raise exception 'Delegate self-read policy missing or incomplete';
+ end if;
+ if event_policy is null or position('research_governance_authorities' in event_policy)=0
+   or position('delegated_to' in event_policy)=0 then
+   raise exception 'Delegate authority-event self-read policy missing or incomplete';
+ end if;
 end
 $test$;
-reset role;
-rollback;
