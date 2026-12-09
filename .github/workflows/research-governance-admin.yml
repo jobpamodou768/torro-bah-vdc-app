@@ -7,6 +7,7 @@ on:
     paths:
       - "supabase/migrations/202612090010_research_governance_admin_record_hardening.sql"
       - "supabase/migrations/202612090011_research_admin_authority_enforcement.sql"
+      - "supabase/migrations/202612090012_research_delegate_capability_scope.sql"
       - "tests/research-governance-authority-enforcement.sql"
       - "tests/research-governance-authority-runtime.sql"
       - "tests/research-governance-admin-runtime.sql"
@@ -84,6 +85,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090011_research_admin_authority_enforcement.sql
+      - name: Scope delegated capability without broad governance permission
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090012_research_delegate_capability_scope.sql
       - name: Verify legacy bypass is disabled and authority RPC is restricted
         env:
           PGPASSWORD: postgres
