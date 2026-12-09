@@ -73,7 +73,13 @@ create policy research_response_submissions_read on public.research_response_sub
     and a.study_id=research_response_submissions.study_id
     and a.fieldwork_authorization_id=research_response_submissions.fieldwork_authorization_id
     and a.enumerator_user_id=auth.uid() and a.status='active'
-    and current_date between a.assignment_start and a.assignment_end)
+    and current_date between a.assignment_start and a.assignment_end
+    and exists(select 1 from public.research_fieldwork_authorizations fw
+     where fw.id=a.fieldwork_authorization_id and fw.vdc_id=a.vdc_id and fw.status='authorized'
+      and current_date between fw.fieldwork_start and fw.fieldwork_end)
+    and exists(select 1 from public.research_participant_consents c
+     where c.id=research_response_submissions.consent_id and c.vdc_id=research_response_submissions.vdc_id
+      and c.withdrawn_at is null and c.consent_decision='agreed'))
  );
 drop policy if exists research_response_answers_read on public.research_response_answers;
 create policy research_response_answers_read on public.research_response_answers
@@ -87,7 +93,13 @@ create policy research_response_answers_read on public.research_response_answers
    where s.id=research_response_answers.submission_id
     and s.vdc_id=research_response_answers.vdc_id
     and s.enumerator_user_id=auth.uid() and a.enumerator_user_id=auth.uid()
-    and a.status='active' and current_date between a.assignment_start and a.assignment_end)
+    and a.status='active' and current_date between a.assignment_start and a.assignment_end
+    and exists(select 1 from public.research_fieldwork_authorizations fw
+     where fw.id=a.fieldwork_authorization_id and fw.vdc_id=a.vdc_id and fw.status='authorized'
+      and current_date between fw.fieldwork_start and fw.fieldwork_end)
+    and exists(select 1 from public.research_participant_consents c
+     where c.id=s.consent_id and c.vdc_id=s.vdc_id
+      and c.withdrawn_at is null and c.consent_decision='agreed'))
  );
 drop policy if exists research_response_events_read on public.research_response_events;
 create policy research_response_events_read on public.research_response_events
@@ -174,10 +186,11 @@ begin
  -- fieldwork was subsequently closed. It never creates a second submission.
  select * into v_existing from public.research_response_submissions
  where vdc_id=p_vdc_id and enumerator_user_id=v_actor
-  and fieldwork_authorization_id=p_fieldwork_authorization_id
+  and study_id=(select a.study_id from public.research_fieldwork_authorizations a where a.id=p_fieldwork_authorization_id and a.vdc_id=p_vdc_id)
   and idempotency_key=p_idempotency_key;
  if found then
-  if v_existing.payload_digest<>v_payload_digest or v_existing.consent_id<>p_consent_id then
+  if v_existing.payload_digest<>v_payload_digest or v_existing.consent_id<>p_consent_id
+   or v_existing.fieldwork_authorization_id<>p_fieldwork_authorization_id then
    raise exception using errcode='23505',message='IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_RESPONSE';
   end if;
   return v_existing.id;
