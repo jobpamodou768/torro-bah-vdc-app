@@ -214,6 +214,22 @@ begin
  select count(*) into v_count from public.research_response_disposition_cases
  where consent_id=v_consent and status='pending_review';
  if v_count<>1 then raise exception 'Existing-data withdrawal did not open exactly one Auditor review case'; end if;
+ perform public.research_record_response_disposition_review(
+  v_vdc,(select id from public.research_response_disposition_cases where consent_id=v_consent),
+  'retain_restricted_pending_data_controller_decision',
+  'Synthetic Auditor review: retain under restricted access pending an authorised data-controller decision.'
+ );
+ select count(*) into v_count from public.research_response_disposition_reviews r
+ join public.research_response_disposition_cases c on c.id=r.case_id
+ where c.consent_id=v_consent and r.reviewer_user_id=v_auditor;
+ if v_count<>1 then raise exception 'Auditor recommendation was not recorded'; end if;
+ select count(*) into v_count from public.research_response_disposition_events e
+ where e.event_type='auditor_review_recorded'
+ and e.case_id=(select id from public.research_response_disposition_cases where consent_id=v_consent);
+ if v_count<>1 then raise exception 'Auditor recommendation event missing'; end if;
+ select count(*) into v_count from public.research_response_disposition_cases
+ where consent_id=v_consent and status='pending_review';
+ if v_count<>1 then raise exception 'Auditor recommendation improperly closed the case'; end if;
  select count(*) into v_count from public.research_response_disposition_events e
  join public.research_response_disposition_cases c on c.id=e.case_id
  where c.consent_id=v_consent and e.event_type='withdrawal_review_opened';
