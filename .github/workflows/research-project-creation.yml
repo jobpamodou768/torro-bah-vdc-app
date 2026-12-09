@@ -148,6 +148,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090008_research_instrument_registry_approval.sql
+      - name: Add readable questionnaire question wording
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090009_research_instrument_question_labels.sql
       - name: Test instrument schema validation and independent approval
         env:
           PGPASSWORD: postgres
