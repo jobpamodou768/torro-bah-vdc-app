@@ -48,7 +48,7 @@ window.supabase = {
         return {data:item?.id||null,error:null};
       }
       if (name === "research_record_participant_consent") {
-        const item={id:"mock-consent-"+((window.__mockConsents||[]).length+1),study_id:params?.p_study_id,fieldwork_authorization_id:params?.p_authorization_id,participant_ref:params?.p_participant_ref,consent_version:params?.p_consent_version,consent_decision:params?.p_decision,consent_method:params?.p_method,consented_at:"2026-12-09T00:15:00Z",withdrawn_at:null};
+        const auth=(window.__mockFieldworkAuthorizations||[]).find(x=>x.id===params?.p_authorization_id); const item={id:"mock-consent-"+((window.__mockConsents||[]).length+1),study_id:params?.p_study_id,fieldwork_authorization_id:params?.p_authorization_id,participant_ref:params?.p_participant_ref,consent_version:params?.p_consent_version,consent_decision:params?.p_decision,consent_method:params?.p_method,consented_at:"2026-12-09T00:15:00Z",withdrawn_at:null,instrument_id:auth?.instrument_id,instrument_version:auth?.instrument_version,instrument_digest:auth?.instrument_digest};
         (window.__mockConsents ||= []).push(item);return {data:item.id,error:null};
       }
       if (name === "research_withdraw_participant_consent") {
@@ -72,6 +72,10 @@ window.supabase = {
         if(item){item.status="revoked";item.revocation_reason=params?.p_reason;(window.__mockFieldworkEvents ||= []).push({authorization_id:item.id,actor_user_id:window.__mockUserId,event_type:"revoked",event_data:{reason:item.revocation_reason},occurred_at:"2026-12-09T00:12:00Z"});}
         return {data:item?.id||null,error:null};
       }
+      if (name === "research_submit_response") {
+        const item={id:"mock-response-"+((window.__mockResponseSubmissions||[]).length+1),consent_id:params?.p_consent_id,study_id:window.__mockStudyId,instrument_version:"1.0",submitted_at:"2026-12-09T00:20:00Z"};
+        (window.__mockResponseSubmissions ||= []).push(item);window.__mockLastResponseArgs=params;return {data:item.id,error:null};
+      }
       if (name === "research_governance_create") {
         const item={id:"mock-governance-"+((window.__mockGovernanceDecisions||[]).length+1),decision_code:params?.p_decision_code,title:params?.p_title,decision_text:params?.p_decision_text,rationale:params?.p_rationale,evidence:params?.p_evidence,status:"draft",proposed_by:window.__mockUserId,version_no:1};
         (window.__mockGovernanceDecisions ||= []).push(item); (window.__mockGovernanceEvents ||= []).push({id:"event-created-"+item.id,decision_id:item.id,actor_user_id:window.__mockUserId,event_type:"created",event_data:{},occurred_at:"2026-12-09T00:00:00Z"}); return {data:item.id,error:null};
@@ -93,7 +97,7 @@ window.supabase = {
         eq(){return this;},
         in(){return this;},
         order(){return this;},
-        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
+        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="research_response_submissions"?(window.__mockResponseSubmissions||[]).filter(x=>!(window.__mockConsents||[]).some(c=>c.id===x.consent_id&&c.withdrawn_at)):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
         limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
@@ -342,8 +346,11 @@ test("Research module renders, checks access and hides management pages from enu
       const nextDay=new Date();nextDay.setDate(nextDay.getDate()+1);window.__mockTomorrow=nextDay.toISOString().slice(0,10);
       window.__mockFieldworkAuthorizations.push({
         id:"synthetic-fw-authorized-2",study_id:"synthetic-approved-study",request_no:"FW-AUTH-002",
-        fieldwork_start:window.__mockToday,fieldwork_end:window.__mockTomorrow,status:"authorized",safeguards:{consent_protocol_ref:"CONSENT-UI-PROTOCOL-01"}
+        fieldwork_start:window.__mockToday,fieldwork_end:window.__mockTomorrow,status:"authorized",instrument_id:"mock-instrument-approved",instrument_version:"1.0",instrument_digest:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",safeguards:{consent_protocol_ref:"CONSENT-UI-PROTOCOL-01"}
       });
+      window.__mockStudyId="synthetic-approved-study";
+      window.__mockInstruments=[{id:"mock-instrument-approved",study_id:"synthetic-approved-study",instrument_version:"1.0",content_digest:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",title:"Synthetic approved questionnaire",status:"approved",question_schema:[{id:"q_households",label:"Households covered",type:"integer",required:true},{id:"q_access",label:"Reliable water access?",type:"boolean",required:true},{id:"q_source",label:"Main water source",type:"single_choice",required:false,options:["Tap","Borehole"]}]}];
+      window.__mockResponseSubmissions=[];
       window.__mockMembers=[{user_id:"synthetic-enumerator",full_name:"Synthetic Enumerator"}];
       window.__mockEnumeratorAssignments=[];
       window.__mockEnumeratorEvents=[];
@@ -391,10 +398,41 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator("#researchParticipantConsentForm button[type=submit]").click();
     await page.waitForFunction(()=>document.getElementById("researchParticipantConsentMessage").innerText.includes("Success: participant consent decision recorded"));
     assert.match(await page.locator("#researchParticipantConsentList").innerText(),/PSEUDO-UI-001/);
+
+    // Online-only response capture: matching consent + exact approved instrument, review lock, and receipt.
+    await page.locator('#researchResponseCaptureForm [name="assignment_id"]').selectOption("mock-assignment-1");
+    await page.locator('#researchResponseCaptureForm [name="consent_id"]').selectOption("mock-consent-1");
+    await page.locator('#researchResponseQuestionnaire [name="q_households"]').fill("3");
+    await page.locator('#researchResponseQuestionnaire [name="q_access"]').selectOption("true");
+    await page.locator('#researchResponseQuestionnaire [name="q_source"]').selectOption("Borehole");
+    await page.locator("#researchResponseReviewButton").click();
+    assert.equal(await page.locator("#researchResponseReview").isVisible(),true);
+    assert.equal(await page.locator('#researchResponseQuestionnaire [name="q_households"]').isDisabled(),true);
+    assert.match(await page.locator("#researchResponseReviewSummary").innerText(),/Households covered: 3/);
+    await page.locator("#researchResponseEditButton").click();
+    assert.equal(await page.locator('#researchResponseQuestionnaire [name="q_households"]').isDisabled(),false);
+    await page.locator('#researchResponseQuestionnaire [name="q_households"]').fill("4");
+    await page.locator("#researchResponseReviewButton").click();
+    assert.match(await page.locator("#researchResponseReviewSummary").innerText(),/Households covered: 4/);
+    await page.locator("#researchResponseSubmitButton").click();
+    await page.getByText(/Success: response submitted/).waitFor();
+    const responseArgs=await page.evaluate(()=>window.__mockLastResponseArgs);
+    assert.equal(responseArgs.p_vdc_id,"synthetic-vdc");
+    assert.equal(responseArgs.p_fieldwork_authorization_id,"synthetic-fw-authorized-2");
+    assert.equal(responseArgs.p_consent_id,"mock-consent-1");
+    assert.equal(responseArgs.p_answers.q_households,4);
+    assert.equal(responseArgs.p_answers.q_access,true);
+    assert.equal(responseArgs.p_answers.q_source,"Borehole");
+    assert.equal(typeof responseArgs.p_idempotency_key,"string");
+    assert.equal(responseArgs.p_idempotency_key.length,32);
+    assert.equal("p_actor_user_id" in responseArgs,false);
+
     await page.locator('#researchParticipantWithdrawalForm [name="consent_id"]').selectOption("mock-consent-1");
     await page.locator("#researchParticipantWithdrawalForm button[type=submit]").click();
     await page.waitForFunction(()=>document.getElementById("researchParticipantConsentMessage").innerText.includes("Success: participant withdrawal recorded"));
     assert.match(await page.locator("#researchParticipantConsentList").innerText(),/future_collection_only/);
+    assert.equal(await page.locator("#researchResponseCaptureForm [name=consent_id] option").count(),1);
+    assert.equal((await page.locator("#researchResponseSubmissionList").innerText()).includes("mock-response-1"),false);
 
     await page.evaluate(async()=>{
       window.__mockPermissions=[];
@@ -407,7 +445,7 @@ test("Research module renders, checks access and hides management pages from enu
       });
     });
     assert.equal(await page.locator('[data-research-page="fieldwork"]').isVisible(),true);
-    assert.equal(await page.locator('[data-research-page="offline"]').isVisible(),true);
+    assert.equal(await page.locator('[data-research-page="offline"]').isHidden(),true);
     assert.equal(await page.locator('[data-research-page="devices"]').isHidden(),true);
     assert.equal(await page.locator('[data-research-page="reports"]').isHidden(),true);
     assert.equal(await page.locator("#researchStudyWorkspace").isHidden(),true);
