@@ -9,6 +9,7 @@ on:
       - "preview/**"
       - "tests/research-ui-browser.test.mjs"
       - "supabase/migrations/20261209000*.sql"
+      - "tests/research-fieldwork-authorization-runtime.sql"
       - ".github/workflows/research-project-creation.yml"
       - "supabase/migrations/20261208000*.sql"
       - "tests/research-project-creation.test.mjs"
@@ -18,6 +19,7 @@ on:
       - "tests/research-postgres-real-permission-engine.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
       - "tests/research-governance-runtime.sql"
+      - "tests/research-fieldwork-authorization-runtime.sql"
       - "tests/fixtures/research-governance-roles.sql"
       - ".github/workflows/research-project-creation.yml"
   pull_request:
@@ -111,6 +113,14 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090002_research_governance_read_permission_alignment.sql
+      - name: Apply separate fieldwork authorization gate
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090003_research_fieldwork_authorization_gate.sql
+      - name: Test fieldwork authorization, separation of duties and safeguards
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-fieldwork-authorization-runtime.sql
       - name: Test project submission, approval, rejection and isolation
         env:
           PGPASSWORD: postgres
