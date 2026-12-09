@@ -95,6 +95,9 @@ begin
   -- The delegate has no broad governance permission; the approved authority alone
   -- grants this one administrative capability within the VDC and date window.
   perform set_config('request.jwt.claim.sub',v_delegate::text,true);
+  -- The disposable permission-engine fixture uses a session-level synthetic
+  -- permission list; clear the prior Chairperson permissions when switching actors.
+  perform set_config('app.test_allowed_permissions','',true);
   if public.has_vdc_permission('manage_research_governance',v_vdc) then
     raise exception 'Delegate unexpectedly has broad governance permission';
   end if;
