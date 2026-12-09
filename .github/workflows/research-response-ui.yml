@@ -7,6 +7,8 @@ on:
     paths:
       - "preview/index.html"
       - "preview/research-module.js"
+      - "tests/research-ui-browser.test.mjs"
+      - "supabase/migrations/202612090018_research_disposition_data_controller_decision.sql"
       - "preview/research-module.css"
       - "preview/sw-v96.js"
       - "tests/research-ui-browser.test.mjs"
