@@ -294,7 +294,8 @@ declare
  v_actor uuid:=auth.uid(); v_auth public.research_fieldwork_authorizations%rowtype;
  v_instrument public.research_instruments%rowtype; v_id uuid; v_participant_ref text;
 begin
- if v_actor is null or p_participant_ref is null or p_participant_ref !~ '^[A-Z0-9][A-Z0-9_-]{5,63}
+ if v_actor is null or p_participant_ref is null or length(p_participant_ref) not between 6 and 64
+  or p_participant_ref !~ '^[A-Z0-9]' or p_participant_ref ~ '[^A-Z0-9_-]' 
   or p_protocol_ref is null or length(btrim(p_protocol_ref)) not between 3 and 160
   or p_consent_version is null or length(btrim(p_consent_version)) not between 1 and 40
   or p_decision not in ('agreed','declined')
