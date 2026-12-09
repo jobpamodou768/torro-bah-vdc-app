@@ -10,6 +10,7 @@ on:
       - "tests/research-ui-browser.test.mjs"
       - "supabase/migrations/20261209000*.sql"
       - "tests/research-fieldwork-authorization-runtime.sql"
+      - "tests/research-consent-withdrawal-runtime.sql"
       - ".github/workflows/research-project-creation.yml"
       - "supabase/migrations/20261208000*.sql"
       - "tests/research-project-creation.test.mjs"
@@ -125,6 +126,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-fieldwork-authorization-runtime.sql
+      - name: Test informed consent, participant withdrawal and privacy safeguards
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-consent-withdrawal-runtime.sql
       - name: Test project submission, approval, rejection and isolation
         env:
           PGPASSWORD: postgres
