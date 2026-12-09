@@ -65,6 +65,7 @@ test("Research module initializes after authenticated VDC context and before unr
 test("Governance Decision Register is dynamically permission-gated and refreshes account-bound handlers", () => {
   assert.match(moduleJs, /Governance Decision Register extension/);
   assert.match(moduleJs, /manage_research_governance/);
+  assert.match(moduleJs, /availablePages\.add\("governance"\)/);
   assert.match(moduleJs, /research_governance_create/);
   assert.match(moduleJs, /research_governance_submit/);
   assert.match(moduleJs, /research_governance_endorse/);
@@ -74,7 +75,7 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v113"/);
+  assert.match(worker, /CACHE_PREFIX \+ "v114"/);
   assert.match(worker, /research-module\.js\?v=2/);
   assert.match(worker, /research-module\.css\?v=2/);
   assert.match(app, /sw-v96\.js/);
