@@ -87,3 +87,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/research-governance-authority-enforcement.sql
+      - name: Test delegated authority lifecycle, separation of duties and revocation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/research-governance-authority-runtime.sql
