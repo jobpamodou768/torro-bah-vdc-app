@@ -503,6 +503,19 @@
         message.dataset.state = "warning";
         return;
       }
+      let auditEvents = [];
+      if (Array.isArray(data) && data.length) {
+        const eventResult = await client.from("research_governance_events")
+          .select("id,decision_id,actor_user_id,event_type,event_data,occurred_at")
+          .eq("vdc_id",vdcId)
+          .in("decision_id",data.map(item => item.id))
+          .order("occurred_at",{ascending:true});
+        if (!eventResult.error && Array.isArray(eventResult.data)) auditEvents = eventResult.data;
+        else {
+          message.textContent = "Decisions loaded, but the audit timeline could not be verified. Check audit-history access.";
+          message.dataset.state = "warning";
+        }
+      }
       message.textContent = canManage
         ? "You may prepare and submit proposals. The Chairperson must independently endorse or reject them."
         : canEndorse
@@ -524,6 +537,20 @@
         if (item.endorsement_note) card.append(node("p","Endorsement note: "+item.endorsement_note));
         if (item.effective_from || item.effective_until) card.append(node("small","Effective: "+(item.effective_from||"not set")+" to "+(item.effective_until||"not set")));
         if (Array.isArray(item.evidence) && item.evidence.length) card.append(node("small","Evidence: "+item.evidence.join(" · ")));
+        const itemEvents = auditEvents.filter(entry => entry.decision_id === item.id);
+        const historyHeading = node("h5","Audit history");
+        const history = node("ol",undefined,"research-governance-history");
+        if (!itemEvents.length) history.append(node("li","No audit events are available."));
+        for (const entry of itemEvents) {
+          const when = entry.occurred_at ? new Date(entry.occurred_at) : null;
+          const timestamp = when && !Number.isNaN(when.getTime())
+            ? new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(when)
+            : "Time unavailable";
+          const actor = entry.actor_user_id ? " · Actor reference: "+entry.actor_user_id : "";
+          const detail = entry.event_data && (entry.event_data.reason || entry.event_data.note);
+          history.append(node("li",timestamp+" · "+entry.event_type.replaceAll("_"," ")+actor+(detail ? " · "+String(detail) : "")));
+        }
+        card.append(historyHeading,history);
         if (item.status==="draft" && canManage && item.proposed_by===userId) {
           const submit = node("button","Submit for Chairperson review");
           submit.type="button"; submit.className="primary";
