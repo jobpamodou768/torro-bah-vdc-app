@@ -1058,7 +1058,7 @@
       assignmentSelect.options[0].value="";
       for(const a of activeAssignments){
         const auth=auths.find(x=>x.id===a.fieldwork_authorization_id);
-        if(!auth||auth.status!=="authorized")continue;
+        if(!auth||auth.status!=="authorized"||auth.fieldwork_start>new Date().toISOString().slice(0,10)||auth.fieldwork_end<new Date().toISOString().slice(0,10))continue;
         const option=element("option","Study "+a.study_id.slice(0,8)+" · "+a.assignment_start+" to "+a.assignment_end);
         option.value=a.id;option.dataset.protocol=String(auth.safeguards?.consent_protocol_ref||"");option.dataset.study=a.study_id;option.dataset.authorization=a.fieldwork_authorization_id;
         assignmentSelect.append(option);
