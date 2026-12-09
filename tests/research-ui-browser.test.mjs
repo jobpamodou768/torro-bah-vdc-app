@@ -14,6 +14,7 @@ const mime = {
   ".svg":"image/svg+xml",
   ".webmanifest":"application/manifest+json"
 };
+// Includes synthetic-only tests for the separate Research Governance Decision Register.
 const supabaseStub = `
 window.supabase = {
   createClient: () => ({
