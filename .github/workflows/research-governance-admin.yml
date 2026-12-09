@@ -8,6 +8,7 @@ on:
       - "supabase/migrations/202612090010_research_governance_admin_record_hardening.sql"
       - "supabase/migrations/202612090011_research_admin_authority_enforcement.sql"
       - "tests/research-governance-authority-enforcement.sql"
+      - "tests/research-governance-authority-runtime.sql"
       - "tests/research-governance-admin-runtime.sql"
       - "tests/fixtures/research-governance-roles.sql"
       - ".github/workflows/research-governance-admin.yml"
