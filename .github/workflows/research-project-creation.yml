@@ -11,6 +11,7 @@ on:
       - "supabase/migrations/20261209000*.sql"
       - "tests/research-fieldwork-authorization-runtime.sql"
       - "tests/research-consent-withdrawal-runtime.sql"
+      - "tests/research-enumerator-assignment-runtime.sql"
       - ".github/workflows/research-project-creation.yml"
       - "supabase/migrations/20261208000*.sql"
       - "tests/research-project-creation.test.mjs"
@@ -130,6 +131,14 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090005_research_consent_withdrawal_safeguards.sql
+      - name: Apply enumerator assignment and eligibility controls
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090006_research_enumerator_assignment_controls.sql
+      - name: Test enumerator assignment, eligibility and consent access
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-enumerator-assignment-runtime.sql
       - name: Test informed consent, participant withdrawal and privacy safeguards
         env:
           PGPASSWORD: postgres
