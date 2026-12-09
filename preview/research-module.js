@@ -770,7 +770,7 @@
     async function loadRequests(){
       message.textContent="Loading fieldwork authorization requests...";
       const result=await client.from("research_fieldwork_authorizations")
-        .select("id,study_id,request_no,fieldwork_start,fieldwork_end,safeguards,status,requested_by,requested_at,decided_by,decided_at,decision_note,rejection_reason")
+        .select("id,study_id,request_no,fieldwork_start,fieldwork_end,safeguards,status,requested_by,requested_at,decided_by,decided_at,decision_note,rejection_reason,revocation_reason")
         .eq("vdc_id",vdcId).order("requested_at",{ascending:false});
       if(result.error){message.textContent="Authorization records could not be loaded. Check the account's VDC access.";message.dataset.state="warning";return;}
       let studies=[];
@@ -805,6 +805,7 @@
           card.append(element("small",label+": "+String(refs[key]||"Missing")));
         }
         if(item.rejection_reason)card.append(element("p","Rejection reason: "+item.rejection_reason));
+        if(item.revocation_reason)card.append(element("p","Revocation reason: "+item.revocation_reason));
         if(item.decision_note)card.append(element("p","Decision note: "+item.decision_note));
         const historyHeading=element("h5","Authorization audit history");
         const historyList=element("ol",undefined,"research-governance-history");
@@ -815,6 +816,21 @@
           historyList.append(element("li",stamp+" · "+ev.event_type+" · Account reference: "+ev.actor_user_id));
         }
         card.append(historyHeading,historyList);
+        if(item.status==="authorized"&&canAuthorize){
+          const revoke=element("button","Revoke fieldwork authorization");revoke.type="button";revoke.className="danger";
+          revoke.addEventListener("click",async()=>{
+            const reason=window.prompt("Enter the written reason for revoking this authorization (at least 5 characters).");
+            if(reason===null)return;
+            if(reason.trim().length<5||reason.trim().length>2000){message.textContent="A revocation reason of 5–2,000 characters is required.";message.dataset.state="warning";return;}
+            if(!window.confirm("Revoke this fieldwork authorization? This will be retained in the audit history."))return;
+            revoke.disabled=true;
+            const decision=await client.rpc("research_revoke_fieldwork",{p_vdc_id:vdcId,p_authorization_id:item.id,p_reason:reason.trim()});
+            revoke.disabled=false;
+            if(decision.error){message.textContent="Revocation was not recorded. Check your authority and the authorization status.";message.dataset.state="error";return;}
+            message.textContent="Success: fieldwork authorization revoked and reason recorded.";message.dataset.state="success";await loadRequests();
+          });
+          card.append(revoke);
+        }
         if(item.status==="pending_review"&&canAuthorize&&item.requested_by!==userId){
           const approve=element("button","Authorize fieldwork");approve.type="button";approve.className="primary";
           approve.addEventListener("click",async()=>{
