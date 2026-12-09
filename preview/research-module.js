@@ -925,7 +925,7 @@
           p_action:"assign",p_reason:null
         });
         if(result.error){status.textContent="Assignment not saved. Check that the member has an active approved VDC account, the fieldwork authorization is current, and evidence references are valid.";status.dataset.state="error";return;}
-        form.reset();status.textContent="Success: enumerator assignment recorded. Respondent data entry remains locked.";status.dataset.state="success";await loadAssignments();
+        form.reset();await loadAssignments();status.textContent="Success: enumerator assignment recorded. Respondent data entry remains locked.";status.dataset.state="success";
       }catch{status.textContent="Assignment could not be confirmed. Refresh the register before retrying.";status.dataset.state="error";}
       finally{submit.disabled=false;}
     },{signal:controller.signal});
@@ -975,7 +975,7 @@
               });
               button.disabled=false;
               if(result.error){status.textContent="Assignment status was not changed. Check authorization and current fieldwork dates.";status.dataset.state="error";return;}
-              status.textContent="Success: enumerator assignment "+action+"d and audit history updated.";status.dataset.state="success";await loadAssignments();
+              await loadAssignments();status.textContent="Success: enumerator assignment "+action+"d and audit history updated.";status.dataset.state="success";
             },{signal:controller.signal});
             card.append(button);
           }
