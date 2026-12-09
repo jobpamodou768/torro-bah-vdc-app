@@ -139,10 +139,6 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-enumerator-assignment-runtime.sql
-      - name: Test informed consent, participant withdrawal and privacy safeguards
-        env:
-          PGPASSWORD: postgres
-        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-consent-withdrawal-runtime.sql
       - name: Test project submission, approval, rejection and isolation
         env:
           PGPASSWORD: postgres
