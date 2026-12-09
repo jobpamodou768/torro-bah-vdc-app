@@ -64,6 +64,8 @@ begin
 
  -- Assigned enumerator may record consent; participant identity remains pseudonymous.
  perform set_config('request.jwt.claim.sub',v_enumerator::text,true);
+ select count(*) into v_count from public.research_fieldwork_authorizations where id=v_auth and vdc_id=v_vdc;
+ if v_count<>1 then raise exception 'Assigned enumerator cannot read their own fieldwork safeguards'; end if;
  v_consent:=public.research_record_participant_consent(
   v_vdc,v_study,v_auth,'PSEUDO-0001','CONSENT-PROTOCOL-CI-01','v1.0','agreed','written');
  v_declined:=public.research_record_participant_consent(
