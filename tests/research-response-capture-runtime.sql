@@ -208,6 +208,21 @@ begin
  -- Withdrawal closes enumerator visibility and blocks future collection.
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
  perform public.research_withdraw_participant_consent(v_vdc,v_consent,'future_and_existing_data_review','participant');
+
+ -- Auditor receives a pending disposition-review case; Chairperson does not.
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ select count(*) into v_count from public.research_response_disposition_cases
+ where consent_id=v_consent and status='pending_review';
+ if v_count<>1 then raise exception 'Existing-data withdrawal did not open exactly one Auditor review case'; end if;
+ select count(*) into v_count from public.research_response_disposition_events e
+ join public.research_response_disposition_cases c on c.id=e.case_id
+ where c.consent_id=v_consent and e.event_type='withdrawal_review_opened';
+ if v_count<>1 then raise exception 'Withdrawal disposition review event missing'; end if;
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ select count(*) into v_count from public.research_response_disposition_cases where consent_id=v_consent;
+ if v_count<>0 then raise exception 'Chairperson unexpectedly received respondent disposition-case access'; end if;
+
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
  select count(*) into v_count from public.research_response_submissions where id=v_response;
  if v_count<>0 then raise exception 'Enumerator retained response visibility after consent withdrawal'; end if;
  begin
@@ -251,6 +266,15 @@ begin
  perform public.research_manage_enumerator_assignment(
   v_vdc,v_study,'46000000-0000-4000-8000-000000000015',null,null,null,null,null,
   'reinstate',null);
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ perform public.research_withdraw_participant_consent(v_vdc,v_retry,'future_collection_only','participant');
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ select count(*) into v_count from public.research_response_disposition_cases where consent_id=v_retry;
+ if v_count<>0 then raise exception 'Future-only withdrawal incorrectly opened an existing-data review case'; end if;
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ v_retry:=public.research_record_participant_consent(
+  v_vdc,v_study,v_auth,'RESP-PARTICIPANT-003','CONSENT-RESP-CI-015','1.0','agreed','written'
+ );
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_revoke_fieldwork(v_vdc,v_auth,'Fieldwork revoked for synthetic response security test.');
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
@@ -281,7 +305,9 @@ declare v_proc regprocedure:=to_regprocedure('public.research_submit_response(uu
 begin
  if has_table_privilege('authenticated','public.research_response_submissions','INSERT')
   or has_table_privilege('authenticated','public.research_response_answers','UPDATE')
-  or has_table_privilege('authenticated','public.research_response_events','DELETE') then
+  or has_table_privilege('authenticated','public.research_response_events','DELETE')
+  or has_table_privilege('authenticated','public.research_response_disposition_cases','INSERT')
+  or has_table_privilege('authenticated','public.research_response_disposition_cases','UPDATE') then
   raise exception 'Direct authenticated response-table write privilege exists';
  end if;
  if has_function_privilege('anon',v_proc,'EXECUTE') then
@@ -305,6 +331,16 @@ begin
  begin
   delete from public.research_response_events;
   raise exception 'Response event immutability trigger did not fire';
+ exception when sqlstate '55000' then null;
+ end;
+ begin
+  update public.research_response_disposition_cases set status='closed';
+  raise exception 'Disposition case immutability trigger did not fire';
+ exception when sqlstate '55000' then null;
+ end;
+ begin
+  delete from public.research_response_disposition_events;
+  raise exception 'Disposition event immutability trigger did not fire';
  exception when sqlstate '55000' then null;
  end;
 end
