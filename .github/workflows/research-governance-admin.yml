@@ -1,0 +1,79 @@
+name: Research governance administrative authority checks
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/migrations/202612090010_research_governance_admin_record_hardening.sql"
+      - "tests/research-governance-admin-runtime.sql"
+      - "tests/fixtures/research-governance-roles.sql"
+      - ".github/workflows/research-governance-admin.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: research_governance_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d research_governance_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Create disposable Supabase compatibility fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-postgres-bootstrap.sql
+      - name: Install the actual VDC permission engine fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/research-postgres-real-permission-engine.sql
+      - name: Prepare synthetic Secretary General, Chairperson and Auditor accounts
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-governance-roles.sql
+      - name: Apply project creation migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612080001_research_project_creation.sql
+      - name: Apply separation-of-duties permissions
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612080002_research_project_separation_of_duties.sql
+      - name: Apply the governance decision register
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090001_research_governance_decision_register.sql
+      - name: Align governance read permissions
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090002_research_governance_read_permission_alignment.sql
+      - name: Test existing governance proposal workflow
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/research-governance-runtime.sql
+      - name: Apply bounded administrative decision and audit hardening
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090010_research_governance_admin_record_hardening.sql
+      - name: Test administrative authority scope, tenant isolation and immutable audit
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/research-governance-admin-runtime.sql
