@@ -143,6 +143,8 @@ begin
   end;
   if not v_denied then raise exception 'Revoked authority was still usable'; end if;
 
+  -- Auditor, not the delegate, verifies the immutable authority history.
+  perform set_config('request.jwt.claim.sub',v_auditor::text,true);
   select count(*) into v_count from public.research_governance_authority_events
   where authority_id=v_authority and vdc_id=v_vdc
     and event_type in ('proposed','approved','revoked');
