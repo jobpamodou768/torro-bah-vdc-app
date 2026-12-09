@@ -1,6 +1,13 @@
 name: Research governance administrative authority checks
 
 on:
+  push:
+    branches:
+      - "fix/research-delegate-capability-scope"
+    paths:
+      - "supabase/migrations/202612090012_research_delegate_capability_scope.sql"
+      - "tests/research-governance-authority-runtime.sql"
+      - ".github/workflows/research-governance-admin.yml"
   pull_request:
     branches:
       - main
