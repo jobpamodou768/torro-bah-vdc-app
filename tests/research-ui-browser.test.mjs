@@ -273,7 +273,7 @@ test("Research module renders, checks access and hides management pages from enu
     await page.getByText("Status: authorized",{exact:false}).first().waitFor();
     await page.getByRole("button",{name:"Revoke fieldwork authorization"}).click();
     await page.getByText("Status: revoked",{exact:false}).first().waitFor();
-    assert.match(await page.locator("#researchFieldworkAuthorizationList").innerText(),/Synthetic safety withdrawal reason/);
+    assert.match(await page.locator("#researchFieldworkAuthorizationList").innerText(),/Synthetic test rejection reason/);
 
     await page.evaluate(async()=>{
       window.__mockPermissions=[];
