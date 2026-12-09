@@ -52,7 +52,7 @@ Files: `preview/research-module.js`, `preview/research-module.css`, `preview/ind
 - Successful consent recording and withdrawal refresh the response workspace. Withdrawn consent is removed from the enumerator's selection and response history under RLS.
 - Offline collection is hidden from enumerators and the page explicitly states that offline response capture/device sync are disabled. No response data is written to local storage or an offline queue.
 - Service-worker cache version is `v126`; Research script/style versions are `v14` / `v4`.
-- Playwright + Research shell checks passed in workflow run `48377771763`; the browser test verified review locking/editing, RPC payload, receipt display, and immediate response visibility restriction after consent withdrawal.
+- Playwright + Research shell checks passed in workflow run `48377771763`; the browser test verified review locking/editing, RPC payload, receipt display, and immediate response visibility restriction after consent withdrawal. PostgreSQL run `48378382141` also passed a two-session race: concurrent identical submissions returned the same receipt and created exactly one submission.
 
 ## 4. Automated verification
 
@@ -61,12 +61,11 @@ Workflow: `.github/workflows/research-response-capture.yml`
 - Uses a disposable PostgreSQL 17 service and the repository's synthetic Supabase compatibility/governance fixtures.
 - Applies the existing study, governance, fieldwork, consent, enumerator, instrument, and relational-binding migrations before the new response migration.
 - Runs the previous instrument/consent relational runtime test before enabling response tables, then runs `tests/research-response-capture-runtime.sql`.
-- Runtime assertions cover valid submission, server-derived participant identity, answer and audit row creation, exact idempotent retry, changed-payload key rejection, unknown question/type/required-answer rejection, blank required text and empty required multi-choice rejection, atomic absence of partial submissions on invalid input, enumerator/Chairperson/Auditor read scopes, withdrawal visibility restriction and Auditor review access, assignment suspension and fieldwork revocation denial, direct-write denial, anonymous privilege denial, and answer/event immutability.
+- Runtime assertions cover valid submission, server-derived participant identity, answer and audit row creation, exact idempotent retry, changed-payload key rejection, unknown question/type/required-answer rejection, blank required text and empty required multi-choice rejection, atomic absence of partial submissions on invalid input, enumerator questionnaire/response read scopes, Chairperson/Auditor read scopes, withdrawal visibility restriction and Auditor review access, assignment suspension and fieldwork revocation denial, direct-write denial, anonymous privilege denial, answer/event immutability, and concurrent idempotency across two PostgreSQL sessions.
 
 Initial workflow run `48374893119` completed successfully. Expanded run `48375189289` and the latest run `48375668025` also completed successfully. The latest run includes required text/multi-choice checks, withdrawal-review access, assignment suspension, fieldwork revocation, and a live account/membership recheck in the submission RPC.
 
 Not yet covered by the current runtime test:
-- simultaneous multi-session idempotency race;
 - every revoked/expired/future-dated/inactive-account and instrument-retirement/digest-tamper permutation;
 - correction/revision workflow and governed retention/disposition;
 - browser/Playwright UI tests (no response UI has been enabled yet).
