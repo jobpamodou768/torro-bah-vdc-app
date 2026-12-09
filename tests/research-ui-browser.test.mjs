@@ -25,11 +25,25 @@ window.supabase = {
     rpc: async (name) => {
       if (name === "get_my_vdc_permissions") return {data:window.__mockPermissions || [],error:null};
       if (name === "research_list_studies") return {data:window.__mockStudies || [],error:null};
+      if (name === "research_governance_create") {
+        const item={id:"mock-governance-"+((window.__mockGovernanceDecisions||[]).length+1),decision_code:arguments[1]?.p_decision_code,title:arguments[1]?.p_title,decision_text:arguments[1]?.p_decision_text,rationale:arguments[1]?.p_rationale,evidence:arguments[1]?.p_evidence,status:"draft",proposed_by:window.__mockUserId,version_no:1};
+        (window.__mockGovernanceDecisions ||= []).push(item); return {data:item.id,error:null};
+      }
+      if (name === "research_governance_submit") {
+        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===arguments[1]?.p_decision_id); if(item)item.status="submitted"; return {data:item?.id||null,error:null};
+      }
+      if (name === "research_governance_endorse") {
+        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===arguments[1]?.p_decision_id); if(item){item.status="endorsed";item.endorsement_note=arguments[1]?.p_note;} return {data:item?.id||null,error:null};
+      }
+      if (name === "research_governance_reject") {
+        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===arguments[1]?.p_decision_id); if(item){item.status="rejected";item.rejection_reason=arguments[1]?.p_reason;} return {data:item?.id||null,error:null};
+      }
       return {data:null,error:null};
     },
     from: () => ({
       select(){return this;},
       eq(){return this;},
+      order: async () => ({data:window.__mockGovernanceDecisions || [],error:null}),
       limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
     })
   })
@@ -76,7 +90,9 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator("#researchTab").isHidden(),true);
 
     const readiness = await page.evaluate(async()=>{
-      window.__mockPermissions=[{permission_code:"create_research_projects"}];
+      window.__mockPermissions=[{permission_code:"create_research_projects"},{permission_code:"manage_research_governance"}];
+      window.__mockUserId="synthetic-secretary";
+      window.__mockGovernanceDecisions=[];
       const context={
         user:{id:"synthetic-secretary"},
         vdcId:"synthetic-vdc",
@@ -104,6 +120,61 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('[data-research-page="studies"]').click();
     assert.equal(await page.locator("#researchStudyForm").isVisible(),true);
     assert.equal(await page.locator('[data-research-panel="fieldwork"] form, [data-research-panel="fieldwork"] input, [data-research-panel="fieldwork"] textarea, [data-research-panel="fieldwork"] select, [data-research-panel="offline"] form, [data-research-panel="offline"] input, [data-research-panel="offline"] textarea, [data-research-panel="offline"] select').count(),0);
+
+    // Governance Decision Register: proposer drafts/submits; Chairperson independently endorses/rejects.
+    await page.locator('[data-research-page="governance"]').click();
+    assert.equal(await page.locator("#researchGovernanceForm").isVisible(),true);
+    await page.locator('#researchGovernanceForm [name="decision_code"]').fill("GOV-TEST-001");
+    await page.locator('#researchGovernanceForm [name="title"]').fill("Synthetic governance test decision");
+    await page.locator('#researchGovernanceForm [name="decision_text"]').fill("This synthetic proposal tests the separate governance approval workflow.");
+    await page.locator('#researchGovernanceForm [name="rationale"]').fill("Automated test only; no real VDC decision.");
+    await page.locator("#researchGovernanceForm button[type=submit]").click();
+    await page.getByText("Governance proposal saved as a draft.",{exact:false}).waitFor();
+    page.on("dialog",dialog=>dialog.accept());
+    await page.getByRole("button",{name:"Submit for Chairperson review"}).click();
+    await page.getByText("submitted",{exact:false}).first().waitFor();
+
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"approve_research_projects"}];
+      window.__mockUserId="synthetic-chairperson";
+      await window.initializeResearchModule({
+        user:{id:"synthetic-chairperson"},vdcId:"synthetic-vdc",roleCodes:["chairperson"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="governance"]').click();
+    assert.equal(await page.getByRole("button",{name:"Endorse decision"}).isVisible(),true);
+    await page.getByRole("button",{name:"Endorse decision"}).click();
+    await page.getByText("Governance endorsement recorded.",{exact:true}).waitFor();
+    assert.match(await page.locator("#researchGovernanceList").innerText(),/endorsed/i);
+
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"manage_research_governance"},{permission_code:"create_research_projects"}];
+      window.__mockUserId="synthetic-secretary";
+      await window.initializeResearchModule({
+        user:{id:"synthetic-secretary"},vdcId:"synthetic-vdc",roleCodes:["secretary_general"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="governance"]').click();
+    await page.locator('#researchGovernanceForm [name="decision_code"]').fill("GOV-TEST-002");
+    await page.locator('#researchGovernanceForm [name="title"]').fill("Synthetic rejection test decision");
+    await page.locator('#researchGovernanceForm [name="decision_text"]').fill("This second synthetic proposal tests written rejection handling.");
+    await page.locator("#researchGovernanceForm button[type=submit]").click();
+    await page.getByRole("button",{name:"Submit for Chairperson review"}).last().click();
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"approve_research_projects"}];
+      window.__mockUserId="synthetic-chairperson";
+      await window.initializeResearchModule({
+        user:{id:"synthetic-chairperson"},vdcId:"synthetic-vdc",roleCodes:["chairperson"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="governance"]').click();
+    page.once("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept("Synthetic test rejection reason.");else await dialog.accept();});
+    await page.getByRole("button",{name:"Reject with written reason"}).click();
+    await page.getByText("Rejection and written reason recorded.",{exact:true}).waitFor();
+    assert.match(await page.locator("#researchGovernanceList").innerText(),/Synthetic test rejection reason/i);
 
     await page.evaluate(async()=>{
       window.__mockPermissions=[{permission_code:"approve_research_projects"}];
