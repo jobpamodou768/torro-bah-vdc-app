@@ -1222,8 +1222,20 @@ window.initializeResearchModule=async function(context={}){
   catch{return;}
   const canManage=permissions.includes("manage_delegations");
   const canAudit=permissions.includes("audit_research_history");
-  const host=document.querySelector('[data-research-panel="governance"]');
-  if(!host||(!canManage&&!canAudit))return;
+  // RLS permits a delegate to discover only their own authority. A delegate
+  // need not receive manage_delegations or audit permissions to use it.
+  const own=await client.from("research_governance_authorities")
+   .select("id,vdc_id,granted_by,delegated_to,authority_reference,authority_basis,decision_scope,starts_on,ends_on,status,approved_by,approved_at,rejection_reason,revoked_by,revoked_at,revocation_reason,created_at")
+   .eq("vdc_id",vdcId).order("created_at",{ascending:false});
+  if(own.error)return;
+  const isDelegate=(own.data||[]).some(x=>x.delegated_to===userId);
+  if(!canManage&&!canAudit&&!isDelegate)return;
+  const host=document.querySelector(canManage||canAudit?'[data-research-panel="governance"]':'[data-research-panel="overview"]');
+  if(!host)return;
+  if(isDelegate&&!canManage&&!canAudit){
+   const navButton=document.getElementById("researchTab");
+   if(navButton){navButton.hidden=false;const group=navButton.closest(".nav-group");if(group)group.hidden=false;}
+  }
   host.querySelector("#researchDelegatedAuthorityWorkspace")?.remove();
   const section=el("section",{id:"researchDelegatedAuthorityWorkspace",class:"research-instrument-workspace"});
   section.append(el("h3",{},"Delegated administrative authority"));
