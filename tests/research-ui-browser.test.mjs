@@ -131,7 +131,7 @@ test("Research module renders, checks access and hides management pages from enu
     // Governance Decision Register: proposer drafts/submits; Chairperson independently endorses/rejects.
     await page.locator('[data-research-page="governance"]').click();
     assert.equal(await page.locator("#researchGovernanceForm").isVisible(),true);
-    await page.getByText("Audit history").first().waitFor();
+    await page.locator("#researchGovernanceList h5").filter({hasText:"Audit history"}).first().waitFor();
     await page.getByText(/created · Actor reference/).first().waitFor();
     await page.locator('#researchGovernanceForm [name="decision_code"]').fill("GOV-TEST-001");
     await page.locator('#researchGovernanceForm [name="title"]').fill("Synthetic governance test decision");
