@@ -39,6 +39,12 @@ Privacy boundary:
 - Free-text answers remain a residual disclosure risk: field protocols must instruct enumerators not to enter names/contact details, and study-specific question review must minimise free text. A future data-loss-prevention/redaction gate is required before broad real-world use.
 - No automated deletion is performed on withdrawal. The Auditor can review the existing response under the existing audit permission; an approved retention/disposition workflow is still required.
 
+Withdrawal review cases:
+- Migration `202612090016_research_withdrawal_disposition_review_cases.sql` creates a pending review case only when the participant selects `future_and_existing_data_review`.
+- The case and its opening event are append-only/immutable. Only the Auditor's `audit_research_history` permission can read case details; the Chairperson cannot.
+- `future_collection_only` stops future capture without opening an existing-data review case.
+- No response is automatically deleted, anonymised, or changed. A governed disposition/retention decision and execution workflow remains a release gate.
+
 ## 3. Enumerator response UI
 
 Files: `preview/research-module.js`, `preview/research-module.css`, `preview/index.html`, and `preview/sw-v96.js`.
@@ -52,7 +58,7 @@ Files: `preview/research-module.js`, `preview/research-module.css`, `preview/ind
 - Successful consent recording and withdrawal refresh the response workspace. Withdrawn consent is removed from the enumerator's selection and response history under RLS.
 - Offline collection is hidden from enumerators and the page explicitly states that offline response capture/device sync are disabled. No response data is written to local storage or an offline queue.
 - Service-worker cache version is `v126`; Research script/style versions are `v14` / `v4`.
-- Playwright + Research shell checks passed in workflow run `48377771763`; the browser test verified review locking/editing, RPC payload, receipt display, and immediate response visibility restriction after consent withdrawal. PostgreSQL run `48378382141` passed a two-session race: concurrent identical submissions returned the same receipt and created exactly one submission. Expanded run `48378773676` additionally passed denial tests for inactive accounts, suspended VDC membership, expired fieldwork, expired assignment, and retired instruments.
+- Playwright + Research shell checks passed in workflow run `48377771763`; the browser test verified review locking/editing, RPC payload, receipt display, and immediate response visibility restriction after consent withdrawal. PostgreSQL run `48378382141` passed a two-session race: concurrent identical submissions returned the same receipt and created exactly one submission. Expanded run `48378773676` passed denial tests for inactive accounts, suspended VDC membership, expired fieldwork, expired assignment, and retired instruments. Run `48379322564` passed the withdrawal review-case migration, Auditor-only case visibility, future-only withdrawal behavior, and immutable case/event checks.
 
 ## 4. Automated verification
 
