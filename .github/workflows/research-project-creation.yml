@@ -13,6 +13,7 @@ on:
       - "tests/research-consent-withdrawal-runtime.sql"
       - "tests/research-enumerator-assignment-runtime.sql"
       - "tests/research-instrument-registry-runtime.sql"
+      - "tests/research-instrument-consent-binding-runtime.sql"
       - ".github/workflows/research-project-creation.yml"
       - "supabase/migrations/20261208000*.sql"
       - "tests/research-project-creation.test.mjs"
@@ -165,3 +166,11 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-governance-runtime.sql
+      - name: Apply relational instrument binding and consent-history safeguards
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql
+      - name: Verify relational instrument binding, re-consent history and response-collection lock
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-instrument-consent-binding-runtime.sql
