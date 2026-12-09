@@ -82,6 +82,6 @@ Before any migration is deployed, tests must demonstrate:
 
 ## 6. Current implementation boundary
 
-The connected preview configuration points to the Supabase project used by the current preview. Its current research schema contains the VDC-scoped research study registry and append-only study events, with independent project approval permissions. It does not yet contain questionnaire-version approval or a multi-VDC governance decision register.
+The connected preview already contains a VDC-scoped governance decision register, a Secretary General proposal/submission workflow, Chairperson endorsement/rejection, Auditor read access, and a versioned questionnaire instrument registry with separate approval permissions. This implementation step adds a bounded administrative-decision path for the Secretary General and hardens governance event integrity. It does not yet constitute a complete collective-resolution workflow or a structured independent-review register.
 
 This document is an engineering design baseline only. It does not alter database records, assign new permissions, approve any Torro Bah governance gate, or enable research fieldwork.
