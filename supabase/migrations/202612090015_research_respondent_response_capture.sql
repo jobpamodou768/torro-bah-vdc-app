@@ -59,6 +59,28 @@ create index if not exists research_response_submissions_consent_idx
 create index if not exists research_response_answers_submission_idx
  on public.research_response_answers(vdc_id,submission_id);
 
+-- An active assigned enumerator may read only the exact approved instrument
+-- attached to their current authorization, so the questionnaire can be rendered.
+drop policy if exists research_instruments_read on public.research_instruments;
+create policy research_instruments_read on public.research_instruments
+ for select to authenticated using (
+  public.has_vdc_permission('manage_research_instruments',vdc_id)
+  or public.has_vdc_permission('approve_research_instruments',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+  or exists(select 1 from public.research_fieldwork_authorizations fw
+   join public.research_enumerator_assignments a
+    on a.vdc_id=fw.vdc_id and a.study_id=fw.study_id
+    and a.fieldwork_authorization_id=fw.id
+   where fw.vdc_id=research_instruments.vdc_id
+    and fw.instrument_id=research_instruments.id
+    and fw.instrument_version=research_instruments.instrument_version
+    and fw.instrument_digest=research_instruments.content_digest
+    and fw.status='authorized'
+    and current_date between fw.fieldwork_start and fw.fieldwork_end
+    and a.enumerator_user_id=auth.uid() and a.status='active'
+    and current_date between a.assignment_start and a.assignment_end)
+ );
+
 alter table public.research_response_submissions enable row level security;
 alter table public.research_response_answers enable row level security;
 alter table public.research_response_events enable row level security;
