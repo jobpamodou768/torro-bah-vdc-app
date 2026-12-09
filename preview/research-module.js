@@ -1114,7 +1114,7 @@
           p_scope:String(v.get("scope")||""),p_channel:String(v.get("channel")||"")
         });
         if(result.error){message.textContent="Withdrawal was not recorded. Check your assignment or Secretary General authority.";message.dataset.state="error";return;}
-        await loadConsentWorkspace();await window.refreshResearchResponseWorkspace?.();message.textContent="Success: participant withdrawal recorded and retained in the audit history.";message.dataset.state="success";
+        await loadConsentWorkspace();await window.refreshResearchResponseWorkspace?.();message.textContent=String(v.get("scope"))==="future_and_existing_data_review"?"Success: participant withdrawal recorded. Existing-data review case opened for the Auditor; no existing answers were automatically deleted.":"Success: participant withdrawal recorded. Future collection stopped; existing responses were not changed.";message.dataset.state="success";
       }catch{message.textContent="Withdrawal could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}
       finally{submit.disabled=false;}
     },{signal:controller.signal});
