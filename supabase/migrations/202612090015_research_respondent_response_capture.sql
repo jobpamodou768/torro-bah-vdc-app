@@ -159,6 +159,7 @@ declare
  v_consent public.research_participant_consents%rowtype;
  v_instrument public.research_instruments%rowtype;
  v_study public.research_studies%rowtype;
+ v_member_id uuid;
  v_existing public.research_response_submissions%rowtype;
  v_submission_id uuid;
  v_payload_digest text;
@@ -212,6 +213,18 @@ begin
  for update;
  if not found then
   raise exception using errcode='42501',message='RESEARCH_FIELDWORK_NOT_CURRENTLY_AUTHORIZED';
+ end if;
+
+ -- Recheck current account and VDC membership status; an assignment alone
+ -- must not preserve collection access after account/membership deactivation.
+ select m.id into v_member_id
+ from public.user_accounts ua
+ join public.members m on m.id=ua.member_id
+ where ua.id=v_actor and ua.account_status='active'
+  and m.user_id=ua.id and m.status='approved' and m.vdc_id=p_vdc_id
+ for share of ua,m;
+ if not found then
+  raise exception using errcode='42501',message='ENUMERATOR_ACCOUNT_OR_VDC_MEMBERSHIP_NOT_ACTIVE';
  end if;
 
  select * into v_assignment from public.research_enumerator_assignments
