@@ -1,0 +1,80 @@
+-- Runtime tests for questionnaire versioning and independent instrument approval.
+-- Synthetic fixture only; disposable PostgreSQL CI database.
+begin;
+set local role authenticated;
+do $test$
+declare
+ v_vdc uuid:='20000000-0000-4000-8000-000000000002';
+ v_other uuid:='21000000-0000-4000-8000-000000000021';
+ v_sg uuid:='10000000-0000-4000-8000-000000000001';
+ v_chair uuid:='12000000-0000-4000-8000-000000000012';
+ v_auditor uuid:='14000000-0000-4000-8000-000000000014';
+ v_study uuid; v_instrument uuid; v_count integer;
+ v_schema jsonb:='[
+  {"id":"water_source","type":"single_choice","required":true,"options":["piped","well","borehole"]},
+  {"id":"daily_cost","type":"decimal","required":false},
+  {"id":"reliable_access","type":"boolean","required":true}
+ ]'::jsonb;
+begin
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_study:=public.research_create_study(v_vdc,'TB-INSTRUMENT-CI','Synthetic instrument approval study',
+  'Synthetic study used to test the approved questionnaire registry and role separation.',null,null,null);
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ perform public.research_approve_study(v_vdc,v_study);
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_instrument:=public.research_create_instrument(v_vdc,v_study,'TB-WATER-01','1.0',
+  'Synthetic water access questionnaire','Collect non-identifying household water access indicators for testing.',v_schema);
+ if v_instrument is null then raise exception 'Instrument creation returned no ID'; end if;
+ select count(*) into v_count from public.research_instruments
+ where id=v_instrument and vdc_id=v_vdc and status='draft' and created_by=v_sg;
+ if v_count<>1 then raise exception 'Instrument draft was not saved correctly'; end if;
+ if not public.research_validate_question_schema(v_schema) then raise exception 'Valid instrument schema rejected'; end if;
+ if public.research_validate_question_schema('[{"id":"name","type":"person_name","required":true}]'::jsonb) then
+  raise exception 'Unsupported identifying question type was accepted'; end if;
+ if public.research_validate_question_schema('[{"id":"bad id","type":"text","required":true}]'::jsonb) then
+  raise exception 'Invalid question identifier was accepted'; end if;
+ if public.research_validate_question_schema('[{"id":"choice","type":"single_choice","required":true,"options":["one"]}]'::jsonb) then
+  raise exception 'Choice question with only one option was accepted'; end if;
+ perform public.research_submit_instrument(v_vdc,v_instrument);
+ select count(*) into v_count from public.research_instruments where id=v_instrument and status='submitted';
+ if v_count<>1 then raise exception 'Instrument submission did not persist'; end if;
+ begin
+  perform public.research_decide_instrument(v_vdc,v_instrument,'approve',null);
+  raise exception 'Creator approved their own instrument';
+ exception when insufficient_privilege then null;
+ end;
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ perform public.research_decide_instrument(v_vdc,v_instrument,'approve','Reviewed against approved study protocol.');
+ select count(*) into v_count from public.research_instruments
+ where id=v_instrument and status='approved' and approved_by=v_chair and approved_at is not null;
+ if v_count<>1 then raise exception 'Independent instrument approval was not retained'; end if;
+ select count(*) into v_count from public.research_instrument_events
+ where instrument_id=v_instrument and event_type in ('instrument_created','instrument_submitted','instrument_approved');
+ if v_count<>3 then raise exception 'Instrument lifecycle events are incomplete'; end if;
+ begin
+  update public.research_instrument_events set event_data='{"tampered":true}'::jsonb where instrument_id=v_instrument;
+  raise exception 'Instrument audit events were mutable';
+ exception when sqlstate '55000' then null;
+ end;
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ select count(*) into v_count from public.research_instruments where id=v_instrument;
+ if v_count<>1 then raise exception 'Auditor cannot read instrument register'; end if;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'TB-AUDIT-01','1.0','Auditor denied',
+   'Auditor must remain read-only for questionnaire configuration.',v_schema);
+  raise exception 'Auditor created an instrument';
+ exception when insufficient_privilege then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_other,v_study,'TB-CROSS-01','1.0','Cross VDC denied',
+   'Cross VDC instrument creation must be blocked.',v_schema);
+  raise exception 'Cross-VDC instrument creation was allowed';
+ exception when insufficient_privilege or foreign_key_violation then null;
+ end;
+ -- Instrument registry does not expose any respondent submission function.
+ if to_regprocedure('public.research_submit_response(uuid,uuid,uuid,jsonb)') is not null then
+  raise exception 'Respondent response submission must remain disabled at this stage';
+ end if;
+end
+$test$;
+rollback;
