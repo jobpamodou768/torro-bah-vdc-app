@@ -7,6 +7,7 @@ on:
     paths:
       - "supabase/migrations/202612090015_research_respondent_response_capture.sql"
       - "tests/research-response-capture-runtime.sql"
+      - "tests/research-response-concurrency-setup.sql"
       - ".github/workflows/research-response-capture.yml"
   pull_request:
     branches:
@@ -91,3 +92,24 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_response_test -v ON_ERROR_STOP=1 -f tests/research-response-capture-runtime.sql
+      - name: Prepare committed synthetic concurrency fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_response_test -v ON_ERROR_STOP=1 -f tests/research-response-concurrency-setup.sql
+      - name: Verify concurrent duplicate submissions return one receipt
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          CONCURRENCY_SQL="begin; set local role authenticated; set local request.jwt.claim.sub='20000000-0000-4000-8000-000000000021'; select public.research_submit_response('20000000-0000-4000-8000-000000000002','45000000-0000-4000-8000-000000000016',(select id from public.research_participant_consents where participant_ref='RESP-CONCURRENCY-PARTICIPANT-001'),'{\\"q_households\\":9,\\"q_access\\":true}'::jsonb,'RESP-CONCURRENT-IDEMPOTENCY-001');"
+          psql -h 127.0.0.1 -U postgres -d research_response_test -Atq -v ON_ERROR_STOP=1 -c "$CONCURRENCY_SQL select pg_sleep(2); commit;" > /tmp/response-race-a.txt &
+          first_pid=$!
+          sleep 0.25
+          psql -h 127.0.0.1 -U postgres -d research_response_test -Atq -v ON_ERROR_STOP=1 -c "$CONCURRENCY_SQL commit;" > /tmp/response-race-b.txt
+          wait "$first_pid"
+          first_receipt="$(head -n 1 /tmp/response-race-a.txt)"
+          second_receipt="$(head -n 1 /tmp/response-race-b.txt)"
+          test -n "$first_receipt"
+          test "$first_receipt" = "$second_receipt"
+          psql -h 127.0.0.1 -U postgres -d research_response_test -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.research_response_submissions where idempotency_key='RESP-CONCURRENT-IDEMPOTENCY-001';" | grep -qx "1"
+          echo "Concurrent retries returned the same receipt: $first_receipt"
