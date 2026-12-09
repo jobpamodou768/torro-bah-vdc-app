@@ -156,9 +156,10 @@ returns uuid language plpgsql security definer set search_path=''
 as $function$
 declare v_actor uuid:=auth.uid(); v_item public.research_instruments%rowtype;
 begin
- if v_actor is null or not public.has_vdc_permission('approve_research_instruments',p_vdc_id) then
-  raise exception using errcode='42501',message='RESEARCH_INSTRUMENT_APPROVAL_NOT_AUTHORISED'; end if;
- if p_decision not in ('approve','reject') or (p_decision='reject' and length(btrim(coalesce(p_note,''))) not between 5 and 2000)
+ if v_actor is null or not public.has_vdc_permission('approve_research_instruments',p_vdc_id)
+  or public.has_vdc_permission('manage_research_instruments',p_vdc_id) then
+  raise exception using errcode='42501',message='RESEARCH_INSTRUMENT_APPROVAL_NOT_AUTHORISED_OR_ROLE_CONFLICT'; end if;
+ if p_decision is null or p_decision not in ('approve','reject') or (p_decision='reject' and length(btrim(coalesce(p_note,''))) not between 5 and 2000)
   or (p_decision='approve' and p_note is not null and length(p_note)>2000) then
   raise exception using errcode='22023',message='RESEARCH_INSTRUMENT_DECISION_INVALID'; end if;
  select * into v_item from public.research_instruments where id=p_instrument_id and vdc_id=p_vdc_id for update;
