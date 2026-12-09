@@ -22,30 +22,34 @@ window.supabase = {
       onAuthStateChange: () => ({data:{subscription:{unsubscribe(){}}}}),
       signOut: async () => ({error:null})
     },
-    rpc: async (name) => {
+    rpc: async (name, params) => {
       if (name === "get_my_vdc_permissions") return {data:window.__mockPermissions || [],error:null};
       if (name === "research_list_studies") return {data:window.__mockStudies || [],error:null};
       if (name === "research_governance_create") {
-        const item={id:"mock-governance-"+((window.__mockGovernanceDecisions||[]).length+1),decision_code:arguments[1]?.p_decision_code,title:arguments[1]?.p_title,decision_text:arguments[1]?.p_decision_text,rationale:arguments[1]?.p_rationale,evidence:arguments[1]?.p_evidence,status:"draft",proposed_by:window.__mockUserId,version_no:1};
+        const item={id:"mock-governance-"+((window.__mockGovernanceDecisions||[]).length+1),decision_code:params?.p_decision_code,title:params?.p_title,decision_text:params?.p_decision_text,rationale:params?.p_rationale,evidence:params?.p_evidence,status:"draft",proposed_by:window.__mockUserId,version_no:1};
         (window.__mockGovernanceDecisions ||= []).push(item); return {data:item.id,error:null};
       }
       if (name === "research_governance_submit") {
-        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===arguments[1]?.p_decision_id); if(item)item.status="submitted"; return {data:item?.id||null,error:null};
+        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===params?.p_decision_id); if(item)item.status="submitted"; return {data:item?.id||null,error:null};
       }
       if (name === "research_governance_endorse") {
-        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===arguments[1]?.p_decision_id); if(item){item.status="endorsed";item.endorsement_note=arguments[1]?.p_note;} return {data:item?.id||null,error:null};
+        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===params?.p_decision_id); if(item){item.status="endorsed";item.endorsement_note=params?.p_note;} return {data:item?.id||null,error:null};
       }
       if (name === "research_governance_reject") {
-        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===arguments[1]?.p_decision_id); if(item){item.status="rejected";item.rejection_reason=arguments[1]?.p_reason;} return {data:item?.id||null,error:null};
+        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===params?.p_decision_id); if(item){item.status="rejected";item.rejection_reason=params?.p_reason;} return {data:item?.id||null,error:null};
       }
       return {data:null,error:null};
     },
-    from: () => ({
-      select(){return this;},
-      eq(){return this;},
-      order: async () => ({data:window.__mockGovernanceDecisions || [],error:null}),
-      limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
-    })
+    from: () => {
+      const query = {
+        select(){return this;},
+        eq(){return this;},
+        order(){return this;},
+        then(resolve,reject){return Promise.resolve({data:window.__mockGovernanceDecisions || [],error:null}).then(resolve,reject);},
+        limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
+      };
+      return query;
+    }
   })
 };
 `;
