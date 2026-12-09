@@ -324,6 +324,8 @@
     const canViewAudit = roles.has("research_auditor") || granted.has("audit_research") || canAudit;
     availablePages = new Set(["overview"]);
     if (canCreate || canApprove || canAudit) availablePages.add("studies");
+    // Keep the dynamically added Governance tab in the base page allow-list.
+    if (canCreate || canApprove || canAudit || granted.has("manage_research_governance")) availablePages.add("governance");
     if (canCollect) {
       availablePages.add("fieldwork");
       availablePages.add("offline");
