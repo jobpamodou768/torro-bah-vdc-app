@@ -21,7 +21,7 @@ Tables:
 Trusted write path:
 - `public.research_submit_response(uuid,uuid,uuid,jsonb,text)` is the only client submission entry point.
 - The client supplies VDC, authorization, consent, answers, and idempotency key only. Actor identity comes from `auth.uid()`; participant reference and instrument snapshot are derived from trusted consent/authorization/instrument rows.
-- The RPC verifies current authorized fieldwork dates/status, the actor's active assignment and dates, approved study, agreed non-withdrawn consent, exact consent/authorization/instrument binding, approved non-retired instrument status, and recomputed SHA-256 content digest.
+- The RPC verifies current authorized fieldwork dates/status, the actor's active account and approved VDC membership, active assignment and dates, approved study, agreed non-withdrawn consent, exact consent/authorization/instrument binding, approved non-retired instrument status, and recomputed SHA-256 content digest.
 - Authorization, assignment, consent, and instrument rows are locked in a consistent order while the submission is validated and written.
 - Every answer key and value is checked against the exact approved question schema. Required values, types, choice options, date values, payload size, and unknown keys are checked server-side.
 - Submission, answers, and audit event are committed in one database transaction.
@@ -46,9 +46,9 @@ Workflow: `.github/workflows/research-response-capture.yml`
 - Uses a disposable PostgreSQL 17 service and the repository's synthetic Supabase compatibility/governance fixtures.
 - Applies the existing study, governance, fieldwork, consent, enumerator, instrument, and relational-binding migrations before the new response migration.
 - Runs the previous instrument/consent relational runtime test before enabling response tables, then runs `tests/research-response-capture-runtime.sql`.
-- Runtime assertions cover valid submission, server-derived participant identity, answer and audit row creation, exact idempotent retry, changed-payload key rejection, unknown question/type/required-answer rejection, atomic absence of partial submissions on invalid input, enumerator/Chairperson/Auditor read scopes, withdrawal visibility restriction, direct-write denial, anonymous privilege denial, and answer/event immutability.
+- Runtime assertions cover valid submission, server-derived participant identity, answer and audit row creation, exact idempotent retry, changed-payload key rejection, unknown question/type/required-answer rejection, blank required text and empty required multi-choice rejection, atomic absence of partial submissions on invalid input, enumerator/Chairperson/Auditor read scopes, withdrawal visibility restriction and Auditor review access, assignment suspension and fieldwork revocation denial, direct-write denial, anonymous privilege denial, and answer/event immutability.
 
-Initial workflow run `48374893119` completed successfully. The follow-up run after strengthening required text/multi-choice validation and withdrawal-review assertions is tracked separately; its result must be checked before calling the latest branch state passed.
+Initial workflow run `48374893119` completed successfully. Expanded run `48375189289` and the latest run `48375668025` also completed successfully. The latest run includes required text/multi-choice checks, withdrawal-review access, assignment suspension, fieldwork revocation, and a live account/membership recheck in the submission RPC.
 
 Not yet covered by the current runtime test:
 - simultaneous multi-session idempotency race;
