@@ -430,6 +430,7 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('#researchParticipantWithdrawalForm [name="consent_id"]').selectOption("mock-consent-1");
     await page.locator("#researchParticipantWithdrawalForm button[type=submit]").click();
     await page.waitForFunction(()=>document.getElementById("researchParticipantConsentMessage").innerText.includes("Success: participant withdrawal recorded"));
+    assert.match(await page.locator("#researchParticipantConsentMessage").innerText(),/Existing-data review case opened for the Auditor/i);
     assert.match(await page.locator("#researchParticipantConsentList").innerText(),/future_collection_only/);
     assert.equal(await page.locator("#researchResponseCaptureForm [name=consent_id] option").count(),1);
     assert.equal((await page.locator("#researchResponseSubmissionList").innerText()).includes("mock-response-1"),false);
