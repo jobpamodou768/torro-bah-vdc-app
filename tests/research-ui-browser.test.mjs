@@ -76,6 +76,12 @@ window.supabase = {
         const item={id:"mock-response-"+((window.__mockResponseSubmissions||[]).length+1),consent_id:params?.p_consent_id,study_id:window.__mockStudyId,instrument_version:"1.0",submitted_at:"2026-12-09T00:20:00Z"};
         (window.__mockResponseSubmissions ||= []).push(item);window.__mockLastResponseArgs=params;return {data:item.id,error:null};
       }
+      if (name === "research_record_response_disposition_review") {
+        window.__mockLastDispositionReviewArgs=params;
+        const item={id:"mock-disposition-review-1",case_id:params?.p_case_id,recommendation:params?.p_recommendation,rationale:params?.p_rationale,reviewed_at:"2026-12-09T00:30:00Z"};
+        (window.__mockDispositionReviews ||= []).push(item);
+        return {data:item.id,error:null};
+      }
       if (name === "research_governance_create") {
         const item={id:"mock-governance-"+((window.__mockGovernanceDecisions||[]).length+1),decision_code:params?.p_decision_code,title:params?.p_title,decision_text:params?.p_decision_text,rationale:params?.p_rationale,evidence:params?.p_evidence,status:"draft",proposed_by:window.__mockUserId,version_no:1};
         (window.__mockGovernanceDecisions ||= []).push(item); (window.__mockGovernanceEvents ||= []).push({id:"event-created-"+item.id,decision_id:item.id,actor_user_id:window.__mockUserId,event_type:"created",event_data:{},occurred_at:"2026-12-09T00:00:00Z"}); return {data:item.id,error:null};
@@ -97,7 +103,7 @@ window.supabase = {
         eq(){return this;},
         in(){return this;},
         order(){return this;},
-        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="research_response_submissions"?(window.__mockResponseSubmissions||[]).filter(x=>!(window.__mockConsents||[]).some(c=>c.id===x.consent_id&&c.withdrawn_at)):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
+        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="research_response_submissions"?(window.__mockResponseSubmissions||[]).filter(x=>!(window.__mockConsents||[]).some(c=>c.id===x.consent_id&&c.withdrawn_at)):table==="research_response_disposition_cases"?(window.__mockDispositionCases||[]):table==="research_response_disposition_reviews"?(window.__mockDispositionReviews||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
         limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
@@ -451,6 +457,36 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator('[data-research-page="devices"]').isHidden(),true);
     assert.equal(await page.locator('[data-research-page="reports"]').isHidden(),true);
     assert.equal(await page.locator("#researchStudyWorkspace").isHidden(),true);
+
+    // Auditor independently reviews a withdrawal case; the UI records a recommendation only.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[
+        {permission_code:"audit_research_history"},
+        {permission_code:"review_research_response_disposition"}
+      ];
+      window.__mockUserId="synthetic-auditor";
+      window.__mockDispositionCases=[{
+        id:"mock-disposition-case-1",study_id:"synthetic-approved-study",
+        participant_ref:"RESP-PARTICIPANT-001",case_type:"participant_withdrawal_existing_data_review",
+        status:"pending_review",opened_at:"2026-12-09T00:25:00Z"
+      }];
+      window.__mockDispositionReviews=[];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-auditor"},vdcId:"synthetic-vdc",
+        roleCodes:["auditor"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    assert.equal(await page.locator("#researchResponseDispositionAuditorWorkspace").isVisible(),true);
+    await page.locator('#researchResponseDispositionAuditorCases select[name="recommendation"]').selectOption("retain_restricted_pending_data_controller_decision");
+    await page.locator('#researchResponseDispositionAuditorCases textarea[name="rationale"]').fill("Synthetic Auditor review recommends restricted retention pending an authorised data-controller decision.");
+    await page.locator('#researchResponseDispositionAuditorCases button[type="submit"]').click();
+    await page.waitForFunction(()=>document.getElementById("researchResponseDispositionAuditorCases").innerText.includes("Auditor recommendation recorded"));
+    const dispositionArgs=await page.evaluate(()=>window.__mockLastDispositionReviewArgs);
+    assert.equal(dispositionArgs.p_vdc_id,"synthetic-vdc");
+    assert.equal(dispositionArgs.p_case_id,"mock-disposition-case-1");
+    assert.equal(dispositionArgs.p_recommendation,"retain_restricted_pending_data_controller_decision");
+    assert.equal(typeof dispositionArgs.p_rationale,"string");
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
