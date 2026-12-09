@@ -6,6 +6,12 @@ on:
       - "fix/research-delegate-capability-scope"
     paths:
       - "supabase/migrations/202612090012_research_delegate_capability_scope.sql"
+      - "supabase/migrations/202612090013_research_delegate_authority_read_scope.sql"
+      - "tests/research-governance-delegate-read-scope.sql"
+      - "preview/research-module.js"
+      - "preview/index.html"
+      - "preview/sw-v96.js"
+      - "tests/research-ui-shell.test.mjs"
       - "tests/research-governance-authority-runtime.sql"
       - ".github/workflows/research-governance-admin.yml"
   pull_request:
@@ -96,6 +102,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090012_research_delegate_capability_scope.sql
+      - name: Allow delegates to read only their own authority and audit events
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090013_research_delegate_authority_read_scope.sql
       - name: Verify legacy bypass is disabled and authority RPC is restricted
         env:
           PGPASSWORD: postgres
@@ -104,3 +114,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/research-governance-authority-runtime.sql
+      - name: Verify delegated authority self-read visibility
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/research-governance-delegate-read-scope.sql
