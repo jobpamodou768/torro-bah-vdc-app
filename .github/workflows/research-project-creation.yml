@@ -117,6 +117,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090003_research_fieldwork_authorization_gate.sql
+      - name: Add Chairperson fieldwork revocation control
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090004_research_fieldwork_revocation.sql
       - name: Test fieldwork authorization, separation of duties and safeguards
         env:
           PGPASSWORD: postgres
