@@ -10,6 +10,8 @@ on:
       - "tests/research-governance-delegate-read-scope.sql"
       - "preview/research-module.js"
       - "preview/index.html"
+      - "preview/sw-v96.js"
+      - "tests/research-ui-shell.test.mjs"
       - "tests/research-governance-authority-runtime.sql"
       - ".github/workflows/research-governance-admin.yml"
   pull_request:
