@@ -191,6 +191,7 @@ test("Research module renders, checks access and hides management pages from enu
       window.__mockUserId="synthetic-chairperson";
       await window.initializeResearchModule({user:{id:"synthetic-chairperson"},vdcId:"synthetic-vdc",roleCodes:["chairperson"],supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")});
     });
+    await page.getByText("What is the main household water source?").waitFor();
     await page.getByRole("button",{name:"Approve questionnaire"}).click();
     await page.getByText(/Questionnaire approved/).waitFor();
     assert.match(await page.locator("#researchInstrumentList").innerText(),/approved/);
