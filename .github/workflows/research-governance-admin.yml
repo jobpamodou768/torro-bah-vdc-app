@@ -8,6 +8,8 @@ on:
       - "supabase/migrations/202612090012_research_delegate_capability_scope.sql"
       - "supabase/migrations/202612090013_research_delegate_authority_read_scope.sql"
       - "tests/research-governance-delegate-read-scope.sql"
+      - "preview/research-module.js"
+      - "preview/index.html"
       - "tests/research-governance-authority-runtime.sql"
       - ".github/workflows/research-governance-admin.yml"
   pull_request:
