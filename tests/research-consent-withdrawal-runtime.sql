@@ -20,7 +20,7 @@ insert into public.user_accounts(id,member_id,account_status)
 values ('16000000-0000-4000-8000-000000000016','c0000000-0000-4000-8000-000000000016','active')
 on conflict(id) do nothing;
 insert into public.member_role_assignments(id,member_id,role_id,vdc_id,is_active,start_date,end_date)
-values ('d0000000-0000-4000-8000-000000000016','c0000000-0000-4000-8000-000000000016',
+values ('d0000000-0000-4000-8000-000000000017','c0000000-0000-4000-8000-000000000016',
  'b0000000-0000-4000-8000-000000000014','20000000-0000-4000-8000-000000000002',true,current_date,null)
 on conflict do nothing;
 insert into public.research_studies(id,vdc_id,study_code,title,purpose,status,created_by)
