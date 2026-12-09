@@ -234,6 +234,44 @@ begin
  join public.research_response_disposition_cases c on c.id=e.case_id
  where c.consent_id=v_consent and e.event_type='withdrawal_review_opened';
  if v_count<>1 then raise exception 'Withdrawal disposition review event missing'; end if;
+ -- Secretary General proposes a safe disposition only after the Auditor review.
+ perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+ if not public.has_vdc_permission('propose_research_response_disposition',v_vdc) then
+  raise exception 'Secretary General lacks the dedicated disposition proposal permission';
+ end if;
+ if public.has_vdc_permission('approve_research_response_disposition',v_vdc) then
+  raise exception 'Secretary General unexpectedly has independent endorsement permission';
+ end if;
+ v_retry:=public.research_propose_response_disposition(
+  v_vdc,(select id from public.research_response_disposition_cases where consent_id=v_consent),
+  'retain_restricted',
+  'Synthetic data-controller proposal: retain the existing response under restricted access while applicable retention requirements are confirmed.'
+ );
+ select count(*) into v_count from public.research_response_disposition_controller_proposals
+ where id=v_retry and decision='retain_restricted';
+ if v_count<>1 then raise exception 'Secretary General disposition proposal was not recorded'; end if;
+ -- The Chairperson can independently endorse, but cannot propose.
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ if not public.has_vdc_permission('approve_research_response_disposition',v_vdc) then
+  raise exception 'Chairperson lacks the dedicated disposition approval permission';
+ end if;
+ if public.has_vdc_permission('propose_research_response_disposition',v_vdc) then
+  raise exception 'Chairperson unexpectedly has proposal permission';
+ end if;
+ perform public.research_decide_response_disposition(
+  v_vdc,v_retry,'endorsed',
+  'Synthetic independent endorsement: retain under restricted access. This endorsement does not permit deletion or anonymisation.'
+ );
+ select count(*) into v_count from public.research_response_disposition_controller_endorsements
+ where proposal_id=v_retry and decided_by=v_chair and outcome='endorsed';
+ if v_count<>1 then raise exception 'Independent Chairperson endorsement was not recorded'; end if;
+ select count(*) into v_count from public.research_response_disposition_events
+ where event_type='controller_decision_endorsed'
+ and case_id=(select id from public.research_response_disposition_cases where consent_id=v_consent);
+ if v_count<>1 then raise exception 'Controller endorsement audit event missing'; end if;
+ select count(*) into v_count from public.research_response_submissions where id=v_response;
+ if v_count<>1 then raise exception 'Non-destructive disposition unexpectedly altered or deleted respondent data'; end if;
+
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  select count(*) into v_count from public.research_response_disposition_cases where consent_id=v_consent;
  if v_count<>0 then raise exception 'Chairperson unexpectedly received respondent disposition-case access'; end if;
