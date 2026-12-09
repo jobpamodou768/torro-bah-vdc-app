@@ -477,6 +477,7 @@ test("Research module renders, checks access and hides management pages from enu
         supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
       });
     });
+    await page.locator('[data-research-page="fieldwork"]').click();
     assert.equal(await page.locator("#researchResponseDispositionAuditorWorkspace").isVisible(),true);
     await page.locator('#researchResponseDispositionAuditorCases select[name="recommendation"]').selectOption("retain_restricted_pending_data_controller_decision");
     await page.locator('#researchResponseDispositionAuditorCases textarea[name="rationale"]').fill("Synthetic Auditor review recommends restricted retention pending an authorised data-controller decision.");
