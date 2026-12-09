@@ -63,7 +63,7 @@ Files: `preview/research-module.js`, `preview/research-module.css`, `preview/ind
 - The same idempotency key is retained for a retry of an unchanged payload; editing and reviewing changed answers generates a new key.
 - Successful consent recording and withdrawal refresh the response workspace. Withdrawn consent is removed from the enumerator's selection and response history under RLS.
 - Offline collection is hidden from enumerators and the page explicitly states that offline response capture/device sync are disabled. No response data is written to local storage or an offline queue.
-- Service-worker cache version is `v126`; Research script/style versions are `v14` / `v4`.
+- Service-worker cache version is now `v129`; Research script/style versions are `v17` / `v4`.
 - Playwright + Research shell checks passed in workflow run `48377771763`; the browser test verified review locking/editing, RPC payload, receipt display, and immediate response visibility restriction after consent withdrawal. PostgreSQL run `48378382141` passed a two-session race: concurrent identical submissions returned the same receipt and created exactly one submission. Expanded run `48378773676` passed denial tests for inactive accounts, suspended VDC membership, expired fieldwork, expired assignment, and retired instruments. Run `48379322564` passed the withdrawal review-case migration, Auditor-only case visibility, future-only withdrawal behavior, and immutable case/event checks.
 
 ## 4. Automated verification
@@ -97,11 +97,11 @@ Migration: `202612090018_research_disposition_data_controller_decision.sql`
 
 ## 6. Remaining release gates
 
-1. Complete and pass the expanded PostgreSQL runtime run on the latest commit.
-2. Add concurrency and additional negative-path tests, including fieldwork revocation, assignment suspension/revocation, and study/instrument status changes.
-3. Design append-only corrections and withdrawal disposition/retention with a separately permissioned approval trail.
-4. Keep Playwright as the sole browser tester for further browser changes until the module is ready for user intervention.
-5. Keep response capture hidden/disabled in the deployed application until the user separately approves a production migration, deployment, and real-data fieldwork.
+1. Confirm the latest Playwright browser and shell workflow passes after the controller workspace and cache updates.
+2. Add a separately governed correction/revision workflow for respondent answers; current captured answers remain immutable.
+3. Do not implement anonymisation or deletion until applicable legal, ethics, retention, and dual-approval requirements are defined and tested.
+4. Keep Playwright as the sole browser tester until the module is complete; user intervention is reserved for actions that cannot be automated.
+5. Keep respondent collection disabled in the deployed application until the user separately approves production migration, deployment, and real-data fieldwork.
 6. No merge without explicit user approval.
 
 ## 7. Explicit non-goals
