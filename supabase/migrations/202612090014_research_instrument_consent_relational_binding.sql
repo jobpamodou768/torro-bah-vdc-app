@@ -49,6 +49,9 @@ begin
  ) then
   raise exception using errcode='55000',message='APPROVED_RESEARCH_INSTRUMENT_CONTENT_IS_IMMUTABLE';
  end if;
+ if old.status='approved' and new.status not in ('approved','retired') then
+  raise exception using errcode='55000',message='APPROVED_RESEARCH_INSTRUMENT_CANNOT_BE_UNAPPROVED';
+ end if;
  if old.status='retired' and new.status<>'retired' then
   raise exception using errcode='55000',message='RETIRED_RESEARCH_INSTRUMENT_CANNOT_BE_REACTIVATED';
  end if;
