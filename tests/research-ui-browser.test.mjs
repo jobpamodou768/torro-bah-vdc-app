@@ -131,14 +131,14 @@ test("Research module renders, checks access and hides management pages from enu
     // Governance Decision Register: proposer drafts/submits; Chairperson independently endorses/rejects.
     await page.locator('[data-research-page="governance"]').click();
     assert.equal(await page.locator("#researchGovernanceForm").isVisible(),true);
-    await page.locator("#researchGovernanceList h5").filter({hasText:"Audit history"}).first().waitFor();
-    await page.getByText(/created · Actor reference/).first().waitFor();
     await page.locator('#researchGovernanceForm [name="decision_code"]').fill("GOV-TEST-001");
     await page.locator('#researchGovernanceForm [name="title"]').fill("Synthetic governance test decision");
     await page.locator('#researchGovernanceForm [name="decision_text"]').fill("This synthetic proposal tests the separate governance approval workflow.");
     await page.locator('#researchGovernanceForm [name="rationale"]').fill("Automated test only; no real VDC decision.");
     await page.locator("#researchGovernanceForm button[type=submit]").click();
     await page.getByText("GOV-TEST-001").waitFor();
+    await page.locator("#researchGovernanceList h5").filter({hasText:"Audit history"}).first().waitFor();
+    await page.getByText(/created · Actor reference/).first().waitFor();
     const acceptDialogs = dialog=>dialog.accept();
     page.on("dialog",acceptDialogs);
     await page.getByRole("button",{name:"Submit for Chairperson review"}).click();
