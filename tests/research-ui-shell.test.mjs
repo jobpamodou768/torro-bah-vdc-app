@@ -99,7 +99,7 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
   assert.match(moduleJs, /Confirm and submit responses/);
   assert.match(moduleJs, /researchResponseEditButton/);
   assert.match(moduleJs, /refreshResearchResponseWorkspace/);
-  assert.match(moduleJs, /No offline response queue was created/);
+  assert.match(moduleJs, /No offline copy was created/);
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
