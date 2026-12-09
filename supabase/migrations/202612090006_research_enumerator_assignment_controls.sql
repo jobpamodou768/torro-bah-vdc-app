@@ -47,6 +47,31 @@ create table if not exists public.research_enumerator_assignment_events (
  foreign key(assignment_id,vdc_id) references public.research_enumerator_assignments(id,vdc_id) on delete restrict
 );
 
+drop policy if exists research_participant_consents_read on public.research_participant_consents;
+create policy research_participant_consents_read on public.research_participant_consents
+ for select to authenticated using (
+  public.has_vdc_permission('manage_research_enumerator_assignments',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+  or exists(select 1 from public.research_enumerator_assignments a
+   where a.vdc_id=research_participant_consents.vdc_id
+    and a.study_id=research_participant_consents.study_id
+    and a.fieldwork_authorization_id=research_participant_consents.fieldwork_authorization_id
+    and a.enumerator_user_id=auth.uid())
+ );
+drop policy if exists research_participant_consent_events_read on public.research_participant_consent_events;
+create policy research_participant_consent_events_read on public.research_participant_consent_events
+ for select to authenticated using (
+  public.has_vdc_permission('manage_research_enumerator_assignments',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+  or exists(select 1 from public.research_participant_consents c
+   join public.research_enumerator_assignments a
+    on a.vdc_id=c.vdc_id and a.study_id=c.study_id
+    and a.fieldwork_authorization_id=c.fieldwork_authorization_id
+   where c.id=research_participant_consent_events.consent_id
+    and c.vdc_id=research_participant_consent_events.vdc_id
+    and a.enumerator_user_id=auth.uid())
+ );
+
 alter table public.research_enumerator_assignments enable row level security;
 alter table public.research_enumerator_assignment_events enable row level security;
 
