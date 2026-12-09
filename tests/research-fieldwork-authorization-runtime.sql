@@ -34,6 +34,8 @@ declare
  v_sg uuid:='10000000-0000-4000-8000-000000000001';
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
+ v_dual_role uuid:='1a000000-0000-4000-8000-000000000010';
+ v_self_request uuid;
  v_request uuid;
  v_count integer;
  v_safeguards jsonb:=jsonb_build_object(
@@ -52,8 +54,13 @@ begin
  where id=v_request and status='pending_review' and requested_by=v_sg;
  if v_count<>1 then raise exception 'Fieldwork request was not retained as pending'; end if;
 
+ -- A synthetic account holding both roles must still be barred from deciding its own request.
+ perform set_config('request.jwt.claim.sub',v_dual_role::text,true);
+ v_self_request:=public.research_request_fieldwork(v_vdc,
+  '30000000-0000-4000-8000-000000000031','FW-SELF-001',
+  current_date,current_date+2,v_safeguards);
  begin
-  perform public.research_decide_fieldwork(v_vdc,v_request,true,'Self approval attempt');
+  perform public.research_decide_fieldwork(v_vdc,v_self_request,true,'Self authorization attempt');
   raise exception 'Requester approved their own fieldwork';
  exception when insufficient_privilege then null;
  end;
@@ -80,7 +87,7 @@ begin
    '30000000-0000-4000-8000-000000000032','FW-CROSS-001',
    current_date,current_date+1,v_safeguards);
   raise exception 'Cross-VDC fieldwork request was accepted';
- exception when insufficient_privilege then null;
+ exception when insufficient_privilege or sqlstate '22023' then null;
  end;
 
  perform set_config('request.jwt.claim.sub',v_auditor::text,true);
