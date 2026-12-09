@@ -51,8 +51,7 @@ test("Research access is role and permission gated and project services are back
 });
 
 test("Research module initializes after authenticated VDC context and before unrelated dashboard modules", () => {
-  const loginContextReady = app.indexOf("await Promise.race([
-      initializeUserContext(user)");
+  const loginContextReady = app.indexOf("await Promise.race([\n      initializeUserContext(user)");
   const researchInit = app.indexOf("await window.initializeResearchModule?.({");
   const officerInit = app.indexOf("initializeOfficerOpportunities(),", researchInit);
   const membershipInit = app.indexOf("await initializeMembershipPanel()", researchInit);
