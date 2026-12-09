@@ -52,8 +52,9 @@ Files: `preview/research-module.js`, `preview/research-module.css`, `preview/ind
 - Successful consent recording and withdrawal refresh the response workspace. Withdrawn consent is removed from the enumerator's selection and response history under RLS.
 - Offline collection is hidden from enumerators and the page explicitly states that offline response capture/device sync are disabled. No response data is written to local storage or an offline queue.
 - Service-worker cache version is `v126`; Research script/style versions are `v14` / `v4`.
+- Playwright + Research shell checks passed in workflow run `48377771763`; the browser test verified review locking/editing, RPC payload, receipt display, and immediate response visibility restriction after consent withdrawal.
 
-## 3. Automated verification
+## 4. Automated verification
 
 Workflow: `.github/workflows/research-response-capture.yml`
 
@@ -75,7 +76,7 @@ Not yet covered by the current runtime test:
 1. Complete and pass the expanded PostgreSQL runtime run on the latest commit.
 2. Add concurrency and additional negative-path tests, including fieldwork revocation, assignment suspension/revocation, and study/instrument status changes.
 3. Design append-only corrections and withdrawal disposition/retention with a separately permissioned approval trail.
-4. Complete the new Playwright run for the response UI and fix any browser failures. Use Playwright as the sole browser tester until the module is ready for user intervention.
+4. Keep Playwright as the sole browser tester for further browser changes until the module is ready for user intervention.
 5. Keep response capture hidden/disabled in the deployed application until the user separately approves a production migration, deployment, and real-data fieldwork.
 6. No merge without explicit user approval.
 
