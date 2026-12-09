@@ -287,6 +287,15 @@
       return;
     }
 
+    const roles = new Set(roleCodes);
+    // Show the Research entry immediately to recognised governance roles.
+    // Do not make menu visibility wait for a permissions RPC that may be slow.
+    const roleCanView = roleCodes.some(role => visibleRoles.has(role));
+    if (roleCanView) {
+      tab.hidden = false;
+      if (group) group.hidden = false;
+    }
+
     let granted = new Set();
     try {
       const { data, error } = await client.rpc("get_my_vdc_permissions", {
@@ -307,7 +316,6 @@
     const canCreate = granted.has("create_research_projects");
     const canApprove = granted.has("approve_research_projects");
     const canAudit = granted.has("audit_research_history");
-    const roles = new Set(roleCodes);
     const canCollect = roles.has("research_enumerator") || granted.has("collect_research");
     const canManageDevices = roles.has("research_coordinator") || granted.has("manage_research_devices");
     const canReviewReports = roles.has("research_auditor") || granted.has("review_research")
