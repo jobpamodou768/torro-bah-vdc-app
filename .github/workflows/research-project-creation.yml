@@ -3,9 +3,13 @@ name: Research project creation release checks
 on:
   push:
     branches:
+      - main
       - release/research-project-creation-2026-12-08
     paths:
       - "preview/**"
+      - "tests/research-ui-browser.test.mjs"
+      - "supabase/migrations/20261209000*.sql"
+      - ".github/workflows/research-project-creation.yml"
       - "supabase/migrations/20261208000*.sql"
       - "tests/research-project-creation.test.mjs"
       - "tests/research-postgres-study-creation.sql"
