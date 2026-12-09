@@ -1285,7 +1285,7 @@ window.initializeResearchModule=async function(context={}){
    catch{message.textContent="The result could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}
    finally{save.disabled=false;}
   });
-  if(!canManage){record.hidden=true;}
+  record.hidden=true;
   section.append(record);
   host.append(section);
   async function refresh(){
@@ -1307,15 +1307,15 @@ window.initializeResearchModule=async function(context={}){
      reject.onclick=()=>{if(reason.value.trim().length<5){message.textContent="Enter a written rejection reason of at least 5 characters.";message.dataset.state="warning";return;}decide(item,false,reason.value.trim(),reject);};
      card.append(reason,approve,reject);
     }
+    if(item.status==="active"&&item.delegated_to===userId){const opt=el("option",{value:item.id},item.authority_reference+" · active until "+item.ends_on);authority.append(opt);}
     if(item.status==="active"&&canManage){
-     if(item.delegated_to===userId){const opt=el("option",{value:item.id},item.authority_reference+" · active until "+item.ends_on);authority.append(opt);}
      const revoke=el("button",{type:"button",class:"danger"},"Revoke authority");
      revoke.onclick=async()=>{const why=window.prompt("Enter the written reason for revocation (at least 5 characters).");if(why===null)return;if(why.trim().length<5){message.textContent="A written revocation reason of at least 5 characters is required.";message.dataset.state="warning";return;}if(!window.confirm("Revoke this active authority now?"))return;revoke.disabled=true;const x=await client.rpc("research_governance_authority_revoke",{p_vdc_id:vdcId,p_authority_id:item.id,p_reason:why.trim()});if(x.error){message.textContent="Revocation was not recorded. Check authority and status.";message.dataset.state="error";revoke.disabled=false;return;}await refresh();message.textContent="Success: authority revoked; further use is blocked and the event retained.";message.dataset.state="success";};
      card.append(revoke);
     }
     list.append(card);
    }
-   if(canManage&&rows.some(x=>x.delegated_to===userId&&x.status==="active"))record.hidden=false;
+   if(rows.some(x=>x.delegated_to===userId&&x.status==="active"&&x.starts_on<=new Date().toISOString().slice(0,10)&&x.ends_on>=new Date().toISOString().slice(0,10)))record.hidden=false;
    else record.hidden=true;
    if(!rows.length||!canManage)message.textContent=canAudit?"Read-only authority and audit visibility is active.":"Delegation register loaded.";
    else message.textContent="Authority register loaded. Pending proposals require an independent approver; active scope and dates are enforced by the database.";
