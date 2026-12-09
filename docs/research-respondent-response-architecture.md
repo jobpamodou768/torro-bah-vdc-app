@@ -82,7 +82,20 @@ Not yet covered by the current runtime test:
 - correction/revision workflow and governed retention/disposition;
 - browser/Playwright UI tests (no response UI has been enabled yet).
 
-## 5. Remaining release gates
+## 5. Data-controller disposition stage
+
+Migration: `202612090018_research_disposition_data_controller_decision.sql`
+
+- The Secretary General has a dedicated proposal permission; the Chairperson has a separate independent endorsement/rejection permission. Neither role receives the other's permission through this migration.
+- The proposal RPC requires an existing Auditor recommendation, a pending case, and a proposer distinct from both the case opener and Auditor reviewer.
+- The endorsement RPC requires a separate Chairperson actor distinct from the proposer, case opener and Auditor reviewer.
+- Proposal and endorsement records are separate append-only tables; each action also creates an immutable disposition event.
+- Permitted outcomes are non-destructive: retain under restricted access; request legal/ethics review before any possible anonymisation; request legal/ethics review before any possible deletion; or request further information.
+- Endorsement does not change case status or response records and does not itself authorise anonymisation/deletion. Any future execution requires a separate legal/ethics/retention gate and independently tested workflow.
+- The Secretary General and Chairperson can read only pseudonymous case and Auditor recommendation details needed for this stage; this does not grant raw respondent answer access.
+- Browser workspace is separate from the Auditor screen and is role/permission gated. Playwright is the required browser tester.
+
+## 6. Remaining release gates
 
 1. Complete and pass the expanded PostgreSQL runtime run on the latest commit.
 2. Add concurrency and additional negative-path tests, including fieldwork revocation, assignment suspension/revocation, and study/instrument status changes.
@@ -91,7 +104,7 @@ Not yet covered by the current runtime test:
 5. Keep response capture hidden/disabled in the deployed application until the user separately approves a production migration, deployment, and real-data fieldwork.
 6. No merge without explicit user approval.
 
-## 6. Explicit non-goals
+## 7. Explicit non-goals
 
 - No production migration or deployment.
 - No real respondent data or live fieldwork.
