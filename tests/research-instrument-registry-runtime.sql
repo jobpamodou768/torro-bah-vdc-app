@@ -14,9 +14,9 @@ declare
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
  v_study uuid; v_instrument uuid; v_count integer;
  v_schema jsonb:='[
-  {"id":"water_source","type":"single_choice","required":true,"options":["piped","well","borehole"]},
-  {"id":"daily_cost","type":"decimal","required":false},
-  {"id":"reliable_access","type":"boolean","required":true}
+  {"id":"water_source","label":"What is the household\u0027s main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
+  {"id":"daily_cost","label":"What is the typical daily water cost?","type":"decimal","required":false},
+  {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true}
  ]'::jsonb;
 begin
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
@@ -33,14 +33,21 @@ begin
  if v_count<>1 then raise exception 'Instrument draft was not saved correctly'; end if;
  begin
   perform public.research_create_instrument(v_vdc,v_study,'TB-BAD-01','1.0','Invalid question type',
-   'This invalid instrument must be rejected by schema validation.', '[{"id":"person_name","type":"person_name","required":true}]'::jsonb);
+   'This invalid instrument must be rejected by schema validation.', '[{"id":"person_name","label":"What is the person name?","type":"person_name","required":true}]'::jsonb);
   raise exception 'Unsupported identifying question type was accepted';
  exception when sqlstate '22023' then null;
  end;
  begin
   perform public.research_create_instrument(v_vdc,v_study,'TB-BAD-02','1.0','Invalid choice schema',
-   'A choice question must provide at least two options.', '[{"id":"choice","type":"single_choice","required":true,"options":["one"]}]'::jsonb);
+   'A choice question must provide at least two options.', '[{"id":"choice","label":"Choose one option","type":"single_choice","required":true,"options":["one"]}]'::jsonb);
   raise exception 'Choice question with only one option was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'TB-BAD-03','1.0','Missing question wording',
+   'A question without readable wording must not be accepted.', '[{"id":"missing_label","type":"text","required":true}]'::jsonb);
+  raise exception 'Question without readable wording was accepted';
  exception when sqlstate '22023' then null;
  end;
  perform public.research_submit_instrument(v_vdc,v_instrument);
