@@ -1,6 +1,41 @@
 -- End-to-end synthetic test for verified VDC administrative authority.
 -- Exercises proposal, separation of duties, recording, tenant scope and revocation.
 begin;
+-- Give synthetic actors only the permissions required for this test.
+insert into public.permissions(permission_code,permission_name,description)
+values
+ ('manage_delegations','Manage delegations','Synthetic test permission'),
+ ('manage_research_governance','Manage Research Governance Register','Synthetic test permission')
+on conflict(permission_code) do nothing;
+
+insert into public.roles(id,role_code,is_active) values
+ ('b0000000-0000-4000-8000-000000000006','runtime_delegate',true)
+on conflict(id) do nothing;
+
+insert into public.role_permissions(role_id,permission_id)
+select r.id,p.id
+from (values
+ ('b0000000-0000-4000-8000-000000000001'::uuid,'manage_delegations'),
+ ('b0000000-0000-4000-8000-000000000003'::uuid,'manage_delegations'),
+ ('b0000000-0000-4000-8000-000000000006'::uuid,'manage_research_governance')
+) x(role_id,permission_code)
+join public.roles r on r.id=x.role_id
+join public.permissions p on p.permission_code=x.permission_code
+on conflict do nothing;
+
+insert into auth.users(id) values
+ ('1a000000-0000-4000-8000-000000000010')
+on conflict do nothing;
+insert into public.members(id,user_id,status,vdc_id) values
+ ('c0000000-0000-4000-8000-000000000010','1a000000-0000-4000-8000-000000000010','approved','20000000-0000-4000-8000-000000000002')
+on conflict(id) do nothing;
+insert into public.user_accounts(id,member_id,account_status) values
+ ('1a000000-0000-4000-8000-000000000010','c0000000-0000-4000-8000-000000000010','active')
+on conflict(id) do update set account_status='active';
+insert into public.member_role_assignments(id,member_id,role_id,vdc_id,is_active,start_date,end_date) values
+ ('d0000000-0000-4000-8000-000000000010','c0000000-0000-4000-8000-000000000010','b0000000-0000-4000-8000-000000000006','20000000-0000-4000-8000-000000000002',true,current_date,null)
+on conflict(id) do nothing;
+
 set local role authenticated;
 do $test$
 declare
