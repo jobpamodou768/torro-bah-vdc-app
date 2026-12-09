@@ -271,8 +271,6 @@ test("Research module renders, checks access and hides management pages from enu
     await page.getByRole("button",{name:"Authorize fieldwork"}).waitFor();
     await page.getByRole("button",{name:"Authorize fieldwork"}).click();
     await page.getByText("Status: authorized",{exact:false}).first().waitFor();
-    page.off("dialog",acceptDialogs);
-    page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept("Synthetic safety withdrawal reason.");else await dialog.accept();});
     await page.getByRole("button",{name:"Revoke fieldwork authorization"}).click();
     await page.getByText("Status: revoked",{exact:false}).first().waitFor();
     assert.match(await page.locator("#researchFieldworkAuthorizationList").innerText(),/Synthetic safety withdrawal reason/);
