@@ -399,6 +399,10 @@
     const panel = document.getElementById("research");
     const nav = panel?.querySelector(".research-subnav");
     if (!panel || !nav || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) return;
+    // Rebind handlers when the signed-in account changes in the same browser session.
+    page.__governanceAbortController?.abort();
+    const controller = new AbortController();
+    page.__governanceAbortController = controller;
     const client = context.supabaseClient;
     const vdcId = context.vdcId;
     const userId = context.user.id;
@@ -562,8 +566,7 @@
       }
     }
 
-    if (form.dataset.bound!=="true") {
-      form.dataset.bound="true";
+    {
       form.addEventListener("submit",async event=>{
         event.preventDefault();
         if(!canManage){message.textContent="This account cannot create governance proposals.";return;}
@@ -588,18 +591,17 @@
         message.textContent="Governance proposal saved as a draft. Submit it when ready for independent review.";
         message.dataset.state="success";
         await load();
-      });
+      },{signal:controller.signal});
     }
 
-    if(tab.dataset.bound!=="true"){
-      tab.dataset.bound="true";
+    {
       tab.addEventListener("click",()=>{
         panel.querySelectorAll("[data-research-panel]").forEach(el=>el.hidden=el!==page);
         panel.querySelectorAll("[data-research-page]").forEach(el=>{
           const active=el===tab; el.classList.toggle("active",active);el.setAttribute("aria-selected",String(active));
         });
         page.hidden=false;
-      });
+      },{signal:controller.signal});
     }
     await load();
   }
