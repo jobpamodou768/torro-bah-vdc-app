@@ -1182,7 +1182,7 @@ window.initializeResearchModule=async function(context={}){
   const opts=add("Choice options (one per line)","options","textarea",3000);opts.required=false;opts.hidden=true;type.addEventListener("change",()=>opts.hidden=!["single_choice","multi_choice"].includes(type.value));
   const rm=make("button",{type:"button"},"Remove question");rm.addEventListener("click",()=>{box.remove();[...questions.children].forEach((q,i)=>q.querySelector("legend").textContent="Question "+(i+1));});box.append(rm);questions.append(box);
  }
- if(manage&&!questions.children.length){addQuestion();host.querySelector("#researchInstrumentAddQuestion").onclick=addQuestion;}
+ if(manage){if(!questions.children.length)addQuestion();host.querySelector("#researchInstrumentAddQuestion").onclick=addQuestion;}
  async function refresh(){
   list.replaceChildren();const res=await client.from("research_instruments").select("id,study_id,instrument_code,instrument_version,title,purpose,question_schema,status,created_by,approved_at,approval_note").eq("vdc_id",vdcId).order("created_at",{ascending:false});
   if(res.error){say("Questionnaire register could not be loaded.","warning");return;}
