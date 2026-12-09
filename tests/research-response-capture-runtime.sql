@@ -365,7 +365,11 @@ begin
   or has_table_privilege('authenticated','public.research_response_answers','UPDATE')
   or has_table_privilege('authenticated','public.research_response_events','DELETE')
   or has_table_privilege('authenticated','public.research_response_disposition_cases','INSERT')
-  or has_table_privilege('authenticated','public.research_response_disposition_cases','UPDATE') then
+  or has_table_privilege('authenticated','public.research_response_disposition_cases','UPDATE')
+  or has_table_privilege('authenticated','public.research_response_disposition_controller_proposals','INSERT')
+  or has_table_privilege('authenticated','public.research_response_disposition_controller_proposals','UPDATE')
+  or has_table_privilege('authenticated','public.research_response_disposition_controller_endorsements','INSERT')
+  or has_table_privilege('authenticated','public.research_response_disposition_controller_endorsements','DELETE') then
   raise exception 'Direct authenticated response-table write privilege exists';
  end if;
  if has_function_privilege('anon',v_proc,'EXECUTE') then
@@ -399,6 +403,16 @@ begin
  begin
   delete from public.research_response_disposition_events;
   raise exception 'Disposition event immutability trigger did not fire';
+ exception when sqlstate '55000' then null;
+ end;
+ begin
+  update public.research_response_disposition_controller_proposals set rationale='tampered';
+  raise exception 'Controller proposal immutability trigger did not fire';
+ exception when sqlstate '55000' then null;
+ end;
+ begin
+  delete from public.research_response_disposition_controller_endorsements;
+  raise exception 'Controller endorsement immutability trigger did not fire';
  exception when sqlstate '55000' then null;
  end;
 end
