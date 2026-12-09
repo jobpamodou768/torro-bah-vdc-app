@@ -87,6 +87,7 @@ declare
  v_auth uuid:='45000000-0000-4000-8000-000000000015';
  v_consent uuid;
  v_response uuid;
+ v_response2 uuid;
  v_retry uuid;
  v_count integer;
  v_answers jsonb:='{"q_households":5,"q_access":true,"q_source":"Borehole","q_note":"Survey completed","q_area":["North","South"]}'::jsonb;
@@ -216,6 +217,9 @@ begin
  v_retry:=public.research_record_participant_consent(
   v_vdc,v_study,v_auth,'RESP-PARTICIPANT-002','CONSENT-RESP-CI-015','1.0','agreed','written'
  );
+ v_response2:=public.research_submit_response(
+  v_vdc,v_auth,v_retry,v_answers,'RESP-IDEMPOTENCY-KEY-0011'
+ );
 
  -- Suspension immediately blocks both new capture and the enumerator's response visibility.
  perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
@@ -231,7 +235,7 @@ begin
   raise exception 'Suspended enumerator submitted a response';
  exception when insufficient_privilege then null;
  end;
- select count(*) into v_count from public.research_response_submissions where id=v_response;
+ select count(*) into v_count from public.research_response_submissions where id=v_response2;
  if v_count<>0 then raise exception 'Suspended enumerator retained raw response visibility'; end if;
 
  -- Reinstate the enumerator while fieldwork remains active, then revoke fieldwork.
