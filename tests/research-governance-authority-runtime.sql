@@ -16,8 +16,7 @@ insert into public.role_permissions(role_id,permission_id)
 select r.id,p.id
 from (values
  ('b0000000-0000-4000-8000-000000000001'::uuid,'manage_delegations'),
- ('b0000000-0000-4000-8000-000000000003'::uuid,'manage_delegations'),
- ('b0000000-0000-4000-8000-000000000006'::uuid,'manage_research_governance')
+ ('b0000000-0000-4000-8000-000000000003'::uuid,'manage_delegations')
 ) x(role_id,permission_code)
 join public.roles r on r.id=x.role_id
 join public.permissions p on p.permission_code=x.permission_code
@@ -93,7 +92,11 @@ begin
   perform set_config('request.jwt.claim.sub',v_chair::text,true);
   perform public.research_governance_authority_decide(v_vdc,v_authority,true,null);
 
-  -- A valid delegate can record only within the authority's VDC and date window.
+  -- The delegate has no broad governance permission; the approved authority alone
+  -- grants this one administrative capability within the VDC and date window.
+  if public.has_vdc_permission('manage_research_governance',v_vdc) then
+    raise exception 'Delegate unexpectedly has broad governance permission';
+  end if;
   perform set_config('request.jwt.claim.sub',v_delegate::text,true);
   v_decision := public.research_governance_record_admin_decision_v2(
     v_vdc,v_authority,'CI-ADMIN-001','Synthetic authorised record',
