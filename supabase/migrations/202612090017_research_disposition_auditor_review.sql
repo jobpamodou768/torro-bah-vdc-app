@@ -31,6 +31,12 @@ create table if not exists public.research_response_disposition_reviews (
  foreign key(case_id,vdc_id) references public.research_response_disposition_cases(id,vdc_id) on delete restrict
 );
 
+alter table public.research_response_disposition_events
+ drop constraint if exists research_response_disposition_events_event_type_check;
+alter table public.research_response_disposition_events
+ add constraint research_response_disposition_events_event_type_check
+ check(event_type in ('withdrawal_review_opened','auditor_review_recorded'));
+
 alter table public.research_response_disposition_reviews enable row level security;
 drop policy if exists research_response_disposition_reviews_read on public.research_response_disposition_reviews;
 create policy research_response_disposition_reviews_read
