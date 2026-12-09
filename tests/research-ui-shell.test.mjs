@@ -50,8 +50,16 @@ test("Research access is role and permission gated and project services are back
   assert.match(moduleJs, /studyWorkspace\.hidden = true/);
 });
 
-test("Research module initializes only after the authenticated VDC context is loaded", () => {
-  assert.match(app, /await initializeDocumentsPanel\(\);\s*try \{ Promise\.resolve\(window\.initializeResearchModule\?\.\(\{ user, vdcId: currentVdcId, roleCodes: Array\.from\(currentRoleCodes\), supabaseClient \}\)\)\.catch/);
+test("Research module initializes after authenticated VDC context and before unrelated dashboard modules", () => {
+  const loginContextReady = app.indexOf("await Promise.race([\n      initializeUserContext(user)");
+  const researchInit = app.indexOf("await window.initializeResearchModule?.({");
+  const officerInit = app.indexOf("initializeOfficerOpportunities(),", researchInit);
+  const membershipInit = app.indexOf("await initializeMembershipPanel()", researchInit);
+  assert.ok(loginContextReady >= 0, "login must await the authenticated VDC context");
+  assert.ok(researchInit > loginContextReady, "Research must initialise after VDC context resolution");
+  assert.ok(officerInit > researchInit, "Research must initialise before unrelated officer panels");
+  assert.ok(membershipInit > researchInit, "Research must initialise before unrelated membership panels");
+  assert.match(app, /user, vdcId: currentVdcId,\s*roleCodes: Array\.from\(currentRoleCodes\), supabaseClient/);
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
