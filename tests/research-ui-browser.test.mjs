@@ -37,6 +37,17 @@ window.supabase = {
         if(item){item.status=params?.p_authorize?"authorized":"rejected";item.decided_by=window.__mockUserId;item.rejection_reason=params?.p_authorize?null:params?.p_note;(window.__mockFieldworkEvents ||= []).push({authorization_id:item.id,actor_user_id:window.__mockUserId,event_type:item.status,event_data:{reason:item.rejection_reason},occurred_at:"2026-12-09T00:11:00Z"});}
         return {data:item?.id||null,error:null};
       }
+      if (name === "research_manage_enumerator_assignment") {
+        if(params?.p_action==="assign"){
+          const item={id:"mock-assignment-"+((window.__mockEnumeratorAssignments||[]).length+1),study_id:params?.p_study_id,fieldwork_authorization_id:params?.p_authorization_id,enumerator_user_id:params?.p_enumerator_user_id,assignment_start:params?.p_start,assignment_end:params?.p_end,training_evidence_ref:params?.p_training_ref,safeguarding_check_ref:params?.p_safeguarding_ref,status:"active",created_at:"2026-12-09T00:13:00Z"};
+          (window.__mockEnumeratorAssignments ||= []).push(item);
+          (window.__mockEnumeratorEvents ||= []).push({assignment_id:item.id,actor_user_id:window.__mockUserId,event_type:"assigned",event_data:{},occurred_at:item.created_at});
+          return {data:item.id,error:null};
+        }
+        const item=(window.__mockEnumeratorAssignments||[]).find(x=>x.id===params?.p_authorization_id);
+        if(item){item.status=params?.p_action==="revoke"?"revoked":params?.p_action==="suspend"?"suspended":"active";item.status_reason=params?.p_reason;(window.__mockEnumeratorEvents ||= []).push({assignment_id:item.id,actor_user_id:window.__mockUserId,event_type:params?.p_action,event_data:{reason:params?.p_reason},occurred_at:"2026-12-09T00:14:00Z"});}
+        return {data:item?.id||null,error:null};
+      }
       if (name === "research_revoke_fieldwork") {
         const item=(window.__mockFieldworkAuthorizations||[]).find(x=>x.id===params?.p_authorization_id);
         if(item){item.status="revoked";item.revocation_reason=params?.p_reason;(window.__mockFieldworkEvents ||= []).push({authorization_id:item.id,actor_user_id:window.__mockUserId,event_type:"revoked",event_data:{reason:item.revocation_reason},occurred_at:"2026-12-09T00:12:00Z"});}
@@ -63,7 +74,7 @@ window.supabase = {
         eq(){return this;},
         in(){return this;},
         order(){return this;},
-        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
+        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
         limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
@@ -274,6 +285,34 @@ test("Research module renders, checks access and hides management pages from enu
     await page.getByRole("button",{name:"Revoke fieldwork authorization"}).click();
     await page.getByText("Status: revoked",{exact:false}).first().waitFor();
     assert.match(await page.locator("#researchFieldworkAuthorizationList").innerText(),/Synthetic test rejection reason/);
+
+    // Secretary General assignment interface: only approved VDC members can be selected for an authorized request.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"manage_research_enumerator_assignments"}];
+      window.__mockUserId="synthetic-secretary";
+      window.__mockFieldworkAuthorizations.push({
+        id:"synthetic-fw-authorized-2",study_id:"synthetic-approved-study",request_no:"FW-AUTH-002",
+        fieldwork_start:"2026-12-10",fieldwork_end:"2026-12-12",status:"authorized"
+      });
+      window.__mockMembers=[{user_id:"synthetic-enumerator",full_name:"Synthetic Enumerator"}];
+      window.__mockEnumeratorAssignments=[];
+      window.__mockEnumeratorEvents=[];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-secretary"},vdcId:"synthetic-vdc",roleCodes:["secretary_general"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator("#researchEnumeratorAssignmentForm").waitFor();
+    await page.locator('#researchEnumeratorAssignmentForm [name="authorization_id"]').selectOption("synthetic-fw-authorized-2");
+    await page.locator('#researchEnumeratorAssignmentForm [name="enumerator_user_id"]').selectOption("synthetic-enumerator");
+    await page.locator('#researchEnumeratorAssignmentForm [name="assignment_start"]').fill("2026-12-10");
+    await page.locator('#researchEnumeratorAssignmentForm [name="assignment_end"]').fill("2026-12-12");
+    await page.locator('#researchEnumeratorAssignmentForm [name="training_evidence_ref"]').fill("TRAINING-CI-001");
+    await page.locator('#researchEnumeratorAssignmentForm [name="safeguarding_check_ref"]').fill("SAFEGUARD-CI-001");
+    await page.locator("#researchEnumeratorAssignmentForm button[type=submit]").click();
+    await page.getByText("Synthetic Enumerator",{exact:false}).waitFor();
+    assert.match(await page.locator("#researchEnumeratorAssignmentList").innerText(),/active/);
+    assert.match(await page.locator("#researchEnumeratorAssignmentMessage").innerText(),/Success: enumerator assignment recorded/i);
 
     await page.evaluate(async()=>{
       window.__mockPermissions=[];
