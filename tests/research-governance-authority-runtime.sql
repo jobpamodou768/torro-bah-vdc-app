@@ -23,16 +23,16 @@ join public.permissions p on p.permission_code=x.permission_code
 on conflict do nothing;
 
 insert into auth.users(id) values
- ('1a000000-0000-4000-8000-000000000010')
+ ('1a000000-0000-4000-8000-000000000011')
 on conflict do nothing;
 insert into public.members(id,user_id,status,vdc_id) values
- ('c0000000-0000-4000-8000-000000000010','1a000000-0000-4000-8000-000000000010','approved','20000000-0000-4000-8000-000000000002')
+ ('c0000000-0000-4000-8000-000000000011','1a000000-0000-4000-8000-000000000011','approved','20000000-0000-4000-8000-000000000002')
 on conflict(id) do nothing;
 insert into public.user_accounts(id,member_id,account_status) values
- ('1a000000-0000-4000-8000-000000000010','c0000000-0000-4000-8000-000000000010','active')
+ ('1a000000-0000-4000-8000-000000000011','c0000000-0000-4000-8000-000000000011','active')
 on conflict(id) do update set account_status='active';
 insert into public.member_role_assignments(id,member_id,role_id,vdc_id,is_active,start_date,end_date) values
- ('d0000000-0000-4000-8000-000000000010','c0000000-0000-4000-8000-000000000010','b0000000-0000-4000-8000-000000000006','20000000-0000-4000-8000-000000000002',true,current_date,null)
+ ('d0000000-0000-4000-8000-000000000017','c0000000-0000-4000-8000-000000000011','b0000000-0000-4000-8000-000000000006','20000000-0000-4000-8000-000000000002',true,current_date,null)
 on conflict(id) do nothing;
 
 set local role authenticated;
@@ -43,7 +43,7 @@ declare
   v_sg uuid := '10000000-0000-4000-8000-000000000001';
   v_chair uuid := '12000000-0000-4000-8000-000000000012';
   v_auditor uuid := '14000000-0000-4000-8000-000000000014';
-  v_delegate uuid := '1a000000-0000-4000-8000-000000000010';
+  v_delegate uuid := '1a000000-0000-4000-8000-000000000011';
   v_authority uuid;
   v_decision uuid;
   v_denied boolean;
