@@ -31,7 +31,7 @@ on:
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
-      - "preview/research-module.css"
+      - "preview/research-module.css"\n      - "preview/styles.css"
       - "preview/research-module.js"
       - "supabase/migrations/20261208000*.sql"
       - "supabase/migrations/20261209000*.sql"
