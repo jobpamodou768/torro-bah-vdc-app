@@ -72,6 +72,11 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
   assert.match(moduleJs, /research_governance_reject/);
   assert.match(moduleJs, /page\.__governanceAbortController\?\.abort\(\)/);
   assert.match(moduleJs, /does not authorise fieldwork/i);
+  assert.match(moduleJs, /request_research_fieldwork/);
+  assert.match(moduleJs, /authorize_research_fieldwork/);
+  assert.match(moduleJs, /research_request_fieldwork/);
+  assert.match(moduleJs, /research_decide_fieldwork/);
+  assert.match(moduleJs, /Respondent data collection remains disabled/);
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
