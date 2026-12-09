@@ -302,6 +302,7 @@ test("Research module renders, checks access and hides management pages from enu
         supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
       });
     });
+    await page.locator('[data-research-page="fieldwork"]').click();
     const assignmentUiState=await page.evaluate(()=>({
       mockPermissions:window.__mockPermissions,
       formHidden:document.getElementById("researchEnumeratorAssignmentForm")?.hidden,
