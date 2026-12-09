@@ -37,6 +37,11 @@ window.supabase = {
         if(item){item.status=params?.p_authorize?"authorized":"rejected";item.decided_by=window.__mockUserId;item.rejection_reason=params?.p_authorize?null:params?.p_note;(window.__mockFieldworkEvents ||= []).push({authorization_id:item.id,actor_user_id:window.__mockUserId,event_type:item.status,event_data:{reason:item.rejection_reason},occurred_at:"2026-12-09T00:11:00Z"});}
         return {data:item?.id||null,error:null};
       }
+      if (name === "research_revoke_fieldwork") {
+        const item=(window.__mockFieldworkAuthorizations||[]).find(x=>x.id===params?.p_authorization_id);
+        if(item){item.status="revoked";item.revocation_reason=params?.p_reason;(window.__mockFieldworkEvents ||= []).push({authorization_id:item.id,actor_user_id:window.__mockUserId,event_type:"revoked",event_data:{reason:item.revocation_reason},occurred_at:"2026-12-09T00:12:00Z"});}
+        return {data:item?.id||null,error:null};
+      }
       if (name === "research_governance_create") {
         const item={id:"mock-governance-"+((window.__mockGovernanceDecisions||[]).length+1),decision_code:params?.p_decision_code,title:params?.p_title,decision_text:params?.p_decision_text,rationale:params?.p_rationale,evidence:params?.p_evidence,status:"draft",proposed_by:window.__mockUserId,version_no:1};
         (window.__mockGovernanceDecisions ||= []).push(item); (window.__mockGovernanceEvents ||= []).push({id:"event-created-"+item.id,decision_id:item.id,actor_user_id:window.__mockUserId,event_type:"created",event_data:{},occurred_at:"2026-12-09T00:00:00Z"}); return {data:item.id,error:null};
@@ -266,6 +271,11 @@ test("Research module renders, checks access and hides management pages from enu
     await page.getByRole("button",{name:"Authorize fieldwork"}).waitFor();
     await page.getByRole("button",{name:"Authorize fieldwork"}).click();
     await page.getByText("Status: authorized",{exact:false}).first().waitFor();
+    page.off("dialog",acceptDialogs);
+    page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept("Synthetic safety withdrawal reason.");else await dialog.accept();});
+    await page.getByRole("button",{name:"Revoke fieldwork authorization"}).click();
+    await page.getByText("Status: revoked",{exact:false}).first().waitFor();
+    assert.match(await page.locator("#researchFieldworkAuthorizationList").innerText(),/Synthetic safety withdrawal reason/);
 
     await page.evaluate(async()=>{
       window.__mockPermissions=[];
