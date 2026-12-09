@@ -169,7 +169,6 @@ declare
  v_label text;
  v_required boolean;
  v_options jsonb;
- v_value jsonb;
  v_key text;
  v_count integer:=0;
 begin
@@ -284,7 +283,8 @@ begin
   end if;
 
   if v_question_type='text' then
-   if jsonb_typeof(v_answer)<>'string' or length(v_answer#>>'{}')>4000 then
+   if jsonb_typeof(v_answer)<>'string' or length(v_answer#>>'{}')>4000
+    or (v_required and length(btrim(v_answer#>>'{}'))=0) then
     raise exception using errcode='22023',message='RESEARCH_ANSWER_TYPE_INVALID';
    end if;
   elsif v_question_type='integer' then
@@ -306,6 +306,7 @@ begin
    end if;
   elsif v_question_type='multi_choice' then
    if jsonb_typeof(v_answer)<>'array' or jsonb_array_length(v_answer)>30
+    or (v_required and jsonb_array_length(v_answer)=0)
     or exists(select 1 from jsonb_array_elements(v_answer) a
       where jsonb_typeof(a)<>'string' or not exists(
        select 1 from jsonb_array_elements(v_options) o where o#>>'{}'=a#>>'{}'))
