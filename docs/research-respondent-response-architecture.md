@@ -39,6 +39,12 @@ Privacy boundary:
 - Free-text answers remain a residual disclosure risk: field protocols must instruct enumerators not to enter names/contact details, and study-specific question review must minimise free text. A future data-loss-prevention/redaction gate is required before broad real-world use.
 - No automated deletion is performed on withdrawal. The Auditor can review the existing response under the existing audit permission; an approved retention/disposition workflow is still required.
 
+Auditor assessment stage:
+- Migration `202612090017_research_disposition_auditor_review.sql` grants the Auditor role a dedicated review permission.
+- The Auditor can record one independent, append-only recommendation per case: retain under restriction pending a data-controller decision; consider anonymisation subject to legal/ethics review; consider deletion subject to legal/ethics review; or request more information.
+- The case opener cannot review their own case. Recommendations and their event history are immutable.
+- This is advisory only: it does not close the case, authorise processing, anonymise, delete, or otherwise mutate response data. A separate authorised data-controller decision workflow remains required.
+
 Withdrawal review cases:
 - Migration `202612090016_research_withdrawal_disposition_review_cases.sql` creates a pending review case only when the participant selects `future_and_existing_data_review`.
 - The case and its opening event are append-only/immutable. Only the Auditor's `audit_research_history` permission can read case details; the Chairperson cannot.
