@@ -126,6 +126,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-fieldwork-authorization-runtime.sql
+      - name: Apply informed consent and participant withdrawal safeguards
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090005_research_consent_withdrawal_safeguards.sql
       - name: Test informed consent, participant withdrawal and privacy safeguards
         env:
           PGPASSWORD: postgres
