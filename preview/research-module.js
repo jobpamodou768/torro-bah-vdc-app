@@ -1343,3 +1343,329 @@ window.initializeResearchModule=async function(context={}){
   await refresh();
  };
 })();
+
+
+// Online-only respondent response capture. This is intentionally separate from
+// the legacy offline/device-sync interface and uses only the trusted RPC.
+(function(){
+ "use strict";
+ const previous=window.initializeResearchModule;
+ if(typeof previous!=="function"||window.__researchResponseCaptureUiLoaded)return;
+ window.__researchResponseCaptureUiLoaded=true;
+ const make=(tag,attrs={},value)=>{
+  const n=document.createElement(tag);
+  for(const [key,val] of Object.entries(attrs)){
+   if(key==="class")n.className=val;
+   else if(key==="text")n.textContent=val;
+   else n.setAttribute(key,String(val));
+  }
+  if(value!==undefined)n.textContent=value;
+  return n;
+ };
+ const today=()=>new Date().toISOString().slice(0,10);
+ window.initializeResearchModule=async function(context={}){
+  await previous(context);
+  const client=context?.supabaseClient,vdcId=context?.vdcId,userId=context?.user?.id;
+  const roles=Array.isArray(context?.roleCodes)?context.roleCodes:[];
+  if(!client||!vdcId||!userId)return;
+  let permissions=[];
+  try{
+   const p=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});
+   if(!p.error&&Array.isArray(p.data))permissions=p.data.map(x=>x.permission_code);
+  }catch{return;}
+  const canEnumerate=roles.includes("research_enumerator")||permissions.includes("collect_research");
+  if(!canEnumerate)return;
+  const panel=document.querySelector('[data-research-panel="fieldwork"]');
+  if(!panel)return;
+  let section=panel.querySelector("#researchResponseCaptureWorkspace");
+  if(!section){
+   section=make("section",{id:"researchResponseCaptureWorkspace",class:"research-study-section"});
+   section.append(make("h4",{},"Approved questionnaire and respondent responses"));
+   section.append(make("p",{class:"notice warning"},
+    "Use only the approved questionnaire shown below. Confirm voluntary, active consent first. Do not enter names, phone numbers, email addresses, precise addresses or other identifying details in answers. This screen works online only; no offline response queue is enabled."));
+   const message=make("p",{id:"researchResponseCaptureMessage",class:"notice",role:"status","aria-live":"polite"},"Checking your active fieldwork assignment...");
+   section.append(message);
+   const form=make("form",{id:"researchResponseCaptureForm",class:"research-study-form"});
+   const assignmentLabel=make("label",{},"Your active fieldwork assignment");
+   const assignment=make("select",{name:"assignment_id",required:"required"});
+   assignmentLabel.append(assignment);form.append(assignmentLabel);
+   const consentLabel=make("label",{},"Participant's active consent record");
+   const consent=make("select",{name:"consent_id",required:"required"});
+   consentLabel.append(consent);form.append(consentLabel);
+   const questionnaire=make("div",{id:"researchResponseQuestionnaire"});
+   form.append(questionnaire);
+   const reviewButton=make("button",{type:"button",class:"primary",id:"researchResponseReviewButton"},"Review answers");
+   form.append(reviewButton);
+   const review=make("section",{id:"researchResponseReview",hidden:"hidden",class:"research-response-review"});
+   review.append(make("h5",{},"Review before submission"));
+   const summary=make("div",{id:"researchResponseReviewSummary"});
+   review.append(summary);
+   const submit=make("button",{type:"button",class:"primary",id:"researchResponseSubmitButton"},"Confirm and submit responses");
+   review.append(submit);
+   form.append(review);
+   section.append(form);
+   const receipt=make("p",{id:"researchResponseReceipt",class:"notice",role:"status","aria-live":"polite"});
+   section.append(receipt);
+   section.append(make("h5",{},"Your recent response receipts"));
+   section.append(make("div",{id:"researchResponseSubmissionList",class:"research-study-list"}));
+   panel.append(section);
+  }
+  const form=section.querySelector("#researchResponseCaptureForm");
+  const assignmentSelect=form.elements.namedItem("assignment_id");
+  const consentSelect=form.elements.namedItem("consent_id");
+  const questionnaire=section.querySelector("#researchResponseQuestionnaire");
+  const review=section.querySelector("#researchResponseReview");
+  const reviewSummary=section.querySelector("#researchResponseReviewSummary");
+  const reviewButton=section.querySelector("#researchResponseReviewButton");
+  const submitButton=section.querySelector("#researchResponseSubmitButton");
+  const message=section.querySelector("#researchResponseCaptureMessage");
+  const receipt=section.querySelector("#researchResponseReceipt");
+  const list=section.querySelector("#researchResponseSubmissionList");
+  section.__responseAbortController?.abort();
+  const controller=new AbortController();
+  section.__responseAbortController=controller;
+  form.hidden=true;
+  let assignments=[],authorizations=[],consents=[],instruments=[];
+  let selectedAuthorization=null,selectedInstrument=null,pendingSubmission=null;
+  const say=(text,state="info")=>{message.textContent=text;message.dataset.state=state;};
+  function hideReview(){review.hidden=true;reviewSummary.replaceChildren();}
+  function resetQuestions(){questionnaire.replaceChildren();selectedInstrument=null;hideReview();pendingSubmission=null;}
+  function populateConsentOptions(){
+   consentSelect.replaceChildren(make("option",{value:""},"Choose an active consent record"));
+   if(!selectedAuthorization)return;
+   const matches=consents.filter(c=>c.fieldwork_authorization_id===selectedAuthorization.id
+    &&c.study_id===selectedAuthorization.study_id
+    &&c.instrument_id===selectedAuthorization.instrument_id
+    &&c.instrument_version===selectedAuthorization.instrument_version
+    &&c.instrument_digest===selectedAuthorization.instrument_digest
+    &&c.consent_decision==="agreed"&&!c.withdrawn_at);
+   for(const item of matches){
+    consentSelect.append(make("option",{value:item.id},
+     item.participant_ref+" · consent "+item.consent_version));
+   }
+  }
+  function renderQuestionnaire(instrument){
+   questionnaire.replaceChildren();
+   selectedInstrument=instrument;
+   if(!instrument||!Array.isArray(instrument.question_schema)||!instrument.question_schema.length){
+    questionnaire.append(make("p",{class:"notice warning"},"The exact approved questionnaire could not be loaded. Response entry remains locked."));
+    return;
+   }
+   questionnaire.append(make("h5",{},instrument.title+" · Version "+instrument.instrument_version));
+   questionnaire.append(make("p",{class:"hint"},instrument.question_schema.length+" approved questions. Required questions must be completed."));
+   for(const q of instrument.question_schema){
+    const field=make("fieldset",{class:"research-response-question"});
+    field.append(make("legend",{},q.label+(q.required?" *":"")));
+    if(q.type==="boolean"||q.type==="single_choice"){
+     const select=make("select",{name:q.id});
+     select.append(make("option",{value:""},"Choose an answer"));
+     const choices=q.type==="boolean"?[["true","Yes"],["false","No"]]:q.options.map(x=>[x,x]);
+     for(const [value,label] of choices)select.append(make("option",{value},label));
+     field.append(select);
+    }else if(q.type==="multi_choice"){
+     const choices=make("div",{class:"research-response-choice-list"});
+     for(const option of q.options||[]){
+      const label=make("label",{class:"research-response-choice"});
+      const input=make("input",{type:"checkbox",name:q.id,value:option});
+      label.append(input,document.createTextNode(option));choices.append(label);
+     }
+     field.append(choices);
+    }else{
+     const input=make(q.type==="text"?"textarea":"input",{name:q.id});
+     if(q.type==="integer"||q.type==="decimal"){input.type="number";input.step=q.type==="integer"?"1":"any";}
+     else if(q.type==="date")input.type="date";
+     else{input.rows=2;input.maxLength=4000;}
+     if(q.required)input.required=true;
+     field.append(input);
+    }
+    field.dataset.questionId=q.id;
+    field.dataset.questionType=q.type;
+    field.dataset.required=String(!!q.required);
+    questionnaire.append(field);
+   }
+   hideReview();
+  }
+  function collectAnswers(){
+   const answers={};
+   for(const q of selectedInstrument?.question_schema||[]){
+    const field=[...questionnaire.querySelectorAll("fieldset")].find(x=>x.dataset.questionId===q.id);
+    if(!field)throw new Error("A questionnaire field is missing.");
+    let value;
+    if(q.type==="multi_choice"){
+     value=[...field.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+    }else{
+     const input=field.querySelector("[name]");
+     value=input?.value??"";
+     if(q.type==="boolean"){if(value!=="true"&&value!=="false")value="";else value=value==="true";}
+     else if(q.type==="integer"||q.type==="decimal"){
+      if(value==="")value="";
+      else{const number=Number(value);if(!Number.isFinite(number)||(q.type==="integer"&&!Number.isSafeInteger(number)))throw new Error("Enter a valid "+q.type+" answer for: "+q.label);value=number;}
+     }
+    }
+    const empty=value===""||(Array.isArray(value)&&value.length===0);
+    if(q.required&&(empty||(typeof value==="string"&&!value.trim()))){
+     throw new Error("Complete the required question: "+q.label);
+    }
+    if(!empty)answers[q.id]=value;
+   }
+   return answers;
+  }
+  function displayValue(value){
+   if(Array.isArray(value))return value.join(", ");
+   if(typeof value==="boolean")return value?"Yes":"No";
+   return String(value);
+  }
+  function createIdempotencyKey(){
+   if(window.crypto?.randomUUID)return window.crypto.randomUUID().replaceAll("-","");
+   if(window.crypto?.getRandomValues){
+    const bytes=new Uint8Array(16);window.crypto.getRandomValues(bytes);
+    return [...bytes].map(x=>x.toString(16).padStart(2,"0")).join("");
+   }
+   throw new Error("A secure random key is unavailable in this browser.");
+  }
+  function currentSelection(){
+   const assignment=assignments.find(x=>x.id===assignmentSelect.value);
+   if(!assignment)return null;
+   const authorization=authorizations.find(x=>x.id===assignment.fieldwork_authorization_id);
+   const consent=consents.find(x=>x.id===consentSelect.value);
+   const instrument=instruments.find(x=>x.id===authorization?.instrument_id
+    &&x.study_id===authorization?.study_id
+    &&x.instrument_version===authorization?.instrument_version
+    &&x.content_digest===authorization?.instrument_digest
+    &&x.status==="approved");
+   return {assignment,authorization,consent,instrument};
+  }
+  async function load(){
+   resetQuestions();form.hidden=true;receipt.textContent="";
+   const [assignmentResult,authorizationResult,consentResult,instrumentResult,responseResult]=await Promise.all([
+    client.from("research_enumerator_assignments")
+     .select("id,study_id,fieldwork_authorization_id,enumerator_user_id,assignment_start,assignment_end,status")
+     .eq("vdc_id",vdcId).eq("enumerator_user_id",userId).eq("status","active"),
+    client.from("research_fieldwork_authorizations")
+     .select("id,study_id,instrument_id,instrument_version,instrument_digest,status,fieldwork_start,fieldwork_end")
+     .eq("vdc_id",vdcId).eq("status","authorized"),
+    client.from("research_participant_consents")
+     .select("id,study_id,fieldwork_authorization_id,instrument_id,instrument_version,instrument_digest,participant_ref,consent_version,consent_decision,withdrawn_at")
+     .eq("vdc_id",vdcId).eq("consent_decision","agreed"),
+    client.from("research_instruments")
+     .select("id,study_id,instrument_version,content_digest,title,question_schema,status")
+     .eq("vdc_id",vdcId).eq("status","approved"),
+    client.from("research_response_submissions")
+     .select("id,study_id,instrument_version,submitted_at")
+     .eq("vdc_id",vdcId).eq("enumerator_user_id",userId).order("submitted_at",{ascending:false})
+   ]);
+   const failures=[assignmentResult,authorizationResult,consentResult,instrumentResult,responseResult].filter(x=>x.error);
+   if(failures.length){
+    say("Assigned response services could not be verified. Response entry is locked; refresh after access or connectivity is restored.","warning");
+    list.replaceChildren(make("p",{class:"hint"},"Response history is unavailable."));
+    return;
+   }
+   const date=today();
+   assignments=(assignmentResult.data||[]).filter(x=>x.enumerator_user_id===userId&&x.status==="active"
+    &&x.assignment_start<=date&&x.assignment_end>=date);
+   authorizations=(authorizationResult.data||[]).filter(x=>x.status==="authorized"
+    &&x.fieldwork_start<=date&&x.fieldwork_end>=date);
+   consents=(consentResult.data||[]).filter(x=>x.consent_decision==="agreed"&&!x.withdrawn_at);
+   instruments=(instrumentResult.data||[]).filter(x=>x.status==="approved");
+   assignmentSelect.replaceChildren(make("option",{value:""},"Choose your active assignment"));
+   const eligible=[];
+   for(const a of assignments){
+    const auth=authorizations.find(x=>x.id===a.fieldwork_authorization_id&&x.study_id===a.study_id);
+    const instrument=auth&&instruments.find(x=>x.id===auth.instrument_id&&x.study_id===auth.study_id
+     &&x.instrument_version===auth.instrument_version&&x.content_digest===auth.instrument_digest);
+    if(!auth||!instrument)continue;
+    eligible.push(a);
+    assignmentSelect.append(make("option",{value:a.id},"Study "+a.study_id.slice(0,8)+" · "+a.assignment_start+" to "+a.assignment_end));
+   }
+   list.replaceChildren();
+   for(const row of responseResult.data||[]){
+    const card=make("article",{class:"research-study-card"});
+    card.append(make("p",{},"Receipt: "+row.id));
+    card.append(make("small",{},"Submitted: "+(row.submitted_at?new Date(row.submitted_at).toLocaleString():"Time unavailable")+" · Instrument "+row.instrument_version));
+    list.append(card);
+   }
+   if(!responseResult.data?.length)list.append(make("p",{class:"hint"},"No response receipts are available for this active assignment."));
+   form.hidden=eligible.length===0;
+   if(!eligible.length){
+    say("No active assignment with an approved, currently authorised questionnaire is available. Response entry is locked.","warning");
+    return;
+   }
+   say("Active assignment and exact approved questionnaire verified. Choose an active consent record before answering.","success");
+  }
+  assignmentSelect.addEventListener("change",()=>{
+   resetQuestions();selectedAuthorization=null;
+   const assignment=assignments.find(x=>x.id===assignmentSelect.value);
+   selectedAuthorization=authorizations.find(x=>x.id===assignment?.fieldwork_authorization_id&&x.study_id===assignment?.study_id)||null;
+   populateConsentOptions();
+   if(!selectedAuthorization)say("Choose an active assignment with current fieldwork authorization.","warning");
+   else say("Assignment verified. Select the participant's active consent record.","success");
+  },{signal:controller.signal});
+  consentSelect.addEventListener("change",()=>{
+   resetQuestions();
+   const selected=currentSelection();
+   if(!selected?.authorization||!selected?.consent||selected.consent.withdrawn_at
+    ||selected.consent.consent_decision!=="agreed"||!selected.instrument){
+    say("A matching active consent and exact approved questionnaire are required. Response entry remains locked.","warning");
+    return;
+   }
+   renderQuestionnaire(selected.instrument);
+   say("Consent and approved instrument match. Complete the questionnaire, then review before submission.","success");
+  },{signal:controller.signal});
+  reviewButton.addEventListener("click",()=>{
+   try{
+    const selected=currentSelection();
+    if(!selected?.assignment||!selected.authorization||!selected.consent||!selected.instrument
+     ||selected.consent.withdrawn_at||selected.consent.consent_decision!=="agreed"){
+     say("Select an active assignment and matching active consent before review.","warning");return;
+    }
+    const answers=collectAnswers();
+    reviewSummary.replaceChildren();
+    for(const q of selected.instrument.question_schema){
+     const value=Object.prototype.hasOwnProperty.call(answers,q.id)?displayValue(answers[q.id]):"Not answered (optional)";
+     const row=make("p");row.append(make("strong",{},q.label+": "),document.createTextNode(value));reviewSummary.append(row);
+    }
+    review.hidden=false;
+    pendingSubmission={answers,canonical:JSON.stringify(answers),key:pendingSubmission?.canonical===JSON.stringify(answers)?pendingSubmission.key:createIdempotencyKey()};
+    say("Review the answers below. Nothing has been submitted yet.","success");
+   }catch(error){hideReview();say(error.message||"Please review the required answers.","warning");}
+  },{signal:controller.signal});
+  submitButton.addEventListener("click",async()=>{
+   const selected=currentSelection();
+   if(!selected?.assignment||!selected?.authorization||!selected?.consent||!selected?.instrument
+    ||selected.consent.withdrawn_at||selected.consent.consent_decision!=="agreed"||!pendingSubmission){
+    say("Review a complete response against active consent before submission.","warning");return;
+   }
+   submitButton.disabled=true;reviewButton.disabled=true;
+   say("Submitting the response securely...","info");
+   try{
+    const result=await client.rpc("research_submit_response",{
+     p_vdc_id:vdcId,p_fieldwork_authorization_id:selected.authorization.id,
+     p_consent_id:selected.consent.id,p_answers:pendingSubmission.answers,
+     p_idempotency_key:pendingSubmission.key
+    });
+    if(result.error){
+     say("Response was not accepted. Check consent, fieldwork, assignment and questionnaire status; no success receipt was issued.","error");
+     return;
+    }
+    if(!result.data){
+     say("The service returned no response receipt. Refresh the response register before retrying.","error");return;
+    }
+    const receiptId=String(result.data);
+    pendingSubmission=null;
+    receipt.textContent="Success: response submitted. Receipt reference: "+receiptId;
+    receipt.dataset.state="success";
+    form.reset();resetQuestions();
+    await load();
+    receipt.textContent="Success: response submitted. Receipt reference: "+receiptId;
+    receipt.dataset.state="success";
+    say("Response receipt confirmed. No offline copy was created.","success");
+   }catch{
+    say("The result could not be confirmed. Keep the answers unchanged and retry to use the same idempotency key, or refresh the receipt register first.","warning");
+   }finally{
+    submitButton.disabled=false;reviewButton.disabled=false;
+   }
+  },{signal:controller.signal});
+  window.refreshResearchResponseWorkspace=load;
+  await load();
+ };
+})();
