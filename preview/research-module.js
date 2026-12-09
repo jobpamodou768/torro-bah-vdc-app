@@ -1790,3 +1790,151 @@ window.initializeResearchModule=async function(context={}){
   await load();
  };
 })();
+
+
+// Separate data-controller stage: Secretary General proposes; Chairperson independently endorses/rejects.
+// This workflow records a governance decision only and never changes, anonymises or deletes responses.
+(function(){
+ "use strict";
+ const previous=window.initializeResearchModule;
+ if(typeof previous!=="function"||window.__researchDispositionControllerUiLoaded)return;
+ window.__researchDispositionControllerUiLoaded=true;
+ const node=(tag,attrs={},value)=>{
+  const el=document.createElement(tag);
+  for(const [key,val] of Object.entries(attrs)){
+   if(key==="class")el.className=val;else el.setAttribute(key,String(val));
+  }
+  if(value!==undefined)el.textContent=value;
+  return el;
+ };
+ window.initializeResearchModule=async function(context={}){
+  await previous(context);
+  const client=context?.supabaseClient,vdcId=context?.vdcId,userId=context?.user?.id;
+  if(!client||!vdcId||!userId)return;
+  let permissions=[];
+  try{
+   const result=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});
+   if(result.error||!Array.isArray(result.data))return;
+   permissions=result.data.map(x=>x.permission_code);
+  }catch{return;}
+  const canPropose=permissions.includes("propose_research_response_disposition");
+  const canApprove=permissions.includes("approve_research_response_disposition");
+  if(!canPropose&&!canApprove)return;
+  const panel=document.querySelector('[data-research-panel="fieldwork"]');
+  if(!panel)return;
+  let section=panel.querySelector("#researchResponseDispositionControllerWorkspace");
+  if(!section){
+   section=node("section",{id:"researchResponseDispositionControllerWorkspace",class:"research-study-section"});
+   section.append(node("h4",{},"Data-controller decision — withdrawal cases"));
+   section.append(node("p",{class:"notice warning"},
+    "Secretary General proposes a reasoned, non-destructive decision. Chairperson independently endorses or rejects it. An endorsement does not authorise anonymisation or deletion; legal, ethics and retention checks remain separate release gates."));
+   section.append(node("p",{id:"researchResponseDispositionControllerMessage",class:"notice",role:"status","aria-live":"polite"},"Loading controller decision register..."));
+   section.append(node("div",{id:"researchResponseDispositionControllerCases",class:"research-study-list"}));
+   panel.append(section);
+  }
+  const message=section.querySelector("#researchResponseDispositionControllerMessage");
+  const list=section.querySelector("#researchResponseDispositionControllerCases");
+  section.__abort?.abort();
+  const controller=new AbortController();section.__abort=controller;
+  const say=(text,state="info")=>{message.textContent=text;message.dataset.state=state;};
+  async function load(){
+   say("Loading pseudonymous cases, Auditor recommendations and controller decisions...");
+   list.replaceChildren();
+   const [casesResult,reviewsResult,proposalsResult,endorsementsResult]=await Promise.all([
+    client.from("research_response_disposition_cases").select("id,study_id,participant_ref,case_type,status,opened_at").eq("vdc_id",vdcId).order("opened_at",{ascending:false}),
+    client.from("research_response_disposition_reviews").select("id,case_id,recommendation,rationale,reviewed_at").eq("vdc_id",vdcId),
+    client.from("research_response_disposition_controller_proposals").select("id,case_id,decision,rationale,proposed_by,proposed_at").eq("vdc_id",vdcId),
+    client.from("research_response_disposition_controller_endorsements").select("id,proposal_id,outcome,rationale,decided_by,decided_at").eq("vdc_id",vdcId)
+   ]);
+   if(casesResult.error||reviewsResult.error||proposalsResult.error||endorsementsResult.error){
+    say("Controller register unavailable. No decision was submitted; check permissions and connectivity.","error");return;
+   }
+   const reviews=new Map((reviewsResult.data||[]).map(x=>[x.case_id,x]));
+   const proposals=new Map((proposalsResult.data||[]).map(x=>[x.case_id,x]));
+   const endorsements=new Map((endorsementsResult.data||[]).map(x=>[x.proposal_id,x]));
+   const cases=casesResult.data||[];
+   if(!cases.length){list.append(node("p",{class:"hint"},"No withdrawal review cases are available."));say("Controller register checked.","success");return;}
+   const labels={
+    retain_restricted:"Retain under restricted access",
+    request_legal_ethics_review_before_anonymisation:"Request legal and ethics review before any possible anonymisation",
+    request_legal_ethics_review_before_deletion:"Request legal and ethics review before any possible deletion",
+    request_further_information:"Request further information"
+   };
+   for(const item of cases){
+    const card=node("article",{class:"research-study-card"});
+    card.append(node("h5",{},"Withdrawal case · "+item.participant_ref));
+    card.append(node("p",{},"Study reference: "+item.study_id+" · Opened: "+(item.opened_at?new Date(item.opened_at).toLocaleString():"time unavailable")));
+    card.append(node("p",{class:"hint"},"Case status: "+item.status.replaceAll("_"," ")));
+    const review=reviews.get(item.id);
+    if(!review){
+     card.append(node("p",{class:"notice warning"},"Waiting for the independent Auditor recommendation. No controller decision can be proposed yet."));
+    }else{
+     card.append(node("p",{class:"notice"},"Auditor recommendation: "+review.recommendation.replaceAll("_"," ")));
+     card.append(node("p",{},"Auditor rationale: "+review.rationale));
+     const proposal=proposals.get(item.id);
+     if(!proposal&&canPropose){
+      const form=node("form",{class:"research-study-form"});
+      const decisionLabel=node("label",{},"Secretary General proposed disposition");
+      const decision=node("select",{name:"decision",required:"required"});
+      decision.append(node("option",{value:""},"Choose a non-destructive decision"));
+      for(const [value,label] of Object.entries(labels))decision.append(node("option",{value},label));
+      decisionLabel.append(decision);
+      const rationaleLabel=node("label",{},"Proposal rationale (20–2,000 characters)");
+      const rationale=node("textarea",{name:"rationale",required:"required",minlength:"20",maxlength:"2000",rows:"3"});
+      rationaleLabel.append(rationale);
+      const submit=node("button",{type:"submit",class:"primary"},"Submit for Chairperson decision");
+      form.append(decisionLabel,rationaleLabel,submit);
+      form.addEventListener("submit",async event=>{
+       event.preventDefault();submit.disabled=true;
+       const choice=decision.value,reason=rationale.value.trim();
+       if(!choice||reason.length<20||reason.length>2000){say("Choose a decision and provide a rationale of 20–2,000 characters.","warning");submit.disabled=false;return;}
+       try{
+        const result=await client.rpc("research_propose_response_disposition",{p_vdc_id:vdcId,p_case_id:item.id,p_decision:choice,p_rationale:reason});
+        if(result.error){say("Proposal was not recorded. Confirm the independent Auditor review and Secretary General permission.","error");submit.disabled=false;return;}
+        await load();say("Success: proposal recorded in the immutable controller register and sent for independent Chairperson decision.","success");
+       }catch{say("The result could not be confirmed. Refresh the register before retrying.","warning");submit.disabled=false;}
+      },{signal:controller.signal});
+      card.append(form);
+     }else if(proposal){
+      card.append(node("p",{class:"notice"},"Secretary General proposal: "+(labels[proposal.decision]||proposal.decision)));
+      card.append(node("p",{},"Proposal rationale: "+proposal.rationale));
+      const endorsement=endorsements.get(proposal.id);
+      if(endorsement){
+       card.append(node("p",{class:endorsement.outcome==="endorsed"?"notice success":"notice warning"},"Chairperson outcome: "+endorsement.outcome));
+       card.append(node("p",{},"Chairperson rationale: "+endorsement.rationale));
+      }else if(canApprove){
+       const form=node("form",{class:"research-study-form"});
+       const rationaleLabel=node("label",{},"Independent Chairperson reason (5–2,000 characters)");
+       const rationale=node("textarea",{name:"rationale",required:"required",minlength:"5",maxlength:"2000",rows:"3"});
+       rationaleLabel.append(rationale);
+       const endorse=node("button",{type:"submit",class:"primary"},"Endorse proposal");
+       const reject=node("button",{type:"button"},"Reject proposal");
+       form.append(rationaleLabel,endorse,reject);
+       async function decide(outcome){
+        const reason=rationale.value.trim();
+        if(reason.length<5||reason.length>2000){say("Provide a reason of 5–2,000 characters.","warning");return;}
+        endorse.disabled=true;reject.disabled=true;
+        try{
+         const result=await client.rpc("research_decide_response_disposition",{p_vdc_id:vdcId,p_proposal_id:proposal.id,p_outcome:outcome,p_rationale:reason});
+         if(result.error){say("Chairperson decision was not recorded. Confirm independent approval permission and that this proposal is still pending.","error");endorse.disabled=false;reject.disabled=false;return;}
+         await load();say("Success: Chairperson decision recorded in the immutable controller history. No response data was altered.","success");
+        }catch{say("The result could not be confirmed. Refresh the register before retrying.","warning");endorse.disabled=false;reject.disabled=false;}
+       }
+       form.addEventListener("submit",event=>{event.preventDefault();decide("endorsed");},{signal:controller.signal});
+       reject.addEventListener("click",()=>decide("rejected"),{signal:controller.signal});
+       card.append(form);
+      }else{
+       card.append(node("p",{class:"hint"},"Awaiting independent Chairperson decision."));
+      }
+     }else{
+      card.append(node("p",{class:"hint"},"Auditor review is recorded. Awaiting the Secretary General's reasoned proposal."));
+     }
+    }
+    list.append(card);
+   }
+   say("Controller decision register loaded. All actions are append-only and non-destructive.","success");
+  }
+  window.refreshResearchDispositionControllerWorkspace=load;
+  await load();
+ };
+})();
