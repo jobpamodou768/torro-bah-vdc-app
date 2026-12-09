@@ -1147,7 +1147,8 @@ window.initializeResearchModule=async function(context={}){
  catch{return;}
  const manage=permissions.includes("manage_research_instruments"),approve=permissions.includes("approve_research_instruments"),audit=permissions.includes("audit_research_history");
  if(!manage&&!approve&&!audit)return;
- let host=document.getElementById("researchInstrumentWorkspace");
+ document.getElementById("researchInstrumentWorkspace")?.remove();
+ let host=null;
  if(!host){
   host=make("section",{id:"researchInstrumentWorkspace",class:"research-instrument-workspace"});
   host.append(make("h3",{},"Questionnaire builder and approval"));
