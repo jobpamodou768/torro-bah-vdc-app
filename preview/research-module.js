@@ -504,6 +504,7 @@
         return;
       }
       let auditEvents = [];
+      let auditLoadError = false;
       if (Array.isArray(data) && data.length) {
         const eventResult = await client.from("research_governance_events")
           .select("id,decision_id,actor_user_id,event_type,event_data,occurred_at")
@@ -511,17 +512,15 @@
           .in("decision_id",data.map(item => item.id))
           .order("occurred_at",{ascending:true});
         if (!eventResult.error && Array.isArray(eventResult.data)) auditEvents = eventResult.data;
-        else {
-          message.textContent = "Decisions loaded, but the audit timeline could not be verified. Check audit-history access.";
-          message.dataset.state = "warning";
-        }
+        else auditLoadError = true;
       }
       message.textContent = canManage
         ? "You may prepare and submit proposals. The Chairperson must independently endorse or reject them."
         : canEndorse
           ? "Review submitted proposals. Your own proposals cannot be endorsed by you."
           : "Read-only governance history access.";
-      message.dataset.state = "success";
+      message.dataset.state = auditLoadError ? "warning" : "success";
+      if (auditLoadError) message.textContent = "Decisions loaded, but the audit timeline could not be verified. Check audit-history access.";
       list.replaceChildren();
       if (!data?.length) {
         list.append(node("p","No governance decisions have been recorded yet.","hint"));
