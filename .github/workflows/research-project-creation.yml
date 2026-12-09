@@ -17,6 +17,8 @@ on:
       - "tests/research-ui-shell.test.mjs"
       - "tests/research-postgres-real-permission-engine.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
+      - "tests/research-governance-runtime.sql"
+      - "tests/fixtures/research-governance-roles.sql"
       - ".github/workflows/research-project-creation.yml"
   pull_request:
     branches:
@@ -26,12 +28,15 @@ on:
       - "preview/app-v80.js"
       - "preview/research-module.css"
       - "preview/research-module.js"
-      - "preview/sw-v96.js"
       - "supabase/migrations/20261208000*.sql"
+      - "supabase/migrations/20261209000*.sql"
       - "tests/research-project-creation.test.mjs"
       - "tests/research-postgres-study-creation.sql"
       - "tests/research-ui-browser.test.mjs"
       - "tests/research-ui-shell.test.mjs"
+      - "tests/research-postgres-real-permission-engine.sql"
+      - "tests/research-governance-runtime.sql"
+      - "tests/fixtures/research-governance-roles.sql"
       - ".github/workflows/research-project-creation.yml"
   workflow_dispatch:
 
@@ -86,6 +91,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-postgres-real-permission-engine.sql
+      - name: Prepare synthetic Secretary General, Chairperson and Auditor accounts
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-governance-roles.sql
       - name: Apply project creation migration
         env:
           PGPASSWORD: postgres
@@ -94,7 +103,19 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612080002_research_project_separation_of_duties.sql
+      - name: Apply Research Governance Decision Register migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090001_research_governance_decision_register.sql
+      - name: Align Research Governance read permissions
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090002_research_governance_read_permission_alignment.sql
       - name: Test project submission, approval, rejection and isolation
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-postgres-study-creation.sql
+      - name: Test governance workflow, audit access and VDC isolation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-governance-runtime.sql
