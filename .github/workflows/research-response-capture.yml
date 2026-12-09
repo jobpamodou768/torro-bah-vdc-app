@@ -105,6 +105,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_response_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090017_research_disposition_auditor_review.sql
+      - name: Apply independent data-controller disposition decision migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_response_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090018_research_disposition_data_controller_decision.sql
       - name: Test response validation, RLS, idempotency and withdrawal
         env:
           PGPASSWORD: postgres
