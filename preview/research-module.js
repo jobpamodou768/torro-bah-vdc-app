@@ -9,7 +9,8 @@
     "create_research_projects","approve_research_projects","audit_research_history",
     "manage_research","collect_research","review_research",
     "view_research_reports","audit_research","manage_research_devices",
-    "request_research_fieldwork","authorize_research_fieldwork","review_research_response_disposition"
+    "request_research_fieldwork","authorize_research_fieldwork","review_research_response_disposition",
+    "propose_research_response_disposition","approve_research_response_disposition"
   ]);
 
   let availablePages = new Set(["overview"]);
