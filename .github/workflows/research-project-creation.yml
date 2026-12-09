@@ -3,9 +3,17 @@ name: Research project creation release checks
 on:
   push:
     branches:
+      - main
       - release/research-project-creation-2026-12-08
     paths:
       - "preview/**"
+      - "tests/research-ui-browser.test.mjs"
+      - "supabase/migrations/20261209000*.sql"
+      - "tests/research-fieldwork-authorization-runtime.sql"
+      - "tests/research-consent-withdrawal-runtime.sql"
+      - "tests/research-enumerator-assignment-runtime.sql"
+      - "tests/research-instrument-registry-runtime.sql"
+      - ".github/workflows/research-project-creation.yml"
       - "supabase/migrations/20261208000*.sql"
       - "tests/research-project-creation.test.mjs"
       - "tests/research-postgres-study-creation.sql"
@@ -13,6 +21,10 @@ on:
       - "tests/research-ui-shell.test.mjs"
       - "tests/research-postgres-real-permission-engine.sql"
       - "tests/fixtures/research-postgres-bootstrap.sql"
+      - "tests/research-governance-runtime.sql"
+      - "tests/research-governance-admin-runtime.sql"
+      - "tests/research-fieldwork-authorization-runtime.sql"
+      - "tests/fixtures/research-governance-roles.sql"
       - ".github/workflows/research-project-creation.yml"
   pull_request:
     branches:
@@ -21,13 +33,17 @@ on:
       - "preview/index.html"
       - "preview/app-v80.js"
       - "preview/research-module.css"
+      - "preview/styles.css"
       - "preview/research-module.js"
-      - "preview/sw-v96.js"
       - "supabase/migrations/20261208000*.sql"
+      - "supabase/migrations/20261209000*.sql"
       - "tests/research-project-creation.test.mjs"
       - "tests/research-postgres-study-creation.sql"
       - "tests/research-ui-browser.test.mjs"
       - "tests/research-ui-shell.test.mjs"
+      - "tests/research-postgres-real-permission-engine.sql"
+      - "tests/research-governance-runtime.sql"
+      - "tests/fixtures/research-governance-roles.sql"
       - ".github/workflows/research-project-creation.yml"
   workflow_dispatch:
 
@@ -82,6 +98,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-postgres-real-permission-engine.sql
+      - name: Prepare synthetic Secretary General, Chairperson and Auditor accounts
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-governance-roles.sql
       - name: Apply project creation migration
         env:
           PGPASSWORD: postgres
@@ -90,7 +110,67 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612080002_research_project_separation_of_duties.sql
+      - name: Apply Research Governance Decision Register migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090001_research_governance_decision_register.sql
+      - name: Align Research Governance read permissions
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090002_research_governance_read_permission_alignment.sql
+      - name: Apply separate fieldwork authorization gate
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090003_research_fieldwork_authorization_gate.sql
+      - name: Add Chairperson fieldwork revocation control
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090004_research_fieldwork_revocation.sql
+      - name: Test fieldwork authorization, separation of duties and safeguards
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-fieldwork-authorization-runtime.sql
+      - name: Apply informed consent and participant withdrawal safeguards
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090005_research_consent_withdrawal_safeguards.sql
+      - name: Apply enumerator assignment and eligibility controls
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090006_research_enumerator_assignment_controls.sql
+      - name: Apply assigned-enumerator fieldwork read scope
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090007_research_assigned_fieldwork_read_scope.sql
+      - name: Test enumerator assignment, eligibility and consent access
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-enumerator-assignment-runtime.sql
+      - name: Apply versioned questionnaire instrument registry
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090008_research_instrument_registry_approval.sql
+      - name: Add readable questionnaire question wording
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090009_research_instrument_question_labels.sql
+      - name: Test instrument schema validation and independent approval
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-instrument-registry-runtime.sql
       - name: Test project submission, approval, rejection and isolation
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-postgres-study-creation.sql
+      - name: Test governance workflow, audit access and VDC isolation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-governance-runtime.sql
+      - name: Apply Secretary General administrative governance record hardening
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090010_research_governance_admin_record_hardening.sql
+      - name: Test administrative authority scope and governance audit integrity
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-governance-admin-runtime.sql
