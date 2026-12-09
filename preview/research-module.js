@@ -378,3 +378,234 @@
 
   window.initializeResearchModule = initializeResearchModule;
 })();
+
+
+// Governance Decision Register extension.
+// Adds the protected decision register without enabling respondent fieldwork.
+(function () {
+  "use strict";
+  const originalInitialize = window.initializeResearchModule;
+  if (typeof originalInitialize !== "function" || window.__researchGovernanceExtensionLoaded) return;
+  window.__researchGovernanceExtensionLoaded = true;
+
+  function node(tag, text, className) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (className) el.className = className;
+    return el;
+  }
+
+  async function initialiseGovernance(context) {
+    const panel = document.getElementById("research");
+    const nav = panel?.querySelector(".research-subnav");
+    if (!panel || !nav || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) return;
+    const client = context.supabaseClient;
+    const vdcId = context.vdcId;
+    const userId = context.user.id;
+    let permissions = [];
+    try {
+      const result = await client.rpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
+      if (!result.error && Array.isArray(result.data)) permissions = result.data.map(x => x.permission_code);
+    } catch { /* Backend RPCs remain the authority for every action. */ }
+
+    const canManage = permissions.includes("manage_research_governance");
+    const canEndorse = permissions.includes("approve_research_projects");
+    const canAudit = permissions.includes("audit_research_history");
+    const canView = canManage || canEndorse || canAudit || permissions.includes("create_research_projects");
+    let tab = nav.querySelector('[data-research-page="governance"]');
+    let page = panel.querySelector('[data-research-panel="governance"]');
+    if (!tab) {
+      tab = node("button", "Governance decisions");
+      tab.type = "button";
+      tab.dataset.researchPage = "governance";
+      tab.setAttribute("aria-selected", "false");
+      nav.append(tab);
+    }
+    if (!page) {
+      page = node("section");
+      page.className = "research-page";
+      page.dataset.researchPanel = "governance";
+      page.hidden = true;
+      const heading = node("h3", "Governance Decision Register");
+      const intro = node("p", "Record proposed research governance decisions, supporting reasons and evidence. Endorsement is a separate Chairperson action. This register does not authorise fieldwork.");
+      intro.className = "hint";
+      const access = node("p", "Checking access...");
+      access.id = "researchGovernanceMessage";
+      access.className = "notice";
+      access.setAttribute("role", "status");
+      const form = node("form");
+      form.id = "researchGovernanceForm";
+      form.className = "research-study-form";
+      const field = (labelText, name, tagName, placeholder, required, maxLength) => {
+        const wrap = node("div", undefined, "field");
+        const label = node("label", labelText);
+        const input = node(tagName);
+        input.name = name;
+        input.required = !!required;
+        input.maxLength = maxLength;
+        if (placeholder) input.placeholder = placeholder;
+        if (tagName === "textarea") input.rows = name === "decision_text" ? 5 : 3;
+        wrap.append(label, input);
+        form.append(wrap);
+        return input;
+      };
+      field("Decision code *", "decision_code", "input", "GOV-001", true, 40);
+      field("Decision title *", "title", "input", "Short descriptive title", true, 180);
+      field("Proposed decision text *", "decision_text", "textarea", "State the exact proposed decision.", true, 10000);
+      field("Rationale", "rationale", "textarea", "Why is this decision proposed?", false, 4000);
+      field("Evidence references (one per line)", "evidence", "textarea", "Minutes, resolution references or supporting document IDs.", false, 4000);
+      const dates = node("div", undefined, "research-study-date-grid");
+      for (const [labelText, name] of [["Effective from","effective_from"],["Effective until","effective_until"]]) {
+        const wrap = node("div");
+        const label = node("label", labelText);
+        const input = node("input");
+        input.type = "date";
+        input.name = name;
+        wrap.append(label,input);
+        dates.append(wrap);
+      }
+      form.append(dates);
+      const save = node("button","Save draft");
+      save.type = "submit";
+      save.className = "primary";
+      form.append(save);
+      const listHeading = node("h3","Decision proposals and history");
+      const list = node("div");
+      list.id = "researchGovernanceList";
+      list.className = "research-study-list";
+      page.append(heading,intro,access,form,listHeading,list);
+      const studiesPage = panel.querySelector('[data-research-panel="studies"]');
+      if (studiesPage) studiesPage.after(page); else panel.append(page);
+    }
+
+    tab.hidden = !canView;
+    page.hidden = true;
+    const form = page.querySelector("#researchGovernanceForm");
+    form.hidden = !canManage;
+    const message = page.querySelector("#researchGovernanceMessage");
+    const list = page.querySelector("#researchGovernanceList");
+    if (!canView) return;
+
+    async function load() {
+      message.textContent = "Loading VDC governance decisions...";
+      const { data, error } = await client.from("research_governance_decisions")
+        .select("id,decision_code,title,decision_text,rationale,evidence,status,proposed_by,submitted_at,endorsed_by,endorsed_at,endorsement_note,rejection_reason,effective_from,effective_until,version_no,created_at")
+        .eq("vdc_id",vdcId).order("decision_code",{ascending:true}).order("version_no",{ascending:false});
+      if (error) {
+        message.textContent = "The governance register could not be loaded. Check account access and database connectivity.";
+        message.dataset.state = "warning";
+        return;
+      }
+      message.textContent = canManage
+        ? "You may prepare and submit proposals. The Chairperson must independently endorse or reject them."
+        : canEndorse
+          ? "Review submitted proposals. Your own proposals cannot be endorsed by you."
+          : "Read-only governance history access.";
+      message.dataset.state = "success";
+      list.replaceChildren();
+      if (!data?.length) {
+        list.append(node("p","No governance decisions have been recorded yet.","hint"));
+        return;
+      }
+      for (const item of data) {
+        const card = node("article",undefined,"research-study-card");
+        card.append(node("h4",item.title));
+        card.append(node("p",item.decision_code+" · Version "+item.version_no+" · "+item.status));
+        card.append(node("p",item.decision_text));
+        if (item.rationale) card.append(node("p","Rationale: "+item.rationale));
+        if (item.rejection_reason) card.append(node("p","Rejection reason: "+item.rejection_reason));
+        if (item.endorsement_note) card.append(node("p","Endorsement note: "+item.endorsement_note));
+        if (item.effective_from || item.effective_until) card.append(node("small","Effective: "+(item.effective_from||"not set")+" to "+(item.effective_until||"not set")));
+        if (Array.isArray(item.evidence) && item.evidence.length) card.append(node("small","Evidence: "+item.evidence.join(" · ")));
+        if (item.status==="draft" && canManage && item.proposed_by===userId) {
+          const submit = node("button","Submit for Chairperson review");
+          submit.type="button"; submit.className="primary";
+          submit.addEventListener("click",async()=>{
+            if (!window.confirm("Submit this proposal for independent Chairperson review?")) return;
+            submit.disabled=true;
+            const result=await client.rpc("research_governance_submit",{p_vdc_id:vdcId,p_decision_id:item.id});
+            submit.disabled=false;
+            if(result.error){message.textContent="Submission was not recorded. Refresh and check the proposal status.";message.dataset.state="error";return;}
+            message.textContent="Proposal submitted for independent review.";
+            await load();
+          });
+          card.append(submit);
+        }
+        if (item.status==="submitted" && canEndorse && item.proposed_by!==userId) {
+          const note=node("textarea"); note.rows=2; note.maxLength=2000; note.placeholder="Optional endorsement note";
+          const approve=node("button","Endorse decision"); approve.type="button"; approve.className="primary";
+          approve.addEventListener("click",async()=>{
+            if (!window.confirm("Endorse this governance proposal? This records your independent decision.")) return;
+            approve.disabled=true;
+            const result=await client.rpc("research_governance_endorse",{p_vdc_id:vdcId,p_decision_id:item.id,p_note:note.value.trim()||null});
+            approve.disabled=false;
+            if(result.error){message.textContent="Endorsement was not recorded. Check authority and proposal status.";message.dataset.state="error";return;}
+            message.textContent="Governance endorsement recorded.";
+            await load();
+          });
+          const reject=node("button","Reject with written reason"); reject.type="button"; reject.className="danger";
+          reject.addEventListener("click",async()=>{
+            const reason=window.prompt("Enter the written reason for rejection (at least 5 characters).");
+            if(reason===null)return;
+            if(reason.trim().length<5||reason.trim().length>2000){message.textContent="A rejection reason of 5–2,000 characters is required.";message.dataset.state="warning";return;}
+            if(!window.confirm("Record this rejection and written reason?"))return;
+            reject.disabled=true;
+            const result=await client.rpc("research_governance_reject",{p_vdc_id:vdcId,p_decision_id:item.id,p_reason:reason.trim()});
+            reject.disabled=false;
+            if(result.error){message.textContent="Rejection was not recorded. Check authority and proposal status.";message.dataset.state="error";return;}
+            message.textContent="Rejection and written reason recorded.";
+            await load();
+          });
+          card.append(note,approve,reject);
+        }
+        list.append(card);
+      }
+    }
+
+    if (form.dataset.bound!=="true") {
+      form.dataset.bound="true";
+      form.addEventListener("submit",async event=>{
+        event.preventDefault();
+        if(!canManage){message.textContent="This account cannot create governance proposals.";return;}
+        const values=new FormData(form);
+        const evidence=String(values.get("evidence")||"").split("\n").map(x=>x.trim()).filter(Boolean);
+        const payload={
+          p_vdc_id:vdcId,
+          p_decision_code:String(values.get("decision_code")||"").trim().toUpperCase(),
+          p_title:String(values.get("title")||"").trim(),
+          p_decision_text:String(values.get("decision_text")||"").trim(),
+          p_rationale:String(values.get("rationale")||"").trim()||null,
+          p_evidence:evidence,
+          p_effective_from:String(values.get("effective_from")||"")||null,
+          p_effective_until:String(values.get("effective_until")||"")||null
+        };
+        const save=form.querySelector("button[type=submit]");
+        save.disabled=true;
+        const result=await client.rpc("research_governance_create",payload);
+        save.disabled=false;
+        if(result.error){message.textContent="Draft was not saved. Check the decision code, required fields and permission.";message.dataset.state="error";return;}
+        form.reset();
+        message.textContent="Governance proposal saved as a draft. Submit it when ready for independent review.";
+        message.dataset.state="success";
+        await load();
+      });
+    }
+
+    if(tab.dataset.bound!=="true"){
+      tab.dataset.bound="true";
+      tab.addEventListener("click",()=>{
+        panel.querySelectorAll("[data-research-panel]").forEach(el=>el.hidden=el!==page);
+        panel.querySelectorAll("[data-research-page]").forEach(el=>{
+          const active=el===tab; el.classList.toggle("active",active);el.setAttribute("aria-selected",String(active));
+        });
+        page.hidden=false;
+      });
+    }
+    await load();
+  }
+
+  window.initializeResearchModule = async function(context={}) {
+    await originalInitialize(context);
+    await initialiseGovernance(context);
+  };
+})();
