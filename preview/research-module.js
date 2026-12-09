@@ -330,7 +330,6 @@
     // Keep the dynamically added Governance tab in the base page allow-list.
     if (canCreate || canApprove || canAudit || granted.has("manage_research_governance")) availablePages.add("governance");
     if (canCollect || canRequestFieldwork || canAuthorizeFieldwork || canAudit) availablePages.add("fieldwork");
-    if (canCollect) availablePages.add("offline");
     if (canCreate || canManageDevices) availablePages.add("devices");
     if (canReviewReports) availablePages.add("reports");
     if (canViewAudit) availablePages.add("privacy");
@@ -1570,6 +1569,8 @@ window.initializeResearchModule=async function(context={}){
    consents=(consentResult.data||[]).filter(x=>x.consent_decision==="agreed"&&!x.withdrawn_at);
    instruments=(instrumentResult.data||[]).filter(x=>x.status==="approved");
    assignmentSelect.replaceChildren(make("option",{value:""},"Choose your active assignment"));
+   consentSelect.replaceChildren(make("option",{value:""},"Choose an active consent record"));
+   selectedAuthorization=null;
    const eligible=[];
    for(const a of assignments){
     const auth=authorizations.find(x=>x.id===a.fieldwork_authorization_id&&x.study_id===a.study_id);
