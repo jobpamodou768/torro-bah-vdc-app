@@ -76,6 +76,16 @@ window.supabase = {
         const item={id:"mock-response-"+((window.__mockResponseSubmissions||[]).length+1),consent_id:params?.p_consent_id,study_id:window.__mockStudyId,instrument_version:"1.0",submitted_at:"2026-12-09T00:20:00Z"};
         (window.__mockResponseSubmissions ||= []).push(item);window.__mockLastResponseArgs=params;return {data:item.id,error:null};
       }
+      if (name === "research_propose_response_disposition") {
+        window.__mockLastDispositionProposalArgs=params;
+        const item={id:"mock-disposition-proposal-1",case_id:params?.p_case_id,decision:params?.p_decision,rationale:params?.p_rationale,proposed_by:window.__mockUserId,proposed_at:"2026-12-09T00:40:00Z"};
+        (window.__mockDispositionProposals ||= []).push(item);return {data:item.id,error:null};
+      }
+      if (name === "research_decide_response_disposition") {
+        window.__mockLastDispositionDecisionArgs=params;
+        const item={id:"mock-disposition-endorsement-1",proposal_id:params?.p_proposal_id,outcome:params?.p_outcome,rationale:params?.p_rationale,decided_by:window.__mockUserId,decided_at:"2026-12-09T00:41:00Z"};
+        (window.__mockDispositionEndorsements ||= []).push(item);return {data:item.id,error:null};
+      }
       if (name === "research_record_response_disposition_review") {
         window.__mockLastDispositionReviewArgs=params;
         const item={id:"mock-disposition-review-1",case_id:params?.p_case_id,recommendation:params?.p_recommendation,rationale:params?.p_rationale,reviewed_at:"2026-12-09T00:30:00Z"};
@@ -103,7 +113,7 @@ window.supabase = {
         eq(){return this;},
         in(){return this;},
         order(){return this;},
-        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="research_response_submissions"?(window.__mockResponseSubmissions||[]).filter(x=>!(window.__mockConsents||[]).some(c=>c.id===x.consent_id&&c.withdrawn_at)):table==="research_response_disposition_cases"?(window.__mockDispositionCases||[]):table==="research_response_disposition_reviews"?(window.__mockDispositionReviews||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
+        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="research_response_submissions"?(window.__mockResponseSubmissions||[]).filter(x=>!(window.__mockConsents||[]).some(c=>c.id===x.consent_id&&c.withdrawn_at)):table==="research_response_disposition_cases"?(window.__mockDispositionCases||[]):table==="research_response_disposition_reviews"?(window.__mockDispositionReviews||[]):table==="research_response_disposition_controller_proposals"?(window.__mockDispositionProposals||[]):table==="research_response_disposition_controller_endorsements"?(window.__mockDispositionEndorsements||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
         limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
@@ -488,6 +498,51 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(dispositionArgs.p_case_id,"mock-disposition-case-1");
     assert.equal(dispositionArgs.p_recommendation,"retain_restricted_pending_data_controller_decision");
     assert.equal(typeof dispositionArgs.p_rationale,"string");
+    // Secretary General proposes a non-destructive disposition; Chairperson independently decides.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[
+        {permission_code:"propose_research_response_disposition"}
+      ];
+      window.__mockDispositionProposals=[];
+      window.__mockDispositionEndorsements=[];
+      window.__mockUserId="synthetic-secretary";
+      await window.initializeResearchModule({
+        user:{id:"synthetic-secretary"},vdcId:"synthetic-vdc",
+        roleCodes:["secretary_general"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="fieldwork"]').click();
+    assert.equal(await page.locator("#researchResponseDispositionControllerWorkspace").isVisible(),true);
+    await page.locator('#researchResponseDispositionControllerCases select[name="decision"]').selectOption("retain_restricted");
+    await page.locator('#researchResponseDispositionControllerCases textarea[name="rationale"]').fill("Synthetic Secretary General proposal: retain the respondent record under restricted access while retention requirements are checked.");
+    await page.locator('#researchResponseDispositionControllerCases button[type="submit"]').click();
+    await page.waitForFunction(()=>document.getElementById("researchResponseDispositionControllerCases").innerText.includes("Secretary General proposal"));
+    const proposalArgs=await page.evaluate(()=>window.__mockLastDispositionProposalArgs);
+    assert.equal(proposalArgs.p_vdc_id,"synthetic-vdc");
+    assert.equal(proposalArgs.p_case_id,"mock-disposition-case-1");
+    assert.equal(proposalArgs.p_decision,"retain_restricted");
+    assert.equal(typeof proposalArgs.p_rationale,"string");
+
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"approve_research_response_disposition"}];
+      window.__mockUserId="synthetic-chairperson";
+      await window.initializeResearchModule({
+        user:{id:"synthetic-chairperson"},vdcId:"synthetic-vdc",
+        roleCodes:["chairperson"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="fieldwork"]').click();
+    assert.equal(await page.locator("#researchResponseDispositionControllerWorkspace").isVisible(),true);
+    await page.locator('#researchResponseDispositionControllerCases textarea[name="rationale"]').fill("Synthetic Chairperson independent endorsement; no deletion or anonymisation is authorised.");
+    await page.getByRole("button",{name:"Endorse proposal"}).click();
+    await page.waitForFunction(()=>document.getElementById("researchResponseDispositionControllerCases").innerText.includes("Chairperson outcome: endorsed"));
+    const decisionArgs=await page.evaluate(()=>window.__mockLastDispositionDecisionArgs);
+    assert.equal(decisionArgs.p_vdc_id,"synthetic-vdc");
+    assert.equal(decisionArgs.p_proposal_id,"mock-disposition-proposal-1");
+    assert.equal(decisionArgs.p_outcome,"endorsed");
+    assert.equal(typeof decisionArgs.p_rationale,"string");
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
