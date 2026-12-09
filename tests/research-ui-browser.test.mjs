@@ -26,6 +26,17 @@ window.supabase = {
     rpc: async (name, params) => {
       if (name === "get_my_vdc_permissions") return {data:window.__mockPermissions || [],error:null};
       if (name === "research_list_studies") return {data:window.__mockStudies || [],error:null};
+      if (name === "research_request_fieldwork") {
+        const item={id:"mock-fieldwork-"+((window.__mockFieldworkAuthorizations||[]).length+1),study_id:params?.p_study_id,request_no:params?.p_request_no,fieldwork_start:params?.p_fieldwork_start,fieldwork_end:params?.p_fieldwork_end,safeguards:params?.p_safeguards,status:"pending_review",requested_by:window.__mockUserId,requested_at:"2026-12-09T00:10:00Z"};
+        (window.__mockFieldworkAuthorizations ||= []).push(item);
+        (window.__mockFieldworkEvents ||= []).push({authorization_id:item.id,actor_user_id:window.__mockUserId,event_type:"requested",event_data:{},occurred_at:item.requested_at});
+        return {data:item.id,error:null};
+      }
+      if (name === "research_decide_fieldwork") {
+        const item=(window.__mockFieldworkAuthorizations||[]).find(x=>x.id===params?.p_authorization_id);
+        if(item){item.status=params?.p_authorize?"authorized":"rejected";item.decided_by=window.__mockUserId;item.rejection_reason=params?.p_authorize?null:params?.p_note;(window.__mockFieldworkEvents ||= []).push({authorization_id:item.id,actor_user_id:window.__mockUserId,event_type:item.status,event_data:{reason:item.rejection_reason},occurred_at:"2026-12-09T00:11:00Z"});}
+        return {data:item?.id||null,error:null};
+      }
       if (name === "research_governance_create") {
         const item={id:"mock-governance-"+((window.__mockGovernanceDecisions||[]).length+1),decision_code:params?.p_decision_code,title:params?.p_title,decision_text:params?.p_decision_text,rationale:params?.p_rationale,evidence:params?.p_evidence,status:"draft",proposed_by:window.__mockUserId,version_no:1};
         (window.__mockGovernanceDecisions ||= []).push(item); (window.__mockGovernanceEvents ||= []).push({id:"event-created-"+item.id,decision_id:item.id,actor_user_id:window.__mockUserId,event_type:"created",event_data:{},occurred_at:"2026-12-09T00:00:00Z"}); return {data:item.id,error:null};
@@ -47,7 +58,7 @@ window.supabase = {
         eq(){return this;},
         in(){return this;},
         order(){return this;},
-        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
+        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
         limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
@@ -218,6 +229,43 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('[data-research-page="studies"]').click();
     assert.equal(await page.locator("#researchStudyForm").isHidden(),true);
     assert.equal(await page.locator("#researchStudiesList button").count(),0);
+
+    // Fieldwork gate UI: SG requests; a separate Chairperson account authorizes.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"create_research_projects"},{permission_code:"request_research_fieldwork"}];
+      window.__mockUserId="synthetic-secretary";
+      window.__mockStudies=[{id:"synthetic-approved-study",study_code:"APPROVED-01",title:"Approved synthetic study",status:"approved",created_by:"another-user"}];
+      window.__mockFieldworkAuthorizations=[];
+      window.__mockFieldworkEvents=[];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-secretary"},vdcId:"synthetic-vdc",roleCodes:["secretary_general"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="fieldwork"]').click();
+    assert.equal(await page.locator("#researchFieldworkAuthorizationForm").isVisible(),true);
+    await page.locator('#researchFieldworkAuthorizationForm [name="study_id"]').selectOption("synthetic-approved-study");
+    await page.locator('#researchFieldworkAuthorizationForm [name="request_no"]').fill("FW-UI-001");
+    await page.locator('#researchFieldworkAuthorizationForm [name="fieldwork_start"]').fill("2026-12-10");
+    await page.locator('#researchFieldworkAuthorizationForm [name="fieldwork_end"]').fill("2026-12-12");
+    for(const [name,value] of [["ethics_clearance_ref","ETHICS-UI-001"],["consent_protocol_ref","CONSENT-UI-001"],["approved_instrument_ref","INSTRUMENT-UI-001"],["enumerator_plan_ref","ENUM-UI-001"],["safety_plan_ref","SAFETY-UI-001"]]){
+      await page.locator('#researchFieldworkAuthorizationForm [name="'+name+'"]').fill(value);
+    }
+    await page.locator("#researchFieldworkAuthorizationForm button[type=submit]").click();
+    await page.getByText("FW-UI-001").waitFor();
+    assert.match(await page.locator("#researchFieldworkAuthorizationList").innerText(),/pending_review/);
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"authorize_research_fieldwork"}];
+      window.__mockUserId="synthetic-chairperson";
+      await window.initializeResearchModule({
+        user:{id:"synthetic-chairperson"},vdcId:"synthetic-vdc",roleCodes:["chairperson"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="fieldwork"]').click();
+    await page.getByRole("button",{name:"Authorize fieldwork"}).waitFor();
+    await page.getByRole("button",{name:"Authorize fieldwork"}).click();
+    await page.getByText("authorized",{exact:false}).waitFor();
 
     await page.evaluate(async()=>{
       window.__mockPermissions=[];
