@@ -1,6 +1,9 @@
 -- Runtime tests for questionnaire versioning and independent instrument approval.
 -- Synthetic fixture only; disposable PostgreSQL CI database.
 begin;
+ insert into public.role_permissions(role_id,permission_id)
+ select 'b0000000-0000-4000-8000-000000000011'::uuid,id from public.permissions
+ where permission_code='approve_research_instruments' on conflict do nothing;
 set local role authenticated;
 do $test$
 declare
@@ -43,9 +46,6 @@ begin
  perform public.research_submit_instrument(v_vdc,v_instrument);
  select count(*) into v_count from public.research_instruments where id=v_instrument and status='submitted';
  if v_count<>1 then raise exception 'Instrument submission did not persist'; end if;
- insert into public.role_permissions(role_id,permission_id)
- select 'b0000000-0000-4000-8000-000000000011'::uuid,id from public.permissions
- where permission_code='approve_research_instruments' on conflict do nothing;
  begin
   perform public.research_decide_instrument(v_vdc,v_instrument,'approve',null);
   raise exception 'Creator approved their own instrument';
