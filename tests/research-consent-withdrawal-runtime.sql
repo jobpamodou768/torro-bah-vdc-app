@@ -3,12 +3,25 @@ begin;
 insert into public.permissions(permission_code,permission_name,description)
 values ('manage_research_consent','Manage Research Consent','CI only')
 on conflict(permission_code) do nothing;
+insert into public.roles(id,role_code,is_active)
+values ('b0000000-0000-4000-8000-000000000014','research_enumerator',true)
+on conflict do nothing;
 insert into public.role_permissions(role_id,permission_id)
 select 'b0000000-0000-4000-8000-000000000014'::uuid,p.id
 from public.permissions p where p.permission_code='manage_research_consent'
 on conflict do nothing;
-insert into public.roles(id,role_code,is_active)
-values ('b0000000-0000-4000-8000-000000000014','research_enumerator',true)
+insert into auth.users(id) values ('16000000-0000-4000-8000-000000000016')
+on conflict do nothing;
+insert into public.members(id,user_id,status,vdc_id)
+values ('c0000000-0000-4000-8000-000000000016','16000000-0000-4000-8000-000000000016',
+ 'approved','20000000-0000-4000-8000-000000000002')
+on conflict do nothing;
+insert into public.user_accounts(id,member_id,account_status)
+values ('16000000-0000-4000-8000-000000000016','c0000000-0000-4000-8000-000000000016','active')
+on conflict(id) do nothing;
+insert into public.member_role_assignments(id,member_id,role_id,vdc_id,is_active,start_date,end_date)
+values ('d0000000-0000-4000-8000-000000000016','c0000000-0000-4000-8000-000000000016',
+ 'b0000000-0000-4000-8000-000000000014','20000000-0000-4000-8000-000000000002',true,current_date,null)
 on conflict do nothing;
 insert into public.research_studies(id,vdc_id,study_code,title,purpose,status,created_by)
 values
