@@ -1,82 +1,74 @@
-# Research respondent-response architecture — design gate
+# Research respondent-response architecture and implementation record
 
-Status: design proposal only. No response schema, submission endpoint, real fieldwork, or live migration is authorised by this document.
+Status: **implemented on an isolated feature branch; disposable PostgreSQL CI passed on the initial implementation.** Not merged, not deployed, and not applied to any connected Supabase project. Synthetic test records only. No real respondent data or fieldwork is authorised.
 
 ## 1. Repository findings (9 December 2026)
 
-- The current Research migration chain builds the newer model: approved studies, fieldwork authorizations, enumerator assignments, participant consents, approved instruments, immutable instrument digests, and exact authorization/consent/instrument binding.
+- The modern Research model includes approved studies, fieldwork authorizations, enumerator assignments, participant consents, approved instruments, immutable instrument digests, and exact authorization/consent/instrument binding.
 - Migration `202612090014_research_instrument_consent_relational_binding.sql` binds fieldwork authorization and consent records to an exact VDC, study, instrument UUID, version, and SHA-256 digest. Consent history is append-only except for a one-way withdrawal.
-- The current PostgreSQL CI workflow applies migrations `202612080001` through `202612090014` and tests the new consent/authorization chain. Its disposable bootstrap does not define `research_interviews` or `research_responses`.
-- `tests/research-device-sync-runtime.sql` refers to `research_interviews`, `research_responses`, questionnaire-version IDs, device registrations, and a separate device-sync challenge API. That test is not invoked by either current Research workflow, and the current tracked migration chain / bootstrap inspected for this design does not define that legacy model. Treat it as an orphaned/legacy test pending separate disposition—not as the implementation contract for the new response system.
-- Therefore, do not connect the legacy interview/device-sync model to the newly secured consent model without a deliberate migration and compatibility plan.
+- Older `tests/research-device-sync-runtime.sql` refers to a separate `research_interviews` / `research_responses` and device-sync challenge model. It is not invoked by the current Research workflow, and the inspected modern migration chain does not define that model. It remains legacy/orphaned and is not connected to the new capture path.
+- The response implementation below is online-only. No offline queue, device registration, sync challenge, or local respondent data store is introduced.
 
-## 2. Recommended architecture boundary
+## 2. Implemented response-capture boundary
 
-Create a new response-capture path that depends on the modern approved study → approved instrument → authorized fieldwork → active enumerator assignment → active consent chain. Keep it isolated from the legacy device-sync test until that path is either formally retired or separately reconciled.
+Migration: `supabase/migrations/202612090015_research_respondent_response_capture.sql`
 
-### Submission aggregate
+Tables:
+- `research_response_submissions`: immutable submission receipt, VDC/study/authorization, enumerator account, consent reference, pseudonymous participant reference, exact instrument UUID/version/digest, idempotency key, payload digest, and server timestamp.
+- `research_response_answers`: one validated answer row per approved question, including a question label/type snapshot.
+- `research_response_events`: append-only submission audit event.
 
-A submission should be a server-created record containing:
-- immutable VDC, study, fieldwork-authorization, instrument ID/version/digest, consent-record, and enumerator-account references;
-- a random, study-scoped pseudonymous participant reference (never a name, phone number, national ID, or address by default);
-- server receipt time, submission status, schema version, and an idempotency key;
-- only the minimum operational metadata needed for audit and sync.
+Trusted write path:
+- `public.research_submit_response(uuid,uuid,uuid,jsonb,text)` is the only client submission entry point.
+- The client supplies VDC, authorization, consent, answers, and idempotency key only. Actor identity comes from `auth.uid()`; participant reference and instrument snapshot are derived from trusted consent/authorization/instrument rows.
+- The RPC verifies current authorized fieldwork dates/status, the actor's active assignment and dates, approved study, agreed non-withdrawn consent, exact consent/authorization/instrument binding, approved non-retired instrument status, and recomputed SHA-256 content digest.
+- Authorization, assignment, consent, and instrument rows are locked in a consistent order while the submission is validated and written.
+- Every answer key and value is checked against the exact approved question schema. Required values, types, choice options, date values, payload size, and unknown keys are checked server-side.
+- Submission, answers, and audit event are committed in one database transaction.
+- An advisory transaction lock serializes idempotency attempts in the VDC/study/actor/key scope. Exact retry returns the same receipt; reuse with changed content or another authorization/consent is rejected.
+- No direct client INSERT, UPDATE, DELETE, or TRUNCATE privileges are granted. Answer and audit-event mutation triggers also reject updates/deletes.
 
-Answer values should be stored as child rows keyed by submission and approved question key, with validated typed values. Do not accept arbitrary client-supplied SQL identifiers, actor IDs, VDC IDs, instrument versions, or audit metadata. Do not copy direct identifiers into answers unless a separately approved question explicitly requires them and has a documented purpose, access restriction, retention period, and disclosure in consent.
+Read access:
+- An enumerator can read only their own submissions while their assignment and fieldwork authorization are active and the associated consent remains agreed and unwithdrawn.
+- On consent withdrawal or fieldwork closure, enumerator visibility is removed. The Auditor's existing `audit_research_history` permission provides read-only access for governed review.
+- Secretary General assignment-management permission does not itself grant raw response access. Chairperson publication/fieldwork approval does not grant raw response access.
+- Anonymous users have no response read or submission access.
 
-### Trusted write path
+Privacy boundary:
+- No name, phone, email, national ID, street address, or GPS column is added to the response tables. The participant reference is copied only from the existing pseudonymous consent record.
+- Free-text answers remain a residual disclosure risk: field protocols must instruct enumerators not to enter names/contact details, and study-specific question review must minimise free text. A future data-loss-prevention/redaction gate is required before broad real-world use.
+- No automated deletion is performed on withdrawal. The Auditor can review the existing response under the existing audit permission; an approved retention/disposition workflow is still required.
 
-- No direct client INSERT, UPDATE, or DELETE on submission, answer, or audit tables.
-- One narrowly scoped authenticated RPC (or server-side Edge Function calling a private database routine) performs the entire submission transaction.
-- Derive actor identity from `auth.uid()`; derive/validate VDC and study from server-side records, not client claims.
-- Recheck at submission time: active user/account; active enumerator assignment for the exact authorization; authorization status and current fieldwork dates; approved study; approved, non-retired instrument; recomputed digest equals the exact bound digest; consent decision is agreed, not withdrawn, and bound to the same participant reference, authorization, study, and instrument snapshot.
-- Lock the relevant authorization, assignment, consent and instrument rows for the transaction to reduce race conditions with revocation/withdrawal/retirement. If any prerequisite changes or is revoked, reject the submission.
-- Validate every question key against the exact immutable approved schema; enforce requiredness, response type, allowed options, bounds, and sensitive-data classification on the server.
-- Commit submission, answers, and audit event atomically. A failed validation must leave no partial rows.
-- Enforce unique idempotency within the VDC/study/actor scope. An exact retry returns the original receipt; reuse of the key with a different payload is rejected.
+## 3. Automated verification
 
-### Read and administration permissions
+Workflow: `.github/workflows/research-response-capture.yml`
 
-- RLS enabled on every new table; deny anonymous access and default-deny direct client writes.
-- Enumerator reads limited to submissions they created within their active assignment and authorised VDC/study; no broad cross-enumerator participant lookup.
-- Research managers may access only their VDC and permitted studies, subject to the data classification. Auditors receive a separate, read-only audit/aggregate view—not unrestricted raw answers by default.
-- Chairperson publication endorsement remains a separate governance decision; it must not silently grant access to identifiable/raw responses.
-- Service-role access is server-only and must never be embedded in browser code or exposed to a user device.
+- Uses a disposable PostgreSQL 17 service and the repository's synthetic Supabase compatibility/governance fixtures.
+- Applies the existing study, governance, fieldwork, consent, enumerator, instrument, and relational-binding migrations before the new response migration.
+- Runs the previous instrument/consent relational runtime test before enabling response tables, then runs `tests/research-response-capture-runtime.sql`.
+- Runtime assertions cover valid submission, server-derived participant identity, answer and audit row creation, exact idempotent retry, changed-payload key rejection, unknown question/type/required-answer rejection, atomic absence of partial submissions on invalid input, enumerator/Chairperson/Auditor read scopes, withdrawal visibility restriction, direct-write denial, anonymous privilege denial, and answer/event immutability.
 
-## 3. Privacy, withdrawal, correction, and retention
+Initial workflow run `48374893119` completed successfully. The follow-up run after strengthening required text/multi-choice validation and withdrawal-review assertions is tracked separately; its result must be checked before calling the latest branch state passed.
 
-- Pseudonymisation is the default; keep any re-identification key (if genuinely necessary) in a separately permissioned store, not alongside answer rows.
-- Do not collect precise GPS, contact details, photos, health, political, religious, or other sensitive data unless the study purpose and consent explicitly justify it and a specific control set is approved.
-- A withdrawal event must stop future collection immediately. The existing consent record's withdrawal scope `future_and_existing_data_review` requires a governed review of previously collected data; do not silently interpret it as either automatic deletion or permission to retain everything.
-- Implement a controlled disposition workflow for existing data after withdrawal: identify affected submissions by consent reference; place them on restricted hold; decide anonymisation, deletion, or justified retention under an approved policy; record actor, reason, scope, timestamps, and outcome in an append-only audit trail. Preserve only the minimum legally/operationally necessary evidence of the withdrawal itself.
-- Corrections must be append-only revisions with reason and actor, never silent overwrites. Preserve a verifiable link to the prior version while restricting access to superseded sensitive content.
-- Define study-specific retention and disposal dates before enabling submissions. No indefinite retention by default.
+Not yet covered by the current runtime test:
+- simultaneous multi-session idempotency race;
+- every revoked/expired/future-dated/inactive-account and instrument-retirement/digest-tamper permutation;
+- correction/revision workflow and governed retention/disposition;
+- browser/Playwright UI tests (no response UI has been enabled yet).
 
-## 4. Offline and device-sync boundary
+## 4. Remaining release gates
 
-The first release should be online-only unless the offline security design is separately completed and tested. Do not reuse the old device-sync path by assumption.
+1. Complete and pass the expanded PostgreSQL runtime run on the latest commit.
+2. Add concurrency and additional negative-path tests, including fieldwork revocation, assignment suspension/revocation, and study/instrument status changes.
+3. Design append-only corrections and withdrawal disposition/retention with a separately permissioned approval trail.
+4. Add the response UI only after backend security tests pass; use Playwright as the sole browser tester until the module is ready for user intervention.
+5. Keep response capture hidden/disabled in the deployed application until the user separately approves a production migration, deployment, and real-data fieldwork.
+6. No merge without explicit user approval.
 
-Before offline capture is enabled, require: device-bound cryptographic proof; encrypted local storage; key lifecycle and revocation; signed payload integrity; replay protection; bounded challenge expiry; duplicate/idempotency handling; conflict rules; remote wipe or key invalidation strategy; and proof that consent withdrawal, assignment revocation, and fieldwork suspension are enforced at sync time. Offline data on a lost or shared phone is a material privacy risk.
+## 5. Explicit non-goals
 
-## 5. Required test gates before any response schema or endpoint
-
-Use synthetic records only in disposable PostgreSQL and Playwright:
-1. Valid submission succeeds only with an active, exact authorization + assignment + approved instrument + matching active consent.
-2. Deny declined, withdrawn, mismatched, expired, future-dated, revoked, retired, digest-mismatched, or cross-VDC/study consent/authorization/instrument combinations.
-3. Deny unassigned enumerators, inactive accounts, role escalation, spoofed actor/VDC/study/question IDs, and direct table writes.
-4. Reject unknown answer keys, wrong types, invalid options, missing required answers, out-of-range values, undeclared fields, and oversized payloads.
-5. Atomic rollback on any failure; no partial answers or orphaned audit rows.
-6. Exact idempotent retry returns one receipt; changed-payload retry is rejected; concurrent duplicate requests create one submission.
-7. Withdrawal/revocation racing with submission has a deterministic safe outcome; after withdrawal/revocation commits, new submissions are denied.
-8. VDC isolation and least-privilege read policies are tested for enumerator, manager, auditor, Chairperson, anonymous, authenticated-but-unassigned, and service roles.
-9. Append-only audit, correction, retention, and withdrawal-disposition workflows are tested.
-10. Browser tests confirm no real data, no service credentials in client assets, and no submission UI/path before backend acceptance.
-
-## 6. Explicit non-goals and release gates
-
-- No real respondent data or live fieldwork.
 - No production migration or deployment.
-- No offline collection in the first response-capture release.
+- No real respondent data or live fieldwork.
+- No offline collection or legacy device-sync integration.
 - No direct identifiers by default.
-- No merge without the user's explicit approval.
-- Do not create response tables or submission endpoints until the design is reviewed against the full migration chain and all gates above are executable in CI.
+- No automatic deletion/retention decision on consent withdrawal.
