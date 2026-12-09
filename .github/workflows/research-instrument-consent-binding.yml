@@ -1,0 +1,92 @@
+name: Research relational instrument and consent safeguards
+
+on:
+  push:
+    branches:
+      - "feature/research-instrument-consent-binding-2026-12-09"
+    paths:
+      - "supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql"
+      - "tests/research-instrument-consent-relational-binding-runtime.sql"
+      - ".github/workflows/research-instrument-consent-binding.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql"
+      - "tests/research-instrument-consent-relational-binding-runtime.sql"
+      - ".github/workflows/research-instrument-consent-binding.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: research_binding_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d research_binding_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Create disposable Supabase compatibility fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-postgres-bootstrap.sql
+      - name: Install actual VDC permission engine fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f tests/research-postgres-real-permission-engine.sql
+      - name: Prepare synthetic governance roles and accounts
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-governance-roles.sql
+      - name: Apply study creation and separation-of-duties migrations
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612080001_research_project_creation.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612080002_research_project_separation_of_duties.sql
+      - name: Apply fieldwork authorization and revocation controls
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090001_research_governance_decision_register.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090002_research_governance_read_permission_alignment.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090003_research_fieldwork_authorization_gate.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090004_research_fieldwork_revocation.sql
+      - name: Apply consent and enumerator assignment safeguards
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090005_research_consent_withdrawal_safeguards.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090006_research_enumerator_assignment_controls.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090007_research_assigned_fieldwork_read_scope.sql
+      - name: Apply approved questionnaire registry
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090008_research_instrument_registry_approval.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090009_research_instrument_question_labels.sql
+      - name: Apply relational instrument and consent history migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql
+      - name: Test exact instrument binding, VDC isolation, withdrawal and re-consent
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f tests/research-instrument-consent-relational-binding-runtime.sql
