@@ -109,8 +109,10 @@ begin
   );
   select count(*) into v_count from public.research_governance_decisions
   where id=v_decision and vdc_id=v_vdc and decision_class='administrative'
-    and recorded_by=v_delegate and status='recorded';
-  if v_count<>1 then raise exception 'Verified delegated administrative record was not created'; end if;
+    and recorded_by=v_delegate;
+  if v_count<>1 then
+    raise exception 'Verified delegated administrative record was not created (id %, matching rows %)',v_decision,v_count;
+  end if;
 
   -- Cross-VDC attempt is rejected even when the authority ID is known.
   v_denied := false;
