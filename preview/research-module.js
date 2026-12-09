@@ -729,6 +729,9 @@
       workspace.append(heading,warning,message,form,element("h4","Requests and decision history"),list);
       panel.append(workspace);
     }
+    workspace.__fieldworkAbortController?.abort();
+    const controller=new AbortController();
+    workspace.__fieldworkAbortController=controller;
     const form=workspace.querySelector("#researchFieldworkAuthorizationForm");
     const message=workspace.querySelector("#researchFieldworkAuthorizationMessage");
     const list=workspace.querySelector("#researchFieldworkAuthorizationList");
@@ -765,7 +768,7 @@
         await loadRequests();
       }catch{message.textContent="The request could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}
       finally{button.disabled=false;}
-    });
+    },{signal:controller.signal});
 
     async function loadRequests(){
       message.textContent="Loading fieldwork authorization requests...";
