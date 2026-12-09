@@ -94,6 +94,11 @@ declare
 begin
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
 
+ -- Enumerator can read the exact approved questionnaire bound to their own active assignment.
+ select count(*) into v_count from public.research_instruments
+ where id='34000000-0000-4000-8000-000000000015';
+ if v_count<>1 then raise exception 'Assigned enumerator cannot read the approved bound questionnaire'; end if;
+
  -- A consent must be recorded by an assigned enumerator and bound to the approved instrument.
  v_consent:=public.research_record_participant_consent(
   v_vdc,v_study,v_auth,'RESP-PARTICIPANT-001','CONSENT-RESP-CI-015','1.0','agreed','written'
@@ -237,6 +242,9 @@ begin
  end;
  select count(*) into v_count from public.research_response_submissions where id=v_response2;
  if v_count<>0 then raise exception 'Suspended enumerator retained raw response visibility'; end if;
+ select count(*) into v_count from public.research_instruments
+ where id='34000000-0000-4000-8000-000000000015';
+ if v_count<>0 then raise exception 'Suspended enumerator retained questionnaire access'; end if;
 
  -- Reinstate the enumerator while fieldwork remains active, then revoke fieldwork.
  perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
