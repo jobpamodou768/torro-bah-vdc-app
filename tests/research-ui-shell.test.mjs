@@ -64,6 +64,9 @@ test("Research module initializes after authenticated VDC context and before unr
 
 test("Governance Decision Register is dynamically permission-gated and refreshes account-bound handlers", () => {
   assert.match(moduleJs, /Governance Decision Register extension/);
+  assert.match(moduleJs, /const isDelegate=/);
+  assert.match(moduleJs, /data-research-panel="overview"/);
+  assert.match(moduleJs, /navButton.closest\(".nav-group"\)/);
   assert.match(moduleJs, /manage_research_governance/);
   assert.match(moduleJs, /availablePages\.add\("governance"\)/);
   assert.match(moduleJs, /research_governance_create/);
