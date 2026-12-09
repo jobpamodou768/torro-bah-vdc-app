@@ -29,7 +29,7 @@ test("Research preview permits project setup but no respondent data-entry contro
   assert.doesNotMatch(fieldwork + offline, /<form\b|<input\b|<textarea\b|<select\b/i);
   assert.match(panel, /<form id="researchStudyForm"/);
   assert.match(panel, /researchStudyCode/);
-  assert.match(panel, /no respondent-data entry/i);
+  assert.match(panel, /only to active assigned enumerators/i);
   assert.match(panel, /disabled/i);
 });
 
