@@ -97,12 +97,11 @@ Migration: `202612090018_research_disposition_data_controller_decision.sql`
 
 ## 6. Remaining release gates
 
-1. Confirm the latest Playwright browser and shell workflow passes after the controller workspace and cache updates.
-2. Add a separately governed correction/revision workflow for respondent answers; current captured answers remain immutable.
-3. Do not implement anonymisation or deletion until applicable legal, ethics, retention, and dual-approval requirements are defined and tested.
-4. Keep Playwright as the sole browser tester until the module is complete; user intervention is reserved for actions that cannot be automated.
-5. Keep respondent collection disabled in the deployed application until the user separately approves production migration, deployment, and real-data fieldwork.
-6. No merge without explicit user approval.
+1. Implement and test a separately governed correction/revision workflow for respondent answers; current captured answers remain immutable. The controller-disposition PostgreSQL runtime checks passed in workflow `48384316722`; the latest Research browser and shell checks passed in Playwright workflow `48384372290`.
+2. Do not implement anonymisation or deletion until applicable legal, ethics, retention, and dual-approval requirements are defined and tested.
+3. Keep Playwright as the sole browser tester until the module is complete; user intervention is reserved for actions that cannot be automated.
+4. Keep respondent collection disabled in the deployed application until the user separately approves production migration, deployment, and real-data fieldwork.
+5. No merge without explicit user approval.
 
 ## 7. Explicit non-goals
 
