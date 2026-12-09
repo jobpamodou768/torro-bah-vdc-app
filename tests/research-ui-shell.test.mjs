@@ -80,7 +80,9 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
   assert.match(moduleJs, /manage_research_enumerator_assignments/);
   assert.match(moduleJs, /research_manage_enumerator_assignment/);
   assert.match(moduleJs, /training_evidence_ref/);
-  assert.match(moduleJs, /safeguarding_check_ref/);\n  assert.match(moduleJs, /research_record_participant_consent/);\n  assert.match(moduleJs, /research_withdraw_participant_consent/);
+  assert.match(moduleJs, /safeguarding_check_ref/);
+  assert.match(moduleJs, /research_record_participant_consent/);
+  assert.match(moduleJs, /research_withdraw_participant_consent/);
   assert.match(moduleJs, /Respondent data collection remains disabled/);
 });
 
