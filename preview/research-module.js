@@ -8,7 +8,8 @@
   const visiblePermissions = new Set([
     "create_research_projects","approve_research_projects","audit_research_history",
     "manage_research","collect_research","review_research",
-    "view_research_reports","audit_research","manage_research_devices"
+    "view_research_reports","audit_research","manage_research_devices",
+    "request_research_fieldwork","authorize_research_fieldwork"
   ]);
 
   let availablePages = new Set(["overview"]);
@@ -317,6 +318,8 @@
     const canApprove = granted.has("approve_research_projects");
     const canAudit = granted.has("audit_research_history");
     const canCollect = roles.has("research_enumerator") || granted.has("collect_research");
+    const canRequestFieldwork = granted.has("request_research_fieldwork");
+    const canAuthorizeFieldwork = granted.has("authorize_research_fieldwork");
     const canManageDevices = roles.has("research_coordinator") || granted.has("manage_research_devices");
     const canReviewReports = roles.has("research_auditor") || granted.has("review_research")
       || granted.has("view_research_reports") || granted.has("audit_research")
@@ -649,5 +652,205 @@
   window.initializeResearchModule = async function(context={}) {
     await originalInitialize(context);
     await initialiseGovernance(context);
+  };
+})();
+
+
+// Fieldwork authorization extension. This records independent permission only;
+// it does not expose respondent data-entry or activate collection.
+(function () {
+  "use strict";
+  const previousInitialize = window.initializeResearchModule;
+  if (typeof previousInitialize !== "function" || window.__researchFieldworkGateLoaded) return;
+  window.__researchFieldworkGateLoaded = true;
+
+  function element(tag, text, className) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (className) el.className = className;
+    return el;
+  }
+
+  async function initializeFieldworkGate(context) {
+    const client = context?.supabaseClient;
+    const vdcId = context?.vdcId;
+    const userId = context?.user?.id;
+    if (!client || !vdcId || !userId) return;
+    let permissions = [];
+    try {
+      const result = await client.rpc("get_my_vdc_permissions", {target_vdc_id:vdcId});
+      if (!result.error && Array.isArray(result.data)) permissions = result.data.map(x=>x.permission_code);
+    } catch { /* RPCs remain the authority for every write. */ }
+    const canRequest = permissions.includes("request_research_fieldwork");
+    const canAuthorize = permissions.includes("authorize_research_fieldwork");
+    const canAudit = permissions.includes("audit_research_history");
+    if (!canRequest && !canAuthorize && !canAudit) return;
+
+    const panel = document.querySelector('[data-research-panel="fieldwork"]');
+    if (!panel) return;
+    let workspace = panel.querySelector("#researchFieldworkAuthorizationWorkspace");
+    if (!workspace) {
+      workspace = element("section");
+      workspace.id = "researchFieldworkAuthorizationWorkspace";
+      const heading = element("h4","Fieldwork authorization register");
+      const warning = element("p","A project approval is not fieldwork permission. The Chairperson must independently authorize a complete request before any fieldwork can be considered. Reference IDs are not automatically verified; the reviewer must inspect the underlying evidence.");
+      warning.className = "notice warning";
+      const message = element("p","Checking fieldwork authorization access...");
+      message.id = "researchFieldworkAuthorizationMessage";
+      message.className = "notice";
+      message.setAttribute("role","status");
+      const form = element("form");
+      form.id = "researchFieldworkAuthorizationForm";
+      form.className = "research-study-form";
+      const field = (labelText,name,type,placeholder) => {
+        const wrap=element("div",undefined,"field");
+        const label=element("label",labelText);
+        let input;
+        if(type==="select") input=element("select");
+        else input=element(type==="textarea"?"textarea":"input");
+        input.name=name;
+        if(type==="date") input.type="date";
+        if(type==="textarea") input.rows=2;
+        input.required=true;
+        if(placeholder) input.placeholder=placeholder;
+        wrap.append(label,input); form.append(wrap); return input;
+      };
+      const study=field("Approved research project *","study_id","select");
+      study.append(element("option","Choose an approved project")); study.options[0].value="";
+      field("Request reference *","request_no","text","FW-REQ-001");
+      field("Fieldwork start date *","fieldwork_start","date");
+      field("Fieldwork end date *","fieldwork_end","date");
+      field("Ethics clearance reference *","ethics_clearance_ref","text","Reference to approval document");
+      field("Informed-consent protocol reference *","consent_protocol_ref","text","Reference to approved consent protocol");
+      field("Approved questionnaire / instrument reference *","approved_instrument_ref","text","Reference to approved instrument");
+      field("Enumerator assignment plan reference *","enumerator_plan_ref","text","Reference to named, approved enumerator plan");
+      field("Fieldwork safety plan reference *","safety_plan_ref","text","Reference to fieldwork risk and safety plan");
+      const submit=element("button","Submit for Chairperson authorization");
+      submit.type="submit"; submit.className="primary"; form.append(submit);
+      const list=element("div",undefined,"research-study-list"); list.id="researchFieldworkAuthorizationList";
+      workspace.append(heading,warning,message,form,element("h4","Requests and decision history"),list);
+      panel.append(workspace);
+    }
+    const form=workspace.querySelector("#researchFieldworkAuthorizationForm");
+    const message=workspace.querySelector("#researchFieldworkAuthorizationMessage");
+    const list=workspace.querySelector("#researchFieldworkAuthorizationList");
+    form.hidden=!canRequest;
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      if(!canRequest){message.textContent="This account cannot request fieldwork authorization.";return;}
+      const v=new FormData(form);
+      const start=String(v.get("fieldwork_start")||"");
+      const end=String(v.get("fieldwork_end")||"");
+      if(!start||!end||end<start){message.textContent="Enter a valid fieldwork date range.";message.dataset.state="warning";return;}
+      const safeguards={
+        ethics_clearance_ref:String(v.get("ethics_clearance_ref")||"").trim(),
+        consent_protocol_ref:String(v.get("consent_protocol_ref")||"").trim(),
+        approved_instrument_ref:String(v.get("approved_instrument_ref")||"").trim(),
+        enumerator_plan_ref:String(v.get("enumerator_plan_ref")||"").trim(),
+        safety_plan_ref:String(v.get("safety_plan_ref")||"").trim()
+      };
+      if(Object.values(safeguards).some(x=>x.length<3)){
+        message.textContent="All five supporting evidence references are required.";message.dataset.state="warning";return;
+      }
+      const button=form.querySelector("button[type=submit]");button.disabled=true;
+      message.textContent="Submitting fieldwork authorization request...";
+      try{
+        const result=await client.rpc("research_request_fieldwork",{
+          p_vdc_id:vdcId,p_study_id:String(v.get("study_id")||""),
+          p_request_no:String(v.get("request_no")||"").trim().toUpperCase(),
+          p_fieldwork_start:start,p_fieldwork_end:end,p_safeguards:safeguards
+        });
+        if(result.error){message.textContent="Request was not recorded. Confirm that the project is approved and all references and dates are valid.";message.dataset.state="error";return;}
+        form.reset();
+        message.textContent="Success: fieldwork authorization request submitted for independent Chairperson review.";
+        message.dataset.state="success";
+        await loadRequests();
+      }catch{message.textContent="The request could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}
+      finally{button.disabled=false;}
+    });
+
+    async function loadRequests(){
+      message.textContent="Loading fieldwork authorization requests...";
+      const result=await client.from("research_fieldwork_authorizations")
+        .select("id,study_id,request_no,fieldwork_start,fieldwork_end,safeguards,status,requested_by,requested_at,decided_by,decided_at,decision_note,rejection_reason")
+        .eq("vdc_id",vdcId).order("requested_at",{ascending:false});
+      if(result.error){message.textContent="Authorization records could not be loaded. Check the account's VDC access.";message.dataset.state="warning";return;}
+      let studies=[];
+      const studyResult=await client.rpc("research_list_studies",{p_vdc_id:vdcId});
+      if(!studyResult.error&&Array.isArray(studyResult.data)) studies=studyResult.data;
+      const approved=studies.filter(x=>x.status==="approved");
+      const select=form.elements.namedItem("study_id");
+      if(select){
+        const current=select.value;
+        select.replaceChildren(element("option","Choose an approved project"));
+        select.options[0].value="";
+        for(const study of approved){const option=element("option",study.study_code+" · "+study.title);option.value=study.id;select.append(option);}
+        select.value=current;
+      }
+      const ids=(result.data||[]).map(x=>x.id);
+      let events=[];
+      if(ids.length){
+        const history=await client.from("research_fieldwork_authorization_events")
+          .select("authorization_id,actor_user_id,event_type,event_data,occurred_at")
+          .eq("vdc_id",vdcId).in("authorization_id",ids).order("occurred_at",{ascending:true});
+        if(!history.error) events=history.data||[];
+      }
+      list.replaceChildren();
+      if(!result.data?.length) list.append(element("p","No fieldwork authorization requests have been submitted.","hint"));
+      for(const item of result.data||[]){
+        const card=element("article",undefined,"research-study-card");
+        const study=studies.find(x=>x.id===item.study_id);
+        card.append(element("h5",(study?.study_code||"Research project")+" · "+item.request_no));
+        card.append(element("p","Status: "+item.status+" · "+item.fieldwork_start+" to "+item.fieldwork_end));
+        const refs=item.safeguards||{};
+        for(const [label,key] of [["Ethics clearance","ethics_clearance_ref"],["Consent protocol","consent_protocol_ref"],["Approved instrument","approved_instrument_ref"],["Enumerator plan","enumerator_plan_ref"],["Safety plan","safety_plan_ref"]]){
+          card.append(element("small",label+": "+String(refs[key]||"Missing")));
+        }
+        if(item.rejection_reason)card.append(element("p","Rejection reason: "+item.rejection_reason));
+        if(item.decision_note)card.append(element("p","Decision note: "+item.decision_note));
+        const historyHeading=element("h5","Authorization audit history");
+        const historyList=element("ol",undefined,"research-governance-history");
+        const itemEvents=events.filter(x=>x.authorization_id===item.id);
+        if(!itemEvents.length)historyList.append(element("li","No audit events available."));
+        for(const ev of itemEvents){
+          const stamp=ev.occurred_at?new Date(ev.occurred_at).toLocaleString():"Time unavailable";
+          historyList.append(element("li",stamp+" · "+ev.event_type+" · Account reference: "+ev.actor_user_id));
+        }
+        card.append(historyHeading,historyList);
+        if(item.status==="pending_review"&&canAuthorize&&item.requested_by!==userId){
+          const approve=element("button","Authorize fieldwork");approve.type="button";approve.className="primary";
+          approve.addEventListener("click",async()=>{
+            if(!window.confirm("Authorize this fieldwork request after independently checking all supporting evidence? This does not enable respondent data entry."))return;
+            approve.disabled=true;
+            const decision=await client.rpc("research_decide_fieldwork",{p_vdc_id:vdcId,p_authorization_id:item.id,p_authorize:true,p_note:null});
+            approve.disabled=false;
+            if(decision.error){message.textContent="Authorization was not recorded. Check your authority and the request status.";message.dataset.state="error";return;}
+            message.textContent="Success: fieldwork authorization decision recorded.";message.dataset.state="success";await loadRequests();
+          });
+          const reject=element("button","Reject with written reason");reject.type="button";reject.className="danger";
+          reject.addEventListener("click",async()=>{
+            const reason=window.prompt("Enter the written reason for rejecting this request (at least 5 characters).");
+            if(reason===null)return;
+            if(reason.trim().length<5||reason.trim().length>2000){message.textContent="A written rejection reason of 5–2,000 characters is required.";message.dataset.state="warning";return;}
+            if(!window.confirm("Record this rejection and its written reason?"))return;
+            reject.disabled=true;
+            const decision=await client.rpc("research_decide_fieldwork",{p_vdc_id:vdcId,p_authorization_id:item.id,p_authorize:false,p_note:reason.trim()});
+            reject.disabled=false;
+            if(decision.error){message.textContent="Rejection was not recorded. Check your authority and the request status.";message.dataset.state="error";return;}
+            message.textContent="Success: fieldwork request rejected and reason recorded.";message.dataset.state="success";await loadRequests();
+          });
+          card.append(approve,reject);
+        }
+        list.append(card);
+      }
+      message.textContent="Fieldwork authorization register loaded. Respondent data collection remains disabled.";
+      message.dataset.state="success";
+    }
+    await loadRequests();
+  }
+
+  window.initializeResearchModule=async function(context={}){
+    await previousInitialize(context);
+    await initializeFieldworkGate(context);
   };
 })();
