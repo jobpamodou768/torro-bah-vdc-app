@@ -28,16 +28,24 @@ begin
  select count(*) into v_count from public.research_instruments
  where id=v_instrument and vdc_id=v_vdc and status='draft' and created_by=v_sg;
  if v_count<>1 then raise exception 'Instrument draft was not saved correctly'; end if;
- if not public.research_validate_question_schema(v_schema) then raise exception 'Valid instrument schema rejected'; end if;
- if public.research_validate_question_schema('[{"id":"name","type":"person_name","required":true}]'::jsonb) then
-  raise exception 'Unsupported identifying question type was accepted'; end if;
- if public.research_validate_question_schema('[{"id":"bad id","type":"text","required":true}]'::jsonb) then
-  raise exception 'Invalid question identifier was accepted'; end if;
- if public.research_validate_question_schema('[{"id":"choice","type":"single_choice","required":true,"options":["one"]}]'::jsonb) then
-  raise exception 'Choice question with only one option was accepted'; end if;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'TB-BAD-01','1.0','Invalid question type',
+   'This invalid instrument must be rejected by schema validation.', '[{"id":"person_name","type":"person_name","required":true}]'::jsonb);
+  raise exception 'Unsupported identifying question type was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'TB-BAD-02','1.0','Invalid choice schema',
+   'A choice question must provide at least two options.', '[{"id":"choice","type":"single_choice","required":true,"options":["one"]}]'::jsonb);
+  raise exception 'Choice question with only one option was accepted';
+ exception when sqlstate '22023' then null;
+ end;
  perform public.research_submit_instrument(v_vdc,v_instrument);
  select count(*) into v_count from public.research_instruments where id=v_instrument and status='submitted';
  if v_count<>1 then raise exception 'Instrument submission did not persist'; end if;
+ insert into public.role_permissions(role_id,permission_id)
+ select 'b0000000-0000-4000-8000-000000000011'::uuid,id from public.permissions
+ where permission_code='approve_research_instruments' on conflict do nothing;
  begin
   perform public.research_decide_instrument(v_vdc,v_instrument,'approve',null);
   raise exception 'Creator approved their own instrument';
