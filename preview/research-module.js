@@ -1101,7 +1101,7 @@
           p_decision:String(v.get("decision")||""),p_method:String(v.get("method")||"")
         });
         if(result.error){message.textContent="Consent was not recorded. Check the pseudonymous reference, active assignment, protocol and fieldwork authorization.";message.dataset.state="error";return;}
-        form.reset();await loadConsentWorkspace();message.textContent="Success: participant consent decision recorded. No questionnaire answers have been collected.";message.dataset.state="success";
+        form.reset();await loadConsentWorkspace();await window.refreshResearchResponseWorkspace?.();message.textContent="Success: participant consent decision recorded. No questionnaire answers have been collected.";message.dataset.state="success";
       }catch{message.textContent="Consent could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}
       finally{submit.disabled=false;}
     },{signal:controller.signal});
@@ -1115,7 +1115,7 @@
           p_scope:String(v.get("scope")||""),p_channel:String(v.get("channel")||"")
         });
         if(result.error){message.textContent="Withdrawal was not recorded. Check your assignment or Secretary General authority.";message.dataset.state="error";return;}
-        await loadConsentWorkspace();message.textContent="Success: participant withdrawal recorded and retained in the audit history.";message.dataset.state="success";
+        await loadConsentWorkspace();await window.refreshResearchResponseWorkspace?.();message.textContent="Success: participant withdrawal recorded and retained in the audit history.";message.dataset.state="success";
       }catch{message.textContent="Withdrawal could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}
       finally{submit.disabled=false;}
     },{signal:controller.signal});
@@ -1400,8 +1400,9 @@ window.initializeResearchModule=async function(context={}){
    review.append(make("h5",{},"Review before submission"));
    const summary=make("div",{id:"researchResponseReviewSummary"});
    review.append(summary);
+   const editButton=make("button",{type:"button",class:"secondary",id:"researchResponseEditButton"},"Edit answers");
    const submit=make("button",{type:"button",class:"primary",id:"researchResponseSubmitButton"},"Confirm and submit responses");
-   review.append(submit);
+   review.append(editButton,submit);
    form.append(review);
    section.append(form);
    const receipt=make("p",{id:"researchResponseReceipt",class:"notice",role:"status","aria-live":"polite"});
@@ -1418,6 +1419,7 @@ window.initializeResearchModule=async function(context={}){
   const reviewSummary=section.querySelector("#researchResponseReviewSummary");
   const reviewButton=section.querySelector("#researchResponseReviewButton");
   const submitButton=section.querySelector("#researchResponseSubmitButton");
+  const editButton=section.querySelector("#researchResponseEditButton");
   const message=section.querySelector("#researchResponseCaptureMessage");
   const receipt=section.querySelector("#researchResponseReceipt");
   const list=section.querySelector("#researchResponseSubmissionList");
@@ -1428,7 +1430,7 @@ window.initializeResearchModule=async function(context={}){
   let assignments=[],authorizations=[],consents=[],instruments=[];
   let selectedAuthorization=null,selectedInstrument=null,pendingSubmission=null;
   const say=(text,state="info")=>{message.textContent=text;message.dataset.state=state;};
-  function hideReview(){review.hidden=true;reviewSummary.replaceChildren();}
+  function hideReview(){review.hidden=true;reviewSummary.replaceChildren();form.querySelectorAll("input,select,textarea").forEach(x=>x.disabled=false);}
   function resetQuestions(){questionnaire.replaceChildren();selectedInstrument=null;hideReview();pendingSubmission=null;}
   function populateConsentOptions(){
    consentSelect.replaceChildren(make("option",{value:""},"Choose an active consent record"));
@@ -1625,10 +1627,12 @@ window.initializeResearchModule=async function(context={}){
      const row=make("p");row.append(make("strong",{},q.label+": "),document.createTextNode(value));reviewSummary.append(row);
     }
     review.hidden=false;
+    form.querySelectorAll("input,select,textarea").forEach(x=>x.disabled=true);
     pendingSubmission={answers,canonical:JSON.stringify(answers),key:pendingSubmission?.canonical===JSON.stringify(answers)?pendingSubmission.key:createIdempotencyKey()};
     say("Review the answers below. Nothing has been submitted yet.","success");
    }catch(error){hideReview();say(error.message||"Please review the required answers.","warning");}
   },{signal:controller.signal});
+  editButton.addEventListener("click",()=>{hideReview();say("Edit the answers, then review them again before submission.","info");},{signal:controller.signal});
   submitButton.addEventListener("click",async()=>{
    const selected=currentSelection();
    if(!selected?.assignment||!selected?.authorization||!selected?.consent||!selected?.instrument
