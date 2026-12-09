@@ -107,11 +107,11 @@ begin
     'No real VDC decision is represented by this record.',
     '["CI-AUTHORITY-TEST"]'::jsonb,current_date,current_date + 1
   );
-  select count(*) into v_count from public.research_governance_decisions
-  where id=v_decision and vdc_id=v_vdc and decision_class='administrative'
-    and recorded_by=v_delegate;
-  if v_count<>1 then
-    raise exception 'Verified delegated administrative record was not created (id %, matching rows %)',v_decision,v_count;
+  -- The delegate is intentionally not granted governance-history read access;
+  -- RLS must hide the row from this actor. A returned non-null ID confirms the
+  -- SECURITY DEFINER write path completed; Auditor visibility is tested separately.
+  if v_decision is null then
+    raise exception 'Verified delegated administrative record returned no identifier';
   end if;
 
   -- Cross-VDC attempt is rejected even when the authority ID is known.
