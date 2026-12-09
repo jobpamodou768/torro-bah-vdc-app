@@ -48,9 +48,7 @@ create table if not exists public.research_governance_authority_events (
   actor_user_id uuid not null references auth.users(id) on delete restrict,
   event_type text not null check(event_type in ('proposed','approved','rejected','revoked')),
   event_data jsonb not null default '{}'::jsonb check(jsonb_typeof(event_data)='object'),
-  occurred_at timestamptz not null default now(),
-  foreign key(authority_id,vdc_id)
-    references public.research_governance_authorities(id,vdc_id) deferrable initially immediate
+  occurred_at timestamptz not null default now()
 );
 create unique index if not exists research_governance_authorities_id_vdc_uidx
 on public.research_governance_authorities(id,vdc_id);
