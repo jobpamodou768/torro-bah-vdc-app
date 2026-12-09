@@ -10,8 +10,8 @@ const worker = await readFile(new URL("../preview/sw-v96.js", import.meta.url), 
 test("Research navigation is a separate VDC workspace panel", () => {
   assert.match(html, /data-tab="research" id="researchTab"/);
   assert.match(html, /<section id="research" class="panel"/);
-  assert.match(html, /research-module\.js\?v=15/);
-  assert.match(html, /research-module\.js\?v=15/);
+  assert.match(html, /research-module\.js\?v=16/);
+  assert.match(html, /research-module\.js\?v=16/);
   for (const page of ["overview", "studies", "fieldwork", "offline", "devices", "reports", "privacy"]) {
     assert.match(html, new RegExp(`data-research-page="${page}"`));
     assert.match(html, new RegExp(`data-research-panel="${page}"`));
@@ -99,12 +99,15 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
   assert.match(moduleJs, /Confirm and submit responses/);
   assert.match(moduleJs, /researchResponseEditButton/);
   assert.match(moduleJs, /refreshResearchResponseWorkspace/);
+  assert.match(moduleJs, /research_propose_response_disposition/);
+  assert.match(moduleJs, /research_decide_response_disposition/);
+  assert.match(moduleJs, /approve_research_response_disposition/);
   assert.match(moduleJs, /No offline copy was created/);
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v127"/);
-  assert.match(worker, /research-module\.js\?v=15/);
-  assert.match(worker, /research-module\.js\?v=15/);
+  assert.match(worker, /CACHE_PREFIX \+ "v128"/);
+  assert.match(worker, /research-module\.js\?v=16/);
+  assert.match(worker, /research-module\.js\?v=16/);
   assert.match(app, /sw-v96\.js/);
 });
