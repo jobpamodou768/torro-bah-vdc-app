@@ -265,12 +265,14 @@ begin
  select count(*) into v_count from public.research_response_disposition_controller_endorsements
  where proposal_id=v_retry and decided_by=v_chair and outcome='endorsed';
  if v_count<>1 then raise exception 'Independent Chairperson endorsement was not recorded'; end if;
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
  select count(*) into v_count from public.research_response_disposition_events
  where event_type='controller_decision_endorsed'
  and case_id=(select id from public.research_response_disposition_cases where consent_id=v_consent);
  if v_count<>1 then raise exception 'Controller endorsement audit event missing'; end if;
  select count(*) into v_count from public.research_response_submissions where id=v_response;
  if v_count<>1 then raise exception 'Non-destructive disposition unexpectedly altered or deleted respondent data'; end if;
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
 
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  select count(*) into v_count from public.research_response_disposition_cases where consent_id=v_consent;
