@@ -62,6 +62,17 @@ test("Research module initializes after authenticated VDC context and before unr
   assert.match(app, /user, vdcId: currentVdcId,\s*roleCodes: Array\.from\(currentRoleCodes\), supabaseClient/);
 });
 
+test("Governance Decision Register is dynamically permission-gated and refreshes account-bound handlers", () => {
+  assert.match(moduleJs, /Governance Decision Register extension/);
+  assert.match(moduleJs, /manage_research_governance/);
+  assert.match(moduleJs, /research_governance_create/);
+  assert.match(moduleJs, /research_governance_submit/);
+  assert.match(moduleJs, /research_governance_endorse/);
+  assert.match(moduleJs, /research_governance_reject/);
+  assert.match(moduleJs, /page\.__governanceAbortController\?\.abort\(\)/);
+  assert.match(moduleJs, /does not authorise fieldwork/i);
+});
+
 test("PWA worker caches the Research UI assets under a new cache version", () => {
   assert.match(worker, /CACHE_PREFIX \+ "v111"/);
   assert.match(worker, /research-module\.js\?v=2/);
