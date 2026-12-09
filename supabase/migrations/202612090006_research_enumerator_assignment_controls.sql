@@ -63,7 +63,7 @@ create policy research_enumerator_assignment_events_read on public.research_enum
   public.has_vdc_permission('manage_research_enumerator_assignments',vdc_id)
   or public.has_vdc_permission('audit_research_history',vdc_id)
   or exists(select 1 from public.research_enumerator_assignments a
-    where a.id=assignment_id and a.vdc_id=vdc_id and a.enumerator_user_id=auth.uid())
+    where a.id=research_enumerator_assignment_events.assignment_id and a.vdc_id=research_enumerator_assignment_events.vdc_id and a.enumerator_user_id=auth.uid())
  );
 
 revoke all on public.research_enumerator_assignments,public.research_enumerator_assignment_events from public,anon,authenticated;
@@ -98,7 +98,7 @@ begin
  if v_actor is null or not public.has_vdc_permission('manage_research_enumerator_assignments',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_ENUMERATOR_ASSIGNMENT_NOT_AUTHORISED';
  end if;
- if p_action not in ('assign','suspend','reinstate','revoke') then
+ if p_action is null or p_action not in ('assign','suspend','reinstate','revoke') then
   raise exception using errcode='22023',message='RESEARCH_ENUMERATOR_ACTION_INVALID';
  end if;
  if p_action='assign' then
