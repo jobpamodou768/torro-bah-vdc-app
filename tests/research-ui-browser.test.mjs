@@ -196,6 +196,11 @@ test("Research module renders, checks access and hides management pages from enu
     await page.getByRole("button",{name:"Approve questionnaire"}).click();
     await page.getByText(/Questionnaire approved/).waitFor();
     assert.match(await page.locator("#researchInstrumentList").innerText(),/approved/);
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"create_research_projects"},{permission_code:"manage_research_governance"},{permission_code:"manage_research_instruments"}];
+      window.__mockUserId="synthetic-secretary";
+      await window.initializeResearchModule({user:{id:"synthetic-secretary"},vdcId:"synthetic-vdc",roleCodes:["secretary_general"],supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")});
+    });
     assert.equal(await page.locator('[data-research-panel="fieldwork"] form, [data-research-panel="fieldwork"] input, [data-research-panel="fieldwork"] textarea, [data-research-panel="fieldwork"] select, [data-research-panel="offline"] form, [data-research-panel="offline"] input, [data-research-panel="offline"] textarea, [data-research-panel="offline"] select').count(),0);
 
     // Governance Decision Register: proposer drafts/submits; Chairperson independently endorses/rejects.
