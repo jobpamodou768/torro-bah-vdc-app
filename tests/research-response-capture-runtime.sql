@@ -20,13 +20,13 @@ insert into public.research_instruments(
  '33000000-0000-4000-8000-000000000015',
  'RESP-CI-015','1.0','Synthetic response questionnaire',
  'Synthetic questionnaire used only to test trusted response capture.',
- '[{"id":"q_households","label":"How many households were interviewed?","type":"integer","required":true},{"id":"q_access","label":"Is water access reliable?","type":"boolean","required":true},{"id":"q_source","label":"Main water source","type":"single_choice","required":false,"options":["Tap","Borehole","Well"]}]'::jsonb,
+ '[{"id":"q_households","label":"How many households were interviewed?","type":"integer","required":true},{"id":"q_access","label":"Is water access reliable?","type":"boolean","required":true},{"id":"q_source","label":"Main water source","type":"single_choice","required":false,"options":["Tap","Borehole","Well"]},{"id":"q_note","label":"Brief field observation","type":"text","required":true},{"id":"q_area","label":"Which areas were covered?","type":"multi_choice","required":true,"options":["North","South","Central"]}]'::jsonb,
  'approved','10000000-0000-4000-8000-000000000001',
  '12000000-0000-4000-8000-000000000012',now(),
  public.research_instrument_content_digest(
   'RESP-CI-015','1.0','Synthetic response questionnaire',
   'Synthetic questionnaire used only to test trusted response capture.',
-  '[{"id":"q_households","label":"How many households were interviewed?","type":"integer","required":true},{"id":"q_access","label":"Is water access reliable?","type":"boolean","required":true},{"id":"q_source","label":"Main water source","type":"single_choice","required":false,"options":["Tap","Borehole","Well"]}]'::jsonb
+  '[{"id":"q_households","label":"How many households were interviewed?","type":"integer","required":true},{"id":"q_access","label":"Is water access reliable?","type":"boolean","required":true},{"id":"q_source","label":"Main water source","type":"single_choice","required":false,"options":["Tap","Borehole","Well"]},{"id":"q_note","label":"Brief field observation","type":"text","required":true},{"id":"q_area","label":"Which areas were covered?","type":"multi_choice","required":true,"options":["North","South","Central"]}]'::jsonb
  )
 ) on conflict(id) do nothing;
 
@@ -89,7 +89,7 @@ declare
  v_response uuid;
  v_retry uuid;
  v_count integer;
- v_answers jsonb:='{"q_households":5,"q_access":true,"q_source":"Borehole"}'::jsonb;
+ v_answers jsonb:='{"q_households":5,"q_access":true,"q_source":"Borehole","q_note":"Survey completed","q_area":["North","South"]}'::jsonb;
 begin
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
 
@@ -107,7 +107,7 @@ begin
   and participant_ref='RESP-PARTICIPANT-001';
  if v_count<>1 then raise exception 'Trusted response receipt missing or identity was not derived from consent'; end if;
  select count(*) into v_count from public.research_response_answers where submission_id=v_response;
- if v_count<>3 then raise exception 'Expected three validated answer rows'; end if;
+ if v_count<>5 then raise exception 'Expected five validated answer rows'; end if;
  select count(*) into v_count from public.research_response_events
  where submission_id=v_response and actor_user_id=v_enum and event_type='response_submitted';
  if v_count<>1 then raise exception 'Response audit event missing'; end if;
@@ -120,6 +120,22 @@ begin
  select count(*) into v_count from public.research_response_submissions
  where enumerator_user_id=v_enum and idempotency_key='RESP-IDEMPOTENCY-KEY-0001';
  if v_count<>1 then raise exception 'Idempotent retry duplicated the submission'; end if;
+
+ -- Required free-text and multi-choice values cannot be blank.
+ begin
+  perform public.research_submit_response(
+   v_vdc,v_auth,v_consent,'{"q_households":5,"q_access":true,"q_note":"   ","q_area":["North"]}'::jsonb,'RESP-IDEMPOTENCY-KEY-0007'
+  );
+  raise exception 'Blank required text accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_submit_response(
+   v_vdc,v_auth,v_consent,'{"q_households":5,"q_access":true,"q_note":"Completed","q_area":[]}'::jsonb,'RESP-IDEMPOTENCY-KEY-0008'
+  );
+  raise exception 'Empty required multi-choice answer accepted';
+ exception when sqlstate '22023' then null;
+ end;
 
  -- Same key with changed content is rejected.
  begin
@@ -175,6 +191,13 @@ begin
   raise exception 'Auditor directly changed response answers';
  exception when insufficient_privilege then null;
  end;
+
+ -- The Auditor retains controlled read access for withdrawal disposition review.
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ select count(*) into v_count from public.research_response_submissions where id=v_response;
+ if v_count<>1 then raise exception 'Auditor lost controlled response access after withdrawal review was requested'; end if;
+ select count(*) into v_count from public.research_response_answers where submission_id=v_response;
+ if v_count<>5 then raise exception 'Auditor cannot inspect response answers for withdrawal review'; end if;
 
  -- Withdrawal closes enumerator visibility and blocks future collection.
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
