@@ -26,6 +26,16 @@ window.supabase = {
     rpc: async (name, params) => {
       if (name === "get_my_vdc_permissions") return {data:window.__mockPermissions || [],error:null};
       if (name === "research_list_studies") return {data:window.__mockStudies || [],error:null};
+      if (name === "research_create_instrument") {
+        const item={id:"mock-instrument-1",study_id:params?.p_study_id,instrument_code:params?.p_code,instrument_version:params?.p_version,title:params?.p_title,purpose:params?.p_purpose,question_schema:params?.p_question_schema,status:"draft",created_by:window.__mockUserId};
+        (window.__mockInstruments ||= []).push(item);return {data:item.id,error:null};
+      }
+      if (name === "research_submit_instrument") {
+        const item=(window.__mockInstruments||[]).find(x=>x.id===params?.p_instrument_id);if(item)item.status="submitted";return {data:item?.id||null,error:null};
+      }
+      if (name === "research_decide_instrument") {
+        const item=(window.__mockInstruments||[]).find(x=>x.id===params?.p_instrument_id);if(item){item.status=params?.p_decision==="approve"?"approved":"rejected";item.approval_note=params?.p_note;}return {data:item?.id||null,error:null};
+      }
       if (name === "research_request_fieldwork") {
         const item={id:"mock-fieldwork-"+((window.__mockFieldworkAuthorizations||[]).length+1),study_id:params?.p_study_id,request_no:params?.p_request_no,fieldwork_start:params?.p_fieldwork_start,fieldwork_end:params?.p_fieldwork_end,safeguards:params?.p_safeguards,status:"pending_review",requested_by:window.__mockUserId,requested_at:"2026-12-09T00:10:00Z"};
         (window.__mockFieldworkAuthorizations ||= []).push(item);
@@ -83,7 +93,7 @@ window.supabase = {
         eq(){return this;},
         in(){return this;},
         order(){return this;},
-        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
+        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
         limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
@@ -132,7 +142,9 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator("#researchTab").isHidden(),true);
 
     const readiness = await page.evaluate(async()=>{
-      window.__mockPermissions=[{permission_code:"create_research_projects"},{permission_code:"manage_research_governance"}];
+      window.__mockPermissions=[{permission_code:"create_research_projects"},{permission_code:"manage_research_governance"},{permission_code:"manage_research_instruments"}];
+      window.__mockStudies=[{id:"synthetic-approved-study",study_code:"TB-APPROVED-01",title:"Synthetic approved study",status:"approved"}];
+      window.__mockInstruments=[];
       window.__mockUserId="synthetic-secretary";
       window.__mockGovernanceDecisions=[];
       window.__mockGovernanceEvents=[];
@@ -162,6 +174,26 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
     await page.locator('[data-research-page="studies"]').click();
     assert.equal(await page.locator("#researchStudyForm").isVisible(),true);
+    // SG creates and submits a labelled instrument; Chairperson independently approves it.
+    await page.locator('#researchInstrumentForm [name="study_id"]').selectOption("synthetic-approved-study");
+    await page.locator('#researchInstrumentForm [name="instrument_code"]').fill("TB-UI-01");
+    await page.locator('#researchInstrumentForm [name="instrument_version"]').fill("1.0");
+    await page.locator('#researchInstrumentForm [name="title"]').fill("Synthetic household questionnaire");
+    await page.locator('#researchInstrumentForm [name="purpose"]').fill("Synthetic test instrument for the independent approval workflow.");
+    await page.locator('#researchInstrumentQuestions [name="label"]').fill("What is the main household water source?");
+    await page.locator('#researchInstrumentQuestions [name="id"]').fill("water_source");
+    await page.locator("#researchInstrumentForm button[type=submit]").click();
+    await page.getByText(/Questionnaire draft saved/).waitFor();
+    await page.getByRole("button",{name:"Submit for approval"}).click();
+    await page.getByText(/submitted for independent Chairperson approval/).waitFor();
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"approve_research_instruments"},{permission_code:"approve_research_projects"}];
+      window.__mockUserId="synthetic-chairperson";
+      await window.initializeResearchModule({user:{id:"synthetic-chairperson"},vdcId:"synthetic-vdc",roleCodes:["chairperson"],supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")});
+    });
+    await page.getByRole("button",{name:"Approve questionnaire"}).click();
+    await page.getByText(/Questionnaire approved/).waitFor();
+    assert.match(await page.locator("#researchInstrumentList").innerText(),/approved/);
     assert.equal(await page.locator('[data-research-panel="fieldwork"] form, [data-research-panel="fieldwork"] input, [data-research-panel="fieldwork"] textarea, [data-research-panel="fieldwork"] select, [data-research-panel="offline"] form, [data-research-panel="offline"] input, [data-research-panel="offline"] textarea, [data-research-panel="offline"] select').count(),0);
 
     // Governance Decision Register: proposer drafts/submits; Chairperson independently endorses/rejects.
