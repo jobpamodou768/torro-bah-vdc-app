@@ -866,8 +866,132 @@
     await loadRequests();
   }
 
+
+  async function initializeEnumeratorAssignmentControls(context){
+    const client=context?.supabaseClient,vdcId=context?.vdcId,userId=context?.user?.id;
+    if(!client||!vdcId||!userId)return;
+    let permissions=[];
+    try{const p=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});if(!p.error&&Array.isArray(p.data))permissions=p.data.map(x=>x.permission_code);}catch{}
+    const canManage=permissions.includes("manage_research_enumerator_assignments");
+    const canAudit=permissions.includes("audit_research_history");
+    if(!canManage&&!canAudit)return;
+    const panel=document.querySelector('[data-research-panel="fieldwork"]');
+    if(!panel)return;
+    let section=panel.querySelector("#researchEnumeratorAssignmentWorkspace");
+    if(!section){
+      section=element("section");section.id="researchEnumeratorAssignmentWorkspace";
+      section.className="research-study-section";
+      section.append(element("h4","Enumerator assignments and eligibility"));
+      const note=element("p","Only approved, active Torro Bah VDC member accounts can be assigned. Training and safeguarding evidence references are mandatory; their underlying documents must be checked by the Secretary General. Assignments never override fieldwork authorization or enable data entry by themselves.");
+      note.className="notice warning";section.append(note);
+      const status=element("p","Loading enumerator assignment controls...");status.id="researchEnumeratorAssignmentMessage";status.className="notice";status.setAttribute("role","status");section.append(status);
+      const form=element("form");form.id="researchEnumeratorAssignmentForm";form.className="research-study-form";
+      const addField=(label,name,type,placeholder)=>{
+        const wrap=element("div",undefined,"field");wrap.append(element("label",label));
+        const input=element(type==="select"?"select":"input");input.name=name;
+        if(type==="date")input.type="date";if(placeholder)input.placeholder=placeholder;
+        input.required=true;wrap.append(input);form.append(wrap);return input;
+      };
+      addField("Authorized fieldwork request *","authorization_id","select");
+      addField("Approved VDC member / enumerator *","enumerator_user_id","select");
+      addField("Assignment start date *","assignment_start","date");
+      addField("Assignment end date *","assignment_end","date");
+      addField("Training evidence reference *","training_evidence_ref","text","Verified training certificate or register reference");
+      addField("Safeguarding check reference *","safeguarding_check_ref","text","Verified safeguarding clearance reference");
+      const submit=element("button","Assign enumerator");submit.type="submit";submit.className="primary";form.append(submit);
+      const list=element("div",undefined,"research-study-list");list.id="researchEnumeratorAssignmentList";
+      section.append(form,element("h5","Current assignments and audit history"),list);panel.append(section);
+    }
+    section.__assignmentAbortController?.abort();
+    const controller=new AbortController();section.__assignmentAbortController=controller;
+    const form=section.querySelector("#researchEnumeratorAssignmentForm");
+    const status=section.querySelector("#researchEnumeratorAssignmentMessage");
+    const list=section.querySelector("#researchEnumeratorAssignmentList");
+    form.hidden=!canManage;
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();if(!canManage)return;
+      const v=new FormData(form);const start=String(v.get("assignment_start")||""),end=String(v.get("assignment_end")||"");
+      if(!start||!end||end<start){status.textContent="Enter a valid assignment date range.";status.dataset.state="warning";return;}
+      const submit=form.querySelector("button[type=submit]");submit.disabled=true;
+      status.textContent="Checking eligibility and saving assignment...";
+      try{
+        const result=await client.rpc("research_manage_enumerator_assignment",{
+          p_vdc_id:vdcId,p_study_id:String(form.dataset.studyId||""),
+          p_authorization_id:String(v.get("authorization_id")||""),
+          p_enumerator_user_id:String(v.get("enumerator_user_id")||""),
+          p_start:start,p_end:end,
+          p_training_ref:String(v.get("training_evidence_ref")||"").trim(),
+          p_safeguarding_ref:String(v.get("safeguarding_check_ref")||"").trim(),
+          p_action:"assign",p_reason:null
+        });
+        if(result.error){status.textContent="Assignment not saved. Check that the member has an active approved VDC account, the fieldwork authorization is current, and evidence references are valid.";status.dataset.state="error";return;}
+        form.reset();status.textContent="Success: enumerator assignment recorded. Respondent data entry remains locked.";status.dataset.state="success";await loadAssignments();
+      }catch{status.textContent="Assignment could not be confirmed. Refresh the register before retrying.";status.dataset.state="error";}
+      finally{submit.disabled=false;}
+    },{signal:controller.signal});
+    async function loadAssignments(){
+      const [authResult,memberResult,assignmentResult]=await Promise.all([
+        client.from("research_fieldwork_authorizations").select("id,study_id,request_no,fieldwork_start,fieldwork_end,status").eq("vdc_id",vdcId).eq("status","authorized"),
+        canManage?client.from("members").select("user_id,full_name").eq("vdc_id",vdcId).eq("status","approved"):Promise.resolve({data:[],error:null}),
+        client.from("research_enumerator_assignments").select("id,study_id,fieldwork_authorization_id,enumerator_user_id,assignment_start,assignment_end,training_evidence_ref,safeguarding_check_ref,status,status_reason,created_at").eq("vdc_id",vdcId).order("created_at",{ascending:false})
+      ]);
+      if(assignmentResult.error){status.textContent="Enumerator assignments could not be loaded. Check VDC access.";status.dataset.state="warning";return;}
+      const authSelect=form.elements.namedItem("authorization_id"),memberSelect=form.elements.namedItem("enumerator_user_id");
+      if(authSelect){
+        authSelect.replaceChildren(element("option","Choose authorized fieldwork"));authSelect.options[0].value="";
+        for(const a of authResult.data||[]){const o=element("option",a.request_no+" · "+a.fieldwork_start+" to "+a.fieldwork_end);o.value=a.id;o.dataset.studyId=a.study_id;authSelect.append(o);}
+        authSelect.addEventListener("change",()=>{form.dataset.studyId=authSelect.selectedOptions[0]?.dataset.studyId||"";},{signal:controller.signal});
+      }
+      if(memberSelect){
+        memberSelect.replaceChildren(element("option","Choose approved VDC member"));memberSelect.options[0].value="";
+        if(!memberResult.error)for(const m of memberResult.data||[]){if(!m.user_id)continue;const o=element("option",(m.full_name||"Approved member")+" · "+m.user_id.slice(0,8));o.value=m.user_id;memberSelect.append(o);}
+      }
+      const rows=assignmentResult.data||[],ids=rows.map(x=>x.id);let events=[];
+      if(ids.length){const h=await client.from("research_enumerator_assignment_events").select("assignment_id,actor_user_id,event_type,event_data,occurred_at").eq("vdc_id",vdcId).in("assignment_id",ids).order("occurred_at",{ascending:true});if(!h.error)events=h.data||[];}
+      list.replaceChildren();
+      if(!rows.length)list.append(element("p","No enumerators have been assigned.","hint"));
+      for(const item of rows){
+        const card=element("article",undefined,"research-study-card");
+        const req=(authResult.data||[]).find(x=>x.id===item.fieldwork_authorization_id);
+        card.append(element("h5",(req?.request_no||"Fieldwork")+" · "+item.enumerator_user_id));
+        card.append(element("p","Status: "+item.status+" · "+item.assignment_start+" to "+item.assignment_end));
+        card.append(element("small","Training evidence: "+item.training_evidence_ref));
+        card.append(element("small","Safeguarding check: "+item.safeguarding_check_ref));
+        if(item.status_reason)card.append(element("p","Status reason: "+item.status_reason));
+        if(canManage&&item.status!=="revoked"){
+          const actions=item.status==="active"?["suspend","revoke"]:["reinstate","revoke"];
+          for(const action of actions){
+            const button=element("button",action==="suspend"?"Suspend assignment":action==="reinstate"?"Reinstate assignment":"Revoke assignment");
+            button.type="button";button.className=action==="revoke"?"danger":"secondary";
+            button.addEventListener("click",async()=>{
+              const reason=action==="reinstate"?"":window.prompt("Enter the written reason for "+action+" (at least 5 characters).");
+              if(reason===null)return;if(action!=="reinstate"&&(reason.trim().length<5||reason.trim().length>2000)){status.textContent="A reason of 5–2,000 characters is required.";status.dataset.state="warning";return;}
+              if(!window.confirm("Confirm "+action+" for this enumerator assignment?"))return;
+              button.disabled=true;
+              const result=await client.rpc("research_manage_enumerator_assignment",{
+                p_vdc_id:vdcId,p_study_id:item.study_id,p_authorization_id:item.id,
+                p_enumerator_user_id:null,p_start:null,p_end:null,p_training_ref:null,p_safeguarding_ref:null,
+                p_action:action,p_reason:reason?.trim()||null
+              });
+              button.disabled=false;
+              if(result.error){status.textContent="Assignment status was not changed. Check authorization and current fieldwork dates.";status.dataset.state="error";return;}
+              status.textContent="Success: enumerator assignment "+action+"d and audit history updated.";status.dataset.state="success";await loadAssignments();
+            },{signal:controller.signal});
+            card.append(button);
+          }
+        }
+        const history=element("ol",undefined,"research-governance-history");
+        for(const ev of events.filter(x=>x.assignment_id===item.id)){history.append(element("li",(ev.occurred_at?new Date(ev.occurred_at).toLocaleString():"Time unavailable")+" · "+ev.event_type+" · "+ev.actor_user_id));}
+        card.append(element("h5","Assignment audit history"),history);list.append(card);
+      }
+      status.textContent="Enumerator assignment register loaded. Data entry remains disabled.";status.dataset.state="success";
+    }
+    if(canManage)await loadAssignments();else await loadAssignments();
+  }
+
   window.initializeResearchModule=async function(context={}){
     await previousInitialize(context);
     await initializeFieldworkGate(context);
+    await initializeEnumeratorAssignmentControls(context);
   };
 })();
