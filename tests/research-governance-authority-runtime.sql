@@ -16,24 +16,23 @@ insert into public.role_permissions(role_id,permission_id)
 select r.id,p.id
 from (values
  ('b0000000-0000-4000-8000-000000000001'::uuid,'manage_delegations'),
- ('b0000000-0000-4000-8000-000000000003'::uuid,'manage_delegations'),
- ('b0000000-0000-4000-8000-000000000006'::uuid,'manage_research_governance')
+ ('b0000000-0000-4000-8000-000000000003'::uuid,'manage_delegations')
 ) x(role_id,permission_code)
 join public.roles r on r.id=x.role_id
 join public.permissions p on p.permission_code=x.permission_code
 on conflict do nothing;
 
 insert into auth.users(id) values
- ('1a000000-0000-4000-8000-000000000010')
+ ('1a000000-0000-4000-8000-000000000011')
 on conflict do nothing;
 insert into public.members(id,user_id,status,vdc_id) values
- ('c0000000-0000-4000-8000-000000000010','1a000000-0000-4000-8000-000000000010','approved','20000000-0000-4000-8000-000000000002')
+ ('c0000000-0000-4000-8000-000000000011','1a000000-0000-4000-8000-000000000011','approved','20000000-0000-4000-8000-000000000002')
 on conflict(id) do nothing;
 insert into public.user_accounts(id,member_id,account_status) values
- ('1a000000-0000-4000-8000-000000000010','c0000000-0000-4000-8000-000000000010','active')
+ ('1a000000-0000-4000-8000-000000000011','c0000000-0000-4000-8000-000000000011','active')
 on conflict(id) do update set account_status='active';
 insert into public.member_role_assignments(id,member_id,role_id,vdc_id,is_active,start_date,end_date) values
- ('d0000000-0000-4000-8000-000000000010','c0000000-0000-4000-8000-000000000010','b0000000-0000-4000-8000-000000000006','20000000-0000-4000-8000-000000000002',true,current_date,null)
+ ('d0000000-0000-4000-8000-000000000017','c0000000-0000-4000-8000-000000000011','b0000000-0000-4000-8000-000000000006','20000000-0000-4000-8000-000000000002',true,current_date,null)
 on conflict(id) do nothing;
 
 set local role authenticated;
@@ -44,7 +43,7 @@ declare
   v_sg uuid := '10000000-0000-4000-8000-000000000001';
   v_chair uuid := '12000000-0000-4000-8000-000000000012';
   v_auditor uuid := '14000000-0000-4000-8000-000000000014';
-  v_delegate uuid := '1a000000-0000-4000-8000-000000000010';
+  v_delegate uuid := '1a000000-0000-4000-8000-000000000011';
   v_authority uuid;
   v_decision uuid;
   v_denied boolean;
@@ -93,18 +92,27 @@ begin
   perform set_config('request.jwt.claim.sub',v_chair::text,true);
   perform public.research_governance_authority_decide(v_vdc,v_authority,true,null);
 
-  -- A valid delegate can record only within the authority's VDC and date window.
+  -- The delegate has no broad governance permission; the approved authority alone
+  -- grants this one administrative capability within the VDC and date window.
   perform set_config('request.jwt.claim.sub',v_delegate::text,true);
+  -- The disposable permission-engine fixture uses a session-level synthetic
+  -- permission list; clear the prior Chairperson permissions when switching actors.
+  perform set_config('app.test_allowed_permissions','',true);
+  if public.has_vdc_permission('manage_research_governance',v_vdc) then
+    raise exception 'Delegate unexpectedly has broad governance permission';
+  end if;
   v_decision := public.research_governance_record_admin_decision_v2(
     v_vdc,v_authority,'CI-ADMIN-001','Synthetic authorised record',
     'A synthetic administrative decision used only by automated tests.',
     'No real VDC decision is represented by this record.',
     '["CI-AUTHORITY-TEST"]'::jsonb,current_date,current_date + 1
   );
-  select count(*) into v_count from public.research_governance_decisions
-  where id=v_decision and vdc_id=v_vdc and decision_class='administrative'
-    and recorded_by=v_delegate and status='recorded';
-  if v_count<>1 then raise exception 'Verified delegated administrative record was not created'; end if;
+  -- The delegate is intentionally not granted governance-history read access;
+  -- RLS must hide the row from this actor. A returned non-null ID confirms the
+  -- SECURITY DEFINER write path completed; Auditor visibility is tested separately.
+  if v_decision is null then
+    raise exception 'Verified delegated administrative record returned no identifier';
+  end if;
 
   -- Cross-VDC attempt is rejected even when the authority ID is known.
   v_denied := false;
@@ -135,6 +143,8 @@ begin
   end;
   if not v_denied then raise exception 'Revoked authority was still usable'; end if;
 
+  -- Auditor, not the delegate, verifies the immutable authority history.
+  perform set_config('request.jwt.claim.sub',v_auditor::text,true);
   select count(*) into v_count from public.research_governance_authority_events
   where authority_id=v_authority and vdc_id=v_vdc
     and event_type in ('proposed','approved','revoked');
