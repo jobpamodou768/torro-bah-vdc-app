@@ -63,13 +63,39 @@ drop policy if exists research_response_disposition_controller_proposals_read
  on public.research_response_disposition_controller_proposals;
 create policy research_response_disposition_controller_proposals_read
  on public.research_response_disposition_controller_proposals for select to authenticated
- using(public.has_vdc_permission('audit_research_history',vdc_id));
+ using(
+  public.has_vdc_permission('audit_research_history',vdc_id)
+  or public.has_vdc_permission('propose_research_response_disposition',vdc_id)
+  or public.has_vdc_permission('approve_research_response_disposition',vdc_id)
+ );
 
 drop policy if exists research_response_disposition_controller_endorsements_read
  on public.research_response_disposition_controller_endorsements;
 create policy research_response_disposition_controller_endorsements_read
  on public.research_response_disposition_controller_endorsements for select to authenticated
- using(public.has_vdc_permission('audit_research_history',vdc_id));
+ using(
+  public.has_vdc_permission('audit_research_history',vdc_id)
+  or public.has_vdc_permission('propose_research_response_disposition',vdc_id)
+  or public.has_vdc_permission('approve_research_response_disposition',vdc_id)
+ );
+
+-- Governance decision-makers may read the pseudonymous case and Auditor recommendation
+-- needed for their limited controller role; this does not grant raw response access.
+drop policy if exists research_response_disposition_cases_read on public.research_response_disposition_cases;
+create policy research_response_disposition_cases_read on public.research_response_disposition_cases
+ for select to authenticated using (
+  public.has_vdc_permission('audit_research_history',vdc_id)
+  or public.has_vdc_permission('propose_research_response_disposition',vdc_id)
+  or public.has_vdc_permission('approve_research_response_disposition',vdc_id)
+ );
+drop policy if exists research_response_disposition_reviews_read on public.research_response_disposition_reviews;
+create policy research_response_disposition_reviews_read
+ on public.research_response_disposition_reviews for select to authenticated
+ using(
+  public.has_vdc_permission('audit_research_history',vdc_id)
+  or public.has_vdc_permission('propose_research_response_disposition',vdc_id)
+  or public.has_vdc_permission('approve_research_response_disposition',vdc_id)
+ );
 
 revoke all on public.research_response_disposition_controller_proposals,
  public.research_response_disposition_controller_endorsements from public,anon,authenticated;
