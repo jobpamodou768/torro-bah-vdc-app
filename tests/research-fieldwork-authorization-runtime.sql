@@ -73,6 +73,14 @@ begin
  select count(*) into v_count from public.research_fieldwork_authorization_events
  where authorization_id=v_request and event_type='authorized' and actor_user_id=v_chair;
  if v_count<>1 then raise exception 'Fieldwork authorization audit event missing'; end if;
+ perform public.research_revoke_fieldwork(v_vdc,v_request,'Safety conditions changed; authorization withdrawn.');
+ select count(*) into v_count from public.research_fieldwork_authorizations
+ where id=v_request and status='revoked'
+  and revocation_reason='Safety conditions changed; authorization withdrawn.';
+ if v_count<>1 then raise exception 'Fieldwork revocation was not retained'; end if;
+ select count(*) into v_count from public.research_fieldwork_authorization_events
+ where authorization_id=v_request and event_type='revoked' and actor_user_id=v_chair;
+ if v_count<>1 then raise exception 'Fieldwork revocation audit event missing'; end if;
 
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  begin
