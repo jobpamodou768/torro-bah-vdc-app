@@ -60,6 +60,20 @@ begin
  end;
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_decide_instrument(v_vdc,v_instrument,'approve','Reviewed against approved study protocol.');
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_instrument:=public.research_create_instrument(v_vdc,v_study,'TB-WATER-02','1.0',
+  'Synthetic water access follow-up','Second synthetic instrument used to verify written rejection controls.',v_schema);
+ perform public.research_submit_instrument(v_vdc,v_instrument);
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ begin
+  perform public.research_decide_instrument(v_vdc,v_instrument,'reject','no');
+  raise exception 'Rejection without a sufficient written reason was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ perform public.research_decide_instrument(v_vdc,v_instrument,'reject','Question wording needs further privacy review.');
+ select count(*) into v_count from public.research_instruments
+ where id=v_instrument and status='rejected' and approval_note='Question wording needs further privacy review.';
+ if v_count<>1 then raise exception 'Written instrument rejection reason was not retained'; end if;
  select count(*) into v_count from public.research_instruments
  where id=v_instrument and status='approved' and approved_by=v_chair and approved_at is not null;
  if v_count<>1 then raise exception 'Independent instrument approval was not retained'; end if;
