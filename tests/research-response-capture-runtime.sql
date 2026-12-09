@@ -1,0 +1,240 @@
+-- Runtime security and behavior tests for online-only respondent response capture.
+-- All identities and records are synthetic. Run only in disposable PostgreSQL CI.
+begin;
+
+insert into public.research_studies(id,vdc_id,study_code,title,purpose,status,created_by)
+values(
+ '33000000-0000-4000-8000-000000000015',
+ '20000000-0000-4000-8000-000000000002',
+ 'RESP-CI-015','Synthetic response capture study',
+ 'Synthetic-only test of secure respondent response submission.','approved',
+ '10000000-0000-4000-8000-000000000001'
+) on conflict(id) do nothing;
+
+insert into public.research_instruments(
+ id,vdc_id,study_id,instrument_code,instrument_version,title,purpose,question_schema,
+ status,created_by,approved_by,approved_at,content_digest
+) values(
+ '34000000-0000-4000-8000-000000000015',
+ '20000000-0000-4000-8000-000000000002',
+ '33000000-0000-4000-8000-000000000015',
+ 'RESP-CI-015','1.0','Synthetic response questionnaire',
+ 'Synthetic questionnaire used only to test trusted response capture.',
+ '[{"id":"q_households","label":"How many households were interviewed?","type":"integer","required":true},{"id":"q_access","label":"Is water access reliable?","type":"boolean","required":true},{"id":"q_source","label":"Main water source","type":"single_choice","required":false,"options":["Tap","Borehole","Well"]}]'::jsonb,
+ 'approved','10000000-0000-4000-8000-000000000001',
+ '12000000-0000-4000-8000-000000000012',now(),
+ public.research_instrument_content_digest(
+  'RESP-CI-015','1.0','Synthetic response questionnaire',
+  'Synthetic questionnaire used only to test trusted response capture.',
+  '[{"id":"q_households","label":"How many households were interviewed?","type":"integer","required":true},{"id":"q_access","label":"Is water access reliable?","type":"boolean","required":true},{"id":"q_source","label":"Main water source","type":"single_choice","required":false,"options":["Tap","Borehole","Well"]}]'::jsonb
+ )
+) on conflict(id) do nothing;
+
+insert into public.research_fieldwork_authorizations(
+ id,vdc_id,study_id,instrument_id,instrument_version,instrument_digest,
+ request_no,fieldwork_start,fieldwork_end,safeguards,status,requested_by,decided_by,decided_at
+) values(
+ '45000000-0000-4000-8000-000000000015',
+ '20000000-0000-4000-8000-000000000002',
+ '33000000-0000-4000-8000-000000000015',
+ '34000000-0000-4000-8000-000000000015','1.0',
+ (select content_digest from public.research_instruments where id='34000000-0000-4000-8000-000000000015'),
+ 'RESP-FW-CI-015',current_date-1,current_date+5,
+ jsonb_build_object(
+  'ethics_clearance_ref','ETHICS-RESP-CI-015',
+  'consent_protocol_ref','CONSENT-RESP-CI-015',
+  'approved_instrument_ref','34000000-0000-4000-8000-000000000015',
+  'enumerator_plan_ref','ENUM-RESP-CI-015',
+  'safety_plan_ref','SAFETY-RESP-CI-015'
+ ),
+ 'authorized','10000000-0000-4000-8000-000000000001',
+ '12000000-0000-4000-8000-000000000012',now()
+) on conflict(id) do nothing;
+
+insert into auth.users(id) values('20000000-0000-4000-8000-000000000020')
+on conflict do nothing;
+insert into public.members(id,user_id,status,vdc_id)
+values('c0000000-0000-4000-8000-000000000020',
+ '20000000-0000-4000-8000-000000000020','approved',
+ '20000000-0000-4000-8000-000000000002')
+on conflict do nothing;
+insert into public.user_accounts(id,member_id,account_status)
+values('20000000-0000-4000-8000-000000000020',
+ 'c0000000-0000-4000-8000-000000000020','active')
+on conflict(id) do nothing;
+
+insert into public.research_enumerator_assignments(
+ id,vdc_id,study_id,fieldwork_authorization_id,enumerator_user_id,assigned_by,
+ assignment_start,assignment_end,training_evidence_ref,safeguarding_check_ref,status
+) values(
+ '46000000-0000-4000-8000-000000000015',
+ '20000000-0000-4000-8000-000000000002',
+ '33000000-0000-4000-8000-000000000015',
+ '45000000-0000-4000-8000-000000000015',
+ '20000000-0000-4000-8000-000000000020',
+ '10000000-0000-4000-8000-000000000001',
+ current_date-1,current_date+5,'TRAINING-RESP-CI-015','SAFEGUARD-RESP-CI-015','active'
+) on conflict(id) do nothing;
+
+set local role authenticated;
+do $test$
+declare
+ v_vdc uuid:='20000000-0000-4000-8000-000000000002';
+ v_enum uuid:='20000000-0000-4000-8000-000000000020';
+ v_chair uuid:='12000000-0000-4000-8000-000000000012';
+ v_auditor uuid:='14000000-0000-4000-8000-000000000014';
+ v_study uuid:='33000000-0000-4000-8000-000000000015';
+ v_auth uuid:='45000000-0000-4000-8000-000000000015';
+ v_consent uuid;
+ v_response uuid;
+ v_retry uuid;
+ v_count integer;
+ v_answers jsonb:='{"q_households":5,"q_access":true,"q_source":"Borehole"}'::jsonb;
+begin
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+
+ -- A consent must be recorded by an assigned enumerator and bound to the approved instrument.
+ v_consent:=public.research_record_participant_consent(
+  v_vdc,v_study,v_auth,'RESP-PARTICIPANT-001','CONSENT-RESP-CI-015','1.0','agreed','written'
+ );
+
+ -- Valid submission creates exactly one receipt, answer set and audit event.
+ v_response:=public.research_submit_response(
+  v_vdc,v_auth,v_consent,v_answers,'RESP-IDEMPOTENCY-KEY-0001'
+ );
+ select count(*) into v_count from public.research_response_submissions
+ where id=v_response and enumerator_user_id=v_enum and consent_id=v_consent
+  and participant_ref='RESP-PARTICIPANT-001';
+ if v_count<>1 then raise exception 'Trusted response receipt missing or identity was not derived from consent'; end if;
+ select count(*) into v_count from public.research_response_answers where submission_id=v_response;
+ if v_count<>3 then raise exception 'Expected three validated answer rows'; end if;
+ select count(*) into v_count from public.research_response_events
+ where submission_id=v_response and actor_user_id=v_enum and event_type='response_submitted';
+ if v_count<>1 then raise exception 'Response audit event missing'; end if;
+
+ -- Exact retry returns the same receipt and does not duplicate answers or events.
+ v_retry:=public.research_submit_response(
+  v_vdc,v_auth,v_consent,v_answers,'RESP-IDEMPOTENCY-KEY-0001'
+ );
+ if v_retry<>v_response then raise exception 'Idempotent retry returned a different receipt'; end if;
+ select count(*) into v_count from public.research_response_submissions
+ where enumerator_user_id=v_enum and idempotency_key='RESP-IDEMPOTENCY-KEY-0001';
+ if v_count<>1 then raise exception 'Idempotent retry duplicated the submission'; end if;
+
+ -- Same key with changed content is rejected.
+ begin
+  perform public.research_submit_response(
+   v_vdc,v_auth,v_consent,'{"q_households":6,"q_access":true}'::jsonb,'RESP-IDEMPOTENCY-KEY-0001'
+  );
+  raise exception 'Idempotency key accepted changed content';
+ exception when unique_violation then null;
+ end;
+
+ -- Unknown question, wrong type, and missing required answer are rejected atomically.
+ begin
+  perform public.research_submit_response(
+   v_vdc,v_auth,v_consent,'{"q_households":5,"q_access":true,"q_unknown":"x"}'::jsonb,'RESP-IDEMPOTENCY-KEY-0002'
+  );
+  raise exception 'Unknown question key accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_submit_response(
+   v_vdc,v_auth,v_consent,'{"q_households":"five","q_access":true}'::jsonb,'RESP-IDEMPOTENCY-KEY-0003'
+  );
+  raise exception 'Wrong answer type accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_submit_response(
+   v_vdc,v_auth,v_consent,'{"q_access":true}'::jsonb,'RESP-IDEMPOTENCY-KEY-0004'
+  );
+  raise exception 'Missing required answer accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ select count(*) into v_count from public.research_response_submissions
+ where enumerator_user_id=v_enum and idempotency_key in(
+  'RESP-IDEMPOTENCY-KEY-0002','RESP-IDEMPOTENCY-KEY-0003','RESP-IDEMPOTENCY-KEY-0004');
+ if v_count<>0 then raise exception 'Invalid submission left partial response records'; end if;
+
+ -- Enumerator can read own active, consented response; Chairperson has no raw-response access.
+ select count(*) into v_count from public.research_response_submissions where id=v_response;
+ if v_count<>1 then raise exception 'Assigned enumerator cannot read own response'; end if;
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ select count(*) into v_count from public.research_response_submissions where id=v_response;
+ if v_count<>0 then raise exception 'Chairperson unexpectedly received raw respondent access'; end if;
+
+ -- Auditor has read-only access to the response and audit trail.
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ select count(*) into v_count from public.research_response_submissions where id=v_response;
+ if v_count<>1 then raise exception 'Auditor cannot read response submission'; end if;
+ select count(*) into v_count from public.research_response_events where submission_id=v_response;
+ if v_count<>1 then raise exception 'Auditor cannot read response audit event'; end if;
+ begin
+  update public.research_response_answers set answer_value='99'::jsonb where submission_id=v_response;
+  raise exception 'Auditor directly changed response answers';
+ exception when insufficient_privilege then null;
+ end;
+
+ -- Withdrawal closes enumerator visibility and blocks future collection.
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ perform public.research_withdraw_participant_consent(v_vdc,v_consent,'future_and_existing_data_review','participant');
+ select count(*) into v_count from public.research_response_submissions where id=v_response;
+ if v_count<>0 then raise exception 'Enumerator retained response visibility after consent withdrawal'; end if;
+ begin
+  perform public.research_submit_response(
+   v_vdc,v_auth,v_consent,'{"q_households":7,"q_access":false}'::jsonb,'RESP-IDEMPOTENCY-KEY-0005'
+  );
+  raise exception 'Response accepted after consent withdrawal';
+ exception when insufficient_privilege then null;
+ end;
+
+ -- Revoke fieldwork and ensure another consent cannot be submitted.
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ begin
+  perform public.research_submit_response(
+   '21000000-0000-4000-8000-000000000021',v_auth,v_consent,v_answers,'RESP-IDEMPOTENCY-KEY-0006'
+  );
+  raise exception 'Cross-VDC response submission accepted';
+ exception when insufficient_privilege then null;
+ end;
+end
+$test$;
+reset role;
+
+-- Table-level security contract: authenticated users cannot write directly; anon cannot read or submit.
+do $contract$
+declare v_proc regprocedure:=to_regprocedure('public.research_submit_response(uuid,uuid,uuid,jsonb,text)');
+begin
+ if has_table_privilege('authenticated','public.research_response_submissions','INSERT')
+  or has_table_privilege('authenticated','public.research_response_answers','UPDATE')
+  or has_table_privilege('authenticated','public.research_response_events','DELETE') then
+  raise exception 'Direct authenticated response-table write privilege exists';
+ end if;
+ if has_function_privilege('anon',v_proc,'EXECUTE') then
+  raise exception 'Anonymous response submission privilege exists';
+ end if;
+ if has_table_privilege('anon','public.research_response_submissions','SELECT') then
+  raise exception 'Anonymous response read privilege exists';
+ end if;
+end
+$contract$;
+
+-- Database triggers independently protect answer and event history.
+do $immutable$
+begin
+ begin
+  update public.research_response_answers set answer_value='false'::jsonb
+  where question_id='q_access';
+  raise exception 'Response answer immutability trigger did not fire';
+ exception when sqlstate '55000' then null;
+ end;
+ begin
+  delete from public.research_response_events;
+  raise exception 'Response event immutability trigger did not fire';
+ exception when sqlstate '55000' then null;
+ end;
+end
+$immutable$;
+
+rollback;
