@@ -112,7 +112,7 @@ alter table public.research_fieldwork_authorizations
  check (
   (instrument_id is null and instrument_version is null and instrument_digest is null)
   or
-  (instrument_id is not null and instrument_version is not null and instrument_digest is not null and instrument_digest ~ '^[0-9a-f]{64} );
+  (instrument_id is not null and instrument_version is not null and length(instrument_digest)=64 and instrument_digest !~ '[^0-9a-f]'));
 alter table public.research_fieldwork_authorizations
  add constraint research_fieldwork_instrument_exact_fk
  foreign key(instrument_id,vdc_id,study_id,instrument_version,instrument_digest)
