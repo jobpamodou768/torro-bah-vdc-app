@@ -212,11 +212,49 @@ begin
  exception when insufficient_privilege then null;
  end;
 
- -- Revoke fieldwork and ensure another consent cannot be submitted.
+ -- Create a second synthetic consent to exercise assignment and fieldwork revocation separately.
+ v_retry:=public.research_record_participant_consent(
+  v_vdc,v_study,v_auth,'RESP-PARTICIPANT-002','CONSENT-RESP-CI-015','1.0','agreed','written'
+ );
+
+ -- Suspension immediately blocks both new capture and the enumerator's response visibility.
+ perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+ perform public.research_manage_enumerator_assignment(
+  v_vdc,v_study,'46000000-0000-4000-8000-000000000015',null,null,null,null,null,
+  'suspend','Suspended for synthetic response security test.');
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
  begin
   perform public.research_submit_response(
-   '21000000-0000-4000-8000-000000000021',v_auth,v_consent,v_answers,'RESP-IDEMPOTENCY-KEY-0006'
+   v_vdc,v_auth,v_retry,'{"q_households":8,"q_access":true,"q_note":"Test","q_area":["North"]}'::jsonb,
+   'RESP-IDEMPOTENCY-KEY-0009'
+  );
+  raise exception 'Suspended enumerator submitted a response';
+ exception when insufficient_privilege then null;
+ end;
+ select count(*) into v_count from public.research_response_submissions where id=v_response;
+ if v_count<>0 then raise exception 'Suspended enumerator retained raw response visibility'; end if;
+
+ -- Reinstate the enumerator while fieldwork remains active, then revoke fieldwork.
+ perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+ perform public.research_manage_enumerator_assignment(
+  v_vdc,v_study,'46000000-0000-4000-8000-000000000015',null,null,null,null,null,
+  'reinstate',null);
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ perform public.research_revoke_fieldwork(v_vdc,v_auth,'Fieldwork revoked for synthetic response security test.');
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ begin
+  perform public.research_submit_response(
+   v_vdc,v_auth,v_retry,'{"q_households":8,"q_access":true,"q_note":"Test","q_area":["North"]}'::jsonb,
+   'RESP-IDEMPOTENCY-KEY-0010'
+  );
+  raise exception 'Revoked fieldwork accepted a response';
+ exception when insufficient_privilege then null;
+ end;
+
+ -- Cross-VDC response submission is denied even when the caller is a valid enumerator elsewhere.
+ begin
+  perform public.research_submit_response(
+   '21000000-0000-4000-8000-000000000021',v_auth,v_retry,v_answers,'RESP-IDEMPOTENCY-KEY-0006'
   );
   raise exception 'Cross-VDC response submission accepted';
  exception when insufficient_privilege then null;
