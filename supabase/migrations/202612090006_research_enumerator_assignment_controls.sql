@@ -56,7 +56,7 @@ create policy research_participant_consents_read on public.research_participant_
    where a.vdc_id=research_participant_consents.vdc_id
     and a.study_id=research_participant_consents.study_id
     and a.fieldwork_authorization_id=research_participant_consents.fieldwork_authorization_id
-    and a.enumerator_user_id=auth.uid())
+    and a.enumerator_user_id=auth.uid() and a.status='active')
  );
 drop policy if exists research_participant_consent_events_read on public.research_participant_consent_events;
 create policy research_participant_consent_events_read on public.research_participant_consent_events
@@ -245,7 +245,7 @@ begin
   or exists(select 1 from public.research_enumerator_assignments a
    join public.research_participant_consents c on c.fieldwork_authorization_id=a.fieldwork_authorization_id
     and c.study_id=a.study_id and c.vdc_id=a.vdc_id
-   where c.id=p_consent_id and c.vdc_id=p_vdc_id and a.enumerator_user_id=v_actor)
+   where c.id=p_consent_id and c.vdc_id=p_vdc_id and a.enumerator_user_id=v_actor and a.status='active')
  ) then raise exception using errcode='42501',message='RESEARCH_WITHDRAWAL_NOT_AUTHORISED'; end if;
  if p_scope not in ('future_collection_only','future_and_existing_data_review')
   or p_channel not in ('participant','guardian','authorized_representative') then
