@@ -66,8 +66,7 @@ alter table public.research_response_events enable row level security;
 drop policy if exists research_response_submissions_read on public.research_response_submissions;
 create policy research_response_submissions_read on public.research_response_submissions
  for select to authenticated using (
-  public.has_vdc_permission('manage_research_enumerator_assignments',vdc_id)
-  or public.has_vdc_permission('audit_research_history',vdc_id)
+  public.has_vdc_permission('audit_research_history',vdc_id)
   or exists(select 1 from public.research_enumerator_assignments a
    where a.vdc_id=research_response_submissions.vdc_id
     and a.study_id=research_response_submissions.study_id
@@ -84,8 +83,7 @@ create policy research_response_submissions_read on public.research_response_sub
 drop policy if exists research_response_answers_read on public.research_response_answers;
 create policy research_response_answers_read on public.research_response_answers
  for select to authenticated using (
-  public.has_vdc_permission('manage_research_enumerator_assignments',vdc_id)
-  or public.has_vdc_permission('audit_research_history',vdc_id)
+  public.has_vdc_permission('audit_research_history',vdc_id)
   or exists(select 1 from public.research_response_submissions s
    join public.research_enumerator_assignments a
     on a.vdc_id=s.vdc_id and a.study_id=s.study_id
@@ -104,8 +102,7 @@ create policy research_response_answers_read on public.research_response_answers
 drop policy if exists research_response_events_read on public.research_response_events;
 create policy research_response_events_read on public.research_response_events
  for select to authenticated using (
-  public.has_vdc_permission('manage_research_enumerator_assignments',vdc_id)
-  or public.has_vdc_permission('audit_research_history',vdc_id)
+  public.has_vdc_permission('audit_research_history',vdc_id)
   or exists(select 1 from public.research_response_submissions s
    join public.research_enumerator_assignments a
     on a.vdc_id=s.vdc_id and a.study_id=s.study_id
@@ -113,7 +110,13 @@ create policy research_response_events_read on public.research_response_events
    where s.id=research_response_events.submission_id
     and s.vdc_id=research_response_events.vdc_id
     and s.enumerator_user_id=auth.uid() and a.enumerator_user_id=auth.uid()
-    and a.status='active' and current_date between a.assignment_start and a.assignment_end)
+    and a.status='active' and current_date between a.assignment_start and a.assignment_end
+    and exists(select 1 from public.research_fieldwork_authorizations fw
+     where fw.id=a.fieldwork_authorization_id and fw.vdc_id=a.vdc_id and fw.status='authorized'
+      and current_date between fw.fieldwork_start and fw.fieldwork_end)
+    and exists(select 1 from public.research_participant_consents c
+     where c.id=s.consent_id and c.vdc_id=s.vdc_id
+      and c.withdrawn_at is null and c.consent_decision='agreed'))
  );
 
 revoke all on public.research_response_submissions,public.research_response_answers,public.research_response_events from public,anon,authenticated;
@@ -181,6 +184,12 @@ begin
  end if;
 
  v_payload_digest:=encode(extensions.digest(convert_to(p_answers::text,'UTF8'),'sha256'),'hex');
+
+ -- Serialize retries using the VDC/study/actor/key scope. This closes the
+ -- concurrent duplicate-submission race before checking the existing receipt.
+ perform pg_advisory_xact_lock(hashtextextended(
+  concat(p_vdc_id::text,':',coalesce((select a.study_id::text from public.research_fieldwork_authorizations a
+   where a.id=p_fieldwork_authorization_id and a.vdc_id=p_vdc_id),'unknown'),':',v_actor::text,':',p_idempotency_key),0));
 
  -- A byte-for-byte-equivalent retry returns the original receipt, even if
  -- fieldwork was subsequently closed. It never creates a second submission.
