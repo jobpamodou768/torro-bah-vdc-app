@@ -329,10 +329,8 @@
     if (canCreate || canApprove || canAudit) availablePages.add("studies");
     // Keep the dynamically added Governance tab in the base page allow-list.
     if (canCreate || canApprove || canAudit || granted.has("manage_research_governance")) availablePages.add("governance");
-    if (canCollect) {
-      availablePages.add("fieldwork");
-      availablePages.add("offline");
-    }
+    if (canCollect || canRequestFieldwork || canAuthorizeFieldwork || canAudit) availablePages.add("fieldwork");
+    if (canCollect) availablePages.add("offline");
     if (canCreate || canManageDevices) availablePages.add("devices");
     if (canReviewReports) availablePages.add("reports");
     if (canViewAudit) availablePages.add("privacy");
