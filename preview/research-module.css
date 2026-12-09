@@ -29,3 +29,17 @@
 .research-study-card p{margin:6px 0;font-size:13px;overflow-wrap:anywhere}
 .research-study-meta,.research-study-card small{color:var(--muted)}
 @media(max-width:560px){.research-study-date-grid{grid-template-columns:1fr}}
+
+
+/* Online-only respondent response workspace */
+.research-response-question{min-width:0;margin:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfb}
+.research-response-question legend{max-width:100%;font-size:14px;font-weight:750;overflow-wrap:anywhere}
+.research-response-question input,.research-response-question select,.research-response-question textarea{width:100%;max-width:100%;box-sizing:border-box;margin-top:7px}
+.research-response-choice-list{display:grid;gap:8px;margin-top:9px}
+.research-response-choice{display:flex!important;align-items:flex-start;gap:9px;font-weight:500!important}
+.research-response-choice input{width:auto;flex:0 0 auto;margin:2px 0 0}
+.research-response-review{min-width:0;border:1px solid var(--line);border-radius:10px;padding:13px;background:#f8faf8}
+.research-response-review p{font-size:13px;overflow-wrap:anywhere}
+.research-response-review strong{display:inline}
+#researchResponseReceipt[data-state="success"]{border-left:4px solid #176b45;background:#edf3ee}
+#researchResponseCaptureForm button:disabled{opacity:.6;cursor:wait}
