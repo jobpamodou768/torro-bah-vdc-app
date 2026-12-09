@@ -35,21 +35,35 @@ create table if not exists public.research_fieldwork_authorizations (
   rejection_reason text,
   created_at timestamptz not null default now(),
   unique(vdc_id,request_no),
+  unique(id,vdc_id),
   foreign key(study_id,vdc_id) references public.research_studies(id,vdc_id)
 );
 
 create table if not exists public.research_fieldwork_authorization_events (
   id uuid primary key default gen_random_uuid(),
   vdc_id uuid not null,
-  authorization_id uuid not null references public.research_fieldwork_authorizations(id),
+  authorization_id uuid not null,
   actor_user_id uuid not null,
   event_type text not null check(event_type in ('requested','authorized','rejected','revoked')),
   event_data jsonb not null default '{}'::jsonb,
-  occurred_at timestamptz not null default now()
+  occurred_at timestamptz not null default now(),
+  foreign key(authorization_id,vdc_id) references public.research_fieldwork_authorizations(id,vdc_id) on delete restrict
 );
 
 alter table public.research_fieldwork_authorizations enable row level security;
 alter table public.research_fieldwork_authorization_events enable row level security;
+create or replace function public.research_fieldwork_event_immutable()
+returns trigger language plpgsql set search_path=''
+as $function$
+begin
+ raise exception using errcode='55000',message='RESEARCH_FIELDWORK_EVENT_LOG_IS_APPEND_ONLY';
+end;$function$;
+revoke all on function public.research_fieldwork_event_immutable() from public,anon,authenticated;
+drop trigger if exists research_fieldwork_authorization_events_immutable on public.research_fieldwork_authorization_events;
+create trigger research_fieldwork_authorization_events_immutable
+before update or delete on public.research_fieldwork_authorization_events
+for each row execute function public.research_fieldwork_event_immutable();
+
 
 drop policy if exists research_fieldwork_authorizations_read on public.research_fieldwork_authorizations;
 create policy research_fieldwork_authorizations_read on public.research_fieldwork_authorizations
@@ -83,8 +97,8 @@ begin
  if p_request_no is null or p_request_no !~ '^[A-Z0-9][A-Z0-9_-]{2,39}$'
   or p_fieldwork_start is null or p_fieldwork_end is null or p_fieldwork_end<p_fieldwork_start
   or jsonb_typeof(p_safeguards)<>'object'
-  or exists(select 1 from unnest(array['ethics_clearance_ref','consent_protocol_ref','approved_instrument_ref','enumerator_plan_ref','safety_plan_ref']) k
-    where length(btrim(coalesce(p_safeguards->>k,'')))<3)
+  or exists(select 1 from unnest(array['ethics_clearance_ref','consent_protocol_ref','approved_instrument_ref','enumerator_plan_ref','safety_plan_ref']) as required(key)
+    where length(btrim(coalesce(p_safeguards->>required.key,'')))<3)
  then raise exception using errcode='22023',message='RESEARCH_FIELDWORK_SAFEGUARDS_INCOMPLETE'; end if;
  select * into v_study from public.research_studies
  where id=p_study_id and vdc_id=p_vdc_id and status='approved' for update;
