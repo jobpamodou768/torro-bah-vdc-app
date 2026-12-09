@@ -587,13 +587,24 @@
         };
         const save=form.querySelector("button[type=submit]");
         save.disabled=true;
-        const result=await client.rpc("research_governance_create",payload);
-        save.disabled=false;
-        if(result.error){message.textContent="Draft was not saved. Check the decision code, required fields and permission.";message.dataset.state="error";return;}
-        form.reset();
-        message.textContent="Governance proposal saved as a draft. Submit it when ready for independent review.";
-        message.dataset.state="success";
-        await load();
+        try {
+          const result=await client.rpc("research_governance_create",payload);
+          if(result.error){
+            message.textContent="Draft was not saved. Check the decision code, required fields and permission.";
+            message.dataset.state="error";
+            return;
+          }
+          form.reset();
+          await load();
+          // load() updates the register status, so show the save receipt after it finishes.
+          message.textContent="Success: governance proposal saved as a draft. It is available below and can be submitted when ready for independent Chairperson review.";
+          message.dataset.state="success";
+        } catch {
+          message.textContent="The save could not be confirmed because of a connection error. Refresh the register before trying again.";
+          message.dataset.state="error";
+        } finally {
+          save.disabled=false;
+        }
       },{signal:controller.signal});
     }
 
