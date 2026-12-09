@@ -41,12 +41,13 @@ window.supabase = {
       }
       return {data:null,error:null};
     },
-    from: () => {
+    from: (table) => {
       const query = {
         select(){return this;},
         eq(){return this;},
+        in(){return this;},
         order(){return this;},
-        then(resolve,reject){return Promise.resolve({data:window.__mockGovernanceDecisions || [],error:null}).then(resolve,reject);},
+        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
         limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
@@ -98,6 +99,7 @@ test("Research module renders, checks access and hides management pages from enu
       window.__mockPermissions=[{permission_code:"create_research_projects"},{permission_code:"manage_research_governance"}];
       window.__mockUserId="synthetic-secretary";
       window.__mockGovernanceDecisions=[];
+      window.__mockGovernanceEvents=[];
       const context={
         user:{id:"synthetic-secretary"},
         vdcId:"synthetic-vdc",
@@ -129,6 +131,7 @@ test("Research module renders, checks access and hides management pages from enu
     // Governance Decision Register: proposer drafts/submits; Chairperson independently endorses/rejects.
     await page.locator('[data-research-page="governance"]').click();
     assert.equal(await page.locator("#researchGovernanceForm").isVisible(),true);
+    await page.getByText("Audit history").first().waitFor();
     await page.locator('#researchGovernanceForm [name="decision_code"]').fill("GOV-TEST-001");
     await page.locator('#researchGovernanceForm [name="title"]').fill("Synthetic governance test decision");
     await page.locator('#researchGovernanceForm [name="decision_text"]').fill("This synthetic proposal tests the separate governance approval workflow.");
