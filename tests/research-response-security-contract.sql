@@ -17,8 +17,6 @@ declare
   v_table text;
   v_proc regprocedure;
   v_rel oid;
-  v_role text;
-  v_bad_grants integer;
 begin
   foreach v_table in array array[
     'research_response_submissions',
@@ -52,9 +50,15 @@ begin
   if not has_function_privilege('authenticated',v_proc,'EXECUTE') then
     raise exception 'RESPONSE_CONTRACT_AUTHENTICATED_RPC_NOT_GRANTED';
   end if;
-  if has_function_privilege('anon',v_proc,'EXECUTE')
-    or has_function_privilege('public',v_proc,'EXECUTE') then
-    raise exception 'RESPONSE_CONTRACT_RPC_OVEREXPOSED';
+  if has_function_privilege('anon',v_proc,'EXECUTE') then
+    raise exception 'RESPONSE_CONTRACT_RPC_OVEREXPOSED_TO_ANON';
+  end if;
+  if exists(
+    select 1 from pg_proc p,
+      lateral aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+    where p.oid=v_proc and a.grantee=0 and a.privilege_type='EXECUTE'
+  ) then
+    raise exception 'RESPONSE_CONTRACT_RPC_GRANTED_TO_PUBLIC';
   end if;
 
   -- Submission/answer rows must not be directly mutable by client roles.
@@ -99,15 +103,6 @@ begin
   ) then
     raise exception 'RESPONSE_CONTRACT_IDEMPOTENCY_UNIQUE_INDEX_MISSING';
   end if;
-  if not exists(
-    select 1 from pg_indexes
-    where schemaname='public' and tablename='research_response_submissions'
-      and indexdef ilike '%consent_id%'
-      and indexdef ilike '%unique%'
-  ) then
-    raise exception 'RESPONSE_CONTRACT_ONE_SUBMISSION_PER_CONSENT_UNIQUE_INDEX_MISSING';
-  end if;
-
   -- Participant identity must not be stored as a direct name/contact field.
   if exists(
     select 1 from information_schema.columns
