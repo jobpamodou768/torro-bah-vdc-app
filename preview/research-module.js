@@ -399,10 +399,6 @@
     const panel = document.getElementById("research");
     const nav = panel?.querySelector(".research-subnav");
     if (!panel || !nav || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) return;
-    // Rebind handlers when the signed-in account changes in the same browser session.
-    page.__governanceAbortController?.abort();
-    const controller = new AbortController();
-    page.__governanceAbortController = controller;
     const client = context.supabaseClient;
     const vdcId = context.vdcId;
     const userId = context.user.id;
@@ -481,6 +477,11 @@
       const studiesPage = panel.querySelector('[data-research-panel="studies"]');
       if (studiesPage) studiesPage.after(page); else panel.append(page);
     }
+
+    // Rebind handlers when the signed-in account changes in the same browser session.
+    page.__governanceAbortController?.abort();
+    const controller = new AbortController();
+    page.__governanceAbortController = controller;
 
     tab.hidden = !canView;
     page.hidden = true;
