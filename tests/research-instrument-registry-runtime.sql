@@ -62,7 +62,7 @@ begin
  begin
   update public.research_instrument_events set event_data='{"tampered":true}'::jsonb where instrument_id=v_instrument;
   raise exception 'Instrument audit events were mutable';
- exception when sqlstate '55000' then null;
+ exception when sqlstate '55000' or insufficient_privilege then null;
  end;
  perform set_config('request.jwt.claim.sub',v_auditor::text,true);
  select count(*) into v_count from public.research_instruments where id=v_instrument;
