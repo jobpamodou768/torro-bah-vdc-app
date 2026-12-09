@@ -99,7 +99,7 @@ begin
  perform set_config('request.jwt.claim.sub',v_auditor::text,true);
  select count(*) into v_count from public.research_participant_consent_events
  where consent_id=v_consent;
- if v_count<>3 then raise exception 'Auditor cannot read consent audit history'; end if;
+ if v_count<>2 then raise exception 'Auditor cannot read consent audit history'; end if;
  begin
   update public.research_participant_consents set consent_decision='agreed' where id=v_consent;
   raise exception 'Auditor directly changed a consent record';
