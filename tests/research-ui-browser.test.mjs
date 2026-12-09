@@ -317,7 +317,7 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('#researchEnumeratorAssignmentForm [name="training_evidence_ref"]').fill("TRAINING-CI-001");
     await page.locator('#researchEnumeratorAssignmentForm [name="safeguarding_check_ref"]').fill("SAFEGUARD-CI-001");
     await page.locator("#researchEnumeratorAssignmentForm button[type=submit]").click();
-    await page.getByText("Synthetic Enumerator",{exact:false}).waitFor();
+    await page.waitForFunction(()=>document.getElementById("researchEnumeratorAssignmentList").innerText.includes("active"));
     assert.match(await page.locator("#researchEnumeratorAssignmentList").innerText(),/active/);
     assert.match(await page.locator("#researchEnumeratorAssignmentMessage").innerText(),/Success: enumerator assignment recorded/i);
 
