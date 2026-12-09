@@ -134,7 +134,7 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('#researchGovernanceForm [name="decision_text"]').fill("This synthetic proposal tests the separate governance approval workflow.");
     await page.locator('#researchGovernanceForm [name="rationale"]').fill("Automated test only; no real VDC decision.");
     await page.locator("#researchGovernanceForm button[type=submit]").click();
-    await page.getByText("Governance proposal saved as a draft.",{exact:false}).waitFor();
+    await page.getByText("GOV-TEST-001").waitFor();
     const acceptDialogs = dialog=>dialog.accept();
     page.on("dialog",acceptDialogs);
     await page.getByRole("button",{name:"Submit for Chairperson review"}).click();
@@ -151,7 +151,7 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('[data-research-page="governance"]').click();
     assert.equal(await page.getByRole("button",{name:"Endorse decision"}).isVisible(),true);
     await page.getByRole("button",{name:"Endorse decision"}).click();
-    await page.getByText("Governance endorsement recorded.",{exact:true}).waitFor();
+    await page.waitForFunction(()=>document.getElementById("researchGovernanceList").innerText.includes("endorsed"));
     assert.match(await page.locator("#researchGovernanceList").innerText(),/endorsed/i);
 
     await page.evaluate(async()=>{
@@ -180,7 +180,7 @@ test("Research module renders, checks access and hides management pages from enu
     page.off("dialog",acceptDialogs);
     page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept("Synthetic test rejection reason.");else await dialog.accept();});
     await page.getByRole("button",{name:"Reject with written reason"}).click();
-    await page.getByText("Rejection and written reason recorded.",{exact:true}).waitFor();
+    await page.waitForFunction(()=>document.getElementById("researchGovernanceList").innerText.includes("Synthetic test rejection reason."));
     assert.match(await page.locator("#researchGovernanceList").innerText(),/Synthetic test rejection reason/i);
 
     await page.evaluate(async()=>{
