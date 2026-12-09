@@ -9,7 +9,7 @@
     "create_research_projects","approve_research_projects","audit_research_history",
     "manage_research","collect_research","review_research",
     "view_research_reports","audit_research","manage_research_devices",
-    "request_research_fieldwork","authorize_research_fieldwork"
+    "request_research_fieldwork","authorize_research_fieldwork","review_research_response_disposition"
   ]);
 
   let availablePages = new Set(["overview"]);
@@ -1671,6 +1671,122 @@ window.initializeResearchModule=async function(context={}){
    }
   },{signal:controller.signal});
   window.refreshResearchResponseWorkspace=load;
+  await load();
+ };
+})();
+
+
+// Independent Auditor workspace for participant withdrawal disposition cases.
+// The Auditor can record a recommendation, never execute deletion/anonymisation.
+(function(){
+ "use strict";
+ const previous=window.initializeResearchModule;
+ if(typeof previous!=="function"||window.__researchDispositionReviewUiLoaded)return;
+ window.__researchDispositionReviewUiLoaded=true;
+ const node=(tag,attrs={},value)=>{
+  const el=document.createElement(tag);
+  for(const [key,val] of Object.entries(attrs)){
+   if(key==="class")el.className=val;else el.setAttribute(key,String(val));
+  }
+  if(value!==undefined)el.textContent=value;
+  return el;
+ };
+ window.initializeResearchModule=async function(context={}){
+  await previous(context);
+  const client=context?.supabaseClient,vdcId=context?.vdcId,userId=context?.user?.id;
+  if(!client||!vdcId||!userId)return;
+  let permissions=[];
+  try{
+   const result=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});
+   if(result.error||!Array.isArray(result.data))return;
+   permissions=result.data.map(x=>x.permission_code);
+  }catch{return;}
+  const canReview=permissions.includes("review_research_response_disposition");
+  const canRead=permissions.includes("audit_research_history");
+  if(!canReview||!canRead)return;
+  const panel=document.querySelector('[data-research-panel="fieldwork"]');
+  if(!panel)return;
+  let section=panel.querySelector("#researchResponseDispositionAuditorWorkspace");
+  if(!section){
+   section=node("section",{id:"researchResponseDispositionAuditorWorkspace",class:"research-study-section"});
+   section.append(node("h4",{},"Auditor review — participant withdrawal requests"));
+   section.append(node("p",{class:"notice warning"},
+    "Review pseudonymous cases independently. Record a recommendation with a reason. This action does not authorise deletion, anonymisation or any change to collected answers."));
+   section.append(node("p",{id:"researchResponseDispositionAuditorMessage",class:"notice",role:"status","aria-live":"polite"},"Loading withdrawal review cases..."));
+   section.append(node("div",{id:"researchResponseDispositionAuditorCases",class:"research-study-list"}));
+   panel.append(section);
+  }
+  const message=section.querySelector("#researchResponseDispositionAuditorMessage");
+  const list=section.querySelector("#researchResponseDispositionAuditorCases");
+  section.__abort?.abort();
+  const controller=new AbortController();section.__abort=controller;
+  const say=(text,state="info")=>{message.textContent=text;message.dataset.state=state;};
+  async function load(){
+   say("Loading Auditor-only review cases...");
+   list.replaceChildren();
+   const [casesResult,reviewsResult]=await Promise.all([
+    client.from("research_response_disposition_cases")
+     .select("id,study_id,participant_ref,case_type,status,opened_at")
+     .eq("vdc_id",vdcId).order("opened_at",{ascending:false}),
+    client.from("research_response_disposition_reviews")
+     .select("id,case_id,recommendation,rationale,reviewed_at")
+     .eq("vdc_id",vdcId)
+   ]);
+   if(casesResult.error||reviewsResult.error){
+    say("Review register unavailable. Access remains read-only; refresh after permissions or connectivity are restored.","error");return;
+   }
+   const reviews=new Map((reviewsResult.data||[]).map(x=>[x.case_id,x]));
+   const cases=casesResult.data||[];
+   if(!cases.length){list.append(node("p",{class:"hint"},"There are no participant withdrawal cases awaiting review."));say("Auditor review register checked.","success");return;}
+   for(const item of cases){
+    const card=node("article",{class:"research-study-card"});
+    card.append(node("h5",{},"Withdrawal review · "+item.participant_ref));
+    card.append(node("p",{},"Study reference: "+item.study_id+" · Opened: "+(item.opened_at?new Date(item.opened_at).toLocaleString():"time unavailable")));
+    card.append(node("p",{class:"hint"},"Case status: "+item.status.replaceAll("_"," ")));
+    const existing=reviews.get(item.id);
+    if(existing){
+     card.append(node("p",{class:"notice success"},"Auditor recommendation recorded: "+existing.recommendation.replaceAll("_"," ")));
+     card.append(node("p",{},"Rationale: "+existing.rationale));
+     card.append(node("p",{class:"hint"},"Recorded: "+new Date(existing.reviewed_at).toLocaleString()+". The case remains open for a separate authorised data-controller decision."));
+    }else{
+     const form=node("form",{class:"research-study-form"});
+     const recommendationLabel=node("label",{},"Auditor recommendation");
+     const recommendation=node("select",{name:"recommendation",required:"required"});
+     recommendation.append(node("option",{value:""},"Choose a recommendation"));
+     for(const [value,label] of [
+      ["retain_restricted_pending_data_controller_decision","Retain under restricted access pending data-controller decision"],
+      ["consider_anonymisation_subject_to_legal_and_ethics_review","Consider anonymisation, subject to legal and ethics review"],
+      ["consider_deletion_subject_to_legal_and_ethics_review","Consider deletion, subject to legal and ethics review"],
+      ["insufficient_information_request_further_review","Insufficient information — request further review"]
+     ])recommendation.append(node("option",{value},label));
+     recommendationLabel.append(recommendation);
+     const rationaleLabel=node("label",{},"Reason for recommendation (20–2,000 characters)");
+     const rationale=node("textarea",{name:"rationale",required:"required",minlength:"20",maxlength:"2000",rows:"3"});
+     rationaleLabel.append(rationale);
+     const submit=node("button",{type:"submit",class:"primary"},"Record Auditor recommendation");
+     form.append(recommendationLabel,rationaleLabel,submit);
+     form.addEventListener("submit",async event=>{
+      event.preventDefault();submit.disabled=true;
+      const rec=recommendation.value,reason=rationale.value.trim();
+      if(!rec||reason.length<20||reason.length>2000){say("Choose a recommendation and provide a reason of 20–2,000 characters.","warning");submit.disabled=false;return;}
+      try{
+       const result=await client.rpc("research_record_response_disposition_review",{
+        p_vdc_id:vdcId,p_case_id:item.id,p_recommendation:rec,p_rationale:reason
+       });
+       if(result.error){say("Recommendation was not recorded. Confirm independent Auditor permission and case status.","error");submit.disabled=false;return;}
+       await load();
+       say("Success: Auditor recommendation recorded in the immutable review history. No existing response was altered.","success");
+      }catch{
+       say("The result could not be confirmed. Refresh the case register before retrying.","warning");submit.disabled=false;
+      }
+     },{signal:controller.signal});
+     card.append(form);
+    }
+    list.append(card);
+   }
+   say("Auditor review register loaded. Recommendations are advisory and cannot change respondent data.","success");
+  }
+  window.refreshResearchDispositionReviewWorkspace=load;
   await load();
  };
 })();
