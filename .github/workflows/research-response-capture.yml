@@ -8,6 +8,7 @@ on:
       - "supabase/migrations/202612090015_research_respondent_response_capture.sql"
       - "tests/research-response-capture-runtime.sql"
       - "tests/research-response-concurrency-setup.sql"
+      - "tests/research-response-negative-paths.sql"
       - ".github/workflows/research-response-capture.yml"
   pull_request:
     branches:
@@ -16,6 +17,7 @@ on:
       - "supabase/migrations/202612090015_research_respondent_response_capture.sql"
       - "tests/research-response-capture-runtime.sql"
       - "tests/research-response-concurrency-setup.sql"
+      - "tests/research-response-negative-paths.sql"
       - ".github/workflows/research-response-capture.yml"
   workflow_dispatch:
 
@@ -97,6 +99,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_response_test -v ON_ERROR_STOP=1 -f tests/research-response-concurrency-setup.sql
+      - name: Verify inactive-account, suspended-membership, expired-fieldwork and retired-instrument denial
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_response_test -v ON_ERROR_STOP=1 -f tests/research-response-negative-paths.sql
       - name: Verify concurrent duplicate submissions return one receipt
         env:
           PGPASSWORD: postgres
