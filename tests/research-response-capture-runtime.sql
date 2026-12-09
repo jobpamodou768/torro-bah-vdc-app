@@ -276,7 +276,9 @@ begin
 
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  select count(*) into v_count from public.research_response_disposition_cases where consent_id=v_consent;
- if v_count<>0 then raise exception 'Chairperson unexpectedly received respondent disposition-case access'; end if;
+ if v_count<>1 then raise exception 'Chairperson cannot read the pseudonymous case needed for independent disposition approval'; end if;
+ select count(*) into v_count from public.research_response_submissions where id=v_response;
+ if v_count<>0 then raise exception 'Chairperson unexpectedly received raw respondent response access'; end if;
 
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
  select count(*) into v_count from public.research_response_submissions where id=v_response;
