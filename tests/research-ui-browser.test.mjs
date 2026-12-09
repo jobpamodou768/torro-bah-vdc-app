@@ -37,6 +37,15 @@ window.supabase = {
         if(item){item.status=params?.p_authorize?"authorized":"rejected";item.decided_by=window.__mockUserId;item.rejection_reason=params?.p_authorize?null:params?.p_note;(window.__mockFieldworkEvents ||= []).push({authorization_id:item.id,actor_user_id:window.__mockUserId,event_type:item.status,event_data:{reason:item.rejection_reason},occurred_at:"2026-12-09T00:11:00Z"});}
         return {data:item?.id||null,error:null};
       }
+      if (name === "research_record_participant_consent") {
+        const item={id:"mock-consent-"+((window.__mockConsents||[]).length+1),study_id:params?.p_study_id,fieldwork_authorization_id:params?.p_authorization_id,participant_ref:params?.p_participant_ref,consent_version:params?.p_consent_version,consent_decision:params?.p_decision,consent_method:params?.p_method,consented_at:"2026-12-09T00:15:00Z",withdrawn_at:null};
+        (window.__mockConsents ||= []).push(item);return {data:item.id,error:null};
+      }
+      if (name === "research_withdraw_participant_consent") {
+        const item=(window.__mockConsents||[]).find(x=>x.id===params?.p_consent_id);
+        if(item){item.withdrawn_at="2026-12-09T00:16:00Z";item.withdrawal_scope=params?.p_scope;item.withdrawal_channel=params?.p_channel;}
+        return {data:item?.id||null,error:null};
+      }
       if (name === "research_manage_enumerator_assignment") {
         if(params?.p_action==="assign"){
           const item={id:"mock-assignment-"+((window.__mockEnumeratorAssignments||[]).length+1),study_id:params?.p_study_id,fieldwork_authorization_id:params?.p_authorization_id,enumerator_user_id:params?.p_enumerator_user_id,assignment_start:params?.p_start,assignment_end:params?.p_end,training_evidence_ref:params?.p_training_ref,safeguarding_check_ref:params?.p_safeguarding_ref,status:"active",created_at:"2026-12-09T00:13:00Z"};
@@ -74,7 +83,7 @@ window.supabase = {
         eq(){return this;},
         in(){return this;},
         order(){return this;},
-        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
+        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
         limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
@@ -290,9 +299,11 @@ test("Research module renders, checks access and hides management pages from enu
     await page.evaluate(async()=>{
       window.__mockPermissions=[{permission_code:"request_research_fieldwork"},{permission_code:"manage_research_enumerator_assignments"}];
       window.__mockUserId="synthetic-secretary";
+      window.__mockToday=new Date().toISOString().slice(0,10);
+      const nextDay=new Date();nextDay.setDate(nextDay.getDate()+1);window.__mockTomorrow=nextDay.toISOString().slice(0,10);
       window.__mockFieldworkAuthorizations.push({
         id:"synthetic-fw-authorized-2",study_id:"synthetic-approved-study",request_no:"FW-AUTH-002",
-        fieldwork_start:"2026-12-10",fieldwork_end:"2026-12-12",status:"authorized"
+        fieldwork_start:window.__mockToday,fieldwork_end:window.__mockTomorrow,status:"authorized",safeguards:{consent_protocol_ref:"CONSENT-UI-PROTOCOL-01"}
       });
       window.__mockMembers=[{user_id:"synthetic-enumerator",full_name:"Synthetic Enumerator"}];
       window.__mockEnumeratorAssignments=[];
@@ -312,14 +323,39 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(assignmentUiState.formHidden,false,JSON.stringify(assignmentUiState));
     await page.locator('#researchEnumeratorAssignmentForm [name="authorization_id"]').selectOption("synthetic-fw-authorized-2");
     await page.locator('#researchEnumeratorAssignmentForm [name="enumerator_user_id"]').selectOption("synthetic-enumerator");
-    await page.locator('#researchEnumeratorAssignmentForm [name="assignment_start"]').fill("2026-12-10");
-    await page.locator('#researchEnumeratorAssignmentForm [name="assignment_end"]').fill("2026-12-12");
+    await page.locator('#researchEnumeratorAssignmentForm [name="assignment_start"]').fill(await page.evaluate(()=>window.__mockToday));
+    await page.locator('#researchEnumeratorAssignmentForm [name="assignment_end"]').fill(await page.evaluate(()=>window.__mockTomorrow));
     await page.locator('#researchEnumeratorAssignmentForm [name="training_evidence_ref"]').fill("TRAINING-CI-001");
     await page.locator('#researchEnumeratorAssignmentForm [name="safeguarding_check_ref"]').fill("SAFEGUARD-CI-001");
     await page.locator("#researchEnumeratorAssignmentForm button[type=submit]").click();
     await page.waitForFunction(()=>document.getElementById("researchEnumeratorAssignmentList").innerText.includes("active"));
     assert.match(await page.locator("#researchEnumeratorAssignmentList").innerText(),/active/);
     assert.match(await page.locator("#researchEnumeratorAssignmentMessage").innerText(),/Success: enumerator assignment recorded/i);
+
+    // Assigned enumerator records voluntary consent before any respondent questionnaire work.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"collect_research"}];
+      window.__mockUserId="synthetic-enumerator";
+      window.__mockConsents=[];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-enumerator"},vdcId:"synthetic-vdc",roleCodes:["research_enumerator"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="fieldwork"]').click();
+    await page.locator("#researchParticipantConsentForm").waitFor();
+    await page.locator('#researchParticipantConsentForm [name="assignment_id"]').selectOption("mock-assignment-1");
+    await page.locator('#researchParticipantConsentForm [name="participant_ref"]').fill("PSEUDO-UI-001");
+    await page.locator('#researchParticipantConsentForm [name="consent_version"]').fill("v1.0");
+    await page.locator('#researchParticipantConsentForm [name="decision"]').selectOption("agreed");
+    await page.locator('#researchParticipantConsentForm [name="method"]').selectOption("written");
+    await page.locator("#researchParticipantConsentForm button[type=submit]").click();
+    await page.waitForFunction(()=>document.getElementById("researchParticipantConsentMessage").innerText.includes("Success: participant consent decision recorded"));
+    assert.match(await page.locator("#researchParticipantConsentList").innerText(),/PSEUDO-UI-001/);
+    await page.locator('#researchParticipantWithdrawalForm [name="consent_id"]').selectOption("mock-consent-1");
+    await page.locator("#researchParticipantWithdrawalForm button[type=submit]").click();
+    await page.waitForFunction(()=>document.getElementById("researchParticipantConsentMessage").innerText.includes("Success: participant withdrawal recorded"));
+    assert.match(await page.locator("#researchParticipantConsentList").innerText(),/future_collection_only/);
 
     await page.evaluate(async()=>{
       window.__mockPermissions=[];
