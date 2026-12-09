@@ -39,6 +39,20 @@ Privacy boundary:
 - Free-text answers remain a residual disclosure risk: field protocols must instruct enumerators not to enter names/contact details, and study-specific question review must minimise free text. A future data-loss-prevention/redaction gate is required before broad real-world use.
 - No automated deletion is performed on withdrawal. The Auditor can review the existing response under the existing audit permission; an approved retention/disposition workflow is still required.
 
+## 3. Enumerator response UI
+
+Files: `preview/research-module.js`, `preview/research-module.css`, `preview/index.html`, and `preview/sw-v96.js`.
+
+- The online response workspace is dynamically available only to an authenticated research enumerator / account with `collect_research`.
+- It loads only the enumerator's active assignments, current authorizations, active agreed consent records, and the exact approved instrument bound to that authorization.
+- The instrument-read RLS policy added by migration 015 exposes the questionnaire only to its active assigned enumerator (or existing instrument managers/approvers/auditors).
+- Questions are rendered from the approved immutable schema. The enumerator reviews all answers before submission; reviewed controls are locked until the enumerator explicitly chooses to edit.
+- Submission calls only `research_submit_response`; the UI never supplies actor identity or instrument metadata. A confirmed receipt is shown after the server returns a response ID.
+- The same idempotency key is retained for a retry of an unchanged payload; editing and reviewing changed answers generates a new key.
+- Successful consent recording and withdrawal refresh the response workspace. Withdrawn consent is removed from the enumerator's selection and response history under RLS.
+- Offline collection is hidden from enumerators and the page explicitly states that offline response capture/device sync are disabled. No response data is written to local storage or an offline queue.
+- Service-worker cache version is `v126`; Research script/style versions are `v14` / `v4`.
+
 ## 3. Automated verification
 
 Workflow: `.github/workflows/research-response-capture.yml`
@@ -56,16 +70,16 @@ Not yet covered by the current runtime test:
 - correction/revision workflow and governed retention/disposition;
 - browser/Playwright UI tests (no response UI has been enabled yet).
 
-## 4. Remaining release gates
+## 5. Remaining release gates
 
 1. Complete and pass the expanded PostgreSQL runtime run on the latest commit.
 2. Add concurrency and additional negative-path tests, including fieldwork revocation, assignment suspension/revocation, and study/instrument status changes.
 3. Design append-only corrections and withdrawal disposition/retention with a separately permissioned approval trail.
-4. Add the response UI only after backend security tests pass; use Playwright as the sole browser tester until the module is ready for user intervention.
+4. Complete the new Playwright run for the response UI and fix any browser failures. Use Playwright as the sole browser tester until the module is ready for user intervention.
 5. Keep response capture hidden/disabled in the deployed application until the user separately approves a production migration, deployment, and real-data fieldwork.
 6. No merge without explicit user approval.
 
-## 5. Explicit non-goals
+## 6. Explicit non-goals
 
 - No production migration or deployment.
 - No real respondent data or live fieldwork.
