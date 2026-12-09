@@ -1203,3 +1203,131 @@ window.initializeResearchModule=async function(context={}){
  await refresh();
 };
 })();
+
+
+// Delegated research administrative authority workspace.
+// Delegation is a narrow administrative capability, not fieldwork or publication approval.
+(function(){
+ "use strict";
+ const previous=window.initializeResearchModule;
+ if(typeof previous!=="function"||window.__researchDelegatedAuthorityUiLoaded)return;
+ window.__researchDelegatedAuthorityUiLoaded=true;
+ const el=(tag,attrs={},value)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k==="class")n.className=v;else n.setAttribute(k,v);}if(value!==undefined)n.textContent=value;return n;};
+ window.initializeResearchModule=async function(context={}){
+  await previous(context);
+  const client=context.supabaseClient,vdcId=context.vdcId,userId=context.user?.id;
+  if(!client||!vdcId||!userId)return;
+  let permissions=[];
+  try{const p=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});if(p.error)return;permissions=(p.data||[]).map(x=>x.permission_code);}
+  catch{return;}
+  const canManage=permissions.includes("manage_delegations");
+  const canAudit=permissions.includes("audit_research_history");
+  const host=document.querySelector('[data-research-panel="governance"]');
+  if(!host||(!canManage&&!canAudit))return;
+  host.querySelector("#researchDelegatedAuthorityWorkspace")?.remove();
+  const section=el("section",{id:"researchDelegatedAuthorityWorkspace",class:"research-instrument-workspace"});
+  section.append(el("h3",{},"Delegated administrative authority"));
+  section.append(el("p",{class:"notice warning"},"This authority permits only the named officer to record administrative Research Governance decisions within the approved scope and dates. It does not approve projects or questionnaires, authorise fieldwork, or approve publication."));
+  const message=el("p",{class:"notice",role:"status"},"Loading delegation register...");
+  section.append(message);
+  const form=el("form",{class:"research-study-form"});
+  const field=(label,name,type="text",required=true,max=2000)=>{
+   const wrap=el("label",{},label),input=el(type==="textarea"?"textarea":"input",{name,required:String(required),maxlength:String(max)});
+   if(type!=="textarea")input.type=type;
+   wrap.append(input);form.append(wrap);return input;
+  };
+  if(canManage){
+   form.append(el("h4",{},"Propose a delegation"));
+   field("Delegate's authenticated account UUID","delegate_user_id","text",true,36).pattern="^[0-9a-fA-F-]{36}$";
+   field("Authority / resolution reference","authority_reference","text",true,200);
+   field("Basis for delegation","authority_basis","textarea",true,2000);
+   field("Exact permitted scope","decision_scope","textarea",true,2000);
+   field("Starts on","starts_on","date",true,10);
+   field("Ends on","ends_on","date",true,10);
+   const submit=el("button",{type:"submit",class:"primary"},"Review and submit delegation");
+   form.append(submit);
+   const review=el("p",{class:"hint"},"Submission creates a pending proposal. A different authorised officer must approve it; neither proposer nor delegate can approve it.");
+   form.append(review);
+   form.addEventListener("submit",async e=>{
+    e.preventDefault();const v=new FormData(form);
+    const payload={p_vdc_id:vdcId,p_delegated_to:String(v.get("delegate_user_id")).trim(),p_authority_reference:String(v.get("authority_reference")).trim(),p_authority_basis:String(v.get("authority_basis")).trim(),p_decision_scope:String(v.get("decision_scope")).trim(),p_starts_on:String(v.get("starts_on")),p_ends_on:String(v.get("ends_on"))};
+    if(payload.p_delegated_to===userId){message.textContent="You cannot delegate this authority to yourself.";message.dataset.state="warning";return;}
+    if(payload.p_ends_on<payload.p_starts_on){message.textContent="The end date cannot be earlier than the start date.";message.dataset.state="warning";return;}
+    if(!window.confirm("Submit this exact, limited authority for independent approval?"))return;
+    submit.disabled=true;
+    try{const r=await client.rpc("research_governance_authority_propose",payload);if(r.error){message.textContent="Delegation was not submitted. Verify the delegate account UUID, authority basis, dates and permission.";message.dataset.state="error";return;}form.reset();await refresh();message.textContent="Success: delegation proposal submitted for independent approval. No authority is active yet.";message.dataset.state="success";}
+    catch{message.textContent="Submission could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}
+    finally{submit.disabled=false;}
+   });
+  }
+  section.append(form);
+  const list=el("div",{class:"research-study-list"});
+  section.append(el("h4",{},"Authority register"),list);
+  const record=el("form",{class:"research-study-form"});
+  const recordHeading=el("h4",{},"Record an administrative decision");
+  const authority=el("select",{name:"authority_id",required:"required"});
+  const title=el("input",{name:"title",required:"required",maxlength:"180"});
+  const code=el("input",{name:"decision_code",required:"required",maxlength:"40"});
+  const decision=el("textarea",{name:"decision_text",required:"required",maxlength:"10000"});
+  const rationale=el("textarea",{name:"rationale",maxlength:"2000"});
+  const evidence=el("textarea",{name:"evidence",maxlength:"4000"});
+  const from=el("input",{name:"effective_from",type:"date"});
+  const until=el("input",{name:"effective_until",type:"date"});
+  for(const [label,input] of [["Your active authority",authority],["Decision code",code],["Title",title],["Decision text",decision],["Rationale (optional)",rationale],["Evidence references, one per line",evidence],["Effective from (optional)",from],["Effective until (optional)",until]]){const l=el("label",{},label);l.append(input);record.append(l);}
+  const save=el("button",{type:"submit",class:"primary"},"Review and record decision");record.append(recordHeading,save);
+  record.addEventListener("submit",async e=>{
+   e.preventDefault();const v=new FormData(record),authId=String(v.get("authority_id")||"");
+   const payload={p_vdc_id:vdcId,p_authority_id:authId,p_decision_code:String(v.get("decision_code")).trim().toUpperCase(),p_title:String(v.get("title")).trim(),p_decision_text:String(v.get("decision_text")).trim(),p_rationale:String(v.get("rationale")).trim()||null,p_evidence:String(v.get("evidence")).split("\n").map(x=>x.trim()).filter(Boolean),p_effective_from:String(v.get("effective_from"))||null,p_effective_until:String(v.get("effective_until"))||null};
+   if(payload.p_effective_from&&payload.p_effective_until&&payload.p_effective_until<payload.p_effective_from){message.textContent="The effective-until date cannot be earlier than effective-from.";message.dataset.state="warning";return;}
+   if(!window.confirm("Record this administrative decision under the selected approved authority? The entry and audit event will be retained."))return;
+   save.disabled=true;
+   try{const r=await client.rpc("research_governance_record_admin_decision_v2",payload);if(r.error){message.textContent="Decision was not recorded. The authority may be expired, revoked, out of scope or not assigned to this account.";message.dataset.state="error";return;}record.reset();await refresh();message.textContent="Success: administrative decision recorded and audit event retained.";message.dataset.state="success";}
+   catch{message.textContent="The result could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}
+   finally{save.disabled=false;}
+  });
+  if(!canManage){record.hidden=true;}
+  section.append(record);
+  host.append(section);
+  async function refresh(){
+   list.replaceChildren();authority.replaceChildren(el("option",{value:""},"Choose your active authority"));
+   const q=await client.from("research_governance_authorities").select("id,vdc_id,granted_by,delegated_to,authority_reference,authority_basis,decision_scope,starts_on,ends_on,status,approved_by,approved_at,rejection_reason,revoked_by,revoked_at,revocation_reason,created_at").eq("vdc_id",vdcId).order("created_at",{ascending:false});
+   if(q.error){message.textContent="Authority register could not be loaded. Check delegation or audit access.";message.dataset.state="warning";return;}
+   const rows=q.data||[];
+   if(!rows.length)list.append(el("p",{class:"hint"},"No delegation proposals or active authorities exist."));
+   for(const item of rows){
+    const card=el("article",{class:"research-study-card"});
+    card.append(el("h4",{},item.authority_reference),el("p",{class:"research-study-meta"},item.status+" · "+item.starts_on+" to "+item.ends_on),el("p",{},"Delegate account: "+item.delegated_to),el("p",{},"Basis: "+item.authority_basis),el("p",{},"Permitted scope: "+item.decision_scope));
+    if(item.rejection_reason)card.append(el("p",{},"Rejection reason: "+item.rejection_reason));
+    if(item.revocation_reason)card.append(el("p",{},"Revocation reason: "+item.revocation_reason));
+    if(item.status==="pending_approval"&&canManage&&item.granted_by!==userId&&item.delegated_to!==userId){
+     const reason=el("textarea",{maxlength:"2000",rows:"2",placeholder:"Required written reason if rejecting"});
+     const approve=el("button",{type:"button",class:"primary"},"Approve delegation");
+     approve.onclick=()=>decide(item,true,null,approve);
+     const reject=el("button",{type:"button",class:"danger"},"Reject delegation");
+     reject.onclick=()=>{if(reason.value.trim().length<5){message.textContent="Enter a written rejection reason of at least 5 characters.";message.dataset.state="warning";return;}decide(item,false,reason.value.trim(),reject);};
+     card.append(reason,approve,reject);
+    }
+    if(item.status==="active"&&canManage){
+     if(item.delegated_to===userId){const opt=el("option",{value:item.id},item.authority_reference+" · active until "+item.ends_on);authority.append(opt);}
+     const revoke=el("button",{type:"button",class:"danger"},"Revoke authority");
+     revoke.onclick=async()=>{const why=window.prompt("Enter the written reason for revocation (at least 5 characters).");if(why===null)return;if(why.trim().length<5){message.textContent="A written revocation reason of at least 5 characters is required.";message.dataset.state="warning";return;}if(!window.confirm("Revoke this active authority now?"))return;revoke.disabled=true;const x=await client.rpc("research_governance_authority_revoke",{p_vdc_id:vdcId,p_authority_id:item.id,p_reason:why.trim()});if(x.error){message.textContent="Revocation was not recorded. Check authority and status.";message.dataset.state="error";revoke.disabled=false;return;}await refresh();message.textContent="Success: authority revoked; further use is blocked and the event retained.";message.dataset.state="success";};
+     card.append(revoke);
+    }
+    list.append(card);
+   }
+   if(canManage&&rows.some(x=>x.delegated_to===userId&&x.status==="active"))record.hidden=false;
+   else record.hidden=true;
+   if(!rows.length||!canManage)message.textContent=canAudit?"Read-only authority and audit visibility is active.":"Delegation register loaded.";
+   else message.textContent="Authority register loaded. Pending proposals require an independent approver; active scope and dates are enforced by the database.";
+   message.dataset.state="success";
+  }
+  async function decide(item,approve,reason,button){
+   if(!window.confirm(approve?"Approve this delegation independently?":"Reject this delegation and retain the written reason?"))return;
+   button.disabled=true;
+   const x=await client.rpc("research_governance_authority_decide",{p_vdc_id:vdcId,p_authority_id:item.id,p_approve:approve,p_reason:reason});
+   if(x.error){message.textContent="Decision not recorded. The proposer and delegate cannot approve this authority.";message.dataset.state="error";button.disabled=false;return;}
+   await refresh();message.textContent=approve?"Success: delegation independently approved and active within its dates.":"Success: delegation rejected and reason retained.";message.dataset.state="success";
+  }
+  await refresh();
+ };
+})();
