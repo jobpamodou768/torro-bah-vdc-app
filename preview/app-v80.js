@@ -535,6 +535,15 @@ async function openUserAccount(user) {
   }
   renderSignedInIdentity();
   populateRoles();
+  // Initialise Research before slower, unrelated dashboard modules.
+  try {
+    await window.initializeResearchModule?.({
+      user, vdcId: currentVdcId,
+      roleCodes: Array.from(currentRoleCodes), supabaseClient
+    });
+  } catch (error) {
+    console.error("Research module initialisation failed", error);
+  }
   if (opportunityStatus && currentVdcId) opportunityStatus.textContent = "Step 2 of 3: checking officer opportunity access...";
   try {
     await Promise.race([
@@ -561,8 +570,7 @@ async function openUserAccount(user) {
   await initializeFinancePanel();
   await initializeReportsPanel();
   await initializeDocumentsPanel();
-  try { Promise.resolve(window.initializeResearchModule?.({ user, vdcId: currentVdcId, roleCodes: Array.from(currentRoleCodes), supabaseClient })).catch(error => console.error("Research module initialisation failed", error)); }
-  catch (error) { console.error("Research module initialisation failed", error); }
+
 }
 
 async function initializeUserContext(user) {
