@@ -28,16 +28,16 @@ window.supabase = {
       if (name === "research_list_studies") return {data:window.__mockStudies || [],error:null};
       if (name === "research_governance_create") {
         const item={id:"mock-governance-"+((window.__mockGovernanceDecisions||[]).length+1),decision_code:params?.p_decision_code,title:params?.p_title,decision_text:params?.p_decision_text,rationale:params?.p_rationale,evidence:params?.p_evidence,status:"draft",proposed_by:window.__mockUserId,version_no:1};
-        (window.__mockGovernanceDecisions ||= []).push(item); return {data:item.id,error:null};
+        (window.__mockGovernanceDecisions ||= []).push(item); (window.__mockGovernanceEvents ||= []).push({id:"event-created-"+item.id,decision_id:item.id,actor_user_id:window.__mockUserId,event_type:"created",event_data:{},occurred_at:"2026-12-09T00:00:00Z"}); return {data:item.id,error:null};
       }
       if (name === "research_governance_submit") {
-        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===params?.p_decision_id); if(item)item.status="submitted"; return {data:item?.id||null,error:null};
+        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===params?.p_decision_id); if(item){item.status="submitted";(window.__mockGovernanceEvents ||= []).push({id:"event-submitted-"+item.id,decision_id:item.id,actor_user_id:window.__mockUserId,event_type:"submitted",event_data:{},occurred_at:"2026-12-09T00:01:00Z"});} return {data:item?.id||null,error:null};
       }
       if (name === "research_governance_endorse") {
-        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===params?.p_decision_id); if(item){item.status="endorsed";item.endorsement_note=params?.p_note;} return {data:item?.id||null,error:null};
+        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===params?.p_decision_id); if(item){item.status="endorsed";item.endorsement_note=params?.p_note;(window.__mockGovernanceEvents ||= []).push({id:"event-endorsed-"+item.id,decision_id:item.id,actor_user_id:window.__mockUserId,event_type:"endorsed",event_data:{note:params?.p_note},occurred_at:"2026-12-09T00:02:00Z"});} return {data:item?.id||null,error:null};
       }
       if (name === "research_governance_reject") {
-        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===params?.p_decision_id); if(item){item.status="rejected";item.rejection_reason=params?.p_reason;} return {data:item?.id||null,error:null};
+        const item=(window.__mockGovernanceDecisions||[]).find(x=>x.id===params?.p_decision_id); if(item){item.status="rejected";item.rejection_reason=params?.p_reason;(window.__mockGovernanceEvents ||= []).push({id:"event-rejected-"+item.id,decision_id:item.id,actor_user_id:window.__mockUserId,event_type:"rejected",event_data:{reason:params?.p_reason},occurred_at:"2026-12-09T00:03:00Z"});} return {data:item?.id||null,error:null};
       }
       return {data:null,error:null};
     },
@@ -132,6 +132,7 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('[data-research-page="governance"]').click();
     assert.equal(await page.locator("#researchGovernanceForm").isVisible(),true);
     await page.getByText("Audit history").first().waitFor();
+    await page.getByText(/created · Actor reference/).first().waitFor();
     await page.locator('#researchGovernanceForm [name="decision_code"]').fill("GOV-TEST-001");
     await page.locator('#researchGovernanceForm [name="title"]').fill("Synthetic governance test decision");
     await page.locator('#researchGovernanceForm [name="decision_text"]').fill("This synthetic proposal tests the separate governance approval workflow.");
