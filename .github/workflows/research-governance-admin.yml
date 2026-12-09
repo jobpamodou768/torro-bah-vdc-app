@@ -6,6 +6,9 @@ on:
       - main
     paths:
       - "supabase/migrations/202612090010_research_governance_admin_record_hardening.sql"
+      - "supabase/migrations/202612090011_research_admin_authority_enforcement.sql"
+      - "tests/research-governance-authority-enforcement.sql"
+      - "tests/research-governance-authority-runtime.sql"
       - "tests/research-governance-admin-runtime.sql"
       - "tests/fixtures/research-governance-roles.sql"
       - ".github/workflows/research-governance-admin.yml"
@@ -77,3 +80,15 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/research-governance-admin-runtime.sql
+      - name: Enforce verified VDC authority for administrative records
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090011_research_admin_authority_enforcement.sql
+      - name: Verify legacy bypass is disabled and authority RPC is restricted
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/research-governance-authority-enforcement.sql
+      - name: Test delegated authority lifecycle, separation of duties and revocation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/research-governance-authority-runtime.sql
