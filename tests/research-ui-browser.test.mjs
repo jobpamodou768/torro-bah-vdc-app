@@ -178,7 +178,7 @@ test("Research module renders, checks access and hides management pages from enu
     });
     await page.locator('[data-research-page="governance"]').click();
     page.off("dialog",acceptDialogs);
-    page.once("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept("Synthetic test rejection reason.");else await dialog.accept();});
+    page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept("Synthetic test rejection reason.");else await dialog.accept();});
     await page.getByRole("button",{name:"Reject with written reason"}).click();
     await page.getByText("Rejection and written reason recorded.",{exact:true}).waitFor();
     assert.match(await page.locator("#researchGovernanceList").innerText(),/Synthetic test rejection reason/i);
