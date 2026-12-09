@@ -302,7 +302,13 @@ test("Research module renders, checks access and hides management pages from enu
         supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
       });
     });
-    await page.locator("#researchEnumeratorAssignmentForm").waitFor();
+    const assignmentUiState=await page.evaluate(()=>({
+      mockPermissions:window.__mockPermissions,
+      formHidden:document.getElementById("researchEnumeratorAssignmentForm")?.hidden,
+      status:document.getElementById("researchEnumeratorAssignmentMessage")?.innerText,
+      panelFound:!!document.querySelector('[data-research-panel="fieldwork"]')
+    }));
+    assert.equal(assignmentUiState.formHidden,false,JSON.stringify(assignmentUiState));
     await page.locator('#researchEnumeratorAssignmentForm [name="authorization_id"]').selectOption("synthetic-fw-authorized-2");
     await page.locator('#researchEnumeratorAssignmentForm [name="enumerator_user_id"]').selectOption("synthetic-enumerator");
     await page.locator('#researchEnumeratorAssignmentForm [name="assignment_start"]').fill("2026-12-10");
