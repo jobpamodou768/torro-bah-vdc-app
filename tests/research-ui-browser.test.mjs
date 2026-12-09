@@ -135,7 +135,8 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('#researchGovernanceForm [name="rationale"]').fill("Automated test only; no real VDC decision.");
     await page.locator("#researchGovernanceForm button[type=submit]").click();
     await page.getByText("Governance proposal saved as a draft.",{exact:false}).waitFor();
-    page.on("dialog",dialog=>dialog.accept());
+    const acceptDialogs = dialog=>dialog.accept();
+    page.on("dialog",acceptDialogs);
     await page.getByRole("button",{name:"Submit for Chairperson review"}).click();
     await page.getByText("submitted",{exact:false}).first().waitFor();
 
@@ -176,6 +177,7 @@ test("Research module renders, checks access and hides management pages from enu
       });
     });
     await page.locator('[data-research-page="governance"]').click();
+    page.off("dialog",acceptDialogs);
     page.once("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept("Synthetic test rejection reason.");else await dialog.accept();});
     await page.getByRole("button",{name:"Reject with written reason"}).click();
     await page.getByText("Rejection and written reason recorded.",{exact:true}).waitFor();
