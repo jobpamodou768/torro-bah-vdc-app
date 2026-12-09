@@ -1,0 +1,47 @@
+name: Research respondent response Playwright checks
+
+on:
+  push:
+    branches:
+      - "feature/research-response-architecture-design-2026-12-09"
+    paths:
+      - "preview/index.html"
+      - "preview/research-module.js"
+      - "preview/research-module.css"
+      - "preview/sw-v96.js"
+      - "tests/research-ui-browser.test.mjs"
+      - "tests/research-ui-shell.test.mjs"
+      - ".github/workflows/research-response-ui.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "preview/index.html"
+      - "preview/research-module.js"
+      - "preview/research-module.css"
+      - "preview/sw-v96.js"
+      - "tests/research-ui-browser.test.mjs"
+      - "tests/research-ui-shell.test.mjs"
+      - ".github/workflows/research-response-ui.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright-response-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned Playwright dependency
+        run: npm install --no-save --no-package-lock playwright@1.65.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Research browser and shell contracts
+        run: node --test tests/research-ui-shell.test.mjs tests/research-ui-browser.test.mjs
+      - name: Syntax-check Research UI
+        run: node --check preview/research-module.js
