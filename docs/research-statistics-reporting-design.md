@@ -1,7 +1,7 @@
 # Research Statistics, Data Quality and Reporting — design baseline
 
 Updated: 10 December 2026  
-Status: design baseline only; no report tables, report RPCs, public endpoints or report publication are created by this document.
+Status: the first aggregate-only draft-report backend and mobile-first report workspace are implemented on the feature branch. Synthetic PostgreSQL reporting checks passed in workflow `48491698161`; Playwright preparation/review/endorsement, failure and account-context checks passed in workflow `48493315831`. Public endpoints, external publication and PDF export remain disabled.
 
 ## 1. Purpose and non-negotiable boundary
 
@@ -85,6 +85,8 @@ First-release metrics should be aggregate and explainable:
 The dashboard must not expose participant references, raw answers or free text. Any small group count is subject to the same suppression policy.
 
 ## 6. Proposed immutable records
+
+The initial implementation uses append-only records for report runs, Auditor reviews, Chairperson endorsements and report events. Source submission count is not directly selectable; report access is via scoped RPCs. The report run stores a SHA-256 digest of the exact submission/effective-answer snapshot used. The implementation currently produces question-level aggregate summaries; a full indicator-definition/version catalogue remains future work.
 
 The implementation should use append-only/versioned records such as:
 - `research_indicator_definitions` and `research_indicator_definition_versions`;
