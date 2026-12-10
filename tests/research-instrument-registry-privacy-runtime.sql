@@ -33,7 +33,7 @@ begin
  v_invalid_schema:=jsonb_set(v_schema,'{0,options}','["Piped","piped"]'::jsonb);
  if public.research_validate_question_schema(v_invalid_schema) then
   raise exception 'Duplicate case-insensitive option labels were accepted'; end if;
- v_invalid_schema:=jsonb_set(v_schema,'{0,validation_rules}','{"min":10,"max":1}'::jsonb);
+ v_invalid_schema:=jsonb_set(v_schema,'{1,validation_rules}','{"min":10,"max":1}'::jsonb);
  if public.research_validate_question_schema(v_invalid_schema) then
   raise exception 'Inverted numeric validation bounds were accepted'; end if;
  set local role authenticated;
