@@ -1890,7 +1890,7 @@ window.initializeResearchModule=async function(context={}){
           }
         } catch {
           if (!controller.signal.aborted) setMessage(message, editing ? "Draft changes were not saved because the connection failed. Refresh before retrying." : "Draft was not created because the connection failed. Check the register before retrying.", "error");
-        } finally { button.disabled = false; }
+        } finally { if (!controller.signal.aborted) button.disabled = false; }
       }, { signal: controller.signal });
     }
 
@@ -1919,7 +1919,7 @@ window.initializeResearchModule=async function(context={}){
           else { bindingForm.elements.namedItem("question_id").value = ""; await load(); if (!controller.signal.aborted) setMessage(message, "Success: exact approved questionnaire question bound to this draft.", "success"); }
         } catch {
           if (!controller.signal.aborted) setMessage(message, "Question binding failed because the connection was interrupted. Refresh the register before retrying.", "error");
-        } finally { if (button) button.disabled = false; }
+        } finally { if (button && !controller.signal.aborted) button.disabled = false; }
       }, { signal: controller.signal });
     }
     await load();
