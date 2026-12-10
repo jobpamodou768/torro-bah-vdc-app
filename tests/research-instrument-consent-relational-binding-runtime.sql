@@ -22,7 +22,7 @@ declare
  v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz;
  v_sensitive_instrument uuid; v_aggregate_instrument uuid;
  v_sensitive_schema jsonb:='[{"id":"health_access","label":"Would you like to disclose whether you have access to health services?","type":"text","required":false,"privacy_class":"sensitive","sensitivity_category":"health","sensitivity_justification":"This is sensitive health-related information and must be protected from direct disclosure.","allow_decline":true}]'::jsonb;
- v_aggregate_schema jsonb:='[{"id":"water_access","label":"Is an improved water source available to this household?","type":"boolean","required":true,"privacy_class":"aggregate_safe","sensitivity_justification":"Low-risk binary access indicator approved for disclosure only in safe aggregates.","allow_decline":true}]'::jsonb;
+ v_aggregate_schema jsonb:='[{"id":"water_access","label":"Is an improved water source available to this household?","type":"boolean","required":false,"privacy_class":"aggregate_safe","sensitivity_justification":"Low-risk binary access indicator approved for disclosure only in safe aggregates.","allow_decline":true}]'::jsonb;
  v_schema jsonb:='[
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
   {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true}
