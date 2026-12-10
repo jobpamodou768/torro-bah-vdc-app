@@ -12,13 +12,31 @@ declare
  v_sg uuid:='10000000-0000-4000-8000-000000000001';
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
- v_study uuid; v_instrument uuid; v_count integer;
+ v_study uuid; v_instrument uuid; v_count integer; v_invalid_schema jsonb;
  v_schema jsonb:='[
-  {"id":"water_source","label":"What is the household\u0027s main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
-  {"id":"daily_cost","label":"What is the typical daily water cost?","type":"decimal","required":false},
-  {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true}
+  {"id":"water_source","label":"What is the household\u0027s main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"],"is_sensitive":false,"storage_classification":"aggregate_safe","allow_prefer_not_to_answer":true,"validation_rules":{}},
+  {"id":"daily_cost","label":"What is the typical daily water cost?","type":"decimal","required":false,"is_sensitive":false,"storage_classification":"protected_encrypted","allow_prefer_not_to_answer":true,"validation_rules":{"min":0,"max":100000}},
+  {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true,"is_sensitive":false,"storage_classification":"aggregate_safe","allow_prefer_not_to_answer":true,"validation_rules":{}}
  ]'::jsonb;
 begin
+ -- Validate the schema privacy rules directly as the disposable database owner.
+ reset role;
+ if not public.research_validate_question_schema(v_schema) then
+  raise exception 'Valid question privacy schema was rejected'; end if;
+ v_invalid_schema:=jsonb_set(v_schema,'{0,storage_classification}','"sensitive_encrypted"'::jsonb);
+ if public.research_validate_question_schema(v_invalid_schema) then
+  raise exception 'Non-sensitive question accepted sensitive-only classification'; end if;
+ v_invalid_schema:=jsonb_set(v_schema,'{0,storage_classification}','"aggregate_safe"'::jsonb);
+ v_invalid_schema:=jsonb_set(v_invalid_schema,'{0,type}','"text"'::jsonb);
+ if public.research_validate_question_schema(v_invalid_schema) then
+  raise exception 'Free-text question accepted aggregate-safe classification'; end if;
+ v_invalid_schema:=jsonb_set(v_schema,'{0,options}','["Piped","piped"]'::jsonb);
+ if public.research_validate_question_schema(v_invalid_schema) then
+  raise exception 'Duplicate case-insensitive option labels were accepted'; end if;
+ v_invalid_schema:=jsonb_set(v_schema,'{1,validation_rules}','{"min":10,"max":1}'::jsonb);
+ if public.research_validate_question_schema(v_invalid_schema) then
+  raise exception 'Inverted numeric validation bounds were accepted'; end if;
+ set local role authenticated;
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_study:=public.research_create_study(v_vdc,'TB-INSTRUMENT-CI','Synthetic instrument approval study',
   'Synthetic study used to test the approved questionnaire registry and role separation.',null,null,null);
