@@ -18,8 +18,8 @@ declare
  v_vdc uuid:='20000000-0000-4000-8000-000000000002';
  v_sg uuid:='10000000-0000-4000-8000-000000000001';
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
- v_study uuid; v_instrument uuid; v_version uuid; v_revision uuid;
- v_instrument_digest text; v_definition_digest text; v_status text; v_count integer;
+ v_study uuid; v_instrument uuid; v_version uuid; v_revision uuid; v_revision_rejected uuid;
+ v_instrument_digest text; v_definition_digest text; v_status text; v_count integer; v_retired timestamptz;
  v_schema jsonb:='[
   {"id":"water_reliability","label":"Is water reliably available?","type":"boolean","required":true},
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]}
@@ -119,8 +119,22 @@ begin
  perform public.research_indicator_submit(v_vdc,v_revision);
 
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
- perform public.research_indicator_decide(v_vdc,v_revision,'reject','Revision requires improved methodology note.');
+ perform public.research_indicator_decide(v_vdc,v_revision,'approve','Revised indicator passed independent technical review.');
+
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_revision_rejected:=public.research_indicator_create_revision(v_vdc,v_revision);
+ perform public.research_indicator_bind_source(v_vdc,v_revision_rejected,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','numerator');
+ perform public.research_indicator_bind_source(v_vdc,v_revision_rejected,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','denominator');
+ perform public.research_indicator_submit(v_vdc,v_revision_rejected);
+
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ perform public.research_indicator_decide(v_vdc,v_revision_rejected,'reject','Further methodology evidence is required.');
  perform public.research_indicator_retire(v_vdc,v_version,'Superseded by revised indicator version.');
+ select retired_at into v_retired from public.research_indicator_definitions where id=(select indicator_id from public.research_indicator_versions where id=v_version);
+ if v_retired is not null then raise exception 'Retiring an older version retired an indicator that still has another approved version'; end if;
+ perform public.research_indicator_retire(v_vdc,v_revision,'Indicator family retired after independent review.');
+ select retired_at into v_retired from public.research_indicator_definitions where id=(select indicator_id from public.research_indicator_versions where id=v_version);
+ if v_retired is null then raise exception 'Indicator definition was not retired after its final approved version was retired'; end if;
 
  select count(*) into v_count from public.research_indicator_events
  where vdc_id=v_vdc and indicator_id in (
