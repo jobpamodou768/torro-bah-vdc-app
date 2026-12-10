@@ -1448,7 +1448,7 @@ window.initializeResearchModule=async function(context={}){
           .eq("vdc_id", vdcId).order("occurred_at", { ascending: false }).limit(100)
           : Promise.resolve({ data: [], error: null }),
         client.from("research_indicator_validation_runs")
-          .select("id,vdc_id,indicator_id,indicator_version_id,actor_user_id,candidate_digest,validator_version,status,blocking_count,warning_count,findings,created_at")
+          .select("id,vdc_id,indicator_id,indicator_version_id,actor_user_id,candidate_digest,validator_version,rule_set_version,rule_set_digest,status,blocking_count,warning_count,findings,created_at")
           .eq("vdc_id", vdcId).order("created_at", { ascending: false }).limit(100)
       ]);
       if (definitionsResult.error || versionsResult.error || sourcesResult.error) {
@@ -1566,7 +1566,7 @@ window.initializeResearchModule=async function(context={}){
               const summary=el("summary",run.status+" · "+new Date(run.created_at).toLocaleString()
                 +" · "+run.blocking_count+" blocking · "+run.warning_count+" warnings");
               details.append(summary);
-              details.append(el("small","Validator "+run.validator_version+" · digest "+run.candidate_digest.slice(0,12)));
+              details.append(el("small","Validator "+run.validator_version+" · rule set "+(run.rule_set_version||"not recorded")+" · rule digest "+(run.rule_set_digest||"unavailable").slice(0,12)+" · candidate digest "+run.candidate_digest.slice(0,12)));
               const findings=Array.isArray(run.findings)?run.findings:[];
               if (findings.length) {
                 const findingList=el("ul");
@@ -1623,7 +1623,7 @@ window.initializeResearchModule=async function(context={}){
                 validationBox.append(el("p","Validation unavailable. No submission or approval should proceed until the database check succeeds."));
                 setMessage(message,"Metadata validation could not be completed. Check the VDC permission and migration status.","error");
               } else {
-                if (result.data.validation_run_id) validationBox.append(el("small","Saved to immutable validation history: "+result.data.validation_run_id));
+                if (result.data.validation_run_id) validationBox.append(el("small","Saved to immutable validation history: "+result.data.validation_run_id));\n                if (result.data.rule_set_version && result.data.rule_set_digest) validationBox.append(el("small","Rule set "+result.data.rule_set_version+" · SHA-256 "+result.data.rule_set_digest));
                 const findings = Array.isArray(result.data.findings) ? result.data.findings : [];
                 if (result.data.valid === true) {
                   validationBox.append(el("strong","Passed: metadata checks completed."));
