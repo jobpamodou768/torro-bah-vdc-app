@@ -330,8 +330,47 @@
 
       <section class="research-page" data-research-panel="reports" hidden aria-labelledby="researchReportsHeading">
         <h3 id="researchReportsHeading">Statistics & reports</h3>
-        <p class="hint">The reporting workflow will calculate approved village statistics, apply small-group suppression and disclosure controls, and retain publication review history.</p>
-        <div class="research-locked-note">No research statistics or reports are available in this Preview. Public release and Master Development Record integration remain disabled.</div>
+        <p class="hint">Create aggregate-only report drafts from approved instruments. Small groups are suppressed; free-text answers and respondent references are never included.</p>
+        <div id="researchReportsLockedNote" class="research-locked-note">Report preparation, independent review and endorsement are available only to accounts with the corresponding VDC permissions. External publication is not enabled.</div>
+        <div id="researchAggregateReportsWorkspace" hidden>
+          <p id="researchReportsMessage" class="notice" role="status" aria-live="polite"></p>
+          <form id="researchAggregateReportForm" class="research-study-form" hidden>
+            <h4>Generate an aggregate report draft</h4>
+            <label for="researchReportStudy">Approved research study</label>
+            <select id="researchReportStudy" name="study_id" required></select>
+            <label for="researchReportInstrument">Approved questionnaire version</label>
+            <select id="researchReportInstrument" name="instrument_id" required></select>
+            <p class="hint">Each report uses a fixed source snapshot. A later approved answer correction creates a new report version; earlier reports remain unchanged.</p>
+            <button type="submit" class="primary">Generate report draft</button>
+          </form>
+          <div>
+            <h4>Report register</h4>
+            <div id="researchAggregateReportsList" class="research-study-list" aria-live="polite">
+              <p class="hint">Loading authorised aggregate reports...</p>
+            </div>
+          </div>
+          <section id="researchAggregateReportDetail" class="research-overview-card" hidden aria-labelledby="researchAggregateReportDetailHeading">
+            <h4 id="researchAggregateReportDetailHeading">Aggregate report detail</h4>
+            <div id="researchAggregateReportSummary"></div>
+            <form id="researchAggregateReportReviewForm" class="research-study-form" hidden>
+              <h4>Independent Auditor review</h4>
+              <label for="researchReportReviewOutcome">Review decision</label>
+              <select id="researchReportReviewOutcome" required><option value="approved">Approve aggregate calculations</option><option value="rejected">Reject and request revision</option></select>
+              <label for="researchReportReviewRationale">Auditor rationale (20–2,000 characters)</label>
+              <textarea id="researchReportReviewRationale" minlength="20" maxlength="2000" required rows="3"></textarea>
+              <button type="submit" class="secondary">Record Auditor review</button>
+            </form>
+            <form id="researchAggregateReportEndorsementForm" class="research-study-form" hidden>
+              <h4>Chairperson publication endorsement</h4>
+              <label for="researchReportEndorsementOutcome">Endorsement decision</label>
+              <select id="researchReportEndorsementOutcome" required><option value="endorsed">Endorse report for VDC publication review</option><option value="rejected">Reject report</option></select>
+              <label for="researchReportEndorsementRationale">Chairperson rationale (20–2,000 characters)</label>
+              <textarea id="researchReportEndorsementRationale" minlength="20" maxlength="2000" required rows="3"></textarea>
+              <button type="submit" class="primary">Record Chairperson endorsement</button>
+            </form>
+            <p class="hint">Endorsement is not external publication. No public report or data-sharing link is created by this workspace.</p>
+          </section>
+        </div>
       </section>
 
       <section class="research-page" data-research-panel="privacy" hidden aria-labelledby="researchPrivacyHeading">
