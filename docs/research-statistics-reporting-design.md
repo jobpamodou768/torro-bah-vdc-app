@@ -1,7 +1,7 @@
 # Research Statistics, Data Quality and Reporting — design baseline
 
 Updated: 10 December 2026  
-Status: the first aggregate-only draft-report backend and mobile-first report workspace are implemented on the feature branch. Synthetic PostgreSQL reporting checks passed in workflow `48491698161`; Playwright preparation/review/endorsement, failure and account-context checks passed in workflow `48493315831`. Public endpoints, external publication and PDF export remain disabled.
+Status: the first aggregate-only draft-report backend and mobile-first report workspace are implemented on the feature branch. Synthetic PostgreSQL reporting checks passed in workflow `48493420940`; Playwright preparation/review/endorsement, failure and account-context checks passed in workflow `48493315831`. Public endpoints, external publication and PDF export remain disabled.
 
 ## 1. Purpose and non-negotiable boundary
 
