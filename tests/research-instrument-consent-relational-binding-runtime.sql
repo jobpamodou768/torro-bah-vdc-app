@@ -11,7 +11,7 @@ declare
  v_enum uuid:='1a000000-0000-4000-8000-000000000010';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
  v_study uuid; v_instrument uuid; v_auth uuid; v_assignment uuid;
- v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz; v_question jsonb; v_denied boolean; v_function_def text;
+ v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz; v_question jsonb; v_denied boolean; v_function_def text; v_withdrawal_def text;
  v_schema jsonb:='[
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
   {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true},
@@ -191,6 +191,14 @@ begin
  if position('from public.research_enumerator_assignments a' in v_function_def)=0
   or position('for share' in v_function_def)=0 then
   raise exception 'Consent capture does not lock the enumerator assignment row'; end if;
+
+ v_withdrawal_def:=pg_get_functiondef('public.research_withdraw_participant_consent(uuid,uuid,text,text)'::regprocedure);
+ if position('from public.research_enumerator_assignments' in v_withdrawal_def)=0
+  or position('from public.research_fieldwork_authorizations' in v_withdrawal_def)=0
+  or position('for share' in v_withdrawal_def)=0
+  or position('from public.research_enumerator_assignments' in v_withdrawal_def)>
+     position('from public.research_fieldwork_authorizations' in v_withdrawal_def) then
+  raise exception 'Consent withdrawal row-lock order is not assignment then authorization'; end if;
 
  -- An assignment that has not started cannot record consent.
  reset role;
