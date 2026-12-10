@@ -10,7 +10,7 @@ declare
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_enum uuid:='1a000000-0000-4000-8000-000000000010';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
- v_study uuid; v_instrument uuid; v_auth uuid; v_assignment uuid;
+ v_study uuid; v_instrument uuid; v_review_instrument uuid; v_auth uuid; v_assignment uuid;
  v_consent uuid; v_reconsent uuid; v_manager_consent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz; v_question jsonb; v_denied boolean; v_function_def text; v_withdrawal_def text;
  v_schema jsonb:='[
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
