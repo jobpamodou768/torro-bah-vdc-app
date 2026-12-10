@@ -33,9 +33,9 @@ begin
   raise exception 'An explicit option identifier changed when its display label changed';
  end if;
  v_digest_a:=public.research_instrument_content_digest('OPT-CI','1.0','Option test',
-  'Synthetic option identity digest test.',v_question);
+  'Synthetic option identity digest test.',jsonb_build_array(v_question));
  v_digest_b:=public.research_instrument_content_digest('OPT-CI','1.0','Option test',
-  'Synthetic option identity digest test.',v_normalized->0);
+  'Synthetic option identity digest test.',jsonb_build_array(v_normalized->0));
  if v_digest_a=v_digest_b then
   raise exception 'Instrument digest did not change when a stable option display label changed';
  end if;
