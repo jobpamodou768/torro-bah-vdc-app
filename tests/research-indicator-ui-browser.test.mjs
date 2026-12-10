@@ -155,7 +155,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   assert.equal(create.params.p_vdc_id,"synthetic-vdc");
   assert.equal(create.params.p_indicator_code,"WATER_ACCESS");
   assert.deepEqual(create.params.p_disaggregation_schema,["sex"]);
-  assert.deepEqual(create.params.p_missing_value_rules,{missing:"exclude",refused:"exclude"});
+  assert.deepEqual(create.params.p_missing_value_rules,{missing:"exclude",refused:"exclude",not_applicable:"exclude"});
   assert.deepEqual(create.params.p_formula_spec,{operation:"ratio",scale:100});
 
   await page.locator('#researchIndicatorBindingForm [name="indicator_version_id"]').selectOption("synthetic-indicator-version");
