@@ -25,9 +25,21 @@ window.supabase = {
     (window.__indicatorVersions ||= []).push({id:"synthetic-indicator-version",vdc_id:params.p_vdc_id,indicator_id:"synthetic-indicator-definition",version_no:1,title:params.p_title,domain_code:params.p_domain_code,definition_text:params.p_definition_text,unit_code:params.p_unit_code,numerator_definition:params.p_numerator_definition,denominator_definition:params.p_denominator_definition,population_definition:params.p_population_definition,reference_period:params.p_reference_period,geography_level:params.p_geography_level,status:"draft",created_by:"synthetic-indicator-author"});
     return {data:"synthetic-indicator-version",error:null};
    }
+   if(name==="research_indicator_update_draft") {
+    const v=(window.__indicatorVersions||[]).find(x=>x.id===params.p_version_id);
+    if(v)Object.assign(v,{title:params.p_title,domain_code:params.p_domain_code,definition_text:params.p_definition_text,unit_code:params.p_unit_code,numerator_definition:params.p_numerator_definition,denominator_definition:params.p_denominator_definition,population_definition:params.p_population_definition,reference_period:params.p_reference_period,geography_level:params.p_geography_level,disaggregation_schema:params.p_disaggregation_schema,missing_value_rules:params.p_missing_value_rules,quality_rules:params.p_quality_rules,disclosure_rules:params.p_disclosure_rules,methodology_ref:params.p_methodology_ref,formula_spec:params.p_formula_spec});
+    (window.__indicatorEvents ||= []).unshift({id:"event-edit",indicator_id:"synthetic-indicator-definition",indicator_version_id:params.p_version_id,actor_user_id:"synthetic-indicator-author",event_type:"version_updated",event_data:{},occurred_at:"2026-12-10T01:00:00Z"});
+    return {data:params.p_version_id,error:null};
+   }
    if(name==="research_indicator_bind_source") {
     (window.__indicatorSources ||= []).push({id:"source-"+window.__indicatorSources.length,vdc_id:params.p_vdc_id,indicator_version_id:params.p_version_id,instrument_id:params.p_instrument_id,study_id:params.p_study_id,instrument_version:params.p_instrument_version,instrument_digest:params.p_instrument_digest,question_id:params.p_question_id,source_role:params.p_source_role});
     return {data:"synthetic-source-binding",error:null};
+   }
+   if(name==="research_indicator_unbind_source") {
+    const idx=(window.__indicatorSources||[]).findIndex(x=>x.id===params.p_source_binding_id);
+    if(idx>=0)window.__indicatorSources.splice(idx,1);
+    (window.__indicatorEvents ||= []).unshift({id:"event-unbind",indicator_id:"synthetic-indicator-definition",indicator_version_id:"synthetic-indicator-version",actor_user_id:"synthetic-indicator-author",event_type:"source_unbound",event_data:{},occurred_at:"2026-12-10T01:01:00Z"});
+    return {data:params.p_source_binding_id,error:null};
    }
    if(name==="research_indicator_submit") {
     const v=(window.__indicatorVersions||[]).find(x=>x.id===params.p_version_id);if(v)v.status="submitted";return {data:params.p_version_id,error:null};
@@ -45,6 +57,7 @@ window.supabase = {
       :table==="research_indicator_versions"?(window.__indicatorVersions||[])
       :table==="research_indicator_source_bindings"?(window.__indicatorSources||[])
       :table==="research_instruments"?(window.__indicatorInstruments||[])
+      :table==="research_indicator_events"?(window.__indicatorEvents||[])
       :[];
      return Promise.resolve({data:rows,error:null}).then(resolve,reject);
     }
@@ -83,12 +96,14 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.evaluate(async()=>{
    window.__indicatorPermissions=[
     {permission_code:"create_research_projects"},
-    {permission_code:"manage_research_indicators"}
+    {permission_code:"manage_research_indicators"},
+    {permission_code:"audit_research_history"}
    ];
    window.__indicatorRpcCalls=[];
    window.__indicatorDefinitions=[];
    window.__indicatorVersions=[];
    window.__indicatorSources=[];
+   window.__indicatorEvents=[];
    window.__indicatorInstruments=[{id:"synthetic-approved-instrument",study_id:"synthetic-approved-study",instrument_code:"WATER-01",instrument_version:"1.0",title:"Approved water questionnaire",content_digest:"a".repeat(64),question_schema:[{id:"water_reliability",label:"Is water reliably available?",type:"boolean",required:true}]}];
    await window.initializeResearchModule({
     user:{id:"synthetic-indicator-author"},vdcId:"synthetic-vdc",
@@ -120,6 +135,15 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   page.on("dialog",dialog=>dialog.accept());
   await page.locator("#researchIndicatorCreateForm button[type=submit]").click();
   await page.getByText(/Success: indicator draft created/).waitFor();
+  await page.getByRole("button",{name:"Edit draft details"}).click();
+  await page.locator('#researchIndicatorCreateForm [name="title"]').fill("Households with reliable water — revised");
+  await page.locator("#researchIndicatorCreateForm button[type=submit]").click();
+  await page.getByText(/Success: draft changes saved/).waitFor();
+  const updateCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_update_draft"));
+  assert.equal(updateCall.params.p_version_id,"synthetic-indicator-version");
+  assert.equal(updateCall.params.p_title,"Households with reliable water — revised");
+  assert.equal(await page.locator("#researchIndicatorAuditSection").isVisible(),true);
+  await page.getByText("version updated").waitFor();
   const calls=await page.evaluate(()=>window.__indicatorRpcCalls);
   const create=calls.find(x=>x.name==="research_indicator_create_draft");
   assert.ok(create,"draft creation must call the permission-gated database RPC");
@@ -135,6 +159,10 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.locator('#researchIndicatorBindingForm [name="source_role"]').selectOption("numerator");
   await page.locator("#researchIndicatorBindingForm button[type=submit]").click();
   await page.getByText(/Success: exact approved questionnaire question bound/).waitFor();
+  await page.getByRole("button",{name:"Remove binding"}).first().click();
+  await page.getByText(/Success: source binding removed/).waitFor();
+  const unbindCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_unbind_source"));
+  assert.equal(unbindCall.params.p_source_binding_id,"source-0");
   await page.locator('#researchIndicatorBindingForm [name="indicator_version_id"]').selectOption("synthetic-indicator-version");
   await page.locator('#researchIndicatorBindingForm [name="question_id"]').fill("water_reliability");
   await page.locator('#researchIndicatorBindingForm [name="source_role"]').selectOption("denominator");
