@@ -2249,6 +2249,7 @@ window.initializeResearchModule=async function(context={}){
    if(result.error)throw result.error;
    permissions=(result.data||[]).map(x=>x.permission_code);
   }catch{
+   if(!isCurrent())return;
    message.textContent="Report access could not be verified. No report data was loaded.";
    message.dataset.state="error";return;
   }
@@ -2283,7 +2284,7 @@ window.initializeResearchModule=async function(context={}){
      instrumentSelect.append(option(x.id,x.instrument_code+" · v"+x.instrument_version+" · "+x.title));
     });
     if(instrumentSelect.options.length===1)addText(generateForm,"p","No approved questionnaire is available for this study.","hint");
-   }catch{say("Approved questionnaires could not be loaded. Check the instrument register and retry.","error");}
+   }catch{if(!isCurrent())return;say("Approved questionnaires could not be loaded. Check the instrument register and retry.","error");}
   }
   async function loadStudies(){
    studySelect.replaceChildren(option("","Select an approved study"));
@@ -2296,7 +2297,7 @@ window.initializeResearchModule=async function(context={}){
     });
     if(studySelect.options.length===1)addText(generateForm,"p","No approved study is available for reporting.","hint");
     await loadInstruments();
-   }catch{say("Approved studies could not be loaded. No report was generated.","error");}
+   }catch{if(!isCurrent())return;say("Approved studies could not be loaded. No report was generated.","error");}
   }
   function renderReportList(){
    list.replaceChildren();
@@ -2363,7 +2364,7 @@ window.initializeResearchModule=async function(context={}){
     if(result.error)throw result.error;
     renderReportDetail(result.data||{});
     say("Aggregate report loaded. This view contains aggregate values only; no respondent-level records are available.","success");
-   }catch{say("Aggregate report could not be opened. No raw respondent data was requested.","error");}
+   }catch{if(!isCurrent())return;say("Aggregate report could not be opened. No raw respondent data was requested.","error");}
   }
   studySelect.addEventListener("change",loadInstruments,{signal});
   generateForm.addEventListener("submit",async event=>{
@@ -2375,8 +2376,8 @@ window.initializeResearchModule=async function(context={}){
     if(!isCurrent())return;
     if(result.error)throw result.error;
     say("Success: aggregate report draft generated from a fixed, consent-eligible source snapshot.","success");
-    await loadReportList();if(result.data)await openReport(result.data);say("Success: aggregate report draft generated from a fixed, consent-eligible source snapshot.","success");
-   }catch{say("Report draft was not generated. Check the approved study, instrument, fieldwork and report permission before retrying.","error");}
+    await loadReportList();if(!isCurrent())return;if(result.data)await openReport(result.data);if(!isCurrent())return;say("Success: aggregate report draft generated from a fixed, consent-eligible source snapshot.","success");
+   }catch{if(!isCurrent())return;say("Report draft was not generated. Check the approved study, instrument, fieldwork and report permission before retrying.","error");}
    finally{button.disabled=false;}
   },{signal});
   reviewForm.addEventListener("submit",async event=>{
@@ -2390,8 +2391,8 @@ window.initializeResearchModule=async function(context={}){
     if(!isCurrent())return;
     if(result.error)throw result.error;
     reviewForm.reset();say("Success: independent Auditor review recorded in the immutable report history.","success");
-    await loadReportList();await openReport(currentReportId);say("Success: independent Auditor review recorded in the immutable report history.","success");
-   }catch{say("Auditor review was not recorded. Confirm independence and report status before retrying.","error");}
+    await loadReportList();if(!isCurrent())return;await openReport(currentReportId);if(!isCurrent())return;say("Success: independent Auditor review recorded in the immutable report history.","success");
+   }catch{if(!isCurrent())return;say("Auditor review was not recorded. Confirm independence and report status before retrying.","error");}
    finally{button.disabled=false;}
   },{signal});
   endorsementForm.addEventListener("submit",async event=>{
@@ -2405,14 +2406,14 @@ window.initializeResearchModule=async function(context={}){
     if(!isCurrent())return;
     if(result.error)throw result.error;
     endorsementForm.reset();
-    await loadReportList();await openReport(currentReportId);
+    await loadReportList();if(!isCurrent())return;await openReport(currentReportId);if(!isCurrent())return;
     say("Success: Chairperson endorsement recorded. This is not an external publication.","success");
-   }catch{say("Chairperson endorsement was not recorded. An independent Auditor approval is required first.","error");}
+   }catch{if(!isCurrent())return;say("Chairperson endorsement was not recorded. An independent Auditor approval is required first.","error");}
    finally{button.disabled=false;}
   },{signal});
   try{
    await loadStudies();await loadReportList();
    say("Aggregate reporting workspace ready. No external publication or respondent-level export is enabled.","success");
-  }catch{say("Aggregate reporting workspace could not be loaded. No report action was submitted.","error");}
+  }catch{if(!isCurrent())return;say("Aggregate reporting workspace could not be loaded. No report action was submitted.","error");}
  };
 })();
