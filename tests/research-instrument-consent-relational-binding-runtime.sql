@@ -11,7 +11,7 @@ declare
  v_enum uuid:='1a000000-0000-4000-8000-000000000010';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
  v_study uuid; v_instrument uuid; v_auth uuid; v_assignment uuid;
- v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz; v_question jsonb; v_denied boolean;
+ v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz; v_question jsonb; v_denied boolean; v_function_def text;
  v_schema jsonb:='[
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
   {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true},
@@ -186,6 +186,32 @@ begin
    v_vdc,v_study,v_auth,'PSEUDO-CI-NULL-METHOD','CONSENT-CI-01','v1','agreed',null);
   raise exception 'NULL consent method was accepted';
  exception when sqlstate '22023' then null; end;
+ -- Consent capture must hold a shared lock on the exact assignment row.
+ v_function_def:=pg_get_functiondef('public.research_record_participant_consent(uuid,uuid,uuid,text,text,text,text,text)'::regprocedure);
+ if position('from public.research_enumerator_assignments a' in v_function_def)=0
+  or position('for share' in v_function_def)=0 then
+  raise exception 'Consent capture does not lock the enumerator assignment row'; end if;
+
+ -- An assignment that has not started cannot record consent.
+ reset role;
+ update public.research_enumerator_assignments set assignment_start=current_date+1 where id=v_assignment;
+ set local role authenticated;
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ v_denied:=false;
+ begin
+  perform public.research_record_participant_consent(
+   v_vdc,v_study,v_auth,'PSEUDO-CI-NOT-YET-ACTIVE','CONSENT-CI-01','v1','agreed','written');
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Not-yet-active assignment recorded consent'; end if;
+ select count(*) into v_count from public.research_participant_consents
+ where vdc_id=v_vdc and study_id=v_study and participant_ref='PSEUDO-CI-NOT-YET-ACTIVE';
+ if v_count<>0 then raise exception 'Denied consent attempt persisted a record'; end if;
+ reset role;
+ update public.research_enumerator_assignments set assignment_start=current_date where id=v_assignment;
+ set local role authenticated;
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+
  v_consent:=public.research_record_participant_consent(
   v_vdc,v_study,v_auth,'PSEUDO-CI-0001','CONSENT-CI-01','v1','agreed','written');
  select count(*) into v_count from public.research_participant_consents
