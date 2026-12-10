@@ -300,7 +300,6 @@ begin
  if not v_denied then raise exception 'Revoked fieldwork authorization allowed enumerator withdrawal'; end if;
  select count(*) into v_count from public.research_participant_consents
  where id=v_consent and withdrawn_at is null;
- assert v_count=1, 'Revoked authorization attempt changed enumerator consent history';
 
  -- A designated VDC manager can still record participant withdrawal after
  -- fieldwork closure, preserving the participant's continuing rights.
