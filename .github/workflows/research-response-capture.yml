@@ -10,7 +10,9 @@ on:
       - "supabase/migrations/202612090017_research_disposition_auditor_review.sql"
       - "supabase/migrations/202612090018_research_disposition_data_controller_decision.sql"
       - "supabase/migrations/202612090019_research_response_correction_workflow.sql"
+      - "supabase/migrations/202612100001_research_aggregate_reporting_foundation.sql"
       - "tests/research-response-capture-runtime.sql"
+      - "tests/research-aggregate-reporting-runtime.sql"
       - "tests/research-response-concurrency-setup.sql"
       - "tests/research-response-negative-paths.sql"
       - ".github/workflows/research-response-capture.yml"
@@ -119,6 +121,14 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_response_test -v ON_ERROR_STOP=1 -f tests/research-response-capture-runtime.sql
+      - name: Apply aggregate-only Research reporting foundation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_response_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100001_research_aggregate_reporting_foundation.sql
+      - name: Verify aggregate-only reporting, suppression, correction snapshots and approvals
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_response_test -v ON_ERROR_STOP=1 -f tests/research-aggregate-reporting-runtime.sql
       - name: Prepare committed synthetic concurrency fixture
         env:
           PGPASSWORD: postgres
