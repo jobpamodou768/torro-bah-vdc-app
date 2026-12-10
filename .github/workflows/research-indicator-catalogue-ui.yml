@@ -1,4 +1,5 @@
 name: Research indicator catalogue UI
+# Reliability branch runs the same synthetic browser acceptance suite.
 
 on:
   push:
