@@ -1626,7 +1626,7 @@ window.initializeResearchModule=async function(context={}){
                 unbind.disabled = true;
                 const result = await client.rpc("research_indicator_unbind_source", { p_vdc_id: vdcId, p_source_binding_id: s.id });
                 if (result.error) setMessage(message, "Source binding was not removed. Only draft bindings can be changed.", "error");
-                else { await load(); setMessage(message, "Success: source binding removed and audit event recorded.", "success"); }
+                else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: source binding removed and audit event recorded.", "success"); }
                 unbind.disabled = false;
               });
               item.append(" ", unbind);
@@ -1688,7 +1688,7 @@ window.initializeResearchModule=async function(context={}){
               createForm.querySelector('button[type="submit"]').textContent="Save draft changes";
               createForm.scrollIntoView({behavior:"smooth",block:"start"});
               setMessage(message,"Editing draft version "+version.version_no+". Changes remain a draft until separately submitted.","info");
-            });
+            }, { signal: controller.signal });
             block.append(edit);
           }
           if ((canManage && version.status === "draft") || (canReview && version.status === "submitted")) {
@@ -1701,6 +1701,7 @@ window.initializeResearchModule=async function(context={}){
               validationBox.replaceChildren(el("p","Running deterministic metadata and source-lineage checks..."));
               validationBox.hidden = false;
               const result = await client.rpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
+              if (controller.signal.aborted) return;
               validationBox.replaceChildren();
               if (result.error || !result.data) {
                 validationBox.append(el("p","Validation unavailable. No submission or approval should proceed until the database check succeeds."));
@@ -1723,7 +1724,7 @@ window.initializeResearchModule=async function(context={}){
                 }
               }
               validate.disabled = false;
-            });
+            }, { signal: controller.signal });
             block.append(validate,validationBox);
           }
 
@@ -1739,6 +1740,7 @@ window.initializeResearchModule=async function(context={}){
               submit.disabled = true;
               setMessage(message,"Running metadata and source-lineage quality checks...", "info");
               const validation = await client.rpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
+              if (controller.signal.aborted) return;
               if (validation.error || !validation.data) {
                 setMessage(message,"Quality validation could not be completed. Submission is blocked until the database validation service is available.","error");
                 submit.disabled = false;
@@ -1756,10 +1758,11 @@ window.initializeResearchModule=async function(context={}){
                 return;
               }
               const result = await client.rpc("research_indicator_submit", { p_vdc_id: vdcId, p_version_id: version.id });
+              if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Submission failed. The database rechecks all metadata and source-lineage rules before freezing the version.", "error");
-              else { await load(); setMessage(message, "Success: metadata validation passed; indicator version submitted and frozen for independent review.", "success"); }
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: metadata validation passed; indicator version submitted and frozen for independent review.", "success"); }
               submit.disabled = false;
-            });
+            }, { signal: controller.signal });
             block.append(submit);
           }
           if (canReview && version.status === "submitted" && version.created_by !== userId) {
@@ -1769,10 +1772,11 @@ window.initializeResearchModule=async function(context={}){
               if (!window.confirm("Approve this indicator definition after independent technical review?")) return;
               approve.disabled = true;
               const result = await client.rpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "approve", p_note: "Independent technical/statistical review recorded." });
+              if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Approval failed. This account may not be an independent reviewer for this VDC.", "error");
-              else { await load(); setMessage(message, "Success: indicator version approved. Publication and calculation remain disabled.", "success"); }
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: indicator version approved. Publication and calculation remain disabled.", "success"); }
               approve.disabled = false;
-            });
+            }, { signal: controller.signal });
             const reject = el("button", "Reject with written reason", "danger");
             reject.type = "button";
             reject.addEventListener("click", async () => {
@@ -1784,10 +1788,11 @@ window.initializeResearchModule=async function(context={}){
               if (!window.confirm("Record this rejection and retain its written reason?")) return;
               reject.disabled = true;
               const result = await client.rpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "reject", p_note: reason.trim() });
+              if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Rejection failed. Confirm independent reviewer authority.", "error");
-              else { await load(); setMessage(message, "Success: rejection and reason recorded in the indicator history.", "success"); }
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: rejection and reason recorded in the indicator history.", "success"); }
               reject.disabled = false;
-            });
+            }, { signal: controller.signal });
             block.append(approve, reject);
           }
           if (canManage && ["approved","rejected"].includes(version.status)) {
@@ -1797,10 +1802,11 @@ window.initializeResearchModule=async function(context={}){
               if (!window.confirm("Create a new draft version? Previous approved/rejected versions remain unchanged; source bindings must be added again.")) return;
               revise.disabled = true;
               const result = await client.rpc("research_indicator_create_revision", { p_vdc_id: vdcId, p_source_version_id: version.id });
+              if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Revision could not be created. Check indicator status and permission.", "error");
-              else { await load(); setMessage(message, "Success: new draft version created with supersession history. Rebind and verify its source questions.", "success"); }
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: new draft version created with supersession history. Rebind and verify its source questions.", "success"); }
               revise.disabled = false;
-            });
+            }, { signal: controller.signal });
           }
           if (canReview && version.status === "approved") {
             const retire = el("button", "Retire approved version", "danger");
@@ -1812,10 +1818,11 @@ window.initializeResearchModule=async function(context={}){
               if (!window.confirm("Retire this approved indicator version?")) return;
               retire.disabled = true;
               const result = await client.rpc("research_indicator_retire", { p_vdc_id: vdcId, p_version_id: version.id, p_note: reason.trim() });
+              if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Retirement failed. Confirm independent review authority.", "error");
-              else { await load(); setMessage(message, "Success: indicator version retired and history retained.", "success"); }
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: indicator version retired and history retained.", "success"); }
               retire.disabled = false;
-            });
+            }, { signal: controller.signal });
           }
           card.append(block);
         }
