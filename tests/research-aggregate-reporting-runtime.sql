@@ -159,7 +159,10 @@ begin
  v_report_before:=public.research_generate_aggregate_report(v_vdc,v_study,v_instrument);
  v_report:=public.research_get_aggregate_report(v_vdc,v_report_before);
  v_digest_before:=v_report->>'source_snapshot_digest';
- if v_digest_before !~ '^[0-9a-f]{64}
+ if v_digest_before !~ '^[0-9a-f]{64}$' then
+  raise exception 'Report source snapshot digest is missing or invalid';
+ end if;
+ if v_report->'report'->>'respondent_count' is distinct from '5' then
   raise exception 'Report did not exclude the withdrawn-consent submission or suppress correctly';
  end if;
  v_questions:=v_report->'report'->'questions';
@@ -168,7 +171,8 @@ begin
   raise exception 'Initial aggregate average does not match the five active-consent responses';
  end if;
  select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_source';
- if v_question->>'distribution_suppressed'<>'true' or v_question->'distribution' is distinct from 'null'::jsonb then
+ if v_question->>'distribution_suppressed'<>'true'
+  or v_question->'distribution' is distinct from 'null'::jsonb then
   raise exception 'Small category cell was not suppressed';
  end if;
  select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_note';
@@ -179,7 +183,7 @@ begin
   raise exception 'Report output exposed raw free text or participant references';
  end if;
 
- -- Secretary General cannot perform Auditor review or Chairperson endorsement.
+ -- The report preparer cannot perform the independent Auditor or Chairperson step.
  begin
   perform public.research_review_aggregate_report(v_vdc,v_report_before,'approved',
    'Synthetic attempt by the report preparer to perform the independent Auditor review.');
@@ -235,185 +239,7 @@ begin
  v_report_after:=public.research_generate_aggregate_report(v_vdc,v_study,v_instrument);
  v_report:=public.research_get_aggregate_report(v_vdc,v_report_after);
  v_digest_after:=v_report->>'source_snapshot_digest';
- if v_digest_after !~ '^[0-9a-f]{64}
- select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_households';
- if (v_question->>'average')::numeric<>5.60 then
-  raise exception 'New aggregate report did not use the latest approved answer revision';
- end if;
- v_report:=public.research_get_aggregate_report(v_vdc,v_report_before);
- v_questions:=v_report->'report'->'questions';
- select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_households';
- if (v_question->>'average')::numeric<>5.00 then
-  raise exception 'Prior immutable report snapshot changed after answer correction';
- end if;
-
- -- Report tables expose no direct client reads/writes; all access is via scoped RPCs.
- if has_table_privilege('authenticated','public.research_aggregate_report_runs','SELECT')
-  or has_table_privilege('authenticated','public.research_aggregate_report_runs','INSERT')
-  or has_table_privilege('authenticated','public.research_aggregate_report_reviews','SELECT')
-  or has_table_privilege('authenticated','public.research_aggregate_report_endorsements','UPDATE')
-  or has_table_privilege('authenticated','public.research_aggregate_report_events','DELETE') then
-  raise exception 'Direct client access to aggregate report history is present';
- end if;
- select count(*) into v_count from public.research_list_aggregate_reports(v_vdc);
- if v_count<>2 then raise exception 'Authorised report catalogue did not return both immutable report runs'; end if;
- begin
-  perform * from public.research_list_aggregate_reports(v_other_vdc);
-  raise exception 'Cross-VDC report listing was accepted';
- exception when insufficient_privilege then null;
- end;
- if to_regprocedure('public.research_publish_aggregate_report(uuid,uuid)') is not null then
-  raise exception 'Public report publication endpoint must remain absent in this release';
- end if;
-end
-$test$;
-
--- Report run, review, endorsement and event records are append-only.
-reset role;
-do $immutable$
-begin
- begin
-  update public.research_aggregate_report_runs set report_payload='{}'::jsonb;
-  raise exception 'Aggregate report snapshot was mutable';
- exception when sqlstate '55000' then null;
- end;
- begin
-  delete from public.research_aggregate_report_events;
-  raise exception 'Aggregate report audit history was deletable';
- exception when sqlstate '55000' then null;
- end;
-end
-$immutable$;
-
-rollback;
- then raise exception 'Report source snapshot digest is missing or invalid'; end if;
- if v_report->'report'->>'respondent_count' is distinct from '5' then
-  raise exception 'Report did not exclude the withdrawn-consent submission or suppress correctly';
- end if;
- v_questions:=v_report->'report'->'questions';
- select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_households';
- if (v_question->>'average')::numeric<>5.00 then
-  raise exception 'Initial aggregate average does not match the five active-consent responses';
- end if;
- select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_source';
- if v_question->>'distribution_suppressed'<>'true' or v_question->'distribution' is distinct from 'null'::jsonb then
-  raise exception 'Small category cell was not suppressed';
- end if;
- select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_note';
- if v_question ? 'answer_values' or v_question ? 'free_text' then
-  raise exception 'Free-text answer material was included in report output';
- end if;
- if v_report::text like '%Synthetic private free-text answer%' or v_report::text like '%REPORT-PARTICIPANT-%' then
-  raise exception 'Report output exposed raw free text or participant references';
- end if;
-
- -- Secretary General cannot perform Auditor review or Chairperson endorsement.
- begin
-  perform public.research_review_aggregate_report(v_vdc,v_report_before,'approved',
-   'Synthetic attempt by the report preparer to perform the independent Auditor review.');
-  raise exception 'Report preparer performed independent Auditor review';
- exception when insufficient_privilege then null;
- end;
- begin
-  perform public.research_endorse_aggregate_report(v_vdc,v_report_before,'endorsed',
-   'Synthetic attempt by the report preparer to endorse their own report for publication.');
-  raise exception 'Report preparer endorsed their own report';
- exception when insufficient_privilege then null;
- end;
-
- -- Auditor independently reviews; Chairperson alone can endorse after approval.
- perform set_config('request.jwt.claim.sub',v_auditor::text,true);
- perform public.research_review_aggregate_report(v_vdc,v_report_before,'approved',
-  'Synthetic Auditor review confirms aggregate calculation, consent exclusion and small-cell suppression.');
- begin
-  perform public.research_generate_aggregate_report(v_vdc,v_study,v_instrument);
-  raise exception 'Auditor unexpectedly generated an aggregate report';
- exception when insufficient_privilege then null;
- end;
- perform set_config('request.jwt.claim.sub',v_chair::text,true);
- perform public.research_endorse_aggregate_report(v_vdc,v_report_before,'endorsed',
-  'Synthetic Chairperson endorsement after independent Auditor review; this does not publish externally.');
- begin
-  perform public.research_review_aggregate_report(v_vdc,v_report_before,'approved',
-   'Synthetic Chairperson attempt to perform the independent Auditor review.');
-  raise exception 'Chairperson unexpectedly reviewed the report as Auditor';
- exception when insufficient_privilege then null;
- end;
-
- -- Correct one answer through the governed correction workflow. A new report
- -- uses the latest approved revision; the original report snapshot stays unchanged.
- perform set_config('request.jwt.claim.sub',v_enum::text,true);
- v_correction:=public.research_request_response_correction(
-  v_vdc,
-  (select id from public.research_response_submissions
-   where idempotency_key='REPORT-IDEMPOTENCY-KEY-001'),
-  v_answer,'8'::jsonb,
-  'Synthetic correction: source verification confirms the first numeric entry was transposed.'
- );
- perform set_config('request.jwt.claim.sub',v_auditor::text,true);
- perform public.research_review_response_correction(
-  v_vdc,v_correction,'recommend_approval',
-  'Synthetic Auditor confirms the proposed correction against the source verification note.'
- );
- perform set_config('request.jwt.claim.sub',v_sg::text,true);
- perform public.research_decide_response_correction(
-  v_vdc,v_correction,'approved',
-  'Synthetic Secretary General approval following the independent Auditor recommendation.'
- );
- v_report_after:=public.research_generate_aggregate_report(v_vdc,v_study,v_instrument);
- v_report:=public.research_get_aggregate_report(v_vdc,v_report_after);
- v_questions:=v_report->'report'->'questions';
- select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_households';
- if (v_question->>'average')::numeric<>5.60 then
-  raise exception 'New aggregate report did not use the latest approved answer revision';
- end if;
- v_report:=public.research_get_aggregate_report(v_vdc,v_report_before);
- v_questions:=v_report->'report'->'questions';
- select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_households';
- if (v_question->>'average')::numeric<>5.00 then
-  raise exception 'Prior immutable report snapshot changed after answer correction';
- end if;
-
- -- Report tables expose no direct client reads/writes; all access is via scoped RPCs.
- if has_table_privilege('authenticated','public.research_aggregate_report_runs','SELECT')
-  or has_table_privilege('authenticated','public.research_aggregate_report_runs','INSERT')
-  or has_table_privilege('authenticated','public.research_aggregate_report_reviews','SELECT')
-  or has_table_privilege('authenticated','public.research_aggregate_report_endorsements','UPDATE')
-  or has_table_privilege('authenticated','public.research_aggregate_report_events','DELETE') then
-  raise exception 'Direct client access to aggregate report history is present';
- end if;
- select count(*) into v_count from public.research_list_aggregate_reports(v_vdc);
- if v_count<>2 then raise exception 'Authorised report catalogue did not return both immutable report runs'; end if;
- begin
-  perform * from public.research_list_aggregate_reports(v_other_vdc);
-  raise exception 'Cross-VDC report listing was accepted';
- exception when insufficient_privilege then null;
- end;
- if to_regprocedure('public.research_publish_aggregate_report(uuid,uuid)') is not null then
-  raise exception 'Public report publication endpoint must remain absent in this release';
- end if;
-end
-$test$;
-
--- Report run, review, endorsement and event records are append-only.
-reset role;
-do $immutable$
-begin
- begin
-  update public.research_aggregate_report_runs set report_payload='{}'::jsonb;
-  raise exception 'Aggregate report snapshot was mutable';
- exception when sqlstate '55000' then null;
- end;
- begin
-  delete from public.research_aggregate_report_events;
-  raise exception 'Aggregate report audit history was deletable';
- exception when sqlstate '55000' then null;
- end;
-end
-$immutable$;
-
-rollback;
- or v_digest_after=v_digest_before then
+ if v_digest_after !~ '^[0-9a-f]{64}$' or v_digest_after=v_digest_before then
   raise exception 'Correction did not produce a distinct reproducible source snapshot digest';
  end if;
  v_questions:=v_report->'report'->'questions';
@@ -449,134 +275,6 @@ rollback;
 end
 $test$;
 
--- Report run, review, endorsement and event records are append-only.
-reset role;
-do $immutable$
-begin
- begin
-  update public.research_aggregate_report_runs set report_payload='{}'::jsonb;
-  raise exception 'Aggregate report snapshot was mutable';
- exception when sqlstate '55000' then null;
- end;
- begin
-  delete from public.research_aggregate_report_events;
-  raise exception 'Aggregate report audit history was deletable';
- exception when sqlstate '55000' then null;
- end;
-end
-$immutable$;
-
-rollback;
- then raise exception 'Report source snapshot digest is missing or invalid'; end if;
- if v_report->'report'->>'respondent_count' is distinct from '5' then
-  raise exception 'Report did not exclude the withdrawn-consent submission or suppress correctly';
- end if;
- v_questions:=v_report->'report'->'questions';
- select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_households';
- if (v_question->>'average')::numeric<>5.00 then
-  raise exception 'Initial aggregate average does not match the five active-consent responses';
- end if;
- select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_source';
- if v_question->>'distribution_suppressed'<>'true' or v_question->'distribution' is distinct from 'null'::jsonb then
-  raise exception 'Small category cell was not suppressed';
- end if;
- select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_note';
- if v_question ? 'answer_values' or v_question ? 'free_text' then
-  raise exception 'Free-text answer material was included in report output';
- end if;
- if v_report::text like '%Synthetic private free-text answer%' or v_report::text like '%REPORT-PARTICIPANT-%' then
-  raise exception 'Report output exposed raw free text or participant references';
- end if;
-
- -- Secretary General cannot perform Auditor review or Chairperson endorsement.
- begin
-  perform public.research_review_aggregate_report(v_vdc,v_report_before,'approved',
-   'Synthetic attempt by the report preparer to perform the independent Auditor review.');
-  raise exception 'Report preparer performed independent Auditor review';
- exception when insufficient_privilege then null;
- end;
- begin
-  perform public.research_endorse_aggregate_report(v_vdc,v_report_before,'endorsed',
-   'Synthetic attempt by the report preparer to endorse their own report for publication.');
-  raise exception 'Report preparer endorsed their own report';
- exception when insufficient_privilege then null;
- end;
-
- -- Auditor independently reviews; Chairperson alone can endorse after approval.
- perform set_config('request.jwt.claim.sub',v_auditor::text,true);
- perform public.research_review_aggregate_report(v_vdc,v_report_before,'approved',
-  'Synthetic Auditor review confirms aggregate calculation, consent exclusion and small-cell suppression.');
- begin
-  perform public.research_generate_aggregate_report(v_vdc,v_study,v_instrument);
-  raise exception 'Auditor unexpectedly generated an aggregate report';
- exception when insufficient_privilege then null;
- end;
- perform set_config('request.jwt.claim.sub',v_chair::text,true);
- perform public.research_endorse_aggregate_report(v_vdc,v_report_before,'endorsed',
-  'Synthetic Chairperson endorsement after independent Auditor review; this does not publish externally.');
- begin
-  perform public.research_review_aggregate_report(v_vdc,v_report_before,'approved',
-   'Synthetic Chairperson attempt to perform the independent Auditor review.');
-  raise exception 'Chairperson unexpectedly reviewed the report as Auditor';
- exception when insufficient_privilege then null;
- end;
-
- -- Correct one answer through the governed correction workflow. A new report
- -- uses the latest approved revision; the original report snapshot stays unchanged.
- perform set_config('request.jwt.claim.sub',v_enum::text,true);
- v_correction:=public.research_request_response_correction(
-  v_vdc,
-  (select id from public.research_response_submissions
-   where idempotency_key='REPORT-IDEMPOTENCY-KEY-001'),
-  v_answer,'8'::jsonb,
-  'Synthetic correction: source verification confirms the first numeric entry was transposed.'
- );
- perform set_config('request.jwt.claim.sub',v_auditor::text,true);
- perform public.research_review_response_correction(
-  v_vdc,v_correction,'recommend_approval',
-  'Synthetic Auditor confirms the proposed correction against the source verification note.'
- );
- perform set_config('request.jwt.claim.sub',v_sg::text,true);
- perform public.research_decide_response_correction(
-  v_vdc,v_correction,'approved',
-  'Synthetic Secretary General approval following the independent Auditor recommendation.'
- );
- v_report_after:=public.research_generate_aggregate_report(v_vdc,v_study,v_instrument);
- v_report:=public.research_get_aggregate_report(v_vdc,v_report_after);
- v_questions:=v_report->'report'->'questions';
- select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_households';
- if (v_question->>'average')::numeric<>5.60 then
-  raise exception 'New aggregate report did not use the latest approved answer revision';
- end if;
- v_report:=public.research_get_aggregate_report(v_vdc,v_report_before);
- v_questions:=v_report->'report'->'questions';
- select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_households';
- if (v_question->>'average')::numeric<>5.00 then
-  raise exception 'Prior immutable report snapshot changed after answer correction';
- end if;
-
- -- Report tables expose no direct client reads/writes; all access is via scoped RPCs.
- if has_table_privilege('authenticated','public.research_aggregate_report_runs','SELECT')
-  or has_table_privilege('authenticated','public.research_aggregate_report_runs','INSERT')
-  or has_table_privilege('authenticated','public.research_aggregate_report_reviews','SELECT')
-  or has_table_privilege('authenticated','public.research_aggregate_report_endorsements','UPDATE')
-  or has_table_privilege('authenticated','public.research_aggregate_report_events','DELETE') then
-  raise exception 'Direct client access to aggregate report history is present';
- end if;
- select count(*) into v_count from public.research_list_aggregate_reports(v_vdc);
- if v_count<>2 then raise exception 'Authorised report catalogue did not return both immutable report runs'; end if;
- begin
-  perform * from public.research_list_aggregate_reports(v_other_vdc);
-  raise exception 'Cross-VDC report listing was accepted';
- exception when insufficient_privilege then null;
- end;
- if to_regprocedure('public.research_publish_aggregate_report(uuid,uuid)') is not null then
-  raise exception 'Public report publication endpoint must remain absent in this release';
- end if;
-end
-$test$;
-
--- Report run, review, endorsement and event records are append-only.
 reset role;
 do $immutable$
 begin
