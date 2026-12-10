@@ -20,7 +20,7 @@ insert into public.research_instruments(
  '33000000-0000-4000-8000-000000000014',
  'BIND-CI-014','1.0','Synthetic approved instrument',
  'Synthetic instrument used only for relational binding tests.',
- '[{"id":"q_access","label":"Is water access reliable?","type":"boolean","required":true}]'::jsonb,
+ '[{"id":"q_access","label":"Is water access reliable?","type":"boolean","required":true,"is_sensitive":false,"storage_classification":"aggregate_safe","allow_prefer_not_to_answer":true,"validation_rules":{}}]'::jsonb,
  'approved',
  '10000000-0000-4000-8000-000000000001',
  '12000000-0000-4000-8000-000000000012',
@@ -28,7 +28,7 @@ insert into public.research_instruments(
  public.research_instrument_content_digest(
   'BIND-CI-014','1.0','Synthetic approved instrument',
   'Synthetic instrument used only for relational binding tests.',
-  '[{"id":"q_access","label":"Is water access reliable?","type":"boolean","required":true}]'::jsonb
+  '[{"id":"q_access","label":"Is water access reliable?","type":"boolean","required":true,"is_sensitive":false,"storage_classification":"aggregate_safe","allow_prefer_not_to_answer":true,"validation_rules":{}}]'::jsonb
  )
 ) on conflict(id) do nothing;
 
@@ -41,13 +41,13 @@ insert into public.research_instruments(
  '33000000-0000-4000-8000-000000000014',
  'BIND-DRAFT-15','1.0','Synthetic unapproved instrument',
  'This instrument remains a draft and cannot authorize fieldwork.',
- '[{"id":"q_draft","label":"Draft question only","type":"text","required":true}]'::jsonb,
+ '[{"id":"q_draft","label":"Draft question only","type":"text","required":true,"is_sensitive":false,"storage_classification":"protected_encrypted","allow_prefer_not_to_answer":true,"validation_rules":{}}]'::jsonb,
  'draft',
  '10000000-0000-4000-8000-000000000001',
  public.research_instrument_content_digest(
   'BIND-DRAFT-15','1.0','Synthetic unapproved instrument',
   'This instrument remains a draft and cannot authorize fieldwork.',
-  '[{"id":"q_draft","label":"Draft question only","type":"text","required":true}]'::jsonb
+  '[{"id":"q_draft","label":"Draft question only","type":"text","required":true,"is_sensitive":false,"storage_classification":"protected_encrypted","allow_prefer_not_to_answer":true,"validation_rules":{}}]'::jsonb
  )
 ) on conflict(id) do nothing;
 
@@ -55,7 +55,7 @@ insert into public.research_instruments(
 do $immutable$
 begin
  begin
-  update public.research_instruments set question_schema='[{"id":"q_changed","label":"Changed question","type":"text","required":true}]'::jsonb
+  update public.research_instruments set question_schema='[{"id":"q_changed","label":"Changed question","type":"text","required":true,"is_sensitive":false,"storage_classification":"protected_encrypted","allow_prefer_not_to_answer":true,"validation_rules":{}}]'::jsonb
   where id='34000000-0000-4000-8000-000000000014';
   raise exception 'Approved instrument schema mutation was allowed';
  exception when sqlstate '55000' then null;
