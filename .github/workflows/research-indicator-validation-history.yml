@@ -22,7 +22,7 @@ on:
   pull_request:
     branches:
       - main
-      - "feature/research-indicator-catalogue-ui-2026-12-10"
+      - "feature/research-indicator-metadata-validation-2026-12-10"
     paths:
       - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
       - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
