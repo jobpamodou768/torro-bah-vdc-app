@@ -27,6 +27,25 @@ window.supabase = {
       if (window.__mockRpcErrors?.[name]) return {data:null,error:{message:window.__mockRpcErrors[name]}};
       if (name === "get_my_vdc_permissions") return {data:window.__mockPermissions || [],error:null};
       if (name === "research_list_studies") return {data:window.__mockStudies || [],error:null};
+      if (name === "research_list_aggregate_reports") return {data:window.__mockReportRows || [],error:null};
+      if (name === "research_generate_aggregate_report") {
+        window.__mockReportDetails={report_id:"mock-report-1",study_id:params?.p_study_id,generated_by:window.__mockUserId,source_snapshot_digest:"a".repeat(64),report:{study_code:"TB-REPORT-01",study_title:"Synthetic report study",instrument_code:"TB-REPORT-01",instrument_version:"1.0",respondent_count:5,respondent_count_suppressed:false,calculation_version:"aggregate-question-summary-v1",suppression_threshold:5,questions:[{question_id:"households",label:"Households interviewed",type:"integer",suppressed:false,answered_count:5,missing_count:0,average:5.6,distribution_suppressed:false,distribution:null},{question_id:"water_source",label:"Main water source",type:"single_choice",suppressed:false,answered_count:5,missing_count:0,distribution_suppressed:true,distribution:null}]} ,review:null,endorsement:null};
+        window.__mockReportRows=[{report_id:"mock-report-1",study_id:params?.p_study_id,study_code:"TB-REPORT-01",study_title:"Synthetic report study",instrument_code:"TB-REPORT-01",instrument_version:"1.0",generated_at:"2026-12-10T06:00:00Z",review_outcome:null,endorsement_outcome:null}];
+        return {data:"mock-report-1",error:null};
+      }
+      if (name === "research_get_aggregate_report") return {data:window.__mockReportDetails,error:null};
+      if (name === "research_review_aggregate_report") {
+        window.__mockLastAggregateReviewArgs=params;
+        window.__mockReportDetails.review={outcome:params?.p_outcome,reviewer_user_id:window.__mockUserId,rationale:params?.p_rationale};
+        if(window.__mockReportRows?.[0])window.__mockReportRows[0].review_outcome=params?.p_outcome;
+        return {data:"mock-report-review-1",error:null};
+      }
+      if (name === "research_endorse_aggregate_report") {
+        window.__mockLastAggregateEndorsementArgs=params;
+        window.__mockReportDetails.endorsement={outcome:params?.p_outcome,chairperson_user_id:window.__mockUserId,rationale:params?.p_rationale};
+        if(window.__mockReportRows?.[0])window.__mockReportRows[0].endorsement_outcome=params?.p_outcome;
+        return {data:"mock-report-endorsement-1",error:null};
+      }
       if (name === "research_create_instrument") {
         const item={id:"mock-instrument-1",study_id:params?.p_study_id,instrument_code:params?.p_code,instrument_version:params?.p_version,title:params?.p_title,purpose:params?.p_purpose,question_schema:params?.p_question_schema,status:"draft",created_by:window.__mockUserId};
         (window.__mockInstruments ||= []).push(item);return {data:item.id,error:null};
@@ -657,6 +676,51 @@ test("Research module renders, checks access and hides management pages from enu
     await page.getByText(/Draft not saved\. Check required fields, approved project and version uniqueness\./).waitFor();
     assert.equal(await page.locator("#researchInstrumentForm button[type=submit]").isDisabled(),false);
     assert.equal(await page.locator("#researchInstrumentMessage").getAttribute("data-state"),"error");
+
+    // Aggregate-only report preparation, independent Auditor review and Chairperson endorsement.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[
+        {permission_code:"create_research_projects"},
+        {permission_code:"manage_research_instruments"},
+        {permission_code:"prepare_research_reports"}
+      ];
+      window.__mockUserId="synthetic-sg";
+      window.__mockStudies=[{id:"synthetic-approved-study",study_code:"TB-REPORT-01",title:"Synthetic report study",status:"approved"}];
+      window.__mockInstruments=[{id:"synthetic-approved-instrument",study_id:"synthetic-approved-study",instrument_code:"TB-REPORT-01",instrument_version:"1.0",title:"Approved synthetic questionnaire",status:"approved"}];
+      window.__mockReportRows=[];
+      await window.initializeResearchModule({user:{id:"synthetic-sg"},vdcId:"synthetic-vdc",roleCodes:["secretary_general"],supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")});
+    });
+    await page.locator('[data-research-page="reports"]').click();
+    await page.locator("#researchReportStudy").selectOption("synthetic-approved-study");
+    await page.locator("#researchReportInstrument").selectOption("synthetic-approved-instrument");
+    await page.locator("#researchAggregateReportForm button[type=submit]").click();
+    await page.getByText(/aggregate report draft generated from a fixed, consent-eligible source snapshot/).waitFor();
+    assert.equal(await page.locator("#researchAggregateReportReviewForm").isHidden(),true,"preparer must not review own report");
+
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"review_research_reports"}];
+      window.__mockUserId="synthetic-auditor";
+      await window.initializeResearchModule({user:{id:"synthetic-auditor"},vdcId:"synthetic-vdc",roleCodes:["auditor"],supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")});
+    });
+    await page.locator('[data-research-page="reports"]').click();
+    await page.getByRole("button",{name:"Open aggregate report"}).click();
+    await page.locator("#researchAggregateReportReviewForm").waitFor({state:"visible"});
+    await page.locator("#researchReportReviewRationale").fill("Synthetic independent Auditor review confirms the aggregate calculation and disclosure safeguards.");
+    await page.locator("#researchAggregateReportReviewForm button[type=submit]").click();
+    await page.getByText(/independent Auditor review recorded/).waitFor();
+
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"endorse_research_reports"}];
+      window.__mockUserId="synthetic-chair";
+      await window.initializeResearchModule({user:{id:"synthetic-chair"},vdcId:"synthetic-vdc",roleCodes:["chairperson"],supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")});
+    });
+    await page.locator('[data-research-page="reports"]').click();
+    await page.getByRole("button",{name:"Open aggregate report"}).click();
+    await page.locator("#researchAggregateReportEndorsementForm").waitFor({state:"visible"});
+    await page.locator("#researchReportEndorsementRationale").fill("Synthetic Chairperson endorsement follows the independent Auditor review and does not publish externally.");
+    await page.locator("#researchAggregateReportEndorsementForm button[type=submit]").click();
+    await page.getByText(/Chairperson endorsement recorded\. This is not an external publication/).waitFor();
+    assert.equal(await page.locator("#researchAggregateReportEndorsementForm").isHidden(),true);
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
