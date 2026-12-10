@@ -80,6 +80,9 @@ begin
   or (v_validation->>'candidate_digest') ~ '[^0-9a-f]' then
   raise exception 'Metadata validator did not return a valid candidate digest';
  end if;
+ -- Inspect the protected immutable catalogue as the database owner in this disposable CI test.
+ -- Application roles remain unable to read or mutate the rule-set table directly.
+ reset role;
  -- Assert that the immutable rule-set catalogue contains the exact stable code,
  -- dimension and severity contract exercised by the database validator tests.
  if exists (
@@ -122,6 +125,7 @@ begin
  ) then
   raise exception 'Stored metadata rule-set digest does not match its canonical rule definitions';
  end if;
+ set local role authenticated;
  v_validation_run:=(v_validation->>'validation_run_id')::uuid;
  if v_validation->>'rule_set_version'<>'metadata-rules-v1'
   or length(coalesce(v_validation->>'rule_set_digest',''))<>64
