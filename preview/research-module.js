@@ -773,7 +773,7 @@
     async function loadRequests(){
       message.textContent="Loading fieldwork authorization requests...";
       const result=await client.from("research_fieldwork_authorizations")
-        .select("id,study_id,request_no,fieldwork_start,fieldwork_end,safeguards,status,requested_by,requested_at,decided_by,decided_at,decision_note,rejection_reason,revocation_reason")
+        .select("id,study_id,request_no,fieldwork_start,fieldwork_end,offline_upload_deadline_at,safeguards,status,requested_by,requested_at,decided_by,decided_at,decision_note,rejection_reason,revocation_reason")
         .eq("vdc_id",vdcId).order("requested_at",{ascending:false});
       if(result.error){message.textContent="Authorization records could not be loaded. Check the account's VDC access.";message.dataset.state="warning";return;}
       let studies=[];
@@ -803,6 +803,7 @@
         const study=studies.find(x=>x.id===item.study_id);
         card.append(element("h5",(study?.study_code||"Research project")+" · "+item.request_no));
         card.append(element("p","Status: "+item.status+" · "+item.fieldwork_start+" to "+item.fieldwork_end));
+        card.append(element("p",item.offline_upload_deadline_at?"Explicit offline upload deadline (UTC): "+new Date(item.offline_upload_deadline_at).toISOString():"Offline upload grace: none (uploads after the authorised window are not permitted)."));
         const refs=item.safeguards||{};
         for(const [label,key] of [["Ethics clearance","ethics_clearance_ref"],["Consent protocol","consent_protocol_ref"],["Approved instrument","approved_instrument_ref"],["Enumerator plan","enumerator_plan_ref"],["Safety plan","safety_plan_ref"]]){
           card.append(element("small",label+": "+String(refs[key]||"Missing")));
@@ -837,9 +838,21 @@
         if(item.status==="pending_review"&&canAuthorize&&item.requested_by!==userId){
           const approve=element("button","Authorize fieldwork");approve.type="button";approve.className="primary";
           approve.addEventListener("click",async()=>{
-            if(!window.confirm("Authorize this fieldwork request after independently checking all supporting evidence? This does not enable respondent data entry."))return;
+            const deadlineText=window.prompt("Optional offline-upload deadline in UTC (ISO 8601 ending in Z), e.g. 2026-12-20T18:00:00Z. Leave blank for NO post-expiry upload grace. This never extends permission to collect data.");
+            if(deadlineText===null)return;
+            const deadlineValue=deadlineText.trim();
+            let uploadDeadline=null;
+            if(deadlineValue){
+              const parsed=Date.parse(deadlineValue);
+              if(!deadlineValue.endsWith("Z")||!Number.isFinite(parsed)||parsed<=Date.now()){
+                message.textContent="Enter a future UTC ISO 8601 timestamp ending in Z, or leave blank for no upload grace.";
+                message.dataset.state="warning";return;
+              }
+              uploadDeadline=new Date(parsed).toISOString();
+            }
+            if(!window.confirm("Authorize this fieldwork request after independently checking all supporting evidence? "+(uploadDeadline?"The explicitly approved offline-upload deadline will be "+uploadDeadline+". ":"No post-expiry upload grace will be allowed. ")+"This does not enable respondent data entry."))return;
             approve.disabled=true;
-            const decision=await client.rpc("research_decide_fieldwork",{p_vdc_id:vdcId,p_authorization_id:item.id,p_authorize:true,p_note:null});
+            const decision=await client.rpc("research_decide_fieldwork",{p_vdc_id:vdcId,p_authorization_id:item.id,p_authorize:true,p_note:null,p_offline_upload_deadline_at:uploadDeadline});
             approve.disabled=false;
             if(decision.error){message.textContent="Authorization was not recorded. Check your authority and the request status.";message.dataset.state="error";return;}
             message.textContent="Success: fieldwork authorization decision recorded.";message.dataset.state="success";await loadRequests();
