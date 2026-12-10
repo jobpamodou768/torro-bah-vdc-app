@@ -1,0 +1,29 @@
+name: Research preview inventory read-only guard
+
+on:
+  push:
+    paths:
+      - "scripts/research-preview-schema-inventory.sql"
+      - "tests/research-preview-schema-inventory.test.mjs"
+      - ".github/workflows/research-preview-inventory-readonly.yml"
+  pull_request:
+    paths:
+      - "scripts/research-preview-schema-inventory.sql"
+      - "tests/research-preview-schema-inventory.test.mjs"
+      - ".github/workflows/research-preview-inventory-readonly.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  read-only-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Guard the inventory script against mutations
+        run: node --test tests/research-preview-schema-inventory.test.mjs
