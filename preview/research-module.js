@@ -2214,10 +2214,13 @@ window.initializeResearchModule=async function(context={}){
 (function(){
  const previous=window.initializeResearchModule;
  window.initializeResearchModule=async function(context={}){
-  await previous(context);
-  const client=context.supabaseClient,user=context.user,vdcId=context.vdcId;
   const panel=document.querySelector('[data-research-panel="reports"]');
-  if(!client||!user?.id||!vdcId||!panel)return;
+  const contextKey=String(context.user?.id||"")+"|"+String(context.vdcId||"");
+  if(panel)panel.dataset.aggregateReportContext=contextKey;
+  await previous(context);
+  if(!panel||panel.dataset.aggregateReportContext!==contextKey)return;
+  const client=context.supabaseClient,user=context.user,vdcId=context.vdcId;
+  if(!client||!user?.id||!vdcId)return;
   const workspace=panel.querySelector("#researchAggregateReportsWorkspace");
   const locked=panel.querySelector("#researchReportsLockedNote");
   const message=panel.querySelector("#researchReportsMessage");
@@ -2234,6 +2237,7 @@ window.initializeResearchModule=async function(context={}){
   const controller=new AbortController();
   panel.__aggregateReportController=controller;
   const signal=controller.signal;
+  const isCurrent=()=>!signal.aborted&&panel.dataset.aggregateReportContext===contextKey;
   workspace.hidden=true;locked.hidden=false;detail.hidden=true;
   list.replaceChildren();summary.replaceChildren();message.textContent="Checking aggregate-report permissions...";
   message.dataset.state="info";
@@ -2241,6 +2245,7 @@ window.initializeResearchModule=async function(context={}){
   let permissions=[];
   try{
    const result=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});
+   if(!isCurrent())return;
    if(result.error)throw result.error;
    permissions=(result.data||[]).map(x=>x.permission_code);
   }catch{
@@ -2272,6 +2277,7 @@ window.initializeResearchModule=async function(context={}){
      .select("id,study_id,instrument_code,instrument_version,title,status")
      .eq("vdc_id",vdcId).eq("study_id",studySelect.value).eq("status","approved")
      .order("instrument_code",{ascending:true});
+    if(!isCurrent())return;
     if(result.error)throw result.error;
     (result.data||[]).filter(x=>x.status==="approved").forEach(x=>{
      instrumentSelect.append(option(x.id,x.instrument_code+" · v"+x.instrument_version+" · "+x.title));
@@ -2283,6 +2289,7 @@ window.initializeResearchModule=async function(context={}){
    studySelect.replaceChildren(option("","Select an approved study"));
    try{
     const result=await client.rpc("research_list_studies",{p_vdc_id:vdcId});
+    if(!isCurrent())return;
     if(result.error)throw result.error;
     (result.data||[]).filter(x=>x.status==="approved").forEach(x=>{
      studySelect.append(option(x.id,x.study_code+" · "+x.title));
@@ -2309,6 +2316,7 @@ window.initializeResearchModule=async function(context={}){
    list.replaceChildren();addText(list,"p","Loading aggregate report drafts...","hint");
    try{
     const result=await client.rpc("research_list_aggregate_reports",{p_vdc_id:vdcId});
+    if(!isCurrent())return;
     if(result.error)throw result.error;
     reportRows=Array.isArray(result.data)?result.data:[];
     renderReportList();
@@ -2351,6 +2359,7 @@ window.initializeResearchModule=async function(context={}){
    currentReportId=reportId;detail.hidden=true;summary.replaceChildren();say("Loading aggregate report snapshot...");
    try{
     const result=await client.rpc("research_get_aggregate_report",{p_vdc_id:vdcId,p_report_id:reportId});
+    if(!isCurrent())return;
     if(result.error)throw result.error;
     renderReportDetail(result.data||{});
     say("Aggregate report loaded. This view contains aggregate values only; no respondent-level records are available.","success");
@@ -2363,6 +2372,7 @@ window.initializeResearchModule=async function(context={}){
    const button=generateForm.querySelector('button[type="submit"]');button.disabled=true;
    try{
     const result=await client.rpc("research_generate_aggregate_report",{p_vdc_id:vdcId,p_study_id:studySelect.value,p_instrument_id:instrumentSelect.value});
+    if(!isCurrent())return;
     if(result.error)throw result.error;
     say("Success: aggregate report draft generated from a fixed, consent-eligible source snapshot.","success");
     await loadReportList();if(result.data)await openReport(result.data);say("Success: aggregate report draft generated from a fixed, consent-eligible source snapshot.","success");
@@ -2377,6 +2387,7 @@ window.initializeResearchModule=async function(context={}){
    const button=reviewForm.querySelector('button[type="submit"]');button.disabled=true;
    try{
     const result=await client.rpc("research_review_aggregate_report",{p_vdc_id:vdcId,p_report_id:currentReportId,p_outcome:outcome,p_rationale:rationale});
+    if(!isCurrent())return;
     if(result.error)throw result.error;
     reviewForm.reset();say("Success: independent Auditor review recorded in the immutable report history.","success");
     await loadReportList();await openReport(currentReportId);say("Success: independent Auditor review recorded in the immutable report history.","success");
@@ -2391,6 +2402,7 @@ window.initializeResearchModule=async function(context={}){
    const button=endorsementForm.querySelector('button[type="submit"]');button.disabled=true;
    try{
     const result=await client.rpc("research_endorse_aggregate_report",{p_vdc_id:vdcId,p_report_id:currentReportId,p_outcome:outcome,p_rationale:rationale});
+    if(!isCurrent())return;
     if(result.error)throw result.error;
     endorsementForm.reset();
     await loadReportList();await openReport(currentReportId);
