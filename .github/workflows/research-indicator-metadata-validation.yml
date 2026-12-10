@@ -1,0 +1,127 @@
+name: Research indicator metadata validation
+
+on:
+  push:
+    branches:
+      - "feature/research-indicator-metadata-validation-2026-12-10"
+    paths:
+      - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
+      - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
+      - "supabase/migrations/202612100003_research_indicator_metadata_validation.sql"
+      - "tests/research-indicator-catalogue-schema-runtime.sql"
+      - "tests/research-indicator-catalogue-workflow-runtime.sql"
+      - "tests/research-indicator-ui-browser.test.mjs"
+      - "tests/research-ui-shell.test.mjs"
+      - "preview/research-module.js"
+      - "preview/index.html"
+      - "preview/research-module.css"
+      - ".github/workflows/research-indicator-metadata-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
+      - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
+      - "tests/research-indicator-catalogue-schema-runtime.sql"
+      - "tests/research-indicator-catalogue-workflow-runtime.sql"
+      - ".github/workflows/research-indicator-catalogue-workflow.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: research_indicator_workflow_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d research_indicator_workflow_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Create disposable Supabase compatibility fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-postgres-bootstrap.sql
+      - name: Install actual VDC permission engine fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f tests/research-postgres-real-permission-engine.sql
+      - name: Prepare synthetic governance roles and accounts
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-governance-roles.sql
+      - name: Apply study creation and separation-of-duties migrations
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612080001_research_project_creation.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612080002_research_project_separation_of_duties.sql
+      - name: Apply research governance and fieldwork safeguards
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090001_research_governance_decision_register.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090002_research_governance_read_permission_alignment.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090003_research_fieldwork_authorization_gate.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090004_research_fieldwork_revocation.sql
+      - name: Apply consent and enumerator safeguards
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090005_research_consent_withdrawal_safeguards.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090006_research_enumerator_assignment_controls.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090007_research_assigned_fieldwork_read_scope.sql
+      - name: Apply approved instrument registry and relational binding
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090008_research_instrument_registry_approval.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090009_research_instrument_question_labels.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql
+      - name: Apply indicator catalogue migrations
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100001_research_indicator_catalogue_schema.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100003_research_indicator_metadata_validation.sql
+      - name: Test indicator schema and source-binding safeguards
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f tests/research-indicator-catalogue-schema-runtime.sql
+      - name: Test indicator authoring, submission, review and revision workflow
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f tests/research-indicator-catalogue-workflow-runtime.sql
+
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned Playwright
+        run: npm install --no-save --no-package-lock playwright@1.65.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Research UI shell and indicator browser tests
+        run: node --test tests/research-ui-shell.test.mjs tests/research-indicator-ui-browser.test.mjs
+      - name: Syntax-check Research module JavaScript
+        run: node --check preview/research-module.js
