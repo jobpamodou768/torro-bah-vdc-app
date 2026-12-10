@@ -1374,6 +1374,8 @@ window.initializeResearchModule=async function(context={}){
     return value;
   }
 
+  let initializationGeneration = 0;
+
   async function initialise(context) {
     const panel = document.getElementById("research");
     const nav = panel?.querySelector(".research-subnav");
@@ -1924,7 +1926,22 @@ window.initializeResearchModule=async function(context={}){
   }
 
   window.initializeResearchModule = async function(context = {}) {
+    const generation = ++initializationGeneration;
+    const page = document.querySelector('#research [data-research-panel="indicators"]');
+    // Fail closed immediately while a replacement session is being resolved.
+    // This also aborts any pending reads/writes from the previous VDC context.
+    page?.__indicatorAbortController?.abort();
+    if (page) {
+      page.hidden = true;
+      const list = document.getElementById("researchIndicatorList");
+      if (list) list.replaceChildren();
+      const workspace = document.getElementById("researchIndicatorsWorkspace");
+      if (workspace) workspace.hidden = true;
+    }
     await previousInitialize(context);
+    // An older, slower initialization must never supersede a newer login,
+    // sign-out, permission refresh, or VDC switch.
+    if (generation !== initializationGeneration) return;
     await initialise(context);
   };
 })();
