@@ -11,10 +11,12 @@ declare
  v_enum uuid:='1a000000-0000-4000-8000-000000000010';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
  v_study uuid; v_instrument uuid; v_auth uuid; v_assignment uuid;
- v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz;
+ v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz; v_question jsonb;
  v_schema jsonb:='[
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
-  {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true}
+  {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true},
+  {"id":"income_band","label":"Which synthetic income band applies?","type":"single_choice","required":false,"allow_decline":true,"storage_class":"protected_encrypted","sensitivity_category":"financial","sensitivity_justification":"Income bands can reveal household financial circumstances.","risk_level":"high","options":["low","medium","high"]},
+  {"id":"water_reliability_aggregate","label":"Is water service reliable overall?","type":"boolean","required":true,"allow_decline":true,"storage_class":"aggregate_only","sensitivity_category":"none","risk_level":"low","aggregation_justification":"Low-risk binary service indicator used only in grouped totals."}
  ]'::jsonb;
  v_safeguards jsonb;
 begin
@@ -27,6 +29,51 @@ begin
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_instrument:=public.research_create_instrument(v_vdc,v_study,'REL-INST-01','1.0',
   'Synthetic approved questionnaire','Validate exact questionnaire version binding in CI.',v_schema);
+ select question_schema->0 into v_question from public.research_instruments where id=v_instrument;
+ if v_question->>'storage_class'<>'protected_encrypted'
+  or v_question->>'sensitivity_category'<>'none'
+  or v_question->>'allow_decline'<>'true'
+  or v_question->>'risk_level'<>'moderate' then
+  raise exception 'Unclassified questions were not safely normalised to protected encrypted storage'; end if;
+ select count(*) into v_count from public.research_instruments
+ where id=v_instrument and question_schema->2->>'sensitivity_category'='financial'
+  and question_schema->3->>'storage_class'='aggregate_only';
+ if v_count<>1 then raise exception 'Valid sensitive or aggregate-only classifications were not retained'; end if;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-AGG-TEXT','1.0','Bad aggregate text question',
+   'Text answers must never be stored as aggregate-only.',
+   '[{"id":"free_text","label":"What happened?","type":"text","required":false,"allow_decline":true,"storage_class":"aggregate_only","risk_level":"low","aggregation_justification":"This text should not qualify."}]'::jsonb);
+  raise exception 'Aggregate-only free-text question was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-SENSITIVE-REQ','1.0','Required sensitive question',
+   'Sensitive questions cannot be mandatory.',
+   '[{"id":"health_flag","label":"Synthetic health status?","type":"boolean","required":true,"allow_decline":true,"storage_class":"protected_encrypted","sensitivity_category":"health","sensitivity_justification":"Health information is sensitive."}]'::jsonb);
+  raise exception 'Required sensitive question was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-SENSITIVE-NO-REASON','1.0','Sensitive without rationale',
+   'Sensitive questions require a documented justification.',
+   '[{"id":"health_flag","label":"Synthetic health status?","type":"boolean","required":false,"allow_decline":true,"storage_class":"protected_encrypted","sensitivity_category":"health"}]'::jsonb);
+  raise exception 'Sensitive question without a justification was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-SENSITIVE-AGG','1.0','Sensitive aggregate question',
+   'Sensitive answers cannot be aggregate-only.',
+   '[{"id":"health_flag","label":"Synthetic health status?","type":"boolean","required":false,"allow_decline":true,"storage_class":"aggregate_only","sensitivity_category":"health","sensitivity_justification":"Health information is sensitive.","risk_level":"low","aggregation_justification":"This cannot override sensitivity."}]'::jsonb);
+  raise exception 'Sensitive aggregate-only question was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-AGG-RISK','1.0','High risk aggregate question',
+   'Aggregate-only must be explicitly low risk.',
+   '[{"id":"choice","label":"Select a synthetic category","type":"single_choice","required":false,"allow_decline":true,"storage_class":"aggregate_only","sensitivity_category":"none","risk_level":"high","aggregation_justification":"This is not low risk.","options":["a","b"]}]'::jsonb);
+  raise exception 'High-risk aggregate-only question was accepted';
+ exception when sqlstate '22023' then null;
+ end;
  perform public.research_submit_instrument(v_vdc,v_instrument);
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_decide_instrument(v_vdc,v_instrument,'approve','Reviewed for synthetic CI.');
