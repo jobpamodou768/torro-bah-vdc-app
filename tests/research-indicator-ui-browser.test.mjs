@@ -1,0 +1,211 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const previewRoot = resolve(fileURLToPath(new URL("../preview/", import.meta.url)));
+const mime = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8" };
+const supabaseStub = `
+window.supabase = {
+ createClient: () => ({
+  auth: {
+   getSession: async()=>({data:{session:null},error:null}),
+   onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),
+   signOut:async()=>({error:null})
+  },
+  rpc: async(name,params)=>{
+   (window.__indicatorRpcCalls ||= []).push({name,params});
+   if(name==="get_my_vdc_permissions") return {data:window.__indicatorPermissions||[],error:null};
+   if(name==="research_list_studies") return {data:[],error:null};
+   if(name==="research_indicator_create_draft") {
+    (window.__indicatorDefinitions ||= []).push({id:"synthetic-indicator-definition",indicator_code:params.p_indicator_code,created_by:"synthetic-indicator-author",created_at:"2026-12-10T00:00:00Z"});
+    (window.__indicatorVersions ||= []).push({id:"synthetic-indicator-version",vdc_id:params.p_vdc_id,indicator_id:"synthetic-indicator-definition",version_no:1,title:params.p_title,domain_code:params.p_domain_code,definition_text:params.p_definition_text,unit_code:params.p_unit_code,numerator_definition:params.p_numerator_definition,denominator_definition:params.p_denominator_definition,population_definition:params.p_population_definition,reference_period:params.p_reference_period,geography_level:params.p_geography_level,status:"draft",created_by:"synthetic-indicator-author"});
+    return {data:"synthetic-indicator-version",error:null};
+   }
+   if(name==="research_indicator_update_draft") {
+    const v=(window.__indicatorVersions||[]).find(x=>x.id===params.p_version_id);
+    if(v)Object.assign(v,{title:params.p_title,domain_code:params.p_domain_code,definition_text:params.p_definition_text,unit_code:params.p_unit_code,numerator_definition:params.p_numerator_definition,denominator_definition:params.p_denominator_definition,population_definition:params.p_population_definition,reference_period:params.p_reference_period,geography_level:params.p_geography_level,disaggregation_schema:params.p_disaggregation_schema,missing_value_rules:params.p_missing_value_rules,quality_rules:params.p_quality_rules,disclosure_rules:params.p_disclosure_rules,methodology_ref:params.p_methodology_ref,formula_spec:params.p_formula_spec});
+    (window.__indicatorEvents ||= []).unshift({id:"event-edit",indicator_id:"synthetic-indicator-definition",indicator_version_id:params.p_version_id,actor_user_id:"synthetic-indicator-author",event_type:"version_updated",event_data:{},occurred_at:"2026-12-10T01:00:00Z"});
+    return {data:params.p_version_id,error:null};
+   }
+   if(name==="research_indicator_bind_source") {
+    (window.__indicatorSources ||= []).push({id:"source-"+window.__indicatorSources.length,vdc_id:params.p_vdc_id,indicator_version_id:params.p_version_id,instrument_id:params.p_instrument_id,study_id:params.p_study_id,instrument_version:params.p_instrument_version,instrument_digest:params.p_instrument_digest,question_id:params.p_question_id,source_role:params.p_source_role});
+    return {data:"synthetic-source-binding",error:null};
+   }
+   if(name==="research_indicator_unbind_source") {
+    const idx=(window.__indicatorSources||[]).findIndex(x=>x.id===params.p_source_binding_id);
+    if(idx>=0)window.__indicatorSources.splice(idx,1);
+    (window.__indicatorEvents ||= []).unshift({id:"event-unbind",indicator_id:"synthetic-indicator-definition",indicator_version_id:"synthetic-indicator-version",actor_user_id:"synthetic-indicator-author",event_type:"source_unbound",event_data:{},occurred_at:"2026-12-10T01:01:00Z"});
+    return {data:params.p_source_binding_id,error:null};
+   }
+   if(name==="research_indicator_submit") {
+    const v=(window.__indicatorVersions||[]).find(x=>x.id===params.p_version_id);if(v)v.status="submitted";return {data:params.p_version_id,error:null};
+   }
+   if(name==="research_indicator_decide") {
+    const v=(window.__indicatorVersions||[]).find(x=>x.id===params.p_version_id);if(v)v.status=params.p_decision==="approve"?"approved":"rejected";return {data:params.p_version_id,error:null};
+   }
+   return {data:null,error:null};
+  },
+  from:(table)=>{
+   const q={
+    select(){return this;},eq(){return this;},order(){return this;},in(){return this;},limit(){return this;},
+    then(resolve,reject){
+     const rows=table==="research_indicator_definitions"?(window.__indicatorDefinitions||[])
+      :table==="research_indicator_versions"?(window.__indicatorVersions||[])
+      :table==="research_indicator_source_bindings"?(window.__indicatorSources||[])
+      :table==="research_instruments"?(window.__indicatorInstruments||[])
+      :table==="research_indicator_events"?(window.__indicatorEvents||[])
+      :[];
+     return Promise.resolve({data:rows,error:null}).then(resolve,reject);
+    }
+   };
+   return q;
+  }
+ })
+};
+`;
+
+test("Indicator catalogue is permission-gated and can submit a draft through the secured RPC", {timeout:60000}, async()=>{
+ const server=createServer(async(req,res)=>{
+  try{
+   const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname);
+   const relative=pathname==="/"?"index.html":pathname.replace(/^\/+/, "");
+   const target=resolve(previewRoot,relative);
+   if(target!==previewRoot&&!target.startsWith(previewRoot+sep)){res.writeHead(403);res.end("Forbidden");return;}
+   const body=await readFile(target);
+   res.writeHead(200,{"Content-Type":mime[extname(target)]||"application/octet-stream"});
+   res.end(body);
+  }catch{res.writeHead(404);res.end("Not found");}
+ });
+ await new Promise(resolveListen=>server.listen(4174,"127.0.0.1",resolveListen));
+ let browser;
+ const pageErrors=[];
+ try{
+  browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+  const page=await browser.newPage();
+  page.on("pageerror",e=>pageErrors.push(e.message));
+  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",route=>
+   route.fulfill({status:200,contentType:"application/javascript",body:supabaseStub})
+  );
+  await page.addInitScript(()=>Object.defineProperty(navigator,"serviceWorker",{configurable:true,value:{register:async()=>({})}}));
+  await page.goto("http://127.0.0.1:4174/index.html",{waitUntil:"domcontentloaded"});
+  await page.waitForSelector("#loginScreen");
+  await page.evaluate(async()=>{
+   window.__indicatorPermissions=[
+    {permission_code:"create_research_projects"},
+    {permission_code:"manage_research_indicators"},
+    {permission_code:"audit_research_history"}
+   ];
+   window.__indicatorRpcCalls=[];
+   window.__indicatorDefinitions=[];
+   window.__indicatorVersions=[];
+   window.__indicatorSources=[];
+   window.__indicatorEvents=[];
+   window.__indicatorInstruments=[{id:"synthetic-approved-instrument",study_id:"synthetic-approved-study",instrument_code:"WATER-01",instrument_version:"1.0",title:"Approved water questionnaire",content_digest:"a".repeat(64),question_schema:[{id:"water_reliability",label:"Is water reliably available?",type:"boolean",required:true}]}];
+   await window.initializeResearchModule({
+    user:{id:"synthetic-indicator-author"},vdcId:"synthetic-vdc",
+    roleCodes:["secretary_general"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+   document.getElementById("loginScreen").hidden=true;
+   document.getElementById("appShell").hidden=false;
+  });
+  await page.locator("#researchTab").evaluate(el=>{el.closest("details").open=true;});
+  await page.locator("#researchTab").click();
+  await page.locator('[data-research-page="indicators"]').click();
+  assert.equal(await page.locator('[data-research-panel="indicators"]').isVisible(),true);
+  assert.equal(await page.locator("#researchIndicatorCreateForm").isVisible(),true);
+  await page.locator('#researchIndicatorCreateForm [name="indicator_code"]').fill("WATER_ACCESS");
+  await page.locator('#researchIndicatorCreateForm [name="title"]').fill("Households with reliable water");
+  await page.locator('#researchIndicatorCreateForm [name="domain_code"]').fill("water");
+  await page.locator('#researchIndicatorCreateForm [name="definition_text"]').fill("Share of households reporting reliable access to their primary water source.");
+  await page.locator('#researchIndicatorCreateForm [name="unit_code"]').fill("percent");
+  await page.locator('#researchIndicatorCreateForm [name="numerator_definition"]').fill("Households reporting reliable water access.");
+  await page.locator('#researchIndicatorCreateForm [name="denominator_definition"]').fill("Households with a valid response.");
+  await page.locator('#researchIndicatorCreateForm [name="population_definition"]').fill("Households in the VDC covered by the approved study.");
+  await page.locator('#researchIndicatorCreateForm [name="reference_period"]').fill("annual");
+  await page.locator('#researchIndicatorCreateForm [name="disaggregation_schema"]').fill('["sex"]');
+  await page.locator('#researchIndicatorCreateForm [name="missing_value_rules"]').fill('{"missing":"exclude","refused":"exclude"}');
+  await page.locator('#researchIndicatorCreateForm [name="quality_rules"]').fill('{"minimum_valid_denominator":10}');
+  await page.locator('#researchIndicatorCreateForm [name="disclosure_rules"]').fill('{"small_cell_suppression":true}');
+  await page.locator('#researchIndicatorCreateForm [name="formula_spec"]').fill('{"operation":"ratio","scale":100}');
+  page.on("dialog",dialog=>dialog.accept());
+  await page.locator("#researchIndicatorCreateForm button[type=submit]").click();
+  await page.waitForTimeout(500);
+  const createReceipt=await page.locator("#researchIndicatorsStatus").innerText();
+  assert.match(createReceipt,/Success: indicator draft created/, "unexpected draft creation receipt: "+createReceipt+"; page errors: "+pageErrors.join(" | "));
+  await page.getByRole("button",{name:"Edit draft details"}).click();
+  await page.locator('#researchIndicatorCreateForm [name="title"]').fill("Households with reliable water — revised");
+  await page.locator("#researchIndicatorCreateForm button[type=submit]").click();
+  await page.getByText(/Success: draft changes saved/).waitFor();
+  const updateCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_update_draft"));
+  assert.equal(updateCall.params.p_version_id,"synthetic-indicator-version");
+  assert.equal(updateCall.params.p_title,"Households with reliable water — revised");
+  assert.equal(await page.locator("#researchIndicatorAuditSection").isVisible(),true);
+  await page.getByText("version updated").waitFor();
+  const calls=await page.evaluate(()=>window.__indicatorRpcCalls);
+  const create=calls.find(x=>x.name==="research_indicator_create_draft");
+  assert.ok(create,"draft creation must call the permission-gated database RPC");
+  assert.equal(create.params.p_vdc_id,"synthetic-vdc");
+  assert.equal(create.params.p_indicator_code,"WATER_ACCESS");
+  assert.deepEqual(create.params.p_disaggregation_schema,["sex"]);
+  assert.deepEqual(create.params.p_missing_value_rules,{missing:"exclude",refused:"exclude"});
+  assert.deepEqual(create.params.p_formula_spec,{operation:"ratio",scale:100});
+
+  await page.locator('#researchIndicatorBindingForm [name="indicator_version_id"]').selectOption("synthetic-indicator-version");
+  await page.locator('#researchIndicatorBindingForm [name="instrument_id"]').selectOption("synthetic-approved-instrument");
+  await page.locator('#researchIndicatorBindingForm [name="question_id"]').fill("water_reliability");
+  await page.locator('#researchIndicatorBindingForm [name="source_role"]').selectOption("numerator");
+  await page.locator("#researchIndicatorBindingForm button[type=submit]").click();
+  await page.getByText(/Success: exact approved questionnaire question bound/).waitFor();
+  await page.getByRole("button",{name:"Remove binding"}).first().click();
+  await page.getByText(/Success: source binding removed/).waitFor();
+  await page.getByText("source unbound").waitFor();
+  const unbindCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_unbind_source"));
+  assert.equal(unbindCall.params.p_source_binding_id,"source-0");
+  await page.locator('#researchIndicatorBindingForm [name="indicator_version_id"]').selectOption("synthetic-indicator-version");
+  await page.locator('#researchIndicatorBindingForm [name="question_id"]').fill("water_reliability");
+  await page.locator('#researchIndicatorBindingForm [name="source_role"]').selectOption("numerator");
+  await page.locator("#researchIndicatorBindingForm button[type=submit]").click();
+  await page.waitForTimeout(500);
+  const reboundState=await page.evaluate(()=>({sources:window.__indicatorSources,calls:window.__indicatorRpcCalls.filter(x=>x.name==="research_indicator_bind_source")}));
+  assert.equal(reboundState.sources.length,1,"source rebind did not complete: "+JSON.stringify(reboundState)+"; receipt: "+await page.locator("#researchIndicatorsStatus").innerText());
+  await page.locator('#researchIndicatorBindingForm [name="indicator_version_id"]').selectOption("synthetic-indicator-version");
+  await page.locator('#researchIndicatorBindingForm [name="question_id"]').fill("water_reliability");
+  await page.locator('#researchIndicatorBindingForm [name="source_role"]').selectOption("denominator");
+  await page.locator("#researchIndicatorBindingForm button[type=submit]").click();
+  await page.waitForFunction(()=>window.__indicatorSources?.length===2);
+  await page.getByRole("button",{name:"Submit for independent review"}).waitFor();
+  const boundSources=await page.evaluate(()=>window.__indicatorSources);
+  assert.deepEqual(boundSources.map(x=>x.source_role),["numerator","denominator"]);
+  assert.ok(boundSources.every(x=>x.indicator_version_id==="synthetic-indicator-version"));
+  await page.getByRole("button",{name:"Submit for independent review"}).click();
+  await page.waitForTimeout(250);
+  const submissionReceipt=await page.locator("#researchIndicatorsStatus").innerText();
+  assert.match(submissionReceipt,/Success: indicator version submitted/, "unexpected submission receipt: "+submissionReceipt);
+  const submitCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_submit"));
+  assert.equal(submitCall.params.p_version_id,"synthetic-indicator-version");
+
+  await page.evaluate(async()=>{
+   window.__indicatorPermissions=[{permission_code:"review_research_indicators"}];
+   await window.initializeResearchModule({
+    user:{id:"synthetic-independent-reviewer"},vdcId:"synthetic-vdc",
+    roleCodes:["chairperson"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  await page.locator('[data-research-page="indicators"]').click();
+  assert.equal(await page.locator("#researchIndicatorCreateForm").isHidden(),true);
+  await page.getByRole("button",{name:"Approve version"}).click();
+  await page.getByText(/Success: indicator version approved/).waitFor();
+  const decisionCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_decide"));
+  assert.equal(decisionCall.params.p_decision,"approve");
+  assert.deepEqual(pageErrors,[]);
+ }finally{
+  if(browser)await browser.close();
+  await new Promise(resolveClose=>server.close(resolveClose));
+ }
+});

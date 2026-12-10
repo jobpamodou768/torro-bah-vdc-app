@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/torro-bah-vdc-icon.svg">
   <link rel="stylesheet" href="styles-v60.css">
-  <link rel="stylesheet" href="research-module.css?v=3">
+  <link rel="stylesheet" href="research-module.css?v=5">
   <title>Torro Bah VDC</title>
 </head>
 <body>
@@ -227,7 +227,8 @@
       <nav class="research-subnav" aria-label="Research module pages">
         <button type="button" class="active" data-research-page="overview" aria-selected="true">Overview</button>
         <button type="button" data-research-page="studies" aria-selected="false">Studies & questionnaires</button>
-        <button type="button" data-research-page="fieldwork" aria-selected="false">Fieldwork & consent</button>
+        <button type="button" data-research-page="indicators" aria-selected="false">Indicator catalogue</button>
+         <button type="button" data-research-page="fieldwork" aria-selected="false">Fieldwork & consent</button>
         <button type="button" data-research-page="offline" aria-selected="false">Offline collection</button>
         <button type="button" data-research-page="devices" aria-selected="false">Devices & recovery</button>
         <button type="button" data-research-page="reports" aria-selected="false">Statistics & reports</button>
@@ -308,6 +309,54 @@
           </div>
         </div>
         <div id="researchStudiesLockedNote" class="research-locked-note">Project management is unavailable until the Research database and permission-gated project services are installed and verified.</div>
+      </section>
+
+      <section class="research-page" data-research-panel="indicators" hidden aria-labelledby="researchIndicatorsHeading">
+        <h3 id="researchIndicatorsHeading">Statistical indicator catalogue</h3>
+        <p class="hint">Create versioned VDC indicators and bind each definition to an exact question in an approved questionnaire. This workspace does not collect respondent answers, calculate statistics or publish results.</p>
+        <div id="researchIndicatorsStatus" class="research-module-status" role="status" aria-live="polite">Checking indicator permissions...</div>
+        <div id="researchIndicatorsWorkspace" hidden>
+          <form id="researchIndicatorCreateForm" class="research-study-form" autocomplete="off">
+            <h4>Create indicator draft</h4>
+            <input type="hidden" name="version_id" value="">
+            <label>Indicator code<input name="indicator_code" required minlength="3" maxlength="50" pattern="[A-Z][A-Z0-9_]{2,49}" placeholder="WATER_ACCESS"></label>
+            <label>Title<input name="title" required minlength="3" maxlength="180"></label>
+            <label>Domain code<input name="domain_code" required pattern="[a-z][a-z0-9_]{1,39}" placeholder="water"></label>
+            <label>Definition<textarea name="definition_text" required minlength="10" maxlength="5000" rows="3"></textarea></label>
+            <label>Unit code<input name="unit_code" required pattern="[a-z][a-z0-9_]{1,39}" placeholder="percent"></label>
+            <label>Numerator definition<textarea name="numerator_definition" required minlength="5" maxlength="2000" rows="2"></textarea></label>
+            <label>Denominator definition (optional)<textarea name="denominator_definition" maxlength="2000" rows="2"></textarea></label>
+            <label>Population definition<textarea name="population_definition" required minlength="5" maxlength="2000" rows="2"></textarea></label>
+            <label>Reference period<input name="reference_period" required minlength="2" maxlength="120" placeholder="annual"></label>
+            <label>Geography level<select name="geography_level" required><option value="vdc">VDC</option><option value="community">Community</option><option value="ward">Ward</option><option value="district">District</option><option value="region">Region</option></select></label>
+            <label>Disaggregation categories (JSON array)<textarea name="disaggregation_schema" required rows="2">[]</textarea></label>
+            <label>Missing/refused value rules (JSON object)<textarea name="missing_value_rules" required rows="2">{"missing":"exclude","refused":"exclude","not_applicable":"exclude"}</textarea></label>
+            <label>Quality rules (JSON object)<textarea name="quality_rules" required rows="2">{}</textarea></label>
+            <label>Disclosure rules (JSON object)<textarea name="disclosure_rules" required rows="2">{"small_cell_suppression":true}</textarea></label>
+            <label>Methodology reference (optional)<input name="methodology_ref" maxlength="200"></label>
+            <label>Constrained formula specification (JSON object)<textarea name="formula_spec" required rows="2">{"operation":"count"}</textarea></label>
+            <button type="submit" class="primary">Create draft indicator</button>
+          </form>
+          <section class="research-overview-card">
+            <h4>Bind an approved questionnaire question</h4>
+            <form id="researchIndicatorBindingForm" class="research-study-form" autocomplete="off">
+              <label>Draft indicator<select name="indicator_version_id" required><option value="">Select draft indicator</option></select></label>
+              <label>Approved questionnaire<select name="instrument_id" required><option value="">Select approved questionnaire</option></select></label>
+              <label>Stable question ID<input name="question_id" required pattern="[a-z][a-z0-9_]{1,39}" maxlength="40" placeholder="household_water_source"></label>
+              <label>Source role<select name="source_role" required><option value="numerator">Numerator</option><option value="denominator">Denominator</option><option value="disaggregation">Disaggregation</option><option value="context">Context</option></select></label>
+              <button type="submit" class="secondary">Bind exact question</button>
+            </form>
+            <p class="hint">The server verifies VDC, study, approval state, instrument version, SHA-256 digest and stable question ID.</p>
+          </section>
+          <h4>Indicator register</h4>
+          <div id="researchIndicatorList" class="research-study-list" aria-live="polite"></div>
+          <section id="researchIndicatorAuditSection" class="research-overview-card" hidden>
+            <h4>Indicator audit history</h4>
+            <p class="hint">Append-only lifecycle history for this VDC. Access requires the separate audit-history permission.</p>
+            <div id="researchIndicatorAuditList" class="research-study-list" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="researchIndicatorsLocked" class="research-locked-note">Indicator catalogue access is unavailable until an approved indicator permission is assigned.</div>
       </section>
 
       <section class="research-page" data-research-panel="fieldwork" hidden aria-labelledby="researchFieldworkHeading">
@@ -1167,7 +1216,7 @@ window.addEventListener("unhandledrejection", function(event) {
 <script src="qr-canvas-adapter.js"></script>
 <script defer src="app-v80.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
-<script defer src="research-module.js?v=13"></script>
+<script defer src="research-module.js?v=15"></script>
 
 
   <dialog id="officerAppointmentReviewDialog" aria-labelledby="officerAppointmentReviewTitle">
