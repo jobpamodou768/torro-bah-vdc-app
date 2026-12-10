@@ -694,7 +694,10 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator("#researchReportStudy").selectOption("synthetic-approved-study");
     await page.locator("#researchReportInstrument").selectOption("synthetic-approved-instrument");
     await page.locator("#researchAggregateReportForm button[type=submit]").click();
-    await page.getByText(/aggregate report draft generated from a fixed, consent-eligible source snapshot/).waitFor();
+    await page.waitForFunction(()=>["success","error","warning"].includes(document.querySelector("#researchReportsMessage")?.dataset.state));
+    const reportGenerationStatus=await page.locator("#researchReportsMessage").textContent();
+    assert.match(reportGenerationStatus,/aggregate report draft generated from a fixed, consent-eligible source snapshot/i,
+      "Aggregate report generation status: "+reportGenerationStatus+"; mock rows: "+JSON.stringify(await page.evaluate(()=>window.__mockReportRows||[])));
     assert.equal(await page.locator("#researchAggregateReportReviewForm").isHidden(),true,"preparer must not review own report");
 
     await page.evaluate(async()=>{
