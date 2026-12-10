@@ -36,7 +36,7 @@ begin
  end if;
 
  v_operation:=v_item.formula_spec->>'operation';
- if v_operation not in ('count','ratio') then
+ if coalesce(v_operation,'') not in ('count','ratio') then
   v_findings:=v_findings||jsonb_build_array(jsonb_build_object(
    'code','formula_operation_unsupported','severity','block','message',
    'Select a supported formula operation: count or ratio.'));
