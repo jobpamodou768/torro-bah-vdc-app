@@ -16,12 +16,15 @@ window.supabase = {
    onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),
    signOut:async()=>({error:null})
   },
-  rpc: async(name,params)=>{
+  rpc:(name,params)=>{
+   let signal=null;
+   const request=(async()=>{
    (window.__indicatorRpcCalls ||= []).push({name,params});
    if(name==="get_my_vdc_permissions"&&window.__indicatorPermissionDelays?.[params?.target_vdc_id]) {
     await window.__indicatorPermissionDelays[params.target_vdc_id];
    }
    if(window.__indicatorRpcDelays?.[name]) await window.__indicatorRpcDelays[name];
+   if(signal?.aborted) throw new Error("synthetic RPC aborted");
    if(window.__indicatorRpcThrows?.[name]) throw new Error(window.__indicatorRpcThrows[name]);
    if(window.__indicatorRpcErrors?.[name]) return {data:null,error:{message:window.__indicatorRpcErrors[name]}};
    if(name==="get_my_vdc_permissions") return {data:window.__indicatorPermissions||[],error:null};
@@ -62,11 +65,19 @@ window.supabase = {
     const v=(window.__indicatorVersions||[]).find(x=>x.id===params.p_version_id);if(v)v.status=params.p_decision==="approve"?"approved":"rejected";return {data:params.p_version_id,error:null};
    }
    return {data:null,error:null};
+   })();
+   request.abortSignal = nextSignal => {
+    signal=nextSignal;
+    (window.__indicatorAbortBindings ||= []).push({name,signal});
+    return request;
+   };
+   return request;
   },
   from:(table)=>{
    const q={
-    select(){return this;},eq(key,value){if(key==="vdc_id")this.vdcId=value;return this;},order(){return this;},in(){return this;},limit(){return this;},
+    select(){return this;},eq(key,value){if(key==="vdc_id")this.vdcId=value;return this;},order(){return this;},in(){return this;},limit(){return this;},abortSignal(signal){this.signal=signal;return this;},
     then(resolve,reject){
+     const query=this;
      const rows=table==="research_indicator_definitions"?(window.__indicatorDefinitions||[])
       :table==="research_indicator_versions"?(window.__indicatorVersions||[])
       :table==="research_indicator_source_bindings"?(window.__indicatorSources||[])
@@ -78,6 +89,7 @@ window.supabase = {
      const delay=table==="research_indicator_definitions"?window.__indicatorReadDelays?.[this.vdcId]:null;
      return (async()=>{
       if(delay)await delay;
+      if(query.signal?.aborted)throw new Error("synthetic read aborted");
       if(window.__indicatorReadThrows?.[table])throw new Error(window.__indicatorReadThrows[table]);
       return {data:rows,error:null};
      })().then(resolve,reject);
