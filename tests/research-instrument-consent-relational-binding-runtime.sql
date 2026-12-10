@@ -44,6 +44,14 @@ begin
   update public.research_instruments set status='draft' where id=v_instrument;
   raise exception 'Approved instrument status rollback succeeded';
  exception when sqlstate '55000' then null; end;
+ begin
+  update public.research_instruments set content_digest=repeat('0',64) where id=v_instrument;
+  raise exception 'Approved instrument digest mutation succeeded';
+ exception when sqlstate '55000' then null; end;
+ begin
+  update public.research_instruments set instrument_version='2.0' where id=v_instrument;
+  raise exception 'Approved instrument version mutation succeeded';
+ exception when sqlstate '55000' then null; end;
  set local role authenticated;
 
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
