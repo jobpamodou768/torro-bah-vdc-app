@@ -162,4 +162,25 @@ $function$;
 revoke all on function public.research_validate_question_schema(jsonb)
   from public,anon,authenticated;
 
+create or replace function public.research_instrument_question_schema_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path=''
+as $function$
+begin
+  if not public.research_validate_question_schema(new.question_schema) then
+    raise exception using errcode='22023',message='RESEARCH_INSTRUMENT_QUESTION_PRIVACY_SCHEMA_INVALID';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function public.research_instrument_question_schema_guard()
+  from public,anon,authenticated;
+drop trigger if exists research_instrument_question_schema_guard on public.research_instruments;
+create trigger research_instrument_question_schema_guard
+before insert or update of question_schema on public.research_instruments
+for each row execute function public.research_instrument_question_schema_guard();
+
 commit;
