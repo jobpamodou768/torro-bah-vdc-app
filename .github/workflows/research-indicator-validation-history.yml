@@ -3,7 +3,7 @@ name: Research indicator validation history
 on:
   push:
     branches:
-      - "feature/research-indicator-validation-history-2026-12-10"
+      - "feature/research-indicator-validation-history-2026-12-10"\n      - "feature/research-indicator-rule-set-pinning-2026-12-10"
     paths:
       - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
       - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
@@ -22,7 +22,7 @@ on:
   pull_request:
     branches:
       - main
-      - "feature/research-indicator-metadata-validation-2026-12-10"
+      - "feature/research-indicator-metadata-validation-2026-12-10"\n      - "feature/research-indicator-validation-history-2026-12-10"
     paths:
       - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
       - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
