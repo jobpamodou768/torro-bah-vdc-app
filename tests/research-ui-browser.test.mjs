@@ -182,8 +182,26 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('#researchInstrumentForm [name="purpose"]').fill("Synthetic test instrument for the independent approval workflow.");
     await page.locator('#researchInstrumentQuestions [name="label"]').fill("What is the main household water source?");
     await page.locator('#researchInstrumentQuestions [name="id"]').fill("water_source");
+    assert.equal(await page.locator('#researchInstrumentQuestions [name="storage_class"]').inputValue(),"protected_encrypted");
+    assert.equal(await page.locator('#researchInstrumentQuestions [name="allow_decline"]').isChecked(),true);
+    await page.locator("#researchInstrumentAddQuestion").click();
+    const sensitiveQuestion=page.locator("#researchInstrumentQuestions fieldset").nth(1);
+    await sensitiveQuestion.locator('[name="label"]').fill("Synthetic health indicator?");
+    await sensitiveQuestion.locator('[name="id"]').fill("health_indicator");
+    await sensitiveQuestion.locator('[name="sensitivity_category"]').selectOption("health");
+    await sensitiveQuestion.locator('[name="sensitivity_justification"]').fill("Health information is sensitive and requires stronger protection.");
+    assert.equal(await sensitiveQuestion.locator('[name="required"]').isChecked(),false);
+    assert.equal(await sensitiveQuestion.locator('[name="allow_decline"]').isChecked(),true);
+    assert.equal(await sensitiveQuestion.locator('[name="storage_class"]').inputValue(),"protected_encrypted");
     await page.locator("#researchInstrumentForm button[type=submit]").click();
     await page.getByText(/Questionnaire draft saved/).waitFor();
+    const privacySchema=await page.evaluate(()=>window.__mockInstruments[0].question_schema);
+    assert.equal(privacySchema[0].storage_class,"protected_encrypted");
+    assert.equal(privacySchema[0].sensitivity_category,"none");
+    assert.equal(privacySchema[0].allow_decline,true);
+    assert.equal(privacySchema[1].sensitivity_category,"health");
+    assert.equal(privacySchema[1].required,false);
+    assert.equal(privacySchema[1].allow_decline,true);
     await page.getByRole("button",{name:"Submit for approval"}).click();
     await page.getByText(/submitted for independent Chairperson approval/).waitFor();
     await page.evaluate(async()=>{
