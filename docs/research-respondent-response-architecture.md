@@ -129,7 +129,8 @@ UI files: `preview/research-module.js`, `preview/index.html`, `preview/sw-v96.js
 - Assignment suspension after a correction request also blocks approval while preserving the rejection path; verified in PostgreSQL workflow `48453504232`.
 - Concurrent duplicate response submissions and concurrent correction requests remain protected; verified in PostgreSQL workflow `48485792843`.
 - Cross-VDC correction request, Auditor review and response read attempts are denied; verified in PostgreSQL workflow `48488489550`.
-- A new Playwright failure-state test checks that a failed instrument-draft RPC shows an error receipt, does not show success, and re-enables the form for retry; workflow `48488572961` is running.
+- A new Playwright failure-state test checks that a failed instrument-draft RPC shows an error receipt, does not show success, and re-enables the form for retry; passed in workflow `48488762921`.
+- The existing project/study, fieldwork, enumerator assignment, instrument registry, governance, delegated-authority, and relational consent/instrument CI suites were previously restricted to other branches. Their workflow triggers now include this response feature branch, so the full foundational acceptance suite runs alongside the new response security and Playwright workflows.
 - The last browser/UI code change was verified by Playwright workflow `48453477106`; the latest changes were SQL test-only, so no new browser run was necessary.
 - The full module is not yet release-ready. The remaining acceptance gates are listed in section 6.
 
