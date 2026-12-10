@@ -89,6 +89,7 @@ declare
  v_response uuid;
  v_response2 uuid;
  v_retry uuid;
+ v_correction_id uuid;
  v_count integer;
  v_answers jsonb:='{"q_households":5,"q_access":true,"q_source":"Borehole","q_note":"Survey completed","q_area":["North","South"]}'::jsonb;
 begin
@@ -298,6 +299,85 @@ begin
  v_response2:=public.research_submit_response(
   v_vdc,v_auth,v_retry,v_answers,'RESP-IDEMPOTENCY-KEY-0011'
  );
+
+ -- Controlled correction: original enumerator requests; Auditor reviews; Secretary General decides.
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ if not public.has_vdc_permission('request_research_response_correction',v_vdc) then
+  raise exception 'Research enumerator lacks correction-request permission';
+ end if;
+ v_correction_id:=public.research_request_response_correction(
+  v_vdc,v_response2,
+  (select id from public.research_response_answers where submission_id=v_response2 and question_id='q_households'),
+  '8'::jsonb,
+  'Synthetic correction request: the enumerator transposed the household count while entering the original response.'
+ );
+ -- The approved instrument type is enforced at request time.
+ begin
+  perform public.research_request_response_correction(
+   v_vdc,v_response2,
+   (select id from public.research_response_answers where submission_id=v_response2 and question_id='q_households'),
+   '"eight"'::jsonb,
+   'Synthetic invalid correction request intended to fail the approved integer question schema validation.'
+  );
+  raise exception 'Correction with wrong answer type was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ if public.has_vdc_permission('review_research_response_correction',v_vdc)
+  or public.has_vdc_permission('approve_research_response_correction',v_vdc) then
+  raise exception 'Enumerator unexpectedly has independent correction review or approval authority';
+ end if;
+
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ if not public.has_vdc_permission('review_research_response_correction',v_vdc) then
+  raise exception 'Auditor lacks correction review permission';
+ end if;
+ if public.has_vdc_permission('approve_research_response_correction',v_vdc) then
+  raise exception 'Auditor unexpectedly has Secretary General correction approval permission';
+ end if;
+ if public.research_get_response_correction_value(v_vdc,v_correction_id)<>'8'::jsonb then
+  raise exception 'Auditor cannot retrieve proposed correction value for independent review';
+ end if;
+ perform public.research_review_response_correction(
+  v_vdc,v_correction_id,'recommend_approval',
+  'Synthetic Auditor assessment: the proposed integer correction is supported by the field verification note and approved instrument.'
+ );
+
+ perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+ if not public.has_vdc_permission('approve_research_response_correction',v_vdc) then
+  raise exception 'Secretary General lacks correction decision permission';
+ end if;
+ if public.has_vdc_permission('review_research_response_correction',v_vdc) then
+  raise exception 'Secretary General unexpectedly has Auditor correction review permission';
+ end if;
+ perform public.research_decide_response_correction(
+  v_vdc,v_correction_id,'approved',
+  'Synthetic Secretary General approval after independent Auditor review; preserve the original and append a corrected version.'
+ );
+
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ select count(*) into v_count from public.research_response_answer_revisions
+ where correction_request_id=v_correction_id and revision_number=1 and answer_value='8'::jsonb;
+ if v_count<>1 then raise exception 'Approved correction revision was not appended'; end if;
+ select count(*) into v_count from public.research_response_answers
+ where submission_id=v_response2 and question_id='q_households' and answer_value='5'::jsonb;
+ if v_count<>1 then raise exception 'Original respondent answer was modified instead of preserved'; end if;
+ select count(*) into v_count from public.research_response_effective_answers
+ where submission_id=v_response2 and question_id='q_households'
+  and answer_value='8'::jsonb and revision_number=1;
+ if v_count<>1 then raise exception 'Effective answer view does not resolve the approved revision'; end if;
+ select count(*) into v_count from public.research_response_correction_events
+ where request_id=v_correction_id and event_type in(
+  'correction_requested','correction_reviewed','correction_approved','answer_revision_appended');
+ if v_count<>4 then raise exception 'Correction workflow audit event sequence is incomplete'; end if;
+
+ -- Chairperson has no correction approval permission and cannot read respondent answers.
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ if public.has_vdc_permission('approve_research_response_correction',v_vdc) then
+  raise exception 'Chairperson unexpectedly has correction approval permission';
+ end if;
+ select count(*) into v_count from public.research_response_effective_answers where submission_id=v_response2;
+ if v_count<>0 then raise exception 'Chairperson unexpectedly received raw respondent answers'; end if;
+
 
  -- Suspension immediately blocks both new capture and the enumerator's response visibility.
  perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
