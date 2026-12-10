@@ -10,8 +10,8 @@ on:
       - "supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql"
       - "supabase/migrations/202612100010_research_question_privacy_classification.sql"
       - "preview/research-module.js"
-      - "preview/app-v80.js"
-      - "preview/sw-v97.js"
+      - "preview/app-v81.js"
+      - "preview/sw-v98.js"
       - "tests/research-instrument-consent-relational-binding-runtime.sql"
       - "tests/research-instrument-registry-runtime.sql"
       - "tests/research-ui-browser.test.mjs"
@@ -98,15 +98,17 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql
-      - name: Apply explicit offline upload deadline rule
+      - name: Apply explicit offline upload deadline and question privacy rules
         env:
           PGPASSWORD: postgres
-        run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100010_research_question_privacy_classification.sql
       - name: Check research UI and service worker JavaScript syntax
         run: |
           node --check preview/research-module.js
-          node --check preview/app-v80.js
-          node --check preview/sw-v97.js
+          node --check preview/app-v81.js
+          node --check preview/sw-v98.js
       - name: Test instrument privacy classification, exact binding, VDC isolation, withdrawal, re-consent and upload deadline
         env:
           PGPASSWORD: postgres
