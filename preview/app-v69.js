@@ -2711,7 +2711,7 @@ document.querySelectorAll("[data-report-page]").forEach(button=>
 document.querySelectorAll("[data-report-back]").forEach(button=>
  button.addEventListener("click",()=>setReportSubpage("menu")));
 
-function initializeReportsPanel(){
+async function initializeReportsPanel(){
  const tab=$("#reportsTab"),quick=$("#reportsQuickCard"),message=$("#reportsMessage");
  reportCanView=false;reportCanCreate=false;reportCanSecretaryReview=false;reportCanChairReview=false;reportMemberId=null;
  if(!currentVdcId||!currentUser){tab.hidden=true;if(quick)quick.hidden=true;message.textContent="Your VDC could not be identified. Reports are unavailable.";return;}
