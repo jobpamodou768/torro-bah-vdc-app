@@ -20,7 +20,7 @@ declare
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_study uuid; v_instrument uuid; v_version uuid; v_revision uuid; v_revision_rejected uuid;
  v_instrument_digest text; v_definition_digest text; v_status text; v_count integer; v_retired timestamptz;
- v_validation jsonb; v_detail text;
+ v_validation jsonb; v_detail text; v_validation_run uuid;
  v_schema jsonb:='[
   {"id":"water_reliability","label":"Is water reliably available?","type":"boolean","required":true},
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]}
@@ -79,6 +79,21 @@ begin
   or (v_validation->>'candidate_digest') ~ '[^0-9a-f]' then
   raise exception 'Metadata validator did not return a valid candidate digest';
  end if;
+ v_validation_run:=(v_validation->>'validation_run_id')::uuid;
+ select count(*) into v_count from public.research_indicator_validation_runs
+ where id=v_validation_run and vdc_id=v_vdc and indicator_version_id=v_version
+  and status='passed' and candidate_digest=v_validation->>'candidate_digest';
+ if v_count<>1 then raise exception 'Successful validation run was not persisted with its exact digest'; end if;
+ select count(*) into v_count from public.research_indicator_events
+ where vdc_id=v_vdc and indicator_version_id=v_version and event_type='version_validated'
+  and validation_run_id=v_validation_run;
+ if v_count<>1 then raise exception 'Validation run is not linked to immutable lifecycle history'; end if;
+ reset role;
+ begin
+  update public.research_indicator_validation_runs set status='blocked' where id=v_validation_run;
+  raise exception 'Validation run history accepted an update';
+ exception when sqlstate '55000' then null; end;
+ set local role authenticated;
 
  -- Unsupported formula operations are reported and block submission at the database boundary.
  perform public.research_indicator_update_draft(
@@ -142,8 +157,16 @@ begin
  if coalesce((v_validation->>'valid')::boolean,false) is not true then
   raise exception 'Restored metadata did not pass validation: %',v_validation;
  end if;
+ v_validation_run:=(v_validation->>'validation_run_id')::uuid;
+ select count(*) into v_count from public.research_indicator_validation_runs
+ where vdc_id=v_vdc and indicator_version_id=v_version and status='blocked';
+ if v_count<2 then raise exception 'Blocked validation attempts were not retained in history'; end if;
 
  perform public.research_indicator_submit(v_vdc,v_version);
+ select count(*) into v_count from public.research_indicator_events
+ where vdc_id=v_vdc and indicator_version_id=v_version and event_type='version_submitted'
+  and validation_run_id=v_validation_run;
+ if v_count<>1 then raise exception 'Submission did not pin the exact passing validation run'; end if;
  select definition_digest into v_definition_digest from public.research_indicator_versions where id=v_version;
  if v_definition_digest is null or v_definition_digest !~ '^[0-9a-f]{64}$' then
   raise exception 'Submitted indicator digest is missing or invalid';
