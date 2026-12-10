@@ -51,7 +51,7 @@ end;$function$;
 revoke all on function public.research_validate_question_schema(jsonb) from public,anon,authenticated;
 
 create or replace function public.research_instrument_privacy_gate()
-returns trigger language plpgsql set search_path=''
+returns trigger language plpgsql security definer set search_path=''
 as $function$
 begin
  if new.status in ('submitted','approved')
