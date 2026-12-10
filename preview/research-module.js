@@ -1491,6 +1491,9 @@ window.initializeResearchModule=async function(context={}){
           approvedInstruments = [];
         } else approvedInstruments = instrumentsResult.data || [];
       }
+      // The approved-questionnaire read is a separate await after the parallel
+      // catalogue reads. Recheck the session before touching any shared UI.
+      if (controller.signal.aborted) return;
 
       const versionSelect = bindingForm?.elements.namedItem("indicator_version_id");
       const instrumentSelect = bindingForm?.elements.namedItem("instrument_id");
