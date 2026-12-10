@@ -406,6 +406,10 @@
     const client = context.supabaseClient;
     const vdcId = context.vdcId;
     const userId = context.user.id;
+    async function safeIndicatorRpc(name, args) {
+      try { return await client.rpc(name, args); }
+      catch { return { data: null, error: { message: "The indicator request could not be completed." } }; }
+    }
     let permissions = [];
     try {
       const result = await client.rpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
@@ -1624,7 +1628,7 @@ window.initializeResearchModule=async function(context={}){
               unbind.addEventListener("click", async () => {
                 if (!window.confirm("Remove this source binding from the draft? The removal will be recorded in the audit history.")) return;
                 unbind.disabled = true;
-                const result = await client.rpc("research_indicator_unbind_source", { p_vdc_id: vdcId, p_source_binding_id: s.id });
+                const result = await safeIndicatorRpc("research_indicator_unbind_source", { p_vdc_id: vdcId, p_source_binding_id: s.id });
                 if (result.error) setMessage(message, "Source binding was not removed. Only draft bindings can be changed.", "error");
                 else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: source binding removed and audit event recorded.", "success"); }
                 unbind.disabled = false;
@@ -1700,7 +1704,7 @@ window.initializeResearchModule=async function(context={}){
               validate.disabled = true;
               validationBox.replaceChildren(el("p","Running deterministic metadata and source-lineage checks..."));
               validationBox.hidden = false;
-              const result = await client.rpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
+              const result = await safeIndicatorRpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
               if (controller.signal.aborted) return;
               validationBox.replaceChildren();
               if (result.error || !result.data) {
@@ -1739,7 +1743,7 @@ window.initializeResearchModule=async function(context={}){
               }
               submit.disabled = true;
               setMessage(message,"Running metadata and source-lineage quality checks...", "info");
-              const validation = await client.rpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
+              const validation = await safeIndicatorRpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
               if (controller.signal.aborted) return;
               if (validation.error || !validation.data) {
                 setMessage(message,"Quality validation could not be completed. Submission is blocked until the database validation service is available.","error");
@@ -1757,7 +1761,7 @@ window.initializeResearchModule=async function(context={}){
                 submit.disabled = false;
                 return;
               }
-              const result = await client.rpc("research_indicator_submit", { p_vdc_id: vdcId, p_version_id: version.id });
+              const result = await safeIndicatorRpc("research_indicator_submit", { p_vdc_id: vdcId, p_version_id: version.id });
               if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Submission failed. The database rechecks all metadata and source-lineage rules before freezing the version.", "error");
               else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: metadata validation passed; indicator version submitted and frozen for independent review.", "success"); }
@@ -1771,7 +1775,7 @@ window.initializeResearchModule=async function(context={}){
             approve.addEventListener("click", async () => {
               if (!window.confirm("Approve this indicator definition after independent technical review?")) return;
               approve.disabled = true;
-              const result = await client.rpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "approve", p_note: "Independent technical/statistical review recorded." });
+              const result = await safeIndicatorRpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "approve", p_note: "Independent technical/statistical review recorded." });
               if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Approval failed. This account may not be an independent reviewer for this VDC.", "error");
               else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: indicator version approved. Publication and calculation remain disabled.", "success"); }
@@ -1787,7 +1791,7 @@ window.initializeResearchModule=async function(context={}){
               }
               if (!window.confirm("Record this rejection and retain its written reason?")) return;
               reject.disabled = true;
-              const result = await client.rpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "reject", p_note: reason.trim() });
+              const result = await safeIndicatorRpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "reject", p_note: reason.trim() });
               if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Rejection failed. Confirm independent reviewer authority.", "error");
               else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: rejection and reason recorded in the indicator history.", "success"); }
@@ -1801,7 +1805,7 @@ window.initializeResearchModule=async function(context={}){
             revise.addEventListener("click", async () => {
               if (!window.confirm("Create a new draft version? Previous approved/rejected versions remain unchanged; source bindings must be added again.")) return;
               revise.disabled = true;
-              const result = await client.rpc("research_indicator_create_revision", { p_vdc_id: vdcId, p_source_version_id: version.id });
+              const result = await safeIndicatorRpc("research_indicator_create_revision", { p_vdc_id: vdcId, p_source_version_id: version.id });
               if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Revision could not be created. Check indicator status and permission.", "error");
               else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: new draft version created with supersession history. Rebind and verify its source questions.", "success"); }
@@ -1817,7 +1821,7 @@ window.initializeResearchModule=async function(context={}){
               if (reason.trim().length < 5 || reason.trim().length > 2000) { setMessage(message, "A written retirement reason is required.", "warning"); return; }
               if (!window.confirm("Retire this approved indicator version?")) return;
               retire.disabled = true;
-              const result = await client.rpc("research_indicator_retire", { p_vdc_id: vdcId, p_version_id: version.id, p_note: reason.trim() });
+              const result = await safeIndicatorRpc("research_indicator_retire", { p_vdc_id: vdcId, p_version_id: version.id, p_note: reason.trim() });
               if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Retirement failed. Confirm independent review authority.", "error");
               else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: indicator version retired and history retained.", "success"); }
