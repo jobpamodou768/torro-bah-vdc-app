@@ -1379,9 +1379,22 @@ window.initializeResearchModule=async function(context={}){
     const nav = panel?.querySelector(".research-subnav");
     const tab = nav?.querySelector('[data-research-page="indicators"]');
     const page = panel?.querySelector('[data-research-panel="indicators"]');
-    if (!panel || !nav || !tab || !page || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) return;
+    if (!panel || !page) return;
 
+    // Abort the previous session before validating the replacement context.
+    // A sign-out or expired session has no user/VDC values, but must still
+    // detach old handlers and clear any data already rendered for that session.
     page.__indicatorAbortController?.abort();
+    if (!nav || !tab || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) {
+      if (tab) tab.hidden = true;
+      page.hidden = true;
+      const staleList = document.getElementById("researchIndicatorList");
+      if (staleList) staleList.replaceChildren();
+      const staleWorkspace = document.getElementById("researchIndicatorsWorkspace");
+      if (staleWorkspace) staleWorkspace.hidden = true;
+      return;
+    }
+
     const controller = new AbortController();
     page.__indicatorAbortController = controller;
     const client = context.supabaseClient;
