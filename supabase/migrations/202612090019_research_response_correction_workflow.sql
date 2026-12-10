@@ -253,13 +253,13 @@ begin
  if not found then raise exception using errcode='22023',message='RESEARCH_CORRECTION_ANSWER_NOT_FOUND'; end if;
  select * into v_auth from public.research_fieldwork_authorizations
  where id=v_submission.fieldwork_authorization_id and vdc_id=p_vdc_id
-  and status='authorized' and current_date between fieldwork_start and fieldwork_end for share;
+  and status='authorized' and v_submission.submitted_at::date between fieldwork_start and fieldwork_end for share;
  if not found then raise exception using errcode='42501',message='RESEARCH_CORRECTION_FIELDWORK_NOT_ACTIVE'; end if;
  select * into v_assignment from public.research_enumerator_assignments
  where vdc_id=p_vdc_id and study_id=v_submission.study_id
   and fieldwork_authorization_id=v_submission.fieldwork_authorization_id
   and enumerator_user_id=v_actor and status='active'
-  and current_date between assignment_start and assignment_end for share;
+  and v_submission.submitted_at::date between assignment_start and assignment_end for share;
  if not found then raise exception using errcode='42501',message='RESEARCH_CORRECTION_ENUMERATOR_ASSIGNMENT_NOT_ACTIVE'; end if;
  select * into v_consent from public.research_participant_consents
  where id=v_submission.consent_id and vdc_id=p_vdc_id
