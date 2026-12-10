@@ -209,6 +209,10 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.waitForTimeout(250);
   const submissionReceipt=await page.locator("#researchIndicatorsStatus").innerText();
   assert.match(submissionReceipt,/Success: metadata validation passed; indicator version submitted/, "unexpected submission receipt: "+submissionReceipt);
+  await page.getByText(/Metadata quality overview/).waitFor();
+  await page.getByText(/Validation attempts:/).waitFor();
+  await page.getByText(/Passed:/).waitFor();
+  await page.getByText(/Based on the latest .* accessible validation runs/).waitFor();
   await page.getByText(/Metadata validation history/).waitFor();
   await page.getByText(/blocked ·/).first().waitFor();
   await page.getByText(/passed ·/).first().waitFor();
