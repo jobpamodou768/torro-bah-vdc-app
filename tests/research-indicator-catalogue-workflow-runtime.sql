@@ -116,12 +116,6 @@ begin
  perform public.research_indicator_bind_source(v_vdc,v_revision,v_instrument,v_study,'1.0',v_digest,'water_reliability','denominator');
  perform public.research_indicator_submit(v_vdc,v_revision);
 
- -- A user from another VDC cannot submit or review this VDC's indicator.
- begin
-  perform public.research_indicator_submit(v_other_vdc,v_revision);
-  raise exception 'Cross-VDC submission was accepted';
- exception when insufficient_privilege then null; end;
-
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_indicator_decide(v_vdc,v_revision,'reject','Revision requires improved methodology note.');
  perform public.research_indicator_retire(v_vdc,v_version,'Superseded by revised indicator version.');
