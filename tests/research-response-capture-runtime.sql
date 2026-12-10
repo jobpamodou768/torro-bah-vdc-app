@@ -99,6 +99,9 @@ declare
  v_retry uuid;
  v_correction_id uuid;
  v_correction_rejected uuid;
+ v_withdrawn_answer_id uuid;
+ v_suspended_answer_id uuid;
+ v_revoked_answer_id uuid;
  v_count integer;
  v_answers jsonb:='{"q_households":5,"q_access":true,"q_source":"Borehole","q_note":"Survey completed","q_area":["North","South"]}'::jsonb;
 begin
@@ -454,6 +457,10 @@ begin
  if v_count<>0 then raise exception 'Chairperson unexpectedly received raw respondent answers'; end if;
 
 
+ -- Save the answer reference while the assignment is still active; RLS must hide it after suspension.
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ select id into v_suspended_answer_id from public.research_response_answers
+ where submission_id=v_response2 and question_id='q_note';
  -- Suspension immediately blocks both new capture and the enumerator's response visibility.
  perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
  perform public.research_manage_enumerator_assignment(
@@ -463,7 +470,7 @@ begin
  begin
   perform public.research_request_response_correction(
    v_vdc,v_response2,
-   (select id from public.research_response_answers where submission_id=v_response2 and question_id='q_note'),
+   v_suspended_answer_id,
    '"Corrected observation"'::jsonb,
    'Synthetic correction attempt while the original enumerator assignment is suspended; this must be denied.'
   );
@@ -490,6 +497,8 @@ begin
   v_vdc,v_study,'46000000-0000-4000-8000-000000000015',null,null,null,null,null,
   'reinstate',null);
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ select id into v_revoked_answer_id from public.research_response_answers
+ where submission_id=v_response3 and question_id='q_note';
  perform public.research_withdraw_participant_consent(v_vdc,v_retry,'future_collection_only','participant');
  perform set_config('request.jwt.claim.sub',v_auditor::text,true);
  select count(*) into v_count from public.research_response_disposition_cases where consent_id=v_retry;
@@ -507,7 +516,7 @@ begin
  begin
   perform public.research_request_response_correction(
    v_vdc,v_response3,
-   (select id from public.research_response_answers where submission_id=v_response3 and question_id='q_note'),
+   v_revoked_answer_id,
    '"Corrected after revocation"'::jsonb,
    'Synthetic correction attempt after fieldwork authorization revocation; this must be denied.'
   );
