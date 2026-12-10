@@ -9,7 +9,8 @@
     "create_research_projects","approve_research_projects","audit_research_history",
     "manage_research","collect_research","review_research",
     "view_research_reports","audit_research","manage_research_devices",
-    "request_research_fieldwork","authorize_research_fieldwork"
+    "request_research_fieldwork","authorize_research_fieldwork",
+    "manage_research_indicators","review_research_indicators"
   ]);
 
   let availablePages = new Set(["overview"]);
@@ -1342,4 +1343,308 @@ window.initializeResearchModule=async function(context={}){
   }
   await refresh();
  };
+})();
+
+
+// Statistical Indicator Catalogue UI extension.
+// It uses the existing VDC permission registry and database RPCs; no client-side writes.
+(function () {
+  "use strict";
+  const previousInitialize = window.initializeResearchModule;
+  if (typeof previousInitialize !== "function" || window.__researchIndicatorCatalogueLoaded) return;
+  window.__researchIndicatorCatalogueLoaded = true;
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function setMessage(node, text, state) {
+    if (!node) return;
+    node.textContent = text;
+    node.dataset.state = state || "info";
+  }
+  function parseJsonField(form, name, expectedType) {
+    const raw = String(new FormData(form).get(name) || "").trim();
+    const value = JSON.parse(raw);
+    if (value === null || typeof value !== "object" || Array.isArray(value) !== (expectedType === "array")) {
+      throw new Error(name + " must be a JSON " + expectedType + ".");
+    }
+    return value;
+  }
+
+  async function initialise(context) {
+    const panel = document.getElementById("research");
+    const nav = panel?.querySelector(".research-subnav");
+    const tab = nav?.querySelector('[data-research-page="indicators"]');
+    const page = panel?.querySelector('[data-research-panel="indicators"]');
+    if (!panel || !nav || !tab || !page || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) return;
+
+    const client = context.supabaseClient;
+    const vdcId = context.vdcId;
+    const userId = context.user.id;
+    let permissions = [];
+    try {
+      const result = await client.rpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
+      if (!result.error && Array.isArray(result.data)) permissions = result.data.map(x => x.permission_code);
+    } catch { /* Server RPCs remain authoritative for every operation. */ }
+
+    const canManage = permissions.includes("manage_research_indicators");
+    const canReview = permissions.includes("review_research_indicators") && !canManage;
+    const canAudit = permissions.includes("audit_research_history");
+    const canView = canManage || canReview || canAudit;
+    tab.hidden = !canView;
+    if (!canView) {
+      page.hidden = true;
+      return;
+    }
+
+    const message = document.getElementById("researchIndicatorsStatus");
+    const workspace = document.getElementById("researchIndicatorsWorkspace");
+    const locked = document.getElementById("researchIndicatorsLocked");
+    const createForm = document.getElementById("researchIndicatorCreateForm");
+    const bindingForm = document.getElementById("researchIndicatorBindingForm");
+    const list = document.getElementById("researchIndicatorList");
+    if (workspace) workspace.hidden = false;
+    if (locked) locked.hidden = true;
+    if (createForm) createForm.hidden = !canManage;
+    if (bindingForm) bindingForm.hidden = !canManage;
+
+    // The catalogue tab is outside the original page allow-list. Handle its navigation
+    // in capture phase so the older page switcher cannot immediately hide it.
+    if (tab.dataset.indicatorBound !== "true") {
+      tab.dataset.indicatorBound = "true";
+      tab.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        panel.querySelectorAll("[data-research-page]").forEach(button => {
+          const active = button === tab;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-selected", String(active));
+        });
+        panel.querySelectorAll("[data-research-panel]").forEach(section => {
+          section.hidden = section !== page;
+        });
+        page.hidden = false;
+        load();
+      }, true);
+    }
+
+    let approvedInstruments = [];
+    async function load() {
+      setMessage(message, "Loading VDC indicator definitions and versions...", "info");
+      const [definitionsResult, versionsResult, sourcesResult] = await Promise.all([
+        client.from("research_indicator_definitions")
+          .select("id,indicator_code,created_by,created_at,retired_at")
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }),
+        client.from("research_indicator_versions")
+          .select("id,vdc_id,indicator_id,version_no,title,domain_code,definition_text,unit_code,numerator_definition,denominator_definition,population_definition,reference_period,geography_level,disaggregation_schema,missing_value_rules,quality_rules,disclosure_rules,methodology_ref,formula_spec,definition_digest,status,created_by,submitted_at,reviewed_by,reviewed_at,review_note,supersedes_version_id,created_at")
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }),
+        client.from("research_indicator_source_bindings")
+          .select("id,vdc_id,indicator_version_id,instrument_id,study_id,instrument_version,instrument_digest,question_id,source_role")
+          .eq("vdc_id", vdcId)
+      ]);
+      if (definitionsResult.error || versionsResult.error || sourcesResult.error) {
+        setMessage(message, "The indicator register could not be verified. No action is enabled; check VDC permissions and migration status.", "error");
+        return;
+      }
+      const definitions = definitionsResult.data || [];
+      const versions = versionsResult.data || [];
+      const sources = sourcesResult.data || [];
+      if (canManage) {
+        const instrumentsResult = await client.from("research_instruments")
+          .select("id,study_id,instrument_code,instrument_version,title,content_digest,question_schema")
+          .eq("vdc_id", vdcId).eq("status", "approved").order("created_at", { ascending: false });
+        if (instrumentsResult.error) {
+          setMessage(message, "Approved questionnaires could not be loaded. Drafts can be reviewed, but source binding is unavailable.", "warning");
+          approvedInstruments = [];
+        } else approvedInstruments = instrumentsResult.data || [];
+      }
+
+      const versionSelect = bindingForm?.elements.namedItem("indicator_version_id");
+      if (versionSelect) {
+        versionSelect.replaceChildren(el("option", "Select draft indicator"));
+        versions.filter(v => v.status === "draft").forEach(v => {
+          const option = el("option", v.title + " · v" + v.version_no);
+          option.value = v.id;
+          versionSelect.append(option);
+        });
+      }
+      const instrumentSelect = bindingForm?.elements.namedItem("instrument_id");
+      if (instrumentSelect) {
+        instrumentSelect.replaceChildren(el("option", "Select approved questionnaire"));
+        approvedInstruments.forEach(item => {
+          const option = el("option", item.instrument_code + " · " + item.instrument_version + " · " + item.title);
+          option.value = item.id;
+          instrumentSelect.append(option);
+        });
+      }
+
+      list.replaceChildren();
+      if (!definitions.length) list.append(el("p", "No indicator definitions have been created for this VDC.", "hint"));
+      for (const definition of definitions) {
+        const card = el("article", undefined, "research-study-card");
+        card.append(el("h4", definition.indicator_code));
+        const ownVersions = versions.filter(v => v.indicator_id === definition.id);
+        if (!ownVersions.length) card.append(el("p", "No versions recorded."));
+        for (const version of ownVersions) {
+          const sourceRows = sources.filter(s => s.indicator_version_id === version.id);
+          const block = el("div");
+          block.append(el("p", version.title + " · version " + version.version_no + " · " + version.status, "research-study-meta"));
+          block.append(el("p", version.definition_text));
+          block.append(el("small", "Unit: " + version.unit_code + " · Geography: " + version.geography_level + " · Period: " + version.reference_period));
+          if (version.definition_digest) block.append(el("small", "Definition SHA-256: " + version.definition_digest));
+          const sourceList = el("ul");
+          if (sourceRows.length) sourceRows.forEach(s => sourceList.append(el("li", s.question_id + " · " + s.source_role + " · instrument " + s.instrument_version)));
+          else sourceList.append(el("li", "No source questions bound."));
+          block.append(sourceList);
+
+          if (canManage && version.status === "draft") {
+            const submit = el("button", "Submit for independent review", "primary");
+            submit.type = "button";
+            submit.addEventListener("click", async () => {
+              if (sourceRows.length === 0 || !sourceRows.some(s => s.source_role === "numerator")
+                || (version.denominator_definition && !sourceRows.some(s => s.source_role === "denominator"))) {
+                setMessage(message, "Bind the required numerator and denominator questions before submission.", "warning");
+                return;
+              }
+              if (!window.confirm("Submit this indicator version for independent technical/statistical review? The version and its source bindings will become immutable.")) return;
+              submit.disabled = true;
+              const result = await client.rpc("research_indicator_submit", { p_vdc_id: vdcId, p_version_id: version.id });
+              if (result.error) setMessage(message, "Submission failed. Confirm required source bindings and your VDC authority.", "error");
+              else { setMessage(message, "Success: indicator version submitted and frozen for independent review.", "success"); await load(); }
+              submit.disabled = false;
+            });
+            block.append(submit);
+          }
+          if (canReview && version.status === "submitted" && version.created_by !== userId) {
+            const approve = el("button", "Approve version", "primary");
+            approve.type = "button";
+            approve.addEventListener("click", async () => {
+              if (!window.confirm("Approve this indicator definition after independent technical review?")) return;
+              approve.disabled = true;
+              const result = await client.rpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "approve", p_note: "Independent technical/statistical review recorded." });
+              if (result.error) setMessage(message, "Approval failed. This account may not be an independent reviewer for this VDC.", "error");
+              else { setMessage(message, "Success: indicator version approved. Publication and calculation remain disabled.", "success"); await load(); }
+              approve.disabled = false;
+            });
+            const reject = el("button", "Reject with written reason", "danger");
+            reject.type = "button";
+            reject.addEventListener("click", async () => {
+              const reason = window.prompt("Enter the written rejection reason (5–2,000 characters).");
+              if (reason === null) return;
+              if (reason.trim().length < 5 || reason.trim().length > 2000) {
+                setMessage(message, "A written reason of 5–2,000 characters is required.", "warning"); return;
+              }
+              if (!window.confirm("Record this rejection and retain its written reason?")) return;
+              reject.disabled = true;
+              const result = await client.rpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "reject", p_note: reason.trim() });
+              if (result.error) setMessage(message, "Rejection failed. Confirm independent reviewer authority.", "error");
+              else { setMessage(message, "Success: rejection and reason recorded in the indicator history.", "success"); await load(); }
+              reject.disabled = false;
+            });
+            block.append(approve, reject);
+          }
+          if (canManage && ["approved","rejected"].includes(version.status)) {
+            const revise = el("button", "Create next version", "secondary");
+            revise.type = "button";
+            revise.addEventListener("click", async () => {
+              if (!window.confirm("Create a new draft version? Previous approved/rejected versions remain unchanged; source bindings must be added again.")) return;
+              revise.disabled = true;
+              const result = await client.rpc("research_indicator_create_revision", { p_vdc_id: vdcId, p_source_version_id: version.id });
+              if (result.error) setMessage(message, "Revision could not be created. Check indicator status and permission.", "error");
+              else { setMessage(message, "Success: new draft version created with supersession history. Rebind and verify its source questions.", "success"); await load(); }
+              revise.disabled = false;
+            });
+          }
+          if (canReview && version.status === "approved") {
+            const retire = el("button", "Retire approved version", "danger");
+            retire.type = "button";
+            retire.addEventListener("click", async () => {
+              const reason = window.prompt("Enter a written retirement reason (5–2,000 characters).");
+              if (reason === null) return;
+              if (reason.trim().length < 5 || reason.trim().length > 2000) { setMessage(message, "A written retirement reason is required.", "warning"); return; }
+              if (!window.confirm("Retire this approved indicator version?")) return;
+              retire.disabled = true;
+              const result = await client.rpc("research_indicator_retire", { p_vdc_id: vdcId, p_version_id: version.id, p_note: reason.trim() });
+              if (result.error) setMessage(message, "Retirement failed. Confirm independent review authority.", "error");
+              else { setMessage(message, "Success: indicator version retired and history retained.", "success"); await load(); }
+              retire.disabled = false;
+            });
+          }
+          card.append(block);
+        }
+        list.append(card);
+      }
+      setMessage(message, canManage
+        ? "Indicator register loaded. Draft management is enabled; independent review requires a separate permission."
+        : canReview ? "Read and independently review submitted indicator definitions. Your own submissions cannot be approved."
+        : "Read-only indicator register access is active.", "success");
+    }
+
+    if (createForm && canManage && createForm.dataset.bound !== "true") {
+      createForm.dataset.bound = "true";
+      createForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = createForm.querySelector('button[type="submit"]');
+        const value = name => String(new FormData(createForm).get(name) || "").trim();
+        let disaggregation, missing, quality, disclosure, formula;
+        try {
+          disaggregation = parseJsonField(createForm, "disaggregation_schema", "array");
+          missing = parseJsonField(createForm, "missing_value_rules", "object");
+          quality = parseJsonField(createForm, "quality_rules", "object");
+          disclosure = parseJsonField(createForm, "disclosure_rules", "object");
+          formula = parseJsonField(createForm, "formula_spec", "object");
+        } catch (error) { setMessage(message, error.message, "warning"); return; }
+        const payload = {
+          p_vdc_id: vdcId, p_indicator_code: value("indicator_code").toUpperCase(),
+          p_title: value("title"), p_domain_code: value("domain_code"),
+          p_definition_text: value("definition_text"), p_unit_code: value("unit_code"),
+          p_numerator_definition: value("numerator_definition"),
+          p_denominator_definition: value("denominator_definition") || null,
+          p_population_definition: value("population_definition"),
+          p_reference_period: value("reference_period"), p_geography_level: value("geography_level"),
+          p_disaggregation_schema: disaggregation, p_missing_value_rules: missing,
+          p_quality_rules: quality, p_disclosure_rules: disclosure,
+          p_methodology_ref: value("methodology_ref") || null, p_formula_spec: formula
+        };
+        if (!window.confirm("Create this VDC indicator as a draft? It will not be published or calculated.")) return;
+        button.disabled = true;
+        const result = await client.rpc("research_indicator_create_draft", payload);
+        if (result.error) setMessage(message, "Draft was not created. Check the code, definition fields and your VDC permission.", "error");
+        else { createForm.reset(); setMessage(message, "Success: indicator draft created. Bind approved questionnaire questions before submission.", "success"); await load(); }
+        button.disabled = false;
+      });
+    }
+
+    if (bindingForm && canManage && bindingForm.dataset.bound !== "true") {
+      bindingForm.dataset.bound = "true";
+      bindingForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const value = name => String(new FormData(bindingForm).get(name) || "").trim();
+        const instrument = approvedInstruments.find(x => x.id === value("instrument_id"));
+        if (!instrument) { setMessage(message, "Select an approved questionnaire.", "warning"); return; }
+        const version = value("indicator_version_id");
+        const questionId = value("question_id");
+        const exists = Array.isArray(instrument.question_schema)
+          && instrument.question_schema.filter(q => q && q.id === questionId).length === 1;
+        if (!exists) { setMessage(message, "That stable question ID does not exist exactly once in the selected approved questionnaire.", "warning"); return; }
+        const result = await client.rpc("research_indicator_bind_source", {
+          p_vdc_id: vdcId, p_version_id: version, p_instrument_id: instrument.id,
+          p_study_id: instrument.study_id, p_instrument_version: instrument.instrument_version,
+          p_instrument_digest: instrument.content_digest, p_question_id: questionId,
+          p_source_role: value("source_role")
+        });
+        if (result.error) setMessage(message, "Question binding failed. Verify the draft, exact instrument version and VDC scope.", "error");
+        else { bindingForm.elements.namedItem("question_id").value = ""; setMessage(message, "Success: exact approved questionnaire question bound to this draft.", "success"); await load(); }
+      });
+    }
+    await load();
+  }
+
+  window.initializeResearchModule = async function(context = {}) {
+    await previousInitialize(context);
+    await initialise(context);
+  };
 })();
