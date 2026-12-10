@@ -1,6 +1,6 @@
 # Research respondent-response architecture and implementation record
 
-Status: **response capture, withdrawal disposition, Auditor review, data-controller decision, and answer-correction backend are implemented on an isolated feature branch. PostgreSQL runtime checks passed in workflow `48485792843`, including approved instrument schema/digest/version tamper denial and denial of final correction approval after consent withdrawal. Playwright correction UI and shell contracts passed in workflows `48452585402` and `48453477106`.** Not merged, not deployed, and not applied to any connected Supabase project. Synthetic test records only. No real respondent data or fieldwork is authorised.
+Status: **response capture, withdrawal disposition, Auditor review, data-controller decision, and answer-correction backend are implemented on an isolated feature branch. PostgreSQL runtime checks passed in workflows `48485792843` and `48488489550`, including approved instrument schema/digest/version tamper denial, denial of final correction approval after consent withdrawal, and cross-VDC correction request/review/read isolation. Playwright correction UI and shell contracts passed in workflows `48452585402` and `48453477106`.** Not merged, not deployed, and not applied to any connected Supabase project. Synthetic test records only. No real respondent data or fieldwork is authorised.
 
 ## 1. Repository findings (9 December 2026)
 
@@ -98,7 +98,7 @@ Migration: `202612090018_research_disposition_data_controller_decision.sql`
 2. Resolve and document the legacy/orphaned device-sync test/model disposition; do not connect it to the online-only response path without a separate security design.
 3. Define applicable Gambian legal, ethics, retention, data-subject rights, and independent dual-approval requirements before implementing anonymisation or deletion.
 4. Add a production readiness review: secrets/configuration, RLS/privilege audit, backups/restore, monitoring, incident response, retention schedule, and operational ownership.
-5. Keep Playwright as the sole browser tester until the module is complete; user intervention is reserved for actions that cannot be automated.
+5. Finish Playwright verification of error-state and retry behavior, then review remaining loading/empty states and stale account/VDC context handling. Keep Playwright as the sole browser tester until the module is complete; user intervention is reserved for actions that cannot be automated.
 6. Keep respondent collection disabled in the deployed application until the user separately approves production migration, deployment, and real-data fieldwork.
 7. No merge without explicit user approval.
 
@@ -128,6 +128,8 @@ UI files: `preview/research-module.js`, `preview/index.html`, `preview/sw-v96.js
 - Pending correction approval after consent withdrawal is denied; rejection remains available and does not revise the original answer. This passed in PostgreSQL workflow `48485792843`.
 - Assignment suspension after a correction request also blocks approval while preserving the rejection path; verified in PostgreSQL workflow `48453504232`.
 - Concurrent duplicate response submissions and concurrent correction requests remain protected; verified in PostgreSQL workflow `48485792843`.
+- Cross-VDC correction request, Auditor review and response read attempts are denied; verified in PostgreSQL workflow `48488489550`.
+- A new Playwright failure-state test checks that a failed instrument-draft RPC shows an error receipt, does not show success, and re-enables the form for retry; workflow `48488572961` is running.
 - The last browser/UI code change was verified by Playwright workflow `48453477106`; the latest changes were SQL test-only, so no new browser run was necessary.
 - The full module is not yet release-ready. The remaining acceptance gates are listed in section 6.
 
