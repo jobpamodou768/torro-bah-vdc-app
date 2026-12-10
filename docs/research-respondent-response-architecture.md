@@ -1,6 +1,6 @@
 # Research respondent-response architecture and implementation record
 
-Status: **response capture, withdrawal disposition, Auditor review, data-controller decision, and answer-correction backend are implemented on an isolated feature branch. PostgreSQL runtime checks have passed. Correction UI and shell contracts passed Playwright in workflows `48452585402` and `48453477106`.** Not merged, not deployed, and not applied to any connected Supabase project. Synthetic test records only. No real respondent data or fieldwork is authorised.
+Status: **response capture, withdrawal disposition, Auditor review, data-controller decision, and answer-correction backend are implemented on an isolated feature branch. PostgreSQL runtime checks passed in workflow `48485792843`, including approved instrument schema/digest/version tamper denial and denial of final correction approval after consent withdrawal. Playwright correction UI and shell contracts passed in workflows `48452585402` and `48453477106`.** Not merged, not deployed, and not applied to any connected Supabase project. Synthetic test records only. No real respondent data or fieldwork is authorised.
 
 ## 1. Repository findings (9 December 2026)
 
@@ -77,7 +77,7 @@ Workflow: `.github/workflows/research-response-capture.yml`
 
 Earlier response-capture workflow runs passed the initial submission, withdrawal, assignment and fieldwork safeguards. The expanded PostgreSQL correction workflow passed in runs `48451476892`, `48451900429`, `48452388880`, `48452720815`, `48453282285` and `48453504232`, including correction proposal, Auditor review, Secretary General approval/rejection, immutable answer revision, effective-answer resolution, duplicate review/decision denial, direct-write denial, privacy boundaries, append-only history, two-session race protection, and historic response access for correction.
 
-Remaining backend coverage includes additional adversarial permutations around instrument digest tampering, unusual revocation order and concurrent correction requests. The core correction workflow is covered by disposable PostgreSQL runtime checks; the role-specific correction screens are being verified with Playwright.
+Additional adversarial checks now pass in PostgreSQL workflow `48485792843`: approved instrument question schema, digest and version are immutable; a correction awaiting final decision cannot be approved after participant consent withdrawal; rejection remains available; and concurrent duplicate submissions/correction requests remain serialized. The current UI code was not changed by this test-only update, so the prior Playwright pass remains the applicable browser verification.
 
 ## 5. Data-controller disposition stage
 
@@ -94,11 +94,13 @@ Migration: `202612090018_research_disposition_data_controller_decision.sql`
 
 ## 6. Remaining release gates
 
-1. Implement and test a separately governed correction/revision workflow for respondent answers; current captured answers remain immutable. The controller-disposition PostgreSQL runtime checks passed in workflow `48384316722`; the latest Research browser and shell checks passed in Playwright workflow `48384372290`.
-2. Do not implement anonymisation or deletion until applicable legal, ethics, retention, and dual-approval requirements are defined and tested.
-3. Keep Playwright as the sole browser tester until the module is complete; user intervention is reserved for actions that cannot be automated.
-4. Keep respondent collection disabled in the deployed application until the user separately approves production migration, deployment, and real-data fieldwork.
-5. No merge without explicit user approval.
+1. Complete a module-wide acceptance review across governance approvals, study/instrument lifecycle, fieldwork authorization, assignment, consent/re-consent/withdrawal, response capture, role-based read scopes, correction/revision, withdrawal disposition, audit history, accessibility, and browser error/empty/loading states.
+2. Resolve and document the legacy/orphaned device-sync test/model disposition; do not connect it to the online-only response path without a separate security design.
+3. Define applicable Gambian legal, ethics, retention, data-subject rights, and independent dual-approval requirements before implementing anonymisation or deletion.
+4. Add a production readiness review: secrets/configuration, RLS/privilege audit, backups/restore, monitoring, incident response, retention schedule, and operational ownership.
+5. Keep Playwright as the sole browser tester until the module is complete; user intervention is reserved for actions that cannot be automated.
+6. Keep respondent collection disabled in the deployed application until the user separately approves production migration, deployment, and real-data fieldwork.
+7. No merge without explicit user approval.
 
 ## 7. Respondent-answer correction and revision workflow
 
@@ -120,12 +122,14 @@ UI files: `preview/research-module.js`, `preview/index.html`, `preview/sw-v96.js
 - The Secretary General sees only correction metadata and Auditor rationale; proposed answer values remain hidden.
 - Playwright is the sole browser tester. Enumerator request, Auditor review, Secretary General approval, controller privacy separation, shell contract and JavaScript syntax checks passed in workflows `48452585402` and `48453477106`.
 
-## 8. Remaining release gates
+## 8. Verification status and next acceptance work
 
-1. Add further negative-path tests for repeated review/decision attempts, assignment/authorization revocation permutations, and instrument digest changes. The three-role correction UI and shell checks passed in Playwright workflow `48452585402`; the simultaneous correction-request race test passed in PostgreSQL workflow `48452388880`.
-3. Do not implement anonymisation or deletion until applicable Gambian legal, ethics, retention and dual-approval requirements are researched and separately approved.
-4. Keep respondent collection disabled in the deployed application until the user separately approves production migration, deployment and real-data fieldwork.
-5. No merge without explicit user approval.
+- Instrument content, digest, version, relational binding, and consent-history tamper tests passed in PostgreSQL workflow `48485792843`.
+- Pending correction approval after consent withdrawal is denied; rejection remains available and does not revise the original answer. This passed in PostgreSQL workflow `48485792843`.
+- Assignment suspension after a correction request also blocks approval while preserving the rejection path; verified in PostgreSQL workflow `48453504232`.
+- Concurrent duplicate response submissions and concurrent correction requests remain protected; verified in PostgreSQL workflow `48485792843`.
+- The last browser/UI code change was verified by Playwright workflow `48453477106`; the latest changes were SQL test-only, so no new browser run was necessary.
+- The full module is not yet release-ready. The remaining acceptance gates are listed in section 6.
 
 ## 9. Explicit non-goals
 
