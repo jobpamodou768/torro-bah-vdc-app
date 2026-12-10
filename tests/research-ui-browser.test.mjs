@@ -578,10 +578,16 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('[data-research-page="fieldwork"]').click();
     assert.equal(await page.locator("#researchResponseCorrectionWorkspace").isVisible(),true);
     await page.locator('#researchResponseCorrectionWorkspace select[name="submission"]').selectOption("mock-response-for-correction");
+    await page.waitForFunction(()=>Array.from(document.querySelector('#researchResponseCorrectionWorkspace select[name="answer"]').options).some(x=>x.value==="mock-answer-households"));
     await page.locator('#researchResponseCorrectionWorkspace select[name="answer"]').selectOption("mock-answer-households");
+    await page.waitForFunction(()=>!document.querySelector('#researchResponseCorrectionWorkspace [name="proposed"]').disabled);
     await page.locator('#researchResponseCorrectionWorkspace [name="proposed"]').fill("8");
     await page.locator('#researchResponseCorrectionWorkspace textarea[name="reason"]').fill("Synthetic correction request: the enumerator transposed the household count while entering the original response.");
     await page.locator('#researchResponseCorrectionWorkspace button[type="submit"]').click();
+    await page.waitForFunction(()=>window.__mockLastCorrectionRequestArgs
+      || /Select an answer|does not match|not recorded/i.test(document.getElementById("researchResponseCorrectionMessage").innerText));
+    assert.ok(await page.evaluate(()=>window.__mockLastCorrectionRequestArgs),
+      "Correction RPC was not called; UI message: "+await page.locator("#researchResponseCorrectionMessage").innerText());
     await page.waitForFunction(()=>document.getElementById("researchResponseCorrectionMessage").innerText.includes("Success: correction request recorded"));
     const correctionArgs=await page.evaluate(()=>window.__mockLastCorrectionRequestArgs);
     assert.equal(correctionArgs.p_vdc_id,"synthetic-vdc");
