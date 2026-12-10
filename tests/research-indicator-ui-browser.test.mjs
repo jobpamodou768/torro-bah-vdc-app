@@ -194,7 +194,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.getByRole("button",{name:"Submit for independent review"}).click();
   await page.waitForTimeout(250);
   const submissionReceipt=await page.locator("#researchIndicatorsStatus").innerText();
-  assert.match(submissionReceipt,/Success: indicator version submitted/, "unexpected submission receipt: "+submissionReceipt);
+  assert.match(submissionReceipt,/Success: metadata validation passed; indicator version submitted/, "unexpected submission receipt: "+submissionReceipt);
   const validationCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_validate_draft"));
   assert.equal(validationCall.params.p_vdc_id,"synthetic-vdc");
   assert.equal(validationCall.params.p_version_id,"synthetic-indicator-version");
