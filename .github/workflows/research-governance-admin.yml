@@ -28,6 +28,7 @@ on:
       - "tests/research-governance-authority-enforcement.sql"
       - "tests/research-governance-authority-runtime.sql"
       - "tests/research-governance-admin-runtime.sql"
+      - "tests/research-governance-runtime.sql"
       - "tests/fixtures/research-governance-roles.sql"
       - ".github/workflows/research-governance-admin.yml"
   workflow_dispatch:
