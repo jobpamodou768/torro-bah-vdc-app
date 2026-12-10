@@ -401,6 +401,7 @@ begin
  where r.role_code='secretary_general'
  on conflict do nothing;
  set local role authenticated;
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
  begin
   perform public.research_indicator_decide(v_vdc,v_version,'approve','Self-review attempt.');
   raise exception 'Creator with overlapping permissions self-approved indicator';
