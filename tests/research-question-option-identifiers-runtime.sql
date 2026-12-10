@@ -16,6 +16,12 @@ begin
  if not public.research_validate_question_schema(v_legacy) then
   raise exception 'Legacy string options did not pass safe normalization and validation';
  end if;
+
+ if not public.research_validate_question_answer(
+  jsonb_build_object('type','single_choice','required',true,'options',v_legacy->0->'options'),
+  to_jsonb('opt_'||substr(md5('Piped'),1,24))) then
+  raise exception 'Immutable legacy string-option instrument could not validate its deterministic compatibility identifier';
+ end if;
  if not public.research_validate_question_schema(v_explicit) then
   raise exception 'Explicit stable option identifiers were rejected';
  end if;
