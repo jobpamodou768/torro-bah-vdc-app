@@ -1623,7 +1623,8 @@ window.initializeResearchModule=async function(context={}){
                 validationBox.append(el("p","Validation unavailable. No submission or approval should proceed until the database check succeeds."));
                 setMessage(message,"Metadata validation could not be completed. Check the VDC permission and migration status.","error");
               } else {
-                if (result.data.validation_run_id) validationBox.append(el("small","Saved to immutable validation history: "+result.data.validation_run_id));\n                if (result.data.rule_set_version && result.data.rule_set_digest) validationBox.append(el("small","Rule set "+result.data.rule_set_version+" · SHA-256 "+result.data.rule_set_digest));
+                if (result.data.validation_run_id) validationBox.append(el("small","Saved to immutable validation history: "+result.data.validation_run_id));
+                if (result.data.rule_set_version && result.data.rule_set_digest) validationBox.append(el("small","Rule set "+result.data.rule_set_version+" · SHA-256 "+result.data.rule_set_digest));
                 const findings = Array.isArray(result.data.findings) ? result.data.findings : [];
                 if (result.data.valid === true) {
                   validationBox.append(el("strong","Passed: metadata checks completed."));
