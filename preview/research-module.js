@@ -1433,7 +1433,7 @@ window.initializeResearchModule=async function(context={}){
     let approvedInstruments = [];
     async function load() {
       setMessage(message, "Loading VDC indicator definitions and versions...", "info");
-      const [definitionsResult, versionsResult, sourcesResult, eventsResult] = await Promise.all([
+      const [definitionsResult, versionsResult, sourcesResult, eventsResult, validationRunsResult] = await Promise.all([
         client.from("research_indicator_definitions")
           .select("id,indicator_code,created_by,created_at,retired_at")
           .eq("vdc_id", vdcId).order("created_at", { ascending: false }),
@@ -1444,9 +1444,12 @@ window.initializeResearchModule=async function(context={}){
           .select("id,vdc_id,indicator_version_id,instrument_id,study_id,instrument_version,instrument_digest,question_id,source_role")
           .eq("vdc_id", vdcId),
         canAudit ? client.from("research_indicator_events")
-          .select("id,indicator_id,indicator_version_id,actor_user_id,event_type,event_data,occurred_at")
+          .select("id,indicator_id,indicator_version_id,actor_user_id,event_type,event_data,occurred_at,validation_run_id")
           .eq("vdc_id", vdcId).order("occurred_at", { ascending: false }).limit(100)
-          : Promise.resolve({ data: [], error: null })
+          : Promise.resolve({ data: [], error: null }),
+        client.from("research_indicator_validation_runs")
+          .select("id,vdc_id,indicator_id,indicator_version_id,actor_user_id,candidate_digest,validator_version,status,blocking_count,warning_count,findings,created_at")
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).limit(100)
       ]);
       if (definitionsResult.error || versionsResult.error || sourcesResult.error) {
         setMessage(message, "The indicator register could not be verified. No action is enabled; check VDC permissions and migration status.", "error");
@@ -1456,6 +1459,7 @@ window.initializeResearchModule=async function(context={}){
       const versions = versionsResult.data || [];
       const sources = sourcesResult.data || [];
       const events = eventsResult.error ? [] : (eventsResult.data || []);
+      const validationRuns = validationRunsResult.error ? [] : (validationRunsResult.data || []);
       const auditList = document.getElementById("researchIndicatorAuditList");
       const auditSection = document.getElementById("researchIndicatorAuditSection");
       if (auditSection) auditSection.hidden = !canAudit;
@@ -1527,6 +1531,22 @@ window.initializeResearchModule=async function(context={}){
           else sourceList.append(el("li", "No source questions bound."));
           block.append(sourceList);
 
+          const versionRuns=validationRuns.filter(run=>run.indicator_version_id===version.id);
+          const validationHistory=el("div",undefined,"research-locked-note");
+          validationHistory.append(el("strong","Metadata validation history"));
+          if (!versionRuns.length) validationHistory.append(el("p","No validation runs recorded for this version."));
+          else {
+            const historyItems=el("ul");
+            versionRuns.slice(0,5).forEach(run=>{
+              const item=el("li",run.status+" · "+new Date(run.created_at).toLocaleString()
+                +" · "+run.blocking_count+" blocking · "+run.warning_count+" warnings");
+              item.append(el("small","Validator "+run.validator_version+" · digest "+run.candidate_digest.slice(0,12)));
+              historyItems.append(item);
+            });
+            validationHistory.append(historyItems);
+          }
+          block.append(validationHistory);
+
           if (canManage && version.status === "draft") {
             const edit = el("button", "Edit draft details", "secondary");
             edit.type = "button";
@@ -1568,6 +1588,7 @@ window.initializeResearchModule=async function(context={}){
                 validationBox.append(el("p","Validation unavailable. No submission or approval should proceed until the database check succeeds."));
                 setMessage(message,"Metadata validation could not be completed. Check the VDC permission and migration status.","error");
               } else {
+                if (result.data.validation_run_id) validationBox.append(el("small","Saved to immutable validation history: "+result.data.validation_run_id));
                 const findings = Array.isArray(result.data.findings) ? result.data.findings : [];
                 if (result.data.valid === true) {
                   validationBox.append(el("strong","Passed: metadata checks completed."));
