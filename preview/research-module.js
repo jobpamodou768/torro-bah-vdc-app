@@ -10,7 +10,8 @@
     "manage_research","collect_research","review_research",
     "view_research_reports","audit_research","manage_research_devices",
     "request_research_fieldwork","authorize_research_fieldwork","review_research_response_disposition",
-    "propose_research_response_disposition","approve_research_response_disposition"
+    "propose_research_response_disposition","approve_research_response_disposition",
+    "request_research_response_correction","review_research_response_correction","approve_research_response_correction"
   ]);
 
   let availablePages = new Set(["overview"]);
@@ -330,7 +331,9 @@
     if (canCreate || canApprove || canAudit) availablePages.add("studies");
     // Keep the dynamically added Governance tab in the base page allow-list.
     if (canCreate || canApprove || canAudit || granted.has("manage_research_governance")) availablePages.add("governance");
-    if (canCollect || canRequestFieldwork || canAuthorizeFieldwork || canAudit || granted.has("propose_research_response_disposition") || granted.has("approve_research_response_disposition")) availablePages.add("fieldwork");
+    if (canCollect || canRequestFieldwork || canAuthorizeFieldwork || canAudit || granted.has("propose_research_response_disposition") || granted.has("approve_research_response_disposition")
+      || granted.has("request_research_response_correction") || granted.has("review_research_response_correction")
+      || granted.has("approve_research_response_correction")) availablePages.add("fieldwork");
     if (canCreate || canManageDevices) availablePages.add("devices");
     if (canReviewReports) availablePages.add("reports");
     if (canViewAudit) availablePages.add("privacy");
@@ -1937,5 +1940,270 @@ window.initializeResearchModule=async function(context={}){
   }
   window.refreshResearchDispositionControllerWorkspace=load;
   await load();
+ };
+})();
+
+
+// Versioned respondent-answer corrections: original enumerator -> Auditor -> Secretary General.
+// The proposer and Auditor can see the proposed value; the Secretary General sees metadata only.
+(function(){
+ "use strict";
+ const previous=window.initializeResearchModule;
+ if(typeof previous!=="function"||window.__researchResponseCorrectionUiLoaded)return;
+ window.__researchResponseCorrectionUiLoaded=true;
+ const node=(tag,attrs={},value)=>{
+  const el=document.createElement(tag);
+  for(const [key,val] of Object.entries(attrs)){
+   if(key==="class")el.className=val;else el.setAttribute(key,String(val));
+  }
+  if(value!==undefined)el.textContent=value;
+  return el;
+ };
+ const rows=result=>result?.error?null:(Array.isArray(result?.data)?result.data:[]);
+ const label=value=>String(value??"").replaceAll("_"," ");
+ window.initializeResearchModule=async function(context={}){
+  await previous(context);
+  const client=context?.supabaseClient,vdcId=context?.vdcId,userId=context?.user?.id;
+  if(!client||!vdcId||!userId)return;
+  let permissions=[];
+  try{
+   const result=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});
+   if(result.error||!Array.isArray(result.data))return;
+   permissions=result.data.map(x=>x.permission_code);
+  }catch{return;}
+  const canRequest=permissions.includes("request_research_response_correction");
+  const canReview=permissions.includes("review_research_response_correction");
+  const canApprove=permissions.includes("approve_research_response_correction");
+  if(!canRequest&&!canReview&&!canApprove)return;
+  const panel=document.querySelector('[data-research-panel="fieldwork"]');
+  if(!panel)return;
+  let section=panel.querySelector("#researchResponseCorrectionWorkspace");
+  if(!section){
+   section=node("section",{id:"researchResponseCorrectionWorkspace",class:"research-study-section"});
+   section.append(node("h4",{},"Respondent answer corrections"));
+   section.append(node("p",{class:"notice warning"},
+    "Corrections never overwrite the original response. The original enumerator requests; an independent Auditor reviews; the Secretary General decides. Approved corrections become new, traceable versions."));
+   section.append(node("p",{id:"researchResponseCorrectionMessage",class:"notice",role:"status","aria-live":"polite"},"Loading correction workspace..."));
+   section.append(node("div",{id:"researchResponseCorrectionContent",class:"research-study-list"}));
+   panel.append(section);
+  }
+  const message=section.querySelector("#researchResponseCorrectionMessage");
+  const content=section.querySelector("#researchResponseCorrectionContent");
+  section.__abort?.abort();
+  const controller=new AbortController();section.__abort=controller;
+  const say=(text,state="info")=>{message.textContent=text;message.dataset.state=state;};
+  const query=async(table,selection,field,value)=>{
+   let q=client.from(table).select(selection);
+   if(field)q=q.eq(field,value);
+   const result=await q;
+   return rows(result);
+  };
+  async function loadRequester(){
+   const submissions=await query("research_response_submissions","id,study_id,submitted_at","vdc_id",vdcId);
+   if(!submissions){say("Your response register is unavailable. No correction was submitted.","error");return;}
+   const requests=await query("research_response_correction_requests","id,submission_id,answer_id,requester_user_id,reason,requested_at","vdc_id",vdcId);
+   if(!requests){say("Correction request history is unavailable.","error");return;}
+   const own=requests.filter(x=>x.requester_user_id===userId);
+   const reviews=await query("research_response_correction_reviews","id,request_id,recommendation,rationale,reviewed_at","vdc_id",vdcId);
+   const decisions=await query("research_response_correction_decisions","id,request_id,outcome,rationale,decided_at","vdc_id",vdcId);
+   if(!reviews||!decisions){say("Correction review history is unavailable.","error");return;}
+   const reviewMap=new Map(reviews.map(x=>[x.request_id,x]));
+   const decisionMap=new Map(decisions.map(x=>[x.request_id,x]));
+   const form=node("form",{class:"research-study-form"});
+   const submissionLabel=node("label",{},"Your original response");
+   const submission=node("select",{name:"submission",required:"required"});
+   submission.append(node("option",{value:""},"Choose a response receipt"));
+   for(const item of submissions)submission.append(node("option",{value:item.id},"Receipt "+item.id.slice(0,8)+" · "+(item.submitted_at?new Date(item.submitted_at).toLocaleString():"date unavailable")));
+   submissionLabel.append(submission);
+   const answerLabel=node("label",{},"Question to correct");
+   const answer=node("select",{name:"answer",required:"required",disabled:"disabled"});
+   answer.append(node("option",{value:""},"Choose a question"));
+   answerLabel.append(answer);
+   const current=node("p",{class:"hint","aria-live":"polite"},"Select a response to load its current answers.");
+   const proposedLabel=node("label",{},"Correct answer");
+   const proposed=node("input",{name:"proposed",required:"required",disabled:"disabled"});
+   proposedLabel.append(proposed);
+   const reasonLabel=node("label",{},"Why is this correction needed? (20–2,000 characters)");
+   const reason=node("textarea",{name:"reason",required:"required",minlength:"20",maxlength:"2000",rows:"3",disabled:"disabled"});
+   reasonLabel.append(reason);
+   const submit=node("button",{type:"submit",class:"primary",disabled:"disabled"},"Submit correction request");
+   form.append(submissionLabel,answerLabel,current,proposedLabel,reasonLabel,submit);
+   content.append(form);
+   let answerRows=[];
+   let selectedAnswer=null;
+   submission.addEventListener("change",async()=>{
+    answer.disabled=true;proposed.disabled=true;reason.disabled=true;submit.disabled=true;
+    answer.replaceChildren(node("option",{value:""},"Loading questions..."));
+    selectedAnswer=null;answerRows=[];
+    if(!submission.value)return;
+    const result=await query("research_response_effective_answers","id,question_id,question_label,question_type,answer_value,revision_number","submission_id",submission.value);
+    if(!result){say("Current answer versions could not be loaded.","error");return;}
+    answerRows=result;
+    answer.replaceChildren(node("option",{value:""},"Choose a question"));
+    for(const item of answerRows)answer.append(node("option",{value:item.id},item.question_label+" · "+item.question_type));
+    answer.disabled=false;
+    say("Current answer versions loaded. Choose the answer that needs correction.","success");
+   },{signal:controller.signal});
+   answer.addEventListener("change",()=>{
+    selectedAnswer=answerRows.find(x=>x.id===answer.value)||null;
+    if(!selectedAnswer){proposed.disabled=true;reason.disabled=true;submit.disabled=true;current.textContent="Select a question.";return;}
+    current.textContent="Current approved value: "+JSON.stringify(selectedAnswer.answer_value)+" · version "+selectedAnswer.revision_number;
+    proposed.type=selectedAnswer.question_type==="integer"||selectedAnswer.question_type==="decimal"?"number":"text";
+    if(selectedAnswer.question_type==="integer")proposed.step="1";
+    else if(selectedAnswer.question_type==="decimal")proposed.step="any";
+    else proposed.removeAttribute("step");
+    if(selectedAnswer.question_type==="boolean"){
+     proposed.replaceWith(node("select",{name:"proposed",required:"required"},undefined));
+    }
+    // Rebuild the answer control to match the question type without HTML injection.
+    const replacement=selectedAnswer.question_type==="boolean"
+     ? node("select",{name:"proposed",required:"required"})
+     : selectedAnswer.question_type==="multi_choice"
+      ? node("textarea",{name:"proposed",required:"required",rows:"2",placeholder:"Comma-separated options"})
+      : node("input",{name:"proposed",required:"required",type:selectedAnswer.question_type==="integer"||selectedAnswer.question_type==="decimal"?"number":"text"});
+    if(selectedAnswer.question_type==="integer")replacement.step="1";
+    if(selectedAnswer.question_type==="decimal")replacement.step="any";
+    if(selectedAnswer.question_type==="boolean"){
+     replacement.append(node("option",{value:""},"Choose true or false"),node("option",{value:"true"},"True"),node("option",{value:"false"},"False"));
+    }
+    proposed.replaceWith(replacement);
+    // Keep the current reference pointed at the replacement control.
+    form.querySelector('[name="proposed"]').value="";
+    reason.disabled=false;submit.disabled=false;
+   },{signal:controller.signal});
+   form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const input=form.querySelector('[name="proposed"]');
+    const textValue=input?.value??"";
+    const why=reason.value.trim();
+    if(!selectedAnswer||!textValue||why.length<20||why.length>2000){say("Select an answer, enter its corrected value, and provide a reason of 20–2,000 characters.","warning");return;}
+    let value;
+    try{
+     if(selectedAnswer.question_type==="integer"){value=Number(textValue);if(!Number.isInteger(value))throw new Error();}
+     else if(selectedAnswer.question_type==="decimal"){value=Number(textValue);if(!Number.isFinite(value))throw new Error();}
+     else if(selectedAnswer.question_type==="boolean")value=textValue==="true"?true:textValue==="false"?false:(()=>{throw new Error();})();
+     else if(selectedAnswer.question_type==="multi_choice")value=textValue.split(",").map(x=>x.trim()).filter(Boolean);
+     else value=textValue;
+    }catch{say("The replacement value does not match the question type.","warning");return;}
+    submit.disabled=true;
+    try{
+     const result=await client.rpc("research_request_response_correction",{
+      p_vdc_id:vdcId,p_submission_id:submission.value,p_answer_id:selectedAnswer.id,p_proposed_answer:value,p_reason:why
+     });
+     if(result.error){say("Correction request was not recorded. Confirm this is your own active response and the fieldwork and consent are still active.","error");submit.disabled=false;return;}
+     await load();say("Success: correction request recorded. Your original answer remains unchanged while it goes through independent review.","success");
+    }catch{say("The result could not be confirmed. Refresh the correction register before retrying.","warning");submit.disabled=false;}
+   },{signal:controller.signal});
+   content.append(node("h5",{},"Your correction history"));
+   for(const item of own){
+    const card=node("article",{class:"research-study-card"});
+    card.append(node("p",{},"Correction request · "+item.id.slice(0,8)));
+    card.append(node("p",{},"Reason: "+item.reason));
+    const review=reviewMap.get(item.id),decision=decisionMap.get(item.id);
+    card.append(node("p",{class:"hint"},review?"Auditor: "+label(review.recommendation):"Awaiting Auditor review"));
+    if(decision)card.append(node("p",{class:decision.outcome==="approved"?"notice success":"notice warning"},"Secretary General decision: "+decision.outcome));
+    else if(review)card.append(node("p",{class:"hint"},"Awaiting Secretary General decision"));
+    content.append(card);
+   }
+   if(!own.length)content.append(node("p",{class:"hint"},"You have not requested any answer corrections."));
+   say("Your correction workspace is ready. Only your own original submissions can be amended.","success");
+  }
+  async function loadAuditor(){
+   const [requests,reviews,decisions]=await Promise.all([
+    query("research_response_correction_requests","id,submission_id,answer_id,requester_user_id,reason,requested_at","vdc_id",vdcId),
+    query("research_response_correction_reviews","id,request_id,reviewer_user_id,recommendation,rationale,reviewed_at","vdc_id",vdcId),
+    query("research_response_correction_decisions","id,request_id,outcome,rationale,decided_at","vdc_id",vdcId)
+   ]);
+   if(!requests||!reviews||!decisions){say("Auditor correction register is unavailable.","error");return;}
+   const reviewMap=new Map(reviews.map(x=>[x.request_id,x]));
+   const decisionMap=new Map(decisions.map(x=>[x.request_id,x]));
+   for(const item of requests){
+    const card=node("article",{class:"research-study-card"});
+    card.append(node("h5",{},"Correction review · "+item.id.slice(0,8)));
+    card.append(node("p",{},"Question reference: "+item.answer_id));
+    card.append(node("p",{},"Enumerator's reason: "+item.reason));
+    const existing=reviewMap.get(item.id),decision=decisionMap.get(item.id);
+    if(existing){
+     card.append(node("p",{class:"notice success"},"Auditor recommendation: "+label(existing.recommendation)));
+     card.append(node("p",{},"Auditor rationale: "+existing.rationale));
+    }else{
+     const valueResult=await client.rpc("research_get_response_correction_value",{p_vdc_id:vdcId,p_request_id:item.id});
+     if(valueResult.error){card.append(node("p",{class:"notice error"},"Proposed value unavailable to this Auditor account."));content.append(card);continue;}
+     card.append(node("p",{},"Proposed replacement value: "+JSON.stringify(valueResult.data)));
+     const form=node("form",{class:"research-study-form"});
+     const choice=node("select",{name:"recommendation",required:"required"});
+     choice.append(node("option",{value:""},"Choose an Auditor recommendation"),
+      node("option",{value:"recommend_approval"},"Recommend approval"),
+      node("option",{value:"recommend_rejection"},"Recommend rejection"));
+     const reason=node("textarea",{name:"rationale",required:"required",minlength:"20",maxlength:"2000",rows:"3",placeholder:"Explain your independent assessment"});
+     const submit=node("button",{type:"submit",class:"primary"},"Record Auditor review");
+     form.append(node("label",{},"Recommendation"),choice,node("label",{},"Auditor rationale (20–2,000 characters)"),reason,submit);
+     form.addEventListener("submit",async event=>{
+      event.preventDefault();submit.disabled=true;
+      if(!choice.value||reason.value.trim().length<20){say("Choose a recommendation and provide a reason of at least 20 characters.","warning");submit.disabled=false;return;}
+      const result=await client.rpc("research_review_response_correction",{p_vdc_id:vdcId,p_request_id:item.id,p_recommendation:choice.value,p_rationale:reason.value.trim()});
+      if(result.error){say("Auditor review was not recorded. Check your permission and whether the request is already reviewed.","error");submit.disabled=false;return;}
+      await load();say("Success: independent Auditor review recorded. The original answer is still preserved.","success");
+     },{signal:controller.signal});
+     card.append(form);
+    }
+    if(decision)card.append(node("p",{class:decision.outcome==="approved"?"notice success":"notice warning"},"Secretary General decision: "+decision.outcome));
+    content.append(card);
+   }
+   if(!requests.length)content.append(node("p",{class:"hint"},"No respondent-answer correction requests are awaiting review."));
+   say("Auditor correction register loaded. Proposed values are available only through the permission-checked review action.","success");
+  }
+  async function loadController(){
+   const [requests,reviews,decisions]=await Promise.all([
+    query("research_response_correction_requests","id,submission_id,answer_id,requester_user_id,reason,requested_at","vdc_id",vdcId),
+    query("research_response_correction_reviews","id,request_id,recommendation,rationale,reviewed_at","vdc_id",vdcId),
+    query("research_response_correction_decisions","id,request_id,outcome,rationale,decided_at","vdc_id",vdcId)
+   ]);
+   if(!requests||!reviews||!decisions){say("Secretary General correction register is unavailable.","error");return;}
+   const reviewMap=new Map(reviews.map(x=>[x.request_id,x]));
+   const decisionMap=new Map(decisions.map(x=>[x.request_id,x]));
+   for(const item of requests){
+    const card=node("article",{class:"research-study-card"});
+    card.append(node("h5",{},"Correction decision · "+item.id.slice(0,8)));
+    card.append(node("p",{},"Question reference: "+item.answer_id));
+    card.append(node("p",{},"Enumerator's reason: "+item.reason));
+    card.append(node("p",{class:"hint"},"Privacy: proposed answer values are not displayed in this governance workspace."));
+    const review=reviewMap.get(item.id),decision=decisionMap.get(item.id);
+    if(review){
+     card.append(node("p",{},"Auditor recommendation: "+label(review.recommendation)));
+     card.append(node("p",{},"Auditor rationale: "+review.rationale));
+    }else card.append(node("p",{class:"notice warning"},"Waiting for independent Auditor review."));
+    if(decision){
+     card.append(node("p",{class:decision.outcome==="approved"?"notice success":"notice warning"},"Decision: "+decision.outcome));
+     card.append(node("p",{},"Secretary General rationale: "+decision.rationale));
+    }else if(review){
+     const form=node("form",{class:"research-study-form"});
+     const reason=node("textarea",{name:"rationale",required:"required",minlength:"20",maxlength:"2000",rows:"3",placeholder:"Explain the governance decision"});
+     const approve=node("button",{type:"submit",class:"primary",disabled:review.recommendation!=="recommend_approval"},"Approve and append corrected version");
+     const reject=node("button",{type:"button"},"Reject correction");
+     form.append(node("label",{},"Secretary General rationale (20–2,000 characters)"),reason,approve,reject);
+     async function decide(outcome){
+      if(reason.value.trim().length<20){say("Provide a reason of 20–2,000 characters.","warning");return;}
+      approve.disabled=true;reject.disabled=true;
+      const result=await client.rpc("research_decide_response_correction",{p_vdc_id:vdcId,p_request_id:item.id,p_outcome:outcome,p_rationale:reason.value.trim()});
+      if(result.error){say("Decision was not recorded. Approval requires an independent Auditor recommendation for approval.","error");approve.disabled=false;reject.disabled=false;return;}
+      await load();say(outcome==="approved"?"Success: corrected answer appended as a new immutable version; original preserved.":"Success: correction rejected and recorded; original answer preserved.","success");
+     }
+     form.addEventListener("submit",event=>{event.preventDefault();decide("approved");},{signal:controller.signal});
+     reject.addEventListener("click",()=>decide("rejected"),{signal:controller.signal});
+     card.append(form);
+    }
+    content.append(card);
+   }
+   if(!requests.length)content.append(node("p",{class:"hint"},"No correction decisions are awaiting action."));
+   say("Secretary General decision workspace loaded. Raw respondent answers and proposed replacements remain hidden.","success");
+  }
+  try{
+   if(canRequest)await loadRequester();
+   if(canReview)await loadAuditor();
+   if(canApprove)await loadController();
+  }catch{
+   say("Correction workspace could not be loaded. No correction action was submitted.","error");
+  }
  };
 })();
