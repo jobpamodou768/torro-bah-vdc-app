@@ -364,6 +364,12 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   assert.equal(await page.locator("#researchIndicatorCreateForm button[type=submit]").isEnabled(),true);
   assert.equal(await page.evaluate(()=>window.__indicatorDefinitions.length),2);
 
+  // Rejected validation requests must be reported without an unhandled browser error.
+  await page.evaluate(()=>{window.__indicatorRpcThrows={research_indicator_validate_draft:"synthetic validation network interruption"};});
+  await page.locator("#researchIndicatorList button").filter({hasText:"Run metadata quality checks"}).first().click();
+  await page.getByText(/Metadata validation could not be completed/).waitFor();
+  await page.evaluate(()=>{window.__indicatorRpcThrows={};});
+
   // Dynamically rendered action controls must be detached when the session changes.
   await page.evaluate(async()=>{
    window.__indicatorPermissions=[{permission_code:"manage_research_indicators"}];
