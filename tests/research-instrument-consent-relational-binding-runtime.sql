@@ -13,11 +13,39 @@ declare
  v_study uuid; v_instrument uuid; v_auth uuid; v_assignment uuid;
  v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz;
  v_schema jsonb:='[
-  {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
-  {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true}
+  {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"],"is_sensitive":false,"storage_classification":"aggregate_safe","allow_prefer_not_to_answer":true,"validation_rules":{}},
+  {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true,"is_sensitive":false,"storage_classification":"aggregate_safe","allow_prefer_not_to_answer":true,"validation_rules":{}},
+  {"id":"health_note","label":"Optional health-related access note","type":"text","required":false,"is_sensitive":true,"sensitivity_category":"health","sensitivity_reason":"Only when a separately approved study requires this information to plan safe service access.","storage_classification":"sensitive_encrypted","allow_prefer_not_to_answer":true,"validation_rules":{"max_length":500}}
  ]'::jsonb;
- v_safeguards jsonb;
+ v_safeguards jsonb; v_invalid_schema jsonb;
 begin
+ -- The current instrument schema must carry explicit privacy metadata before it can be approved.
+ reset role;
+ if not public.research_validate_question_schema(v_schema) then
+  raise exception 'Valid classified question schema was rejected'; end if;
+ v_invalid_schema:=jsonb_set(v_schema,'{2,required}','true'::jsonb);
+ if public.research_validate_question_schema(v_invalid_schema) then
+  raise exception 'Sensitive mandatory question was accepted'; end if;
+ v_invalid_schema:=jsonb_set(v_schema,'{2,sensitivity_reason}','null'::jsonb);
+ if public.research_validate_question_schema(v_invalid_schema) then
+  raise exception 'Sensitive question without justification was accepted'; end if;
+ v_invalid_schema:=jsonb_set(v_schema,'{2,allow_prefer_not_to_answer}','false'::jsonb);
+ if public.research_validate_question_schema(v_invalid_schema) then
+  raise exception 'Sensitive question without decline option was accepted'; end if;
+ v_invalid_schema:=jsonb_set(v_schema,'{2,storage_classification}','"protected_encrypted"'::jsonb);
+ if public.research_validate_question_schema(v_invalid_schema) then
+  raise exception 'Sensitive question with weaker storage classification was accepted'; end if;
+ v_invalid_schema:=jsonb_set(v_schema,'{0,options}','["Piped","piped"]'::jsonb);
+ if public.research_validate_question_schema(v_invalid_schema) then
+  raise exception 'Duplicate choice labels were accepted'; end if;
+ v_invalid_schema:=jsonb_build_array(jsonb_build_object(
+  'id','free_text','label','Describe the situation','type','text','required',false,
+  'is_sensitive',false,'storage_classification','aggregate_safe',
+  'allow_prefer_not_to_answer',true,'validation_rules','{}'::jsonb));
+ if public.research_validate_question_schema(v_invalid_schema) then
+  raise exception 'Free-text question was accepted as aggregate-safe'; end if;
+ set local role authenticated;
+
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_study:=public.research_create_study(v_vdc,'REL-BIND-CI','Relational binding synthetic study',
   'Synthetic CI study for exact instrument binding and consent history safeguards.',null,null,null);
