@@ -113,6 +113,7 @@ declare
  v_consent uuid;
  v_response uuid;
  v_answer uuid;
+ v_correction uuid;
  v_report_before uuid;
  v_report_after uuid;
  v_report jsonb;
@@ -155,7 +156,7 @@ begin
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_report_before:=public.research_generate_aggregate_report(v_vdc,v_study,v_instrument);
  v_report:=public.research_get_aggregate_report(v_vdc,v_report_before);
- if v_report->'report'->>'respondent_count'<>'5' then
+ if v_report->'report'->>'respondent_count' is distinct from '5' then
   raise exception 'Report did not exclude the withdrawn-consent submission or suppress correctly';
  end if;
  v_questions:=v_report->'report'->'questions';
@@ -164,7 +165,7 @@ begin
   raise exception 'Initial aggregate average does not match the five active-consent responses';
  end if;
  select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_source';
- if v_question->>'distribution_suppressed'<>'true' or v_question->'distribution' is not null then
+ if v_question->>'distribution_suppressed'<>'true' or v_question->'distribution' is distinct from 'null'::jsonb then
   raise exception 'Small category cell was not suppressed';
  end if;
  select value into v_question from jsonb_array_elements(v_questions) where value->>'question_id'='q_note';
@@ -211,7 +212,7 @@ begin
  -- Correct one answer through the governed correction workflow. A new report
  -- uses the latest approved revision; the original report snapshot stays unchanged.
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
- v_count:=public.research_request_response_correction(
+ v_correction:=public.research_request_response_correction(
   v_vdc,
   (select id from public.research_response_submissions
    where idempotency_key='REPORT-IDEMPOTENCY-KEY-001'),
@@ -220,12 +221,12 @@ begin
  );
  perform set_config('request.jwt.claim.sub',v_auditor::text,true);
  perform public.research_review_response_correction(
-  v_vdc,v_count,'recommend_approval',
+  v_vdc,v_correction,'recommend_approval',
   'Synthetic Auditor confirms the proposed correction against the source verification note.'
  );
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  perform public.research_decide_response_correction(
-  v_vdc,v_count,'approved',
+  v_vdc,v_correction,'approved',
   'Synthetic Secretary General approval following the independent Auditor recommendation.'
  );
  v_report_after:=public.research_generate_aggregate_report(v_vdc,v_study,v_instrument);
@@ -250,9 +251,8 @@ begin
   or has_table_privilege('authenticated','public.research_aggregate_report_events','DELETE') then
   raise exception 'Direct client access to aggregate report history is present';
  end if;
- if public.research_list_aggregate_reports(v_vdc) is null then
-  raise exception 'Authorised report catalogue returned no result';
- end if;
+ select count(*) into v_count from public.research_list_aggregate_reports(v_vdc);
+ if v_count<>2 then raise exception 'Authorised report catalogue did not return both immutable report runs'; end if;
  begin
   perform * from public.research_list_aggregate_reports(v_other_vdc);
   raise exception 'Cross-VDC report listing was accepted';
@@ -265,6 +265,7 @@ end
 $test$;
 
 -- Report run, review, endorsement and event records are append-only.
+reset role;
 do $immutable$
 begin
  begin
