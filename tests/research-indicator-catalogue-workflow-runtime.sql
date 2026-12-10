@@ -496,6 +496,19 @@ begin
   raise exception 'Final indicator version accepted a content mutation';
  exception when sqlstate '55000' then null; end;
 
+ select id into v_binding_num from public.research_indicator_source_bindings
+  where vdc_id=v_vdc and indicator_version_id=v_version limit 1;
+ if v_binding_num is null then raise exception 'Expected immutable source binding is missing'; end if;
+ begin
+  update public.research_indicator_source_bindings set question_id='tampered_question'
+   where id=v_binding_num;
+  raise exception 'Submitted source binding accepted an update';
+ exception when sqlstate '55000' then null; end;
+ begin
+  delete from public.research_indicator_source_bindings where id=v_binding_num;
+  raise exception 'Submitted source binding accepted a delete';
+ exception when sqlstate '55000' then null; end;
+
  select rule_set_digest into v_rule_set_digest
   from public.research_indicator_metadata_rule_sets where rule_set_version='metadata-rules-v1';
  if v_rule_set_digest is null then raise exception 'Pinned metadata rule set is missing'; end if;
