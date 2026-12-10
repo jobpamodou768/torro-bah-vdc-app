@@ -10,7 +10,7 @@ declare
   'public.research_approve_study(uuid,uuid)',
   'public.research_reject_study(uuid,uuid,text)',
   'public.research_request_fieldwork(uuid,uuid,text,date,date,jsonb)',
-  'public.research_decide_fieldwork(uuid,uuid,boolean,text)',
+  'public.research_decide_fieldwork(uuid,uuid,boolean,text,timestamptz)',
   'public.research_revoke_fieldwork(uuid,uuid,text)',
   'public.research_manage_enumerator_assignment(uuid,uuid,uuid,uuid,date,date,text,text,text,text)',
   'public.research_create_instrument(uuid,uuid,text,text,text,text,jsonb)',
