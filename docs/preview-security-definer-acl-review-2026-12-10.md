@@ -12,7 +12,7 @@ Effective EXECUTE privilege summary from the catalog:
 
 - 1 SECURITY DEFINER function is executable by `anon`.
 - 55 SECURITY DEFINER functions are executable by `authenticated`.
-- 27 SECURITY DEFINER functions are not executable by either `anon` or `authenticated` (service/owner paths may still exist).
+- 28 SECURITY DEFINER functions are not executable by either `anon` or `authenticated` (service/owner paths may still exist).
 
 The 83 functions still require systematic review for:
 - Caller identity and active-account checks.
