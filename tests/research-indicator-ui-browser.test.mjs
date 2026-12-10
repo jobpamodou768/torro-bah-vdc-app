@@ -192,7 +192,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   const boundSources=await page.evaluate(()=>window.__indicatorSources);
   assert.deepEqual(boundSources.map(x=>x.source_role),["numerator","denominator"]);
   assert.ok(boundSources.every(x=>x.indicator_version_id==="synthetic-indicator-version"));
-  await page.evaluate(()=>{window.__indicatorValidationResult={valid:false,status:"blocked",blocking_count:1,warning_count:0,findings:[{code:"formula_operation_unsupported",severity:"block",message:"Unsupported formula operation."}]};});
+  await page.evaluate(()=>{window.__indicatorValidationResult={valid:false,status:"blocked",blocking_count:12,warning_count:0,findings:[{"code":"formula_operation_unsupported","severity":"block","message":"Unsupported formula operation."},{"code":"ratio_denominator_missing","severity":"block","message":"ratio denominator missing"},{"code":"missing_states_not_distinct","severity":"block","message":"missing states not distinct"},{"code":"quality_rules_missing","severity":"block","message":"quality rules missing"},{"code":"small_cell_suppression_missing","severity":"block","message":"small cell suppression missing"},{"code":"disaggregation_identifier_invalid","severity":"block","message":"disaggregation identifier invalid"},{"code":"disaggregation_identifier_duplicated","severity":"block","message":"disaggregation identifier duplicated"},{"code":"numerator_source_missing","severity":"block","message":"numerator source missing"},{"code":"denominator_source_missing","severity":"block","message":"denominator source missing"},{"code":"source_binding_missing","severity":"block","message":"source binding missing"},{"code":"source_lineage_invalid","severity":"block","message":"source lineage invalid"},{"code":"future_rule_not_yet_classified","severity":"block","message":"future rule not yet classified"}]};});
   await page.getByRole("button",{name:"Run metadata quality checks"}).click();
   await page.getByText(/Blocked: correct the following metadata issues/).waitFor();
   await page.getByText("Unsupported formula operation.").waitFor();
@@ -215,7 +215,9 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.getByText("Most frequent recorded metadata findings").waitFor();
   await page.getByText(/formula_operation_unsupported · [1-9][0-9]* occurrence/).waitFor();
   await page.getByText("Findings by quality dimension").waitFor();
-  await page.getByText(/methodology · [1-9][0-9]* occurrence/).waitFor();
+  for(const dimension of ["methodology","missingness","validity","disclosure","disaggregation","source lineage","unclassified"]){
+    await page.getByText(new RegExp(dimension+" · [1-9][0-9]* occurrence")).waitFor();
+  }
   await page.getByText(/Finding counts are occurrences, not unique indicators/).waitFor();
   await page.getByText(/Based on the latest .* accessible validation runs/).waitFor();
   await page.getByText(/Metadata validation history/).waitFor();
