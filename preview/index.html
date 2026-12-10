@@ -240,32 +240,32 @@
         <div class="research-overview-grid">
           <article class="research-overview-card">
             <h3>Study design</h3>
-            <p>Separate research studies, questionnaire versions, question groups and adaptive interview paths.</p>
+            <p>Approved studies, versioned questionnaires, independent approval and exact instrument-digest binding. Question libraries, branching rules and adaptive interview paths are not yet implemented.</p>
           </article>
           <article class="research-overview-card">
             <h3>Ethical fieldwork</h3>
-            <p>Consent, withdrawal, enumerator assignments and privacy controls before any interview begins.</p>
+            <p>Separate fieldwork authorization, enumerator assignment, consent and withdrawal, online response capture, correction review and role-scoped audit.</p>
           </article>
           <article class="research-overview-card">
             <h3>Secure offline work</h3>
-            <p>Encrypted offline batches, registered-device signatures, safe retry and server-side acceptance checks.</p>
+            <p>Disabled in this release. Respondent response capture is online-only; no offline answer storage or device synchronisation is enabled.</p>
           </article>
           <article class="research-overview-card">
             <h3>Village statistics</h3>
-            <p>Reviewed statistics, disclosure safeguards and approved evidence for development planning.</p>
+            <p>Not yet implemented. Statistical reporting, disclosure review, publication controls and Master Development Record integration remain future release gates.</p>
           </article>
         </div>
         <div class="research-progress-list">
-          <div class="research-progress-item"><span class="research-progress-number">1</span><div><strong>Security and sync foundation</strong><small>Cryptography, dual-control key recovery and real HTTP gateway tests have passed in isolated CI.</small></div></div>
-          <div class="research-progress-item"><span class="research-progress-number">2</span><div><strong>Research workflow interface</strong><small>Study management, adaptive questionnaires, consent and fieldwork screens remain in development.</small></div></div>
-          <div class="research-progress-item"><span class="research-progress-number">3</span><div><strong>Statistics and Master Development Record</strong><small>Reporting, disclosure review and approved development-record integration remain to be completed.</small></div></div>
+          <div class="research-progress-item"><span class="research-progress-number">1</span><div><strong>Core governance and security</strong><small>PostgreSQL acceptance tests pass for study approval, fieldwork, consent, instrument binding, role separation, withdrawal, response capture and correction. Synthetic test records only.</small></div></div>
+          <div class="research-progress-item"><span class="research-progress-number">2</span><div><strong>Research workflow screens</strong><small>Study and questionnaire management, fieldwork authorization, consent, online response capture, Auditor review and correction screens are implemented; final acceptance remains in progress.</small></div></div>
+          <div class="research-progress-item"><span class="research-progress-number">3</span><div><strong>Statistics, reports and development record</strong><small>Statistics, report generation, disclosure review and Master Development Record integration have not yet been implemented.</small></div></div>
         </div>
-        <div class="research-locked-note"><strong>Development safeguard:</strong> no respondent-data entry, interview submission or public statistical release is enabled in this Preview.</div>
+        <div class="research-locked-note"><strong>Development safeguard:</strong> real respondent fieldwork and public statistical release are not authorised. Preview workflows use synthetic test data only; production activation requires separate legal, ethics, operational and deployment approval.</div>
       </section>
 
       <section class="research-page" data-research-panel="studies" hidden aria-labelledby="researchStudiesHeading">
         <h3 id="researchStudiesHeading">Studies & questionnaires</h3>
-        <p class="hint">The planned workspace will support separate studies, controlled questionnaire versions, question libraries, branching rules and adaptive interview paths.</p>
+        <p class="hint">This workspace supports approved studies, versioned questionnaire drafts, independent approval and instrument-digest binding. Question libraries, branching rules and adaptive interview paths remain future work.</p>
         <div class="research-overview-card">
           <h3>Adaptive questionnaire example</h3>
           <p><strong>Occupation = Mason</strong> can reveal trade-specialism and construction-work questions. Other occupations follow their own relevant path. The server rechecks eligibility before accepting responses.</p>
@@ -312,7 +312,7 @@
 
       <section class="research-page" data-research-panel="fieldwork" hidden aria-labelledby="researchFieldworkHeading">
         <h3 id="researchFieldworkHeading">Fieldwork & consent</h3>
-        <p class="hint">The planned workflow will verify an approved enumerator assignment, explain the study, record informed consent and apply question-level eligibility before accepting answers.</p>
+        <p class="hint">The implemented workflow requires authorised fieldwork, an active enumerator assignment, exact approved-instrument binding and active participant consent before online response submission. Withdrawal and correction actions are separately audited.</p>
         <div class="research-locked-note">Questionnaire entry is available only to active assigned enumerators after matching consent and exact approved-instrument checks. Offline response capture and device synchronisation remain disabled.</div>
       </section>
 
@@ -324,8 +324,8 @@
 
       <section class="research-page" data-research-panel="devices" hidden aria-labelledby="researchDevicesHeading">
         <h3 id="researchDevicesHeading">Devices & recovery</h3>
-        <p class="hint">The security foundation supports device-bound signing keys, wrapped study keys, revocation safeguards and two-person recovery approval.</p>
-        <div class="research-locked-note">Device enrolment, officer approval, one-time recovery-code backup, recovery request/approval screens and replacement-device restore drills remain to be implemented.</div>
+        <p class="hint">Device registration, device-bound response signing, offline data storage and recovery are not enabled in this release. The older device-sync test is legacy and is not connected to the active online response workflow.</p>
+        <div class="research-locked-note">No device enrolment or recovery workflow is active. Offline collection and device synchronisation remain disabled until a separate design, implementation and security review are completed.</div>
       </section>
 
       <section class="research-page" data-research-panel="reports" hidden aria-labelledby="researchReportsHeading">
