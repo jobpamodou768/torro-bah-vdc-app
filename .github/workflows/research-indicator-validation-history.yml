@@ -7,6 +7,7 @@ on:
       - "feature/research-indicator-rule-set-pinning-2026-12-10"
       - "feature/research-indicator-rule-set-ui-2026-12-10"
       - "feature/research-indicator-quality-rule-summary-2026-12-10"
+      - "feature/research-indicator-quality-dimension-summary-2026-12-10"
     paths:
       - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
       - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
@@ -30,6 +31,7 @@ on:
       - "feature/research-indicator-validation-history-2026-12-10"
       - "feature/research-indicator-rule-set-pinning-2026-12-10"
       - "feature/research-indicator-rule-set-ui-2026-12-10"
+      - "feature/research-indicator-quality-rule-summary-2026-12-10"
     paths:
       - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
       - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"

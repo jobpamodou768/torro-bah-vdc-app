@@ -1533,7 +1533,35 @@ window.initializeResearchModule=async function(context={}){
             ruleList.append(el("li",item.code+" · "+item.total+" occurrence(s) · "+item.block+" blocking · "+item.warn+" warning(s)"));
           });
           if(!ruleCounts.size)ruleList.append(el("li","No individual metadata findings recorded in this history window."));
-          qualitySummary.append(metrics,ruleHeading,ruleList,el("small","Based on the latest "+validationRuns.length+" accessible validation runs (maximum 100); these are attempt counts, not unique indicators or a publication-readiness score. Finding counts are occurrences, not unique indicators."));
+          const ruleDimensions={
+            formula_operation_unsupported:"methodology",
+            ratio_denominator_missing:"methodology",
+            missing_states_not_distinct:"missingness",
+            quality_rules_missing:"validity",
+            small_cell_suppression_missing:"disclosure",
+            disaggregation_identifier_invalid:"disaggregation",
+            disaggregation_identifier_duplicated:"disaggregation",
+            numerator_source_missing:"source_lineage",
+            denominator_source_missing:"source_lineage",
+            source_binding_missing:"source_lineage",
+            source_lineage_invalid:"source_lineage"
+          };
+          const dimensionCounts=new Map();
+          ruleCounts.forEach(item=>{
+            const dimension=ruleDimensions[item.code]||"unclassified";
+            const current=dimensionCounts.get(dimension)||{dimension,total:0,block:0,warn:0};
+            current.total+=item.total;
+            current.block+=item.block;
+            current.warn+=item.warn;
+            dimensionCounts.set(dimension,current);
+          });
+          const dimensionHeading=el("h4","Findings by quality dimension");
+          const dimensionList=el("ul");
+          [...dimensionCounts.values()].sort((a,b)=>b.total-a.total||a.dimension.localeCompare(b.dimension)).forEach(item=>{
+            dimensionList.append(el("li",item.dimension.replaceAll("_"," ")+" · "+item.total+" occurrence(s) · "+item.block+" blocking · "+item.warn+" warning(s)"));
+          });
+          if(!dimensionCounts.size)dimensionList.append(el("li","No dimension-level findings recorded in this history window."));
+          qualitySummary.append(metrics,ruleHeading,ruleList,dimensionHeading,dimensionList,el("small","Based on the latest "+validationRuns.length+" accessible validation runs (maximum 100); these are attempt counts, not unique indicators or a publication-readiness score. Finding counts are occurrences, not unique indicators. Dimensions use the immutable metadata-rules-v1 taxonomy; unknown rule codes are shown as unclassified."));
         }
       }
       if (!definitions.length) list.append(el("p", "No indicator definitions have been created for this VDC.", "hint"));

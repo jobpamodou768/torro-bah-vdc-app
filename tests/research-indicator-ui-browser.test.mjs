@@ -214,6 +214,8 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.getByText(/Passed:/).waitFor();
   await page.getByText("Most frequent recorded metadata findings").waitFor();
   await page.getByText(/formula_operation_unsupported · [1-9][0-9]* occurrence/).waitFor();
+  await page.getByText("Findings by quality dimension").waitFor();
+  await page.getByText(/methodology · [1-9][0-9]* occurrence/).waitFor();
   await page.getByText(/Finding counts are occurrences, not unique indicators/).waitFor();
   await page.getByText(/Based on the latest .* accessible validation runs/).waitFor();
   await page.getByText(/Metadata validation history/).waitFor();
