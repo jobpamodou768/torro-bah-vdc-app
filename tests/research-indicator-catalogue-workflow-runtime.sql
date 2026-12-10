@@ -80,6 +80,48 @@ begin
   or (v_validation->>'candidate_digest') ~ '[^0-9a-f]' then
   raise exception 'Metadata validator did not return a valid candidate digest';
  end if;
+ -- Assert that the immutable rule-set catalogue contains the exact stable code,
+ -- dimension and severity contract exercised by the database validator tests.
+ if exists (
+  with expected(code,dimension,severity) as (values
+   ('formula_operation_unsupported','methodology','block'),
+   ('ratio_denominator_missing','methodology','block'),
+   ('missing_states_not_distinct','missingness','block'),
+   ('quality_rules_missing','validity','block'),
+   ('small_cell_suppression_missing','disclosure','block'),
+   ('disaggregation_identifier_invalid','disaggregation','block'),
+   ('disaggregation_identifier_duplicated','disaggregation','block'),
+   ('numerator_source_missing','source_lineage','block'),
+   ('denominator_source_missing','source_lineage','block'),
+   ('source_binding_missing','source_lineage','block'),
+   ('source_lineage_invalid','source_lineage','block')
+  )
+  select 1 from expected e
+  where not exists (
+   select 1 from public.research_indicator_metadata_rule_sets rs,
+    lateral jsonb_array_elements(rs.rule_definitions->'rules') rule(value)
+   where rs.rule_set_version='metadata-rules-v1'
+    and rule.value->>'code'=e.code
+    and rule.value->>'dimension'=e.dimension
+    and rule.value->>'severity'=e.severity
+  )
+ ) then
+  raise exception 'Immutable rule-set catalogue does not match the 11-rule validator contract';
+ end if;
+ if (
+  select jsonb_array_length(rule_definitions->'rules')
+  from public.research_indicator_metadata_rule_sets
+  where rule_set_version='metadata-rules-v1'
+ )<>11 then
+  raise exception 'Immutable metadata rule-set catalogue contains an unexpected rule count';
+ end if;
+ if (
+  select rule_set_digest<>encode(extensions.digest(convert_to(rule_definitions::text,'UTF8'),'sha256'),'hex')
+  from public.research_indicator_metadata_rule_sets
+  where rule_set_version='metadata-rules-v1'
+ ) then
+  raise exception 'Stored metadata rule-set digest does not match its canonical rule definitions';
+ end if;
  v_validation_run:=(v_validation->>'validation_run_id')::uuid;
  if v_validation->>'rule_set_version'<>'metadata-rules-v1'
   or length(coalesce(v_validation->>'rule_set_digest',''))<>64
