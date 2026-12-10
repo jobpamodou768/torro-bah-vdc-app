@@ -18,6 +18,9 @@ window.supabase = {
   },
   rpc: async(name,params)=>{
    (window.__indicatorRpcCalls ||= []).push({name,params});
+   if(name==="get_my_vdc_permissions"&&window.__indicatorPermissionDelays?.[params?.target_vdc_id]) {
+    await window.__indicatorPermissionDelays[params.target_vdc_id];
+   }
    if(window.__indicatorRpcThrows?.[name]) throw new Error(window.__indicatorRpcThrows[name]);
    if(window.__indicatorRpcErrors?.[name]) return {data:null,error:{message:window.__indicatorRpcErrors[name]}};
    if(name==="get_my_vdc_permissions") return {data:window.__indicatorPermissions||[],error:null};
@@ -360,6 +363,33 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.getByText(/Draft was not created because the connection failed/).waitFor();
   assert.equal(await page.locator("#researchIndicatorCreateForm button[type=submit]").isEnabled(),true);
   assert.equal(await page.evaluate(()=>window.__indicatorDefinitions.length),2);
+
+  // A delayed permission response from an older VDC/session must not
+  // initialize the indicator workspace after a newer context has completed.
+  await page.evaluate(()=>{
+   window.__indicatorPermissions=[{permission_code:"manage_research_indicators"}];
+   window.__indicatorPermissionDelays={"synthetic-vdc-slow":new Promise(resolve=>{window.__releaseSlowPermission=resolve;})};
+   window.__indicatorRpcCalls=[];
+   window.__slowInitialization=window.initializeResearchModule({
+    user:{id:"synthetic-slow-user"},vdcId:"synthetic-vdc-slow",
+    roleCodes:["secretary_general"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   }).catch(error=>{window.__slowInitializationError=error.message;});
+  });
+  await page.waitForFunction(()=>window.__indicatorRpcCalls?.some(x=>x.name==="get_my_vdc_permissions"&&x.params?.target_vdc_id==="synthetic-vdc-slow"),{timeout:10000});
+  await page.evaluate(async()=>{
+   window.__indicatorPermissions=[];
+   await window.initializeResearchModule({
+    user:{id:"synthetic-current-user"},vdcId:"synthetic-vdc-current",
+    roleCodes:["member"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  await page.evaluate(()=>window.__releaseSlowPermission?.());
+  await page.evaluate(()=>window.__slowInitialization);
+  await page.waitForTimeout(30);
+  assert.equal(await page.locator('[data-research-page="indicators"]').isHidden(),true,"stale initialization must not expose the old VDC tab");
+  assert.equal(await page.locator("#researchIndicatorList article").count(),0,"stale initialization must not restore old VDC records");
 
   // Revoking catalogue permissions in a new session must hide the workspace
   // and clear previously rendered VDC records from the page.
