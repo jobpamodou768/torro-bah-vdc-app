@@ -29,7 +29,7 @@ declare
   v_auditor uuid := '14000000-0000-4000-8000-000000000014';
   v_unprivileged uuid := '15000000-0000-4000-8000-000000000015';
   v_other_secretary uuid := '18000000-0000-4000-8000-000000000018';
-  v_dual_role uuid := '1a000000-0000-4000-8000-000000000020';
+  v_dual_role uuid := '1a000000-0000-4000-8000-000000000030';
   v_a_decision uuid;
   v_reject_decision uuid;
   v_b_decision uuid;
