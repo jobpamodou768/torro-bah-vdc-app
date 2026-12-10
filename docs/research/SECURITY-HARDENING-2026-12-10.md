@@ -41,14 +41,14 @@ The CodeQL workflow analyzes JavaScript/TypeScript. The SQL posture test separat
 
 ## CodeQL coverage correction
 
-The first CodeQL run reported a JavaScript parse error in the legacy `preview/app-v69.js` file at the asynchronous reports-panel initializer. The current `preview/index.html` loads `app-v80.js`, and the repository's three HTML entry points do not reference `app-v69.js`; nevertheless, the stale script was corrected by marking the initializer `async`. The security workflow now runs `node --check` against that file, and CodeQL is rerunning to verify the corrected source is analyzable.
+The first CodeQL run reported a JavaScript parse error in the legacy `preview/app-v69.js` file at the asynchronous reports-panel initializer. The current `preview/index.html` loads `app-v80.js`, and the repository's three HTML entry points do not reference `app-v69.js`; nevertheless, the stale script was corrected by marking the initializer `async`. The security workflow now runs `node --check` against that file. The corrected CodeQL run completed successfully and reported analysis coverage of 95/95 JavaScript files, 12/12 GitHub Actions workflow files, and 3/3 HTML files.
 
 ## Validation record
 
 - Disposable PostgreSQL 17 migration-chain run: **passed**.
 - RLS, table grants, tenant/user read-policy predicates, SECURITY DEFINER search paths, and function exposure assertions: **passed**.
 - Exact Supabase SDK version-pin test: **passed**.
-- CodeQL JavaScript/TypeScript analysis: rerun pending after correcting the legacy-file parse error.
+- CodeQL JavaScript/TypeScript analysis: **passed**, with 95/95 JavaScript, 12/12 workflow and 3/3 HTML files analyzed.
 
 ## Dependency-audit limitation
 
