@@ -220,6 +220,8 @@ begin
 
  -- Withdrawal closes enumerator visibility and blocks future collection.
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ select id into v_withdrawn_answer_id from public.research_response_answers
+ where submission_id=v_response and question_id='q_access';
  perform public.research_withdraw_participant_consent(v_vdc,v_consent,'future_and_existing_data_review','participant');
 
  -- Auditor receives a pending disposition-review case; Chairperson does not.
@@ -306,7 +308,7 @@ begin
  begin
   perform public.research_request_response_correction(
    v_vdc,v_response,
-   (select id from public.research_response_answers where submission_id=v_response and question_id='q_access'),
+   v_withdrawn_answer_id,
    'false'::jsonb,
    'Synthetic correction attempt after participant consent withdrawal; this must be denied without changing the response.'
   );
