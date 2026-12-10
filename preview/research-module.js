@@ -1553,6 +1553,40 @@ window.initializeResearchModule=async function(context={}){
             });
             block.append(edit);
           }
+          if ((canManage && version.status === "draft") || (canReview && version.status === "submitted")) {
+            const validate = el("button", "Run metadata quality checks", "secondary");
+            validate.type = "button";
+            const validationBox = el("div", undefined, "research-locked-note");
+            validationBox.hidden = true;
+            validate.addEventListener("click", async () => {
+              validate.disabled = true;
+              validationBox.replaceChildren(el("p","Running deterministic metadata and source-lineage checks..."));
+              validationBox.hidden = false;
+              const result = await client.rpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
+              validationBox.replaceChildren();
+              if (result.error || !result.data) {
+                validationBox.append(el("p","Validation unavailable. No submission or approval should proceed until the database check succeeds."));
+                setMessage(message,"Metadata validation could not be completed. Check the VDC permission and migration status.","error");
+              } else {
+                const findings = Array.isArray(result.data.findings) ? result.data.findings : [];
+                if (result.data.valid === true) {
+                  validationBox.append(el("strong","Passed: metadata checks completed."));
+                  if (result.data.warning_count) validationBox.append(el("p",result.data.warning_count+" warning(s) require authorised review."));
+                  else validationBox.append(el("p","No blocking findings were returned. This is not indicator approval or publication endorsement."));
+                  setMessage(message,"Metadata quality checks passed for this exact version.","success");
+                } else {
+                  validationBox.append(el("strong","Blocked: correct the following metadata issues."));
+                  const findingsList=el("ul");
+                  findings.filter(item=>item.severity==="block").forEach(item=>findingsList.append(el("li",item.message || item.code)));
+                  validationBox.append(findingsList);
+                  setMessage(message,"Metadata quality checks found blocking issues. Correct the draft before submission.","error");
+                }
+              }
+              validate.disabled = false;
+            });
+            block.append(validate,validationBox);
+          }
+
           if (canManage && version.status === "draft") {
             const submit = el("button", "Submit for independent review", "primary");
             submit.type = "button";
@@ -1562,11 +1596,28 @@ window.initializeResearchModule=async function(context={}){
                 setMessage(message, "Bind the required numerator and denominator questions before submission.", "warning");
                 return;
               }
-              if (!window.confirm("Submit this indicator version for independent technical/statistical review? The version and its source bindings will become immutable.")) return;
               submit.disabled = true;
+              setMessage(message,"Running metadata and source-lineage quality checks...", "info");
+              const validation = await client.rpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
+              if (validation.error || !validation.data) {
+                setMessage(message,"Quality validation could not be completed. Submission is blocked until the database validation service is available.","error");
+                submit.disabled = false;
+                return;
+              }
+              const findings = Array.isArray(validation.data.findings) ? validation.data.findings : [];
+              if (validation.data.valid !== true) {
+                const reasons = findings.filter(item=>item.severity==="block").map(item=>item.message).filter(Boolean);
+                setMessage(message,"Submission blocked by metadata validation: "+(reasons.join(" ") || "Correct the reported definition and source issues."),"error");
+                submit.disabled = false;
+                return;
+              }
+              if (!window.confirm("Metadata validation passed. Submit this indicator version for independent technical/statistical review? The version and source bindings will become immutable.")) {
+                submit.disabled = false;
+                return;
+              }
               const result = await client.rpc("research_indicator_submit", { p_vdc_id: vdcId, p_version_id: version.id });
-              if (result.error) setMessage(message, "Submission failed. Confirm required source bindings and your VDC authority.", "error");
-              else { await load(); setMessage(message, "Success: indicator version submitted and frozen for independent review.", "success"); }
+              if (result.error) setMessage(message, "Submission failed. The database rechecks all metadata and source-lineage rules before freezing the version.", "error");
+              else { await load(); setMessage(message, "Success: metadata validation passed; indicator version submitted and frozen for independent review.", "success"); }
               submit.disabled = false;
             });
             block.append(submit);
