@@ -1427,7 +1427,6 @@ window.initializeResearchModule=async function(context={}){
           section.hidden = section !== page;
         });
         page.hidden = false;
-        load();
       }, true);
     }
 
