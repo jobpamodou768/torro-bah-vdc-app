@@ -491,6 +491,54 @@ begin
   raise exception 'Authenticated role unexpectedly has direct write privileges on protected indicator records';
  end if;
 
+ -- Every client-callable lifecycle RPC must be SECURITY DEFINER, pin an empty
+ -- search_path, deny anon/PUBLIC execution, and remain callable by authenticated.
+ select count(*) into v_count from pg_proc p
+ join pg_namespace n on n.oid=p.pronamespace
+ where n.nspname='public' and p.proname=any(array[
+  'research_indicator_create_draft','research_indicator_update_draft',
+  'research_indicator_bind_source','research_indicator_unbind_source',
+  'research_indicator_submit','research_indicator_decide',
+  'research_indicator_create_revision','research_indicator_retire',
+  'research_indicator_validate_draft'
+ ]);
+ if v_count<>9 then raise exception 'Expected all nine indicator lifecycle RPCs in the function catalogue'; end if;
+ if exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.proname=any(array[
+   'research_indicator_create_draft','research_indicator_update_draft',
+   'research_indicator_bind_source','research_indicator_unbind_source',
+   'research_indicator_submit','research_indicator_decide',
+   'research_indicator_create_revision','research_indicator_retire',
+   'research_indicator_validate_draft'
+  ])
+  and (
+   not p.prosecdef
+   or not coalesce(p.proconfig,array[]::text[]) @> array['search_path=""']::text[]
+   or has_function_privilege('anon',p.oid,'EXECUTE')
+   or not has_function_privilege('authenticated',p.oid,'EXECUTE')
+  )
+ ) then
+  raise exception 'Indicator lifecycle RPC has unsafe execution mode, search_path, or role grants';
+ end if;
+
+ -- Internal digest/evaluator and trigger functions must not be directly callable
+ -- by API roles; SECURITY DEFINER entry points invoke them under controlled ownership.
+ if exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.proname=any(array[
+   'research_indicator_definition_digest','research_indicator_evaluate_draft',
+   'research_indicator_reject_event_mutation','research_indicator_version_guard',
+   'research_indicator_source_binding_guard','research_indicator_source_binding_immutable',
+   'research_indicator_reject_validation_run_mutation',
+   'research_indicator_reject_rule_set_mutation'
+  ])
+  and (has_function_privilege('anon',p.oid,'EXECUTE')
+   or has_function_privilege('authenticated',p.oid,'EXECUTE'))
+ ) then
+  raise exception 'An internal indicator helper or trigger function is directly executable by an API role';
+ end if;
+
  -- Exercise database immutability triggers as the disposable CI database owner.
  reset role;
  select id into v_event_id from public.research_indicator_events
