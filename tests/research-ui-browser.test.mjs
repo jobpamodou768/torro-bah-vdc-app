@@ -76,6 +76,26 @@ window.supabase = {
         const item={id:"mock-response-"+((window.__mockResponseSubmissions||[]).length+1),consent_id:params?.p_consent_id,study_id:window.__mockStudyId,instrument_version:"1.0",submitted_at:"2026-12-09T00:20:00Z"};
         (window.__mockResponseSubmissions ||= []).push(item);window.__mockLastResponseArgs=params;return {data:item.id,error:null};
       }
+      if (name === "research_request_response_correction") {
+        window.__mockLastCorrectionRequestArgs=params;
+        const item={id:"mock-correction-request-1",submission_id:params?.p_submission_id,answer_id:params?.p_answer_id,requester_user_id:window.__mockUserId,proposed_answer:params?.p_proposed_answer,reason:params?.p_reason,requested_at:"2026-12-10T01:00:00Z"};
+        (window.__mockCorrectionRequests ||= []).push(item);return {data:item.id,error:null};
+      }
+      if (name === "research_get_response_correction_value") {
+        const item=(window.__mockCorrectionRequests||[]).find(x=>x.id===params?.p_request_id);
+        return {data:item?.proposed_answer??null,error:item?null:{message:"Not found"}};
+      }
+      if (name === "research_review_response_correction") {
+        window.__mockLastCorrectionReviewArgs=params;
+        const item={id:"mock-correction-review-1",request_id:params?.p_request_id,recommendation:params?.p_recommendation,rationale:params?.p_rationale,reviewer_user_id:window.__mockUserId,reviewed_at:"2026-12-10T01:01:00Z"};
+        (window.__mockCorrectionReviews ||= []).push(item);return {data:item.id,error:null};
+      }
+      if (name === "research_decide_response_correction") {
+        window.__mockLastCorrectionDecisionArgs=params;
+        const item={id:"mock-correction-decision-1",request_id:params?.p_request_id,outcome:params?.p_outcome,rationale:params?.p_rationale,decided_by:window.__mockUserId,decided_at:"2026-12-10T01:02:00Z"};
+        (window.__mockCorrectionDecisions ||= []).push(item);
+        return {data:item.id,error:null};
+      }
       if (name === "research_propose_response_disposition") {
         window.__mockLastDispositionProposalArgs=params;
         const item={id:"mock-disposition-proposal-1",case_id:params?.p_case_id,decision:params?.p_decision,rationale:params?.p_rationale,proposed_by:window.__mockUserId,proposed_at:"2026-12-09T00:40:00Z"};
@@ -113,7 +133,7 @@ window.supabase = {
         eq(){return this;},
         in(){return this;},
         order(){return this;},
-        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="research_response_submissions"?(window.__mockResponseSubmissions||[]).filter(x=>!(window.__mockConsents||[]).some(c=>c.id===x.consent_id&&c.withdrawn_at)):table==="research_response_disposition_cases"?(window.__mockDispositionCases||[]):table==="research_response_disposition_reviews"?(window.__mockDispositionReviews||[]):table==="research_response_disposition_controller_proposals"?(window.__mockDispositionProposals||[]):table==="research_response_disposition_controller_endorsements"?(window.__mockDispositionEndorsements||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
+        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="research_response_effective_answers"?(window.__mockEffectiveAnswers||[]):table==="research_response_correction_requests"?(window.__mockCorrectionRequests||[]):table==="research_response_correction_reviews"?(window.__mockCorrectionReviews||[]):table==="research_response_correction_decisions"?(window.__mockCorrectionDecisions||[]):table==="research_response_submissions"?(window.__mockResponseSubmissions||[]).filter(x=>!(window.__mockConsents||[]).some(c=>c.id===x.consent_id&&c.withdrawn_at)):table==="research_response_disposition_cases"?(window.__mockDispositionCases||[]):table==="research_response_disposition_reviews"?(window.__mockDispositionReviews||[]):table==="research_response_disposition_controller_proposals"?(window.__mockDispositionProposals||[]):table==="research_response_disposition_controller_endorsements"?(window.__mockDispositionEndorsements||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
         limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
@@ -543,6 +563,71 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(decisionArgs.p_proposal_id,"mock-disposition-proposal-1");
     assert.equal(decisionArgs.p_outcome,"endorsed");
     assert.equal(typeof decisionArgs.p_rationale,"string");
+    // Original enumerator requests a correction to an answer in their own submission.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"request_research_response_correction"}];
+      window.__mockUserId="synthetic-enumerator";
+      window.__mockResponseSubmissions=[{id:"mock-response-for-correction",consent_id:"mock-consent-active",study_id:"synthetic-study",submitted_at:"2026-12-10T00:50:00Z"}];
+      window.__mockEffectiveAnswers=[{id:"mock-answer-households",submission_id:"mock-response-for-correction",question_id:"q_households",question_label:"Households interviewed",question_type:"integer",answer_value:5,revision_number:0}];
+      window.__mockCorrectionRequests=[];window.__mockCorrectionReviews=[];window.__mockCorrectionDecisions=[];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-enumerator"},vdcId:"synthetic-vdc",roleCodes:["research_enumerator"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="fieldwork"]').click();
+    assert.equal(await page.locator("#researchResponseCorrectionWorkspace").isVisible(),true);
+    await page.locator('#researchResponseCorrectionWorkspace select[name="submission"]').selectOption("mock-response-for-correction");
+    await page.locator('#researchResponseCorrectionWorkspace select[name="answer"]').selectOption("mock-answer-households");
+    await page.locator('#researchResponseCorrectionWorkspace [name="proposed"]').fill("8");
+    await page.locator('#researchResponseCorrectionWorkspace textarea[name="reason"]').fill("Synthetic correction request: the enumerator transposed the household count while entering the original response.");
+    await page.locator('#researchResponseCorrectionWorkspace button[type="submit"]').click();
+    await page.waitForFunction(()=>document.getElementById("researchResponseCorrectionMessage").innerText.includes("Success: correction request recorded"));
+    const correctionArgs=await page.evaluate(()=>window.__mockLastCorrectionRequestArgs);
+    assert.equal(correctionArgs.p_vdc_id,"synthetic-vdc");
+    assert.equal(correctionArgs.p_submission_id,"mock-response-for-correction");
+    assert.equal(correctionArgs.p_answer_id,"mock-answer-households");
+    assert.equal(correctionArgs.p_proposed_answer,8);
+
+    // Auditor can inspect the proposed value and record an independent assessment.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"review_research_response_correction"}];
+      window.__mockUserId="synthetic-correction-auditor";
+      window.__mockCorrectionProposedValue="SENSITIVE_PROPOSED_VALUE_NOT_FOR_CONTROLLER";
+      await window.initializeResearchModule({
+        user:{id:"synthetic-correction-auditor"},vdcId:"synthetic-vdc",roleCodes:["auditor"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="fieldwork"]').click();
+    assert.equal(await page.locator("#researchResponseCorrectionWorkspace").isVisible(),true);
+    await page.getByRole("button",{name:"Record Auditor review"}).click().catch(()=>{});
+    await page.locator('#researchResponseCorrectionWorkspace select[name="recommendation"]').selectOption("recommend_approval");
+    await page.locator('#researchResponseCorrectionWorkspace textarea[name="rationale"]').fill("Synthetic independent Auditor review: the correction is supported by the field verification note and approved instrument.");
+    await page.locator('#researchResponseCorrectionWorkspace button[type="submit"]').click();
+    await page.waitForFunction(()=>document.getElementById("researchResponseCorrectionMessage").innerText.includes("Success: independent Auditor review recorded"));
+    const correctionReviewArgs=await page.evaluate(()=>window.__mockLastCorrectionReviewArgs);
+    assert.equal(correctionReviewArgs.p_recommendation,"recommend_approval");
+
+    // Secretary General sees only metadata and Auditor rationale, not the proposed answer.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"approve_research_response_correction"}];
+      window.__mockUserId="synthetic-secretary-general";
+      await window.initializeResearchModule({
+        user:{id:"synthetic-secretary-general"},vdcId:"synthetic-vdc",roleCodes:["secretary_general"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="fieldwork"]').click();
+    assert.equal(await page.locator("#researchResponseCorrectionWorkspace").isVisible(),true);
+    const controllerText=await page.locator("#researchResponseCorrectionWorkspace").innerText();
+    assert.equal(controllerText.includes("SENSITIVE_PROPOSED_VALUE_NOT_FOR_CONTROLLER"),false);
+    await page.locator('#researchResponseCorrectionWorkspace textarea[name="rationale"]').fill("Synthetic Secretary General decision after independent Auditor recommendation; preserve the original response.");
+    await page.getByRole("button",{name:"Approve and append corrected version"}).click();
+    await page.waitForFunction(()=>document.getElementById("researchResponseCorrectionMessage").innerText.includes("Success: corrected answer appended"));
+    const correctionDecisionArgs=await page.evaluate(()=>window.__mockLastCorrectionDecisionArgs);
+    assert.equal(correctionDecisionArgs.p_outcome,"approved");
+    assert.equal(correctionDecisionArgs.p_request_id,"mock-correction-request-1");
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
