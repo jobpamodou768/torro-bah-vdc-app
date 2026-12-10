@@ -19,12 +19,19 @@ on:
   pull_request:
     branches:
       - main
+      - "feature/research-indicator-catalogue-ui-2026-12-10"
     paths:
       - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
       - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
+      - "supabase/migrations/202612100003_research_indicator_metadata_validation.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
-      - ".github/workflows/research-indicator-catalogue-workflow.yml"
+      - "tests/research-indicator-ui-browser.test.mjs"
+      - "tests/research-ui-shell.test.mjs"
+      - "preview/research-module.js"
+      - "preview/index.html"
+      - "preview/research-module.css"
+      - ".github/workflows/research-indicator-metadata-validation.yml"
   workflow_dispatch:
 
 permissions:
