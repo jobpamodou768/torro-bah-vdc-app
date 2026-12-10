@@ -27,7 +27,7 @@ as $function$
       order by o.ordinality
      ),'[]'::jsonb)
      from jsonb_array_elements(q->'options') with ordinality as o(option_value,ordinality))
-    ) else '{}'::jsonb end
+    ) else case when q ? 'options' then jsonb_build_object('options',q->'options') else '{}'::jsonb end end
    order by questions.ordinality
   ),'[]'::jsonb)
   from jsonb_array_elements(p_schema) with ordinality as questions(q,ordinality))
