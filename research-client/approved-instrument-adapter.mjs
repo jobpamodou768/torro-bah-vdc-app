@@ -47,7 +47,7 @@ export function adaptApprovedResearchInstrument(instrument) {
   }
 
   const questions = instrument.question_schema.map((question, index) => {
-    if (!isObject(question) || !Object.hasOwn(RESPONSE_TYPES, question.type)) {
+    if (!isObject(question) || typeof question.id !== "string" || !Object.hasOwn(RESPONSE_TYPES, question.type)) {
       throw new ResearchInstrumentAdapterError("APPROVED_INSTRUMENT_QUESTION_SCHEMA_INVALID");
     }
     const options = question.options;
