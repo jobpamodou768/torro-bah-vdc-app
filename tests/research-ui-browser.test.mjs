@@ -724,6 +724,37 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator("#researchAggregateReportEndorsementForm button[type=submit]").click();
     await page.getByText(/Chairperson endorsement recorded\. This is not an external publication/).waitFor();
     assert.equal(await page.locator("#researchAggregateReportEndorsementForm").isHidden(),true);
+
+    // Report RPC failure must show an error receipt and permit retry; account changes clear old report data.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[
+        {permission_code:"create_research_projects"},
+        {permission_code:"manage_research_instruments"},
+        {permission_code:"prepare_research_reports"}
+      ];
+      window.__mockUserId="synthetic-sg";
+      window.__mockRpcErrors={research_generate_aggregate_report:"Synthetic reporting failure"};
+      await window.initializeResearchModule({user:{id:"synthetic-sg"},vdcId:"synthetic-vdc",roleCodes:["secretary_general"],supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")});
+    });
+    await page.locator('[data-research-page="reports"]').click();
+    await page.locator("#researchReportStudy").selectOption("synthetic-approved-study");
+    await page.locator("#researchReportInstrument").selectOption("synthetic-approved-instrument");
+    await page.locator("#researchAggregateReportForm button[type=submit]").click();
+    await page.waitForFunction(()=>document.querySelector("#researchReportsMessage")?.dataset.state==="error");
+    assert.match(await page.locator("#researchReportsMessage").textContent(),/Report draft was not generated/);
+    assert.equal(await page.locator("#researchAggregateReportForm button[type=submit]").isDisabled(),false);
+
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[];
+      window.__mockUserId="synthetic-unassigned";
+      window.__mockReportRows=[];
+      window.__mockReportDetails=null;
+      window.__mockRpcErrors={};
+      await window.initializeResearchModule({user:{id:"synthetic-unassigned"},vdcId:"synthetic-vdc",roleCodes:["ordinary_member"],supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")});
+    });
+    assert.equal(await page.locator("#researchAggregateReportsWorkspace").isHidden(),true);
+    assert.equal(await page.locator("#researchAggregateReportDetail").isHidden(),true);
+    assert.equal(await page.locator("#researchReportsLockedNote").isHidden(),false);
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
