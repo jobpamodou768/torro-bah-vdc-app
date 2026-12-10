@@ -9,6 +9,7 @@ on:
       - "preview/**"
       - "tests/research-ui-browser.test.mjs"
       - "supabase/migrations/20261209000*.sql"
+      - "supabase/migrations/202612100010_research_question_privacy_classification.sql"
       - "tests/research-fieldwork-authorization-runtime.sql"
       - "tests/research-consent-withdrawal-runtime.sql"
       - "tests/research-enumerator-assignment-runtime.sql"
@@ -32,7 +33,7 @@ on:
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
-      - "preview/sw-v97.js"
+      - "preview/sw-v98.js"
       - "preview/research-module.css"
       - "preview/styles.css"
       - "preview/research-module.js"
