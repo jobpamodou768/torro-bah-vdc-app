@@ -281,6 +281,30 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   const decisionCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_decide"));
   assert.equal(decisionCall.params.p_decision,"approve");
 
+  // Rapid repeated clicks must not submit the same draft twice.
+  await page.evaluate(async()=>{
+   window.__indicatorPermissions=[{permission_code:"manage_research_indicators"}];
+   await window.initializeResearchModule({
+    user:{id:"synthetic-indicator-author"},vdcId:"synthetic-vdc",
+    roleCodes:["secretary_general"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  await page.locator('[data-research-page="indicators"]').click();
+  await page.locator('#researchIndicatorCreateForm [name="indicator_code"]').fill("DUPLICATE_SUBMIT_TEST");
+  await page.locator('#researchIndicatorCreateForm [name="title"]').fill("Duplicate submission protection");
+  await page.locator('#researchIndicatorCreateForm [name="domain_code"]').fill("water");
+  await page.locator('#researchIndicatorCreateForm [name="definition_text"]').fill("Synthetic duplicate submission test.");
+  await page.locator('#researchIndicatorCreateForm [name="unit_code"]').fill("percent");
+  await page.locator('#researchIndicatorCreateForm [name="numerator_definition"]').fill("Synthetic numerator.");
+  await page.locator('#researchIndicatorCreateForm [name="population_definition"]').fill("Synthetic population.");
+  await page.locator('#researchIndicatorCreateForm [name="reference_period"]').fill("annual");
+  const duplicateButton=page.locator("#researchIndicatorCreateForm button[type=submit]");
+  await duplicateButton.dblclick({delay:5});
+  await page.getByText(/Success: indicator draft created/).waitFor();
+  const duplicateCalls=await page.evaluate(()=>window.__indicatorRpcCalls.filter(x=>x.name==="research_indicator_create_draft"&&x.params.p_indicator_code==="DUPLICATE_SUBMIT_TEST").length);
+  assert.equal(duplicateCalls,1,"rapid repeated submission must create only one draft");
+
   // Exercise a real UI error path: a denied backend write must never display
   // a success receipt or fabricate a saved indicator record.
   await page.evaluate(async()=>{
