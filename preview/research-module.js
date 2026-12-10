@@ -406,10 +406,6 @@
     const client = context.supabaseClient;
     const vdcId = context.vdcId;
     const userId = context.user.id;
-    async function safeIndicatorRpc(name, args) {
-      try { return await client.rpc(name, args); }
-      catch { return { data: null, error: { message: "The indicator request could not be completed." } }; }
-    }
     let permissions = [];
     try {
       const result = await client.rpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
@@ -1406,6 +1402,10 @@ window.initializeResearchModule=async function(context={}){
     const client = context.supabaseClient;
     const vdcId = context.vdcId;
     const userId = context.user.id;
+    async function safeIndicatorRpc(name, args) {
+      try { return await client.rpc(name, args); }
+      catch { return { data: null, error: { message: "The indicator request could not be completed." } }; }
+    }
     let permissions = [];
     try {
       const result = await client.rpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
