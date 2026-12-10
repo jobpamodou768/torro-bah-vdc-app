@@ -114,7 +114,7 @@ test("Statistical indicator catalogue is permission-gated and does not enable re
   assert.match(moduleJs, /research_indicator_submit/);
   assert.match(moduleJs, /research_indicator_validate_draft/);
   assert.match(moduleJs, /research_indicator_validation_runs/);
-  assert.match(html, /Metadata validation history/);
+  assert.match(moduleJs, /Metadata validation history/);
   assert.match(moduleJs, /Run metadata quality checks/);
   assert.match(moduleJs, /metadata validation passed/i);
   assert.match(moduleJs, /Submission blocked by metadata validation/i);
