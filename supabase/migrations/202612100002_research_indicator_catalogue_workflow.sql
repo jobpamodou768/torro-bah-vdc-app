@@ -2,6 +2,22 @@
 -- No role grants are assigned; governance must separately assign the reviewer capability.
 begin;
 
+-- Indicator authors/reviewers may inspect approved questionnaire definitions for source binding.
+-- Draft instruments remain hidden unless the user has instrument-management/review authority.
+drop policy if exists research_instruments_read on public.research_instruments;
+create policy research_instruments_read on public.research_instruments
+ for select to authenticated using (
+  public.has_vdc_permission('manage_research_instruments',vdc_id)
+  or public.has_vdc_permission('approve_research_instruments',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
+  or (
+   status='approved' and (
+    public.has_vdc_permission('manage_research_indicators',vdc_id)
+    or public.has_vdc_permission('review_research_indicators',vdc_id)
+   )
+  )
+ );
+
 alter table public.research_indicator_events
  drop constraint if exists research_indicator_events_event_type_check;
 alter table public.research_indicator_events
