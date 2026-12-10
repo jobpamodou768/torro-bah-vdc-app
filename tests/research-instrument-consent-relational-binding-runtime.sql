@@ -11,7 +11,7 @@ declare
  v_enum uuid:='1a000000-0000-4000-8000-000000000010';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
  v_study uuid; v_instrument uuid; v_auth uuid; v_assignment uuid;
- v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz; v_question jsonb;
+ v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz; v_question jsonb; v_denied boolean;
  v_schema jsonb:='[
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
   {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true},
