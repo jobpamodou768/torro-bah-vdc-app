@@ -99,6 +99,7 @@ declare
  v_retry uuid;
  v_correction_id uuid;
  v_correction_rejected uuid;
+ v_correction_blocked uuid;
  v_withdrawn_answer_id uuid;
  v_suspended_answer_id uuid;
  v_revoked_answer_id uuid;
@@ -463,11 +464,35 @@ begin
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
  select id into v_suspended_answer_id from public.research_response_answers
  where submission_id=v_response2 and question_id='q_note';
- -- Suspension immediately blocks both new capture and the enumerator's response visibility.
+ -- Prepare an otherwise approvable correction, then prove authority revocation blocks final approval.
+ v_correction_blocked:=public.research_request_response_correction(
+  v_vdc,v_response2,v_suspended_answer_id,
+  '"Verified correction"'::jsonb,
+  'Synthetic correction pending independent approval; the enumerator assignment will be suspended before the final decision.'
+ );
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ perform public.research_review_response_correction(
+  v_vdc,v_correction_blocked,'recommend_approval',
+  'Synthetic Auditor recommendation: the proposed value is supported by the verification evidence.'
+ );
+ -- Suspension immediately blocks new capture and the enumerator's response visibility.
  perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
  perform public.research_manage_enumerator_assignment(
   v_vdc,v_study,'46000000-0000-4000-8000-000000000015',null,null,null,null,null,
   'suspend','Suspended for synthetic response security test.');
+ perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+ begin
+  perform public.research_decide_response_correction(
+   v_vdc,v_correction_blocked,'approved',
+   'Synthetic approval attempt after the enumerator assignment was suspended; this must be blocked.'
+  );
+  raise exception 'Correction approval succeeded after assignment suspension';
+ exception when insufficient_privilege then null;
+ end;
+ perform public.research_decide_response_correction(
+  v_vdc,v_correction_blocked,'rejected',
+  'Synthetic rejection after assignment suspension; the original answer remains unchanged.'
+ );
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
  begin
   perform public.research_request_response_correction(
