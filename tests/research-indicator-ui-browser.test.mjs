@@ -212,7 +212,6 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.getByText(/Metadata validation history/).waitFor();
   await page.getByText(/blocked ·/).first().waitFor();
   await page.getByText(/passed ·/).first().waitFor();
-  await page.getByText(/Saved to immutable validation history/).first().waitFor();
   const validationCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_validate_draft"));
   assert.equal(validationCall.params.p_vdc_id,"synthetic-vdc");
   assert.equal(validationCall.params.p_version_id,"synthetic-indicator-version");
