@@ -4,7 +4,7 @@ do $test$
 declare
  v_legacy jsonb := '[{"id":"water_source","label":"Main water source?","type":"single_choice","required":true,"options":["Piped","Well","Borehole"]}]'::jsonb;
  v_explicit jsonb := '[{"id":"water_source","label":"Main water source?","type":"single_choice","required":true,"options":[{"id":"piped_network","label":"Piped"},{"id":"protected_well","label":"Well"}]}]'::jsonb;
- v_normalized jsonb; v_question jsonb; v_option_id text;
+ v_normalized jsonb; v_question jsonb; v_option_id text; v_digest_a text; v_digest_b text;
 begin
  v_normalized:=public.research_normalize_question_schema(v_legacy);
  v_question:=v_normalized->0;
@@ -24,6 +24,28 @@ begin
   raise exception 'Explicit option identifier was not preserved';
  end if;
  v_option_id:=v_question->'options'->0->>'id';
+
+ -- Explicit option IDs survive wording changes, while the immutable instrument
+ -- digest changes to identify the changed approved questionnaire content.
+ v_normalized:=public.research_normalize_question_schema(
+  '[{"id":"water_source","label":"Main water source?","type":"single_choice","required":true,"options":[{"id":"piped_network","label":"Tap water"},{"id":"protected_well","label":"Well"}]}]'::jsonb);
+ if v_normalized->0->'options'->0->>'id' is distinct from v_option_id then
+  raise exception 'An explicit option identifier changed when its display label changed';
+ end if;
+ v_digest_a:=public.research_instrument_content_digest('OPT-CI','1.0','Option test',
+  'Synthetic option identity digest test.',v_question);
+ v_digest_b:=public.research_instrument_content_digest('OPT-CI','1.0','Option test',
+  'Synthetic option identity digest test.',v_normalized->0);
+ if v_digest_a=v_digest_b then
+  raise exception 'Instrument digest did not change when a stable option display label changed';
+ end if;
+ v_normalized:=public.research_normalize_question_schema(
+  '[{"id":"water_source","label":"Main water source?","type":"single_choice","required":true,"options":[{"id":"network_piped","label":"Piped"},{"id":"protected_well","label":"Well"}]}]'::jsonb);
+ v_digest_b:=public.research_instrument_content_digest('OPT-CI','1.0','Option test',
+  'Synthetic option identity digest test.',v_normalized->0);
+ if v_digest_a=v_digest_b then
+  raise exception 'Instrument digest did not change when a stable option identifier changed';
+ end if;
 
  if public.research_validate_question_schema(
   '[{"id":"q_choice","label":"Choose one","type":"single_choice","required":true,"options":[{"id":"same","label":"A"},{"id":"same","label":"B"}]}]'::jsonb) then
