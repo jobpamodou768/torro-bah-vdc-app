@@ -2175,7 +2175,8 @@ window.initializeResearchModule=async function(context={}){
     }else if(review){
      const form=node("form",{class:"research-study-form"});
      const reason=node("textarea",{name:"rationale",required:"required",minlength:"20",maxlength:"2000",rows:"3",placeholder:"Explain the governance decision"});
-     const approve=node("button",{type:"submit",class:"primary",disabled:review.recommendation!=="recommend_approval"},"Approve and append corrected version");
+     const approve=node("button",{type:"submit",class:"primary"},"Approve and append corrected version");
+     approve.disabled=review.recommendation!=="recommend_approval";
      const reject=node("button",{type:"button"},"Reject correction");
      form.append(node("label",{},"Secretary General rationale (20–2,000 characters)"),reason,approve,reject);
      async function decide(outcome){
