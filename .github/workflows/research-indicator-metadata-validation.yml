@@ -8,6 +8,7 @@ on:
       - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
       - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
       - "supabase/migrations/202612100003_research_indicator_metadata_validation.sql"
+      - "supabase/migrations/202612100004_research_indicator_retirement_family_guard.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
       - "tests/research-indicator-ui-browser.test.mjs"
@@ -25,6 +26,7 @@ on:
       - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
       - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
       - "supabase/migrations/202612100003_research_indicator_metadata_validation.sql"
+      - "supabase/migrations/202612100004_research_indicator_retirement_family_guard.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
       - "tests/research-indicator-ui-browser.test.mjs"
@@ -109,6 +111,7 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100001_research_indicator_catalogue_schema.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100003_research_indicator_metadata_validation.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100004_research_indicator_retirement_family_guard.sql
       - name: Test indicator schema and source-binding safeguards
         env:
           PGPASSWORD: postgres
