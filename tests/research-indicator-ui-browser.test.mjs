@@ -369,12 +369,15 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
    window.__indicatorReadCalls=[];
    window.__indicatorReadDelays["synthetic-vdc-old"]=new Promise(resolve=>{window.__releaseOldVdcRead=resolve;});
   });
-  const oldVdcInit=page.evaluate(()=>window.initializeResearchModule({
-   user:{id:"synthetic-old-vdc-user"},vdcId:"synthetic-vdc-old",
-   roleCodes:["secretary_general"],
-   supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
-  }));
-  await page.waitForFunction(()=>window.__indicatorReadCalls?.some(x=>x.table==="research_indicator_definitions"&&x.vdcId==="synthetic-vdc-old"));
+  await page.evaluate(()=>{
+   window.__oldVdcInit=window.initializeResearchModule({
+    user:{id:"synthetic-old-vdc-user"},vdcId:"synthetic-vdc-old",
+    roleCodes:["secretary_general"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   }).catch(error=>{window.__oldVdcInitError=error.message;});
+  });
+  await page.waitForFunction(()=>window.__indicatorRpcCalls?.some(x=>x.name==="get_my_vdc_permissions"&&x.params.target_vdc_id==="synthetic-vdc-old"),{timeout:10000});
+  await page.waitForFunction(()=>window.__indicatorReadCalls?.some(x=>x.table==="research_indicator_definitions"&&x.vdcId==="synthetic-vdc-old"),{timeout:10000});
   await page.evaluate(async()=>{
    window.__indicatorPermissions=[];
    await window.initializeResearchModule({
@@ -384,7 +387,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
    });
   });
   await page.evaluate(()=>window.__releaseOldVdcRead?.());
-  await oldVdcInit;
+  await page.evaluate(()=>window.__oldVdcInit);
   await page.waitForTimeout(50);
   assert.equal(await page.locator('[data-research-page="indicators"]').isHidden(),true);
   assert.equal(await page.locator("#researchIndicatorList article").count(),0,"old VDC results must not repopulate the new VDC workspace");
