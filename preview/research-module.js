@@ -1463,6 +1463,9 @@ window.initializeResearchModule=async function(context={}){
       }
 
       const versionSelect = bindingForm?.elements.namedItem("indicator_version_id");
+      const instrumentSelect = bindingForm?.elements.namedItem("instrument_id");
+      const selectedVersionId = versionSelect?.value || "";
+      const selectedInstrumentId = instrumentSelect?.value || "";
       if (versionSelect) {
         versionSelect.replaceChildren(el("option", "Select draft indicator"));
         versions.filter(v => v.status === "draft").forEach(v => {
@@ -1470,8 +1473,8 @@ window.initializeResearchModule=async function(context={}){
           option.value = v.id;
           versionSelect.append(option);
         });
+        if (versions.some(v => v.id === selectedVersionId && v.status === "draft")) versionSelect.value = selectedVersionId;
       }
-      const instrumentSelect = bindingForm?.elements.namedItem("instrument_id");
       if (instrumentSelect) {
         instrumentSelect.replaceChildren(el("option", "Select approved questionnaire"));
         approvedInstruments.forEach(item => {
@@ -1479,6 +1482,7 @@ window.initializeResearchModule=async function(context={}){
           option.value = item.id;
           instrumentSelect.append(option);
         });
+        if (approvedInstruments.some(v => v.id === selectedInstrumentId)) instrumentSelect.value = selectedInstrumentId;
       }
 
       list.replaceChildren();
