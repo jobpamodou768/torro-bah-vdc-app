@@ -348,6 +348,10 @@
             </form>
             <p class="hint">The server verifies VDC, study, approval state, instrument version, SHA-256 digest and stable question ID.</p>
           </section>
+          <section id="researchIndicatorQualitySummary" class="research-overview-card" aria-live="polite">
+            <h3>Metadata quality overview</h3>
+            <p class="hint">Loading validation history...</p>
+          </section>
           <h4>Indicator register</h4>
           <div id="researchIndicatorList" class="research-study-list" aria-live="polite"></div>
           <section id="researchIndicatorAuditSection" class="research-overview-card" hidden>
@@ -1216,7 +1220,7 @@ window.addEventListener("unhandledrejection", function(event) {
 <script src="qr-canvas-adapter.js"></script>
 <script defer src="app-v80.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
-<script defer src="research-module.js?v=17"></script>
+<script defer src="research-module.js?v=20"></script>
 
 
   <dialog id="officerAppointmentReviewDialog" aria-labelledby="officerAppointmentReviewTitle">

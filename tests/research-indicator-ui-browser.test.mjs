@@ -42,7 +42,12 @@ window.supabase = {
     return {data:params.p_source_binding_id,error:null};
    }
    if(name==="research_indicator_validate_draft") {
-    return {data:window.__indicatorValidationResult||{valid:true,status:"pass",blocking_count:0,warning_count:0,candidate_digest:"b".repeat(64),findings:[]},error:null};
+    const result=window.__indicatorValidationResult||{valid:true,status:"pass",blocking_count:0,warning_count:0,candidate_digest:"b".repeat(64),findings:[]};
+    const runId="validation-run-"+(window.__indicatorValidationRuns||[]).length;
+    const run={id:runId,vdc_id:params.p_vdc_id,indicator_id:"synthetic-indicator-definition",indicator_version_id:params.p_version_id,actor_user_id:"synthetic-indicator-author",candidate_digest:result.candidate_digest||"c".repeat(64),validator_version:"metadata-v1",status:result.valid?"passed":"blocked",blocking_count:result.blocking_count,warning_count:result.warning_count,findings:result.findings,created_at:new Date(Date.now()+window.__indicatorValidationRuns.length).toISOString()};
+    (window.__indicatorValidationRuns ||= []).unshift(run);
+    (window.__indicatorEvents ||= []).unshift({id:"event-validation-"+runId,indicator_id:"synthetic-indicator-definition",indicator_version_id:params.p_version_id,actor_user_id:"synthetic-indicator-author",event_type:"version_validated",event_data:{validation_run_id:runId,status:run.status},validation_run_id:runId,occurred_at:run.created_at});
+    return {data:{...result,validation_run_id:runId},error:null};
    }
    if(name==="research_indicator_submit") {
     const v=(window.__indicatorVersions||[]).find(x=>x.id===params.p_version_id);if(v)v.status="submitted";return {data:params.p_version_id,error:null};
@@ -61,6 +66,7 @@ window.supabase = {
       :table==="research_indicator_source_bindings"?(window.__indicatorSources||[])
       :table==="research_instruments"?(window.__indicatorInstruments||[])
       :table==="research_indicator_events"?(window.__indicatorEvents||[])
+      :table==="research_indicator_validation_runs"?(window.__indicatorValidationRuns||[])
       :[];
      return Promise.resolve({data:rows,error:null}).then(resolve,reject);
     }
@@ -107,6 +113,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
    window.__indicatorVersions=[];
    window.__indicatorSources=[];
    window.__indicatorEvents=[];
+   window.__indicatorValidationRuns=[];
    window.__indicatorInstruments=[{id:"synthetic-approved-instrument",study_id:"synthetic-approved-study",instrument_code:"WATER-01",instrument_version:"1.0",title:"Approved water questionnaire",content_digest:"a".repeat(64),question_schema:[{id:"water_reliability",label:"Is water reliably available?",type:"boolean",required:true}]}];
    await window.initializeResearchModule({
     user:{id:"synthetic-indicator-author"},vdcId:"synthetic-vdc",
@@ -202,6 +209,16 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.waitForTimeout(250);
   const submissionReceipt=await page.locator("#researchIndicatorsStatus").innerText();
   assert.match(submissionReceipt,/Success: metadata validation passed; indicator version submitted/, "unexpected submission receipt: "+submissionReceipt);
+  await page.getByText(/Metadata quality overview/).waitFor();
+  await page.getByText(/Validation attempts:/).waitFor();
+  await page.getByText(/Passed:/).waitFor();
+  await page.getByText(/Based on the latest .* accessible validation runs/).waitFor();
+  await page.getByText(/Metadata validation history/).waitFor();
+  await page.getByText(/blocked ·/).first().waitFor();
+  await page.getByText(/passed ·/).first().waitFor();
+  const blockedValidationDetails=page.locator("#researchIndicatorList details").filter({hasText:"blocked"}).first();
+  await blockedValidationDetails.locator("summary").click();
+  await blockedValidationDetails.getByText(/Unsupported formula operation\./).waitFor();
   const validationCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_validate_draft"));
   assert.equal(validationCall.params.p_vdc_id,"synthetic-vdc");
   assert.equal(validationCall.params.p_version_id,"synthetic-indicator-version");
@@ -224,6 +241,20 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.getByText(/Passed: metadata checks completed/).waitFor();
   await page.getByRole("button",{name:"Approve version"}).click();
   await page.getByText(/Success: indicator version approved/).waitFor();
+  await page.evaluate(async()=>{
+   window.__indicatorPermissions=[{permission_code:"audit_research_history"}];
+   await window.initializeResearchModule({
+    user:{id:"synthetic-indicator-auditor"},vdcId:"synthetic-vdc",
+    roleCodes:["auditor"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  await page.locator('[data-research-page="indicators"]').click();
+  assert.equal(await page.locator("#researchIndicatorCreateForm").isHidden(),true);
+  assert.equal(await page.locator("#researchIndicatorAuditSection").isVisible(),true);
+  await page.getByText(/Metadata validation history/).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Run metadata quality checks"}).count(),0);
+  assert.equal(await page.getByRole("button",{name:"Approve version"}).count(),0);
   const decisionCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_decide"));
   assert.equal(decisionCall.params.p_decision,"approve");
   assert.deepEqual(pageErrors,[]);

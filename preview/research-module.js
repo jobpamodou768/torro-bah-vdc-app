@@ -1433,7 +1433,7 @@ window.initializeResearchModule=async function(context={}){
     let approvedInstruments = [];
     async function load() {
       setMessage(message, "Loading VDC indicator definitions and versions...", "info");
-      const [definitionsResult, versionsResult, sourcesResult, eventsResult] = await Promise.all([
+      const [definitionsResult, versionsResult, sourcesResult, eventsResult, validationRunsResult] = await Promise.all([
         client.from("research_indicator_definitions")
           .select("id,indicator_code,created_by,created_at,retired_at")
           .eq("vdc_id", vdcId).order("created_at", { ascending: false }),
@@ -1444,9 +1444,12 @@ window.initializeResearchModule=async function(context={}){
           .select("id,vdc_id,indicator_version_id,instrument_id,study_id,instrument_version,instrument_digest,question_id,source_role")
           .eq("vdc_id", vdcId),
         canAudit ? client.from("research_indicator_events")
-          .select("id,indicator_id,indicator_version_id,actor_user_id,event_type,event_data,occurred_at")
+          .select("id,indicator_id,indicator_version_id,actor_user_id,event_type,event_data,occurred_at,validation_run_id")
           .eq("vdc_id", vdcId).order("occurred_at", { ascending: false }).limit(100)
-          : Promise.resolve({ data: [], error: null })
+          : Promise.resolve({ data: [], error: null }),
+        client.from("research_indicator_validation_runs")
+          .select("id,vdc_id,indicator_id,indicator_version_id,actor_user_id,candidate_digest,validator_version,status,blocking_count,warning_count,findings,created_at")
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).limit(100)
       ]);
       if (definitionsResult.error || versionsResult.error || sourcesResult.error) {
         setMessage(message, "The indicator register could not be verified. No action is enabled; check VDC permissions and migration status.", "error");
@@ -1456,6 +1459,7 @@ window.initializeResearchModule=async function(context={}){
       const versions = versionsResult.data || [];
       const sources = sourcesResult.data || [];
       const events = eventsResult.error ? [] : (eventsResult.data || []);
+      const validationRuns = validationRunsResult.error ? [] : (validationRunsResult.data || []);
       const auditList = document.getElementById("researchIndicatorAuditList");
       const auditSection = document.getElementById("researchIndicatorAuditSection");
       if (auditSection) auditSection.hidden = !canAudit;
@@ -1493,6 +1497,28 @@ window.initializeResearchModule=async function(context={}){
       }
 
       list.replaceChildren();
+      const qualitySummary = document.getElementById("researchIndicatorQualitySummary");
+      if (qualitySummary) {
+        qualitySummary.replaceChildren();
+        qualitySummary.append(el("h3", "Metadata quality overview"));
+        if (validationRunsResult.error) {
+          qualitySummary.append(el("p", "Validation history is unavailable under the current permissions or migration state. Counts are not estimated.", "hint"));
+        } else {
+          const passedRuns=validationRuns.filter(run=>run.status==="passed").length;
+          const blockedRuns=validationRuns.filter(run=>run.status==="blocked").length;
+          const warnings=validationRuns.reduce((total,run)=>total+Number(run.warning_count||0),0);
+          const blocking=validationRuns.reduce((total,run)=>total+Number(run.blocking_count||0),0);
+          const metrics=el("div",undefined,"research-quality-metrics");
+          metrics.append(
+            el("p", "Validation attempts: "+validationRuns.length),
+            el("p", "Passed: "+passedRuns),
+            el("p", "Blocked: "+blockedRuns),
+            el("p", "Warnings recorded: "+warnings),
+            el("p", "Blocking findings recorded: "+blocking)
+          );
+          qualitySummary.append(metrics,el("small","Based on the latest "+validationRuns.length+" accessible validation runs (maximum 100); these are attempt counts, not unique indicators or a publication-readiness score."));
+        }
+      }
       if (!definitions.length) list.append(el("p", "No indicator definitions have been created for this VDC.", "hint"));
       for (const definition of definitions) {
         const card = el("article", undefined, "research-study-card");
@@ -1526,6 +1552,35 @@ window.initializeResearchModule=async function(context={}){
           });
           else sourceList.append(el("li", "No source questions bound."));
           block.append(sourceList);
+
+          const versionRuns=validationRuns.filter(run=>run.indicator_version_id===version.id);
+          const validationHistory=el("div",undefined,"research-locked-note");
+          validationHistory.append(el("strong","Metadata validation history"));
+          if (validationRunsResult.error) validationHistory.append(el("p","Validation history is unavailable. Check the audit/read permission and database migration status."));
+          else if (!versionRuns.length) validationHistory.append(el("p","No validation runs recorded for this version."));
+          else {
+            const historyItems=el("ul");
+            versionRuns.slice(0,5).forEach(run=>{
+              const item=el("li");
+              const details=el("details");
+              const summary=el("summary",run.status+" · "+new Date(run.created_at).toLocaleString()
+                +" · "+run.blocking_count+" blocking · "+run.warning_count+" warnings");
+              details.append(summary);
+              details.append(el("small","Validator "+run.validator_version+" · digest "+run.candidate_digest.slice(0,12)));
+              const findings=Array.isArray(run.findings)?run.findings:[];
+              if (findings.length) {
+                const findingList=el("ul");
+                findings.forEach(finding=>{
+                  findingList.append(el("li",(finding.severity||"finding").toUpperCase()+" · "+(finding.message||finding.code||"Unspecified finding")));
+                });
+                details.append(findingList);
+              } else details.append(el("p","No individual findings were recorded."));
+              item.append(details);
+              historyItems.append(item);
+            });
+            validationHistory.append(historyItems);
+          }
+          block.append(validationHistory);
 
           if (canManage && version.status === "draft") {
             const edit = el("button", "Edit draft details", "secondary");
@@ -1568,6 +1623,7 @@ window.initializeResearchModule=async function(context={}){
                 validationBox.append(el("p","Validation unavailable. No submission or approval should proceed until the database check succeeds."));
                 setMessage(message,"Metadata validation could not be completed. Check the VDC permission and migration status.","error");
               } else {
+                if (result.data.validation_run_id) validationBox.append(el("small","Saved to immutable validation history: "+result.data.validation_run_id));
                 const findings = Array.isArray(result.data.findings) ? result.data.findings : [];
                 if (result.data.valid === true) {
                   validationBox.append(el("strong","Passed: metadata checks completed."));
@@ -1700,10 +1756,12 @@ window.initializeResearchModule=async function(context={}){
           if(eventsResult.error) setMessage(message,"Register loaded, but audit history could not be retrieved. Check audit-history permission.","warning");
         }
       }
-      setMessage(message, canManage
-        ? "Indicator register loaded. Draft editing and source management are enabled; independent review requires a separate permission."
-        : canReview ? "Read and independently review submitted indicator definitions. Your own submissions cannot be approved."
-        : "Read-only indicator register access is active.", "success");
+      setMessage(message, validationRunsResult.error
+        ? "Indicator register loaded, but validation history could not be retrieved."
+        : canManage
+          ? "Indicator register loaded. Draft editing and source management are enabled; independent review requires a separate permission."
+          : canReview ? "Read and independently review submitted indicator definitions. Your own submissions cannot be approved."
+          : "Read-only indicator register access is active.", validationRunsResult.error ? "warning" : "success");
     }
 
     if (createForm && canManage && createForm.dataset.bound !== "true") {
