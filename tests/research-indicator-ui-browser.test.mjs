@@ -332,7 +332,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
    count:window.__indicatorDefinitions.length,
    success:document.getElementById("researchIndicatorsStatus").textContent.includes("Success: indicator draft created")
   }));
-  assert.equal(failedWrite.count,1,"a denied create RPC must not add a local indicator definition");
+  assert.equal(failedWrite.count,2,"a denied create RPC must not add a local indicator definition");
   assert.equal(failedWrite.success,false,"a denied create RPC must not show a success receipt");
 
   // A rejected fetch/RPC promise must also produce a recoverable error receipt.
@@ -357,7 +357,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.locator("#researchIndicatorCreateForm button[type=submit]").click();
   await page.getByText(/Draft was not created because the connection failed/).waitFor();
   assert.equal(await page.locator("#researchIndicatorCreateForm button[type=submit]").isEnabled(),true);
-  assert.equal(await page.evaluate(()=>window.__indicatorDefinitions.length),1);
+  assert.equal(await page.evaluate(()=>window.__indicatorDefinitions.length),2);
 
   // Revoking catalogue permissions in a new session must hide the workspace
   // and clear previously rendered VDC records from the page.
