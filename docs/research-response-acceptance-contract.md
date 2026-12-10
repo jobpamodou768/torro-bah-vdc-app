@@ -15,15 +15,21 @@ The deployed schema already separates the following controls:
 
 The existing SQL functions check important parts of this chain, but the relationships are not yet a complete response-submission contract.
 
+## Repository implementation update — 10 December 2026
+
+Migration `202612090014_research_instrument_consent_relational_binding.sql` was merged into the repository through PR #47. It adds exact instrument ID, version and content-digest bindings to fieldwork authorizations and participant consent, with composite foreign keys and server-side revalidation at fieldwork approval and consent recording. It also preserves consent history and permits only one-way withdrawal.
+
+This closes the original fieldwork-to-instrument and consent-to-instrument design gaps in the repository migration chain. It does **not** mean the connected hosted Preview has received the migration: its migration ledger was read-only checked and still ends at `20261209173116`. The hosted migration remains a separately authorised integration step.
+
+The older device-sync prototype in PR #36 is not ready to merge as-is. It uses legacy questionnaire/assignment relationships (`research_questionnaire_versions`, `research_questions`, and `research_assignments`) that do not match the current approved `research_instruments`, `research_fieldwork_authorizations`, `research_enumerator_assignments`, and relationally bound `research_participant_consents` model. Its passing isolated tests validate that prototype's own draft schema; they do not prove compatibility with the current Research foundation. Reconcile the sync model and tests to the current identifiers before any response migration is accepted.
+
 ## Gaps to close before response tables or sync RPCs
 
-1. **Fieldwork-to-instrument binding:** the fieldwork request currently requires an `approved_instrument_ref` safeguard value, but that value is a JSON reference string. The request path does not itself prove that it identifies an approved `research_instruments` row for the same VDC and study. A future migration must introduce a verifiable FK or server-validated instrument identifier/version binding; free text alone is insufficient.
-2. **Consent-to-instrument binding:** consent stores a protocol reference and consent version, but not a structured link to the exact approved instrument version and its digest. The future response session must bind consent protocol/version and instrument ID/version/digest, and the server must reject any mismatch.
-3. **Consent lifecycle re-check:** a sync acceptance transaction must read the current consent state at commit time. A prior local consent check cannot authorise upload after withdrawal. Declined, withdrawn, missing, mismatched or out-of-scope consent must block the response.
-4. **Current fieldwork and assignment:** acceptance must check fieldwork status and dates, enumerator assignment status and dates, exact user/device binding, same VDC, same study and same authorisation. A device key is not a substitute for an active assignment.
-5. **Study and instrument status:** acceptance must require the study and instrument to remain eligible under the approved lifecycle. The exact rule for whether later pause, completion, retirement or supersession blocks a previously collected offline record must be specified and independently reviewed; do not assume that upload date alone decides validity.
-6. **Revocation race:** the server must serialize sync acceptance against fieldwork revocation, assignment suspension/revocation and consent withdrawal so concurrent actions cannot allow a response to slip through after a revocation has committed.
-7. **Audit minimisation:** lifecycle and sync audit events must not contain answers, participant identifiers, raw device secrets, signatures, access tokens or identifying payload fragments. Record safe references, outcome codes, actor/device IDs and timestamps only as approved by the privacy review.
+1. **Consent lifecycle re-check:** a sync acceptance transaction must read the current consent state at commit time. A prior local consent check cannot authorise upload after withdrawal. Declined, withdrawn, missing, mismatched or out-of-scope consent must block new response acceptance.
+2. **Current fieldwork and assignment:** acceptance must check fieldwork status and dates, enumerator assignment status and dates, exact user/device binding, same VDC, same study and same authorisation. A device key is not a substitute for an active assignment.
+3. **Study and instrument status:** acceptance must require the study and instrument to remain eligible under the approved lifecycle. The exact rule for whether later pause, completion, retirement or supersession blocks a previously collected offline record must be specified and independently reviewed; do not assume that upload date alone decides validity.
+4. **Revocation race:** the server must serialize sync acceptance against fieldwork revocation, assignment suspension/revocation and consent withdrawal so concurrent actions cannot allow a response to slip through after a revocation has committed.
+5. **Audit minimisation:** lifecycle and sync audit events must not contain answers, participant identifiers, raw device secrets, signatures, access tokens or identifying payload fragments. Record safe references, outcome codes, actor/device IDs and timestamps only as approved by the privacy review.
 
 ## Required server transaction order
 
