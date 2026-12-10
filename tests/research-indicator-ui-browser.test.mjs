@@ -234,6 +234,20 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.getByText(/Passed: metadata checks completed/).waitFor();
   await page.getByRole("button",{name:"Approve version"}).click();
   await page.getByText(/Success: indicator version approved/).waitFor();
+  await page.evaluate(async()=>{
+   window.__indicatorPermissions=[{permission_code:"audit_research_history"}];
+   await window.initializeResearchModule({
+    user:{id:"synthetic-indicator-auditor"},vdcId:"synthetic-vdc",
+    roleCodes:["auditor"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  await page.locator('[data-research-page="indicators"]').click();
+  assert.equal(await page.locator("#researchIndicatorCreateForm").isHidden(),true);
+  assert.equal(await page.locator("#researchIndicatorAuditSection").isVisible(),true);
+  await page.getByText(/Metadata validation history/).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Run metadata quality checks"}).count(),0);
+  assert.equal(await page.getByRole("button",{name:"Approve version"}).count(),0);
   const decisionCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_decide"));
   assert.equal(decisionCall.params.p_decision,"approve");
   assert.deepEqual(pageErrors,[]);
