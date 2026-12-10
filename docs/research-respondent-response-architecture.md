@@ -1,6 +1,6 @@
 # Research respondent-response architecture and implementation record
 
-Status: **implemented on an isolated feature branch; disposable PostgreSQL CI passed on the initial implementation.** Not merged, not deployed, and not applied to any connected Supabase project. Synthetic test records only. No real respondent data or fieldwork is authorised.
+Status: **response capture, withdrawal disposition, Auditor review, data-controller decision, and answer-correction backend are implemented on an isolated feature branch. PostgreSQL runtime checks have passed. Correction UI is under Playwright verification.** Not merged, not deployed, and not applied to any connected Supabase project. Synthetic test records only. No real respondent data or fieldwork is authorised.
 
 ## 1. Repository findings (9 December 2026)
 
@@ -63,7 +63,7 @@ Files: `preview/research-module.js`, `preview/research-module.css`, `preview/ind
 - The same idempotency key is retained for a retry of an unchanged payload; editing and reviewing changed answers generates a new key.
 - Successful consent recording and withdrawal refresh the response workspace. Withdrawn consent is removed from the enumerator's selection and response history under RLS.
 - Offline collection is hidden from enumerators and the page explicitly states that offline response capture/device sync are disabled. No response data is written to local storage or an offline queue.
-- Service-worker cache version is now `v129`; Research script/style versions are `v17` / `v4`.
+- Service-worker cache version is now `v132`; Research script/style versions are `v20` / `v4`.
 - Playwright + Research shell checks passed in workflow run `48377771763`; the browser test verified review locking/editing, RPC payload, receipt display, and immediate response visibility restriction after consent withdrawal. PostgreSQL run `48378382141` passed a two-session race: concurrent identical submissions returned the same receipt and created exactly one submission. Expanded run `48378773676` passed denial tests for inactive accounts, suspended VDC membership, expired fieldwork, expired assignment, and retired instruments. Run `48379322564` passed the withdrawal review-case migration, Auditor-only case visibility, future-only withdrawal behavior, and immutable case/event checks.
 
 ## 4. Automated verification
@@ -75,12 +75,9 @@ Workflow: `.github/workflows/research-response-capture.yml`
 - Runs the previous instrument/consent relational runtime test before enabling response tables, then runs `tests/research-response-capture-runtime.sql`.
 - Runtime assertions cover valid submission, server-derived participant identity, answer and audit row creation, exact idempotent retry, changed-payload key rejection, unknown question/type/required-answer rejection, blank required text and empty required multi-choice rejection, atomic absence of partial submissions on invalid input, enumerator questionnaire/response read scopes, Chairperson/Auditor read scopes, withdrawal visibility restriction and Auditor review access, assignment suspension and fieldwork revocation denial, direct-write denial, anonymous privilege denial, answer/event immutability, concurrent idempotency across two PostgreSQL sessions, and denial for inactive accounts, suspended memberships, expired authorizations/assignments, and retired instruments.
 
-Initial workflow run `48374893119` completed successfully. Expanded run `48375189289` and the latest run `48375668025` also completed successfully. The latest run includes required text/multi-choice checks, withdrawal-review access, assignment suspension, fieldwork revocation, and a live account/membership recheck in the submission RPC.
+Earlier response-capture workflow runs passed the initial submission, withdrawal, assignment and fieldwork safeguards. The expanded PostgreSQL correction workflow passed in runs `48451476892` and `48451900429`, including correction proposal, Auditor review, Secretary General approval, immutable answer revision, effective-answer resolution, direct-write denial, privacy boundaries and append-only history.
 
-Not yet covered by the current runtime test:
-- every revoked/expired/future-dated/inactive-account and instrument-retirement/digest-tamper permutation;
-- correction/revision workflow and governed retention/disposition;
-- browser/Playwright UI tests (no response UI has been enabled yet).
+Remaining backend coverage includes additional adversarial permutations around instrument digest tampering, unusual revocation order and concurrent correction requests. The core correction workflow is covered by disposable PostgreSQL runtime checks; the role-specific correction screens are being verified with Playwright.
 
 ## 5. Data-controller disposition stage
 
@@ -103,7 +100,35 @@ Migration: `202612090018_research_disposition_data_controller_decision.sql`
 4. Keep respondent collection disabled in the deployed application until the user separately approves production migration, deployment, and real-data fieldwork.
 5. No merge without explicit user approval.
 
-## 7. Explicit non-goals
+## 7. Respondent-answer correction and revision workflow
+
+Migration: `202612090019_research_response_correction_workflow.sql`
+
+- The original assigned enumerator may request a correction only to an answer in their own submission. The proposed replacement must match the exact instrument question type and options; a reason is mandatory.
+- A correction request is append-only. The proposed replacement is not available through ordinary table SELECT privileges; it is returned only through a permission-checked RPC to the original requester or Auditor.
+- The Auditor independently recommends approval or rejection and records a reason. The Secretary General has a separate final decision permission and cannot review as Auditor or approve a request they submitted.
+- The Secretary General's ordinary workspace displays request metadata and the Auditor's assessment, but never the original respondent answer or proposed replacement value. The Chairperson is not assigned this correction approval permission.
+- Approval appends a new immutable row to `research_response_answer_revisions`; the original `research_response_answers` row is never updated or deleted. `research_response_effective_answers` resolves the latest approved revision for authorised readers.
+- Rejected requests remain in the immutable audit history and do not change the effective answer. Every request, Auditor review, controller decision and applied revision creates a separate audit event.
+- Corrections are allowed after the fieldwork date window closes when the response was captured during the valid authorization/assignment period and the authorization remains valid and consent has not been withdrawn. Suspended/revoked assignments, revoked fieldwork, withdrawn consent and inactive accounts block correction requests.
+- No correction workflow action enables deletion, anonymisation, offline sync or direct client writes.
+
+UI files: `preview/research-module.js`, `preview/index.html`, `preview/sw-v96.js`.
+- Enumerator, Auditor and Secretary General correction workspaces are separate and permission-gated.
+- The Enumerator sees their own response and enters a replacement using a question-type-aware control.
+- The Auditor sees the proposed value and records the independent assessment.
+- The Secretary General sees only correction metadata and Auditor rationale; proposed answer values remain hidden.
+- Playwright is the sole browser tester. The current UI verification is still in progress; do not treat it as passed until the latest workflow confirms success.
+
+## 8. Remaining release gates
+
+1. Complete Playwright verification for the three correction roles and fix any browser/UI failures.
+2. Add further negative-path and concurrency tests for simultaneous correction requests, repeated review/decision attempts, assignment/authorization revocation, and instrument digest changes.
+3. Do not implement anonymisation or deletion until applicable Gambian legal, ethics, retention and dual-approval requirements are researched and separately approved.
+4. Keep respondent collection disabled in the deployed application until the user separately approves production migration, deployment and real-data fieldwork.
+5. No merge without explicit user approval.
+
+## 9. Explicit non-goals
 
 - No production migration or deployment.
 - No real respondent data or live fieldwork.
