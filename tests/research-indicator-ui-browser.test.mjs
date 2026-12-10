@@ -74,7 +74,7 @@ window.supabase = {
       :table==="research_indicator_validation_runs"?(window.__indicatorValidationRuns||[])
       :[];
      (window.__indicatorReadCalls ||= []).push({table,vdcId:this.vdcId||null});
-     const delay=window.__indicatorReadDelays?.[this.vdcId];
+     const delay=table==="research_indicator_definitions"?window.__indicatorReadDelays?.[this.vdcId]:null;
      return (async()=>{if(delay)await delay;return {data:rows,error:null};})().then(resolve,reject);
     }
    };
