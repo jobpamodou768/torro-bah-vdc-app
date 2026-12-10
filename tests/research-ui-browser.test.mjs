@@ -182,8 +182,23 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('#researchInstrumentForm [name="purpose"]').fill("Synthetic test instrument for the independent approval workflow.");
     await page.locator('#researchInstrumentQuestions [name="label"]').fill("What is the main household water source?");
     await page.locator('#researchInstrumentQuestions [name="id"]').fill("water_source");
+    await page.locator("#researchInstrumentAddQuestion").click();
+    const secondQuestion=page.locator("#researchInstrumentQuestions .research-question-editor").nth(1);
+    await secondQuestion.locator('[name="label"]').fill("Would you like to disclose a health-related concern?");
+    await secondQuestion.locator('[name="id"]').fill("health_concern");
+    await secondQuestion.locator('[name="privacy_class"]').selectOption("sensitive");
+    await secondQuestion.locator('[name="sensitivity_category"]').selectOption("health");
+    await secondQuestion.locator('[name="sensitivity_justification"]').fill("This sensitive health-related question is optional and requires enhanced privacy safeguards.");
+    assert.equal(await secondQuestion.locator('[name="required"]').count(),0);
     await page.locator("#researchInstrumentForm button[type=submit]").click();
     await page.getByText(/Questionnaire draft saved/).waitFor();
+    const privacyPayload=await page.evaluate(()=>window.__mockInstruments[0].question_schema);
+    assert.equal(privacyPayload[0].privacy_class,"protected");
+    assert.equal(privacyPayload[0].allow_decline,true);
+    assert.equal(privacyPayload[1].privacy_class,"sensitive");
+    assert.equal(privacyPayload[1].sensitivity_category,"health");
+    assert.equal(privacyPayload[1].required,false);
+    assert.equal(privacyPayload[1].allow_decline,true);
     await page.getByRole("button",{name:"Submit for approval"}).click();
     await page.getByText(/submitted for independent Chairperson approval/).waitFor();
     await page.evaluate(async()=>{
@@ -193,6 +208,9 @@ test("Research module renders, checks access and hides management pages from enu
     });
     await page.locator('[data-research-page="studies"]').click();
     await page.getByText("What is the main household water source?").waitFor();
+    assert.match(await page.locator("#researchInstrumentList").innerText(),/Privacy classification: protected/);
+    assert.match(await page.locator("#researchInstrumentList").innerText(),/Privacy classification: sensitive/);
+    assert.match(await page.locator("#researchInstrumentList").innerText(),/Sensitivity category: health/);
     await page.getByRole("button",{name:"Approve questionnaire"}).click();
     await page.getByText(/Questionnaire approved/).waitFor();
     assert.match(await page.locator("#researchInstrumentList").innerText(),/approved/);

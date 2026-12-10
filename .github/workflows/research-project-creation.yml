@@ -5,10 +5,13 @@ on:
     branches:
       - main
       - release/research-project-creation-2026-12-08
+      - feature/research-question-privacy-controls-2026-12-10
     paths:
       - "preview/**"
       - "tests/research-ui-browser.test.mjs"
       - "supabase/migrations/20261209000*.sql"
+      - "supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql"
+      - "supabase/migrations/202612100010_research_question_privacy_classification.sql"
       - "tests/research-fieldwork-authorization-runtime.sql"
       - "tests/research-consent-withdrawal-runtime.sql"
       - "tests/research-enumerator-assignment-runtime.sql"
@@ -29,10 +32,11 @@ on:
   pull_request:
     branches:
       - main
+      - "feature/research-explicit-offline-upload-deadline-2026-12-10"
     paths:
       - "preview/index.html"
-      - "preview/app-v80.js"
-      - "preview/sw-v97.js"
+      - "preview/app-v81.js"
+      - "preview/sw-v98.js"
       - "preview/research-module.css"
       - "preview/styles.css"
       - "preview/research-module.js"
@@ -66,8 +70,11 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run project creation contracts and browser tests
         run: node --test tests/research-project-creation.test.mjs tests/research-ui-shell.test.mjs tests/research-ui-browser.test.mjs
-      - name: Syntax-check Research project UI
-        run: node --check preview/research-module.js
+      - name: Syntax-check Research project UI and refreshed PWA assets
+        run: |
+          node --check preview/research-module.js
+          node --check preview/app-v81.js
+          node --check preview/sw-v98.js
 
   postgres-runtime:
     runs-on: ubuntu-latest

@@ -1,6 +1,14 @@
 -- Relational instrument binding + consent lifecycle acceptance tests.
 -- Disposable PostgreSQL/Supabase compatibility fixture; synthetic identifiers only.
 begin;
+create function public.test_research_instrument_content_digest(
+ p_code text,p_version text,p_title text,p_purpose text,p_schema jsonb
+) returns text language sql security definer set search_path=''
+as $function$
+ select public.research_instrument_content_digest(p_code,p_version,p_title,p_purpose,p_schema);
+$function$;
+revoke all on function public.test_research_instrument_content_digest(text,text,text,text,jsonb) from public,anon,authenticated;
+grant execute on function public.test_research_instrument_content_digest(text,text,text,text,jsonb) to authenticated;
 set local role authenticated;
 do $test$
 declare
@@ -12,6 +20,9 @@ declare
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
  v_study uuid; v_instrument uuid; v_auth uuid; v_assignment uuid;
  v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz;
+ v_sensitive_instrument uuid; v_aggregate_instrument uuid;
+ v_sensitive_schema jsonb:='[{"id":"health_access","label":"Would you like to disclose whether you have access to health services?","type":"text","required":false,"privacy_class":"sensitive","sensitivity_category":"health","sensitivity_justification":"This is sensitive health-related information and must be protected from direct disclosure.","allow_decline":true}]'::jsonb;
+ v_aggregate_schema jsonb:='[{"id":"water_access","label":"Is an improved water source available to this household?","type":"boolean","required":false,"privacy_class":"aggregate_safe","sensitivity_justification":"Low-risk binary access indicator approved for disclosure only in safe aggregates.","allow_decline":true}]'::jsonb;
  v_schema jsonb:='[
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
   {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true}
@@ -33,6 +44,57 @@ begin
  select content_digest into v_digest from public.research_instruments where id=v_instrument;
  if v_digest is null or v_digest !~ '^[0-9a-f]{64}$' then
   raise exception 'Approved instrument content digest missing or invalid'; end if;
+ if public.test_research_instrument_content_digest('REL-INST-01','1.0',
+  'Synthetic approved questionnaire','Validate exact questionnaire version binding in CI.',
+  jsonb_set(v_schema,'{0,privacy_class}',to_jsonb('protected'::text),true))=v_digest then
+  raise exception 'Question privacy classification is not included in the immutable instrument digest'; end if;
+
+ -- The existing v_schema has no privacy metadata; successful creation above verifies legacy protected-default compatibility.
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'PRIV-BAD-01','1.0','Required sensitive item',
+   'A required sensitive question must be rejected before approval.',
+   '[{"id":"health_status","label":"What is your health status?","type":"text","required":true,"privacy_class":"sensitive","sensitivity_category":"health","sensitivity_justification":"Sensitive health data requires strict protection and review.","allow_decline":true}]'::jsonb);
+  raise exception 'Required sensitive question was accepted';
+ exception when sqlstate '22023' then null; end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'PRIV-BAD-02','1.0','Sensitive without justification',
+   'Sensitive questions require a clear privacy justification.',
+   '[{"id":"health_status","label":"Would you like to disclose a health condition?","type":"text","required":false,"privacy_class":"sensitive","sensitivity_category":"health","allow_decline":true}]'::jsonb);
+  raise exception 'Sensitive question without justification was accepted';
+ exception when sqlstate '22023' then null; end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'PRIV-BAD-05','1.0','Sensitive without category',
+   'Sensitive questions require an explicit category.',
+   '[{"id":"health_status","label":"Would you like to disclose a health condition?","type":"text","required":false,"privacy_class":"sensitive","sensitivity_justification":"Sensitive health data requires strict protection and review.","allow_decline":true}]'::jsonb);
+  raise exception 'Sensitive question without a category was accepted';
+ exception when sqlstate '22023' then null; end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'PRIV-BAD-03','1.0','Sensitive without decline',
+   'Every question must permit a respondent to decline.',
+   '[{"id":"health_status","label":"Would you like to disclose a health condition?","type":"text","required":false,"privacy_class":"sensitive","sensitivity_category":"health","sensitivity_justification":"Sensitive health data requires strict protection and review.","allow_decline":false}]'::jsonb);
+  raise exception 'Question without decline right was accepted';
+ exception when sqlstate '22023' then null; end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'PRIV-BAD-04','1.0','Unsafe aggregate classification',
+   'Free-text responses cannot be marked aggregate-safe.',
+   '[{"id":"free_text","label":"Please describe your household circumstances?","type":"text","required":false,"privacy_class":"aggregate_safe","sensitivity_justification":"This free-text response is claimed to be safe for aggregate use.","allow_decline":true}]'::jsonb);
+  raise exception 'Free-text aggregate-safe classification was accepted';
+ exception when sqlstate '22023' then null; end;
+
+ v_sensitive_instrument:=public.research_create_instrument(v_vdc,v_study,'PRIV-SENSITIVE-01','1.0',
+  'Synthetic sensitive question','Test optional sensitive question privacy safeguards.',v_sensitive_schema);
+ perform public.research_submit_instrument(v_vdc,v_sensitive_instrument);
+ v_aggregate_instrument:=public.research_create_instrument(v_vdc,v_study,'PRIV-AGGREGATE-01','1.0',
+  'Synthetic aggregate-safe question','Test explicit aggregate-safe classification safeguards.',v_aggregate_schema);
+ perform public.research_submit_instrument(v_vdc,v_aggregate_instrument);
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ perform public.research_decide_instrument(v_vdc,v_sensitive_instrument,'approve','Reviewed sensitive classification and decline safeguards.');
+ perform public.research_decide_instrument(v_vdc,v_aggregate_instrument,'approve','Reviewed low-risk aggregate-safe justification.');
+ select count(*) into v_count from public.research_instruments
+ where id in (v_sensitive_instrument,v_aggregate_instrument) and status='approved';
+ if v_count<>2 then raise exception 'Valid privacy-classified instruments failed independent approval'; end if;
+
 
  -- Approved questionnaire content and approval cannot be edited or rolled back.
  reset role;
