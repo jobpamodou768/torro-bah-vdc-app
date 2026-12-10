@@ -147,20 +147,7 @@ begin
   end loop;
   return v_count between 1 and 30;
  elsif v_type='date' then
-  if jsonb_typeof(p_value)<>'string' or (p_value#>>'{}') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} then return false; end if;
-  v_date:=(p_value#>>'{}')::date;
-  return to_char(v_date,'YYYY-MM-DD')=p_value#>>'{}';
- end if;
- return false;
-exception when others then return false;
-end;$function$;
-revoke all on function public.research_validate_question_answer(jsonb,jsonb) from public,anon,authenticated;
-
-comment on function public.research_validate_question_answer(jsonb,jsonb) is
- 'Pure validation primitive for future response capture. Does not persist or authorize responses.';
-
-commit;
- then return false; end if;
+  if jsonb_typeof(p_value)<>'string' or (p_value#>>'{}') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then return false; end if;
   v_date:=(p_value#>>'{}')::date;
   return to_char(v_date,'YYYY-MM-DD')=p_value#>>'{}';
  end if;
