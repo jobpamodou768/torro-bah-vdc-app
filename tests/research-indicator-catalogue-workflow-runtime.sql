@@ -235,6 +235,8 @@ begin
   raise exception 'Missing numerator source was not blocked: %',v_validation;
  end if;
  perform public.research_indicator_bind_source(v_vdc,v_version,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','numerator');
+ select id into v_binding_num from public.research_indicator_source_bindings
+ where vdc_id=v_vdc and indicator_version_id=v_version and source_role='numerator' limit 1;
 
  perform public.research_indicator_unbind_source(v_vdc,v_binding_den);
  v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
@@ -242,6 +244,8 @@ begin
   raise exception 'Missing denominator source was not blocked: %',v_validation;
  end if;
  perform public.research_indicator_bind_source(v_vdc,v_version,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','denominator');
+ select id into v_binding_den from public.research_indicator_source_bindings
+ where vdc_id=v_vdc and indicator_version_id=v_version and source_role='denominator' limit 1;
 
  -- A binding whose question ID no longer resolves against the exact approved
  -- instrument version must be rejected by the validator, even if its FK remains valid.
@@ -263,6 +267,8 @@ begin
  set local role authenticated;
 
  -- Removing every source must produce the aggregate missing-binding finding.
+ select id into v_binding_num from public.research_indicator_source_bindings
+ where vdc_id=v_vdc and indicator_version_id=v_version and source_role='numerator' limit 1;
  perform public.research_indicator_unbind_source(v_vdc,v_binding_num);
  select id into v_binding_den from public.research_indicator_source_bindings
  where vdc_id=v_vdc and indicator_version_id=v_version and source_role='denominator' limit 1;
