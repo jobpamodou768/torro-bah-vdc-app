@@ -27,8 +27,8 @@ The Research module is **not yet release-ready**. The core governed study-to-res
 | Offline response collection and device synchronisation | **Disabled / not implemented in active workflow** | No offline answer storage or sync path is connected. Legacy `research-device-sync-runtime.sql` is orphaned from the current schema and is not part of CI or the online response path. |
 | Device enrolment and recovery | **Not implemented** | Requires separate design, key-management threat model, implementation and restore/revocation drills. |
 | Adaptive branching and question libraries | **Not implemented** | Current instruments use a versioned question schema; branching/adaptive paths need a separate schema and acceptance design. |
-| Statistics, dashboards and report generation | **Not implemented** | Requires approved aggregation, reproducible calculations, data-quality checks and role-scoped report access. |
-| Disclosure review and public statistical publication | **Not implemented** | Requires small-cell suppression, re-identification risk review, independent publication approval and immutable release history. |
+| Statistics, dashboards and report generation | **Partially implemented** | Aggregate-only report drafts, question-level counts/missingness, numeric averages, category suppression, source-snapshot digests, report register and role-gated workflow implemented and tested. Indicator definitions, full data-quality dashboard, broader statistics and PDF export remain. |
+| Disclosure review and public statistical publication | **Partially implemented** | Small-cell suppression, independent Auditor review and Chairperson endorsement are implemented for aggregate drafts. External publication, public endpoints, partner distribution and release history are disabled pending policy approval. |
 | Master Development Record integration | **Not implemented** | Must consume only approved, disclosure-reviewed statistics; never raw respondent answers. |
 | Retention, anonymisation and deletion execution | **Not implemented** | Legal/ethics/retention policy and separately authorised execution workflow must be agreed and tested first. |
 | Production privacy and operations | **Release gate** | Privacy notice, data-controller ownership, retention schedule, incident response, backup/restore, monitoring, secrets/configuration review and operational runbook remain required. |
@@ -39,6 +39,7 @@ The Research module is **not yet release-ready**. The core governed study-to-res
   - Project creation release checks: workflow `48488954384`
   - Governance administrative authority: workflow `48488958949`
   - Relational instrument and consent: workflow `48488964430`
+- Aggregate reporting backend and snapshot consistency: workflow `48491698161`; report workspace Playwright workflow `48493315831`.
 - Response security and cross-VDC isolation: workflow `48488489550`
 - Instrument schema/digest/version tamper denial and correction-after-withdrawal denial: workflow `48485792843`
 - Playwright correction workflow and safe failure/retry handling: workflow `48488762921`
