@@ -30,10 +30,10 @@ begin
  v_instrument:=public.research_create_instrument(v_vdc,v_study,'REL-INST-01','1.0',
   'Synthetic approved questionnaire','Validate exact questionnaire version binding in CI.',v_schema);
  select question_schema->0 into v_question from public.research_instruments where id=v_instrument;
- if v_question->>'storage_class'<>'protected_encrypted'
-  or v_question->>'sensitivity_category'<>'none'
-  or v_question->>'allow_decline'<>'true'
-  or v_question->>'risk_level'<>'moderate' then
+ if v_question->>'storage_class' is distinct from 'protected_encrypted'
+  or v_question->>'sensitivity_category' is distinct from 'none'
+  or v_question->>'allow_decline' is distinct from 'true'
+  or v_question->>'risk_level' is distinct from 'moderate' then
   raise exception 'Unclassified questions were not safely normalised to protected encrypted storage'; end if;
  select count(*) into v_count from public.research_instruments
  where id=v_instrument and question_schema->2->>'sensitivity_category'='financial'
@@ -58,6 +58,13 @@ begin
    'Sensitive questions require a documented justification.',
    '[{"id":"health_flag","label":"Synthetic health status?","type":"boolean","required":false,"allow_decline":true,"storage_class":"protected_encrypted","sensitivity_category":"health"}]'::jsonb);
   raise exception 'Sensitive question without a justification was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-SENSITIVE-NODECLINE','1.0','Sensitive cannot be declined',
+   'Sensitive questions must always permit a participant to decline.',
+   '[{"id":"health_flag","label":"Synthetic health status?","type":"boolean","required":false,"allow_decline":false,"storage_class":"protected_encrypted","sensitivity_category":"health","sensitivity_justification":"Health information is sensitive."}]'::jsonb);
+  raise exception 'Sensitive question that disallows decline was accepted';
  exception when sqlstate '22023' then null;
  end;
  begin
