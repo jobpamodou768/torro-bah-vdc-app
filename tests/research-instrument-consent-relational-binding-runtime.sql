@@ -218,6 +218,28 @@ begin
   and instrument_digest=v_digest and consent_decision='agreed';
  if v_count<>1 then raise exception 'Consent is not bound to exact fieldwork instrument'; end if;
 
+ -- A VDC-scoped enumerator cannot capture or withdraw consent across VDC boundaries.
+ v_denied:=false;
+ begin
+  perform public.research_record_participant_consent(
+   v_other,v_study,v_auth,'PSEUDO-CI-CROSS-VDC','CONSENT-CI-01','v1','agreed','written');
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Cross-VDC consent capture was accepted'; end if;
+ select count(*) into v_count from public.research_participant_consents
+ where participant_ref='PSEUDO-CI-CROSS-VDC';
+ if v_count<>0 then raise exception 'Cross-VDC consent attempt persisted a record'; end if;
+ v_denied:=false;
+ begin
+  perform public.research_withdraw_participant_consent(
+   v_other,v_consent,'future_collection_only','participant');
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Cross-VDC consent withdrawal was accepted'; end if;
+ select count(*) into v_count from public.research_participant_consents
+ where id=v_consent and withdrawn_at is null;
+ if v_count<>1 then raise exception 'Cross-VDC withdrawal attempt changed the original consent'; end if;
+
  -- An enumerator cannot withdraw consent before their assignment start date.
  reset role;
  update public.research_enumerator_assignments
