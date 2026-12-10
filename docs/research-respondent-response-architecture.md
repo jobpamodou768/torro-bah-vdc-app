@@ -1,6 +1,6 @@
 # Research respondent-response architecture and implementation record
 
-Status: **response capture, withdrawal disposition, Auditor review, data-controller decision, and answer-correction backend are implemented on an isolated feature branch. PostgreSQL runtime checks have passed. Correction UI is under Playwright verification.** Not merged, not deployed, and not applied to any connected Supabase project. Synthetic test records only. No real respondent data or fieldwork is authorised.
+Status: **response capture, withdrawal disposition, Auditor review, data-controller decision, and answer-correction backend are implemented on an isolated feature branch. PostgreSQL runtime checks have passed. Correction UI and shell contracts passed Playwright in workflow `48452585402`.** Not merged, not deployed, and not applied to any connected Supabase project. Synthetic test records only. No real respondent data or fieldwork is authorised.
 
 ## 1. Repository findings (9 December 2026)
 
@@ -118,12 +118,11 @@ UI files: `preview/research-module.js`, `preview/index.html`, `preview/sw-v96.js
 - The Enumerator sees their own response and enters a replacement using a question-type-aware control.
 - The Auditor sees the proposed value and records the independent assessment.
 - The Secretary General sees only correction metadata and Auditor rationale; proposed answer values remain hidden.
-- Playwright is the sole browser tester. The current UI verification is still in progress; do not treat it as passed until the latest workflow confirms success.
+- Playwright is the sole browser tester. Enumerator request, Auditor review, Secretary General approval, and controller privacy separation passed in Chromium; the shell contract and JavaScript syntax checks also passed in workflow `48452585402`.
 
 ## 8. Remaining release gates
 
-1. Complete Playwright verification for the three correction roles and fix any browser/UI failures.
-2. Add further negative-path tests for repeated review/decision attempts, assignment/authorization revocation permutations, and instrument digest changes. The simultaneous correction-request race test has passed in PostgreSQL workflow `48452388880`.
+1. Add further negative-path tests for repeated review/decision attempts, assignment/authorization revocation permutations, and instrument digest changes. The three-role correction UI and shell checks passed in Playwright workflow `48452585402`; the simultaneous correction-request race test passed in PostgreSQL workflow `48452388880`.
 3. Do not implement anonymisation or deletion until applicable Gambian legal, ethics, retention and dual-approval requirements are researched and separately approved.
 4. Keep respondent collection disabled in the deployed application until the user separately approves production migration, deployment and real-data fieldwork.
 5. No merge without explicit user approval.
