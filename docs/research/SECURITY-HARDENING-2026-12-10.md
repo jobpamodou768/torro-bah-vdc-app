@@ -39,12 +39,16 @@ The disposable PostgreSQL security-posture test checks:
 
 The CodeQL workflow analyzes JavaScript/TypeScript. The SQL posture test separately checks database catalogues and grants because CodeQL does not validate PostgreSQL RLS configuration.
 
+## CodeQL coverage correction
+
+The first CodeQL run reported a JavaScript parse error in the legacy `preview/app-v69.js` file at the asynchronous reports-panel initializer. The current `preview/index.html` loads `app-v80.js`, and the repository's three HTML entry points do not reference `app-v69.js`; nevertheless, the stale script was corrected by marking the initializer `async`. The security workflow now runs `node --check` against that file, and CodeQL is rerunning to verify the corrected source is analyzable.
+
 ## Validation record
 
 - Disposable PostgreSQL 17 migration-chain run: **passed**.
 - RLS, table grants, tenant/user read-policy predicates, SECURITY DEFINER search paths, and function exposure assertions: **passed**.
 - Exact Supabase SDK version-pin test: **passed**.
-- CodeQL JavaScript/TypeScript analysis: pending final workflow result at the time of this record.
+- CodeQL JavaScript/TypeScript analysis: rerun pending after correcting the legacy-file parse error.
 
 ## Dependency-audit limitation
 
