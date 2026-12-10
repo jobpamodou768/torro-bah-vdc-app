@@ -25,7 +25,7 @@ declare
  v_study uuid; v_instrument uuid; v_version uuid; v_revision uuid; v_revision_rejected uuid;
  v_instrument_digest text; v_definition_digest text; v_status text; v_count integer; v_retired timestamptz;
  v_validation jsonb; v_detail text; v_validation_run uuid;
- v_binding_num uuid; v_binding_den uuid;
+ v_binding_num uuid; v_binding_den uuid; v_event_id uuid; v_rule_set_digest text;
  v_schema jsonb:='[
   {"id":"water_reliability","label":"Is water reliably available?","type":"boolean","required":true},
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]}
@@ -442,6 +442,73 @@ begin
   select indicator_id from public.research_indicator_versions where id in (v_version,v_revision)
  );
  if v_count<8 then raise exception 'Indicator lifecycle event history is incomplete'; end if;
+
+ -- Authenticated clients receive read-only table grants; all writes must use
+ -- permission-checked RPCs. Check grants independently of UI controls.
+ if has_table_privilege('authenticated','public.research_indicator_definitions','INSERT')
+  or has_table_privilege('authenticated','public.research_indicator_definitions','UPDATE')
+  or has_table_privilege('authenticated','public.research_indicator_definitions','DELETE')
+  or has_table_privilege('authenticated','public.research_indicator_versions','INSERT')
+  or has_table_privilege('authenticated','public.research_indicator_versions','UPDATE')
+  or has_table_privilege('authenticated','public.research_indicator_versions','DELETE')
+  or has_table_privilege('authenticated','public.research_indicator_source_bindings','INSERT')
+  or has_table_privilege('authenticated','public.research_indicator_source_bindings','UPDATE')
+  or has_table_privilege('authenticated','public.research_indicator_source_bindings','DELETE')
+  or has_table_privilege('authenticated','public.research_indicator_events','INSERT')
+  or has_table_privilege('authenticated','public.research_indicator_events','UPDATE')
+  or has_table_privilege('authenticated','public.research_indicator_events','DELETE')
+  or has_table_privilege('authenticated','public.research_indicator_validation_runs','INSERT')
+  or has_table_privilege('authenticated','public.research_indicator_validation_runs','UPDATE')
+  or has_table_privilege('authenticated','public.research_indicator_validation_runs','DELETE')
+  or has_table_privilege('authenticated','public.research_indicator_metadata_rule_sets','INSERT')
+  or has_table_privilege('authenticated','public.research_indicator_metadata_rule_sets','UPDATE')
+  or has_table_privilege('authenticated','public.research_indicator_metadata_rule_sets','DELETE') then
+  raise exception 'Authenticated role unexpectedly has direct write privileges on protected indicator records';
+ end if;
+
+ -- Exercise database immutability triggers as the disposable CI database owner.
+ reset role;
+ select id into v_event_id from public.research_indicator_events
+  where vdc_id=v_vdc and indicator_version_id=v_version limit 1;
+ if v_event_id is null then raise exception 'Expected lifecycle event for immutability test'; end if;
+ begin
+  update public.research_indicator_events set event_data='{"tampered":true}'::jsonb where id=v_event_id;
+  raise exception 'Indicator event history accepted an update';
+ exception when sqlstate '55000' then null; end;
+ begin
+  delete from public.research_indicator_events where id=v_event_id;
+  raise exception 'Indicator event history accepted a delete';
+ exception when sqlstate '55000' then null; end;
+
+ begin
+  update public.research_indicator_validation_runs set warning_count=warning_count+1
+   where id=v_validation_run;
+  raise exception 'Validation receipt accepted an update';
+ exception when sqlstate '55000' then null; end;
+ begin
+  delete from public.research_indicator_validation_runs where id=v_validation_run;
+  raise exception 'Validation receipt accepted a delete';
+ exception when sqlstate '55000' then null; end;
+
+ begin
+  update public.research_indicator_versions set title='Tampered approved indicator'
+   where id=v_version;
+  raise exception 'Final indicator version accepted a content mutation';
+ exception when sqlstate '55000' then null; end;
+
+ select rule_set_digest into v_rule_set_digest
+  from public.research_indicator_metadata_rule_sets where rule_set_version='metadata-rules-v1';
+ if v_rule_set_digest is null then raise exception 'Pinned metadata rule set is missing'; end if;
+ begin
+  update public.research_indicator_metadata_rule_sets
+   set rule_set_digest=repeat('0',64) where rule_set_version='metadata-rules-v1';
+  raise exception 'Pinned metadata rule set accepted an update';
+ exception when sqlstate '55000' then null; end;
+ begin
+  delete from public.research_indicator_metadata_rule_sets where rule_set_version='metadata-rules-v1';
+  raise exception 'Pinned metadata rule set accepted a delete';
+ exception when sqlstate '55000' then null; end;
+ set local role authenticated;
 
  if to_regclass('public.research_responses') is not null
   or to_regclass('public.research_respondent_responses') is not null
