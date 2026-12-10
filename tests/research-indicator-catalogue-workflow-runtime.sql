@@ -88,6 +88,17 @@ begin
  where vdc_id=v_vdc and indicator_version_id=v_version and event_type='version_validated'
   and validation_run_id=v_validation_run;
  if v_count<>1 then raise exception 'Validation run is not linked to immutable lifecycle history'; end if;
+ select count(*) into v_count from public.research_indicator_validation_runs
+ where vdc_id='30000000-0000-4000-8000-000000000003';
+ if v_count<>0 then raise exception 'Validation history leaked across VDC boundaries'; end if;
+ begin
+  insert into public.research_indicator_validation_runs(
+   vdc_id,indicator_id,indicator_version_id,actor_user_id,candidate_digest,
+   validator_version,status,blocking_count,warning_count,findings
+  ) values(v_vdc,(select indicator_id from public.research_indicator_versions where id=v_version),
+   v_version,v_sg,repeat('a',64),'metadata-v1','passed',0,0,'[]'::jsonb);
+  raise exception 'Authenticated client inserted directly into validation history';
+ exception when insufficient_privilege then null; end;
  reset role;
  begin
   update public.research_indicator_validation_runs set status='blocked' where id=v_validation_run;
