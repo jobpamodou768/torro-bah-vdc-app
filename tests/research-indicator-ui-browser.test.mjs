@@ -134,7 +134,9 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.locator('#researchIndicatorCreateForm [name="formula_spec"]').fill('{"operation":"ratio","scale":100}');
   page.on("dialog",dialog=>dialog.accept());
   await page.locator("#researchIndicatorCreateForm button[type=submit]").click();
-  await page.getByText(/Success: indicator draft created/).waitFor();
+  await page.waitForTimeout(500);
+  const createReceipt=await page.locator("#researchIndicatorsStatus").innerText();
+  assert.match(createReceipt,/Success: indicator draft created/, "unexpected draft creation receipt: "+createReceipt+"; page errors: "+pageErrors.join(" | "));
   await page.getByRole("button",{name:"Edit draft details"}).click();
   await page.locator('#researchIndicatorCreateForm [name="title"]').fill("Households with reliable water — revised");
   await page.locator("#researchIndicatorCreateForm button[type=submit]").click();
