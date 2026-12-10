@@ -1,7 +1,15 @@
 -- Relational instrument binding + consent lifecycle acceptance tests.
 -- Disposable PostgreSQL/Supabase compatibility fixture; synthetic identifiers only.
--- Relational instrument binding + consent lifecycle acceptance tests.
--- Disposable PostgreSQL/Supabase compatibility fixture; synthetic identifiers only.
+begin;
+create function public.test_research_instrument_content_digest(
+ p_code text,p_version text,p_title text,p_purpose text,p_schema jsonb
+) returns text language sql security definer set search_path=''
+as $function$
+ select public.research_instrument_content_digest(p_code,p_version,p_title,p_purpose,p_schema);
+$function$;
+revoke all on function public.test_research_instrument_content_digest(text,text,text,text,jsonb) from public,anon,authenticated;
+grant execute on function public.test_research_instrument_content_digest(text,text,text,text,jsonb) to authenticated;
+set local role authenticated;
 do $test$
 declare
  v_vdc uuid:='20000000-0000-4000-8000-000000000002';
