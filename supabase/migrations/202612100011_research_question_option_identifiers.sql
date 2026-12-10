@@ -87,8 +87,8 @@ begin
    if opts is null or jsonb_typeof(opts)<>'array' or jsonb_array_length(opts) not between 2 and 30 then return false; end if;
    option_ids:='{}'; option_labels:='{}';
    for opt in select value from jsonb_array_elements(opts) loop
-    if jsonb_typeof(opt)<>'object' or jsonb_object_length(opt)<>2
-     or exists(select 1 from jsonb_object_keys(opt) f where f not in ('id','label')) then return false; end if;
+    if jsonb_typeof(opt)<>'object' or (select count(*) from jsonb_object_keys(opt))<>2
+     or exists(select 1 from jsonb_object_keys(opt) as fields(field_name) where fields.field_name not in ('id','label')) then return false; end if;
     option_id:=opt->>'id'; option_label:=opt->>'label';
     if option_id is null or option_id !~ '^[a-z][a-z0-9_]{1,39}$'
      or option_label is null or length(btrim(option_label)) not between 1 and 100
