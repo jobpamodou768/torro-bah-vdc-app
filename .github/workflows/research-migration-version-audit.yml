@@ -1,0 +1,33 @@
+name: Supabase migration version audit
+
+on:
+  push:
+    branches:
+      - "feature/research-unique-migration-versions-2026-12-10"
+    paths:
+      - "supabase/migrations/**"
+      - "tests/research-migration-version-audit.test.mjs"
+      - ".github/workflows/research-migration-version-audit.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/migrations/**"
+      - "tests/research-migration-version-audit.test.mjs"
+      - ".github/workflows/research-migration-version-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migration-version-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify migration filename format and unique versions
+        run: node --test tests/research-migration-version-audit.test.mjs
