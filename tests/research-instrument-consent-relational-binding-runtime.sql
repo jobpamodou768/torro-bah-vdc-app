@@ -40,6 +40,13 @@ begin
   and question_schema->3->>'storage_class'='aggregate_only';
  if v_count<>1 then raise exception 'Valid sensitive or aggregate-only classifications were not retained'; end if;
  begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-UNKNOWN-FIELD','1.0','Unknown schema field',
+   'Unrecognised fields cannot smuggle unreviewed values into an instrument.',
+   '[{"id":"safe_question","label":"What is the service status?","type":"boolean","required":false,"hidden_value":"unreviewed"}]'::jsonb);
+  raise exception 'Unrecognised question schema field was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
   perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-AGG-TEXT','1.0','Bad aggregate text question',
    'Text answers must never be stored as aggregate-only.',
    '[{"id":"free_text","label":"What happened?","type":"text","required":false,"allow_decline":true,"storage_class":"aggregate_only","risk_level":"low","aggregation_justification":"This text should not qualify."}]'::jsonb);
