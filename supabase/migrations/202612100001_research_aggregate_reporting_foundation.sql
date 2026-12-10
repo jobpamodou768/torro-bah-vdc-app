@@ -231,7 +231,7 @@ begin
     from (
      select option_rows.option_value as category,count(*) as category_count
      from public.research_response_effective_answers ea
-     cross join lateral jsonb_array_elements_text(ea.answer_value) option_value
+     cross join lateral jsonb_array_elements_text(ea.answer_value) as option_rows(option_value)
      where ea.vdc_id=p_vdc_id and ea.submission_id=any(v_submission_ids)
       and ea.question_id=v_question_id
      group by option_rows.option_value
@@ -350,7 +350,7 @@ begin
  if v_actor is null or not public.has_vdc_permission('review_research_reports',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_REPORT_REVIEW_NOT_AUTHORISED';
  end if;
- if p_outcome not in ('approved','rejected') or length(btrim(coalesce(p_rationale,''))) not between 20 and 2000 then
+ if p_outcome is null or p_outcome not in ('approved','rejected') or length(btrim(coalesce(p_rationale,''))) not between 20 and 2000 then
   raise exception using errcode='22023',message='RESEARCH_REPORT_REVIEW_INVALID';
  end if;
  select * into v_report from public.research_aggregate_report_runs
@@ -377,7 +377,7 @@ begin
  if v_actor is null or not public.has_vdc_permission('endorse_research_reports',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_REPORT_ENDORSEMENT_NOT_AUTHORISED';
  end if;
- if p_outcome not in ('endorsed','rejected') or length(btrim(coalesce(p_rationale,''))) not between 20 and 2000 then
+ if p_outcome is null or p_outcome not in ('endorsed','rejected') or length(btrim(coalesce(p_rationale,''))) not between 20 and 2000 then
   raise exception using errcode='22023',message='RESEARCH_REPORT_ENDORSEMENT_INVALID';
  end if;
  select * into v_report from public.research_aggregate_report_runs
