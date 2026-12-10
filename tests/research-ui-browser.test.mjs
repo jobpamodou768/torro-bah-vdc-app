@@ -44,7 +44,7 @@ window.supabase = {
       }
       if (name === "research_decide_fieldwork") {
         const item=(window.__mockFieldworkAuthorizations||[]).find(x=>x.id===params?.p_authorization_id);
-        if(item){item.status=params?.p_authorize?"authorized":"rejected";item.decided_by=window.__mockUserId;item.rejection_reason=params?.p_authorize?null:params?.p_note;(window.__mockFieldworkEvents ||= []).push({authorization_id:item.id,actor_user_id:window.__mockUserId,event_type:item.status,event_data:{reason:item.rejection_reason},occurred_at:"2026-12-09T00:11:00Z"});}
+        if(item){item.status=params?.p_authorize?"authorized":"rejected";item.decided_by=window.__mockUserId;item.rejection_reason=params?.p_authorize?null:params?.p_note;item.offline_upload_deadline_at=params?.p_authorize?params?.p_offline_upload_deadline_at??null:null;(window.__mockFieldworkEvents ||= []).push({authorization_id:item.id,actor_user_id:window.__mockUserId,event_type:item.status,event_data:{reason:item.rejection_reason,offline_upload_deadline_at:item.offline_upload_deadline_at},occurred_at:"2026-12-09T00:11:00Z"});}
         return {data:item?.id||null,error:null};
       }
       if (name === "research_record_participant_consent") {
@@ -257,7 +257,7 @@ test("Research module renders, checks access and hides management pages from enu
     });
     await page.locator('[data-research-page="governance"]').click();
     page.off("dialog",acceptDialogs);
-    page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept("Synthetic test rejection reason.");else await dialog.accept();});
+    page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept(dialog.message().includes("offline-upload deadline")?"2026-12-20T18:00:00Z":"Synthetic test rejection reason.");else await dialog.accept();});
     await page.getByRole("button",{name:"Reject with written reason"}).click();
     await page.waitForFunction(()=>document.getElementById("researchGovernanceList").innerText.includes("Synthetic test rejection reason."));
     assert.match(await page.locator("#researchGovernanceList").innerText(),/Synthetic test rejection reason/i);
@@ -330,6 +330,8 @@ test("Research module renders, checks access and hides management pages from enu
     await page.getByRole("button",{name:"Authorize fieldwork"}).waitFor();
     await page.getByRole("button",{name:"Authorize fieldwork"}).click();
     await page.getByText("Status: authorized",{exact:false}).first().waitFor();
+    assert.equal(await page.evaluate(()=>window.__mockFieldworkAuthorizations[0].offline_upload_deadline_at),"2026-12-20T18:00:00.000Z");
+    assert.match(await page.locator("#researchFieldworkAuthorizationList").innerText(),/Explicit offline upload deadline \(UTC\): 2026-12-20T18:00:00.000Z/);
     await page.getByRole("button",{name:"Revoke fieldwork authorization"}).click();
     await page.getByText("Status: revoked",{exact:false}).first().waitFor();
     assert.match(await page.locator("#researchFieldworkAuthorizationList").innerText(),/Synthetic test rejection reason/);
