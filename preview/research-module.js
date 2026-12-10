@@ -1999,6 +1999,7 @@ window.initializeResearchModule=async function(context={}){
    return rows(result);
   };
   async function loadRequester(){
+   content.replaceChildren();
    const submissions=await query("research_response_submissions","id,study_id,submitted_at","vdc_id",vdcId);
    if(!submissions){say("Your response register is unavailable. No correction was submitted.","error");return;}
    const requests=await query("research_response_correction_requests","id,submission_id,answer_id,requester_user_id,reason,requested_at","vdc_id",vdcId);
@@ -2083,7 +2084,7 @@ window.initializeResearchModule=async function(context={}){
      const result=await client.rpc("research_request_response_correction",{
       p_vdc_id:vdcId,p_submission_id:submission.value,p_answer_id:selectedAnswer.id,p_proposed_answer:value,p_reason:why
      });
-     if(result.error){say("Correction request was not recorded. Confirm this is your own active response and the fieldwork and consent are still active.","error");submit.disabled=false;return;}
+     if(result.error){say("Correction request was not recorded. Confirm this is your own response, captured under a valid assignment and authorization, and that consent has not been withdrawn.","error");submit.disabled=false;return;}
      await load();say("Success: correction request recorded. Your original answer remains unchanged while it goes through independent review.","success");
     }catch{say("The result could not be confirmed. Refresh the correction register before retrying.","warning");submit.disabled=false;}
    },{signal:controller.signal});
@@ -2102,6 +2103,7 @@ window.initializeResearchModule=async function(context={}){
    say("Your correction workspace is ready. Only your own original submissions can be amended.","success");
   }
   async function loadAuditor(){
+   content.replaceChildren();
    const [requests,reviews,decisions]=await Promise.all([
     query("research_response_correction_requests","id,submission_id,answer_id,requester_user_id,reason,requested_at","vdc_id",vdcId),
     query("research_response_correction_reviews","id,request_id,reviewer_user_id,recommendation,rationale,reviewed_at","vdc_id",vdcId),
@@ -2147,6 +2149,7 @@ window.initializeResearchModule=async function(context={}){
    say("Auditor correction register loaded. Proposed values are available only through the permission-checked review action.","success");
   }
   async function loadController(){
+   content.replaceChildren();
    const [requests,reviews,decisions]=await Promise.all([
     query("research_response_correction_requests","id,submission_id,answer_id,requester_user_id,reason,requested_at","vdc_id",vdcId),
     query("research_response_correction_reviews","id,request_id,recommendation,rationale,reviewed_at","vdc_id",vdcId),
