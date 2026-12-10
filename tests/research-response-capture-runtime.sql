@@ -499,8 +499,6 @@ begin
   v_vdc,v_study,'46000000-0000-4000-8000-000000000015',null,null,null,null,null,
   'reinstate',null);
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
- select id into v_revoked_answer_id from public.research_response_answers
- where submission_id=v_response3 and question_id='q_note';
  perform public.research_withdraw_participant_consent(v_vdc,v_retry,'future_collection_only','participant');
  perform set_config('request.jwt.claim.sub',v_auditor::text,true);
  select count(*) into v_count from public.research_response_disposition_cases where consent_id=v_retry;
@@ -512,6 +510,9 @@ begin
  v_response3:=public.research_submit_response(
   v_vdc,v_auth,v_retry,v_answers,'RESP-IDEMPOTENCY-KEY-0012'
  );
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ select id into v_revoked_answer_id from public.research_response_answers
+ where submission_id=v_response3 and question_id='q_note';
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_revoke_fieldwork(v_vdc,v_auth,'Fieldwork revoked for synthetic response security test.');
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
