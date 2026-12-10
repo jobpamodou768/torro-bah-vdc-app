@@ -1433,7 +1433,7 @@ window.initializeResearchModule=async function(context={}){
     let approvedInstruments = [];
     async function load() {
       setMessage(message, "Loading VDC indicator definitions and versions...", "info");
-      const [definitionsResult, versionsResult, sourcesResult] = await Promise.all([
+      const [definitionsResult, versionsResult, sourcesResult, eventsResult] = await Promise.all([
         client.from("research_indicator_definitions")
           .select("id,indicator_code,created_by,created_at,retired_at")
           .eq("vdc_id", vdcId).order("created_at", { ascending: false }),
@@ -1442,7 +1442,11 @@ window.initializeResearchModule=async function(context={}){
           .eq("vdc_id", vdcId).order("created_at", { ascending: false }),
         client.from("research_indicator_source_bindings")
           .select("id,vdc_id,indicator_version_id,instrument_id,study_id,instrument_version,instrument_digest,question_id,source_role")
-          .eq("vdc_id", vdcId)
+          .eq("vdc_id", vdcId),
+        canAudit ? client.from("research_indicator_events")
+          .select("id,indicator_id,indicator_version_id,actor_user_id,event_type,event_data,occurred_at")
+          .eq("vdc_id", vdcId).order("occurred_at", { ascending: false }).limit(100)
+          : Promise.resolve({ data: [], error: null })
       ]);
       if (definitionsResult.error || versionsResult.error || sourcesResult.error) {
         setMessage(message, "The indicator register could not be verified. No action is enabled; check VDC permissions and migration status.", "error");
@@ -1451,6 +1455,10 @@ window.initializeResearchModule=async function(context={}){
       const definitions = definitionsResult.data || [];
       const versions = versionsResult.data || [];
       const sources = sourcesResult.data || [];
+      const events = eventsResult.error ? [] : (eventsResult.data || []);
+      const auditList = document.getElementById("researchIndicatorAuditList");
+      const auditSection = document.getElementById("researchIndicatorAuditSection");
+      if (auditSection) auditSection.hidden = !canAudit;
       if (canManage) {
         const instrumentsResult = await client.from("research_instruments")
           .select("id,study_id,instrument_code,instrument_version,title,content_digest,question_schema")
@@ -1499,10 +1507,52 @@ window.initializeResearchModule=async function(context={}){
           block.append(el("small", "Unit: " + version.unit_code + " · Geography: " + version.geography_level + " · Period: " + version.reference_period));
           if (version.definition_digest) block.append(el("small", "Definition SHA-256: " + version.definition_digest));
           const sourceList = el("ul");
-          if (sourceRows.length) sourceRows.forEach(s => sourceList.append(el("li", s.question_id + " · " + s.source_role + " · instrument " + s.instrument_version)));
+          if (sourceRows.length) sourceRows.forEach(s => {
+            const item = el("li", s.question_id + " · " + s.source_role + " · instrument " + s.instrument_version);
+            if (canManage && version.status === "draft") {
+              const unbind = el("button", "Remove binding", "danger");
+              unbind.type = "button";
+              unbind.addEventListener("click", async () => {
+                if (!window.confirm("Remove this source binding from the draft? The removal will be recorded in the audit history.")) return;
+                unbind.disabled = true;
+                const result = await client.rpc("research_indicator_unbind_source", { p_vdc_id: vdcId, p_source_binding_id: s.id });
+                if (result.error) setMessage(message, "Source binding was not removed. Only draft bindings can be changed.", "error");
+                else { await load(); setMessage(message, "Success: source binding removed and audit event recorded.", "success"); }
+                unbind.disabled = false;
+              });
+              item.append(" ", unbind);
+            }
+            sourceList.append(item);
+          });
           else sourceList.append(el("li", "No source questions bound."));
           block.append(sourceList);
 
+          if (canManage && version.status === "draft") {
+            const edit = el("button", "Edit draft details", "secondary");
+            edit.type = "button";
+            edit.addEventListener("click", () => {
+              const fields = ["title","domain_code","definition_text","unit_code","numerator_definition","denominator_definition","population_definition","reference_period","geography_level","disaggregation_schema","missing_value_rules","quality_rules","disclosure_rules","methodology_ref","formula_spec"];
+              const values = {
+                title:version.title,domain_code:version.domain_code,definition_text:version.definition_text,unit_code:version.unit_code,
+                numerator_definition:version.numerator_definition,denominator_definition:version.denominator_definition || "",
+                population_definition:version.population_definition,reference_period:version.reference_period,geography_level:version.geography_level,
+                disaggregation_schema:JSON.stringify(version.disaggregation_schema || []),
+                missing_value_rules:JSON.stringify(version.missing_value_rules || {}),
+                quality_rules:JSON.stringify(version.quality_rules || {}),
+                disclosure_rules:JSON.stringify(version.disclosure_rules || {}),
+                methodology_ref:version.methodology_ref || "",formula_spec:JSON.stringify(version.formula_spec || {})
+              };
+              fields.forEach(name => { const input=createForm.elements.namedItem(name); if(input) input.value=values[name]; });
+              createForm.elements.namedItem("indicator_code").value=definition.indicator_code;
+              createForm.elements.namedItem("indicator_code").disabled=true;
+              createForm.elements.namedItem("version_id").value=version.id;
+              createForm.querySelector("h4").textContent="Edit indicator draft";
+              createForm.querySelector('button[type="submit"]').textContent="Save draft changes";
+              createForm.scrollIntoView({behavior:"smooth",block:"start"});
+              setMessage(message,"Editing draft version "+version.version_no+". Changes remain a draft until separately submitted.","info");
+            });
+            block.append(edit);
+          }
           if (canManage && version.status === "draft") {
             const submit = el("button", "Submit for independent review", "primary");
             submit.type = "button";
@@ -1580,8 +1630,27 @@ window.initializeResearchModule=async function(context={}){
         }
         list.append(card);
       }
+      if (auditList) {
+        auditList.replaceChildren();
+        if (!canAudit) auditList.hidden = true;
+        else {
+          auditList.hidden = false;
+          const visibleEvents = events.slice(0,100);
+          if (!visibleEvents.length) auditList.append(el("p","No indicator audit events are recorded yet.","hint"));
+          visibleEvents.forEach(item => {
+            const row=el("article",undefined,"research-study-card");
+            row.append(el("strong",item.event_type.replaceAll("_"," ")));
+            row.append(el("small",new Date(item.occurred_at).toLocaleString()));
+            row.append(el("p","Version: "+(item.indicator_version_id || "Definition-level event")+" · Actor: "+item.actor_user_id));
+            const details=item.event_data && Object.keys(item.event_data).length ? JSON.stringify(item.event_data) : "";
+            if(details) row.append(el("small",details));
+            auditList.append(row);
+          });
+          if(eventsResult.error) setMessage(message,"Register loaded, but audit history could not be retrieved. Check audit-history permission.","warning");
+        }
+      }
       setMessage(message, canManage
-        ? "Indicator register loaded. Draft management is enabled; independent review requires a separate permission."
+        ? "Indicator register loaded. Draft editing and source management are enabled; independent review requires a separate permission."
         : canReview ? "Read and independently review submitted indicator definitions. Your own submissions cannot be approved."
         : "Read-only indicator register access is active.", "success");
     }
@@ -1600,23 +1669,31 @@ window.initializeResearchModule=async function(context={}){
           disclosure = parseJsonField(createForm, "disclosure_rules", "object");
           formula = parseJsonField(createForm, "formula_spec", "object");
         } catch (error) { setMessage(message, error.message, "warning"); return; }
-        const payload = {
-          p_vdc_id: vdcId, p_indicator_code: value("indicator_code").toUpperCase(),
-          p_title: value("title"), p_domain_code: value("domain_code"),
-          p_definition_text: value("definition_text"), p_unit_code: value("unit_code"),
-          p_numerator_definition: value("numerator_definition"),
-          p_denominator_definition: value("denominator_definition") || null,
-          p_population_definition: value("population_definition"),
-          p_reference_period: value("reference_period"), p_geography_level: value("geography_level"),
-          p_disaggregation_schema: disaggregation, p_missing_value_rules: missing,
-          p_quality_rules: quality, p_disclosure_rules: disclosure,
-          p_methodology_ref: value("methodology_ref") || null, p_formula_spec: formula
+        const fields = {
+          p_vdc_id:vdcId,p_title:value("title"),p_domain_code:value("domain_code"),
+          p_definition_text:value("definition_text"),p_unit_code:value("unit_code"),
+          p_numerator_definition:value("numerator_definition"),p_denominator_definition:value("denominator_definition") || null,
+          p_population_definition:value("population_definition"),p_reference_period:value("reference_period"),
+          p_geography_level:value("geography_level"),p_disaggregation_schema:disaggregation,
+          p_missing_value_rules:missing,p_quality_rules:quality,p_disclosure_rules:disclosure,
+          p_methodology_ref:value("methodology_ref") || null,p_formula_spec:formula
         };
-        if (!window.confirm("Create this VDC indicator as a draft? It will not be published or calculated.")) return;
+        const versionId=value("version_id");
+        const editing=Boolean(versionId);
+        const payload=editing ? {...fields,p_version_id:versionId} : {...fields,p_indicator_code:value("indicator_code").toUpperCase()};
+        if (!window.confirm(editing ? "Save these changes to the draft? Submitted and approved versions cannot be edited." : "Create this VDC indicator as a draft? It will not be published or calculated.")) return;
         button.disabled = true;
-        const result = await client.rpc("research_indicator_create_draft", payload);
-        if (result.error) setMessage(message, "Draft was not created. Check the code, definition fields and your VDC permission.", "error");
-        else { createForm.reset(); await load(); setMessage(message, "Success: indicator draft created. Bind approved questionnaire questions before submission.", "success"); }
+        const result = await client.rpc(editing ? "research_indicator_update_draft" : "research_indicator_create_draft", payload);
+        if (result.error) setMessage(message, editing ? "Draft changes were not saved. Only an existing draft can be edited." : "Draft was not created. Check the code, definition fields and your VDC permission.", "error");
+        else {
+          createForm.reset();
+          createForm.elements.namedItem("indicator_code").disabled=false;
+          createForm.elements.namedItem("version_id").value="";
+          createForm.querySelector("h4").textContent="Create indicator draft";
+          button.textContent="Create draft indicator";
+          await load();
+          setMessage(message, editing ? "Success: draft changes saved. Its source bindings remain editable until submission." : "Success: indicator draft created. Bind approved questionnaire questions before submission.", "success");
+        }
         button.disabled = false;
       });
     }
