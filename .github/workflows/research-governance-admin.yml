@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "fix/research-delegate-capability-scope"
+      - "feature/research-response-architecture-design-2026-12-09"
     paths:
       - "supabase/migrations/202612090012_research_delegate_capability_scope.sql"
       - "supabase/migrations/202612090013_research_delegate_authority_read_scope.sql"
