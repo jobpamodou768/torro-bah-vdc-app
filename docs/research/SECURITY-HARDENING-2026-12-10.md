@@ -87,7 +87,7 @@ These are broader VDC platform/Auth findings, not Research-table RLS failures:
 - Leaked-password protection is disabled. The Supabase organization is on the Free plan, and current Supabase documentation states this feature is available on Pro and above. No paid upgrade or Auth setting change was made.
 - Four RLS-enabled tables without policies were reported outside the Research tables (`delegations`, `membership_card_issues`, `membership_categories`, and `test_table`). Their intended access model and grants should be reviewed in the broader platform audit.
 
-No real fieldwork or participant-consent records were found in the currently deployed Research fieldwork tables during this metadata-only check. This does not authorise future data collection.
+The currently deployed Research fieldwork-authorization, participant-consent, and enumerator-assignment tables each showed zero rows in this metadata-only check. This is a row-count observation only and does not authorise future data collection.
 
 ## Explicitly outside this audit
 
