@@ -16,6 +16,7 @@ on:
       - "feature/research-indicator-integrity-acceptance-2026-12-10"
       - "feature/research-indicator-lifecycle-atomicity-acceptance-2026-12-10"
       - "feature/research-indicator-rpc-security-acceptance-2026-12-10"
+      - "feature/research-indicator-ui-error-acceptance-2026-12-10"
     paths:
       - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
       - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
@@ -28,6 +29,7 @@ on:
       - "docs/research/INDICATOR-INTEGRITY-ACCEPTANCE-MATRIX-v0.1.md"
       - "docs/research/INDICATOR-LIFECYCLE-ATOMICITY-ACCEPTANCE-MATRIX-v0.1.md"
       - "docs/research/INDICATOR-RPC-SECURITY-ACCEPTANCE-MATRIX-v0.1.md"
+      - "docs/research/INDICATOR-UI-ERROR-ACCEPTANCE-MATRIX-v0.1.md"
       - "tests/research-indicator-ui-browser.test.mjs"
       - "tests/research-ui-shell.test.mjs"
       - "preview/research-module.js"
@@ -52,6 +54,7 @@ on:
       - "feature/research-indicator-integrity-acceptance-2026-12-10"
       - "feature/research-indicator-lifecycle-atomicity-acceptance-2026-12-10"
       - "feature/research-indicator-rpc-security-acceptance-2026-12-10"
+      - "feature/research-indicator-ui-error-acceptance-2026-12-10"
     paths:
       - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
       - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
@@ -62,6 +65,7 @@ on:
       - "docs/research/INDICATOR-INTEGRITY-ACCEPTANCE-MATRIX-v0.1.md"
       - "docs/research/INDICATOR-LIFECYCLE-ATOMICITY-ACCEPTANCE-MATRIX-v0.1.md"
       - "docs/research/INDICATOR-RPC-SECURITY-ACCEPTANCE-MATRIX-v0.1.md"
+      - "docs/research/INDICATOR-UI-ERROR-ACCEPTANCE-MATRIX-v0.1.md"
       - "tests/research-indicator-ui-browser.test.mjs"
       - "tests/research-ui-shell.test.mjs"
       - "preview/research-module.js"
