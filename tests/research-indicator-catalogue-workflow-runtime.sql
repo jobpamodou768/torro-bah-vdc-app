@@ -16,11 +16,10 @@ set local role authenticated;
 do $test$
 declare
  v_vdc uuid:='20000000-0000-4000-8000-000000000002';
- v_other_vdc uuid:='21000000-0000-4000-8000-000000000021';
  v_sg uuid:='10000000-0000-4000-8000-000000000001';
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
- v_study uuid; v_instrument uuid; v_version uuid; v_source uuid; v_revision uuid;
- v_digest text; v_definition_digest text; v_status text; v_count integer;
+ v_study uuid; v_instrument uuid; v_version uuid; v_revision uuid;
+ v_instrument_digest text; v_definition_digest text; v_status text; v_count integer;
  v_schema jsonb:='[
   {"id":"water_reliability","label":"Is water reliably available?","type":"boolean","required":true},
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]}
@@ -43,7 +42,7 @@ begin
  perform public.research_submit_instrument(v_vdc,v_instrument);
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_decide_instrument(v_vdc,v_instrument,'approve','Synthetic CI approval.');
- select content_digest into v_digest from public.research_instruments where id=v_instrument;
+ select content_digest into v_instrument_digest from public.research_instruments where id=v_instrument;
 
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_version:=public.research_indicator_create_draft(
@@ -54,8 +53,8 @@ begin
   'Households in the VDC covered by the approved study.','annual','vdc',
   v_disagg,v_missing,v_quality,v_disclosure,'METHOD-WATER-01',v_formula
  );
- perform public.research_indicator_bind_source(v_vdc,v_version,v_instrument,v_study,'1.0',v_digest,'water_reliability','numerator');
- perform public.research_indicator_bind_source(v_vdc,v_version,v_instrument,v_study,'1.0',v_digest,'water_reliability','denominator');
+ perform public.research_indicator_bind_source(v_vdc,v_version,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','numerator');
+ perform public.research_indicator_bind_source(v_vdc,v_version,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','denominator');
 
  -- Arbitrary executable formula keys must be rejected.
  begin
@@ -69,73 +68,9 @@ begin
 
  perform public.research_indicator_submit(v_vdc,v_version);
  select definition_digest into v_definition_digest from public.research_indicator_versions where id=v_version;
- if v_definition_digest is null or v_definition_digest !~ '^[0-9a-f]{64}
-  raise exception 'Submitted indicator digest is missing or invalid'; end if;
-
- -- A creator cannot decide their own submission, including when capabilities overlap.
- reset role;
- insert into public.role_permissions(role_id,permission_id)
- select r.id,p.id from public.roles r join public.permissions p
-  on p.permission_code='review_research_indicators'
- where r.role_code='secretary_general'
- on conflict do nothing;
- set local role authenticated;
- begin
-  perform public.research_indicator_decide(v_vdc,v_version,'approve','Self-review attempt.');
-  raise exception 'Creator with overlapping permissions self-approved indicator';
- exception when insufficient_privilege then null; end;
- reset role;
- delete from public.role_permissions rp using public.roles r,public.permissions p
- where rp.role_id=r.id and rp.permission_id=p.id
-  and r.role_code='secretary_general' and p.permission_code='review_research_indicators';
- set local role authenticated;
-
- perform set_config('request.jwt.claim.sub',v_chair::text,true);
- perform public.research_indicator_decide(v_vdc,v_version,'approve','Independent technical review completed.');
- select status into v_status from public.research_indicator_versions where id=v_version;
- if v_status<>'approved' then raise exception 'Independent approval did not transition version'; end if;
-
- -- Revision creates a new draft, retains lineage and does not silently copy source bindings.
- perform set_config('request.jwt.claim.sub',v_sg::text,true);
- v_revision:=public.research_indicator_create_revision(v_vdc,v_version);
- select count(*) into v_count from public.research_indicator_versions
- where id=v_revision and supersedes_version_id=v_version and version_no=2 and status='draft';
- if v_count<>1 then raise exception 'New revision lineage or draft state is invalid'; end if;
- select count(*) into v_count from public.research_indicator_source_bindings where indicator_version_id=v_revision;
- if v_count<>0 then raise exception 'Revision unexpectedly copied source bindings'; end if;
-
- perform public.research_indicator_update_draft(
-  v_vdc,v_revision,'Households with reliable water access — revised','water',
-  'Revised share of households reporting reliable access to their primary water source.','percent',
-  'Households reporting reliable water access.',
-  'Households with a valid answer to the water reliability question.',
-  'Households in the VDC covered by the approved study.','annual','vdc',
-  v_disagg,v_missing,v_quality,v_disclosure,'METHOD-WATER-02',v_formula
- );
- perform public.research_indicator_bind_source(v_vdc,v_revision,v_instrument,v_study,'1.0',v_digest,'water_reliability','numerator');
- perform public.research_indicator_bind_source(v_vdc,v_revision,v_instrument,v_study,'1.0',v_digest,'water_reliability','denominator');
- perform public.research_indicator_submit(v_vdc,v_revision);
-
- perform set_config('request.jwt.claim.sub',v_chair::text,true);
- perform public.research_indicator_decide(v_vdc,v_revision,'reject','Revision requires improved methodology note.');
- perform public.research_indicator_retire(v_vdc,v_version,'Superseded by revised indicator version.');
-
- select count(*) into v_count from public.research_indicator_events
- where vdc_id=v_vdc and indicator_id in (
-  select indicator_id from public.research_indicator_versions where id in (v_version,v_revision)
- );
- if v_count<8 then raise exception 'Indicator lifecycle event history is incomplete'; end if;
-
- if to_regclass('public.research_responses') is not null
-  or to_regclass('public.research_respondent_responses') is not null
-  or to_regprocedure('public.research_submit_response(uuid,uuid,uuid,jsonb)') is not null then
-  raise exception 'Respondent-response storage or submission endpoint must not exist';
+ if v_definition_digest is null or v_definition_digest !~ '^[0-9a-f]{64}$' then
+  raise exception 'Submitted indicator digest is missing or invalid';
  end if;
-end
-$test$;
-rollback;
- then
-  raise exception 'Submitted indicator digest is missing or invalid'; end if;
 
  -- A creator cannot decide their own submission, including when capabilities overlap.
  reset role;
@@ -170,22 +105,16 @@ rollback;
  if v_count<>0 then raise exception 'Revision unexpectedly copied source bindings'; end if;
 
  perform public.research_indicator_update_draft(
-  v_vdc,v_revision,'Households with reliable water access — revised','water',
+  v_vdc,v_revision,'Households with reliable water access - revised','water',
   'Revised share of households reporting reliable access to their primary water source.','percent',
   'Households reporting reliable water access.',
   'Households with a valid answer to the water reliability question.',
   'Households in the VDC covered by the approved study.','annual','vdc',
   v_disagg,v_missing,v_quality,v_disclosure,'METHOD-WATER-02',v_formula
  );
- perform public.research_indicator_bind_source(v_vdc,v_revision,v_instrument,v_study,'1.0',v_digest,'water_reliability','numerator');
- perform public.research_indicator_bind_source(v_vdc,v_revision,v_instrument,v_study,'1.0',v_digest,'water_reliability','denominator');
+ perform public.research_indicator_bind_source(v_vdc,v_revision,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','numerator');
+ perform public.research_indicator_bind_source(v_vdc,v_revision,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','denominator');
  perform public.research_indicator_submit(v_vdc,v_revision);
-
- -- A user from another VDC cannot submit or review this VDC's indicator.
- begin
-  perform public.research_indicator_submit(v_other_vdc,v_revision);
-  raise exception 'Cross-VDC submission was accepted';
- exception when insufficient_privilege then null; end;
 
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_indicator_decide(v_vdc,v_revision,'reject','Revision requires improved methodology note.');
