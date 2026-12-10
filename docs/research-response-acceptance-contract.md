@@ -33,6 +33,21 @@ The older device-sync prototype in PR #36 is not ready to merge as-is. It uses l
 4. **Revocation race:** the server must serialize sync acceptance against fieldwork revocation, assignment suspension/revocation and consent withdrawal so concurrent actions cannot allow a response to slip through after a revocation has committed.
 6. **Audit minimisation:** lifecycle and sync audit events must not contain answers, participant identifiers, raw device secrets, signatures, access tokens or identifying payload fragments. Record safe references, outcome codes, actor/device IDs and timestamps only as approved by the privacy review.
 
+## Explicit offline-upload deadline decision — 10 December 2026
+
+The policy decision is now implemented as a draft repository change in PR #71 (`202612100009_research_explicit_offline_upload_deadline.sql`):
+
+- A missing `offline_upload_deadline_at` means **no post-expiry upload grace**. No implicit grace period is calculated.
+- An independent fieldwork approver may explicitly record a future UTC upload deadline in the authorization decision. The database rejects a deadline that is not in the future or does not fall strictly after the fieldwork-end UTC boundary.
+- Rejection cannot carry an upload deadline.
+- The chosen deadline is stored in the fieldwork authorization row and immutable decision event.
+- The deadline permits upload only; it never extends fieldwork or enumerator collection authority.
+- Any later revocation, assignment suspension/revocation, consent withdrawal, device revocation, study/instrument ineligibility, or other failed acceptance check still blocks the batch.
+
+The approval UI now asks for an optional ISO-8601 UTC timestamp ending in `Z`; leaving it blank records no grace. The PR's disposable PostgreSQL 17 workflow and JavaScript syntax step passed on the PR head. PR #71 remains draft and unmerged.
+
+**Important:** the deadline is not yet enforceable at response-ingestion time because the current response/sync endpoint and respondent tables do not exist in the current schema. A future sync acceptance implementation must also establish trusted, tamper-evident collection-time evidence. Client wall-clock timestamps alone are insufficient. Until that is implemented and reviewed, post-expiry batch acceptance must remain disabled.
+
 ## Required server transaction order
 
 The trusted server must authenticate the caller and verify the device signature/challenge before opening a narrowly scoped database transaction. Within one transaction, the database must:
