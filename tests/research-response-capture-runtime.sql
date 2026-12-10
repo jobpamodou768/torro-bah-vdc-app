@@ -97,6 +97,7 @@ declare
  v_response2 uuid;
  v_retry uuid;
  v_correction_id uuid;
+ v_correction_rejected uuid;
  v_count integer;
  v_answers jsonb:='{"q_households":5,"q_access":true,"q_source":"Borehole","q_note":"Survey completed","q_area":["North","South"]}'::jsonb;
 begin
@@ -383,6 +384,55 @@ begin
  where request_id=v_correction_id and event_type in(
   'correction_requested','correction_reviewed','correction_approved','answer_revision_appended');
  if v_count<>4 then raise exception 'Correction workflow audit event sequence is incomplete'; end if;
+
+ -- A request cannot be reviewed or decided twice.
+ begin
+  perform public.research_review_response_correction(
+   v_vdc,v_correction_id,'recommend_approval',
+   'Synthetic duplicate Auditor review attempt that must be rejected by the unique review constraint.'
+  );
+  raise exception 'Duplicate Auditor correction review was accepted';
+ exception when unique_violation then null;
+ end;
+ perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+ begin
+  perform public.research_decide_response_correction(
+   v_vdc,v_correction_id,'approved',
+   'Synthetic duplicate Secretary General decision attempt that must be rejected by the unique decision constraint.'
+  );
+  raise exception 'Duplicate Secretary General correction decision was accepted';
+ exception when unique_violation then null;
+ end;
+
+ -- Rejection preserves the original value and appends no replacement revision.
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ v_correction_rejected:=public.research_request_response_correction(
+  v_vdc,v_response2,
+  (select id from public.research_response_answers where submission_id=v_response2 and question_id='q_access'),
+  'false'::jsonb,
+  'Synthetic correction request proposing a change that the independent Auditor determines is not supported by the verification evidence.'
+ );
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ perform public.research_review_response_correction(
+  v_vdc,v_correction_rejected,'recommend_rejection',
+  'Synthetic Auditor rejection: source verification does not support changing the original water-access answer.'
+ );
+ perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+ perform public.research_decide_response_correction(
+  v_vdc,v_correction_rejected,'rejected',
+  'Synthetic Secretary General rejection following the independent Auditor assessment; preserve the original answer.'
+ );
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ select count(*) into v_count from public.research_response_answer_revisions
+ where correction_request_id=v_correction_rejected;
+ if v_count<>0 then raise exception 'Rejected correction unexpectedly created an answer revision'; end if;
+ select count(*) into v_count from public.research_response_answers
+ where submission_id=v_response2 and question_id='q_access' and answer_value='true'::jsonb;
+ if v_count<>1 then raise exception 'Rejected correction modified the original answer'; end if;
+ select count(*) into v_count from public.research_response_effective_answers
+ where submission_id=v_response2 and question_id='q_access' and answer_value='true'::jsonb
+  and revision_number=0;
+ if v_count<>1 then raise exception 'Rejected correction changed the effective answer'; end if;
 
  -- Chairperson has no correction approval permission and cannot read respondent answers.
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
