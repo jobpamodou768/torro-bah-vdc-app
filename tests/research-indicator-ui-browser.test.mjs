@@ -391,6 +391,33 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   assert.equal(await page.locator('[data-research-page="indicators"]').isHidden(),true,"stale initialization must not expose the old VDC tab");
   assert.equal(await page.locator("#researchIndicatorList article").count(),0,"stale initialization must not restore old VDC records");
 
+  // A catalogue read already in flight must not render after the user
+  // switches to a different VDC with no indicator permission.
+  await page.evaluate(()=>{
+   window.__indicatorPermissions=[{permission_code:"manage_research_indicators"}];
+   window.__indicatorReadDelays={"synthetic-vdc-slow-read":new Promise(resolve=>{window.__releaseSlowRead=resolve;})};
+   window.__indicatorReadCalls=[];
+   window.__slowReadInitialization=window.initializeResearchModule({
+    user:{id:"synthetic-slow-read-user"},vdcId:"synthetic-vdc-slow-read",
+    roleCodes:["secretary_general"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   }).catch(error=>{window.__slowReadInitializationError=error.message;});
+  });
+  await page.waitForFunction(()=>window.__indicatorReadCalls?.some(x=>x.table==="research_indicator_definitions"&&x.vdcId==="synthetic-vdc-slow-read"),{timeout:10000});
+  await page.evaluate(async()=>{
+   window.__indicatorPermissions=[];
+   await window.initializeResearchModule({
+    user:{id:"synthetic-new-read-session"},vdcId:"synthetic-vdc-no-access",
+    roleCodes:["member"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  await page.evaluate(()=>window.__releaseSlowRead?.());
+  await page.evaluate(()=>window.__slowReadInitialization);
+  await page.waitForTimeout(30);
+  assert.equal(await page.locator('[data-research-page="indicators"]').isHidden(),true,"a completed stale read must not reopen the previous VDC tab");
+  assert.equal(await page.locator("#researchIndicatorList article").count(),0,"a completed stale read must not render previous VDC records");
+
   // Revoking catalogue permissions in a new session must hide the workspace
   // and clear previously rendered VDC records from the page.
   await page.evaluate(async()=>{
