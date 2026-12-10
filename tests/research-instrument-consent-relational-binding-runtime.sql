@@ -193,10 +193,10 @@ begin
   and instrument_digest=v_digest and consent_decision='agreed';
  if v_count<>1 then raise exception 'Consent is not bound to exact fieldwork instrument'; end if;
 
- -- An enumerator cannot withdraw consent after their assignment expires.
+ -- An enumerator cannot withdraw consent before their assignment start date.
  reset role;
  update public.research_enumerator_assignments
- set assignment_end=current_date-1 where id=v_assignment;
+ set assignment_start=current_date+1 where id=v_assignment;
  set local role authenticated;
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
  v_denied:=false;
@@ -205,13 +205,13 @@ begin
    v_vdc,v_consent,'future_collection_only','participant');
  exception when insufficient_privilege then v_denied:=true;
  end;
- if not v_denied then raise exception 'Expired enumerator assignment could withdraw consent'; end if;
+ if not v_denied then raise exception 'Not-yet-active enumerator assignment could withdraw consent'; end if;
  select count(*) into v_count from public.research_participant_consents
  where id=v_consent and withdrawn_at is null;
- if v_count<>1 then raise exception 'Expired assignment attempt changed consent history'; end if;
+ if v_count<>1 then raise exception 'Not-yet-active assignment attempt changed consent history'; end if;
  reset role;
  update public.research_enumerator_assignments
- set assignment_end=current_date+7 where id=v_assignment;
+ set assignment_start=current_date where id=v_assignment;
  set local role authenticated;
 
  -- An enumerator cannot withdraw through an authorization that is no longer active.
