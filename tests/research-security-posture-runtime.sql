@@ -74,6 +74,23 @@ begin
     raise exception 'Research tables without an explicit SELECT policy: %', v_bad;
   end if;
 
+  select string_agg(format('%I.%I',p.tablename,p.policyname), ', ' order by p.tablename,p.policyname)
+    into v_bad
+  from pg_policies p
+  where p.schemaname='public'
+    and p.tablename like 'research\\_%' escape '\\'
+    and p.cmd in ('SELECT','ALL')
+    and coalesce(p.qual,'') not ilike '%vdc_id%'
+    and coalesce(p.qual,'') not ilike '%auth.uid%';
+
+  if v_bad is not null then
+    raise exception 'Research SELECT policies lack an explicit VDC/user scope predicate: %', v_bad;
+  end if;
+
+  if has_table_privilege('authenticated','public.research_indicator_metadata_rule_sets','SELECT') then
+    raise exception 'Authenticated users must not directly read the private metadata rule-set catalogue';
+  end if;
+
   select string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text)
     into v_bad
   from pg_proc p
