@@ -16,7 +16,7 @@ as $function$
     'allow_decline',case when q ? 'allow_decline' then q->'allow_decline' else 'true'::jsonb end,
     'risk_level',coalesce(nullif(q->>'risk_level',''),'moderate'),
     'aggregation_justification',nullif(btrim(coalesce(q->>'aggregation_justification','')),'')
-   ) || case when q ? 'options' then jsonb_build_object('options',
+   ) || case when jsonb_typeof(q->'options')='array' then jsonb_build_object('options',
     (select coalesce(jsonb_agg(
       case when jsonb_typeof(o.option_value)='string' then
        jsonb_build_object(
