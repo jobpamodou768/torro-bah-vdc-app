@@ -10,8 +10,8 @@ const worker = await readFile(new URL("../preview/sw-v97.js", import.meta.url), 
 test("Research navigation is a separate VDC workspace panel", () => {
   assert.match(html, /data-tab="research" id="researchTab"/);
   assert.match(html, /<section id="research" class="panel"/);
-  assert.match(html, /research-module\.js\?v=18/);
-  assert.match(html, /research-module\.js\?v=18/);
+  assert.match(html, /research-module\.js\?v=19/);
+  assert.match(html, /research-module\.js\?v=19/);
   for (const page of ["overview", "studies", "indicators", "fieldwork", "offline", "devices", "reports", "privacy"]) {
     assert.match(html, new RegExp(`data-research-page="${page}"`));
     assert.match(html, new RegExp(`data-research-panel="${page}"`));
@@ -96,9 +96,9 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v130"/);
-  assert.match(worker, /research-module\.js\?v=18/);
-  assert.match(worker, /research-module\.js\?v=18/);
+  assert.match(worker, /CACHE_PREFIX \+ "v131"/);
+  assert.match(worker, /research-module\.js\?v=19/);
+  assert.match(worker, /research-module\.js\?v=19/);
   assert.match(app, /sw-v97\.js/);
 });
 
