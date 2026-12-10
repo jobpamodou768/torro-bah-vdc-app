@@ -94,7 +94,7 @@ begin
  if v_count<>1 then raise exception 'Authorized fieldwork did not retain the explicit UTC upload deadline'; end if;
  select count(*) into v_count from public.research_fieldwork_authorization_events
  where authorization_id=v_auth and event_type='authorized'
-  and event_data->>'offline_upload_deadline_at'=v_deadline::text;
+  and (event_data->>'offline_upload_deadline_at')::timestamptz=v_deadline;
  if v_count<>1 then raise exception 'Explicit upload deadline is missing from immutable authorization history'; end if;
 
  -- Omitted deadline means no post-expiry upload grace; no default grace is inferred.
