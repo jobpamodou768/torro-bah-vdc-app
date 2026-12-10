@@ -20,7 +20,7 @@ declare
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_study uuid; v_instrument uuid; v_version uuid; v_revision uuid;
  v_instrument_digest text; v_definition_digest text; v_status text; v_count integer;
- v_validation jsonb; v_detail text;
+ v_validation jsonb; v_detail text; v_invalid_binding uuid;
  v_schema jsonb:='[
   {"id":"water_reliability","label":"Is water reliably available?","type":"boolean","required":true},
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]}
@@ -181,6 +181,17 @@ rollback;
   or not (v_validation->'findings' @> '[{"code":"missing_states_not_distinct","severity":"block"}]'::jsonb) then
   raise exception 'Missing/refused/not-applicable distinction was not enforced: %',v_validation;
  end if;
+
+ -- A source ID that does not occur exactly once in the approved instrument is blocked.
+ v_invalid_binding:=public.research_indicator_bind_source(
+  v_vdc,v_version,v_instrument,v_study,'1.0',v_instrument_digest,'unknown_question_id','context'
+ );
+ v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
+ if coalesce((v_validation->>'valid')::boolean,true) is not false
+  or not (v_validation->'findings' @> '[{"code":"source_lineage_invalid","severity":"block"}]'::jsonb) then
+  raise exception 'Unknown questionnaire question ID was not blocked: %',v_validation;
+ end if;
+ perform public.research_indicator_unbind_source(v_vdc,v_invalid_binding);
 
  -- Restore the approved metadata policy and confirm submission succeeds.
  perform public.research_indicator_update_draft(
