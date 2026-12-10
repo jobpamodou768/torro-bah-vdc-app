@@ -523,8 +523,33 @@ begin
  perform public.research_manage_enumerator_assignment(
   v_vdc,v_study,'46000000-0000-4000-8000-000000000015',null,null,null,null,null,
   'reinstate',null);
+ -- A pending correction must not be approved if the participant withdraws consent afterwards.
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ v_correction_blocked:=public.research_request_response_correction(
+  v_vdc,v_response2,v_suspended_answer_id,
+  '"Consent withdrawal race test"'::jsonb,
+  'Synthetic correction proposed before participant withdrawal; final approval must recheck current consent.'
+ );
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ perform public.research_review_response_correction(
+  v_vdc,v_correction_blocked,'recommend_approval',
+  'Synthetic Auditor recommendation recorded before participant consent withdrawal.'
+ );
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
  perform public.research_withdraw_participant_consent(v_vdc,v_retry,'future_collection_only','participant');
+ perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+ begin
+  perform public.research_decide_response_correction(
+   v_vdc,v_correction_blocked,'approved',
+   'Synthetic approval after participant withdrawal; must be denied by current-consent recheck.'
+  );
+  raise exception 'Correction approval succeeded after participant consent withdrawal';
+ exception when insufficient_privilege then null;
+ end;
+ perform public.research_decide_response_correction(
+  v_vdc,v_correction_blocked,'rejected',
+  'Synthetic rejection after consent withdrawal; preserve the original answer.'
+ );
  perform set_config('request.jwt.claim.sub',v_auditor::text,true);
  select count(*) into v_count from public.research_response_disposition_cases where consent_id=v_retry;
  if v_count<>0 then raise exception 'Future-only withdrawal incorrectly opened an existing-data review case'; end if;
