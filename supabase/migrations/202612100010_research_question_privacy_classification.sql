@@ -36,6 +36,11 @@ begin
  v_schema:=public.research_normalize_question_schema(p_schema);
  for q in select value from jsonb_array_elements(v_schema) loop
   if jsonb_typeof(q)<>'object' then return false; end if;
+  if exists(select 1 from jsonb_object_keys(q) as field_name
+   where field_name not in ('id','label','type','required','options','storage_class',
+    'sensitivity_category','sensitivity_justification','allow_decline','risk_level','aggregation_justification')) then
+   return false;
+  end if;
   qid:=q->>'id'; qtype:=q->>'type'; qlabel:=q->>'label';
   if qid is null or qid !~ '^[a-z][a-z0-9_]{1,39}$' or qid=any(seen) then return false; end if;
   if qlabel is null or length(btrim(qlabel)) not between 3 and 300 then return false; end if;
@@ -69,6 +74,8 @@ begin
    if jsonb_typeof(opts)<>'array' or jsonb_array_length(opts) not between 2 and 30 then return false; end if;
    if exists(select 1 from jsonb_array_elements(opts) o
     where jsonb_typeof(o)<>'string' or length(btrim(o#>>'{}')) not between 1 and 100) then return false; end if;
+  elsif q ? 'options' then
+   return false;
   end if;
   seen:=array_append(seen,qid);
  end loop;
