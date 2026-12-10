@@ -16,6 +16,9 @@ set local role authenticated;
 do $test$
 declare
  v_vdc uuid:='20000000-0000-4000-8000-000000000002';
+ v_other_vdc uuid:='21000000-0000-4000-8000-000000000021';
+ v_other_user uuid;
+ v_isolation_count integer;
  v_sg uuid:='10000000-0000-4000-8000-000000000001';
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_study uuid; v_instrument uuid; v_version uuid; v_revision uuid; v_revision_rejected uuid;
@@ -438,6 +441,31 @@ begin
   or to_regprocedure('public.research_submit_response(uuid,uuid,uuid,jsonb)') is not null then
   raise exception 'Respondent-response storage or submission endpoint must not exist';
  end if;
+
+ -- A Secretary General in another VDC must not read this VDC's catalogue,
+ -- source bindings, event history, or immutable validation receipts.
+ reset role;
+ select m.user_id into v_other_user
+ from public.members m
+ join public.member_role_assignments a on a.member_id=m.id and a.vdc_id=v_other_vdc
+ join public.roles r on r.id=a.role_id and r.role_code='secretary_general'
+ where m.vdc_id=v_other_vdc and a.is_active=true
+ limit 1;
+ if v_other_user is null then
+  raise exception 'Second-VDC Secretary General fixture is missing';
+ end if;
+ set local role authenticated;
+ perform set_config('request.jwt.claim.sub',v_other_user::text,true);
+ select count(*) into v_isolation_count from public.research_indicator_definitions where vdc_id=v_vdc;
+ if v_isolation_count<>0 then raise exception 'Cross-VDC indicator definitions were visible'; end if;
+ select count(*) into v_isolation_count from public.research_indicator_versions where vdc_id=v_vdc;
+ if v_isolation_count<>0 then raise exception 'Cross-VDC indicator versions were visible'; end if;
+ select count(*) into v_isolation_count from public.research_indicator_source_bindings where vdc_id=v_vdc;
+ if v_isolation_count<>0 then raise exception 'Cross-VDC source bindings were visible'; end if;
+ select count(*) into v_isolation_count from public.research_indicator_events where vdc_id=v_vdc;
+ if v_isolation_count<>0 then raise exception 'Cross-VDC indicator events were visible'; end if;
+ select count(*) into v_isolation_count from public.research_indicator_validation_runs where vdc_id=v_vdc;
+ if v_isolation_count<>0 then raise exception 'Cross-VDC validation receipts were visible'; end if;
 end
 $test$;
 rollback;
