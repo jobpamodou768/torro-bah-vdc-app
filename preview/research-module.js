@@ -11,7 +11,8 @@
     "view_research_reports","audit_research","manage_research_devices",
     "request_research_fieldwork","authorize_research_fieldwork","review_research_response_disposition",
     "propose_research_response_disposition","approve_research_response_disposition",
-    "request_research_response_correction","review_research_response_correction","approve_research_response_correction"
+    "request_research_response_correction","review_research_response_correction","approve_research_response_correction",
+    "prepare_research_reports","review_research_reports","endorse_research_reports"
   ]);
 
   let availablePages = new Set(["overview"]);
@@ -325,7 +326,8 @@
     const canManageDevices = roles.has("research_coordinator") || granted.has("manage_research_devices");
     const canReviewReports = roles.has("research_auditor") || granted.has("review_research")
       || granted.has("view_research_reports") || granted.has("audit_research")
-      || canApprove || canAudit;
+      || granted.has("prepare_research_reports") || granted.has("review_research_reports")
+      || granted.has("endorse_research_reports") || canApprove || canAudit;
     const canViewAudit = roles.has("research_auditor") || granted.has("audit_research") || canAudit;
     availablePages = new Set(["overview"]);
     if (canCreate || canApprove || canAudit) availablePages.add("studies");
