@@ -2216,7 +2216,17 @@ window.initializeResearchModule=async function(context={}){
  window.initializeResearchModule=async function(context={}){
   const panel=document.querySelector('[data-research-panel="reports"]');
   const contextKey=String(context.user?.id||"")+"|"+String(context.vdcId||"");
-  if(panel)panel.dataset.aggregateReportContext=contextKey;
+  if(panel){
+   panel.dataset.aggregateReportContext=contextKey;
+   const staleWorkspace=panel.querySelector("#researchAggregateReportsWorkspace");
+   const staleLocked=panel.querySelector("#researchReportsLockedNote");
+   const staleDetail=panel.querySelector("#researchAggregateReportDetail");
+   const staleList=panel.querySelector("#researchAggregateReportsList");
+   if(staleWorkspace)staleWorkspace.hidden=true;
+   if(staleLocked)staleLocked.hidden=false;
+   if(staleDetail)staleDetail.hidden=true;
+   if(staleList)staleList.replaceChildren();
+  }
   await previous(context);
   if(!panel||panel.dataset.aggregateReportContext!==contextKey)return;
   const client=context.supabaseClient,user=context.user,vdcId=context.vdcId;
@@ -2413,7 +2423,7 @@ window.initializeResearchModule=async function(context={}){
   },{signal});
   try{
    await loadStudies();await loadReportList();
-   say("Aggregate reporting workspace ready. No external publication or respondent-level export is enabled.","success");
+   if(message.dataset.state!=="error")say("Aggregate reporting workspace ready. No external publication or respondent-level export is enabled.","success");
   }catch{if(!isCurrent())return;say("Aggregate reporting workspace could not be loaded. No report action was submitted.","error");}
  };
 })();
