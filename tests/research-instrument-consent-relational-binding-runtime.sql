@@ -11,7 +11,7 @@ declare
  v_enum uuid:='1a000000-0000-4000-8000-000000000010';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
  v_study uuid; v_instrument uuid; v_auth uuid; v_assignment uuid;
- v_consent uuid; v_reconsent uuid; v_count integer; v_digest text;
+ v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz;
  v_schema jsonb:='[
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
   {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true}
@@ -75,10 +75,37 @@ begin
  exception when sqlstate '22023' then null; end;
  v_safeguards:=jsonb_set(v_safeguards,'{approved_instrument_ref}',to_jsonb(v_instrument::text));
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
- perform public.research_decide_fieldwork(v_vdc,v_auth,true,'Independent approval after exact instrument check.');
+ -- A deadline equal to or earlier than the fieldwork-end boundary must be rejected.
+ begin
+  perform public.research_decide_fieldwork(v_vdc,v_auth,true,'Invalid deadline test.',
+   ((current_date+8)::timestamp at time zone 'UTC'));
+  raise exception 'Deadline at the fieldwork-end boundary was accepted';
+ exception when sqlstate '22023' then null; end;
+ -- A past deadline must also be rejected without changing the pending request.
+ begin
+  perform public.research_decide_fieldwork(v_vdc,v_auth,true,'Past deadline test.',now()-interval '1 hour');
+  raise exception 'Past upload deadline was accepted';
+ exception when sqlstate '22023' then null; end;
+ v_deadline:=((current_date+9)::timestamp at time zone 'UTC');
+ perform public.research_decide_fieldwork(v_vdc,v_auth,true,'Independent approval after exact instrument check.',v_deadline);
  select count(*) into v_count from public.research_fieldwork_authorizations
- where id=v_auth and status='authorized' and instrument_digest=v_digest;
- if v_count<>1 then raise exception 'Authorized fieldwork does not retain approved instrument binding'; end if;
+ where id=v_auth and status='authorized' and instrument_digest=v_digest
+  and offline_upload_deadline_at=v_deadline;
+ if v_count<>1 then raise exception 'Authorized fieldwork did not retain the explicit UTC upload deadline'; end if;
+ select count(*) into v_count from public.research_fieldwork_authorization_events
+ where authorization_id=v_auth and event_type='authorized'
+  and event_data->>'offline_upload_deadline_at'=v_deadline::text;
+ if v_count<>1 then raise exception 'Explicit upload deadline is missing from immutable authorization history'; end if;
+
+ -- Omitted deadline means no post-expiry upload grace; no default grace is inferred.
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_no_grace_auth:=public.research_request_fieldwork(v_vdc,v_study,'REL-FW-NOGRACE',
+  current_date,current_date+1,v_safeguards);
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ perform public.research_decide_fieldwork(v_vdc,v_no_grace_auth,true,'Approved without offline upload grace.');
+ select count(*) into v_count from public.research_fieldwork_authorizations
+ where id=v_no_grace_auth and status='authorized' and offline_upload_deadline_at is null;
+ if v_count<>1 then raise exception 'Missing deadline did not default to no upload grace'; end if;
 
  -- Assign a real synthetic approved VDC member as enumerator.
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
