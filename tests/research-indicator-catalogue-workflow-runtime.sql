@@ -18,6 +18,7 @@ declare
  v_vdc uuid:='20000000-0000-4000-8000-000000000002';
  v_other_vdc uuid:='21000000-0000-4000-8000-000000000021';
  v_other_user uuid;
+ v_auditor uuid:='14000000-0000-4000-8000-000000000014';
  v_isolation_count integer;
  v_sg uuid:='10000000-0000-4000-8000-000000000001';
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
@@ -385,6 +386,12 @@ begin
  where rp.role_id=r.id and rp.permission_id=p.id
   and r.role_code='secretary_general' and p.permission_code='review_research_indicators';
  set local role authenticated;
+ -- Authoring authority alone must not permit approval or rejection.
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ begin
+  perform public.research_indicator_decide(v_vdc,v_version,'approve','Author-only decision attempt.');
+  raise exception 'Authoring-only Secretary General approved an indicator';
+ exception when insufficient_privilege then null; end;
 
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_indicator_decide(v_vdc,v_version,'approve','Independent technical review completed.');
@@ -466,6 +473,47 @@ begin
  if v_isolation_count<>0 then raise exception 'Cross-VDC indicator events were visible'; end if;
  select count(*) into v_isolation_count from public.research_indicator_validation_runs where vdc_id=v_vdc;
  if v_isolation_count<>0 then raise exception 'Cross-VDC validation receipts were visible'; end if;
+
+ -- Auditor/read-history authority is read-only and cannot invoke lifecycle RPCs.
+ reset role;
+ set local role authenticated;
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ begin
+  perform public.research_indicator_create_draft(
+   v_vdc,'AUDITOR-CREATE','Auditor write denial','water','Synthetic denial test.',
+   'count','Count of cases.',null,'All households.','annual','vdc',
+   '[]'::jsonb,'{}'::jsonb,'{}'::jsonb,'{}'::jsonb,null,'{"operation":"count"}'::jsonb
+  );
+  raise exception 'Auditor created an indicator draft';
+ exception when insufficient_privilege then null; end;
+ begin
+  perform public.research_indicator_update_draft(
+   v_vdc,v_version,'Auditor update denial','water','Synthetic denial test.',
+   'percent','Numerator.', 'Denominator.','Population.','annual','vdc',
+   v_disagg,v_missing,v_quality,v_disclosure,'METHOD-AUDIT',v_formula
+  );
+  raise exception 'Auditor updated an indicator draft';
+ exception when insufficient_privilege then null; end;
+ begin
+  perform public.research_indicator_bind_source(v_vdc,v_version,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','context');
+  raise exception 'Auditor changed source bindings';
+ exception when insufficient_privilege then null; end;
+ begin
+  perform public.research_indicator_validate_draft(v_vdc,v_version);
+  raise exception 'Auditor ran metadata validation';
+ exception when insufficient_privilege then null; end;
+ begin
+  perform public.research_indicator_submit(v_vdc,v_version);
+  raise exception 'Auditor submitted an indicator';
+ exception when insufficient_privilege then null; end;
+ begin
+  perform public.research_indicator_decide(v_vdc,v_version,'approve','Auditor decision denial.');
+  raise exception 'Auditor approved an indicator';
+ exception when insufficient_privilege then null; end;
+ begin
+  perform public.research_indicator_retire(v_vdc,v_version,'Auditor retirement denial.');
+  raise exception 'Auditor retired an indicator';
+ exception when insufficient_privilege then null; end;
 end
 $test$;
 rollback;
