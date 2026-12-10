@@ -39,7 +39,7 @@ The Research module is **not yet release-ready**. The core governed study-to-res
   - Project creation release checks: workflow `48488954384`
   - Governance administrative authority: workflow `48488958949`
   - Relational instrument and consent: workflow `48488964430`
-- Aggregate reporting backend and snapshot consistency: workflow `48491698161`; report workspace Playwright workflow `48493315831`.
+- Aggregate reporting backend and snapshot consistency: workflow `48493420940`; report workspace Playwright workflow `48493315831`.
 - Response security and cross-VDC isolation: workflow `48488489550`
 - Instrument schema/digest/version tamper denial and correction-after-withdrawal denial: workflow `48485792843`
 - Playwright correction workflow and safe failure/retry handling: workflow `48488762921`
