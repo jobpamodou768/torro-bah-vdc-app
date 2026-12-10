@@ -289,7 +289,7 @@ begin
  ) returning id into v_report_id;
 
  insert into public.research_aggregate_report_events(vdc_id,report_id,actor_user_id,event_type,event_data)
- values(p_vdc_id,p_report_id,v_actor,'aggregate_report_generated',
+ values(p_vdc_id,v_report_id,v_actor,'aggregate_report_generated',
   jsonb_build_object('study_id',p_study_id,'instrument_id',v_instrument.id,
    'instrument_version',v_instrument.instrument_version,'instrument_digest',v_instrument.content_digest,
    'source_snapshot_digest',v_source_snapshot_digest,
