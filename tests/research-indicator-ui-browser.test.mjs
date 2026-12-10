@@ -186,6 +186,13 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   assert.deepEqual(boundSources.map(x=>x.source_role),["numerator","denominator"]);
   assert.ok(boundSources.every(x=>x.indicator_version_id==="synthetic-indicator-version"));
   await page.evaluate(()=>{window.__indicatorValidationResult={valid:false,status:"blocked",blocking_count:1,warning_count:0,findings:[{code:"formula_operation_unsupported",severity:"block",message:"Unsupported formula operation."}]};});
+  await page.getByRole("button",{name:"Run metadata quality checks"}).click();
+  await page.getByText(/Blocked: correct the following metadata issues/).waitFor();
+  await page.getByText("Unsupported formula operation.").waitFor();
+  await page.evaluate(()=>{window.__indicatorValidationResult={valid:true,status:"pass",blocking_count:0,warning_count:0,candidate_digest:"b".repeat(64),findings:[]};});
+  await page.getByRole("button",{name:"Run metadata quality checks"}).click();
+  await page.getByText(/Passed: metadata checks completed/).waitFor();
+  await page.evaluate(()=>{window.__indicatorValidationResult={valid:false,status:"blocked",blocking_count:1,warning_count:0,findings:[{code:"formula_operation_unsupported",severity:"block",message:"Unsupported formula operation."}]};});
   await page.getByRole("button",{name:"Submit for independent review"}).click();
   await page.getByText(/Submission blocked by metadata validation: Unsupported formula operation/).waitFor();
   const blockedSubmit=await page.evaluate(()=>window.__indicatorRpcCalls.some(x=>x.name==="research_indicator_submit"));
@@ -213,6 +220,8 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   });
   await page.locator('[data-research-page="indicators"]').click();
   assert.equal(await page.locator("#researchIndicatorCreateForm").isHidden(),true);
+  await page.getByRole("button",{name:"Run metadata quality checks"}).click();
+  await page.getByText(/Passed: metadata checks completed/).waitFor();
   await page.getByRole("button",{name:"Approve version"}).click();
   await page.getByText(/Success: indicator version approved/).waitFor();
   const decisionCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_decide"));
