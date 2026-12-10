@@ -189,8 +189,7 @@ test("Research module renders, checks access and hides management pages from enu
     await secondQuestion.locator('[name="privacy_class"]').selectOption("sensitive");
     await secondQuestion.locator('[name="sensitivity_category"]').selectOption("health");
     await secondQuestion.locator('[name="sensitivity_justification"]').fill("This sensitive health-related question is optional and requires enhanced privacy safeguards.");
-    assert.equal(await secondQuestion.locator('[name="required"]').isChecked(),false);
-    assert.equal(await secondQuestion.locator('[name="required"]').isDisabled(),true);
+    assert.equal(await secondQuestion.locator('[name="required"]').count(),0);
     await page.locator("#researchInstrumentForm button[type=submit]").click();
     await page.getByText(/Questionnaire draft saved/).waitFor();
     const privacyPayload=await page.evaluate(()=>window.__mockInstruments[0].question_schema);
