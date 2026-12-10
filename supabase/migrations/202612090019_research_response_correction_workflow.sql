@@ -363,6 +363,24 @@ begin
  if p_outcome='approved' and v_review.recommendation<>'recommend_approval' then
   raise exception using errcode='42501',message='AUDITOR_MUST_RECOMMEND_APPROVAL_BEFORE_CONTROLLER_APPROVAL';
  end if;
+ if p_outcome='approved' and not exists(
+  select 1 from public.research_response_submissions s
+  join public.research_participant_consents c
+   on c.id=s.consent_id and c.vdc_id=s.vdc_id
+  join public.research_fieldwork_authorizations fw
+   on fw.id=s.fieldwork_authorization_id and fw.vdc_id=s.vdc_id
+  join public.research_enumerator_assignments a
+   on a.vdc_id=s.vdc_id and a.study_id=s.study_id
+    and a.fieldwork_authorization_id=s.fieldwork_authorization_id
+    and a.enumerator_user_id=s.enumerator_user_id
+  where s.id=v_request.submission_id and s.vdc_id=p_vdc_id
+   and c.consent_decision='agreed' and c.withdrawn_at is null
+   and fw.status='authorized' and a.status='active'
+   and s.submitted_at::date between fw.fieldwork_start and fw.fieldwork_end
+   and s.submitted_at::date between a.assignment_start and a.assignment_end
+ ) then
+  raise exception using errcode='42501',message='RESEARCH_CORRECTION_APPROVAL_BLOCKED_BY_WITHDRAWAL_OR_REVOKED_AUTHORITY';
+ end if;
  insert into public.research_response_correction_decisions(vdc_id,request_id,decided_by,outcome,rationale)
  values(p_vdc_id,p_request_id,v_actor,p_outcome,btrim(p_rationale))
  returning id into v_decision_id;
