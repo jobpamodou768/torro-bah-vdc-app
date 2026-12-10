@@ -364,9 +364,14 @@ begin
  update public.research_indicator_versions
  set status='retired',review_note=btrim(p_note),updated_at=now()
  where id=p_version_id and vdc_id=p_vdc_id;
- update public.research_indicator_definitions
- set retired_at=coalesce(retired_at,now())
- where id=v_item.indicator_id and vdc_id=p_vdc_id;
+ update public.research_indicator_definitions d
+ set retired_at=coalesce(d.retired_at,now())
+ where d.id=v_item.indicator_id and d.vdc_id=p_vdc_id
+  and not exists(
+   select 1 from public.research_indicator_versions active
+   where active.indicator_id=d.id and active.vdc_id=d.vdc_id
+    and active.id<>p_version_id and active.status='approved'
+  );
  insert into public.research_indicator_events(vdc_id,indicator_id,indicator_version_id,actor_user_id,event_type,event_data)
  values(p_vdc_id,v_item.indicator_id,p_version_id,v_actor,'version_retired',jsonb_build_object('reason',btrim(p_note)));
  return p_version_id;
