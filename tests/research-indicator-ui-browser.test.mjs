@@ -417,6 +417,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.evaluate(()=>window.__releasePendingCreate?.());
   await page.waitForTimeout(40);
   assert.equal(await page.locator("#researchIndicatorCreateForm button[type=submit]").isEnabled(),true,"a late completion from the old session must not disable the replacement form");
+  assert.equal(await page.evaluate(()=>window.__indicatorDefinitions.some(item=>item.indicator_code==="PENDING_SWITCH_TEST")),false,"a pending request aborted by the VDC switch must not reach the synthetic mutation");
   await page.evaluate(()=>{window.__indicatorRpcDelays={};});
 
   // A rejected database read must produce a clear connection error and no browser exception.
