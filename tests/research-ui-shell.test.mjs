@@ -10,8 +10,8 @@ const worker = await readFile(new URL("../preview/sw-v97.js", import.meta.url), 
 test("Research navigation is a separate VDC workspace panel", () => {
   assert.match(html, /data-tab="research" id="researchTab"/);
   assert.match(html, /<section id="research" class="panel"/);
-  assert.match(html, /research-module\.js\?v=17/);
-  assert.match(html, /research-module\.js\?v=17/);
+  assert.match(html, /research-module\.js\?v=18/);
+  assert.match(html, /research-module\.js\?v=18/);
   for (const page of ["overview", "studies", "indicators", "fieldwork", "offline", "devices", "reports", "privacy"]) {
     assert.match(html, new RegExp(`data-research-page="${page}"`));
     assert.match(html, new RegExp(`data-research-panel="${page}"`));
@@ -96,9 +96,9 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v129"/);
-  assert.match(worker, /research-module\.js\?v=17/);
-  assert.match(worker, /research-module\.js\?v=17/);
+  assert.match(worker, /CACHE_PREFIX \+ "v130"/);
+  assert.match(worker, /research-module\.js\?v=18/);
+  assert.match(worker, /research-module\.js\?v=18/);
   assert.match(app, /sw-v97\.js/);
 });
 
@@ -113,6 +113,8 @@ test("Statistical indicator catalogue is permission-gated and does not enable re
   assert.match(moduleJs, /research_indicator_bind_source/);
   assert.match(moduleJs, /research_indicator_submit/);
   assert.match(moduleJs, /research_indicator_validate_draft/);
+  assert.match(moduleJs, /research_indicator_validation_runs/);
+  assert.match(html, /Metadata validation history/);
   assert.match(moduleJs, /Run metadata quality checks/);
   assert.match(moduleJs, /metadata validation passed/i);
   assert.match(moduleJs, /Submission blocked by metadata validation/i);
