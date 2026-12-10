@@ -24,6 +24,7 @@ window.supabase = {
       signOut: async () => ({error:null})
     },
     rpc: async (name, params) => {
+      if (window.__mockRpcErrors?.[name]) return {data:null,error:{message:window.__mockRpcErrors[name]}};
       if (name === "get_my_vdc_permissions") return {data:window.__mockPermissions || [],error:null};
       if (name === "research_list_studies") return {data:window.__mockStudies || [],error:null};
       if (name === "research_create_instrument") {
@@ -634,6 +635,28 @@ test("Research module renders, checks access and hides management pages from enu
     const correctionDecisionArgs=await page.evaluate(()=>window.__mockLastCorrectionDecisionArgs);
     assert.equal(correctionDecisionArgs.p_outcome,"approved");
     assert.equal(correctionDecisionArgs.p_request_id,"mock-correction-request-1");
+
+    // An RPC failure must not display a success receipt or leave the form stuck disabled.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"manage_research_instruments"}];
+      window.__mockUserId="synthetic-secretary";
+      window.__mockStudies=[{id:"synthetic-approved-study",study_code:"APPROVED-01",title:"Approved synthetic study",status:"approved"}];
+      window.__mockInstruments=[];
+      window.__mockRpcErrors={research_create_instrument:"Synthetic database failure"};
+      await window.initializeResearchModule({user:{id:"synthetic-secretary"},vdcId:"synthetic-vdc",roleCodes:["secretary_general"],supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")});
+    });
+    await page.locator('[data-research-page="studies"]').click();
+    await page.locator('#researchInstrumentForm [name="study_id"]').selectOption("synthetic-approved-study");
+    await page.locator('#researchInstrumentForm [name="instrument_code"]').fill("TB-ERROR-01");
+    await page.locator('#researchInstrumentForm [name="instrument_version"]').fill("1.0");
+    await page.locator('#researchInstrumentForm [name="title"]').fill("Synthetic failure-state questionnaire");
+    await page.locator('#researchInstrumentForm [name="purpose"]').fill("Synthetic failure-state test for questionnaire draft creation.");
+    await page.locator('#researchInstrumentQuestions [name="label"]').fill("How many households were visited?");
+    await page.locator('#researchInstrumentQuestions [name="id"]').fill("households_visited");
+    await page.locator("#researchInstrumentForm button[type=submit]").click();
+    await page.getByText(/Draft not saved\. Check required fields, approved project and version uniqueness\./).waitFor();
+    assert.equal(await page.locator("#researchInstrumentForm button[type=submit]").isDisabled(),false);
+    assert.equal(await page.locator("#researchInstrumentMessage").getAttribute("data-state"),"error");
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
