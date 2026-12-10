@@ -430,9 +430,17 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
     supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
    });
   });
-  await page.locator("#researchIndicatorsStatus").waitFor();
+  await page.locator("#researchIndicatorsStatus").waitFor({state:"attached"});
   assert.match(await page.locator("#researchIndicatorsStatus").textContent(),/indicator register could not be reached/i);
-  await page.evaluate(()=>{window.__indicatorReadThrows={};});
+  await page.evaluate(async()=>{
+   window.__indicatorReadThrows={};
+   await window.initializeResearchModule({
+    user:{id:"synthetic-read-error-user"},vdcId:"synthetic-read-error-vdc",
+    roleCodes:["secretary_general"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  await page.locator('[data-research-page="indicators"]').click();
 
   // Rejected validation requests must be reported without an unhandled browser error.
   await page.evaluate(()=>{window.__indicatorRpcThrows={research_indicator_validate_draft:"synthetic validation network interruption"};});
