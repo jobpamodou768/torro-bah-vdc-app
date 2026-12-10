@@ -134,13 +134,6 @@ begin
   v_blocking:=v_blocking+1;
  end if;
 
- if v_item.methodology_ref is null then
-  v_findings:=v_findings||jsonb_build_array(jsonb_build_object(
-   'code','methodology_reference_missing','severity','warning','message',
-   'Add a methodology reference before independent technical review where one is available.'));
-  v_warnings:=v_warnings+1;
- end if;
-
  v_digest:=public.research_indicator_definition_digest(p_version_id,p_vdc_id);
  return jsonb_build_object(
   'valid',v_blocking=0,
