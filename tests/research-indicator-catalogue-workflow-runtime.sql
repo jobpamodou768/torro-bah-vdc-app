@@ -73,18 +73,22 @@ begin
   raise exception 'Submitted indicator digest is missing or invalid'; end if;
 
  -- A creator cannot decide their own submission, including when capabilities overlap.
+ reset role;
  insert into public.role_permissions(role_id,permission_id)
  select r.id,p.id from public.roles r join public.permissions p
   on p.permission_code='review_research_indicators'
  where r.role_code='secretary_general'
  on conflict do nothing;
+ set local role authenticated;
  begin
   perform public.research_indicator_decide(v_vdc,v_version,'approve','Self-review attempt.');
   raise exception 'Creator with overlapping permissions self-approved indicator';
  exception when insufficient_privilege then null; end;
+ reset role;
  delete from public.role_permissions rp using public.roles r,public.permissions p
  where rp.role_id=r.id and rp.permission_id=p.id
   and r.role_code='secretary_general' and p.permission_code='review_research_indicators';
+ set local role authenticated;
 
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_indicator_decide(v_vdc,v_version,'approve','Independent technical review completed.');
