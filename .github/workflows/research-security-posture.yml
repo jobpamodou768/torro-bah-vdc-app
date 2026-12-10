@@ -17,6 +17,9 @@ on:
       - main
     paths:
       - "supabase/migrations/**"
+      - "index.html"
+      - "preview/index.html"
+      - "tests/research-sdk-version.test.mjs"
       - "tests/research-security-posture-runtime.sql"
       - "tests/fixtures/**"
       - ".github/workflows/research-security-posture.yml"
