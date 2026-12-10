@@ -1561,9 +1561,21 @@ window.initializeResearchModule=async function(context={}){
           else {
             const historyItems=el("ul");
             versionRuns.slice(0,5).forEach(run=>{
-              const item=el("li",run.status+" · "+new Date(run.created_at).toLocaleString()
+              const item=el("li");
+              const details=el("details");
+              const summary=el("summary",run.status+" · "+new Date(run.created_at).toLocaleString()
                 +" · "+run.blocking_count+" blocking · "+run.warning_count+" warnings");
-              item.append(el("small","Validator "+run.validator_version+" · digest "+run.candidate_digest.slice(0,12)));
+              details.append(summary);
+              details.append(el("small","Validator "+run.validator_version+" · digest "+run.candidate_digest.slice(0,12)));
+              const findings=Array.isArray(run.findings)?run.findings:[];
+              if (findings.length) {
+                const findingList=el("ul");
+                findings.forEach(finding=>{
+                  findingList.append(el("li",(finding.severity||"finding").toUpperCase()+" · "+(finding.message||finding.code||"Unspecified finding")));
+                });
+                details.append(findingList);
+              } else details.append(el("p","No individual findings were recorded."));
+              item.append(details);
               historyItems.append(item);
             });
             validationHistory.append(historyItems);
