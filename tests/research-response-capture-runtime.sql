@@ -459,6 +459,17 @@ begin
   or has_table_privilege('authenticated','public.research_response_disposition_controller_endorsements','DELETE') then
   raise exception 'Direct authenticated response-table write privilege exists';
  end if;
+ if has_column_privilege('authenticated','public.research_response_correction_requests','proposed_answer','SELECT') then
+  raise exception 'Authenticated table reads expose proposed correction answer values';
+ end if;
+ if has_table_privilege('authenticated','public.research_response_correction_requests','INSERT')
+  or has_table_privilege('authenticated','public.research_response_correction_reviews','INSERT')
+  or has_table_privilege('authenticated','public.research_response_correction_decisions','INSERT')
+  or has_table_privilege('authenticated','public.research_response_answer_revisions','UPDATE')
+  or has_table_privilege('authenticated','public.research_response_correction_events','DELETE')
+  or has_table_privilege('authenticated','public.research_response_answer_revisions','TRUNCATE') then
+  raise exception 'Direct correction workflow table mutation privilege exists';
+ end if;
  if has_function_privilege('anon',v_proc,'EXECUTE') then
   raise exception 'Anonymous response submission privilege exists';
  end if;
@@ -500,6 +511,31 @@ begin
  begin
   delete from public.research_response_disposition_controller_endorsements;
   raise exception 'Controller endorsement immutability trigger did not fire';
+ exception when sqlstate '55000' then null;
+ end;
+ begin
+  update public.research_response_correction_requests set reason='tampered';
+  raise exception 'Correction request immutability trigger did not fire';
+ exception when sqlstate '55000' then null;
+ end;
+ begin
+  update public.research_response_correction_reviews set rationale='tampered';
+  raise exception 'Correction review immutability trigger did not fire';
+ exception when sqlstate '55000' then null;
+ end;
+ begin
+  delete from public.research_response_correction_decisions;
+  raise exception 'Correction decision immutability trigger did not fire';
+ exception when sqlstate '55000' then null;
+ end;
+ begin
+  update public.research_response_answer_revisions set answer_value='999'::jsonb;
+  raise exception 'Answer revision immutability trigger did not fire';
+ exception when sqlstate '55000' then null;
+ end;
+ begin
+  delete from public.research_response_correction_events;
+  raise exception 'Correction event immutability trigger did not fire';
  exception when sqlstate '55000' then null;
  end;
 end
