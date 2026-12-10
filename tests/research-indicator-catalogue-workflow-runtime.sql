@@ -89,11 +89,13 @@ begin
  where id=v_validation_run and rule_set_version='metadata-rules-v1'
   and rule_set_digest=v_validation->>'rule_set_digest';
  if v_count<>1 then raise exception 'Persisted validation history does not match the returned rule-set identity'; end if;
+ reset role;
  begin
   update public.research_indicator_metadata_rule_sets
   set rule_set_digest=repeat('f',64) where rule_set_version='metadata-rules-v1';
   raise exception 'Immutable metadata rule-set accepted an update';
  exception when sqlstate '55000' then null; end;
+ set local role authenticated;
 
  select count(*) into v_count from public.research_indicator_validation_runs
  where id=v_validation_run and vdc_id=v_vdc and indicator_version_id=v_version
