@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "fix/research-delegate-capability-scope"
+      - "feature/research-consent-governance-combined-validation-2026-12-10"
     paths:
       - "supabase/migrations/202612090012_research_delegate_capability_scope.sql"
       - "supabase/migrations/202612090013_research_delegate_authority_read_scope.sql"
@@ -13,14 +14,17 @@ on:
       - "preview/sw-v96.js"
       - "tests/research-ui-shell.test.mjs"
       - "tests/research-governance-authority-runtime.sql"
+      - "supabase/migrations/202612100015_research_authority_null_decision_validation.sql"
       - ".github/workflows/research-governance-admin.yml"
   pull_request:
     branches:
       - main
+      - "feature/research-consent-withdrawal-lock-order-2026-12-10"
     paths:
       - "supabase/migrations/202612090010_research_governance_admin_record_hardening.sql"
       - "supabase/migrations/202612090011_research_admin_authority_enforcement.sql"
       - "supabase/migrations/202612090012_research_delegate_capability_scope.sql"
+      - "supabase/migrations/202612100015_research_authority_null_decision_validation.sql"
       - "tests/research-governance-authority-enforcement.sql"
       - "tests/research-governance-authority-runtime.sql"
       - "tests/research-governance-admin-runtime.sql"
@@ -106,6 +110,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090013_research_delegate_authority_read_scope.sql
+      - name: Reject NULL administrative authority decisions
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100015_research_authority_null_decision_validation.sql
       - name: Verify legacy bypass is disabled and authority RPC is restricted
         env:
           PGPASSWORD: postgres
