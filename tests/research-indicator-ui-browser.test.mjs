@@ -169,7 +169,9 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.locator('#researchIndicatorBindingForm [name="question_id"]').fill("water_reliability");
   await page.locator('#researchIndicatorBindingForm [name="source_role"]').selectOption("numerator");
   await page.locator("#researchIndicatorBindingForm button[type=submit]").click();
-  await page.waitForFunction(()=>window.__indicatorSources?.length===1);
+  await page.waitForTimeout(500);
+  const reboundState=await page.evaluate(()=>({sources:window.__indicatorSources,calls:window.__indicatorRpcCalls.filter(x=>x.name==="research_indicator_bind_source")}));
+  assert.equal(reboundState.sources.length,1,"source rebind did not complete: "+JSON.stringify(reboundState)+"; receipt: "+await page.locator("#researchIndicatorsStatus").innerText());
   await page.locator('#researchIndicatorBindingForm [name="indicator_version_id"]').selectOption("synthetic-indicator-version");
   await page.locator('#researchIndicatorBindingForm [name="question_id"]').fill("water_reliability");
   await page.locator('#researchIndicatorBindingForm [name="source_role"]').selectOption("denominator");
