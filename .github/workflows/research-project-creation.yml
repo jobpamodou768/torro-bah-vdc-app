@@ -15,6 +15,10 @@ on:
       - "supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql"
       - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
       - "supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql"
+      - "tests/research-rpc-execute-privileges.sql"
+      - "supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql"
+      - "supabase/migrations/202612100013_revoke_member_role_trigger_execute.sql"
+      - "tests/research-trigger-function-privileges.test.mjs"
       - "tests/research-instrument-consent-relational-binding-runtime.sql"
       - "tests/research-fieldwork-authorization-runtime.sql"
       - "tests/research-consent-withdrawal-runtime.sql"
@@ -50,6 +54,10 @@ on:
       - "supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql"
       - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
       - "supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql"
+      - "tests/research-rpc-execute-privileges.sql"
+      - "supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql"
+      - "supabase/migrations/202612100013_revoke_member_role_trigger_execute.sql"
+      - "tests/research-trigger-function-privileges.test.mjs"
       - "tests/research-instrument-consent-relational-binding-runtime.sql"
       - "tests/research-project-creation.test.mjs"
       - "tests/research-postgres-study-creation.sql"
@@ -78,7 +86,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run project creation contracts and browser tests
-        run: node --test tests/research-project-creation.test.mjs tests/research-ui-shell.test.mjs tests/research-ui-browser.test.mjs
+        run: node --test tests/research-project-creation.test.mjs tests/research-ui-shell.test.mjs tests/research-ui-browser.test.mjs tests/research-trigger-function-privileges.test.mjs
       - name: Syntax-check Research project UI
         run: node --check preview/research-module.js
 
@@ -198,6 +206,10 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100017_research_consent_assignment_row_lock.sql
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql
+      - name: Verify Research RPC and trigger-function EXECUTE privileges
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-rpc-execute-privileges.sql
       - name: Verify relational binding, consent history, upload deadlines and question privacy rules
         env:
           PGPASSWORD: postgres
