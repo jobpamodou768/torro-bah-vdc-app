@@ -356,6 +356,13 @@ begin
  if public.has_vdc_permission('review_research_response_correction',v_vdc) then
   raise exception 'Secretary General unexpectedly has Auditor correction review permission';
  end if;
+ begin
+  perform public.research_get_response_correction_value(v_vdc,v_correction_id);
+  raise exception 'Secretary General unexpectedly accessed the proposed respondent answer value';
+ exception when insufficient_privilege then null;
+ end;
+ select count(*) into v_count from public.research_response_effective_answers where submission_id=v_response2;
+ if v_count<>0 then raise exception 'Secretary General unexpectedly received raw respondent answer access'; end if;
  perform public.research_decide_response_correction(
   v_vdc,v_correction_id,'approved',
   'Synthetic Secretary General approval after independent Auditor review; preserve the original and append a corrected version.'
