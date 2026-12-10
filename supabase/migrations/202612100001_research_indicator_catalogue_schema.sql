@@ -213,7 +213,10 @@ begin
  select status into v_status
  from public.research_indicator_versions
  where id=new.indicator_version_id and vdc_id=new.vdc_id;
- if not found or v_status<>'draft' then
+ if not found then
+  raise exception using errcode='23503',message='INDICATOR_VERSION_VDC_SCOPE_MISMATCH';
+ end if;
+ if v_status<>'draft' then
   raise exception using errcode='55000',message='INDICATOR_SOURCES_CAN_ONLY_BE_BOUND_TO_DRAFT_VERSIONS';
  end if;
 
