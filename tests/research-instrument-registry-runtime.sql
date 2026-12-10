@@ -40,6 +40,22 @@ begin
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_study:=public.research_create_study(v_vdc,'TB-INSTRUMENT-CI','Synthetic instrument approval study',
   'Synthetic study used to test the approved questionnaire registry and role separation.',null,null,null);
+
+ -- Even a privileged direct SQL insert cannot bypass question privacy classification.
+ reset role;
+ begin
+  insert into public.research_instruments(
+   vdc_id,study_id,instrument_code,instrument_version,title,purpose,question_schema,status,created_by
+  ) values (
+   v_vdc,v_study,'TB-DIRECT-01','1.0','Invalid direct instrument',
+   'Direct inserts must not bypass question-level privacy classification.',
+   '[{"id":"q_old","label":"Legacy unclassified question","type":"text","required":true}]'::jsonb,
+   'draft',v_sg
+  );
+  raise exception 'Direct instrument insert bypassed question privacy validation';
+ exception when sqlstate '22023' then null;
+ end;
+ set local role authenticated;
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_approve_study(v_vdc,v_study);
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
