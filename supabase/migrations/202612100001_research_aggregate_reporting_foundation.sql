@@ -407,7 +407,7 @@ begin
  insert into public.research_aggregate_report_endorsements(vdc_id,report_id,chairperson_user_id,outcome,rationale)
  values(p_vdc_id,p_report_id,v_actor,p_outcome,btrim(p_rationale)) returning id into v_id;
  insert into public.research_aggregate_report_events(vdc_id,report_id,actor_user_id,event_type,event_data)
- values(p_vdc_id,v_report_id,v_actor,
+ values(p_vdc_id,p_report_id,v_actor,
   case when p_outcome='endorsed' then 'aggregate_report_endorsed' else 'aggregate_report_rejected' end,
   jsonb_build_object('endorsement_id',v_id,'outcome',p_outcome));
  return v_id;
