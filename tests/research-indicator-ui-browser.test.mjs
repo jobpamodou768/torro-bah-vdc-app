@@ -163,6 +163,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.getByText(/Success: exact approved questionnaire question bound/).waitFor();
   await page.getByRole("button",{name:"Remove binding"}).first().click();
   await page.getByText(/Success: source binding removed/).waitFor();
+  await page.getByText("source unbound").waitFor();
   const unbindCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_unbind_source"));
   assert.equal(unbindCall.params.p_source_binding_id,"source-0");
   await page.locator('#researchIndicatorBindingForm [name="indicator_version_id"]').selectOption("synthetic-indicator-version");
