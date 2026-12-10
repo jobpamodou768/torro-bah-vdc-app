@@ -1534,7 +1534,8 @@ window.initializeResearchModule=async function(context={}){
           const versionRuns=validationRuns.filter(run=>run.indicator_version_id===version.id);
           const validationHistory=el("div",undefined,"research-locked-note");
           validationHistory.append(el("strong","Metadata validation history"));
-          if (!versionRuns.length) validationHistory.append(el("p","No validation runs recorded for this version."));
+          if (validationRunsResult.error) validationHistory.append(el("p","Validation history is unavailable. Check the audit/read permission and database migration status."));
+          else if (!versionRuns.length) validationHistory.append(el("p","No validation runs recorded for this version."));
           else {
             const historyItems=el("ul");
             versionRuns.slice(0,5).forEach(run=>{
@@ -1721,10 +1722,12 @@ window.initializeResearchModule=async function(context={}){
           if(eventsResult.error) setMessage(message,"Register loaded, but audit history could not be retrieved. Check audit-history permission.","warning");
         }
       }
-      setMessage(message, canManage
-        ? "Indicator register loaded. Draft editing and source management are enabled; independent review requires a separate permission."
-        : canReview ? "Read and independently review submitted indicator definitions. Your own submissions cannot be approved."
-        : "Read-only indicator register access is active.", "success");
+      setMessage(message, validationRunsResult.error
+        ? "Indicator register loaded, but validation history could not be retrieved."
+        : canManage
+          ? "Indicator register loaded. Draft editing and source management are enabled; independent review requires a separate permission."
+          : canReview ? "Read and independently review submitted indicator definitions. Your own submissions cannot be approved."
+          : "Read-only indicator register access is active.", validationRunsResult.error ? "warning" : "success");
     }
 
     if (createForm && canManage && createForm.dataset.bound !== "true") {
