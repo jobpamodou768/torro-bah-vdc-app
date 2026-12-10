@@ -20,7 +20,7 @@ begin
   qjustification:=q->>'sensitivity_justification';
   if qid is null or qid !~ '^[a-z][a-z0-9_]{1,39}$' or qid=any(seen) then return false; end if;
   if qlabel is null or length(btrim(qlabel)) not between 3 and 300 then return false; end if;
-  if qtype not in ('text','integer','decimal','boolean','single_choice','multi_choice','date') then return false; end if;
+  if qtype is null or qtype not in ('text','integer','decimal','boolean','single_choice','multi_choice','date') then return false; end if;
   if jsonb_typeof(q->'required')<>'boolean' then return false; end if;
   if q->'allow_decline' is not null and jsonb_typeof(q->'allow_decline')<>'boolean' then return false; end if;
   if coalesce((q->>'allow_decline')::boolean,true) is not true then return false; end if;
@@ -33,7 +33,7 @@ begin
   end if;
   if qclass='sensitive' then
    if (q->>'required')::boolean is true
-    or qcategory not in ('health','financial','political','legal','biometric','precise_location','children','other')
+    or qcategory is null or qcategory not in ('health','financial','political','legal','biometric','precise_location','children','other')
     or qjustification is null or length(btrim(qjustification)) not between 20 and 1000 then return false; end if;
   elsif qclass='aggregate_safe' then
    if qtype not in ('boolean','single_choice','multi_choice')
