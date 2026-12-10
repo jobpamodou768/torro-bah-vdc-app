@@ -638,7 +638,7 @@ test("Research module renders, checks access and hides management pages from enu
 
     // An RPC failure must not display a success receipt or leave the form stuck disabled.
     await page.evaluate(async()=>{
-      window.__mockPermissions=[{permission_code:"manage_research_instruments"}];
+      window.__mockPermissions=[{permission_code:"create_research_projects"},{permission_code:"manage_research_instruments"}];
       window.__mockUserId="synthetic-secretary";
       window.__mockStudies=[{id:"synthetic-approved-study",study_code:"APPROVED-01",title:"Approved synthetic study",status:"approved"}];
       window.__mockInstruments=[];
