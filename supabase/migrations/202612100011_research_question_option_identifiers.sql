@@ -134,14 +134,17 @@ begin
  elsif v_type='single_choice' then
   return jsonb_typeof(p_value)='string'
    and exists(select 1 from jsonb_array_elements(v_options) o
-    where o->>'id'=p_value#>>'{}');
+    where (jsonb_typeof(o)='object' and o->>'id'=p_value#>>'{}')
+     or (jsonb_typeof(o)='string' and 'opt_'||substr(md5(o#>>'{}'),1,24)=p_value#>>'{}'));
  elsif v_type='multi_choice' then
   if jsonb_typeof(p_value)<>'array' or jsonb_array_length(p_value) not between 1 and 30 then return false; end if;
   for v_item in select value from jsonb_array_elements(p_value) loop
    if jsonb_typeof(v_item)<>'string' then return false; end if;
    v_option_id:=v_item#>>'{}';
    if v_option_id=any(v_seen) or not exists(
-    select 1 from jsonb_array_elements(v_options) o where o->>'id'=v_option_id) then return false; end if;
+    select 1 from jsonb_array_elements(v_options) o
+     where (jsonb_typeof(o)='object' and o->>'id'=v_option_id)
+      or (jsonb_typeof(o)='string' and 'opt_'||substr(md5(o#>>'{}'),1,24)=v_option_id)) then return false; end if;
    v_seen:=array_append(v_seen,v_option_id);
    v_count:=v_count+1;
   end loop;
