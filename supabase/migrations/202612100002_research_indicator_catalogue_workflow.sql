@@ -75,14 +75,14 @@ begin
   or (p_denominator_definition is not null and length(btrim(p_denominator_definition)) not between 5 and 2000)
   or p_population_definition is null or length(btrim(p_population_definition)) not between 5 and 2000
   or p_reference_period is null or length(btrim(p_reference_period)) not between 2 and 120
-  or p_geography_level not in ('vdc','community','ward','district','region')
+  or p_geography_level is null or p_geography_level not in ('vdc','community','ward','district','region')
   or coalesce(jsonb_typeof(p_disaggregation_schema),'null')<>'array'
   or coalesce(jsonb_typeof(p_missing_value_rules),'null')<>'object'
   or coalesce(jsonb_typeof(p_quality_rules),'null')<>'object'
   or coalesce(jsonb_typeof(p_disclosure_rules),'null')<>'object'
   or coalesce(jsonb_typeof(p_formula_spec),'null')<>'object'
-  or exists(select 1 from jsonb_object_keys(coalesce(p_formula_spec,'{}'::jsonb)) k
-    where lower(k) in ('sql','query','script','code','expression','function','javascript','plpgsql')) then
+  or exists(select 1 from jsonb_object_keys(coalesce(p_formula_spec,'{}'::jsonb)) as keys(key)
+    where lower(key) in ('sql','query','script','code','expression','function','javascript','plpgsql')) then
   raise exception using errcode='22023',message='INDICATOR_DEFINITION_INPUT_INVALID';
  end if;
 
@@ -130,14 +130,14 @@ begin
   or (p_denominator_definition is not null and length(btrim(p_denominator_definition)) not between 5 and 2000)
   or p_population_definition is null or length(btrim(p_population_definition)) not between 5 and 2000
   or p_reference_period is null or length(btrim(p_reference_period)) not between 2 and 120
-  or p_geography_level not in ('vdc','community','ward','district','region')
+  or p_geography_level is null or p_geography_level not in ('vdc','community','ward','district','region')
   or coalesce(jsonb_typeof(p_disaggregation_schema),'null')<>'array'
   or coalesce(jsonb_typeof(p_missing_value_rules),'null')<>'object'
   or coalesce(jsonb_typeof(p_quality_rules),'null')<>'object'
   or coalesce(jsonb_typeof(p_disclosure_rules),'null')<>'object'
   or coalesce(jsonb_typeof(p_formula_spec),'null')<>'object'
-  or exists(select 1 from jsonb_object_keys(coalesce(p_formula_spec,'{}'::jsonb)) k
-    where lower(k) in ('sql','query','script','code','expression','function','javascript','plpgsql')) then
+  or exists(select 1 from jsonb_object_keys(coalesce(p_formula_spec,'{}'::jsonb)) as keys(key)
+    where lower(key) in ('sql','query','script','code','expression','function','javascript','plpgsql')) then
   raise exception using errcode='22023',message='INDICATOR_DEFINITION_INPUT_INVALID';
  end if;
 
