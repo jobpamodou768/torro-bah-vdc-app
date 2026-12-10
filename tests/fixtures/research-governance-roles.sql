@@ -3,7 +3,8 @@
 insert into public.roles(id,role_code,is_active) values
  ('b0000000-0000-4000-8000-000000000011','secretary_general',true),
  ('b0000000-0000-4000-8000-000000000012','chairperson',true),
- ('b0000000-0000-4000-8000-000000000013','auditor',true)
+ ('b0000000-0000-4000-8000-000000000013','auditor',true),
+ ('b0000000-0000-4000-8000-000000000014','research_enumerator',true)
 on conflict do nothing;
 
 insert into auth.users(id) values
