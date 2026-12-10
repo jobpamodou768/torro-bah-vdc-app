@@ -37,7 +37,7 @@ The disposable PostgreSQL security-posture test checks:
 - Every Research SECURITY DEFINER function has an empty pinned `search_path`.
 - No Research function is executable by `anon` or `PUBLIC`.
 
-The CodeQL workflow analyzes JavaScript/TypeScript. The SQL posture test separately checks database catalogues and grants because CodeQL does not validate PostgreSQL RLS configuration.
+The CodeQL workflow analyzes JavaScript/TypeScript. The SQL posture test separately checks database catalogues and grants because CodeQL does not validate PostgreSQL RLS configuration. Dependabot is configured to propose weekly GitHub Actions dependency updates.
 
 ## CodeQL coverage correction
 
