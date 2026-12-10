@@ -7,17 +7,19 @@ create or replace function public.research_normalize_question_schema(p_schema js
 returns jsonb
 language sql immutable set search_path=''
 as $function$
- select coalesce(jsonb_agg(
-  q || jsonb_build_object(
-   'storage_class',coalesce(nullif(q->>'storage_class',''),'protected_encrypted'),
-   'sensitivity_category',coalesce(nullif(q->>'sensitivity_category',''),'none'),
-   'sensitivity_justification',nullif(btrim(coalesce(q->>'sensitivity_justification','')),''),
-   'allow_decline',case when q ? 'allow_decline' then q->'allow_decline' else 'true'::jsonb end,
-   'risk_level',coalesce(nullif(q->>'risk_level',''),'moderate'),
-   'aggregation_justification',nullif(btrim(coalesce(q->>'aggregation_justification','')),'')
-  ) order by ordinality
- ),'[]'::jsonb)
- from jsonb_array_elements(p_schema) with ordinality as questions(q,ordinality);
+ select case when jsonb_typeof(p_schema)='array' then
+  (select coalesce(jsonb_agg(
+   q || jsonb_build_object(
+    'storage_class',coalesce(nullif(q->>'storage_class',''),'protected_encrypted'),
+    'sensitivity_category',coalesce(nullif(q->>'sensitivity_category',''),'none'),
+    'sensitivity_justification',nullif(btrim(coalesce(q->>'sensitivity_justification','')),''),
+    'allow_decline',case when q ? 'allow_decline' then q->'allow_decline' else 'true'::jsonb end,
+    'risk_level',coalesce(nullif(q->>'risk_level',''),'moderate'),
+    'aggregation_justification',nullif(btrim(coalesce(q->>'aggregation_justification','')),'')
+   ) order by ordinality
+  ),'[]'::jsonb)
+  from jsonb_array_elements(p_schema) with ordinality as questions(q,ordinality))
+ else p_schema end;
 $function$;
 revoke all on function public.research_normalize_question_schema(jsonb) from public,anon,authenticated;
 
