@@ -52,6 +52,12 @@ begin
   raise exception 'Sensitive question without justification was accepted';
  exception when sqlstate '22023' then null; end;
  begin
+  perform public.research_create_instrument(v_vdc,v_study,'PRIV-BAD-05','1.0','Sensitive without category',
+   'Sensitive questions require an explicit category.',
+   '[{"id":"health_status","label":"Would you like to disclose a health condition?","type":"text","required":false,"privacy_class":"sensitive","sensitivity_justification":"Sensitive health data requires strict protection and review.","allow_decline":true}]'::jsonb);
+  raise exception 'Sensitive question without a category was accepted';
+ exception when sqlstate '22023' then null; end;
+ begin
   perform public.research_create_instrument(v_vdc,v_study,'PRIV-BAD-03','1.0','Sensitive without decline',
    'Every question must permit a respondent to decline.',
    '[{"id":"health_status","label":"Would you like to disclose a health condition?","type":"text","required":false,"privacy_class":"sensitive","sensitivity_category":"health","sensitivity_justification":"Sensitive health data requires strict protection and review.","allow_decline":false}]'::jsonb);
