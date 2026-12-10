@@ -22,6 +22,8 @@ declare
   rules jsonb;
   seen text[]:='{}';
   option_labels text[];
+  option_value jsonb;
+  option_label text;
   rule_key text;
   min_value numeric;
   max_value numeric;
@@ -51,7 +53,7 @@ begin
     if q->>'label' is null or length(btrim(q->>'label')) not between 3 and 300 then
       return false;
     end if;
-    if qtype not in ('text','integer','decimal','boolean','single_choice','multi_choice','date') then
+    if qtype is null or qtype not in ('text','integer','decimal','boolean','single_choice','multi_choice','date') then
       return false;
     end if;
     if jsonb_typeof(q->'required')<>'boolean'
@@ -64,7 +66,7 @@ begin
     sensitive:=(q->>'is_sensitive')::boolean;
     decline_flag:=(q->>'allow_prefer_not_to_answer')::boolean;
 
-    if classification not in ('aggregate_safe','protected_encrypted','sensitive_encrypted') then
+    if classification is null or classification not in ('aggregate_safe','protected_encrypted','sensitive_encrypted') then
       return false;
     end if;
 
@@ -72,6 +74,9 @@ begin
       if classification<>'sensitive_encrypted'
         or required_flag
         or not decline_flag
+        or category is null
+        or jsonb_typeof(q->'sensitivity_category')<>'string'
+        or jsonb_typeof(q->'sensitivity_reason')<>'string'
         or category not in (
           'religion','religious_affiliation','ethnicity','race','political_opinion',
           'health','medical_history','disability','sexual_orientation','sex_life',
@@ -97,12 +102,14 @@ begin
         return false;
       end if;
       option_labels:='{}';
-      for rule_key in select value from jsonb_array_elements_text(opts) loop
-        if length(btrim(rule_key)) not between 1 and 100
-          or lower(btrim(rule_key))=any(option_labels) then
+      for option_value in select value from jsonb_array_elements(opts) loop
+        if jsonb_typeof(option_value)<>'string' then return false; end if;
+        option_label:=btrim(option_value#>>'{}');
+        if length(option_label) not between 1 and 100
+          or lower(option_label)=any(option_labels) then
           return false;
         end if;
-        option_labels:=array_append(option_labels,lower(btrim(rule_key)));
+        option_labels:=array_append(option_labels,lower(option_label));
       end loop;
     elsif opts is not null and jsonb_typeof(opts)<>'null'
       and (jsonb_typeof(opts)<>'array' or jsonb_array_length(opts)<>0) then
