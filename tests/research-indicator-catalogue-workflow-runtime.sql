@@ -80,6 +80,21 @@ begin
   raise exception 'Metadata validator did not return a valid candidate digest';
  end if;
  v_validation_run:=(v_validation->>'validation_run_id')::uuid;
+ if v_validation->>'rule_set_version'<>'metadata-rules-v1'
+  or length(coalesce(v_validation->>'rule_set_digest',''))<>64
+  or (v_validation->>'rule_set_digest') ~ '[^0-9a-f]' then
+  raise exception 'Validation result did not pin an immutable rule-set version and SHA-256 digest: %',v_validation;
+ end if;
+ select count(*) into v_count from public.research_indicator_validation_runs
+ where id=v_validation_run and rule_set_version='metadata-rules-v1'
+  and rule_set_digest=v_validation->>'rule_set_digest';
+ if v_count<>1 then raise exception 'Persisted validation history does not match the returned rule-set identity'; end if;
+ begin
+  update public.research_indicator_metadata_rule_sets
+  set rule_set_digest=repeat('f',64) where rule_set_version='metadata-rules-v1';
+  raise exception 'Immutable metadata rule-set accepted an update';
+ exception when sqlstate '55000' then null; end;
+
  select count(*) into v_count from public.research_indicator_validation_runs
  where id=v_validation_run and vdc_id=v_vdc and indicator_version_id=v_version
   and status='passed' and candidate_digest=v_validation->>'candidate_digest';
