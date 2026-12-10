@@ -1629,10 +1629,11 @@ window.initializeResearchModule=async function(context={}){
                 if (!window.confirm("Remove this source binding from the draft? The removal will be recorded in the audit history.")) return;
                 unbind.disabled = true;
                 const result = await safeIndicatorRpc("research_indicator_unbind_source", { p_vdc_id: vdcId, p_source_binding_id: s.id });
+                if (controller.signal.aborted) return;
                 if (result.error) setMessage(message, "Source binding was not removed. Only draft bindings can be changed.", "error");
                 else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: source binding removed and audit event recorded.", "success"); }
                 unbind.disabled = false;
-              });
+              }, { signal: controller.signal });
               item.append(" ", unbind);
             }
             sourceList.append(item);
