@@ -62,6 +62,7 @@ create table if not exists public.research_indicator_versions (
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
  unique (id,vdc_id),
+ unique (id,vdc_id,indicator_id),
  unique (indicator_id,version_no),
  foreign key (indicator_id,vdc_id)
   references public.research_indicator_definitions(id,vdc_id) on delete restrict,
@@ -134,8 +135,8 @@ create table if not exists public.research_indicator_events (
  occurred_at timestamptz not null default now(),
  foreign key (indicator_id,vdc_id)
   references public.research_indicator_definitions(id,vdc_id) on delete restrict,
- foreign key (indicator_version_id,vdc_id)
-  references public.research_indicator_versions(id,vdc_id) on delete restrict
+ foreign key (indicator_version_id,vdc_id,indicator_id)
+  references public.research_indicator_versions(id,vdc_id,indicator_id) on delete restrict
 );
 
 create index if not exists research_indicator_events_scope_time_idx
