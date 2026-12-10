@@ -1375,6 +1375,7 @@ window.initializeResearchModule=async function(context={}){
   }
 
   let initializationGeneration = 0;
+  let activeIndicatorContextKey = null;
 
   async function initialise(context) {
     const panel = document.getElementById("research");
@@ -1940,6 +1941,11 @@ window.initializeResearchModule=async function(context={}){
   window.initializeResearchModule = async function(context = {}) {
     const generation = ++initializationGeneration;
     const page = document.querySelector('#research [data-research-panel="indicators"]');
+    const nextContextKey = context?.user?.id && context?.vdcId
+      ? JSON.stringify([context.user.id, context.vdcId])
+      : null;
+    const contextChanged = nextContextKey !== activeIndicatorContextKey;
+    activeIndicatorContextKey = nextContextKey;
     // Fail closed immediately while a replacement session is being resolved.
     // This also aborts any pending reads/writes from the previous VDC context.
     page?.__indicatorAbortController?.abort();
@@ -1949,6 +1955,28 @@ window.initializeResearchModule=async function(context={}){
       if (list) list.replaceChildren();
       const workspace = document.getElementById("researchIndicatorsWorkspace");
       if (workspace) workspace.hidden = true;
+    }
+    // Form controls are static DOM nodes, so aborting their listeners does not
+    // detach a pending submit button. Restore them on reinitialization; when
+    // identity/VDC changes, also discard any unsaved values from the old scope.
+    for (const formId of ["researchIndicatorCreateForm", "researchIndicatorBindingForm"]) {
+      const form = document.getElementById(formId);
+      const submitButton = form?.querySelector('button[type="submit"]');
+      if (submitButton) submitButton.disabled = false;
+      if (form && contextChanged) form.reset();
+    }
+    if (contextChanged) {
+      const createForm = document.getElementById("researchIndicatorCreateForm");
+      if (createForm) {
+        const code = createForm.elements.namedItem("indicator_code");
+        const version = createForm.elements.namedItem("version_id");
+        if (code) code.disabled = false;
+        if (version) version.value = "";
+        const heading = createForm.querySelector("h4");
+        if (heading) heading.textContent = "Create indicator draft";
+        const button = createForm.querySelector('button[type="submit"]');
+        if (button) button.textContent = "Create draft indicator";
+      }
     }
     await previousInitialize(context);
     // An older, slower initialization must never supersede a newer login,
