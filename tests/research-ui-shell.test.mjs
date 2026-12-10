@@ -101,12 +101,16 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
   assert.match(moduleJs, /refreshResearchResponseWorkspace/);
   assert.match(moduleJs, /research_propose_response_disposition/);
   assert.match(moduleJs, /research_decide_response_disposition/);
+  assert.match(moduleJs, /research_request_response_correction/);
+  assert.match(moduleJs, /research_review_response_correction/);
+  assert.match(moduleJs, /research_decide_response_correction/);
+  assert.match(moduleJs, /research_response_effective_answers/);
   assert.match(moduleJs, /approve_research_response_disposition/);
   assert.match(moduleJs, /No offline copy was created/);
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v129"/);
+  assert.match(worker, /CACHE_PREFIX \+ "v130"/);
   assert.match(worker, /research-module\.js\?v=17/);
   assert.match(worker, /research-module\.js\?v=17/);
   assert.match(app, /sw-v96\.js/);
