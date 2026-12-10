@@ -1,0 +1,33 @@
+name: Research encrypted-envelope test vectors
+
+on:
+  push:
+    branches:
+      - "feature/research-capture-security-test-foundation-2026-12-10"
+    paths:
+      - "tests/research-encrypted-envelope-contract.test.mjs"
+      - "docs/research-online-capture-security-test-foundation-2026-12-10.md"
+      - ".github/workflows/research-capture-security-vectors.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "tests/research-encrypted-envelope-contract.test.mjs"
+      - "docs/research-online-capture-security-test-foundation-2026-12-10.md"
+      - ".github/workflows/research-capture-security-vectors.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-crypto-vectors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run synthetic encrypted-envelope contract vectors
+        run: node --test tests/research-encrypted-envelope-contract.test.mjs
