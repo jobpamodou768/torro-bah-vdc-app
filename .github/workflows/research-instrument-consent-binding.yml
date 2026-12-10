@@ -107,6 +107,8 @@ jobs:
           node --check preview/research-module.js
           node --check preview/app-v80.js
           node --check preview/sw-v97.js
+          node --check research-client/approved-instrument-adapter.mjs
+          node --test tests/research-approved-instrument-adapter.test.mjs
       - name: Test relational consent binding and upload deadline
         env:
           PGPASSWORD: postgres
