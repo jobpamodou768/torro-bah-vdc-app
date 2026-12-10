@@ -2365,7 +2365,7 @@ window.initializeResearchModule=async function(context={}){
     const result=await client.rpc("research_generate_aggregate_report",{p_vdc_id:vdcId,p_study_id:studySelect.value,p_instrument_id:instrumentSelect.value});
     if(result.error)throw result.error;
     say("Success: aggregate report draft generated from a fixed, consent-eligible source snapshot.","success");
-    await loadReportList();if(result.data)await openReport(result.data);
+    await loadReportList();if(result.data)await openReport(result.data);say("Success: aggregate report draft generated from a fixed, consent-eligible source snapshot.","success");
    }catch{say("Report draft was not generated. Check the approved study, instrument, fieldwork and report permission before retrying.","error");}
    finally{button.disabled=false;}
   },{signal});
@@ -2379,7 +2379,7 @@ window.initializeResearchModule=async function(context={}){
     const result=await client.rpc("research_review_aggregate_report",{p_vdc_id:vdcId,p_report_id:currentReportId,p_outcome:outcome,p_rationale:rationale});
     if(result.error)throw result.error;
     reviewForm.reset();say("Success: independent Auditor review recorded in the immutable report history.","success");
-    await loadReportList();await openReport(currentReportId);
+    await loadReportList();await openReport(currentReportId);say("Success: Chairperson endorsement recorded. This is not an external publication.","success");say("Success: independent Auditor review recorded in the immutable report history.","success");
    }catch{say("Auditor review was not recorded. Confirm independence and report status before retrying.","error");}
    finally{button.disabled=false;}
   },{signal});
