@@ -18,6 +18,7 @@ window.supabase = {
   },
   rpc: async(name,params)=>{
    (window.__indicatorRpcCalls ||= []).push({name,params});
+   if(window.__indicatorRpcThrows?.[name]) throw new Error(window.__indicatorRpcThrows[name]);
    if(window.__indicatorRpcErrors?.[name]) return {data:null,error:{message:window.__indicatorRpcErrors[name]}};
    if(name==="get_my_vdc_permissions") return {data:window.__indicatorPermissions||[],error:null};
    if(name==="research_list_studies") return {data:[],error:null};
@@ -309,6 +310,44 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   }));
   assert.equal(failedWrite.count,1,"a denied create RPC must not add a local indicator definition");
   assert.equal(failedWrite.success,false,"a denied create RPC must not show a success receipt");
+
+  // A rejected fetch/RPC promise must also produce a recoverable error receipt.
+  await page.evaluate(async()=>{
+   window.__indicatorRpcErrors={};
+   window.__indicatorRpcThrows={research_indicator_create_draft:"synthetic network interruption"};
+   await window.initializeResearchModule({
+    user:{id:"synthetic-indicator-author"},vdcId:"synthetic-vdc",
+    roleCodes:["secretary_general"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  await page.locator('[data-research-page="indicators"]').click();
+  await page.locator('#researchIndicatorCreateForm [name="indicator_code"]').fill("FAILED_NETWORK_TEST");
+  await page.locator('#researchIndicatorCreateForm [name="title"]').fill("Network failure must not save");
+  await page.locator('#researchIndicatorCreateForm [name="domain_code"]').fill("water");
+  await page.locator('#researchIndicatorCreateForm [name="definition_text"]').fill("Synthetic network failure definition.");
+  await page.locator('#researchIndicatorCreateForm [name="unit_code"]').fill("percent");
+  await page.locator('#researchIndicatorCreateForm [name="numerator_definition"]').fill("Synthetic numerator.");
+  await page.locator('#researchIndicatorCreateForm [name="population_definition"]').fill("Synthetic population.");
+  await page.locator('#researchIndicatorCreateForm [name="reference_period"]').fill("annual");
+  await page.locator("#researchIndicatorCreateForm button[type=submit]").click();
+  await page.getByText(/Draft was not created because the connection failed/).waitFor();
+  assert.equal(await page.locator("#researchIndicatorCreateForm button[type=submit]").isEnabled(),true);
+  assert.equal(await page.evaluate(()=>window.__indicatorDefinitions.length),1);
+
+  // Revoking catalogue permissions in a new session must hide the workspace
+  // and clear previously rendered VDC records from the page.
+  await page.evaluate(async()=>{
+   window.__indicatorPermissions=[];
+   window.__indicatorRpcThrows={};
+   await window.initializeResearchModule({
+    user:{id:"synthetic-no-access-user"},vdcId:"synthetic-vdc",
+    roleCodes:["member"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  assert.equal(await page.locator('[data-research-page="indicators"]').isHidden(),true);
+  assert.equal(await page.locator("#researchIndicatorList").locator("article").count(),0);
   assert.deepEqual(pageErrors,[]);
  }finally{
   if(browser)await browser.close();
