@@ -12,7 +12,7 @@ Every question in an approved Research instrument must have a safe, reviewable h
 
 ## Non-negotiable rules
 
-1. Every question must allow a respondent to skip or decline. The database rejects an explicit allow_decline=false; legacy absence is interpreted as true.
+1. Every question must allow a respondent to skip or decline. The database rejects an explicit allow_decline=false; legacy absence is interpreted as true. New instruments always set required=false so a respondent's right to decline cannot be contradicted by a mandatory-answer flag. For legacy instruments, the decline rule takes precedence over the old required flag.
 2. Sensitive questions cannot be marked required.
 3. Sensitive questions require a category and a 20–1,000 character justification.
 4. Aggregate-safe is never inferred from wording or answer type alone. It is limited to boolean, single-choice and multi-choice questions and requires a 20–1,000 character justification.
