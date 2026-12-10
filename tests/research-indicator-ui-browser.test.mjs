@@ -42,7 +42,7 @@ window.supabase = {
     return {data:params.p_source_binding_id,error:null};
    }
    if(name==="research_indicator_validate_draft") {
-    return {data:{valid:true,status:"pass",blocking_count:0,warning_count:0,candidate_digest:"b".repeat(64),findings:[]},error:null};
+    return {data:window.__indicatorValidationResult||{valid:true,status:"pass",blocking_count:0,warning_count:0,candidate_digest:"b".repeat(64),findings:[]},error:null};
    }
    if(name==="research_indicator_submit") {
     const v=(window.__indicatorVersions||[]).find(x=>x.id===params.p_version_id);if(v)v.status="submitted";return {data:params.p_version_id,error:null};
@@ -185,6 +185,12 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   const boundSources=await page.evaluate(()=>window.__indicatorSources);
   assert.deepEqual(boundSources.map(x=>x.source_role),["numerator","denominator"]);
   assert.ok(boundSources.every(x=>x.indicator_version_id==="synthetic-indicator-version"));
+  await page.evaluate(()=>{window.__indicatorValidationResult={valid:false,status:"blocked",blocking_count:1,warning_count:0,findings:[{code:"formula_operation_unsupported",severity:"block",message:"Unsupported formula operation."}]};});
+  await page.getByRole("button",{name:"Submit for independent review"}).click();
+  await page.getByText(/Submission blocked by metadata validation: Unsupported formula operation/).waitFor();
+  const blockedSubmit=await page.evaluate(()=>window.__indicatorRpcCalls.some(x=>x.name==="research_indicator_submit"));
+  assert.equal(blockedSubmit,false,"a blocking metadata finding must prevent submission");
+  await page.evaluate(()=>{window.__indicatorValidationResult={valid:true,status:"pass",blocking_count:0,warning_count:0,candidate_digest:"b".repeat(64),findings:[]};});
   await page.getByRole("button",{name:"Submit for independent review"}).click();
   await page.waitForTimeout(250);
   const submissionReceipt=await page.locator("#researchIndicatorsStatus").innerText();
