@@ -36,8 +36,8 @@ begin
  v_schema:=public.research_normalize_question_schema(p_schema);
  for q in select value from jsonb_array_elements(v_schema) loop
   if jsonb_typeof(q)<>'object' then return false; end if;
-  if exists(select 1 from jsonb_object_keys(q) as field_name
-   where field_name not in ('id','label','type','required','options','storage_class',
+  if exists(select 1 from jsonb_object_keys(q) as fields(field_name)
+   where fields.field_name not in ('id','label','type','required','options','storage_class',
     'sensitivity_category','sensitivity_justification','allow_decline','risk_level','aggregation_justification')) then
    return false;
   end if;
