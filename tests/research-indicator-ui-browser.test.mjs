@@ -430,7 +430,8 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
     supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
    });
   });
-  await page.getByText(/indicator register could not be reached/i).waitFor();
+  await page.locator("#researchIndicatorsStatus").waitFor();
+  assert.match(await page.locator("#researchIndicatorsStatus").textContent(),/indicator register could not be reached/i);
   await page.evaluate(()=>{window.__indicatorReadThrows={};});
 
   // Rejected validation requests must be reported without an unhandled browser error.
