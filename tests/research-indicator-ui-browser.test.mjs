@@ -216,9 +216,9 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.getByText(/Metadata validation history/).waitFor();
   await page.getByText(/blocked ·/).first().waitFor();
   await page.getByText(/passed ·/).first().waitFor();
-  const firstValidationDetails=page.locator("#researchIndicatorList details").first();
-  await firstValidationDetails.locator("summary").click();
-  await page.getByText(/Unsupported formula operation\./).first().waitFor();
+  const blockedValidationDetails=page.locator("#researchIndicatorList details").filter({hasText:"blocked"}).first();
+  await blockedValidationDetails.locator("summary").click();
+  await blockedValidationDetails.getByText(/Unsupported formula operation\./).waitFor();
   const validationCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_validate_draft"));
   assert.equal(validationCall.params.p_vdc_id,"synthetic-vdc");
   assert.equal(validationCall.params.p_version_id,"synthetic-indicator-version");
