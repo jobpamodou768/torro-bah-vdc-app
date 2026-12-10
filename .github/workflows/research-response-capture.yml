@@ -144,3 +144,26 @@ jobs:
           test "$first_receipt" = "$second_receipt"
           psql -h 127.0.0.1 -U postgres -d research_response_test -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.research_response_submissions where idempotency_key='RESP-CONCURRENT-IDEMPOTENCY-001';" | grep -qx "1"
           echo "Concurrent retries returned the same receipt: $first_receipt"
+
+      - name: Verify concurrent correction requests create one pending amendment
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          RESPONSE_ID="$(psql -h 127.0.0.1 -U postgres -d research_response_test -Atq -c "select id from public.research_response_submissions where idempotency_key='RESP-CONCURRENT-IDEMPOTENCY-001';")"
+          ANSWER_ID="$(psql -h 127.0.0.1 -U postgres -d research_response_test -Atq -c "select id from public.research_response_answers where submission_id='$RESPONSE_ID' and question_id='q_households';")"
+          CORRECTION_SQL="begin; set local role authenticated; set local request.jwt.claim.sub='20000000-0000-4000-8000-000000000021'; select public.research_request_response_correction('20000000-0000-4000-8000-000000000002','$RESPONSE_ID','$ANSWER_ID','10'::jsonb,'Synthetic concurrent correction request with a documented field verification reason.');"
+          set +e
+          psql -h 127.0.0.1 -U postgres -d research_response_test -Atq -v ON_ERROR_STOP=1 -c "$CORRECTION_SQL select pg_sleep(2); commit;" > /tmp/correction-race-a.txt 2>&1 &
+          first_pid=$!
+          sleep 0.25
+          psql -h 127.0.0.1 -U postgres -d research_response_test -Atq -v ON_ERROR_STOP=1 -c "$CORRECTION_SQL commit;" > /tmp/correction-race-b.txt 2>&1
+          second_status=$?
+          wait "$first_pid"
+          first_status=$?
+          set -e
+          test "$first_status" -eq 0
+          test "$second_status" -ne 0
+          psql -h 127.0.0.1 -U postgres -d research_response_test -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.research_response_correction_requests where answer_id='$ANSWER_ID';" | grep -qx "1"
+          echo "Concurrent correction attempts produced exactly one pending request."
+
