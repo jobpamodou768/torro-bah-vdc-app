@@ -1516,7 +1516,24 @@ window.initializeResearchModule=async function(context={}){
             el("p", "Warnings recorded: "+warnings),
             el("p", "Blocking findings recorded: "+blocking)
           );
-          qualitySummary.append(metrics,el("small","Based on the latest "+validationRuns.length+" accessible validation runs (maximum 100); these are attempt counts, not unique indicators or a publication-readiness score."));
+          const ruleCounts=new Map();
+          validationRuns.forEach(run=>{
+            (Array.isArray(run.findings)?run.findings:[]).forEach(finding=>{
+              const code=String(finding.code||"unspecified_finding");
+              const current=ruleCounts.get(code)||{code,total:0,block:0,warn:0};
+              current.total+=1;
+              if(finding.severity==="block")current.block+=1;
+              else if(finding.severity==="warn"||finding.severity==="warning")current.warn+=1;
+              ruleCounts.set(code,current);
+            });
+          });
+          const ruleHeading=el("h4","Most frequent recorded metadata findings");
+          const ruleList=el("ul");
+          [...ruleCounts.values()].sort((a,b)=>b.total-a.total||a.code.localeCompare(b.code)).slice(0,8).forEach(item=>{
+            ruleList.append(el("li",item.code+" · "+item.total+" occurrence(s) · "+item.block+" blocking · "+item.warn+" warning(s)"));
+          });
+          if(!ruleCounts.size)ruleList.append(el("li","No individual metadata findings recorded in this history window."));
+          qualitySummary.append(metrics,ruleHeading,ruleList,el("small","Based on the latest "+validationRuns.length+" accessible validation runs (maximum 100); these are attempt counts, not unique indicators or a publication-readiness score. Finding counts are occurrences, not unique indicators."));
         }
       }
       if (!definitions.length) list.append(el("p", "No indicator definitions have been created for this VDC.", "hint"));
