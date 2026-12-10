@@ -594,6 +594,7 @@ test("Research module renders, checks access and hides management pages from enu
       window.__mockPermissions=[{permission_code:"review_research_response_correction"}];
       window.__mockUserId="synthetic-correction-auditor";
       window.__mockCorrectionProposedValue="SENSITIVE_PROPOSED_VALUE_NOT_FOR_CONTROLLER";
+      window.__mockCorrectionRequests[0].proposed_answer=window.__mockCorrectionProposedValue;
       await window.initializeResearchModule({
         user:{id:"synthetic-correction-auditor"},vdcId:"synthetic-vdc",roleCodes:["auditor"],
         supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
@@ -601,7 +602,6 @@ test("Research module renders, checks access and hides management pages from enu
     });
     await page.locator('[data-research-page="fieldwork"]').click();
     assert.equal(await page.locator("#researchResponseCorrectionWorkspace").isVisible(),true);
-    await page.getByRole("button",{name:"Record Auditor review"}).click().catch(()=>{});
     await page.locator('#researchResponseCorrectionWorkspace select[name="recommendation"]').selectOption("recommend_approval");
     await page.locator('#researchResponseCorrectionWorkspace textarea[name="rationale"]').fill("Synthetic independent Auditor review: the correction is supported by the field verification note and approved instrument.");
     await page.locator('#researchResponseCorrectionWorkspace button[type="submit"]').click();
