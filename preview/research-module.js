@@ -1189,13 +1189,75 @@ window.initializeResearchModule=async function(context={}){
  catch{say("Approved project list unavailable. No instrument can be created.","warning");}
  function addQuestion(){
   if(questions.children.length>=100){say("Maximum 100 questions per version.","warning");return;}
-  const box=make("fieldset",{class:"research-question-editor"});box.append(make("legend",{},"Question "+(questions.children.length+1)));
-  const add=(label,name,type="text",max=300)=>{const l=make("label",{},label),x=make(type==="textarea"?"textarea":"input",{name,required:"required",maxlength:String(max)});if(type!=="textarea")x.type=type;l.append(x);box.append(l);return x;};
-  add("Question wording","label","textarea",300);const id=add("Question ID (lowercase)","id","text",40);id.pattern="[a-z][a-z0-9_]{1,39}";
-  const type=make("select",{name:"type"});for(const t of ["text","integer","decimal","boolean","single_choice","multi_choice","date"])type.append(make("option",{value:t},t));const tl=make("label",{},"Answer type");tl.append(type);box.append(tl);
-  const req=make("input",{type:"checkbox",name:"required",checked:"checked"});const rl=make("label",{},"Required question");rl.prepend(req);box.append(rl);
-  const opts=add("Choice options (one per line)","options","textarea",3000);opts.required=false;opts.hidden=true;type.addEventListener("change",()=>opts.hidden=!["single_choice","multi_choice"].includes(type.value));
-  const rm=make("button",{type:"button"},"Remove question");rm.addEventListener("click",()=>{box.remove();[...questions.children].forEach((q,i)=>q.querySelector("legend").textContent="Question "+(i+1));});box.append(rm);questions.append(box);
+  const box=make("fieldset",{class:"research-question-editor"});
+  box.append(make("legend",{},"Question "+(questions.children.length+1)));
+  const add=(label,name,type="text",max=300)=>{
+   const l=make("label",{},label);
+   const x=make(type==="textarea"?"textarea":"input",{name,required:"required",maxlength:String(max)});
+   if(type!=="textarea")x.type=type;
+   l.append(x);box.append(l);return x;
+  };
+  add("Question wording","label","textarea",300);
+  const id=add("Question ID (lowercase)","id","text",40);
+  id.pattern="[a-z][a-z0-9_]{1,39}";
+
+  const type=make("select",{name:"type"});
+  for(const t of ["text","integer","decimal","boolean","single_choice","multi_choice","date"])type.append(make("option",{value:t},t));
+  const typeLabel=make("label",{},"Answer type");typeLabel.append(type);box.append(typeLabel);
+
+  const required=make("input",{type:"checkbox",name:"required",checked:"checked"});
+  const requiredLabel=make("label",{},"Required question");requiredLabel.prepend(required);box.append(requiredLabel);
+
+  const decline=make("input",{type:"checkbox",name:"allow_prefer_not_to_answer",checked:"checked"});
+  const declineLabel=make("label",{},"Allow respondent to decline this question");declineLabel.prepend(decline);box.append(declineLabel);
+
+  const classification=make("select",{name:"storage_classification"});
+  for(const [value,label] of [["protected_encrypted","Protected — encrypted"],["aggregate_safe","Aggregate-safe — closed choice/boolean only"],["sensitive_encrypted","Sensitive — encrypted"]]){
+   classification.append(make("option",{value},label));
+  }
+  const classificationLabel=make("label",{},"Data storage classification");classificationLabel.append(classification);box.append(classificationLabel);
+
+  const sensitive=make("input",{type:"checkbox",name:"is_sensitive"});
+  const sensitiveLabel=make("label",{},"This question asks for sensitive personal information");sensitiveLabel.prepend(sensitive);box.append(sensitiveLabel);
+
+  const category=make("select",{name:"sensitivity_category"});
+  category.append(make("option",{value:""},"Choose sensitivity category"));
+  for(const value of ["religion","religious_affiliation","ethnicity","race","political_opinion","health","medical_history","disability","sexual_orientation","sex_life","criminal_history","biometric","financial_vulnerability","other_sensitive"]){
+   category.append(make("option",{value},value.replaceAll("_"," ")));
+  }
+  const categoryLabel=make("label",{},"Sensitivity category");categoryLabel.append(category);box.append(categoryLabel);
+  const reason=make("textarea",{name:"sensitivity_reason",rows:"3",maxlength:"1000"});
+  const reasonLabel=make("label",{},"Why is collecting this sensitive information necessary? (10–1,000 characters)");reasonLabel.append(reason);box.append(reasonLabel);
+
+  const options=make("textarea",{name:"options",rows:"3",maxlength:"3000"});
+  const optionsLabel=make("label",{},"Choice options (one per line)");optionsLabel.append(options);box.append(optionsLabel);
+
+  const privacyHelp=make("p",{class:"hint"},"Sensitive questions cannot be mandatory, must allow refusal, require a documented necessity and are always encrypted. Aggregate-safe classification is limited to non-sensitive boolean or closed-choice questions. The database independently enforces these rules.");
+  box.append(privacyHelp);
+
+  function syncPrivacy(){
+   const isSensitive=sensitive.checked;
+   categoryLabel.hidden=!isSensitive;
+   reasonLabel.hidden=!isSensitive;
+   category.required=isSensitive;
+   reason.required=isSensitive;
+   if(isSensitive){
+    required.checked=false;required.disabled=true;
+    decline.checked=true;decline.disabled=true;
+    classification.value="sensitive_encrypted";classification.disabled=true;
+   }else{
+    required.disabled=false;decline.disabled=false;classification.disabled=false;
+    if(classification.value==="sensitive_encrypted")classification.value="protected_encrypted";
+   }
+  }
+  sensitive.addEventListener("change",syncPrivacy);
+  type.addEventListener("change",()=>{optionsLabel.hidden=!["single_choice","multi_choice"].includes(type.value);});
+  optionsLabel.hidden=true;
+  syncPrivacy();
+
+  const remove=make("button",{type:"button"},"Remove question");
+  remove.addEventListener("click",()=>{box.remove();[...questions.children].forEach((q,i)=>q.querySelector("legend").textContent="Question "+(i+1));});
+  box.append(remove);questions.append(box);
  }
  if(manage){if(!questions.children.length)addQuestion();host.querySelector("#researchInstrumentAddQuestion").onclick=addQuestion;}
  async function refresh(){
@@ -1204,7 +1266,7 @@ window.initializeResearchModule=async function(context={}){
   const rows=res.data||[];if(!rows.length)list.append(make("p",{class:"hint"},"No questionnaire versions have been created."));
   for(const item of rows){
    const card=make("article",{class:"research-study-card"});card.append(make("h4",{},item.title),make("p",{class:"research-study-meta"},item.instrument_code+" · v"+item.instrument_version+" · "+item.status),make("p",{},item.purpose),make("p",{class:"research-study-meta"},(item.question_schema||[]).length+" questions"));
-   const questionReview=make("ol",{class:"research-instrument-question-review"});for(const q of item.question_schema||[]){const detail=make("li",{},q.label+" · "+q.type+" · "+(q.required?"Required":"Optional"));if(Array.isArray(q.options)&&q.options.length)detail.append(make("small",{},"Options: "+q.options.join(", ")));questionReview.append(detail);}card.append(questionReview);
+   const questionReview=make("ol",{class:"research-instrument-question-review"});for(const q of item.question_schema||[]){const detail=make("li",{},q.label+" · "+q.type+" · "+(q.required?"Required":"Optional")+" · "+(q.storage_classification||"Unclassified"));if(q.is_sensitive)detail.append(make("small",{},"Sensitive: "+String(q.sensitivity_category||"category missing")+" · Justification recorded"));if(Array.isArray(q.options)&&q.options.length)detail.append(make("small",{},"Options: "+q.options.join(", ")));questionReview.append(detail);}card.append(questionReview);
    if(item.approval_note)card.append(make("p",{},"Decision note: "+item.approval_note));
    if(manage&&item.created_by===userId&&item.status==="draft"){const b=make("button",{type:"button",class:"primary"},"Submit for approval");b.onclick=async()=>{b.disabled=true;const x=await client.rpc("research_submit_instrument",{p_vdc_id:vdcId,p_instrument_id:item.id});if(x.error){say("Submission failed. Check the draft and access.","error");b.disabled=false;return;}await refresh();say("Questionnaire submitted for independent Chairperson approval.","success");};card.append(b);}
    if(approve&&!manage&&item.status==="submitted"&&item.created_by!==userId){const note=make("textarea",{rows:"2",maxlength:"2000","aria-label":"Approval note or rejection reason"});note.placeholder="Rejection requires a written reason (at least 5 characters).";const yes=make("button",{type:"button",class:"primary"},"Approve questionnaire");yes.onclick=async()=>{yes.disabled=true;const x=await client.rpc("research_decide_instrument",{p_vdc_id:vdcId,p_instrument_id:item.id,p_decision:"approve",p_note:note.value.trim()||null});if(x.error){say("Approval not recorded; backend authority check failed.","error");yes.disabled=false;return;}await refresh();say("Questionnaire approved and decision logged.","success");};const no=make("button",{type:"button",class:"danger"},"Reject with reason");no.onclick=async()=>{if(note.value.trim().length<5){say("A written rejection reason of at least 5 characters is required.","warning");return;}no.disabled=true;const x=await client.rpc("research_decide_instrument",{p_vdc_id:vdcId,p_instrument_id:item.id,p_decision:"reject",p_note:note.value.trim()});if(x.error){say("Rejection not recorded. Check authority and status.","error");no.disabled=false;return;}await refresh();say("Questionnaire rejected; written reason retained.","success");};card.append(note,yes,no);}
@@ -1212,7 +1274,48 @@ window.initializeResearchModule=async function(context={}){
   }
   if(audit&&!manage&&!approve)say("Auditor access is read-only.","success");
  }
- if(manage&&!form.dataset.bound){form.dataset.bound="true";form.addEventListener("submit",async e=>{e.preventDefault();const v=new FormData(form),schema=[...questions.children].map(q=>{const get=n=>q.querySelector('[name="'+n+'"]');const x={id:get("id").value.trim(),label:get("label").value.trim(),type:get("type").value,required:get("required").checked};if(["single_choice","multi_choice"].includes(x.type))x.options=get("options").value.split("\n").map(z=>z.trim()).filter(Boolean);return x;});if(!study.value||!schema.length||schema.some(x=>x.label.length<3||x.label.length>300||!/^[a-z][a-z0-9_]{1,39}$/.test(x.id))||new Set(schema.map(x=>x.id)).size!==schema.length){say("Choose an approved project and provide clear wording plus unique valid IDs for every question.","warning");return;}const b=form.querySelector('[type="submit"]');b.disabled=true;say("Saving questionnaire draft...");try{const x=await client.rpc("research_create_instrument",{p_vdc_id:vdcId,p_study_id:study.value,p_code:String(v.get("instrument_code")).trim().toUpperCase(),p_version:String(v.get("instrument_version")).trim(),p_title:String(v.get("title")).trim(),p_purpose:String(v.get("purpose")).trim(),p_question_schema:schema});if(x.error){say("Draft not saved. Check required fields, approved project and version uniqueness.","error");return;}form.reset();questions.replaceChildren();addQuestion();await refresh();say("Questionnaire draft saved. Submit it when ready for independent approval.","success");}catch{say("Connection error prevented saving. Refresh before retrying.","error");}finally{b.disabled=false;}});}
+ if(manage&&!form.dataset.bound){form.dataset.bound="true";form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const v=new FormData(form);
+  const schema=[...questions.children].map((q,index)=>{
+   const get=n=>q.querySelector('[name="'+n+'"]');
+   const isSensitive=get("is_sensitive").checked;
+   const item={
+    id:get("id").value.trim(),label:get("label").value.trim(),type:get("type").value,
+    required:get("required").checked,is_sensitive:isSensitive,
+    storage_classification:isSensitive?"sensitive_encrypted":get("storage_classification").value,
+    allow_prefer_not_to_answer:get("allow_prefer_not_to_answer").checked,
+    sensitivity_category:isSensitive?get("sensitivity_category").value:null,
+    sensitivity_reason:isSensitive?get("sensitivity_reason").value.trim():null,
+    validation_rules:{}
+   };
+   if(["single_choice","multi_choice"].includes(item.type))item.options=get("options").value.split("\n").map(z=>z.trim()).filter(Boolean);
+   return item;
+  });
+  const invalid=schema.some(item=>item.label.length<3||item.label.length>300
+   ||!/^[a-z][a-z0-9_]{1,39}$/.test(item.id)
+   ||(item.is_sensitive&&(!item.sensitivity_category||item.sensitivity_reason.length<10||item.required||!item.allow_prefer_not_to_answer))
+   ||(!item.is_sensitive&&item.storage_classification==="sensitive_encrypted")
+   ||(item.storage_classification==="aggregate_safe"&&!["boolean","single_choice","multi_choice"].includes(item.type))
+   ||(["single_choice","multi_choice"].includes(item.type)&&(!item.options||item.options.length<2)));
+  if(!study.value||!schema.length||invalid||new Set(schema.map(item=>item.id)).size!==schema.length){
+   say("Choose an approved project and provide unique question IDs, valid options and complete privacy classification. Sensitive questions need a category and 10-character justification, cannot be required and must allow refusal.","warning");return;
+  }
+  const button=form.querySelector('[type="submit"]');button.disabled=true;say("Saving questionnaire draft...");
+  try{
+   const result=await client.rpc("research_create_instrument",{
+    p_vdc_id:vdcId,p_study_id:study.value,
+    p_code:String(v.get("instrument_code")).trim().toUpperCase(),
+    p_version:String(v.get("instrument_version")).trim(),
+    p_title:String(v.get("title")).trim(),p_purpose:String(v.get("purpose")).trim(),
+    p_question_schema:schema
+   });
+   if(result.error){say("Draft not saved. Check required fields, privacy classifications, approved project and version uniqueness.","error");return;}
+   form.reset();questions.replaceChildren();addQuestion();await refresh();
+   say("Questionnaire draft saved with question-level privacy controls. Submit it for independent approval when ready.","success");
+  }catch{say("Connection error prevented saving. Refresh before retrying.","error");}
+  finally{button.disabled=false;}
+});}
  await refresh();
 };
 })();
