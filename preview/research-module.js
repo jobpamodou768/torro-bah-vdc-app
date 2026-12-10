@@ -408,7 +408,7 @@
     const userId = context.user.id;
     let permissions = [];
     try {
-      const result = await indicatorRpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
+      const result = await client.rpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
       if (!result.error && Array.isArray(result.data)) permissions = result.data.map(x => x.permission_code);
     } catch { /* Backend RPCs remain the authority for every action. */ }
 
@@ -1413,7 +1413,7 @@ window.initializeResearchModule=async function(context={}){
     }
     let permissions = [];
     try {
-      const result = await client.rpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
+      const result = await indicatorRpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
       if (!result.error && Array.isArray(result.data)) permissions = result.data.map(x => x.permission_code);
     } catch { /* Server RPCs remain authoritative for every operation. */ }
 
