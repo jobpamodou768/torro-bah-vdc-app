@@ -92,7 +92,7 @@ begin
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_decide_instrument(v_vdc,v_instrument,'approve','Reviewed for synthetic CI.');
  select content_digest into v_digest from public.research_instruments where id=v_instrument;
-if v_digest is null or v_digest !~ '^[0-9a-f]{64}' || '$' then
+if v_digest is null or v_digest !~ '^[0-9a-f]{64}[$]' then
  raise exception 'Approved instrument content digest missing or invalid'; end if;
 
 -- Instrument approval must be independent, explicit and reasoned on rejection.
