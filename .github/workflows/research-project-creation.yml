@@ -9,6 +9,8 @@ on:
       - "preview/**"
       - "tests/research-ui-browser.test.mjs"
       - "supabase/migrations/20261209000*.sql"
+      - "supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql"
+      - "supabase/migrations/202612100010_research_question_privacy_metadata.sql"
       - "tests/research-fieldwork-authorization-runtime.sql"
       - "tests/research-consent-withdrawal-runtime.sql"
       - "tests/research-enumerator-assignment-runtime.sql"
@@ -155,10 +157,6 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090009_research_instrument_question_labels.sql
-      - name: Test instrument schema validation and independent approval
-        env:
-          PGPASSWORD: postgres
-        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-instrument-registry-runtime.sql
       - name: Test project submission, approval, rejection and isolation
         env:
           PGPASSWORD: postgres
@@ -171,6 +169,16 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql
+      - name: Apply explicit offline upload deadline and question privacy safeguards
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql
+          psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100010_research_question_privacy_metadata.sql
+      - name: Test instrument schema privacy validation and independent approval
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-instrument-registry-runtime.sql
       - name: Verify relational instrument binding, re-consent history and response-collection lock
         env:
           PGPASSWORD: postgres
