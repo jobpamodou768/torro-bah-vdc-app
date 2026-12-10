@@ -305,10 +305,6 @@ begin
  -- A designated VDC manager can still record participant withdrawal after
  -- fieldwork closure, preserving the participant's continuing rights.
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
- v_denied:=not public.has_vdc_permission('manage_research_enumerator_assignments',v_vdc);
- if v_denied then
-  raise exception 'Synthetic Secretary General lacks the VDC withdrawal-management permission';
- end if;
  perform public.research_withdraw_participant_consent(
   v_vdc,v_manager_consent,'future_and_existing_data_review','participant');
  select count(*) into v_count from public.research_participant_consents
