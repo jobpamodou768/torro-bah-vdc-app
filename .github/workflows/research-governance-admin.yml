@@ -18,13 +18,14 @@ on:
   pull_request:
     branches:
       - main
-      - "feature/research-rpc-body-review-2026-12-10"
+      - "feature/research-research-rpc-body-review-2026-12-10"
     paths:
       - "supabase/migrations/202612090010_research_governance_admin_record_hardening.sql"
       - "supabase/migrations/202612090011_research_admin_authority_enforcement.sql"
       - "supabase/migrations/202612090012_research_delegate_capability_scope.sql"
       - "tests/research-governance-authority-enforcement.sql"
       - "tests/research-governance-authority-runtime.sql"
+      - "supabase/migrations/202612100015_research_authority_null_decision_validation.sql"
       - "tests/research-governance-admin-runtime.sql"
       - "tests/fixtures/research-governance-roles.sql"
       - ".github/workflows/research-governance-admin.yml"
