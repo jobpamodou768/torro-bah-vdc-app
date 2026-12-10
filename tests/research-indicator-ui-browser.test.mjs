@@ -21,6 +21,7 @@ window.supabase = {
    if(name==="get_my_vdc_permissions"&&window.__indicatorPermissionDelays?.[params?.target_vdc_id]) {
     await window.__indicatorPermissionDelays[params.target_vdc_id];
    }
+   if(window.__indicatorRpcDelays?.[name]) await window.__indicatorRpcDelays[name];
    if(window.__indicatorRpcThrows?.[name]) throw new Error(window.__indicatorRpcThrows[name]);
    if(window.__indicatorRpcErrors?.[name]) return {data:null,error:{message:window.__indicatorRpcErrors[name]}};
    if(name==="get_my_vdc_permissions") return {data:window.__indicatorPermissions||[],error:null};
@@ -75,7 +76,11 @@ window.supabase = {
       :[];
      (window.__indicatorReadCalls ||= []).push({table,vdcId:this.vdcId||null});
      const delay=table==="research_indicator_definitions"?window.__indicatorReadDelays?.[this.vdcId]:null;
-     return (async()=>{if(delay)await delay;return {data:rows,error:null};})().then(resolve,reject);
+     return (async()=>{
+      if(delay)await delay;
+      if(window.__indicatorReadThrows?.[table])throw new Error(window.__indicatorReadThrows[table]);
+      return {data:rows,error:null};
+     })().then(resolve,reject);
     }
    };
    return q;
@@ -363,6 +368,57 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.getByText(/Draft was not created because the connection failed/).waitFor();
   assert.equal(await page.locator("#researchIndicatorCreateForm button[type=submit]").isEnabled(),true);
   assert.equal(await page.evaluate(()=>window.__indicatorDefinitions.length),2);
+
+  // A pending static form submission must not leave its button disabled or
+  // carry unsaved data into a replacement VDC/session.
+  await page.evaluate(async()=>{
+   window.__indicatorRpcThrows={};
+   window.__indicatorRpcDelays={research_indicator_create_draft:new Promise(resolve=>{window.__releasePendingCreate=resolve;})};
+   window.__indicatorPermissions=[{permission_code:"manage_research_indicators"}];
+   await window.initializeResearchModule({
+    user:{id:"synthetic-indicator-author"},vdcId:"synthetic-vdc",
+    roleCodes:["secretary_general"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  await page.locator('[data-research-page="indicators"]').click();
+  await page.locator('#researchIndicatorCreateForm [name="indicator_code"]').fill("PENDING_SWITCH_TEST");
+  await page.locator('#researchIndicatorCreateForm [name="title"]').fill("Pending request session switch");
+  await page.locator('#researchIndicatorCreateForm [name="domain_code"]').fill("water");
+  await page.locator('#researchIndicatorCreateForm [name="definition_text"]').fill("Synthetic pending request test.");
+  await page.locator('#researchIndicatorCreateForm [name="unit_code"]').fill("percent");
+  await page.locator('#researchIndicatorCreateForm [name="numerator_definition"]').fill("Synthetic numerator.");
+  await page.locator('#researchIndicatorCreateForm [name="population_definition"]').fill("Synthetic population.");
+  await page.locator('#researchIndicatorCreateForm [name="reference_period"]').fill("annual");
+  await page.locator("#researchIndicatorCreateForm button[type=submit]").click();
+  await page.waitForFunction(()=>window.__indicatorRpcCalls?.some(call=>call.name==="research_indicator_create_draft"&&call.params?.p_indicator_code==="PENDING_SWITCH_TEST"));
+  await page.evaluate(async()=>{
+   window.__indicatorPermissions=[];
+   await window.initializeResearchModule({
+    user:{id:"synthetic-replacement-user"},vdcId:"synthetic-replacement-vdc",
+    roleCodes:["member"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  assert.equal(await page.locator("#researchIndicatorCreateForm button[type=submit]").isEnabled(),true,"a session switch must restore the static submit button");
+  assert.equal(await page.locator('#researchIndicatorCreateForm [name="title"]').inputValue(),"","unsaved values from the previous VDC must be cleared");
+  await page.evaluate(()=>window.__releasePendingCreate?.());
+  await page.waitForTimeout(40);
+  assert.equal(await page.locator("#researchIndicatorCreateForm button[type=submit]").isEnabled(),true,"a late completion from the old session must not disable the replacement form");
+  await page.evaluate(()=>{window.__indicatorRpcDelays={};});
+
+  // A rejected database read must produce a clear connection error and no browser exception.
+  await page.evaluate(async()=>{
+   window.__indicatorPermissions=[{permission_code:"manage_research_indicators"}];
+   window.__indicatorReadThrows={research_indicator_definitions:"synthetic database read rejection"};
+   await window.initializeResearchModule({
+    user:{id:"synthetic-read-error-user"},vdcId:"synthetic-read-error-vdc",
+    roleCodes:["secretary_general"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  await page.getByText(/indicator register could not be reached/i).waitFor();
+  await page.evaluate(()=>{window.__indicatorReadThrows={};});
 
   // Rejected validation requests must be reported without an unhandled browser error.
   await page.evaluate(()=>{window.__indicatorRpcThrows={research_indicator_validate_draft:"synthetic validation network interruption"};});
