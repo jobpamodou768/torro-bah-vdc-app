@@ -12,6 +12,7 @@ on:
       - "feature/research-consent-assignment-lock-2026-12-10"
       - "feature/research-fieldwork-revocation-runtime-tests-2026-12-10"
       - "feature/research-instrument-approval-negative-tests-2026-12-10"
+      - "feature/research-consent-cross-vdc-negative-tests-2026-12-10"
     paths:
       - "supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql"
       - "supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql"
