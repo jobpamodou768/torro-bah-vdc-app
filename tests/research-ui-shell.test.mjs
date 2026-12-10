@@ -12,7 +12,7 @@ test("Research navigation is a separate VDC workspace panel", () => {
   assert.match(html, /<section id="research" class="panel"/);
   assert.match(html, /research-module\.js\?v=13/);
   assert.match(html, /research-module\.js\?v=13/);
-  for (const page of ["overview", "studies", "fieldwork", "offline", "devices", "reports", "privacy"]) {
+  for (const page of ["overview", "studies", "indicators", "fieldwork", "offline", "devices", "reports", "privacy"]) {
     assert.match(html, new RegExp(`data-research-page="${page}"`));
     assert.match(html, new RegExp(`data-research-panel="${page}"`));
   }
@@ -100,4 +100,22 @@ test("PWA worker caches the Research UI assets under a new cache version", () =>
   assert.match(worker, /research-module\.js\?v=13/);
   assert.match(worker, /research-module\.js\?v=13/);
   assert.match(app, /sw-v96\.js/);
+});
+
+test("Statistical indicator catalogue is permission-gated and does not enable respondent collection or publication", () => {
+  assert.match(html, /data-research-page="indicators"/);
+  assert.match(html, /data-research-panel="indicators"/);
+  assert.match(html, /researchIndicatorCreateForm/);
+  assert.match(html, /researchIndicatorBindingForm/);
+  assert.match(moduleJs, /manage_research_indicators/);
+  assert.match(moduleJs, /review_research_indicators/);
+  assert.match(moduleJs, /research_indicator_create_draft/);
+  assert.match(moduleJs, /research_indicator_bind_source/);
+  assert.match(moduleJs, /research_indicator_submit/);
+  assert.match(moduleJs, /research_indicator_decide/);
+  assert.match(moduleJs, /research_indicator_create_revision/);
+  assert.match(moduleJs, /research_indicator_retire/);
+  assert.match(moduleJs, /exact approved questionnaire question/);
+  assert.match(html, /does not collect respondent answers, calculate statistics or publish results/i);
+  assert.match(moduleJs, /no client-side writes/i);
 });
