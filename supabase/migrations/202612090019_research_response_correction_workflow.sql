@@ -411,4 +411,64 @@ grant execute on function public.research_get_response_correction_value(uuid,uui
 grant execute on function public.research_review_response_correction(uuid,uuid,text,text) to authenticated;
 grant execute on function public.research_decide_response_correction(uuid,uuid,text,text) to authenticated;
 
+
+-- Allow the original enumerator to retrieve their own validly captured records
+-- for correction after the fieldwork date window closes. Consent must remain
+-- active; revoked authorization and suspended/revoked assignment still block it.
+create or replace function public.research_response_correction_enumerator_scope(
+ p_vdc_id uuid,p_submission_id uuid
+) returns boolean language sql stable security definer set search_path=''
+as $function$
+ select public.has_vdc_permission('request_research_response_correction',p_vdc_id)
+  and exists(
+   select 1 from public.research_response_submissions s
+   join public.research_enumerator_assignments a
+    on a.vdc_id=s.vdc_id and a.study_id=s.study_id
+    and a.fieldwork_authorization_id=s.fieldwork_authorization_id
+   join public.research_fieldwork_authorizations fw
+    on fw.id=s.fieldwork_authorization_id and fw.vdc_id=s.vdc_id
+   join public.research_participant_consents c
+    on c.id=s.consent_id and c.vdc_id=s.vdc_id
+   where s.id=p_submission_id and s.vdc_id=p_vdc_id
+    and s.enumerator_user_id=auth.uid() and a.enumerator_user_id=auth.uid()
+    and a.status='active'
+    and s.submitted_at::date between a.assignment_start and a.assignment_end
+    and fw.status='authorized'
+    and s.submitted_at::date between fw.fieldwork_start and fw.fieldwork_end
+    and c.consent_decision='agreed' and c.withdrawn_at is null
+  );
+$function$;
+revoke all on function public.research_response_correction_enumerator_scope(uuid,uuid) from public,anon;
+grant execute on function public.research_response_correction_enumerator_scope(uuid,uuid) to authenticated;
+
+-- Replace the current-window enumerator read predicate with the historical,
+-- submission-date predicate for the correction permission. Auditors retain
+-- their existing read-only scope. This does not grant the Secretary General
+-- or Chairperson raw response access.
+drop policy if exists research_response_submissions_read on public.research_response_submissions;
+create policy research_response_submissions_read on public.research_response_submissions
+ for select to authenticated using (
+  public.has_vdc_permission('audit_research_history',vdc_id)
+  or public.research_response_correction_enumerator_scope(vdc_id,id)
+);
+drop policy if exists research_response_answers_read on public.research_response_answers;
+create policy research_response_answers_read on public.research_response_answers
+ for select to authenticated using (
+  public.has_vdc_permission('audit_research_history',vdc_id)
+  or public.research_response_correction_enumerator_scope(vdc_id,submission_id)
+);
+drop policy if exists research_response_events_read on public.research_response_events;
+create policy research_response_events_read on public.research_response_events
+ for select to authenticated using (
+  public.has_vdc_permission('audit_research_history',vdc_id)
+  or public.research_response_correction_enumerator_scope(vdc_id,submission_id)
+);
+drop policy if exists research_response_answer_revisions_read on public.research_response_answer_revisions;
+create policy research_response_answer_revisions_read
+ on public.research_response_answer_revisions for select to authenticated using (
+  public.has_vdc_permission('audit_research_history',vdc_id)
+  or public.has_vdc_permission('review_research_response_correction',vdc_id)
+  or public.research_response_correction_enumerator_scope(vdc_id,submission_id)
+);
+
 commit;
