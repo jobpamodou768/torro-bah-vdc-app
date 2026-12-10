@@ -34,7 +34,7 @@ declare
  v_sg uuid:='10000000-0000-4000-8000-000000000001';
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
- v_dual_role uuid:='1a000000-0000-4000-8000-000000000020';
+ v_dual_role uuid:='1a000000-0000-4000-8000-000000000030';
  v_self_request uuid;
  v_request uuid;
  v_count integer;
