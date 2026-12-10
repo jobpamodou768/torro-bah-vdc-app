@@ -348,9 +348,9 @@ begin
   'source_snapshot_digest',v_report.source_snapshot_digest,'generated_at',v_report.generated_at,'generated_by',v_report.generated_by,
   'report',v_report.report_payload,
   'review',case when v_review.id is null then null else jsonb_build_object(
-   'outcome',v_review.outcome,'rationale',v_review.rationale,'reviewed_at',v_review.reviewed_at) end,
+   'outcome',v_review.outcome,'reviewer_user_id',v_review.reviewer_user_id,'rationale',v_review.rationale,'reviewed_at',v_review.reviewed_at) end,
   'endorsement',case when v_endorsement.id is null then null else jsonb_build_object(
-   'outcome',v_endorsement.outcome,'rationale',v_endorsement.rationale,'decided_at',v_endorsement.decided_at) end
+   'outcome',v_endorsement.outcome,'chairperson_user_id',v_endorsement.chairperson_user_id,'rationale',v_endorsement.rationale,'decided_at',v_endorsement.decided_at) end
  );
 end;$function$;
 
