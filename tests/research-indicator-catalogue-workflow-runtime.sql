@@ -20,7 +20,7 @@ declare
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_study uuid; v_instrument uuid; v_version uuid; v_revision uuid; v_revision_rejected uuid;
  v_instrument_digest text; v_definition_digest text; v_status text; v_count integer; v_retired timestamptz;
- v_validation jsonb; v_detail text; v_invalid_binding uuid;
+ v_validation jsonb; v_detail text;
  v_schema jsonb:='[
   {"id":"water_reliability","label":"Is water reliably available?","type":"boolean","required":true},
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]}
@@ -118,16 +118,16 @@ begin
   raise exception 'Missing/refused/not-applicable distinction was not enforced: %',v_validation;
  end if;
 
- -- An unknown stable question ID must not be accepted as a source.
- v_invalid_binding:=public.research_indicator_bind_source(
-  v_vdc,v_version,v_instrument,v_study,'1.0',v_instrument_digest,'unknown_question_id','context'
- );
- v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
- if coalesce((v_validation->>'valid')::boolean,true) is not false
-  or not (v_validation->'findings' @> '[{"code":"source_lineage_invalid","severity":"block"}]'::jsonb) then
-  raise exception 'Unknown questionnaire question ID was not blocked: %',v_validation;
- end if;
- perform public.research_indicator_unbind_source(v_vdc,v_invalid_binding);
+ -- The database binding guard rejects a stable question ID absent from the exact approved instrument.
+ begin
+  perform public.research_indicator_bind_source(
+   v_vdc,v_version,v_instrument,v_study,'1.0',v_instrument_digest,'unknown_question_id','context'
+  );
+  raise exception 'Unknown questionnaire question ID was accepted as a source binding';
+ exception when others then
+  get stacked diagnostics v_detail=message_text;
+  if v_detail<>'SOURCE_QUESTION_ID_NOT_FOUND_OR_NOT_UNIQUE' then raise; end if;
+ end;
 
  -- Restore valid metadata and verify the final submission gate.
  perform public.research_indicator_update_draft(
