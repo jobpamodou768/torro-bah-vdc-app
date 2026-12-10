@@ -54,6 +54,41 @@ The first CodeQL run reported a JavaScript parse error in the legacy `preview/ap
 
 No `package.json` or npm lockfile exists in the repository, so an npm dependency-tree audit cannot currently be run against a reproducible installed dependency graph. The directly referenced Supabase browser SDK CDN dependency is pinned and tested. If the project later adopts npm-managed packages, it should add a lockfile and run automated dependency vulnerability checks against that lockfile.
 
+
+## Read-only audit of the hosted preview project
+
+The linked `Torro Bah Finance Preview` Supabase project was inspected without changing its schema or settings.
+
+### Research data access
+
+- All 60 public tables currently have RLS enabled.
+- All 14 currently deployed Research tables have RLS enabled.
+- On each of those 14 Research tables, `anon` has no direct SELECT privilege; `authenticated` has SELECT but no direct INSERT, UPDATE, or DELETE privilege.
+- The deployed Research SELECT policies are scoped through VDC permission checks or the assigned enumerator's authenticated user ID and active assignment.
+- Research SECURITY DEFINER RPCs use an empty pinned `search_path` and are not executable by `anon`.
+- The live `research_governance_authority_event_immutable()` trigger function did retain default execution grants to `PUBLIC` (therefore `anon`) and `authenticated`. It is a non-SECURITY-DEFINER trigger function whose body only raises the append-only protection exception. Migration `202612100008_research_trigger_function_execute_restrictions.sql` removes those unnecessary grants. It has not yet been applied to the hosted project.
+- The project currently has no public-schema views. Both Storage buckets inspected (`vdc-documents` and `vdc-member-photos`) are private, with authenticated Storage policies tied to VDC permissions.
+
+### Hosted migration drift
+
+The preview project's migration history currently ends at `20261209173116` (`research_delegate_authority_read_scope`). The following later repository migrations are not recorded in the hosted project:
+
+- `202612090014_research_instrument_consent_relational_binding.sql`
+- `202612100001` through `202612100008` (indicator catalogue, validation, rule-set, and security-hardening migrations).
+
+Consequently, the new indicator catalogue and metadata rule-set table are not yet present in the hosted preview schema. The hosted project has not been changed; the migrations must be applied in the correct order only after the feature branch is accepted and the deployment plan is authorised.
+
+### Other Supabase security-advisor findings
+
+These are broader VDC platform/Auth findings, not Research-table RLS failures:
+
+- One anonymous SECURITY DEFINER function is exposed: `verify_vdc_membership_card(text)`. It is the public QR membership-card verification endpoint. The function pins an empty `search_path`, filters by a UUID verification token generated with `gen_random_uuid()`, and returns the limited card-verification fields. Its public disclosure purpose should remain explicitly approved.
+- The advisor reports 55 SECURITY DEFINER functions executable by `authenticated`. The affected list did not include Research functions. These broader platform RPCs need their own function-by-function authorization review; the advisor warning alone does not prove each is exploitable.
+- Leaked-password protection is disabled. The Supabase organization is on the Free plan, and current Supabase documentation states this feature is available on Pro and above. No paid upgrade or Auth setting change was made.
+- Four RLS-enabled tables without policies were reported outside the Research tables (`delegations`, `membership_card_issues`, `membership_categories`, and `test_table`). Their intended access model and grants should be reviewed in the broader platform audit.
+
+No real fieldwork or participant-consent records were found in the currently deployed Research fieldwork tables during this metadata-only check. This does not authorise future data collection.
+
 ## Explicitly outside this audit
 
 This CI result does not establish the live hosted Supabase project's current state. It does not inspect deployed migration drift, hosted Auth configuration, Storage bucket policies, secrets, production API exposure settings, backup controls, or external infrastructure. Those require a separate read-only review of the actual Supabase project before any production launch or real-data fieldwork.
