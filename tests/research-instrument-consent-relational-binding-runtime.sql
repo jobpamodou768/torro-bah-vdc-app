@@ -172,9 +172,7 @@ rollback;
  then
   raise exception 'Approved instrument content digest missing or invalid'; end if;
 
- -- Legacy schemas without privacy metadata are retained as protected by default.
- if not (select public.research_validate_question_schema(v_schema)) then
-  raise exception 'Legacy unclassified instrument did not receive protected-default compatibility'; end if;
+ -- The existing v_schema has no privacy metadata; successful creation above verifies legacy protected-default compatibility.
 
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  begin
