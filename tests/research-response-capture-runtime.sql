@@ -593,6 +593,29 @@ begin
   raise exception 'Cross-VDC response submission accepted';
  exception when insufficient_privilege then null;
  end;
+ -- A valid response/correction cannot be reached by substituting another VDC identifier.
+ begin
+  perform public.research_request_response_correction(
+   '21000000-0000-4000-8000-000000000021',v_response,
+   (select id from public.research_response_answers where submission_id=v_response and question_id='q_households'),
+   '6'::jsonb,
+   'Synthetic cross-VDC correction attempt; caller belongs to the original VDC only.'
+  );
+  raise exception 'Cross-VDC correction request accepted';
+ exception when insufficient_privilege then null;
+ end;
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ begin
+  perform public.research_review_response_correction(
+   '21000000-0000-4000-8000-000000000021',v_correction_id,'recommend_approval',
+   'Synthetic cross-VDC Auditor review attempt; no permission exists in the other VDC.'
+  );
+  raise exception 'Cross-VDC Auditor correction review accepted';
+ exception when insufficient_privilege then null;
+ end;
+ select count(*) into v_count from public.research_response_submissions
+ where vdc_id='21000000-0000-4000-8000-000000000021';
+ if v_count<>0 then raise exception 'Auditor read response submissions across VDC boundary'; end if;
 end
 $test$;
 reset role;
