@@ -2210,3 +2210,196 @@ window.initializeResearchModule=async function(context={}){
   }
  };
 })();
+
+(function(){
+ const previous=window.initializeResearchModule;
+ window.initializeResearchModule=async function(context={}){
+  await previous(context);
+  const client=context.supabaseClient,user=context.user,vdcId=context.vdcId;
+  const panel=document.querySelector('[data-research-panel="reports"]');
+  if(!client||!user?.id||!vdcId||!panel)return;
+  const workspace=panel.querySelector("#researchAggregateReportsWorkspace");
+  const locked=panel.querySelector("#researchReportsLockedNote");
+  const message=panel.querySelector("#researchReportsMessage");
+  const generateForm=panel.querySelector("#researchAggregateReportForm");
+  const studySelect=panel.querySelector("#researchReportStudy");
+  const instrumentSelect=panel.querySelector("#researchReportInstrument");
+  const list=panel.querySelector("#researchAggregateReportsList");
+  const detail=panel.querySelector("#researchAggregateReportDetail");
+  const summary=panel.querySelector("#researchAggregateReportSummary");
+  const reviewForm=panel.querySelector("#researchAggregateReportReviewForm");
+  const endorsementForm=panel.querySelector("#researchAggregateReportEndorsementForm");
+  if(!workspace||!locked||!message||!generateForm||!studySelect||!instrumentSelect||!list||!detail||!summary||!reviewForm||!endorsementForm)return;
+  if(panel.__aggregateReportController)panel.__aggregateReportController.abort();
+  const controller=new AbortController();
+  panel.__aggregateReportController=controller;
+  const signal=controller.signal;
+  workspace.hidden=true;locked.hidden=false;detail.hidden=true;
+  list.replaceChildren();summary.replaceChildren();message.textContent="Checking aggregate-report permissions...";
+  message.dataset.state="info";
+
+  let permissions=[];
+  try{
+   const result=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});
+   if(result.error)throw result.error;
+   permissions=(result.data||[]).map(x=>x.permission_code);
+  }catch{
+   message.textContent="Report access could not be verified. No report data was loaded.";
+   message.dataset.state="error";return;
+  }
+  const canPrepare=permissions.includes("prepare_research_reports");
+  const canReview=permissions.includes("review_research_reports");
+  const canEndorse=permissions.includes("endorse_research_reports");
+  const canRead=canPrepare||canReview||canEndorse||permissions.includes("audit_research_history");
+  if(!canRead){
+   message.textContent="This account has no aggregate-report permission.";
+   message.dataset.state="warning";return;
+  }
+  locked.hidden=true;workspace.hidden=false;generateForm.hidden=!canPrepare;
+
+  const addText=(parent,tag,content,className)=>{
+   const el=document.createElement(tag);el.textContent=String(content??"");if(className)el.className=className;parent.append(el);return el;
+  };
+  const option=(value,label)=>{const el=document.createElement("option");el.value=value;el.textContent=label;return el;};
+  const say=(text,state="info")=>{message.textContent=text;message.dataset.state=state;};
+  let currentReportId=null;
+  let reportRows=[];
+  async function loadInstruments(){
+   instrumentSelect.replaceChildren(option("","Select an approved questionnaire"));
+   if(!studySelect.value)return;
+   try{
+    const result=await client.from("research_instruments")
+     .select("id,study_id,instrument_code,instrument_version,title,status")
+     .eq("vdc_id",vdcId).eq("study_id",studySelect.value).eq("status","approved")
+     .order("instrument_code",{ascending:true});
+    if(result.error)throw result.error;
+    (result.data||[]).filter(x=>x.status==="approved").forEach(x=>{
+     instrumentSelect.append(option(x.id,x.instrument_code+" · v"+x.instrument_version+" · "+x.title));
+    });
+    if(instrumentSelect.options.length===1)addText(generateForm,"p","No approved questionnaire is available for this study.","hint");
+   }catch{say("Approved questionnaires could not be loaded. Check the instrument register and retry.","error");}
+  }
+  async function loadStudies(){
+   studySelect.replaceChildren(option("","Select an approved study"));
+   try{
+    const result=await client.rpc("research_list_studies",{p_vdc_id:vdcId});
+    if(result.error)throw result.error;
+    (result.data||[]).filter(x=>x.status==="approved").forEach(x=>{
+     studySelect.append(option(x.id,x.study_code+" · "+x.title));
+    });
+    if(studySelect.options.length===1)addText(generateForm,"p","No approved study is available for reporting.","hint");
+    await loadInstruments();
+   }catch{say("Approved studies could not be loaded. No report was generated.","error");}
+  }
+  function renderReportList(){
+   list.replaceChildren();
+   if(!reportRows.length){addText(list,"p","No aggregate report drafts have been generated yet.","hint");return;}
+   reportRows.forEach(row=>{
+    const card=document.createElement("article");card.className="research-overview-card";
+    addText(card,"strong",row.study_code+" · "+row.instrument_code+" v"+row.instrument_version);
+    addText(card,"p",row.study_title||"Research study");
+    addText(card,"p","Generated "+(row.generated_at?new Date(row.generated_at).toLocaleString():"date unavailable"));
+    addText(card,"p","Auditor review: "+(row.review_outcome||"pending")+" · Chairperson endorsement: "+(row.endorsement_outcome||"pending"));
+    const open=document.createElement("button");open.type="button";open.className="secondary";open.textContent="Open aggregate report";
+    open.addEventListener("click",()=>openReport(row.report_id),{signal});
+    card.append(open);list.append(card);
+   });
+  }
+  async function loadReportList(){
+   list.replaceChildren();addText(list,"p","Loading aggregate report drafts...","hint");
+   try{
+    const result=await client.rpc("research_list_aggregate_reports",{p_vdc_id:vdcId});
+    if(result.error)throw result.error;
+    reportRows=Array.isArray(result.data)?result.data:[];
+    renderReportList();
+   }catch{
+    reportRows=[];list.replaceChildren();addText(list,"p","Report register could not be loaded. Check access and connection before retrying.","hint");
+    say("Report register could not be loaded.","error");
+   }
+  }
+  function renderReportDetail(data){
+   const report=data.report||{};
+   const questions=Array.isArray(report.questions)?report.questions:[];
+   summary.replaceChildren();
+   addText(summary,"p","Respondents: "+(report.respondent_count_suppressed?"Suppressed (fewer than 5)":(report.respondent_count??"Not available")));
+   addText(summary,"p","Source snapshot: "+(data.source_snapshot_digest||report.source_snapshot_digest||"not available"));
+   addText(summary,"p","Calculation: "+(report.calculation_version||"aggregate-question-summary-v1")+" · Suppression threshold: "+(report.suppression_threshold||5));
+   questions.forEach(q=>{
+    const card=document.createElement("article");card.className="research-overview-card";
+    addText(card,"strong",q.label||q.question_id);
+    addText(card,"p","Type: "+q.type+" · Answered: "+(q.suppressed?"Suppressed":q.answered_count)+" · Missing: "+(q.suppressed?"Suppressed":q.missing_count));
+    if(q.average!==null&&q.average!==undefined)addText(card,"p","Average: "+q.average);
+    if(q.distribution_suppressed)addText(card,"p","Category distribution suppressed to protect small groups.","hint");
+    else if(q.distribution&&typeof q.distribution==="object"){
+     const entries=Object.entries(q.distribution);
+     if(entries.length)addText(card,"p","Category counts: "+entries.map(([k,v])=>k+": "+v).join(" · "));
+    }
+    if(q.suppressed)addText(card,"p","Question-level counts suppressed because of a small group.","hint");
+    summary.append(card);
+   });
+   if(data.review)addText(summary,"p","Auditor review: "+data.review.outcome+" — "+data.review.rationale);
+   else addText(summary,"p","Auditor review: pending.");
+   if(data.endorsement)addText(summary,"p","Chairperson endorsement: "+data.endorsement.outcome+" — "+data.endorsement.rationale);
+   else addText(summary,"p","Chairperson endorsement: pending.");
+   const isPreparer=data.generated_by===user.id;
+   const isReviewer=data.review?.reviewer_user_id===user.id;
+   reviewForm.hidden=!canReview||isPreparer||!!data.review;
+   endorsementForm.hidden=!canEndorse||isPreparer||isReviewer||data.review?.outcome!=="approved"||!!data.endorsement;
+   detail.hidden=false;
+  }
+  async function openReport(reportId){
+   currentReportId=reportId;detail.hidden=true;summary.replaceChildren();say("Loading aggregate report snapshot...");
+   try{
+    const result=await client.rpc("research_get_aggregate_report",{p_vdc_id:vdcId,p_report_id:reportId});
+    if(result.error)throw result.error;
+    renderReportDetail(result.data||{});
+    say("Aggregate report loaded. This view contains aggregate values only; no respondent-level records are available.","success");
+   }catch{say("Aggregate report could not be opened. No raw respondent data was requested.","error");}
+  }
+  studySelect.addEventListener("change",loadInstruments,{signal});
+  generateForm.addEventListener("submit",async event=>{
+   event.preventDefault();
+   if(!canPrepare||!studySelect.value||!instrumentSelect.value){say("Select an approved study and questionnaire version first.","warning");return;}
+   const button=generateForm.querySelector('button[type="submit"]');button.disabled=true;
+   try{
+    const result=await client.rpc("research_generate_aggregate_report",{p_vdc_id:vdcId,p_study_id:studySelect.value,p_instrument_id:instrumentSelect.value});
+    if(result.error)throw result.error;
+    say("Success: aggregate report draft generated from a fixed, consent-eligible source snapshot.","success");
+    await loadReportList();if(result.data)await openReport(result.data);
+   }catch{say("Report draft was not generated. Check the approved study, instrument, fieldwork and report permission before retrying.","error");}
+   finally{button.disabled=false;}
+  },{signal});
+  reviewForm.addEventListener("submit",async event=>{
+   event.preventDefault();if(!canReview||!currentReportId)return;
+   const outcome=panel.querySelector("#researchReportReviewOutcome").value;
+   const rationale=panel.querySelector("#researchReportReviewRationale").value.trim();
+   if(rationale.length<20){say("Auditor rationale must contain at least 20 characters.","warning");return;}
+   const button=reviewForm.querySelector('button[type="submit"]');button.disabled=true;
+   try{
+    const result=await client.rpc("research_review_aggregate_report",{p_vdc_id:vdcId,p_report_id:currentReportId,p_outcome:outcome,p_rationale:rationale});
+    if(result.error)throw result.error;
+    reviewForm.reset();say("Success: independent Auditor review recorded in the immutable report history.","success");
+    await loadReportList();await openReport(currentReportId);
+   }catch{say("Auditor review was not recorded. Confirm independence and report status before retrying.","error");}
+   finally{button.disabled=false;}
+  },{signal});
+  endorsementForm.addEventListener("submit",async event=>{
+   event.preventDefault();if(!canEndorse||!currentReportId)return;
+   const outcome=panel.querySelector("#researchReportEndorsementOutcome").value;
+   const rationale=panel.querySelector("#researchReportEndorsementRationale").value.trim();
+   if(rationale.length<20){say("Chairperson rationale must contain at least 20 characters.","warning");return;}
+   const button=endorsementForm.querySelector('button[type="submit"]');button.disabled=true;
+   try{
+    const result=await client.rpc("research_endorse_aggregate_report",{p_vdc_id:vdcId,p_report_id:currentReportId,p_outcome:outcome,p_rationale:rationale});
+    if(result.error)throw result.error;
+    endorsementForm.reset();say("Success: Chairperson endorsement recorded. This is not an external publication.","success");
+    await loadReportList();await openReport(currentReportId);
+   }catch{say("Chairperson endorsement was not recorded. An independent Auditor approval is required first.","error");}
+   finally{button.disabled=false;}
+  },{signal});
+  try{
+   await loadStudies();await loadReportList();
+   say("Aggregate reporting workspace ready. No external publication or respondent-level export is enabled.","success");
+  }catch{say("Aggregate reporting workspace could not be loaded. No report action was submitted.","error");}
+ };
+})();
