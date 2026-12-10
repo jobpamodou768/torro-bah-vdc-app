@@ -9,6 +9,7 @@ on:
       - "docs/research/SECURITY-HARDENING-2026-12-10.md"
       - "index.html"
       - "preview/index.html"
+      - "preview/app-v69.js"
       - "tests/research-sdk-version.test.mjs"
       - "tests/research-security-posture-runtime.sql"
       - "tests/fixtures/**"
@@ -100,3 +101,5 @@ jobs:
         run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-security-posture-runtime.sql
       - name: Verify exact browser SDK version pins
         run: node --test tests/research-sdk-version.test.mjs
+      - name: Verify legacy preview script syntax
+        run: node --check preview/app-v69.js
