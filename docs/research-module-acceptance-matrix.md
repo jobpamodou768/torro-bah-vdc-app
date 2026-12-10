@@ -42,7 +42,8 @@ The Research module is **not yet release-ready**. The core governed study-to-res
 - Response security and cross-VDC isolation: workflow `48488489550`
 - Instrument schema/digest/version tamper denial and correction-after-withdrawal denial: workflow `48485792843`
 - Playwright correction workflow and safe failure/retry handling: workflow `48488762921`
-- A later UI copy/cache-version refresh also passed Playwright and shell checks in workflow `48489272884`.
+- The UI copy/cache-version refresh and expanded shell/browser contracts passed in workflows `48489272884` and `48489359749`.
+- The full project creation + browser acceptance workflow passed again after the copy/cache update in workflow `48489359763`.
 
 All checks use disposable PostgreSQL and synthetic browser data. They do not verify live Supabase configuration or production deployment.
 
