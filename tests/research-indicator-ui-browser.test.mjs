@@ -18,6 +18,7 @@ window.supabase = {
   },
   rpc: async(name,params)=>{
    (window.__indicatorRpcCalls ||= []).push({name,params});
+   if(window.__indicatorRpcErrors?.[name]) return {data:null,error:{message:window.__indicatorRpcErrors[name]}};
    if(name==="get_my_vdc_permissions") return {data:window.__indicatorPermissions||[],error:null};
    if(name==="research_list_studies") return {data:[],error:null};
    if(name==="research_indicator_create_draft") {
@@ -278,6 +279,36 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   assert.equal(await page.getByRole("button",{name:"Approve version"}).count(),0);
   const decisionCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_decide"));
   assert.equal(decisionCall.params.p_decision,"approve");
+
+  // Exercise a real UI error path: a denied backend write must never display
+  // a success receipt or fabricate a saved indicator record.
+  await page.evaluate(async()=>{
+   window.__indicatorPermissions=[{permission_code:"manage_research_indicators"}];
+   window.__indicatorRpcErrors={research_indicator_create_draft:"permission denied"};
+   await window.initializeResearchModule({
+    user:{id:"synthetic-indicator-author"},vdcId:"synthetic-vdc",
+    roleCodes:["secretary_general"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+  });
+  await page.locator('[data-research-page="indicators"]').click();
+  await page.locator('#researchIndicatorCreateForm [name="indicator_code"]').fill("FAILED_WRITE_TEST");
+  await page.locator('#researchIndicatorCreateForm [name="title"]').fill("Must not be saved");
+  await page.locator('#researchIndicatorCreateForm [name="domain_code"]').fill("water");
+  await page.locator('#researchIndicatorCreateForm [name="definition_text"]').fill("Synthetic failure-path test definition.");
+  await page.locator('#researchIndicatorCreateForm [name="unit_code"]').fill("percent");
+  await page.locator('#researchIndicatorCreateForm [name="numerator_definition"]').fill("Synthetic numerator.");
+  await page.locator('#researchIndicatorCreateForm [name="population_definition"]').fill("Synthetic population.");
+  await page.locator('#researchIndicatorCreateForm [name="reference_period"]').fill("annual");
+  await page.locator("#researchIndicatorCreateForm button[type=submit]").click();
+  await page.getByText(/Draft was not created\. Check the code, definition fields and your VDC permission\./).waitFor();
+  assert.equal(await page.locator("#researchIndicatorCreateForm").isVisible(),true);
+  const failedWrite=await page.evaluate(()=>({
+   count:window.__indicatorDefinitions.length,
+   success:document.getElementById("researchIndicatorsStatus").textContent.includes("Success: indicator draft created")
+  }));
+  assert.equal(failedWrite.count,1,"a denied create RPC must not add a local indicator definition");
+  assert.equal(failedWrite.success,false,"a denied create RPC must not show a success receipt");
   assert.deepEqual(pageErrors,[]);
  }finally{
   if(browser)await browser.close();
