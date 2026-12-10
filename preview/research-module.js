@@ -1497,6 +1497,28 @@ window.initializeResearchModule=async function(context={}){
       }
 
       list.replaceChildren();
+      const qualitySummary = document.getElementById("researchIndicatorQualitySummary");
+      if (qualitySummary) {
+        qualitySummary.replaceChildren();
+        qualitySummary.append(el("h3", "Metadata quality overview"));
+        if (validationRunsResult.error) {
+          qualitySummary.append(el("p", "Validation history is unavailable under the current permissions or migration state. Counts are not estimated.", "hint"));
+        } else {
+          const passedRuns=validationRuns.filter(run=>run.status==="passed").length;
+          const blockedRuns=validationRuns.filter(run=>run.status==="blocked").length;
+          const warnings=validationRuns.reduce((total,run)=>total+Number(run.warning_count||0),0);
+          const blocking=validationRuns.reduce((total,run)=>total+Number(run.blocking_count||0),0);
+          const metrics=el("div",undefined,"research-quality-metrics");
+          metrics.append(
+            el("p", "Validation attempts: "+validationRuns.length),
+            el("p", "Passed: "+passedRuns),
+            el("p", "Blocked: "+blockedRuns),
+            el("p", "Warnings recorded: "+warnings),
+            el("p", "Blocking findings recorded: "+blocking)
+          );
+          qualitySummary.append(metrics,el("small","Based on the latest "+validationRuns.length+" accessible validation runs (maximum 100); these are attempt counts, not unique indicators or a publication-readiness score."));
+        }
+      }
       if (!definitions.length) list.append(el("p", "No indicator definitions have been created for this VDC.", "hint"));
       for (const definition of definitions) {
         const card = el("article", undefined, "research-study-card");
