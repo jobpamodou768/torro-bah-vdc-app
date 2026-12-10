@@ -78,7 +78,7 @@ begin
     into v_bad
   from pg_policies p
   where p.schemaname='public'
-    and p.tablename like 'research\\_%' escape '\\'
+    and p.tablename like ('research' || chr(92) || '_%') escape chr(92)
     and p.cmd in ('SELECT','ALL')
     and coalesce(p.qual,'') not ilike '%vdc_id%'
     and coalesce(p.qual,'') not ilike '%auth.uid%';
