@@ -201,6 +201,10 @@ begin
  perform set_config('request.jwt.claim.sub',v_auditor::text,true);
  perform public.research_review_aggregate_report(v_vdc,v_report_before,'approved',
   'Synthetic Auditor review confirms aggregate calculation, consent exclusion and small-cell suppression.');
+ v_report:=public.research_get_aggregate_report(v_vdc,v_report_before);
+ if v_report->'review'->>'reviewer_user_id' is distinct from v_auditor::text then
+  raise exception 'Report detail did not expose the correct independent Auditor identity';
+ end if;
  begin
   perform public.research_generate_aggregate_report(v_vdc,v_study,v_instrument);
   raise exception 'Auditor unexpectedly generated an aggregate report';
@@ -209,6 +213,10 @@ begin
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_endorse_aggregate_report(v_vdc,v_report_before,'endorsed',
   'Synthetic Chairperson endorsement after independent Auditor review; this does not publish externally.');
+ v_report:=public.research_get_aggregate_report(v_vdc,v_report_before);
+ if v_report->'endorsement'->>'chairperson_user_id' is distinct from v_chair::text then
+  raise exception 'Report detail did not expose the correct Chairperson endorsement identity';
+ end if;
  begin
   perform public.research_review_aggregate_report(v_vdc,v_report_before,'approved',
    'Synthetic Chairperson attempt to perform the independent Auditor review.');
