@@ -18,7 +18,7 @@ create table if not exists public.research_indicator_validation_runs (
  blocking_count integer not null default 0 check (blocking_count>=0),
  warning_count integer not null default 0 check (warning_count>=0),
  findings jsonb not null default '[]'::jsonb check (jsonb_typeof(findings)='array'),
- created_at timestamptz not null default now(),
+ created_at timestamptz not null default clock_timestamp(),
  unique (id,vdc_id),
  foreign key (indicator_version_id,vdc_id,indicator_id)
   references public.research_indicator_versions(id,vdc_id,indicator_id) on delete restrict
@@ -151,7 +151,7 @@ begin
  from public.research_indicator_validation_runs
  where vdc_id=p_vdc_id and indicator_version_id=p_version_id
   and candidate_digest=v_digest and status='passed'
- order by created_at desc limit 1;
+ order by created_at desc,id desc limit 1;
  if v_validation_run is null then
   insert into public.research_indicator_validation_runs(
    vdc_id,indicator_id,indicator_version_id,actor_user_id,candidate_digest,
