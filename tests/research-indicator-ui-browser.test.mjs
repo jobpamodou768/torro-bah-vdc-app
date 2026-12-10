@@ -138,7 +138,8 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.locator('#researchIndicatorBindingForm [name="indicator_version_id"]').selectOption("synthetic-indicator-version");
   await page.locator('#researchIndicatorBindingForm [name="source_role"]').selectOption("denominator");
   await page.locator("#researchIndicatorBindingForm button[type=submit]").click();
-  await page.getByText(/Success: exact approved questionnaire question bound/).waitFor();
+  await page.waitForFunction(()=>window.__indicatorSources?.length===2);
+  await page.getByRole("button",{name:"Submit for independent review"}).waitFor();
   const boundSources=await page.evaluate(()=>window.__indicatorSources);
   assert.deepEqual(boundSources.map(x=>x.source_role),["numerator","denominator"]);
   assert.ok(boundSources.every(x=>x.indicator_version_id==="synthetic-indicator-version"));
