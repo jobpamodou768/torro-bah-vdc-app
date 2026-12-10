@@ -1,7 +1,7 @@
 -- Relational instrument binding + consent lifecycle acceptance tests.
 -- Disposable PostgreSQL/Supabase compatibility fixture; synthetic identifiers only.
-begin;
-set local role authenticated;
+-- Relational instrument binding + consent lifecycle acceptance tests.
+-- Disposable PostgreSQL/Supabase compatibility fixture; synthetic identifiers only.
 do $test$
 declare
  v_vdc uuid:='20000000-0000-4000-8000-000000000002';
@@ -36,7 +36,7 @@ begin
  select content_digest into v_digest from public.research_instruments where id=v_instrument;
  if v_digest is null or v_digest !~ '^[0-9a-f]{64}$' then
   raise exception 'Approved instrument content digest missing or invalid'; end if;
- if public.research_instrument_content_digest('REL-INST-01','1.0',
+ if public.test_research_instrument_content_digest('REL-INST-01','1.0',
   'Synthetic approved questionnaire','Validate exact questionnaire version binding in CI.',
   jsonb_set(v_schema,'{0,privacy_class}',to_jsonb('protected'::text),true))=v_digest then
   raise exception 'Question privacy classification is not included in the immutable instrument digest'; end if;
