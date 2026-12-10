@@ -21,7 +21,7 @@ begin
   if qid is null or qid !~ '^[a-z][a-z0-9_]{1,39}$' or qid=any(seen) then return false; end if;
   if qlabel is null or length(btrim(qlabel)) not between 3 and 300 then return false; end if;
   if qtype is null or qtype not in ('text','integer','decimal','boolean','single_choice','multi_choice','date') then return false; end if;
-  if jsonb_typeof(q->'required')<>'boolean' then return false; end if;
+  if q->'required' is null or jsonb_typeof(q->'required')<>'boolean' then return false; end if;
   if q->'allow_decline' is not null and jsonb_typeof(q->'allow_decline')<>'boolean' then return false; end if;
   if coalesce((q->>'allow_decline')::boolean,true) is not true then return false; end if;
   if qclass not in ('protected','aggregate_safe','sensitive') then return false; end if;
