@@ -1,9 +1,11 @@
 name: Research indicator catalogue UI
+# Reliability branch runs the same synthetic browser acceptance suite.
 
 on:
   push:
     branches:
       - "feature/research-indicator-catalogue-ui-2026-12-10"
+      - "feature/research-indicator-session-reliability-2026-12-10"
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
@@ -42,7 +44,7 @@ jobs:
       - name: Install pinned Playwright
         run: npm install --no-save --no-package-lock playwright@1.65.2
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Run Research UI shell and indicator browser tests
         run: node --test tests/research-ui-shell.test.mjs tests/research-indicator-ui-browser.test.mjs
       - name: Syntax-check Research module JavaScript

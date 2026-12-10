@@ -1374,22 +1374,50 @@ window.initializeResearchModule=async function(context={}){
     return value;
   }
 
+  let initializationGeneration = 0;
+  let activeIndicatorContextKey = null;
+
   async function initialise(context) {
     const panel = document.getElementById("research");
     const nav = panel?.querySelector(".research-subnav");
     const tab = nav?.querySelector('[data-research-page="indicators"]');
     const page = panel?.querySelector('[data-research-panel="indicators"]');
-    if (!panel || !nav || !tab || !page || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) return;
+    if (!panel || !page) return;
 
+    // Abort the previous session before validating the replacement context.
+    // A sign-out or expired session has no user/VDC values, but must still
+    // detach old handlers and clear any data already rendered for that session.
+    page.__indicatorAbortController?.abort();
+    if (!nav || !tab || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) {
+      if (tab) tab.hidden = true;
+      page.hidden = true;
+      const staleList = document.getElementById("researchIndicatorList");
+      if (staleList) staleList.replaceChildren();
+      const staleWorkspace = document.getElementById("researchIndicatorsWorkspace");
+      if (staleWorkspace) staleWorkspace.hidden = true;
+      return;
+    }
+
+    const controller = new AbortController();
+    page.__indicatorAbortController = controller;
     const client = context.supabaseClient;
     const vdcId = context.vdcId;
     const userId = context.user.id;
+    function indicatorRpc(name, args) {
+      const request = client.rpc(name, args);
+      return typeof request?.abortSignal === "function" ? request.abortSignal(controller.signal) : request;
+    }
+    async function safeIndicatorRpc(name, args) {
+      try { return await indicatorRpc(name, args); }
+      catch { return { data: null, error: { message: "The indicator request could not be completed." } }; }
+    }
     let permissions = [];
     try {
-      const result = await client.rpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
+      const result = await indicatorRpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
       if (!result.error && Array.isArray(result.data)) permissions = result.data.map(x => x.permission_code);
     } catch { /* Server RPCs remain authoritative for every operation. */ }
 
+    if (controller.signal.aborted) return;
     const canManage = permissions.includes("manage_research_indicators");
     const canReview = permissions.includes("review_research_indicators") && !canManage;
     const canAudit = permissions.includes("audit_research_history");
@@ -1397,6 +1425,12 @@ window.initializeResearchModule=async function(context={}){
     tab.hidden = !canView;
     if (!canView) {
       page.hidden = true;
+      const staleList = document.getElementById("researchIndicatorList");
+      if (staleList) staleList.replaceChildren();
+      const staleWorkspace = document.getElementById("researchIndicatorsWorkspace");
+      const staleLocked = document.getElementById("researchIndicatorsLocked");
+      if (staleWorkspace) staleWorkspace.hidden = true;
+      if (staleLocked) staleLocked.hidden = false;
       return;
     }
 
@@ -1410,6 +1444,7 @@ window.initializeResearchModule=async function(context={}){
     if (locked) locked.hidden = true;
     if (createForm) createForm.hidden = !canManage;
     if (bindingForm) bindingForm.hidden = !canManage;
+    if (list) list.replaceChildren();
 
     // The catalogue tab is outside the original page allow-list. Handle its navigation
     // in capture phase so the older page switcher cannot immediately hide it.
@@ -1433,24 +1468,32 @@ window.initializeResearchModule=async function(context={}){
     let approvedInstruments = [];
     async function load() {
       setMessage(message, "Loading VDC indicator definitions and versions...", "info");
-      const [definitionsResult, versionsResult, sourcesResult, eventsResult, validationRunsResult] = await Promise.all([
+      let results;
+      try {
+        results = await Promise.all([
         client.from("research_indicator_definitions")
           .select("id,indicator_code,created_by,created_at,retired_at")
-          .eq("vdc_id", vdcId).order("created_at", { ascending: false }),
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).abortSignal(controller.signal),
         client.from("research_indicator_versions")
           .select("id,vdc_id,indicator_id,version_no,title,domain_code,definition_text,unit_code,numerator_definition,denominator_definition,population_definition,reference_period,geography_level,disaggregation_schema,missing_value_rules,quality_rules,disclosure_rules,methodology_ref,formula_spec,definition_digest,status,created_by,submitted_at,reviewed_by,reviewed_at,review_note,supersedes_version_id,created_at")
-          .eq("vdc_id", vdcId).order("created_at", { ascending: false }),
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).abortSignal(controller.signal),
         client.from("research_indicator_source_bindings")
           .select("id,vdc_id,indicator_version_id,instrument_id,study_id,instrument_version,instrument_digest,question_id,source_role")
-          .eq("vdc_id", vdcId),
+          .eq("vdc_id", vdcId).abortSignal(controller.signal),
         canAudit ? client.from("research_indicator_events")
           .select("id,indicator_id,indicator_version_id,actor_user_id,event_type,event_data,occurred_at,validation_run_id")
-          .eq("vdc_id", vdcId).order("occurred_at", { ascending: false }).limit(100)
+          .eq("vdc_id", vdcId).order("occurred_at", { ascending: false }).limit(100).abortSignal(controller.signal)
           : Promise.resolve({ data: [], error: null }),
         client.from("research_indicator_validation_runs")
           .select("id,vdc_id,indicator_id,indicator_version_id,actor_user_id,candidate_digest,validator_version,rule_set_version,rule_set_digest,status,blocking_count,warning_count,findings,created_at")
-          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).limit(100)
-      ]);
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).limit(100).abortSignal(controller.signal)
+        ]);
+      } catch {
+        if (!controller.signal.aborted) setMessage(message, "The indicator register could not be reached. Check your connection, then refresh before retrying.", "error");
+        return;
+      }
+      if (controller.signal.aborted) return;
+      const [definitionsResult, versionsResult, sourcesResult, eventsResult, validationRunsResult] = results;
       if (definitionsResult.error || versionsResult.error || sourcesResult.error) {
         setMessage(message, "The indicator register could not be verified. No action is enabled; check VDC permissions and migration status.", "error");
         return;
@@ -1466,12 +1509,15 @@ window.initializeResearchModule=async function(context={}){
       if (canManage) {
         const instrumentsResult = await client.from("research_instruments")
           .select("id,study_id,instrument_code,instrument_version,title,content_digest,question_schema")
-          .eq("vdc_id", vdcId).eq("status", "approved").order("created_at", { ascending: false });
+          .eq("vdc_id", vdcId).eq("status", "approved").order("created_at", { ascending: false}).abortSignal(controller.signal);
         if (instrumentsResult.error) {
           setMessage(message, "Approved questionnaires could not be loaded. Drafts can be reviewed, but source binding is unavailable.", "warning");
           approvedInstruments = [];
         } else approvedInstruments = instrumentsResult.data || [];
       }
+      // The approved-questionnaire read is a separate await after the parallel
+      // catalogue reads. Recheck the session before touching any shared UI.
+      if (controller.signal.aborted) return;
 
       const versionSelect = bindingForm?.elements.namedItem("indicator_version_id");
       const instrumentSelect = bindingForm?.elements.namedItem("instrument_id");
@@ -1587,11 +1633,12 @@ window.initializeResearchModule=async function(context={}){
               unbind.addEventListener("click", async () => {
                 if (!window.confirm("Remove this source binding from the draft? The removal will be recorded in the audit history.")) return;
                 unbind.disabled = true;
-                const result = await client.rpc("research_indicator_unbind_source", { p_vdc_id: vdcId, p_source_binding_id: s.id });
+                const result = await safeIndicatorRpc("research_indicator_unbind_source", { p_vdc_id: vdcId, p_source_binding_id: s.id });
+                if (controller.signal.aborted) return;
                 if (result.error) setMessage(message, "Source binding was not removed. Only draft bindings can be changed.", "error");
-                else { await load(); setMessage(message, "Success: source binding removed and audit event recorded.", "success"); }
+                else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: source binding removed and audit event recorded.", "success"); }
                 unbind.disabled = false;
-              });
+              }, { signal: controller.signal });
               item.append(" ", unbind);
             }
             sourceList.append(item);
@@ -1651,7 +1698,7 @@ window.initializeResearchModule=async function(context={}){
               createForm.querySelector('button[type="submit"]').textContent="Save draft changes";
               createForm.scrollIntoView({behavior:"smooth",block:"start"});
               setMessage(message,"Editing draft version "+version.version_no+". Changes remain a draft until separately submitted.","info");
-            });
+            }, { signal: controller.signal });
             block.append(edit);
           }
           if ((canManage && version.status === "draft") || (canReview && version.status === "submitted")) {
@@ -1663,7 +1710,8 @@ window.initializeResearchModule=async function(context={}){
               validate.disabled = true;
               validationBox.replaceChildren(el("p","Running deterministic metadata and source-lineage checks..."));
               validationBox.hidden = false;
-              const result = await client.rpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
+              const result = await safeIndicatorRpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
+              if (controller.signal.aborted) return;
               validationBox.replaceChildren();
               if (result.error || !result.data) {
                 validationBox.append(el("p","Validation unavailable. No submission or approval should proceed until the database check succeeds."));
@@ -1686,7 +1734,7 @@ window.initializeResearchModule=async function(context={}){
                 }
               }
               validate.disabled = false;
-            });
+            }, { signal: controller.signal });
             block.append(validate,validationBox);
           }
 
@@ -1701,7 +1749,8 @@ window.initializeResearchModule=async function(context={}){
               }
               submit.disabled = true;
               setMessage(message,"Running metadata and source-lineage quality checks...", "info");
-              const validation = await client.rpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
+              const validation = await safeIndicatorRpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
+              if (controller.signal.aborted) return;
               if (validation.error || !validation.data) {
                 setMessage(message,"Quality validation could not be completed. Submission is blocked until the database validation service is available.","error");
                 submit.disabled = false;
@@ -1718,11 +1767,12 @@ window.initializeResearchModule=async function(context={}){
                 submit.disabled = false;
                 return;
               }
-              const result = await client.rpc("research_indicator_submit", { p_vdc_id: vdcId, p_version_id: version.id });
+              const result = await safeIndicatorRpc("research_indicator_submit", { p_vdc_id: vdcId, p_version_id: version.id });
+              if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Submission failed. The database rechecks all metadata and source-lineage rules before freezing the version.", "error");
-              else { await load(); setMessage(message, "Success: metadata validation passed; indicator version submitted and frozen for independent review.", "success"); }
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: metadata validation passed; indicator version submitted and frozen for independent review.", "success"); }
               submit.disabled = false;
-            });
+            }, { signal: controller.signal });
             block.append(submit);
           }
           if (canReview && version.status === "submitted" && version.created_by !== userId) {
@@ -1731,11 +1781,12 @@ window.initializeResearchModule=async function(context={}){
             approve.addEventListener("click", async () => {
               if (!window.confirm("Approve this indicator definition after independent technical review?")) return;
               approve.disabled = true;
-              const result = await client.rpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "approve", p_note: "Independent technical/statistical review recorded." });
+              const result = await safeIndicatorRpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "approve", p_note: "Independent technical/statistical review recorded." });
+              if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Approval failed. This account may not be an independent reviewer for this VDC.", "error");
-              else { await load(); setMessage(message, "Success: indicator version approved. Publication and calculation remain disabled.", "success"); }
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: indicator version approved. Publication and calculation remain disabled.", "success"); }
               approve.disabled = false;
-            });
+            }, { signal: controller.signal });
             const reject = el("button", "Reject with written reason", "danger");
             reject.type = "button";
             reject.addEventListener("click", async () => {
@@ -1746,11 +1797,12 @@ window.initializeResearchModule=async function(context={}){
               }
               if (!window.confirm("Record this rejection and retain its written reason?")) return;
               reject.disabled = true;
-              const result = await client.rpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "reject", p_note: reason.trim() });
+              const result = await safeIndicatorRpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "reject", p_note: reason.trim() });
+              if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Rejection failed. Confirm independent reviewer authority.", "error");
-              else { await load(); setMessage(message, "Success: rejection and reason recorded in the indicator history.", "success"); }
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: rejection and reason recorded in the indicator history.", "success"); }
               reject.disabled = false;
-            });
+            }, { signal: controller.signal });
             block.append(approve, reject);
           }
           if (canManage && ["approved","rejected"].includes(version.status)) {
@@ -1759,11 +1811,12 @@ window.initializeResearchModule=async function(context={}){
             revise.addEventListener("click", async () => {
               if (!window.confirm("Create a new draft version? Previous approved/rejected versions remain unchanged; source bindings must be added again.")) return;
               revise.disabled = true;
-              const result = await client.rpc("research_indicator_create_revision", { p_vdc_id: vdcId, p_source_version_id: version.id });
+              const result = await safeIndicatorRpc("research_indicator_create_revision", { p_vdc_id: vdcId, p_source_version_id: version.id });
+              if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Revision could not be created. Check indicator status and permission.", "error");
-              else { await load(); setMessage(message, "Success: new draft version created with supersession history. Rebind and verify its source questions.", "success"); }
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: new draft version created with supersession history. Rebind and verify its source questions.", "success"); }
               revise.disabled = false;
-            });
+            }, { signal: controller.signal });
           }
           if (canReview && version.status === "approved") {
             const retire = el("button", "Retire approved version", "danger");
@@ -1774,11 +1827,12 @@ window.initializeResearchModule=async function(context={}){
               if (reason.trim().length < 5 || reason.trim().length > 2000) { setMessage(message, "A written retirement reason is required.", "warning"); return; }
               if (!window.confirm("Retire this approved indicator version?")) return;
               retire.disabled = true;
-              const result = await client.rpc("research_indicator_retire", { p_vdc_id: vdcId, p_version_id: version.id, p_note: reason.trim() });
+              const result = await safeIndicatorRpc("research_indicator_retire", { p_vdc_id: vdcId, p_version_id: version.id, p_note: reason.trim() });
+              if (controller.signal.aborted) return;
               if (result.error) setMessage(message, "Retirement failed. Confirm independent review authority.", "error");
-              else { await load(); setMessage(message, "Success: indicator version retired and history retained.", "success"); }
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: indicator version retired and history retained.", "success"); }
               retire.disabled = false;
-            });
+            }, { signal: controller.signal });
           }
           card.append(block);
         }
@@ -1811,8 +1865,7 @@ window.initializeResearchModule=async function(context={}){
           : "Read-only indicator register access is active.", validationRunsResult.error ? "warning" : "success");
     }
 
-    if (createForm && canManage && createForm.dataset.bound !== "true") {
-      createForm.dataset.bound = "true";
+    if (createForm && canManage) {
       createForm.addEventListener("submit", async event => {
         event.preventDefault();
         const button = createForm.querySelector('button[type="submit"]');
@@ -1839,23 +1892,26 @@ window.initializeResearchModule=async function(context={}){
         const payload=editing ? {...fields,p_version_id:versionId} : {...fields,p_indicator_code:value("indicator_code").toUpperCase()};
         if (!window.confirm(editing ? "Save these changes to the draft? Submitted and approved versions cannot be edited." : "Create this VDC indicator as a draft? It will not be published or calculated.")) return;
         button.disabled = true;
-        const result = await client.rpc(editing ? "research_indicator_update_draft" : "research_indicator_create_draft", payload);
-        if (result.error) setMessage(message, editing ? "Draft changes were not saved. Only an existing draft can be edited." : "Draft was not created. Check the code, definition fields and your VDC permission.", "error");
-        else {
-          createForm.reset();
-          createForm.elements.namedItem("indicator_code").disabled=false;
-          createForm.elements.namedItem("version_id").value="";
-          createForm.querySelector("h4").textContent="Create indicator draft";
-          button.textContent="Create draft indicator";
-          await load();
-          setMessage(message, editing ? "Success: draft changes saved. Its source bindings remain editable until submission." : "Success: indicator draft created. Bind approved questionnaire questions before submission.", "success");
-        }
-        button.disabled = false;
-      });
+        try {
+          const result = await indicatorRpc(editing ? "research_indicator_update_draft" : "research_indicator_create_draft", payload);
+          if (controller.signal.aborted) return;
+          if (result.error) setMessage(message, editing ? "Draft changes were not saved. Only an existing draft can be edited." : "Draft was not created. Check the code, definition fields and your VDC permission.", "error");
+          else {
+            createForm.reset();
+            createForm.elements.namedItem("indicator_code").disabled=false;
+            createForm.elements.namedItem("version_id").value="";
+            createForm.querySelector("h4").textContent="Create indicator draft";
+            button.textContent="Create draft indicator";
+            await load();
+            if (!controller.signal.aborted) setMessage(message, editing ? "Success: draft changes saved. Its source bindings remain editable until submission." : "Success: indicator draft created. Bind approved questionnaire questions before submission.", "success");
+          }
+        } catch {
+          if (!controller.signal.aborted) setMessage(message, editing ? "Draft changes were not saved because the connection failed. Refresh before retrying." : "Draft was not created because the connection failed. Check the register before retrying.", "error");
+        } finally { if (!controller.signal.aborted) button.disabled = false; }
+      }, { signal: controller.signal });
     }
 
-    if (bindingForm && canManage && bindingForm.dataset.bound !== "true") {
-      bindingForm.dataset.bound = "true";
+    if (bindingForm && canManage) {
       bindingForm.addEventListener("submit", async event => {
         event.preventDefault();
         const value = name => String(new FormData(bindingForm).get(name) || "").trim();
@@ -1866,21 +1922,70 @@ window.initializeResearchModule=async function(context={}){
         const exists = Array.isArray(instrument.question_schema)
           && instrument.question_schema.filter(q => q && q.id === questionId).length === 1;
         if (!exists) { setMessage(message, "That stable question ID does not exist exactly once in the selected approved questionnaire.", "warning"); return; }
-        const result = await client.rpc("research_indicator_bind_source", {
-          p_vdc_id: vdcId, p_version_id: version, p_instrument_id: instrument.id,
-          p_study_id: instrument.study_id, p_instrument_version: instrument.instrument_version,
-          p_instrument_digest: instrument.content_digest, p_question_id: questionId,
-          p_source_role: value("source_role")
-        });
-        if (result.error) setMessage(message, "Question binding failed. Verify the draft, exact instrument version and VDC scope.", "error");
-        else { bindingForm.elements.namedItem("question_id").value = ""; await load(); setMessage(message, "Success: exact approved questionnaire question bound to this draft.", "success"); }
-      });
+        const button = bindingForm.querySelector('button[type="submit"]');
+        if (button) button.disabled = true;
+        try {
+          const result = await indicatorRpc("research_indicator_bind_source", {
+            p_vdc_id: vdcId, p_version_id: version, p_instrument_id: instrument.id,
+            p_study_id: instrument.study_id, p_instrument_version: instrument.instrument_version,
+            p_instrument_digest: instrument.content_digest, p_question_id: questionId,
+            p_source_role: value("source_role")
+          });
+          if (controller.signal.aborted) return;
+          if (result.error) setMessage(message, "Question binding failed. Verify the draft, exact instrument version and VDC scope.", "error");
+          else { bindingForm.elements.namedItem("question_id").value = ""; await load(); if (!controller.signal.aborted) setMessage(message, "Success: exact approved questionnaire question bound to this draft.", "success"); }
+        } catch {
+          if (!controller.signal.aborted) setMessage(message, "Question binding failed because the connection was interrupted. Refresh the register before retrying.", "error");
+        } finally { if (button && !controller.signal.aborted) button.disabled = false; }
+      }, { signal: controller.signal });
     }
     await load();
   }
 
   window.initializeResearchModule = async function(context = {}) {
+    const generation = ++initializationGeneration;
+    const page = document.querySelector('#research [data-research-panel="indicators"]');
+    const nextContextKey = context?.user?.id && context?.vdcId
+      ? JSON.stringify([context.user.id, context.vdcId])
+      : null;
+    const contextChanged = nextContextKey !== activeIndicatorContextKey;
+    activeIndicatorContextKey = nextContextKey;
+    // Fail closed immediately while a replacement session is being resolved.
+    // This also aborts any pending reads/writes from the previous VDC context.
+    page?.__indicatorAbortController?.abort();
+    if (page) {
+      page.hidden = true;
+      const list = document.getElementById("researchIndicatorList");
+      if (list) list.replaceChildren();
+      const workspace = document.getElementById("researchIndicatorsWorkspace");
+      if (workspace) workspace.hidden = true;
+    }
+    // Form controls are static DOM nodes, so aborting their listeners does not
+    // detach a pending submit button. Restore them on reinitialization; when
+    // identity/VDC changes, also discard any unsaved values from the old scope.
+    for (const formId of ["researchIndicatorCreateForm", "researchIndicatorBindingForm"]) {
+      const form = document.getElementById(formId);
+      const submitButton = form?.querySelector('button[type="submit"]');
+      if (submitButton) submitButton.disabled = false;
+      if (form && contextChanged) form.reset();
+    }
+    if (contextChanged) {
+      const createForm = document.getElementById("researchIndicatorCreateForm");
+      if (createForm) {
+        const code = createForm.elements.namedItem("indicator_code");
+        const version = createForm.elements.namedItem("version_id");
+        if (code) code.disabled = false;
+        if (version) version.value = "";
+        const heading = createForm.querySelector("h4");
+        if (heading) heading.textContent = "Create indicator draft";
+        const button = createForm.querySelector('button[type="submit"]');
+        if (button) button.textContent = "Create draft indicator";
+      }
+    }
     await previousInitialize(context);
+    // An older, slower initialization must never supersede a newer login,
+    // sign-out, permission refresh, or VDC switch.
+    if (generation !== initializationGeneration) return;
     await initialise(context);
   };
 })();
