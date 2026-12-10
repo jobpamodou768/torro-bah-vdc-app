@@ -1,0 +1,37 @@
+name: Research response-capture release guard
+
+on:
+  push:
+    branches:
+      - "feature/research-capture-release-guard-2026-12-10"
+    paths:
+      - "docs/research-online-only-response-capture-contract-2026-12-10.md"
+      - "supabase/migrations/**"
+      - "preview/**"
+      - "tests/research-capture-release-guard.test.mjs"
+      - ".github/workflows/research-capture-release-guard.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "docs/research-online-only-response-capture-contract-2026-12-10.md"
+      - "supabase/migrations/**"
+      - "preview/**"
+      - "tests/research-capture-release-guard.test.mjs"
+      - ".github/workflows/research-capture-release-guard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify response-capture release boundary
+        run: node --test tests/research-capture-release-guard.test.mjs
