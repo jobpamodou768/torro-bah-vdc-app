@@ -318,6 +318,7 @@
         <div id="researchIndicatorsWorkspace" hidden>
           <form id="researchIndicatorCreateForm" class="research-study-form" autocomplete="off">
             <h4>Create indicator draft</h4>
+            <input type="hidden" name="version_id" value="">
             <label>Indicator code<input name="indicator_code" required minlength="3" maxlength="50" pattern="[A-Z][A-Z0-9_]{2,49}" placeholder="WATER_ACCESS"></label>
             <label>Title<input name="title" required minlength="3" maxlength="180"></label>
             <label>Domain code<input name="domain_code" required pattern="[a-z][a-z0-9_]{1,39}" placeholder="water"></label>
@@ -349,6 +350,11 @@
           </section>
           <h4>Indicator register</h4>
           <div id="researchIndicatorList" class="research-study-list" aria-live="polite"></div>
+          <section id="researchIndicatorAuditSection" class="research-overview-card" hidden>
+            <h4>Indicator audit history</h4>
+            <p class="hint">Append-only lifecycle history for this VDC. Access requires the separate audit-history permission.</p>
+            <div id="researchIndicatorAuditList" class="research-study-list" aria-live="polite"></div>
+          </section>
         </div>
         <div id="researchIndicatorsLocked" class="research-locked-note">Indicator catalogue access is unavailable until an approved indicator permission is assigned.</div>
       </section>
