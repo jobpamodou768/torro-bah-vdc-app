@@ -2021,8 +2021,8 @@ window.initializeResearchModule=async function(context={}){
    answerLabel.append(answer);
    const current=node("p",{class:"hint","aria-live":"polite"},"Select a response to load its current answers.");
    const proposedLabel=node("label",{},"Correct answer");
-   const proposed=node("input",{name:"proposed",required:"required",disabled:"disabled"});
-   proposedLabel.append(proposed);
+   let proposedControl=node("input",{name:"proposed",required:"required",disabled:"disabled"});
+   proposedLabel.append(proposedControl);
    const reasonLabel=node("label",{},"Why is this correction needed? (20–2,000 characters)");
    const reason=node("textarea",{name:"reason",required:"required",minlength:"20",maxlength:"2000",rows:"3",disabled:"disabled"});
    reasonLabel.append(reason);
@@ -2032,7 +2032,7 @@ window.initializeResearchModule=async function(context={}){
    let answerRows=[];
    let selectedAnswer=null;
    submission.addEventListener("change",async()=>{
-    answer.disabled=true;proposed.disabled=true;reason.disabled=true;submit.disabled=true;
+    answer.disabled=true;proposedControl.disabled=true;reason.disabled=true;submit.disabled=true;
     answer.replaceChildren(node("option",{value:""},"Loading questions..."));
     selectedAnswer=null;answerRows=[];
     if(!submission.value)return;
@@ -2048,13 +2048,6 @@ window.initializeResearchModule=async function(context={}){
     selectedAnswer=answerRows.find(x=>x.id===answer.value)||null;
     if(!selectedAnswer){proposed.disabled=true;reason.disabled=true;submit.disabled=true;current.textContent="Select a question.";return;}
     current.textContent="Current approved value: "+JSON.stringify(selectedAnswer.answer_value)+" · version "+selectedAnswer.revision_number;
-    proposed.type=selectedAnswer.question_type==="integer"||selectedAnswer.question_type==="decimal"?"number":"text";
-    if(selectedAnswer.question_type==="integer")proposed.step="1";
-    else if(selectedAnswer.question_type==="decimal")proposed.step="any";
-    else proposed.removeAttribute("step");
-    if(selectedAnswer.question_type==="boolean"){
-     proposed.replaceWith(node("select",{name:"proposed",required:"required"},undefined));
-    }
     // Rebuild the answer control to match the question type without HTML injection.
     const replacement=selectedAnswer.question_type==="boolean"
      ? node("select",{name:"proposed",required:"required"})
@@ -2066,9 +2059,9 @@ window.initializeResearchModule=async function(context={}){
     if(selectedAnswer.question_type==="boolean"){
      replacement.append(node("option",{value:""},"Choose true or false"),node("option",{value:"true"},"True"),node("option",{value:"false"},"False"));
     }
-    proposed.replaceWith(replacement);
-    // Keep the current reference pointed at the replacement control.
-    form.querySelector('[name="proposed"]').value="";
+    proposedControl.replaceWith(replacement);
+    proposedControl=replacement;
+    proposedControl.value="";
     reason.disabled=false;submit.disabled=false;
    },{signal:controller.signal});
    form.addEventListener("submit",async event=>{
