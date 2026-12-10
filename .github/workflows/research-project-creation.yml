@@ -5,11 +5,17 @@ on:
     branches:
       - main
       - release/research-project-creation-2026-12-08
+      - "feature/research-consent-governance-combined-validation-2026-12-10"
     paths:
       - "preview/**"
       - "tests/research-ui-browser.test.mjs"
       - "supabase/migrations/20261209000*.sql"
       - "supabase/migrations/202612100010_research_question_privacy_classification.sql"
+      - "supabase/migrations/202612100014_research_consent_null_input_validation.sql"
+      - "supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql"
+      - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
+      - "supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql"
+      - "tests/research-instrument-consent-relational-binding-runtime.sql"
       - "tests/research-fieldwork-authorization-runtime.sql"
       - "tests/research-consent-withdrawal-runtime.sql"
       - "tests/research-enumerator-assignment-runtime.sql"
@@ -30,6 +36,7 @@ on:
   pull_request:
     branches:
       - main
+      - "feature/research-consent-withdrawal-lock-order-2026-12-10"
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
@@ -39,6 +46,11 @@ on:
       - "preview/research-module.js"
       - "supabase/migrations/20261208000*.sql"
       - "supabase/migrations/20261209000*.sql"
+      - "supabase/migrations/202612100014_research_consent_null_input_validation.sql"
+      - "supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql"
+      - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
+      - "supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql"
+      - "tests/research-instrument-consent-relational-binding-runtime.sql"
       - "tests/research-project-creation.test.mjs"
       - "tests/research-postgres-study-creation.sql"
       - "tests/research-ui-browser.test.mjs"
@@ -178,6 +190,14 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100010_research_question_privacy_classification.sql
+      - name: Apply consent input, live assignment and lock-order safeguards
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100014_research_consent_null_input_validation.sql
+          psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql
+          psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100017_research_consent_assignment_row_lock.sql
+          psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql
       - name: Verify relational binding, consent history, upload deadlines and question privacy rules
         env:
           PGPASSWORD: postgres
