@@ -95,6 +95,7 @@ declare
  v_consent uuid;
  v_response uuid;
  v_response2 uuid;
+ v_response3 uuid;
  v_retry uuid;
  v_correction_id uuid;
  v_correction_rejected uuid;
@@ -299,6 +300,16 @@ begin
   raise exception 'Response accepted after consent withdrawal';
  exception when insufficient_privilege then null;
  end;
+ begin
+  perform public.research_request_response_correction(
+   v_vdc,v_response,
+   (select id from public.research_response_answers where submission_id=v_response and question_id='q_access'),
+   'false'::jsonb,
+   'Synthetic correction attempt after participant consent withdrawal; this must be denied without changing the response.'
+  );
+  raise exception 'Correction request was accepted after consent withdrawal';
+ exception when insufficient_privilege then null;
+ end;
 
  -- Create a second synthetic consent to exercise assignment and fieldwork revocation separately.
  v_retry:=public.research_record_participant_consent(
@@ -450,6 +461,16 @@ begin
   'suspend','Suspended for synthetic response security test.');
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
  begin
+  perform public.research_request_response_correction(
+   v_vdc,v_response2,
+   (select id from public.research_response_answers where submission_id=v_response2 and question_id='q_note'),
+   '"Corrected observation"'::jsonb,
+   'Synthetic correction attempt while the original enumerator assignment is suspended; this must be denied.'
+  );
+  raise exception 'Correction request was accepted while enumerator assignment was suspended';
+ exception when insufficient_privilege then null;
+ end;
+ begin
   perform public.research_submit_response(
    v_vdc,v_auth,v_retry,'{"q_households":8,"q_access":true,"q_note":"Test","q_area":["North"]}'::jsonb,
    'RESP-IDEMPOTENCY-KEY-0009'
@@ -477,9 +498,22 @@ begin
  v_retry:=public.research_record_participant_consent(
   v_vdc,v_study,v_auth,'RESP-PARTICIPANT-003','CONSENT-RESP-CI-015','1.0','agreed','written'
  );
+ v_response3:=public.research_submit_response(
+  v_vdc,v_auth,v_retry,v_answers,'RESP-IDEMPOTENCY-KEY-0012'
+ );
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_revoke_fieldwork(v_vdc,v_auth,'Fieldwork revoked for synthetic response security test.');
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ begin
+  perform public.research_request_response_correction(
+   v_vdc,v_response3,
+   (select id from public.research_response_answers where submission_id=v_response3 and question_id='q_note'),
+   '"Corrected after revocation"'::jsonb,
+   'Synthetic correction attempt after fieldwork authorization revocation; this must be denied.'
+  );
+  raise exception 'Correction request was accepted after fieldwork authorization revocation';
+ exception when insufficient_privilege then null;
+ end;
  begin
   perform public.research_submit_response(
    v_vdc,v_auth,v_retry,'{"q_households":8,"q_access":true,"q_note":"Test","q_area":["North"]}'::jsonb,
