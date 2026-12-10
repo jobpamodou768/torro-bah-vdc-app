@@ -403,9 +403,6 @@
     const panel = document.getElementById("research");
     const nav = panel?.querySelector(".research-subnav");
     if (!panel || !nav || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) return;
-    page.__indicatorAbortController?.abort();
-    const controller = new AbortController();
-    page.__indicatorAbortController = controller;
     const client = context.supabaseClient;
     const vdcId = context.vdcId;
     const userId = context.user.id;
@@ -1384,6 +1381,9 @@ window.initializeResearchModule=async function(context={}){
     const page = panel?.querySelector('[data-research-panel="indicators"]');
     if (!panel || !nav || !tab || !page || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) return;
 
+    page.__indicatorAbortController?.abort();
+    const controller = new AbortController();
+    page.__indicatorAbortController = controller;
     const client = context.supabaseClient;
     const vdcId = context.vdcId;
     const userId = context.user.id;
