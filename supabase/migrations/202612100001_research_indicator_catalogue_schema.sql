@@ -83,6 +83,8 @@ create table if not exists public.research_indicator_versions (
   or (status in ('approved','rejected') and submitted_at is not null and reviewed_by is not null and reviewed_at is not null)
   or (status='retired' and submitted_at is not null)
  ),
+ check (status='draft' or definition_digest is not null),
+ check (reviewed_by is null or reviewed_by<>created_by),
  check (supersedes_version_id is null or supersedes_version_id<>id)
 );
 
