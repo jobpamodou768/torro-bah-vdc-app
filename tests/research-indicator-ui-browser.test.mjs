@@ -218,6 +218,20 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   for(const dimension of ["methodology","missingness","validity","disclosure","disaggregation","source lineage","unclassified"]){
     await page.getByText(new RegExp(dimension+" · [1-9][0-9]* occurrence")).waitFor();
   }
+  const expectedRuleDimensions={
+    methodology:["formula_operation_unsupported","ratio_denominator_missing"],
+    missingness:["missing_states_not_distinct"],
+    validity:["quality_rules_missing"],
+    disclosure:["small_cell_suppression_missing"],
+    disaggregation:["disaggregation_identifier_invalid","disaggregation_identifier_duplicated"],
+    "source lineage":["numerator_source_missing","denominator_source_missing","source_binding_missing","source_lineage_invalid"],
+    unclassified:["future_rule_not_yet_classified"]
+  };
+  for(const [dimension,codes] of Object.entries(expectedRuleDimensions)){
+    for(const code of codes){
+      await page.getByText(new RegExp(dimension+".*rules:.*"+code)).waitFor();
+    }
+  }
   await page.getByText(/Finding counts are occurrences, not unique indicators/).waitFor();
   await page.getByText(/Based on the latest .* accessible validation runs/).waitFor();
   await page.getByText(/Metadata validation history/).waitFor();
