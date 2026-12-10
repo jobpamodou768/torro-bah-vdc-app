@@ -364,6 +364,26 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   assert.equal(await page.locator("#researchIndicatorCreateForm button[type=submit]").isEnabled(),true);
   assert.equal(await page.evaluate(()=>window.__indicatorDefinitions.length),2);
 
+  // Dynamically rendered action controls must be detached when the session changes.
+  await page.evaluate(async()=>{
+   window.__indicatorPermissions=[{permission_code:"manage_research_indicators"}];
+   await window.initializeResearchModule({
+    user:{id:"synthetic-indicator-author"},vdcId:"synthetic-vdc",
+    roleCodes:["secretary_general"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+   window.__staleIndicatorAction=[...document.querySelectorAll("#researchIndicatorList button")].find(button=>button.textContent.includes("Run metadata quality checks"));
+   window.__validationCallsBeforeStaleClick=window.__indicatorRpcCalls.filter(call=>call.name==="research_indicator_validate_draft").length;
+   window.__indicatorPermissions=[];
+   await window.initializeResearchModule({
+    user:{id:"synthetic-new-session"},vdcId:"synthetic-vdc-no-access",
+    roleCodes:["member"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+   });
+   window.__staleIndicatorAction?.click();
+  });
+  assert.equal(await page.evaluate(()=>window.__indicatorRpcCalls.filter(call=>call.name==="research_indicator_validate_draft").length),await page.evaluate(()=>window.__validationCallsBeforeStaleClick),"a detached action from an expired session must not issue another RPC");
+
   // A delayed permission response from an older VDC/session must not
   // initialize the indicator workspace after a newer context has completed.
   await page.evaluate(()=>{
