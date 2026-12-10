@@ -63,7 +63,7 @@ Files: `preview/research-module.js`, `preview/research-module.css`, `preview/ind
 - The same idempotency key is retained for a retry of an unchanged payload; editing and reviewing changed answers generates a new key.
 - Successful consent recording and withdrawal refresh the response workspace. Withdrawn consent is removed from the enumerator's selection and response history under RLS.
 - Offline collection is hidden from enumerators and the page explicitly states that offline response capture/device sync are disabled. No response data is written to local storage or an offline queue.
-- Service-worker cache version is now `v132`; Research script/style versions are `v20` / `v4`.
+- Service-worker cache version is now `v133`; Research script/style versions are `v21` / `v4`.
 - Playwright + Research shell checks passed in workflow run `48377771763`; the browser test verified review locking/editing, RPC payload, receipt display, and immediate response visibility restriction after consent withdrawal. PostgreSQL run `48378382141` passed a two-session race: concurrent identical submissions returned the same receipt and created exactly one submission. Expanded run `48378773676` passed denial tests for inactive accounts, suspended VDC membership, expired fieldwork, expired assignment, and retired instruments. Run `48379322564` passed the withdrawal review-case migration, Auditor-only case visibility, future-only withdrawal behavior, and immutable case/event checks.
 
 ## 4. Automated verification
@@ -75,7 +75,7 @@ Workflow: `.github/workflows/research-response-capture.yml`
 - Runs the previous instrument/consent relational runtime test before enabling response tables, then runs `tests/research-response-capture-runtime.sql`.
 - Runtime assertions cover valid submission, server-derived participant identity, answer and audit row creation, exact idempotent retry, changed-payload key rejection, unknown question/type/required-answer rejection, blank required text and empty required multi-choice rejection, atomic absence of partial submissions on invalid input, enumerator questionnaire/response read scopes, Chairperson/Auditor read scopes, withdrawal visibility restriction and Auditor review access, assignment suspension and fieldwork revocation denial, direct-write denial, anonymous privilege denial, answer/event immutability, concurrent idempotency across two PostgreSQL sessions, and denial for inactive accounts, suspended memberships, expired authorizations/assignments, and retired instruments.
 
-Earlier response-capture workflow runs passed the initial submission, withdrawal, assignment and fieldwork safeguards. The expanded PostgreSQL correction workflow passed in runs `48451476892` and `48451900429`, including correction proposal, Auditor review, Secretary General approval, immutable answer revision, effective-answer resolution, direct-write denial, privacy boundaries and append-only history.
+Earlier response-capture workflow runs passed the initial submission, withdrawal, assignment and fieldwork safeguards. The expanded PostgreSQL correction workflow passed in runs `48451476892`, `48451900429` and `48452388880`, including correction proposal, Auditor review, Secretary General approval, immutable answer revision, effective-answer resolution, direct-write denial, privacy boundaries, append-only history, and a two-session race proving concurrent correction attempts create only one pending amendment.
 
 Remaining backend coverage includes additional adversarial permutations around instrument digest tampering, unusual revocation order and concurrent correction requests. The core correction workflow is covered by disposable PostgreSQL runtime checks; the role-specific correction screens are being verified with Playwright.
 
@@ -123,7 +123,7 @@ UI files: `preview/research-module.js`, `preview/index.html`, `preview/sw-v96.js
 ## 8. Remaining release gates
 
 1. Complete Playwright verification for the three correction roles and fix any browser/UI failures.
-2. Add further negative-path and concurrency tests for simultaneous correction requests, repeated review/decision attempts, assignment/authorization revocation, and instrument digest changes.
+2. Add further negative-path tests for repeated review/decision attempts, assignment/authorization revocation permutations, and instrument digest changes. The simultaneous correction-request race test has passed in PostgreSQL workflow `48452388880`.
 3. Do not implement anonymisation or deletion until applicable Gambian legal, ethics, retention and dual-approval requirements are researched and separately approved.
 4. Keep respondent collection disabled in the deployed application until the user separately approves production migration, deployment and real-data fieldwork.
 5. No merge without explicit user approval.
