@@ -43,6 +43,8 @@ begin
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_decide_instrument(v_vdc,v_instrument,'approve','Synthetic CI approval.');
  select content_digest into v_instrument_digest from public.research_instruments where id=v_instrument;
+ select count(*) into v_count from public.research_instruments where id=v_instrument and vdc_id=v_vdc;
+ if v_count<>1 then raise exception 'Indicator author cannot read the approved instrument needed for source binding'; end if;
 
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_version:=public.research_indicator_create_draft(
