@@ -32,6 +32,7 @@ on:
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
+      - "preview/sw-v97.js"
       - "preview/research-module.css"
       - "preview/styles.css"
       - "preview/research-module.js"
