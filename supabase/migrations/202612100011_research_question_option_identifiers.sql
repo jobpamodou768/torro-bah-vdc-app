@@ -84,7 +84,7 @@ begin
   end if;
   if qtype in ('single_choice','multi_choice') then
    opts:=q->'options';
-   if jsonb_typeof(opts)<>'array' or jsonb_array_length(opts) not between 2 and 30 then return false; end if;
+   if opts is null or jsonb_typeof(opts)<>'array' or jsonb_array_length(opts) not between 2 and 30 then return false; end if;
    option_ids:='{}'; option_labels:='{}';
    for opt in select value from jsonb_array_elements(opts) loop
     if jsonb_typeof(opt)<>'object' or jsonb_object_length(opt)<>2
@@ -147,7 +147,20 @@ begin
   end loop;
   return v_count between 1 and 30;
  elsif v_type='date' then
-  if jsonb_typeof(p_value)<>'string' or (p_value#>>'{}') !~ '^\\d{4}-\\d{2}-\\d{2}$' then return false; end if;
+  if jsonb_typeof(p_value)<>'string' or (p_value#>>'{}') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} then return false; end if;
+  v_date:=(p_value#>>'{}')::date;
+  return to_char(v_date,'YYYY-MM-DD')=p_value#>>'{}';
+ end if;
+ return false;
+exception when others then return false;
+end;$function$;
+revoke all on function public.research_validate_question_answer(jsonb,jsonb) from public,anon,authenticated;
+
+comment on function public.research_validate_question_answer(jsonb,jsonb) is
+ 'Pure validation primitive for future response capture. Does not persist or authorize responses.';
+
+commit;
+ then return false; end if;
   v_date:=(p_value#>>'{}')::date;
   return to_char(v_date,'YYYY-MM-DD')=p_value#>>'{}';
  end if;
