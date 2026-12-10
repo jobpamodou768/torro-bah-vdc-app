@@ -6,6 +6,7 @@ on:
       - "feature/research-security-hardening-2026-12-10"
     paths:
       - "supabase/migrations/**"
+      - "docs/research/SECURITY-HARDENING-2026-12-10.md"
       - "index.html"
       - "preview/index.html"
       - "tests/research-sdk-version.test.mjs"
