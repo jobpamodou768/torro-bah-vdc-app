@@ -2194,10 +2194,14 @@ window.initializeResearchModule=async function(context={}){
    if(!requests.length)content.append(node("p",{class:"hint"},"No correction decisions are awaiting action."));
    say("Secretary General decision workspace loaded. Raw respondent answers and proposed replacements remain hidden.","success");
   }
-  try{
+  async function load(){
+   content.replaceChildren();
    if(canRequest)await loadRequester();
    if(canReview)await loadAuditor();
    if(canApprove)await loadController();
+  }
+  try{
+   await load();
   }catch{
    say("Correction workspace could not be loaded. No correction action was submitted.","error");
   }
