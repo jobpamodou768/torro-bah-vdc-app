@@ -81,7 +81,8 @@ jobs:
             202612100003_research_indicator_metadata_validation.sql \
             202612100004_research_indicator_retirement_family_guard.sql \
             202612100005_research_indicator_validation_history.sql \
-            202612100006_research_indicator_rule_set_pinning.sql \\\n            202612100007_research_indicator_rule_set_rls.sql
+            202612100006_research_indicator_rule_set_pinning.sql \
+            202612100007_research_indicator_rule_set_rls.sql
           do
             psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
           done
