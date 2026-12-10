@@ -11,7 +11,9 @@ on:
       - "tests/research-instrument-registry-privacy-runtime.sql"
       - "preview/research-module.js"
       - "preview/app-v80.js"
-      - "preview/sw-v97.js"
+      - "preview/sw-v98.js"
+      - "research-client/approved-instrument-adapter.mjs"
+      - "tests/research-approved-instrument-adapter.test.mjs"
       - "tests/research-instrument-consent-relational-binding-runtime.sql"
       - ".github/workflows/research-instrument-consent-binding.yml"
   pull_request:
@@ -106,7 +108,7 @@ jobs:
         run: |
           node --check preview/research-module.js
           node --check preview/app-v80.js
-          node --check preview/sw-v97.js
+          node --check preview/sw-v98.js
           node --check research-client/approved-instrument-adapter.mjs
           node --test tests/research-approved-instrument-adapter.test.mjs
       - name: Test relational consent binding and upload deadline
