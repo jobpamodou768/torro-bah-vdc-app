@@ -194,7 +194,7 @@ begin
    or (v_answered>0 and v_answered<v_threshold)
    or (v_missing>0 and v_missing<v_threshold);
   v_distribution:=null;
-  v_distribution_suppressed:=false;
+  v_distribution_suppressed:=v_suppressed;
   v_average:=null;
 
   if not v_suppressed and v_question_type in ('boolean','single_choice') then
@@ -219,22 +219,22 @@ begin
   elsif not v_suppressed and v_question_type='multi_choice' then
    select coalesce(bool_or(category_count<v_threshold),false) into v_distribution_suppressed
    from (
-    select option_value as category,count(*) as category_count
+    select option_rows.option_value as category,count(*) as category_count
     from public.research_response_effective_answers ea
-    cross join lateral jsonb_array_elements_text(ea.answer_value) option_value
+    cross join lateral jsonb_array_elements_text(ea.answer_value) as option_rows(option_value)
     where ea.vdc_id=p_vdc_id and ea.submission_id=any(v_submission_ids)
      and ea.question_id=v_question_id
-    group by option_value
+    group by option_rows.option_value
    ) category_counts;
    if not v_distribution_suppressed then
     select coalesce(jsonb_object_agg(category,category_count),'{}'::jsonb) into v_distribution
     from (
-     select option_value as category,count(*) as category_count
+     select option_rows.option_value as category,count(*) as category_count
      from public.research_response_effective_answers ea
      cross join lateral jsonb_array_elements_text(ea.answer_value) option_value
      where ea.vdc_id=p_vdc_id and ea.submission_id=any(v_submission_ids)
       and ea.question_id=v_question_id
-     group by option_value
+     group by option_rows.option_value
     ) category_counts;
    end if;
   elsif not v_suppressed and v_question_type in ('integer','decimal') and v_answered>=v_threshold then
