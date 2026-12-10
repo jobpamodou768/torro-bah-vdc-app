@@ -44,10 +44,10 @@ window.supabase = {
    if(name==="research_indicator_validate_draft") {
     const result=window.__indicatorValidationResult||{valid:true,status:"pass",blocking_count:0,warning_count:0,candidate_digest:"b".repeat(64),findings:[]};
     const runId="validation-run-"+(window.__indicatorValidationRuns||[]).length;
-    const run={id:runId,vdc_id:params.p_vdc_id,indicator_id:"synthetic-indicator-definition",indicator_version_id:params.p_version_id,actor_user_id:"synthetic-indicator-author",candidate_digest:result.candidate_digest||"c".repeat(64),validator_version:"metadata-v1",status:result.valid?"passed":"blocked",blocking_count:result.blocking_count,warning_count:result.warning_count,findings:result.findings,created_at:new Date(Date.now()+window.__indicatorValidationRuns.length).toISOString()};
+    const run={id:runId,vdc_id:params.p_vdc_id,indicator_id:"synthetic-indicator-definition",indicator_version_id:params.p_version_id,actor_user_id:"synthetic-indicator-author",candidate_digest:result.candidate_digest||"c".repeat(64),validator_version:"metadata-v1",rule_set_version:"metadata-rules-v1",rule_set_digest:"d".repeat(64),status:result.valid?"passed":"blocked",blocking_count:result.blocking_count,warning_count:result.warning_count,findings:result.findings,created_at:new Date(Date.now()+window.__indicatorValidationRuns.length).toISOString()};
     (window.__indicatorValidationRuns ||= []).unshift(run);
     (window.__indicatorEvents ||= []).unshift({id:"event-validation-"+runId,indicator_id:"synthetic-indicator-definition",indicator_version_id:params.p_version_id,actor_user_id:"synthetic-indicator-author",event_type:"version_validated",event_data:{validation_run_id:runId,status:run.status},validation_run_id:runId,occurred_at:run.created_at});
-    return {data:{...result,validation_run_id:runId},error:null};
+    return {data:{...result,validation_run_id:runId,rule_set_version:"metadata-rules-v1",rule_set_digest:"d".repeat(64)},error:null};
    }
    if(name==="research_indicator_submit") {
     const v=(window.__indicatorVersions||[]).find(x=>x.id===params.p_version_id);if(v)v.status="submitted";return {data:params.p_version_id,error:null};
