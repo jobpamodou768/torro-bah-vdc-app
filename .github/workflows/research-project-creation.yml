@@ -34,7 +34,9 @@ on:
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
-      - "preview/sw-v97.js"
+      - "preview/sw-v98.js"
+      - "research-client/approved-instrument-adapter.mjs"
+      - "tests/research-approved-instrument-adapter.test.mjs"
       - "preview/research-module.css"
       - "preview/styles.css"
       - "preview/research-module.js"
@@ -67,9 +69,13 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run project creation contracts and browser tests
-        run: node --test tests/research-project-creation.test.mjs tests/research-ui-shell.test.mjs tests/research-ui-browser.test.mjs
-      - name: Syntax-check Research project UI
-        run: node --check preview/research-module.js
+        run: node --test tests/research-project-creation.test.mjs tests/research-ui-shell.test.mjs tests/research-ui-browser.test.mjs tests/research-approved-instrument-adapter.test.mjs
+      - name: Syntax-check Research project UI and approved-instrument adapter
+        run: |
+          node --check preview/research-module.js
+          node --check preview/app-v80.js
+          node --check preview/sw-v98.js
+          node --check research-client/approved-instrument-adapter.mjs
 
   postgres-runtime:
     runs-on: ubuntu-latest
