@@ -98,7 +98,7 @@ begin
  set withdrawn_at=now(),withdrawal_scope=p_scope,withdrawal_channel=p_channel,updated_at=now()
  where id=p_consent_id and vdc_id=p_vdc_id;
  insert into public.research_participant_consent_events(vdc_id,consent_id,actor_user_id,event_type,event_data)
- values(vdc_id,p_consent_id,v_actor,'withdrawal_recorded',jsonb_build_object('scope',p_scope,'channel',p_channel));
+ values(p_vdc_id,p_consent_id,v_actor,'withdrawal_recorded',jsonb_build_object('scope',p_scope,'channel',p_channel));
  return p_consent_id;
 end;$function$;
 
