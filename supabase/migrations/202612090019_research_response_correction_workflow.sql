@@ -135,6 +135,7 @@ create policy research_response_correction_decisions_read
 create policy research_response_answer_revisions_read
  on public.research_response_answer_revisions for select to authenticated using (
   public.has_vdc_permission('audit_research_history',vdc_id)
+  or public.has_vdc_permission('review_research_response_correction',vdc_id)
   or exists(select 1 from public.research_response_submissions s
    join public.research_enumerator_assignments a
     on a.vdc_id=s.vdc_id and a.study_id=s.study_id
@@ -264,11 +265,11 @@ begin
  where id=v_submission.consent_id and vdc_id=p_vdc_id
   and consent_decision='agreed' and withdrawn_at is null for share;
  if not found then raise exception using errcode='42501',message='RESEARCH_CORRECTION_ACTIVE_CONSENT_REQUIRED'; end if;
- select q into v_question from public.research_instruments i,
-  lateral jsonb_array_elements(i.question_schema) q
+ select q.value into v_question from public.research_instruments i,
+  lateral jsonb_array_elements(i.question_schema) as q(value)
  where i.id=v_submission.instrument_id and i.vdc_id=p_vdc_id
   and i.study_id=v_submission.study_id and i.instrument_version=v_submission.instrument_version
-  and i.content_digest=v_submission.instrument_digest and q->>'id'=v_answer.question_id;
+  and i.content_digest=v_submission.instrument_digest and q.value->>'id'=v_answer.question_id;
  if not found or v_answer.question_type is distinct from v_question->>'type'
   or not public.research_response_correction_value_valid(v_question,p_proposed_answer) then
   raise exception using errcode='22023',message='RESEARCH_CORRECTION_VALUE_DOES_NOT_MATCH_APPROVED_INSTRUMENT';
