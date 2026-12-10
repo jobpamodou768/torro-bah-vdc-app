@@ -408,7 +408,7 @@
     const userId = context.user.id;
     let permissions = [];
     try {
-      const result = await client.rpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
+      const result = await indicatorRpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
       if (!result.error && Array.isArray(result.data)) permissions = result.data.map(x => x.permission_code);
     } catch { /* Backend RPCs remain the authority for every action. */ }
 
@@ -1403,8 +1403,12 @@ window.initializeResearchModule=async function(context={}){
     const client = context.supabaseClient;
     const vdcId = context.vdcId;
     const userId = context.user.id;
+    function indicatorRpc(name, args) {
+      const request = client.rpc(name, args);
+      return typeof request?.abortSignal === "function" ? request.abortSignal(controller.signal) : request;
+    }
     async function safeIndicatorRpc(name, args) {
-      try { return await client.rpc(name, args); }
+      try { return await indicatorRpc(name, args); }
       catch { return { data: null, error: { message: "The indicator request could not be completed." } }; }
     }
     let permissions = [];
@@ -1469,20 +1473,20 @@ window.initializeResearchModule=async function(context={}){
         results = await Promise.all([
         client.from("research_indicator_definitions")
           .select("id,indicator_code,created_by,created_at,retired_at")
-          .eq("vdc_id", vdcId).order("created_at", { ascending: false }),
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).abortSignal(controller.signal),
         client.from("research_indicator_versions")
           .select("id,vdc_id,indicator_id,version_no,title,domain_code,definition_text,unit_code,numerator_definition,denominator_definition,population_definition,reference_period,geography_level,disaggregation_schema,missing_value_rules,quality_rules,disclosure_rules,methodology_ref,formula_spec,definition_digest,status,created_by,submitted_at,reviewed_by,reviewed_at,review_note,supersedes_version_id,created_at")
-          .eq("vdc_id", vdcId).order("created_at", { ascending: false }),
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).abortSignal(controller.signal),
         client.from("research_indicator_source_bindings")
           .select("id,vdc_id,indicator_version_id,instrument_id,study_id,instrument_version,instrument_digest,question_id,source_role")
-          .eq("vdc_id", vdcId),
+          .eq("vdc_id", vdcId).abortSignal(controller.signal),
         canAudit ? client.from("research_indicator_events")
           .select("id,indicator_id,indicator_version_id,actor_user_id,event_type,event_data,occurred_at,validation_run_id")
-          .eq("vdc_id", vdcId).order("occurred_at", { ascending: false }).limit(100)
+          .eq("vdc_id", vdcId).order("occurred_at", { ascending: false }).limit(100).abortSignal(controller.signal)
           : Promise.resolve({ data: [], error: null }),
         client.from("research_indicator_validation_runs")
           .select("id,vdc_id,indicator_id,indicator_version_id,actor_user_id,candidate_digest,validator_version,rule_set_version,rule_set_digest,status,blocking_count,warning_count,findings,created_at")
-          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).limit(100)
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).limit(100).abortSignal(controller.signal)
         ]);
       } catch {
         if (!controller.signal.aborted) setMessage(message, "The indicator register could not be reached. Check your connection, then refresh before retrying.", "error");
@@ -1505,7 +1509,7 @@ window.initializeResearchModule=async function(context={}){
       if (canManage) {
         const instrumentsResult = await client.from("research_instruments")
           .select("id,study_id,instrument_code,instrument_version,title,content_digest,question_schema")
-          .eq("vdc_id", vdcId).eq("status", "approved").order("created_at", { ascending: false });
+          .eq("vdc_id", vdcId).eq("status", "approved").order("created_at", { ascending: false}).abortSignal(controller.signal);
         if (instrumentsResult.error) {
           setMessage(message, "Approved questionnaires could not be loaded. Drafts can be reviewed, but source binding is unavailable.", "warning");
           approvedInstruments = [];
@@ -1889,7 +1893,7 @@ window.initializeResearchModule=async function(context={}){
         if (!window.confirm(editing ? "Save these changes to the draft? Submitted and approved versions cannot be edited." : "Create this VDC indicator as a draft? It will not be published or calculated.")) return;
         button.disabled = true;
         try {
-          const result = await client.rpc(editing ? "research_indicator_update_draft" : "research_indicator_create_draft", payload);
+          const result = await indicatorRpc(editing ? "research_indicator_update_draft" : "research_indicator_create_draft", payload);
           if (controller.signal.aborted) return;
           if (result.error) setMessage(message, editing ? "Draft changes were not saved. Only an existing draft can be edited." : "Draft was not created. Check the code, definition fields and your VDC permission.", "error");
           else {
@@ -1921,7 +1925,7 @@ window.initializeResearchModule=async function(context={}){
         const button = bindingForm.querySelector('button[type="submit"]');
         if (button) button.disabled = true;
         try {
-          const result = await client.rpc("research_indicator_bind_source", {
+          const result = await indicatorRpc("research_indicator_bind_source", {
             p_vdc_id: vdcId, p_version_id: version, p_instrument_id: instrument.id,
             p_study_id: instrument.study_id, p_instrument_version: instrument.instrument_version,
             p_instrument_digest: instrument.content_digest, p_question_id: questionId,
