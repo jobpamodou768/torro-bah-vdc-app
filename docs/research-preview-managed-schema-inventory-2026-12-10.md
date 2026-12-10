@@ -35,7 +35,7 @@ Review requirements:
 
 ## Custom Storage policies
 
-Six custom policies were found on `storage.objects`, all scoped to the `authenticated` role:
+Seven custom policies were found on `storage.objects`, all scoped to the `authenticated` role:
 
 | Policy | Command | Bucket | Main authorization rule |
 |---|---|---|---|
