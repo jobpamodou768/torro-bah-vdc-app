@@ -63,6 +63,7 @@ begin
   where n.nspname='public'
     and c.relkind in ('r','p')
     and c.relname like 'research\_%' escape '\'
+    and has_table_privilege('authenticated',c.oid,'SELECT')
     and not exists (
       select 1 from pg_policies p
       where p.schemaname='public' and p.tablename=c.relname
