@@ -63,6 +63,13 @@ values('20000000-0000-4000-8000-000000000020',
  'c0000000-0000-4000-8000-000000000020','active')
 on conflict(id) do nothing;
 
+insert into public.member_role_assignments(id,member_id,role_id,vdc_id,is_active,start_date,end_date)
+values('d0000000-0000-4000-8000-000000000020',
+ 'c0000000-0000-4000-8000-000000000020',
+ 'b0000000-0000-4000-8000-000000000014',
+ '20000000-0000-4000-8000-000000000002',true,current_date,null)
+on conflict do nothing;
+
 insert into public.research_enumerator_assignments(
  id,vdc_id,study_id,fieldwork_authorization_id,enumerator_user_id,assigned_by,
  assignment_start,assignment_end,training_evidence_ref,safeguarding_check_ref,status
