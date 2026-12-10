@@ -24,6 +24,7 @@ begin
   if q->'required' is null or jsonb_typeof(q->'required')<>'boolean' then return false; end if;
   if q->'allow_decline' is not null and jsonb_typeof(q->'allow_decline')<>'boolean' then return false; end if;
   if coalesce((q->>'allow_decline')::boolean,true) is not true then return false; end if;
+  if q->'allow_decline' is not null and (q->>'required')::boolean is true then return false; end if;
   if qclass not in ('protected','aggregate_safe','sensitive') then return false; end if;
   if qtype in ('single_choice','multi_choice') then
    opts:=q->'options';
@@ -37,6 +38,7 @@ begin
     or qjustification is null or length(btrim(qjustification)) not between 20 and 1000 then return false; end if;
   elsif qclass='aggregate_safe' then
    if qtype not in ('boolean','single_choice','multi_choice')
+    or (q->>'required')::boolean is true
     or qcategory is not null and qcategory<>'none'
     or qjustification is null or length(btrim(qjustification)) not between 20 and 1000 then return false; end if;
   else
