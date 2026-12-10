@@ -2,21 +2,40 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const migration = readFileSync(
+const researchAuthorityMigration = readFileSync(
   'supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql',
   'utf8',
 );
+const memberRoleMigration = readFileSync(
+  'supabase/migrations/202612100013_revoke_member_role_trigger_execute.sql',
+  'utf8',
+);
 
-test('authority event immutability trigger function is not executable by public API roles', () => {
+const assertRevokesApiExecution = (sql, functionName) => {
+  const escapedName = functionName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   assert.match(
-    migration,
-    /revoke\s+all\s+on\s+function\s+public\.research_governance_authority_event_immutable\s*\(\)\s+from\s+public\s*,\s*anon\s*,\s*authenticated\s*;/i,
+    sql,
+    new RegExp(
+      `revoke\\s+all\\s+on\\s+function\\s+public\\.${escapedName}\\s*\\(\\)\\s+from\\s+public\\s*,\\s*anon\\s*,\\s*authenticated\\s*;`,
+      'i',
+    ),
+  );
+  assert.doesNotMatch(
+    sql,
+    new RegExp(`grant\\s+execute\\s+on\\s+function\\s+public\\.${escapedName}`, 'i'),
+  );
+};
+
+test('Research authority event trigger function is not executable by API roles', () => {
+  assertRevokesApiExecution(
+    researchAuthorityMigration,
+    'research_governance_authority_event_immutable',
   );
 });
 
-test('trigger function privilege migration does not grant application execution', () => {
-  assert.doesNotMatch(
-    migration,
-    /grant\s+execute\s+on\s+function\s+public\.research_governance_authority_event_immutable/i,
+test('member role assignment trigger function is not executable by API roles', () => {
+  assertRevokesApiExecution(
+    memberRoleMigration,
+    'validate_member_role_assignment',
   );
 });
