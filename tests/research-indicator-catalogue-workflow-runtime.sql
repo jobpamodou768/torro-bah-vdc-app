@@ -21,6 +21,7 @@ declare
  v_study uuid; v_instrument uuid; v_version uuid; v_revision uuid; v_revision_rejected uuid;
  v_instrument_digest text; v_definition_digest text; v_status text; v_count integer; v_retired timestamptz;
  v_validation jsonb; v_detail text; v_validation_run uuid;
+ v_binding_num uuid; v_binding_den uuid;
  v_schema jsonb:='[
   {"id":"water_reliability","label":"Is water reliably available?","type":"boolean","required":true},
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]}
@@ -160,6 +161,118 @@ begin
   or not (v_validation->'findings' @> '[{"code":"missing_states_not_distinct","severity":"block"}]'::jsonb) then
   raise exception 'Missing/refused/not-applicable distinction was not enforced: %',v_validation;
  end if;
+
+ -- Complete rule-to-validator acceptance matrix: each remaining stable rule code
+ -- must be emitted by the database validator under its intended metadata defect.
+ perform public.research_indicator_update_draft(
+  v_vdc,v_version,'Households with reliable water','water',
+  'Share of households reporting reliable access to their primary water source.','percent',
+  'Households reporting reliable water access.',null,
+  'Households in the VDC covered by the approved study.','annual','vdc',
+  v_disagg,v_missing,v_quality,v_disclosure,'METHOD-WATER-01',
+  '{"operation":"ratio","scale":100}'::jsonb
+ );
+ v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
+ if not (v_validation->'findings' @> '[{"code":"ratio_denominator_missing","severity":"block"}]'::jsonb) then
+  raise exception 'Missing ratio denominator was not blocked: %',v_validation;
+ end if;
+
+ perform public.research_indicator_update_draft(
+  v_vdc,v_version,'Households with reliable water','water',
+  'Share of households reporting reliable access to their primary water source.','percent',
+  'Households reporting reliable water access.','Households with a valid answer to the water reliability question.',
+  'Households in the VDC covered by the approved study.','annual','vdc',
+  v_disagg,v_missing,'{}'::jsonb,v_disclosure,'METHOD-WATER-01',v_formula
+ );
+ v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
+ if not (v_validation->'findings' @> '[{"code":"quality_rules_missing","severity":"block"}]'::jsonb) then
+  raise exception 'Missing quality rules were not blocked: %',v_validation;
+ end if;
+
+ perform public.research_indicator_update_draft(
+  v_vdc,v_version,'Households with reliable water','water',
+  'Share of households reporting reliable access to their primary water source.','percent',
+  'Households reporting reliable water access.','Households with a valid answer to the water reliability question.',
+  'Households in the VDC covered by the approved study.','annual','vdc',
+  v_disagg,v_missing,v_quality,'{"small_cell_suppression":false}'::jsonb,'METHOD-WATER-01',v_formula
+ );
+ v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
+ if not (v_validation->'findings' @> '[{"code":"small_cell_suppression_missing","severity":"block"}]'::jsonb) then
+  raise exception 'Missing small-cell suppression was not blocked: %',v_validation;
+ end if;
+
+ perform public.research_indicator_update_draft(
+  v_vdc,v_version,'Households with reliable water','water',
+  'Share of households reporting reliable access to their primary water source.','percent',
+  'Households reporting reliable water access.','Households with a valid answer to the water reliability question.',
+  'Households in the VDC covered by the approved study.','annual','vdc',
+  '["invalid dimension"]'::jsonb,v_missing,v_quality,v_disclosure,'METHOD-WATER-01',v_formula
+ );
+ v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
+ if not (v_validation->'findings' @> '[{"code":"disaggregation_identifier_invalid","severity":"block"}]'::jsonb) then
+  raise exception 'Invalid disaggregation identifier was not blocked: %',v_validation;
+ end if;
+
+ perform public.research_indicator_update_draft(
+  v_vdc,v_version,'Households with reliable water','water',
+  'Share of households reporting reliable access to their primary water source.','percent',
+  'Households reporting reliable water access.','Households with a valid answer to the water reliability question.',
+  'Households in the VDC covered by the approved study.','annual','vdc',
+  '["sex","sex"]'::jsonb,v_missing,v_quality,v_disclosure,'METHOD-WATER-01',v_formula
+ );
+ v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
+ if not (v_validation->'findings' @> '[{"code":"disaggregation_identifier_duplicated","severity":"block"}]'::jsonb) then
+  raise exception 'Duplicate disaggregation identifier was not blocked: %',v_validation;
+ end if;
+
+ select id into v_binding_num from public.research_indicator_source_bindings
+ where vdc_id=v_vdc and indicator_version_id=v_version and source_role='numerator' limit 1;
+ select id into v_binding_den from public.research_indicator_source_bindings
+ where vdc_id=v_vdc and indicator_version_id=v_version and source_role='denominator' limit 1;
+ perform public.research_indicator_unbind_source(v_vdc,v_binding_num);
+ v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
+ if not (v_validation->'findings' @> '[{"code":"numerator_source_missing","severity":"block"}]'::jsonb) then
+  raise exception 'Missing numerator source was not blocked: %',v_validation;
+ end if;
+ perform public.research_indicator_bind_source(v_vdc,v_version,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','numerator');
+
+ perform public.research_indicator_unbind_source(v_vdc,v_binding_den);
+ v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
+ if not (v_validation->'findings' @> '[{"code":"denominator_source_missing","severity":"block"}]'::jsonb) then
+  raise exception 'Missing denominator source was not blocked: %',v_validation;
+ end if;
+ perform public.research_indicator_bind_source(v_vdc,v_version,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','denominator');
+
+ -- A binding whose question ID no longer resolves against the exact approved
+ -- instrument version must be rejected by the validator, even if its FK remains valid.
+ reset role;
+ alter table public.research_indicator_source_bindings disable trigger user;
+ update public.research_indicator_source_bindings set question_id='unknown_question_id'
+ where id=v_binding_num;
+ alter table public.research_indicator_source_bindings enable trigger user;
+ set local role authenticated;
+ v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
+ if not (v_validation->'findings' @> '[{"code":"source_lineage_invalid","severity":"block"}]'::jsonb) then
+  raise exception 'Invalid exact-question lineage was not blocked: %',v_validation;
+ end if;
+ reset role;
+ alter table public.research_indicator_source_bindings disable trigger user;
+ update public.research_indicator_source_bindings set question_id='water_reliability'
+ where id=v_binding_num;
+ alter table public.research_indicator_source_bindings enable trigger user;
+ set local role authenticated;
+
+ -- Removing every source must produce the aggregate missing-binding finding.
+ perform public.research_indicator_unbind_source(v_vdc,v_binding_num);
+ select id into v_binding_den from public.research_indicator_source_bindings
+ where vdc_id=v_vdc and indicator_version_id=v_version and source_role='denominator' limit 1;
+ perform public.research_indicator_unbind_source(v_vdc,v_binding_den);
+ v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
+ if not (v_validation->'findings' @> '[{"code":"source_binding_missing","severity":"block"}]'::jsonb) then
+  raise exception 'Missing source bindings were not blocked: %',v_validation;
+ end if;
+ perform public.research_indicator_bind_source(v_vdc,v_version,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','numerator');
+ perform public.research_indicator_bind_source(v_vdc,v_version,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','denominator');
 
  -- The database binding guard rejects a stable question ID absent from the exact approved instrument.
  begin
