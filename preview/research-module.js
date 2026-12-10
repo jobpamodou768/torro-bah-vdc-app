@@ -1513,7 +1513,7 @@ window.initializeResearchModule=async function(context={}){
               submit.disabled = true;
               const result = await client.rpc("research_indicator_submit", { p_vdc_id: vdcId, p_version_id: version.id });
               if (result.error) setMessage(message, "Submission failed. Confirm required source bindings and your VDC authority.", "error");
-              else { setMessage(message, "Success: indicator version submitted and frozen for independent review.", "success"); await load(); }
+              else { await load(); setMessage(message, "Success: indicator version submitted and frozen for independent review.", "success"); }
               submit.disabled = false;
             });
             block.append(submit);
@@ -1526,7 +1526,7 @@ window.initializeResearchModule=async function(context={}){
               approve.disabled = true;
               const result = await client.rpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "approve", p_note: "Independent technical/statistical review recorded." });
               if (result.error) setMessage(message, "Approval failed. This account may not be an independent reviewer for this VDC.", "error");
-              else { setMessage(message, "Success: indicator version approved. Publication and calculation remain disabled.", "success"); await load(); }
+              else { await load(); setMessage(message, "Success: indicator version approved. Publication and calculation remain disabled.", "success"); }
               approve.disabled = false;
             });
             const reject = el("button", "Reject with written reason", "danger");
@@ -1541,7 +1541,7 @@ window.initializeResearchModule=async function(context={}){
               reject.disabled = true;
               const result = await client.rpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "reject", p_note: reason.trim() });
               if (result.error) setMessage(message, "Rejection failed. Confirm independent reviewer authority.", "error");
-              else { setMessage(message, "Success: rejection and reason recorded in the indicator history.", "success"); await load(); }
+              else { await load(); setMessage(message, "Success: rejection and reason recorded in the indicator history.", "success"); }
               reject.disabled = false;
             });
             block.append(approve, reject);
@@ -1554,7 +1554,7 @@ window.initializeResearchModule=async function(context={}){
               revise.disabled = true;
               const result = await client.rpc("research_indicator_create_revision", { p_vdc_id: vdcId, p_source_version_id: version.id });
               if (result.error) setMessage(message, "Revision could not be created. Check indicator status and permission.", "error");
-              else { setMessage(message, "Success: new draft version created with supersession history. Rebind and verify its source questions.", "success"); await load(); }
+              else { await load(); setMessage(message, "Success: new draft version created with supersession history. Rebind and verify its source questions.", "success"); }
               revise.disabled = false;
             });
           }
@@ -1569,7 +1569,7 @@ window.initializeResearchModule=async function(context={}){
               retire.disabled = true;
               const result = await client.rpc("research_indicator_retire", { p_vdc_id: vdcId, p_version_id: version.id, p_note: reason.trim() });
               if (result.error) setMessage(message, "Retirement failed. Confirm independent review authority.", "error");
-              else { setMessage(message, "Success: indicator version retired and history retained.", "success"); await load(); }
+              else { await load(); setMessage(message, "Success: indicator version retired and history retained.", "success"); }
               retire.disabled = false;
             });
           }
@@ -1613,7 +1613,7 @@ window.initializeResearchModule=async function(context={}){
         button.disabled = true;
         const result = await client.rpc("research_indicator_create_draft", payload);
         if (result.error) setMessage(message, "Draft was not created. Check the code, definition fields and your VDC permission.", "error");
-        else { createForm.reset(); setMessage(message, "Success: indicator draft created. Bind approved questionnaire questions before submission.", "success"); await load(); }
+        else { createForm.reset(); await load(); setMessage(message, "Success: indicator draft created. Bind approved questionnaire questions before submission.", "success"); }
         button.disabled = false;
       });
     }
@@ -1637,7 +1637,7 @@ window.initializeResearchModule=async function(context={}){
           p_source_role: value("source_role")
         });
         if (result.error) setMessage(message, "Question binding failed. Verify the draft, exact instrument version and VDC scope.", "error");
-        else { bindingForm.elements.namedItem("question_id").value = ""; setMessage(message, "Success: exact approved questionnaire question bound to this draft.", "success"); await load(); }
+        else { bindingForm.elements.namedItem("question_id").value = ""; await load(); setMessage(message, "Success: exact approved questionnaire question bound to this draft.", "success"); }
       });
     }
     await load();
