@@ -369,6 +369,30 @@ begin
   raise exception 'Submitted indicator digest is missing or invalid';
  end if;
 
+ -- A submitted version cannot be revised until a reviewer has decided it.
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ begin
+  perform public.research_indicator_create_revision(v_vdc,v_version);
+  raise exception 'Submitted indicator version was incorrectly revisionable';
+ exception when sqlstate '22023' then null; end;
+ select count(*) into v_count from public.research_indicator_versions
+ where indicator_id=(select indicator_id from public.research_indicator_versions where id=v_version);
+ if v_count<>1 then raise exception 'Failed revision attempt left an extra version behind'; end if;
+
+ -- A rejection must include a meaningful written reason and failed decisions
+ -- must leave both lifecycle state and event history unchanged.
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ begin
+  perform public.research_indicator_decide(v_vdc,v_version,'reject',' ');
+  raise exception 'Reviewer rejection without a reason was accepted';
+ exception when sqlstate '22023' then null; end;
+ select status into v_status from public.research_indicator_versions where id=v_version;
+ select count(*) into v_count from public.research_indicator_events
+ where indicator_version_id=v_version and event_type='version_rejected';
+ if v_status<>'submitted' or v_count<>0 then
+  raise exception 'Invalid rejection partially changed lifecycle state or audit history';
+ end if;
+
  -- A creator cannot decide their own submission, including when capabilities overlap.
  reset role;
  insert into public.role_permissions(role_id,permission_id)
@@ -377,6 +401,7 @@ begin
  where r.role_code='secretary_general'
  on conflict do nothing;
  set local role authenticated;
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
  begin
   perform public.research_indicator_decide(v_vdc,v_version,'approve','Self-review attempt.');
   raise exception 'Creator with overlapping permissions self-approved indicator';
