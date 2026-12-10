@@ -6,6 +6,8 @@ on:
       - "feature/research-instrument-consent-binding-2026-12-09"
     paths:
       - "supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql"
+      - "supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql"
+      - "preview/research-module.js"
       - "tests/research-instrument-consent-relational-binding-runtime.sql"
       - ".github/workflows/research-instrument-consent-binding.yml"
   pull_request:
@@ -13,6 +15,8 @@ on:
       - main
     paths:
       - "supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql"
+      - "supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql"
+      - "preview/research-module.js"
       - "tests/research-instrument-consent-relational-binding-runtime.sql"
       - ".github/workflows/research-instrument-consent-binding.yml"
   workflow_dispatch:
@@ -86,7 +90,13 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql
-      - name: Test exact instrument binding, VDC isolation, withdrawal and re-consent
+      - name: Apply explicit offline upload deadline rule
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql
+      - name: Check research UI JavaScript syntax
+        run: node --check preview/research-module.js
+      - name: Test exact instrument binding, VDC isolation, withdrawal, re-consent and upload deadline
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f tests/research-instrument-consent-relational-binding-runtime.sql
