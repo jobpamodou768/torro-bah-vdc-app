@@ -41,6 +41,9 @@ window.supabase = {
     (window.__indicatorEvents ||= []).unshift({id:"event-unbind",indicator_id:"synthetic-indicator-definition",indicator_version_id:"synthetic-indicator-version",actor_user_id:"synthetic-indicator-author",event_type:"source_unbound",event_data:{},occurred_at:"2026-12-10T01:01:00Z"});
     return {data:params.p_source_binding_id,error:null};
    }
+   if(name==="research_indicator_validate_draft") {
+    return {data:{valid:true,status:"pass",blocking_count:0,warning_count:0,candidate_digest:"b".repeat(64),findings:[]},error:null};
+   }
    if(name==="research_indicator_submit") {
     const v=(window.__indicatorVersions||[]).find(x=>x.id===params.p_version_id);if(v)v.status="submitted";return {data:params.p_version_id,error:null};
    }
@@ -128,7 +131,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.locator('#researchIndicatorCreateForm [name="population_definition"]').fill("Households in the VDC covered by the approved study.");
   await page.locator('#researchIndicatorCreateForm [name="reference_period"]').fill("annual");
   await page.locator('#researchIndicatorCreateForm [name="disaggregation_schema"]').fill('["sex"]');
-  await page.locator('#researchIndicatorCreateForm [name="missing_value_rules"]').fill('{"missing":"exclude","refused":"exclude"}');
+  await page.locator('#researchIndicatorCreateForm [name="missing_value_rules"]').fill('{"missing":"exclude","refused":"exclude","not_applicable":"exclude"}');
   await page.locator('#researchIndicatorCreateForm [name="quality_rules"]').fill('{"minimum_valid_denominator":10}');
   await page.locator('#researchIndicatorCreateForm [name="disclosure_rules"]').fill('{"small_cell_suppression":true}');
   await page.locator('#researchIndicatorCreateForm [name="formula_spec"]').fill('{"operation":"ratio","scale":100}');
@@ -186,8 +189,13 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.waitForTimeout(250);
   const submissionReceipt=await page.locator("#researchIndicatorsStatus").innerText();
   assert.match(submissionReceipt,/Success: indicator version submitted/, "unexpected submission receipt: "+submissionReceipt);
+  const validationCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_validate_draft"));
+  assert.equal(validationCall.params.p_vdc_id,"synthetic-vdc");
+  assert.equal(validationCall.params.p_version_id,"synthetic-indicator-version");
   const submitCall=await page.evaluate(()=>window.__indicatorRpcCalls.find(x=>x.name==="research_indicator_submit"));
   assert.equal(submitCall.params.p_version_id,"synthetic-indicator-version");
+  const rpcOrder=await page.evaluate(()=>window.__indicatorRpcCalls.map(x=>x.name));
+  assert.ok(rpcOrder.indexOf("research_indicator_validate_draft")<rpcOrder.indexOf("research_indicator_submit"),"validation must run before submission");
 
   await page.evaluate(async()=>{
    window.__indicatorPermissions=[{permission_code:"review_research_indicators"}];
