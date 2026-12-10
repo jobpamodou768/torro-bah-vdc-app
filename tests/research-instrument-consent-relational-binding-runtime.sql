@@ -199,6 +199,9 @@ begin
  set assignment_start=current_date+1 where id=v_assignment;
  set local role authenticated;
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ if public.has_vdc_permission('manage_research_enumerator_assignments',v_vdc) then
+  raise exception 'Synthetic enumerator fixture unexpectedly has assignment-management permission';
+ end if;
  v_denied:=false;
  begin
   perform public.research_withdraw_participant_consent(
