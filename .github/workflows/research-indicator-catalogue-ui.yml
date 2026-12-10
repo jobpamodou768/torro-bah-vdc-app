@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "feature/research-indicator-catalogue-ui-2026-12-10"
+      - "feature/research-indicator-session-reliability-2026-12-10"
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
