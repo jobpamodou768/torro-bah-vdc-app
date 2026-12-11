@@ -16,8 +16,9 @@ Record what is actually present in the current feature branch and prevent previe
 - Gateway-only enrolment-start and proof-completion RPCs; independent authenticated device approval/rejection/revocation RPC.
 - Edge Function enrolment gateway with JWT authentication, current assignment and VDC membership checks, short-lived one-use challenges, P-256 ECDSA proof verification and independent officer approval.
 - Shared P-256/WebCrypto, HKDF-SHA-256 and AES-256-GCM primitives; non-extractable device private keys and identity-bound queue key derivation.
-- An IndexedDB encrypted queue library that stores ciphertext and non-extractable CryptoKey objects, with synthetic persistence, identity-isolation and queue-state tests.
-- CI passes for the device schema/RPC lifecycle, Edge Function type checking, cryptographic tests, preview/Edge helper parity and synthetic IndexedDB queue tests (run 48737807823). These are disposable CI tests, not production deployment or physical-device acceptance.
+- An IndexedDB encrypted queue library that stores ciphertext and non-extractable CryptoKey objects, with identity-bound HKDF key derivation and controlled retry/conflict states.
+- Playwright/Chromium tests now confirm CryptoKey non-extractability, ciphertext-only persistence, successful decryption after page reload and rejection after account switching (run 48738874892). Node tests also cover cryptographic and synthetic IndexedDB behaviours.
+- CI passes for the device schema/RPC lifecycle, Edge Function type checking, cryptographic tests, preview/Edge helper parity and browser queue tests (database run 48738685557; browser run 48738874892). These are disposable CI tests, not production deployment or physical Android-device acceptance.
 - Research UI shell and browser tests; corrected browser suite passed in CI.
 
 ## Not accepted / implementation gaps
@@ -25,7 +26,7 @@ Record what is actually present in the current feature branch and prevent previe
 ### Offline collection and device security
 
 - Initial device registration and cryptographic proof-verification code now exists in the development branch. It has synthetic database and cryptographic tests, but the Edge Function has not been deployed or exercised against a live Supabase Auth/HTTP environment.
-- The offline queue library uses IndexedDB, non-extractable CryptoKey objects, ECDH-derived HKDF queue keys and AES-256-GCM ciphertext. Its automated persistence tests use a synthetic IndexedDB implementation; actual Android/Chrome browser storage, browser-profile compromise, key lifecycle, device recovery and restore drills remain unaccepted.
+- The offline queue library uses IndexedDB, non-extractable CryptoKey objects, ECDH-derived HKDF queue keys and AES-256-GCM ciphertext. Synthetic Playwright/Chromium tests pass, but physical Android-device/browser-profile testing, browser compromise assessment, full key lifecycle, device recovery and restore drills remain unaccepted.
 - The Research Offline page is still a placeholder; there is no respondent-entry form, queue count/retry/conflict UI, or verified sync receipt.
 - No signed sync batch HTTP endpoint or database acceptance transaction is implemented. The sync challenge and receipt tables are only persistence foundations; the old aspirational SQL test is not wired as an acceptance test and must not be treated as passing.
 - No respondent-response table or real-data capture path is authorised by this workstream. Static asset caching is not offline respondent-data collection.
