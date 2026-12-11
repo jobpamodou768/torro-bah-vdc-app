@@ -6,6 +6,7 @@ import {
   enqueueResearchOfflineItem,
   initializeResearchOfflineDevice,
   listResearchOfflineQueue,
+  openResearchOfflineDatabase,
 } from "../preview/research-offline-queue.mjs";
 import {
   canonicalizeResearchEnvelope,
@@ -183,6 +184,20 @@ test("a receipt bound to a different challenge is rejected and ciphertext is pre
   assert.equal(remaining[0].status, "conflict");
   assert.equal(remaining[0].last_error_code, "SYNC_RECEIPT_CHALLENGE_BINDING_INVALID");
   assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 1 });
+  // Remove this deliberately quarantined fixture so it cannot contaminate
+  // later tests that intentionally reuse the same synthetic queue identifier.
+  const db = await openResearchOfflineDatabase(indexedDB);
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("queue_items", "readwrite");
+      tx.objectStore("queue_items").delete(queueItemId);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
 });
 
 test("a lost HTTP receipt is recovered from the durable server batch without resending", async () => {
