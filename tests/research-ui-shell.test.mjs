@@ -32,7 +32,10 @@ test("Research preview permits project setup but no respondent data-entry contro
   assert.match(panel, /researchStudyCode/);
   assert.match(panel, /no respondent-data entry/i);
   assert.match(panel, /disabled/i);
-  assert.match(panel, /does not yet provide an accepted encrypted response queue/i);
+  assert.match(panel, /encrypted IndexedDB queue engine and signed P-256 synchronisation gateway are implemented/i);
+  assert.match(panel, /Respondent entry and the user-facing queue/i);
+  assert.match(panel, /Edge Function is not deployed to live Supabase/i);
+  assert.match(panel, /Do not enter real respondent data/i);
   assert.match(panel, /cryptographic proof verification/i);
   assert.match(panel, /AI-assisted research/i);
   assert.doesNotMatch(panel, /encrypted offline queue and signed synchronisation client have passed synthetic tests/i);
