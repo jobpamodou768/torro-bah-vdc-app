@@ -123,6 +123,88 @@ begin
     raise exception 'Research functions executable by anon or PUBLIC: %', v_bad;
   end if;
 
+  -- Authenticated execution is restricted to the explicit Research RPC allowlist.
+  -- New SECURITY DEFINER functions must be reviewed and added deliberately.
+  with approved_rpc(proname) as (
+    values
+      ('research_approve_study'),
+      ('research_create_instrument'),
+      ('research_create_study'),
+      ('research_decide_fieldwork'),
+      ('research_decide_instrument'),
+      ('research_governance_authority_decide'),
+      ('research_governance_authority_propose'),
+      ('research_governance_authority_revoke'),
+      ('research_governance_create'),
+      ('research_governance_endorse'),
+      ('research_governance_record_admin_decision'),
+      ('research_governance_record_admin_decision_v2'),
+      ('research_governance_reject'),
+      ('research_governance_submit'),
+      ('research_list_studies'),
+      ('research_manage_enumerator_assignment'),
+      ('research_record_participant_consent'),
+      ('research_reject_study'),
+      ('research_request_fieldwork'),
+      ('research_revoke_fieldwork'),
+      ('research_submit_instrument'),
+      ('research_withdraw_participant_consent'),
+      ('research_indicator_create_draft'),
+      ('research_indicator_update_draft'),
+      ('research_indicator_bind_source'),
+      ('research_indicator_unbind_source'),
+      ('research_indicator_submit'),
+      ('research_indicator_decide'),
+      ('research_indicator_create_revision'),
+      ('research_indicator_retire'),
+      ('research_indicator_validate_draft')
+  )
+  select string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text)
+    into v_bad
+  from pg_proc p
+  join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public'
+    and p.proname like 'research\\_%' escape '\\'
+    and p.prosecdef
+    and has_function_privilege('authenticated',p.oid,'EXECUTE')
+    and not exists (select 1 from approved_rpc a where a.proname=p.proname);
+
+  if v_bad is not null then
+    raise exception 'Unapproved Research SECURITY DEFINER functions are executable by authenticated: %',v_bad;
+  end if;
+
+  with approved_rpc(proname) as (
+    values
+      ('research_approve_study'),('research_create_instrument'),('research_create_study'),
+      ('research_decide_fieldwork'),('research_decide_instrument'),
+      ('research_governance_authority_decide'),('research_governance_authority_propose'),
+      ('research_governance_authority_revoke'),('research_governance_create'),
+      ('research_governance_endorse'),('research_governance_record_admin_decision'),
+      ('research_governance_record_admin_decision_v2'),('research_governance_reject'),
+      ('research_governance_submit'),('research_list_studies'),
+      ('research_manage_enumerator_assignment'),('research_record_participant_consent'),
+      ('research_reject_study'),('research_request_fieldwork'),('research_revoke_fieldwork'),
+      ('research_submit_instrument'),('research_withdraw_participant_consent'),
+      ('research_indicator_create_draft'),('research_indicator_update_draft'),
+      ('research_indicator_bind_source'),('research_indicator_unbind_source'),
+      ('research_indicator_submit'),('research_indicator_decide'),
+      ('research_indicator_create_revision'),('research_indicator_retire'),
+      ('research_indicator_validate_draft')
+  )
+  select string_agg(a.proname, ', ' order by a.proname)
+    into v_bad
+  from approved_rpc a
+  where not exists (
+    select 1 from pg_proc p
+    join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public' and p.proname=a.proname and p.prosecdef
+      and has_function_privilege('authenticated',p.oid,'EXECUTE')
+  );
+
+  if v_bad is not null then
+    raise exception 'Approved Research RPCs are missing or not executable by authenticated: %',v_bad;
+  end if;
+
   -- Trigger entry points are invoked by PostgreSQL, not by API roles.
   -- Keep the append-only governance trigger inaccessible to authenticated callers.
   if has_function_privilege(
