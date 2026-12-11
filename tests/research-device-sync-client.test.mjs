@@ -42,7 +42,7 @@ function toHex(value) {
   return [...new Uint8Array(value)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-async function createFixture({ loseFirstReceipt = false, challengeError = null, alterReceiptChallenge = false } = {}) {
+async function createFixture({ loseFirstReceipt = false, challengeError = null, acceptError = null, alterReceiptChallenge = false } = {}) {
   const keys = await initializeResearchOfflineDevice({
     identity, cryptoImpl, indexedDBImpl: indexedDB,
   });
@@ -102,6 +102,7 @@ async function createFixture({ loseFirstReceipt = false, challengeError = null, 
         if (name === "research-device-gateway/sync/accept") {
           acceptCalls += 1;
           assert.equal(options.body.challenge_id, envelope.challenge_id);
+          if (acceptError) return { data: null, error: { message: acceptError } };
           const valid = await verifyResearchP256Proof({
             cryptoImpl,
             publicJwk: keys.signingPublicJwk,
@@ -221,6 +222,37 @@ test("a lost HTTP receipt is recovered from the durable server batch without res
   assert.deepEqual(await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB }), []);
 });
 
+
+test("permission revoked after challenge issuance quarantines the batch without deleting ciphertext", async () => {
+  const fixture = await createFixture({
+    acceptError: "ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED",
+  });
+  await assert.rejects(
+    syncResearchOfflineQueueItem({
+      client: fixture.client, identity, queue_item_id: queueItemId,
+      cryptoImpl, indexedDBImpl: indexedDB,
+    }),
+    /ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED/,
+  );
+  const remaining = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
+  assert.equal(remaining.length, 1);
+  assert.equal(remaining[0].status, "conflict");
+  assert.equal(remaining[0].last_error_code, "ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED");
+  assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 1 });
+
+  const db = await openResearchOfflineDatabase(indexedDB);
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("queue_items", "readwrite");
+      tx.objectStore("queue_items").delete(queueItemId);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+});
 
 test("a stale interview revision is quarantined for human conflict review and never auto-retried", async () => {
   const fixture = await createFixture({ challengeError: "SYNC_REVISION_CONFLICT" });
