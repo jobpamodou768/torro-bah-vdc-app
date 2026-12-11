@@ -371,8 +371,26 @@
 
       <section class="research-page" data-research-panel="offline" hidden aria-labelledby="researchOfflineHeading">
         <h3 id="researchOfflineHeading">Offline collection</h3>
-        <p class="hint">The encrypted IndexedDB queue engine, signed P-256 synchronisation gateway and receipt-recovering sync client are implemented in this development branch. Isolated PostgreSQL, WebCrypto, Edge-handler and browser tests cover encryption, proof verification, payload binding, replay prevention, permission rechecks and exact retries.</p>
-        <div class="research-locked-note">Respondent entry and the user-facing queue, retry, conflict-resolution and verified-receipt screens are not yet connected to the sync client. The Edge Function is not deployed to live Supabase, and physical Android/browser-profile recovery tests are outstanding. Do not enter real respondent data or begin fieldwork. This preview remains a synthetic-data development environment.</div>
+        <p class="hint">Review encrypted local queue metadata, retry eligible batches and inspect server-verified receipts. Response content is never displayed in this queue screen.</p>
+        <p id="researchOfflineMessage" class="hint" role="status" aria-live="polite">Checking approved devices and local queue...</p>
+        <div id="researchOfflineWorkspace" hidden>
+          <div class="field">
+            <label for="researchOfflineDevice">Approved active device *</label>
+            <select id="researchOfflineDevice">
+              <option value="">Loading approved devices...</option>
+            </select>
+          </div>
+          <section aria-labelledby="researchOfflineQueueHeading">
+            <h4 id="researchOfflineQueueHeading">Encrypted local queue</h4>
+            <p id="researchOfflineQueueSummary" class="hint">Queue status will appear here.</p>
+            <div id="researchOfflineQueueList" aria-live="polite"></div>
+          </section>
+          <section aria-labelledby="researchOfflineReceiptsHeading">
+            <h4 id="researchOfflineReceiptsHeading">Verified server receipts</h4>
+            <div id="researchOfflineReceiptList" aria-live="polite"></div>
+          </section>
+        </div>
+        <div class="research-locked-note">Interview and respondent-data entry remain disabled. The Edge Function is not deployed to live Supabase, and physical Android/browser-profile recovery tests are outstanding. Do not enter real respondent data or begin fieldwork. This preview remains a synthetic-data development environment.</div>
       </section>
 
       <section class="research-page" data-research-panel="devices" hidden aria-labelledby="researchDevicesHeading">
@@ -1246,6 +1264,7 @@ window.addEventListener("unhandledrejection", function(event) {
   window.ResearchOfflineQueue = ResearchOfflineQueue;
 </script>
 <script defer src="research-device-workspace.js?v=1"></script>
+<script defer src="research-offline-workspace.js?v=1"></script>
 
 
   <dialog id="officerAppointmentReviewDialog" aria-labelledby="officerAppointmentReviewTitle">
