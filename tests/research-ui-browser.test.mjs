@@ -434,6 +434,27 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator('[data-research-page="devices"]').isHidden(),true);
     assert.equal(await page.locator('[data-research-page="reports"]').isHidden(),true);
     assert.equal(await page.locator("#researchStudyWorkspace").isHidden(),true);
+
+    // Auditor can inspect the consent register but cannot record or withdraw consent.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"audit_research_history"}];
+      window.__mockUserId="synthetic-auditor";
+      window.__mockEnumeratorAssignments=[];
+      window.__mockConsents=[{
+        id:"mock-consent-auditor",study_id:"audit-study",fieldwork_authorization_id:"audit-auth",
+        recorded_by:"another-enumerator",participant_ref:"PSEUDO-AUDIT-001",
+        consent_version:"v1",consent_decision:"agreed",consent_method:"written",
+        consented_at:"2026-12-10T00:00:00Z",withdrawn_at:null
+      }];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-auditor"},vdcId:"synthetic-vdc",roleCodes:["auditor"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="fieldwork"]').click();
+    assert.equal(await page.locator("#researchParticipantConsentForm").isHidden(),true);
+    assert.equal(await page.locator("#researchParticipantWithdrawalForm").isHidden(),true);
+    assert.match(await page.locator("#researchParticipantConsentList").innerText(),/PSEUDO-AUDIT-001/);
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
