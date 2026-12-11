@@ -1,3 +1,14 @@
+# Latest verification addendum — 2026-12-11
+
+The following evidence supersedes older run IDs and stale pending-status notes below for the corresponding checks:
+
+- Commit `05587e3bd43f12abdfe9d96e4fc3fd945cbbb638`: PostgreSQL/device security workflow `48785536963` passed; CodeQL workflow `48785537041` passed.
+- Commit `71fc79891464a05d7955dac55d492de5b24b741e`: Playwright/Chromium workflow `48789367992` passed, including the new regression test proving that a tampered receipt digest cannot authorise deletion of an encrypted offline queue item; restoring the correct receipt allows deletion after payload decryption and digest verification.
+- CodeQL for `71fc79891464a05d7955dac55d492de5b24b741e` was still running at the time of this addendum.
+- These results do not establish live Supabase HTTP integration, physical Android acceptance, independent cryptographic review, ethics approval, or permission to collect real respondent data.
+
+---
+
 # Research & Statistics release-gate audit — 2026-12-11
 
 > Updated after the device enrolment and offline queue workspace implementation. Current automated evidence: PostgreSQL/security and gateway suite run 48765958682 passed; Chromium queue/receipt and device approval suite run 48766648047 passed. CodeQL on the latest UI test commit was still running at the time of this update.
