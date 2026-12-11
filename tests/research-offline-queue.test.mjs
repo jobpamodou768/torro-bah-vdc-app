@@ -105,13 +105,13 @@ test("missing device keys never silently replace keys while encrypted queue data
 
   const db = await openResearchOfflineDatabase(indexedDB);
   try {
-    const tx = db.transaction("device_keys", "readwrite");
+    const tx = db.transaction("device_key_versions", "readwrite");
     const done = new Promise((resolve, reject) => {
       tx.oncomplete = resolve;
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
     });
-    tx.objectStore("device_keys").delete(lostIdentity.device_id);
+    tx.objectStore("device_key_versions").delete([lostIdentity.device_id, lostIdentity.key_version]);
     await done;
   } finally {
     db.close();
