@@ -103,8 +103,8 @@ test("PWA worker caches the Research UI assets under a new cache version", () =>
   assert.match(worker, /CACHE_PREFIX \+ "v133"/);
   assert.match(worker, /research-module\.js\?v=20/);
   assert.match(worker, /research-module\.js\?v=20/);
-  assert.match(worker, /research-offline-queue\\.mjs/);
-  assert.match(worker, /research-device-crypto\\.mjs/);
+  assert.match(worker, /research-offline-queue\.mjs/);
+  assert.match(worker, /research-device-crypto\.mjs/);
   assert.match(app, /sw-v97\.js/);
 });
 
