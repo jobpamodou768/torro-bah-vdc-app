@@ -8,7 +8,16 @@
   function isCurrentDeviceContext(context, device) {
     // Device registration IDs are globally unique and bound to one user/VDC.
     // Account changes clear the selector before loading the next user's devices.
-    return Boolean(context && device && byId("researchOfflineDevice")?.value === device.id);
+    const selected = byId("researchOfflineDevice")?.value;
+    const result = Boolean(context && device && selected === device.id);
+    window.__researchOfflineDebug = {
+      contextUser: context?.user?.id || null,
+      activeUser: activeContext?.user?.id || null,
+      selectedDevice: selected || null,
+      targetDevice: device?.id || null,
+      result,
+    };
+    return result;
   }
 
   function message(value, state = "info") {
@@ -117,6 +126,7 @@
   }
 
   function renderReceipts(rows, device, list) {
+    window.__researchOfflineRenderCount = (window.__researchOfflineRenderCount || 0) + 1;
     list.replaceChildren();
     if (!rows.length) {
       addText(list, "p", "No server receipts are recorded for this device yet.", "hint");
