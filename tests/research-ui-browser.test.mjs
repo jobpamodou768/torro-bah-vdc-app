@@ -459,6 +459,10 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
     assert.equal(await page.locator('[data-research-page="reports"]').isHidden(),true);
     assert.equal(await page.locator("#researchStudyWorkspace").isHidden(),true);
+    await page.locator('[data-research-page="offline"]').click();
+    await page.waitForFunction(()=>document.getElementById("researchOfflineMessage").innerText.includes("No independently approved active device"));
+    assert.match(await page.locator("#researchOfflineQueueSummary").innerText(),/Select an approved active device/);
+    assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/No server receipts/);
     await page.locator('[data-research-page="devices"]').click();
     await page.locator("#researchDeviceEnrollmentWorkspace").waitFor();
     await page.locator("#researchDeviceAssignment").selectOption("mock-assignment-device");
