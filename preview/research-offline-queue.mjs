@@ -917,6 +917,204 @@ export async function signResearchOfflineDeviceEnvelope({
   }
 }
 
+
+export async function activateResearchOfflineDeviceKeyRotation({
+  identity,
+  transition_id,
+  gateway_url,
+  access_token,
+  fetchImpl = globalThis.fetch,
+  cryptoImpl = globalThis.crypto,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const binding = identityFields(identity);
+  assert(typeof gateway_url === "string" && /^https:\/\//.test(gateway_url),
+    "DEVICE_KEY_ROTATION_GATEWAY_URL_INVALID");
+  assert(typeof access_token === "string" && access_token.length >= 20,
+    "DEVICE_KEY_ROTATION_ACCESS_TOKEN_INVALID");
+  assert(typeof fetchImpl === "function", "FETCH_UNAVAILABLE");
+  assert(cryptoImpl?.subtle, "WEBCRYPTO_UNAVAILABLE");
+
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  let transition;
+  let manifest;
+  let signedEnvelope;
+  let signature;
+  try {
+    const tx = db.transaction(
+      [TRANSITION_STORE, QUEUE_STORE, QUEUE_MIGRATION_STORE, KEY_VERSION_STORE],
+      "readonly",
+    );
+    const done = transactionDone(tx);
+    const [storedTransition, allQueue, allJournals, successorKey] = await Promise.all([
+      requestResult(tx.objectStore(TRANSITION_STORE).get(transition_id)),
+      requestResult(tx.objectStore(QUEUE_STORE).getAll()),
+      requestResult(tx.objectStore(QUEUE_MIGRATION_STORE).getAll()),
+      requestResult(tx.objectStore(KEY_VERSION_STORE).get([
+        binding.device_id,
+        Number.MAX_SAFE_INTEGER,
+      ])),
+    ]);
+    await done;
+    transition = storedTransition;
+    assert(transition && sameIdentity(transition, binding)
+      && transition.old_key_version === binding.key_version
+      && transition.state === "migrated"
+      && transition.challenge_id && transition.key_version_id
+      && Number.isSafeInteger(transition.key_version)
+      && transition.key_version > binding.key_version,
+    "OFFLINE_QUEUE_MIGRATION_NOT_READY_FOR_ACTIVATION");
+
+    const newBinding = identityFields({ ...binding, key_version: transition.key_version });
+    const newKeyTx = db.transaction(KEY_VERSION_STORE, "readonly");
+    const newKeyDone = transactionDone(newKeyTx);
+    const newKey = await requestResult(newKeyTx.objectStore(KEY_VERSION_STORE).get([
+      binding.device_id, transition.key_version,
+    ]));
+    await newKeyDone;
+    assert(newKey && sameIdentity(newKey, newBinding)
+      && newKey.signingPrivateKey?.extractable === false,
+    "OFFLINE_SUCCESSOR_SIGNING_KEY_UNAVAILABLE");
+
+    const journals = allJournals.filter((item) => item.transition_id === transition_id
+      && item.device_id === binding.device_id
+      && item.old_key_version === binding.key_version
+      && item.new_key_version === transition.key_version
+      && item.state === "staged")
+      .sort((a,b) => a.queue_item_id.localeCompare(b.queue_item_id));
+    const sourceItems = allQueue.filter((item) => item.device_id === binding.device_id
+      && item.key_version === binding.key_version && sameIdentity(item, binding))
+      .sort((a,b) => a.queue_item_id.localeCompare(b.queue_item_id));
+    assert(journals.length === sourceItems.length,
+      "OFFLINE_QUEUE_MIGRATION_INCOMPLETE");
+    const sourceDigests = [];
+    const targetDigests = [];
+    for (const journal of journals) {
+      const source = sourceItems.find((item) => item.queue_item_id === journal.queue_item_id);
+      const target = allQueue.find((item) => item.queue_item_id === journal.queue_item_id
+        && item.key_version === transition.key_version
+        && item.migration_transition_id === transition_id
+        && item.status === "migration_staged");
+      assert(source && target
+        && journal.source_digest === await sha256Hex(cryptoImpl, queueRecordDigest(source))
+        && journal.target_digest === await sha256Hex(cryptoImpl, queueRecordDigest(target)),
+      "OFFLINE_QUEUE_MIGRATION_MANIFEST_SOURCE_TARGET_MISMATCH");
+      sourceDigests.push({ queue_item_id: journal.queue_item_id, digest: journal.source_digest });
+      targetDigests.push({ queue_item_id: journal.queue_item_id, digest: journal.target_digest });
+    }
+    const sourceCiphertextDigest = await sha256Hex(
+      cryptoImpl, canonicalizeResearchEnvelope(sourceDigests),
+    );
+    const targetCiphertextDigest = await sha256Hex(
+      cryptoImpl, canonicalizeResearchEnvelope(targetDigests),
+    );
+    const manifestPayload = {
+      protocol: "torro-bah-research-device-key-migration-v1",
+      purpose: "offline_queue_key_migration",
+      migration_id: transition_id,
+      user_id: binding.user_id,
+      vdc_id: binding.vdc_id,
+      device_registration_id: binding.device_id,
+      challenge_id: transition.challenge_id,
+      previous_key_version: binding.key_version,
+      successor_key_version: transition.key_version,
+      migrated_item_count: journals.length,
+      source_ciphertext_sha256: sourceCiphertextDigest,
+      target_ciphertext_sha256: targetCiphertextDigest,
+    };
+    const manifestDigest = await sha256Hex(
+      cryptoImpl, canonicalizeResearchEnvelope(manifestPayload),
+    );
+    manifest = { ...manifestPayload, manifest_digest: manifestDigest };
+    signedEnvelope = {
+      protocol: "torro-bah-research-device-key-activation-v1",
+      purpose: "activate_migrated_device_key",
+      user_id: binding.user_id,
+      vdc_id: binding.vdc_id,
+      device_registration_id: binding.device_id,
+      challenge_id: transition.challenge_id,
+      previous_key_version: binding.key_version,
+      successor_key_version: transition.key_version,
+      migration_id: transition_id,
+      manifest_digest: manifestDigest,
+      migrated_item_count: journals.length,
+      source_ciphertext_sha256: sourceCiphertextDigest,
+      target_ciphertext_sha256: targetCiphertextDigest,
+    };
+    signature = encodeResearchSignatureBase64Url(new Uint8Array(await cryptoImpl.subtle.sign(
+      { name: "ECDSA", hash: "SHA-256" }, newKey.signingPrivateKey,
+      new TextEncoder().encode(canonicalizeResearchEnvelope(signedEnvelope)),
+    )));
+  } finally {
+    db.close();
+  }
+
+  const response = await fetchImpl(gateway_url.replace(/\/$/, "") + "/key-rotation/activate", {
+    method: "POST",
+    headers: {
+      authorization: "Bearer " + access_token,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      device_id: binding.device_id,
+      challenge_id: transition.challenge_id,
+      manifest,
+      signature,
+    }),
+  });
+  let receipt;
+  try { receipt = await response.json(); }
+  catch { throw new Error("DEVICE_KEY_ROTATION_ACTIVATION_RESPONSE_INVALID"); }
+  assert(response.ok && receipt?.status === "activated"
+    && receipt.device_id === binding.device_id
+    && receipt.active_key_version === transition.key_version
+    && receipt.manifest_digest === manifest.manifest_digest,
+  "DEVICE_KEY_ROTATION_SERVER_ACTIVATION_NOT_CONFIRMED");
+
+  const newBinding = identityFields({ ...binding, key_version: transition.key_version });
+  const commitDb = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const tx = commitDb.transaction([TRANSITION_STORE, QUEUE_STORE], "readwrite");
+    const done = transactionDone(tx);
+    const transitions = tx.objectStore(TRANSITION_STORE);
+    const queue = tx.objectStore(QUEUE_STORE);
+    const current = await requestResult(transitions.get(transition_id));
+    assert(current && sameIdentity(current, binding)
+      && current.state === "migrated", "OFFLINE_KEY_ROTATION_STATE_CHANGED_DURING_ACTIVATION");
+    const allQueue = await requestResult(queue.getAll());
+    for (const target of allQueue.filter((item) => item.device_id === binding.device_id
+      && item.key_version === transition.key_version
+      && item.migration_transition_id === transition_id
+      && item.status === "migration_staged")) {
+      target.status = target.migration_source_status;
+      delete target.migration_transition_id;
+      delete target.migration_source_status;
+      queue.put(target);
+    }
+    current.state = "activated";
+    current.activation_receipt = {
+      status: receipt.status,
+      active_key_version: receipt.active_key_version,
+      manifest_digest: receipt.manifest_digest,
+      confirmed_at: new Date().toISOString(),
+    };
+    current.updated_at = current.activation_receipt.confirmed_at;
+    transitions.put(current);
+    await done;
+  } finally {
+    commitDb.close();
+  }
+  return {
+    status: "activated",
+    identity: newBinding,
+    receipt: {
+      active_key_version: receipt.active_key_version,
+      manifest_digest: receipt.manifest_digest,
+    },
+    previous_key_retained: true,
+  };
+}
+
 export async function enqueueResearchOfflineItem({
   identity,
   queue_item_id,
