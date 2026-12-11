@@ -377,8 +377,28 @@
 
       <section class="research-page" data-research-panel="devices" hidden aria-labelledby="researchDevicesHeading">
         <h3 id="researchDevicesHeading">Devices & recovery</h3>
-        <p class="hint">Device-bound signing, encrypted study-key handling and controlled recovery are required design goals; this preview does not yet expose an accepted end-to-end device security workflow.</p>
-        <div class="research-locked-note">Device enrolment, cryptographic proof verification, officer approval, key protection, one-time recovery-code backup, recovery request/approval screens, revocation and replacement-device restore drills remain to be implemented and tested.</div>
+        <p class="hint">Register this browser as an enumerator device using non-extractable P-256 keys. Registration is not activation: an independent authorised VDC officer must approve the device before it can collect or synchronise responses.</p>
+        <p id="researchDeviceMessage" class="hint" role="status" aria-live="polite">Checking device access and approved assignments...</p>
+        <div id="researchDeviceEnrollmentWorkspace" hidden>
+          <form id="researchDeviceEnrollmentForm" class="record-form">
+            <h4>Register this device</h4>
+            <div class="field">
+              <label for="researchDeviceAssignment">Approved fieldwork assignment *</label>
+              <select id="researchDeviceAssignment" required>
+                <option value="">Loading your active assignments...</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="researchDeviceLabel">Device label *</label>
+              <input id="researchDeviceLabel" type="text" minlength="2" maxlength="100" value="Android field device" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="primary" id="researchDeviceEnrollButton">Register device securely</button>
+            </div>
+          </form>
+        </div>
+        <div id="researchDeviceList" aria-live="polite"></div>
+        <div class="research-locked-note">Respondent data entry remains locked until device approval, the approved interview and consent screens, and live server deployment have all passed their release checks. Device recovery and restore drills are still outstanding.</div>
       </section>
 
       <section class="research-page" data-research-panel="reports" hidden aria-labelledby="researchReportsHeading">
@@ -1220,7 +1240,8 @@ window.addEventListener("unhandledrejection", function(event) {
 <script src="qr-canvas-adapter.js"></script>
 <script defer src="app-v80.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
-<script defer src="research-module.js?v=20"></script>
+<script defer src="research-module.js?v=21"></script>
+<script defer src="research-device-workspace.js?v=1"></script>
 
 
   <dialog id="officerAppointmentReviewDialog" aria-labelledby="officerAppointmentReviewTitle">
