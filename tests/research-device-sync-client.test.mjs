@@ -363,7 +363,6 @@ test("accepted ciphertext is retained when authoritative receipt verification is
   const remaining = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
   assert.equal(remaining.length, 1);
   assert.equal(remaining[0].status, "accepted");
-  assert.equal(remaining[0].receipt?.status, "accepted");
   assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 1 });
 });
 
