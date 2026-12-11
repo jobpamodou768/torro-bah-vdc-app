@@ -242,27 +242,6 @@ begin
   raise exception 'DEVICE_KEY_ROTATION_APPROVAL_OR_NONACTIVATION_FAILED';
  end if;
 
- -- A registration pointer cannot select an approved-but-not-active successor.
- -- The sync challenge trigger must require a matching active registry row.
- perform set_config('request.jwt.claim.role','service_role',true);
- update public.research_device_registrations set key_version=v_rotation_version where id=v_device;
- v_failed:=false;
- begin
-  perform * from public.research_issue_device_sync_challenge(
-   v_user,v_vdc,v_device,v_interview,1,v_sync_batch,v_sync_digest,
-   v_sync_nonce,now()+interval '90 seconds'
-  );
- exception when others then
-  if sqlerrm='ACTIVE_DEVICE_KEY_VERSION_REQUIRED' then v_failed:=true;
-  else raise; end if;
- end;
- if not v_failed
-  or exists(select 1 from public.research_device_sync_challenges
-   where device_registration_id=v_device and batch_id=v_sync_batch) then
-  raise exception 'DEVICE_SYNC_ACCEPTED_UNAPPROVED_KEY_VERSION_POINTER';
- end if;
- update public.research_device_registrations set key_version=1 where id=v_device;
-
  -- Exercise the signed-sync database transaction with synthetic-only data.
  -- The Edge HTTP suite separately verifies the P-256 signature boundary.
  perform set_config('request.jwt.claim.role','service_role',true);
@@ -285,6 +264,27 @@ begin
   v_instrument_digest,v_assignment,v_user,v_device,v_consent,'SYNTH-PARTICIPANT-01',
   'e2000000-0000-4000-8000-000000000096',1,'draft',v_user
  ) returning id into v_interview;
+ -- A registration pointer cannot select an approved-but-not-active successor.
+ -- The sync challenge trigger must require a matching active registry row.
+ perform set_config('request.jwt.claim.role','service_role',true);
+ update public.research_device_registrations set key_version=v_rotation_version where id=v_device;
+ v_failed:=false;
+ begin
+  perform * from public.research_issue_device_sync_challenge(
+   v_user,v_vdc,v_device,v_interview,1,v_sync_batch,v_sync_digest,
+   v_sync_nonce,now()+interval '90 seconds'
+  );
+ exception when others then
+  if sqlerrm='ACTIVE_DEVICE_KEY_VERSION_REQUIRED' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed
+  or exists(select 1 from public.research_device_sync_challenges
+   where device_registration_id=v_device and batch_id=v_sync_batch) then
+  raise exception 'DEVICE_SYNC_ACCEPTED_UNAPPROVED_KEY_VERSION_POINTER';
+ end if;
+ update public.research_device_registrations set key_version=1 where id=v_device;
+
  select challenge_id into v_sync_challenge
  from public.research_issue_device_sync_challenge(
   v_user,v_vdc,v_device,v_interview,1,v_sync_batch,v_sync_digest,
