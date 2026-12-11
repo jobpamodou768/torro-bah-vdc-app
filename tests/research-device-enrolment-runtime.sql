@@ -206,6 +206,25 @@ begin
   raise exception 'DEVICE_SYNC_RUNTIME_EXACT_RETRY_NOT_IDEMPOTENT';
  end if;
 
+ -- A changed payload digest cannot consume the original challenge. The exact
+ -- original payload remains acceptable only while current authorization holds.
+ v_failed:=false;
+ begin
+  perform public.research_accept_device_sync_batch(
+   v_user,v_sync_challenge,extensions.digest(v_sync_nonce,'sha256'),
+   extensions.digest(convert_to('[{"answer_status":"answered","answer_value":false,"question_id":"question_1"}]','UTF8'),'sha256'),
+   v_sync_answers
+  );
+ exception when others then
+  if sqlerrm='SYNC_PAYLOAD_DIGEST_MISMATCH' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed
+  or (select consumed_at from public.research_device_sync_challenges where id=v_sync_challenge) is null
+  or (select revision_number from public.research_interviews where id=v_interview)<>2 then
+  raise exception 'DEVICE_SYNC_RUNTIME_MUTATED_PAYLOAD_NOT_REJECTED';
+ end if;
+
  -- Removing collection permission after challenge issuance must block the
  -- acceptance transaction itself, even if the Edge permission check was stale.
  select challenge_id into v_sync_challenge_two
