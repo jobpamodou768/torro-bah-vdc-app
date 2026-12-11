@@ -13,3 +13,5 @@ $function$;
 revoke all on function public.has_vdc_permission(text, uuid) from public, anon;
 grant usage on schema public to authenticated;
 grant execute on function public.has_vdc_permission(text, uuid) to authenticated;
+
+notify pgrst, 'reload schema';
