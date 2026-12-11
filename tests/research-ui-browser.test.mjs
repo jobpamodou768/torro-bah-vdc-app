@@ -89,6 +89,13 @@ window.supabase = {
           });
           return {data:receipt,error:null};
         }
+        if (name === "research-device-gateway/sync/receipt/verify") {
+          const batch=(window.__mockSyncBatches||[]).find(item=>
+            item.batch_id===body.batch_id && item.receipt_data?.device_id===body.device_id
+          );
+          if (!batch) return {data:null,error:{message:"SYNC_RECEIPT_NOT_FOUND"}};
+          return {data:{status:"verified",receipt:batch.receipt_data},error:null};
+        }
         return {data:null,error:{message:"UNEXPECTED_EDGE_ROUTE"}};
       }
     },
