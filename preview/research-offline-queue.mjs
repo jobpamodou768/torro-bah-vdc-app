@@ -540,6 +540,33 @@ export async function listResearchOfflineKeyTransitions({
   }
 }
 
+export async function listResearchOfflineMigrationTargets({
+  identity,
+  transition_id,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const binding = identityFields(identity);
+  assert(typeof transition_id === "string" && transition_id.length >= 16,
+    "OFFLINE_KEY_ROTATION_ID_INVALID");
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const tx = db.transaction(QUEUE_STORE, "readonly");
+    const done = transactionDone(tx);
+    const items = await requestResult(tx.objectStore(QUEUE_STORE).getAll());
+    await done;
+    return items
+      .filter((item) => item.migration_transition_id === transition_id
+        && sameIdentity(item, binding))
+      .map((item) => ({
+        queue_item_id: item.queue_item_id,
+        status: item.status,
+      }))
+      .sort((a, b) => a.queue_item_id.localeCompare(b.queue_item_id));
+  } finally {
+    db.close();
+  }
+}
+
 export async function updateResearchOfflineKeyTransitionState({
   transition_id,
   next_state,
