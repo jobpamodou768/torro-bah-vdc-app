@@ -206,15 +206,18 @@ async function issueSyncChallenge(req: Request, dependencies: any) {
   const challengeId = issued[0].challenge_id;
   const { data: challenge, error: challengeError } = await serviceClient
     .from("research_device_sync_challenges")
-    .select("id,vdc_id,user_id,device_registration_id,assignment_id,study_id,interview_id,expected_revision,batch_id,payload_sha256,created_at,expires_at")
+    .select("id,vdc_id,user_id,device_registration_id,assignment_id,study_id,interview_id,expected_revision,batch_id,key_version,payload_sha256,created_at,expires_at")
     .eq("id", challengeId).eq("user_id", user.id).maybeSingle();
   const { data: device, error: deviceError } = await serviceClient
     .from("research_device_registrations")
-    .select("id,proof_signing_public_key_jwk,proof_signing_fingerprint")
+    .select("id,key_version,proof_signing_public_key_jwk,proof_signing_fingerprint")
     .eq("id", deviceId).eq("vdc_id", vdcId).eq("user_id", user.id).eq("status", "active").maybeSingle();
-  if (challengeError || !challenge || deviceError || !device) throw new Error("SYNC_CHALLENGE_UNAVAILABLE");
+  if (challengeError || !challenge || deviceError || !device
+    || !Number.isSafeInteger(challenge.key_version) || challenge.key_version < 1
+    || device.key_version !== challenge.key_version) throw new Error("SYNC_CHALLENGE_UNAVAILABLE");
   const signedEnvelope = {
     protocol: "torro-bah-research-device-sync-v1", purpose: "response_batch_sync",
+    key_version: challenge.key_version,
     challenge_id: challenge.id, nonce: encodeResearchSignatureBase64Url(nonce),
     user_id: challenge.user_id, vdc_id: challenge.vdc_id, study_id: challenge.study_id,
     assignment_id: challenge.assignment_id, device_registration_id: challenge.device_registration_id,
@@ -238,7 +241,7 @@ async function acceptSyncBatch(req: Request, dependencies: any) {
   }
   const { data: challenge, error: challengeError } = await serviceClient
     .from("research_device_sync_challenges")
-    .select("id,vdc_id,user_id,device_registration_id,assignment_id,study_id,interview_id,expected_revision,batch_id,nonce_sha256,payload_sha256,created_at,expires_at,consumed_at")
+    .select("id,vdc_id,user_id,device_registration_id,assignment_id,study_id,interview_id,expected_revision,batch_id,key_version,nonce_sha256,payload_sha256,created_at,expires_at,consumed_at")
     .eq("id", challengeId).eq("user_id", user.id).maybeSingle();
   if (challengeError || !challenge
     || new Date(challenge.expires_at).getTime() - new Date(challenge.created_at).getTime() > 2 * 60 * 1000) {
@@ -263,10 +266,12 @@ async function acceptSyncBatch(req: Request, dependencies: any) {
   await requireCollectionPermission(userClient, challenge.vdc_id);
   const { data: device, error: deviceError } = await serviceClient
     .from("research_device_registrations")
-    .select("id,status,proof_signing_public_key_jwk,proof_signing_fingerprint")
+    .select("id,status,key_version,proof_signing_public_key_jwk,proof_signing_fingerprint")
     .eq("id", challenge.device_registration_id).eq("vdc_id", challenge.vdc_id)
     .eq("user_id", user.id).eq("status", "active").maybeSingle();
-  if (deviceError || !device) throw new Error("ACTIVE_APPROVED_DEVICE_REQUIRED");
+  if (deviceError || !device || device.key_version !== challenge.key_version) {
+    throw new Error("ACTIVE_APPROVED_DEVICE_REQUIRED");
+  }
 
   const nonce = decodeResearchBase64Url(nonceBase64Url);
   if (nonce.length !== 32) throw new Error("SYNC_NONCE_INVALID");
