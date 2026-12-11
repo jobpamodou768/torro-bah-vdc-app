@@ -430,7 +430,8 @@ test("real Chromium resumes interrupted versioned key migration without deleting
       });
       let activationAttempts = 0;
       let firstManifest = null;
-      let secondManifest = null;
+      let retryManifest = null;
+      let finalManifest = null;
       const activationArgs = {
         identity,
         transition_id: candidate.transition_id,
@@ -441,9 +442,15 @@ test("real Chromium resumes interrupted versioned key migration without deleting
           activationAttempts += 1;
           if (activationAttempts === 1) {
             firstManifest = requestBody.manifest;
+            return new Response(JSON.stringify({ error: "INDEPENDENT_APPROVAL_REQUIRED" }), {
+              status: 403, headers: { "content-type": "application/json" },
+            });
+          }
+          if (activationAttempts === 2) {
+            retryManifest = requestBody.manifest;
             throw new Error("SIMULATED_RESPONSE_LOST_AFTER_SERVER_COMMIT");
           }
-          secondManifest = requestBody.manifest;
+          finalManifest = requestBody.manifest;
           return new Response(JSON.stringify({
             status: "activated",
             device_id: identity.device_id,
@@ -452,12 +459,20 @@ test("real Chromium resumes interrupted versioned key migration without deleting
           }), { status: 200, headers: { "content-type": "application/json" } });
         },
       };
+      let deniedError = "";
+      try {
+        await queue.activateResearchOfflineDeviceKeyRotation(activationArgs);
+      } catch (error) {
+        deniedError = error.message;
+      }
+      const afterDenial = await queue.listResearchOfflineQueue({ identity: successorIdentity });
       let lostResponseError = "";
       try {
         await queue.activateResearchOfflineDeviceKeyRotation(activationArgs);
       } catch (error) {
         lostResponseError = error.message;
       }
+      const afterLostResponse = await queue.listResearchOfflineQueue({ identity: successorIdentity });
       const activated = await queue.activateResearchOfflineDeviceKeyRotation(activationArgs);
       const oldItems = await queue.listResearchOfflineQueue({ identity });
       const newItems = await queue.listResearchOfflineQueue({ identity: successorIdentity });
@@ -476,9 +491,13 @@ test("real Chromium resumes interrupted versioned key migration without deleting
         newCount: newItems.length,
         newStatuses: newItems.map(item => item.status),
         activationAttempts,
+        deniedError,
+        deniedKeepsQueueStaged: afterDenial.every(item => item.status === "migration_staged"),
         lostResponseError,
+        lostResponseKeepsQueueStaged: afterLostResponse.every(item => item.status === "migration_staged"),
         activationState: activated.status,
-        activationManifestStable: firstManifest?.manifest_digest === secondManifest?.manifest_digest,
+        activationManifestStable: firstManifest?.manifest_digest === retryManifest?.manifest_digest
+          && retryManifest?.manifest_digest === finalManifest?.manifest_digest,
         oldSourcePreservedAfterActivation: oldItems.length === 2
           && oldItems.every(item => item.status === "queued"),
       };
@@ -497,8 +516,11 @@ test("real Chromium resumes interrupted versioned key migration without deleting
     assert.deepEqual(result.oldStatuses, ["queued", "queued"]);
     assert.equal(result.newCount, 2);
     assert.deepEqual(result.newStatuses, ["queued", "queued"]);
-    assert.equal(result.activationAttempts, 2);
+    assert.equal(result.activationAttempts, 3);
+    assert.equal(result.deniedError, "DEVICE_KEY_ROTATION_SERVER_ACTIVATION_NOT_CONFIRMED");
+    assert.equal(result.deniedKeepsQueueStaged, true);
     assert.equal(result.lostResponseError, "SIMULATED_RESPONSE_LOST_AFTER_SERVER_COMMIT");
+    assert.equal(result.lostResponseKeepsQueueStaged, true);
     assert.equal(result.activationState, "activated");
     assert.equal(result.activationManifestStable, true);
     assert.equal(result.oldSourcePreservedAfterActivation, true);
