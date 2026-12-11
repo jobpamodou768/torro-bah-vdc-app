@@ -5,6 +5,7 @@ import {
   updateResearchOfflineQueueStatus,
   removeAcceptedResearchOfflineItem,
   retireResearchOfflineDeviceKeyAfterReconciliation,
+  listResearchOfflineKeyTransitions,
   acquireResearchOfflineQueueLease,
   releaseResearchOfflineQueueLease,
 } from "./research-offline-queue.mjs";
@@ -163,6 +164,40 @@ export async function retireResearchDeviceKeyAfterSyncReconciliation({
       client, "key-rotation/retirement/verify", args,
     ),
   });
+}
+
+export async function retryPendingResearchDeviceKeyRetirements({
+  client,
+  identity,
+  cryptoImpl = globalThis.crypto,
+  indexedDBImpl = globalThis.indexedDB,
+  now = Date.now(),
+}) {
+  assert(client?.functions?.invoke, "DEVICE_GATEWAY_CLIENT_UNAVAILABLE");
+  const transitions = await listResearchOfflineKeyTransitions({ identity, indexedDBImpl });
+  const pending = transitions.filter((transition) => transition.state === "activated"
+    && transition.key_version === identity.key_version);
+  const results = [];
+  for (const transition of pending) {
+    try {
+      const result = await retireResearchDeviceKeyAfterSyncReconciliation({
+        client,
+        identity: { ...identity, key_version: transition.old_key_version },
+        transition_id: transition.transition_id,
+        cryptoImpl,
+        indexedDBImpl,
+        now,
+      });
+      results.push(result);
+    } catch (error) {
+      results.push({
+        status: "pending",
+        transition_id: transition.transition_id,
+        error_code: safeErrorCode(error instanceof Error ? error.message : "KEY_RETIREMENT_PENDING"),
+      });
+    }
+  }
+  return results;
 }
 
 async function syncResearchOfflineQueueItemUnlocked({
