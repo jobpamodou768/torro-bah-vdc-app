@@ -599,6 +599,26 @@ test("Research module renders, checks access and hides management pages from enu
       .innerText.includes("Accepted batch e3000000-0000-4000-8000-000000000001"));
     assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/Accepted batch e3000000-0000-4000-8000-000000000001/,JSON.stringify(receiptDiagnostics));
     await page.evaluate(async()=>{
+      const queueModule=await import("/research-offline-queue.mjs");
+      const offlineIdentity={
+        user_id:"synthetic-enumerator",vdc_id:"synthetic-vdc",
+        study_id:"synthetic-device-study",assignment_id:"mock-assignment-device",
+        device_id:"mock-active-device-03",key_version:1
+      };
+      const conflictId="e3000000-0000-4000-8000-000000000003";
+      await queueModule.enqueueResearchOfflineItem({
+        identity:offlineIdentity,queue_item_id:conflictId,schema_version:1,
+        plaintext:JSON.stringify({schema_version:1,interview_id:"synthetic-conflict-interview",expected_revision:1,answers:[]})
+      });
+      await queueModule.updateResearchOfflineQueueStatus({
+        identity:offlineIdentity,queue_item_id:conflictId,status:"sending"
+      });
+      await queueModule.updateResearchOfflineQueueStatus({
+        identity:offlineIdentity,queue_item_id:conflictId,status:"conflict",
+        error_code:"SYNC_REVISION_CONFLICT"
+      });
+    });
+    await page.evaluate(async()=>{
       await window.initializeResearchOfflineWorkspace({
         supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon"),
         user:{id:"synthetic-enumerator"},vdcId:"synthetic-vdc",
@@ -607,6 +627,10 @@ test("Research module renders, checks access and hides management pages from enu
     });
     await page.waitForFunction(()=>document.getElementById("researchOfflineMessage").innerText.includes("Queue metadata and server receipt history loaded"));
     assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/Accepted batch e3000000-0000-4000-8000-000000000001/);
+    const conflictCard=page.locator("#researchOfflineQueueList article").filter({hasText:"e3000000-0000-4000-8000-000000000003"});
+    assert.match(await conflictCard.innerText(),/interview changed on the server/i);
+    assert.match(await conflictCard.innerText(),/locked against automatic retry/i);
+    assert.equal(await conflictCard.getByRole("button").count(),0);
     const syncRoutes=await page.evaluate(()=>window.__mockGatewayCalls.map(call=>call.name).filter(name=>name.includes("/sync/")));
     assert.deepEqual(syncRoutes,[
       "research-device-gateway/sync/challenge",
