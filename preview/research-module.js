@@ -1061,7 +1061,7 @@
       const [assignmentsResult,authorizationResult,consentsResult]=await Promise.all([
         client.from("research_enumerator_assignments").select("id,study_id,fieldwork_authorization_id,enumerator_user_id,assignment_start,assignment_end,status").eq("vdc_id",vdcId),
         client.from("research_fieldwork_authorizations").select("id,study_id,safeguards,status,fieldwork_start,fieldwork_end").eq("vdc_id",vdcId),
-        client.from("research_participant_consents").select("id,study_id,fieldwork_authorization_id,participant_ref,consent_version,consent_decision,consent_method,consented_at,withdrawn_at,withdrawal_scope,withdrawal_channel").eq("vdc_id",vdcId).order("consented_at",{ascending:false})
+        client.from("research_participant_consents").select("id,study_id,fieldwork_authorization_id,recorded_by,participant_ref,consent_version,consent_decision,consent_method,consented_at,withdrawn_at,withdrawal_scope,withdrawal_channel").eq("vdc_id",vdcId).order("consented_at",{ascending:false})
       ]);
       if(assignmentsResult.error||authorizationResult.error||consentsResult.error){
         form.hidden=true;withdrawal.hidden=true;list.replaceChildren();
@@ -1094,7 +1094,7 @@
       const canWithdraw=canManage||(canEnumerate&&activeAssignments.length>0);
       withdrawal.hidden=!canWithdraw;
       const visibleConsents=(canManage||canAudit)?availableConsents:availableConsents.filter(c=>
-        activeAssignments.some(a=>a.study_id===c.study_id&&a.fieldwork_authorization_id===c.fieldwork_authorization_id));
+        c.recorded_by===userId&&activeAssignments.some(a=>a.study_id===c.study_id&&a.fieldwork_authorization_id===c.fieldwork_authorization_id));
       consentSelect.replaceChildren();
       consentSelect.append(element("option","Choose an active consent record"));consentSelect.options[0].value="";
       for(const c of visibleConsents.filter(x=>x.consent_decision==="agreed"&&!x.withdrawn_at)){
