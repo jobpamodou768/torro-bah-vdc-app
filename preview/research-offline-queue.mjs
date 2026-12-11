@@ -8,10 +8,11 @@ import {
 } from "./research-device-crypto.mjs";
 
 const DATABASE_NAME = "torro-bah-research-offline-v1";
-const DATABASE_VERSION = 4;
+const DATABASE_VERSION = 5;
 const DEVICE_STORE = "device_keys"; // retained as the v1/v2 migration source
 const KEY_VERSION_STORE = "device_key_versions";
 const TRANSITION_STORE = "device_key_transitions";
+const QUEUE_MIGRATION_STORE = "queue_migration_items";
 const LEGACY_QUEUE_STORE = "queue_items";
 const QUEUE_STORE = "queue_item_versions";
 const LEASE_STORE = "sync_leases";
@@ -127,6 +128,11 @@ export async function openResearchOfflineDatabase(indexedDBImpl = globalThis.ind
       }
       if (!upgradingDb.objectStoreNames.contains(TRANSITION_STORE)) {
         upgradingDb.createObjectStore(TRANSITION_STORE, { keyPath: "transition_id" });
+      }
+      if (!upgradingDb.objectStoreNames.contains(QUEUE_MIGRATION_STORE)) {
+        upgradingDb.createObjectStore(
+          QUEUE_MIGRATION_STORE, { keyPath: ["transition_id", "queue_item_id"] },
+        );
       }
     };
     request.onblocked = () => {
