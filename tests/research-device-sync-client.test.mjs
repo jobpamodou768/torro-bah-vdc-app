@@ -164,6 +164,8 @@ async function createFixture({ loseFirstReceipt = false, challengeError = null, 
 
 test("IndexedDB v1 queue records survive the additive v2 lease-store upgrade", async () => {
   const databaseName = "torro-bah-research-offline-v1";
+  const legacyQueueItemId = "f3000000-0000-4000-8000-000000000001";
+  const legacyDeviceId = "synthetic-legacy-device-0001";
   await new Promise((resolve, reject) => {
     const request = indexedDB.deleteDatabase(databaseName);
     request.onsuccess = resolve;
@@ -183,8 +185,8 @@ test("IndexedDB v1 queue records survive the additive v2 lease-store upgrade", a
     request.onerror = () => reject(request.error);
   });
   const legacyRecord = {
-    queue_item_id: queueItemId,
-    device_id: identity.device_id,
+    queue_item_id: legacyQueueItemId,
+    device_id: legacyDeviceId,
     user_id: identity.user_id,
     vdc_id: identity.vdc_id,
     study_id: identity.study_id,
@@ -209,7 +211,7 @@ test("IndexedDB v1 queue records survive the additive v2 lease-store upgrade", a
     assert(upgraded.objectStoreNames.contains("sync_leases"));
     const tx = upgraded.transaction(["queue_items"], "readonly");
     const record = await new Promise((resolve, reject) => {
-      const request = tx.objectStore("queue_items").get(queueItemId);
+      const request = tx.objectStore("queue_items").get(legacyQueueItemId);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
