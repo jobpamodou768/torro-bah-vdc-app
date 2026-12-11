@@ -42,6 +42,7 @@ create table if not exists public.research_device_registrations (
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
  unique(id,vdc_id),
+ unique(id,vdc_id,user_id,study_id,assignment_id),
  unique(id,vdc_id,user_id,study_id,fieldwork_authorization_id,assignment_id,key_version),
  unique(vdc_id,user_id,study_id,assignment_id,public_key_fingerprint),
  foreign key(study_id,vdc_id)
