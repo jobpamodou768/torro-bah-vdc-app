@@ -1,0 +1,134 @@
+-- Synthetic runtime test for the device enrolment lifecycle.
+-- This tests database binding and RPC boundaries, not Edge ECDSA verification.
+begin;
+
+do $test$
+declare
+ v_vdc uuid:='20000000-0000-4000-8000-000000000002';
+ v_user uuid:='10000000-0000-4000-8000-000000000001';
+ v_sg uuid:='1a000000-0000-4000-8000-000000000010';
+ v_chair uuid:='12000000-0000-4000-8000-000000000012';
+ v_study uuid:='e2000000-0000-4000-8000-000000000001';
+ v_auth uuid:='e2000000-0000-4000-8000-000000000002';
+ v_assignment uuid:='e2000000-0000-4000-8000-000000000003';
+ v_nonce bytea:=decode(repeat('ab',32),'hex');
+ v_signing_fp text:=repeat('a',64);
+ v_agreement_fp text:=repeat('b',64);
+ v_device uuid;
+ v_challenge uuid;
+ v_result uuid;
+ v_failed boolean;
+begin
+ insert into public.research_studies(
+  id,vdc_id,study_code,title,purpose,status,created_by
+ ) values(
+  v_study,v_vdc,'DEVICE-ENROLMENT-RUNTIME','Synthetic device enrolment runtime',
+  'Validate gateway-only device enrolment and independent approval using synthetic data.',
+  'approved',v_user
+ );
+
+ insert into public.research_fieldwork_authorizations(
+  id,vdc_id,study_id,request_no,fieldwork_start,fieldwork_end,safeguards,
+  status,requested_by,decided_by,decided_at
+ ) values(
+  v_auth,v_vdc,v_study,'DEVICE-ENROLMENT-RUNTIME',current_date,current_date+7,
+  '{"ethics_clearance_ref":"SYNTH-ETHICS","consent_protocol_ref":"SYNTH-CONSENT"}'::jsonb,
+  'authorized',v_sg,v_chair,now()
+ );
+
+ insert into public.research_enumerator_assignments(
+  id,vdc_id,study_id,fieldwork_authorization_id,enumerator_user_id,assigned_by,
+  assignment_start,assignment_end,training_evidence_ref,safeguarding_check_ref,status
+ ) values(
+  v_assignment,v_vdc,v_study,v_auth,v_user,v_sg,
+  current_date,current_date+7,'SYNTH-TRAINING','SYNTH-SAFEGUARDING','active'
+ );
+
+ perform set_config('request.jwt.claim.role','service_role',true);
+ select device_id,challenge_id into v_device,v_challenge
+ from public.research_start_device_enrolment(
+  v_user,v_vdc,v_study,v_auth,v_assignment,'Synthetic test device','pwa',
+  '{"kty":"EC","crv":"P-256","x":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","y":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"}'::jsonb,
+  v_agreement_fp,
+  '{"kty":"EC","crv":"P-256","x":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC","y":"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"}'::jsonb,
+  v_signing_fp,v_nonce,now()+interval '4 minutes'
+ );
+ if v_device is null or v_challenge is null then
+  raise exception 'DEVICE_ENROLMENT_RUNTIME_START_FAILED';
+ end if;
+ if not exists(
+  select 1 from public.research_device_enrolment_challenges c
+  where c.id=v_challenge and c.device_registration_id=v_device
+   and c.nonce_sha256=extensions.digest(v_nonce,'sha256')
+   and c.consumed_at is null
+ ) then raise exception 'DEVICE_ENROLMENT_RUNTIME_CHALLENGE_BINDING_FAILED'; end if;
+
+ -- A wrong nonce must not consume the challenge or advance device status.
+ v_failed:=false;
+ begin
+  perform public.research_complete_device_enrolment_proof(
+   v_challenge,v_user,decode(repeat('cd',32),'hex'),
+   v_signing_fp,v_agreement_fp,repeat('c',64)
+  );
+ exception when others then
+  if sqlerrm='DEVICE_ENROLMENT_CHALLENGE_INVALID' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed then raise exception 'DEVICE_ENROLMENT_RUNTIME_WRONG_NONCE_ACCEPTED'; end if;
+ if (select status from public.research_device_registrations where id=v_device)<>'pending_proof'
+  or (select consumed_at from public.research_device_enrolment_challenges where id=v_challenge) is not null then
+  raise exception 'DEVICE_ENROLMENT_RUNTIME_FAILED_PROOF_MUTATED_STATE';
+ end if;
+
+ -- The database completion RPC trusts only the service-role gateway boundary;
+ -- cryptographic signature validity is independently tested by Node WebCrypto.
+ v_result:=public.research_complete_device_enrolment_proof(
+  v_challenge,v_user,extensions.digest(v_nonce,'sha256'),
+  v_signing_fp,v_agreement_fp,repeat('c',64)
+ );
+ if v_result<>v_device
+  or (select status from public.research_device_registrations where id=v_device)<>'pending_approval'
+  or (select consumed_at from public.research_device_enrolment_challenges where id=v_challenge) is null then
+  raise exception 'DEVICE_ENROLMENT_RUNTIME_PROOF_COMPLETION_FAILED';
+ end if;
+
+ -- Challenge replay is rejected after one successful completion.
+ v_failed:=false;
+ begin
+  perform public.research_complete_device_enrolment_proof(
+   v_challenge,v_user,extensions.digest(v_nonce,'sha256'),
+   v_signing_fp,v_agreement_fp,repeat('c',64)
+  );
+ exception when others then
+  if sqlerrm='DEVICE_ENROLMENT_CHALLENGE_INVALID' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed then raise exception 'DEVICE_ENROLMENT_RUNTIME_CHALLENGE_REPLAYED'; end if;
+
+ -- Independent Secretary General approval is required; the device user cannot
+ -- approve their own device, and the audit history records the separate actor.
+ perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_result:=public.research_decide_device_registration(v_vdc,v_device,'approve','Synthetic approval');
+ if v_result<>v_device
+  or (select status from public.research_device_registrations where id=v_device)<>'active'
+  or (select approved_by from public.research_device_registrations where id=v_device)<>v_sg then
+  raise exception 'DEVICE_ENROLMENT_RUNTIME_INDEPENDENT_APPROVAL_FAILED';
+ end if;
+
+ v_result:=public.research_decide_device_registration(v_vdc,v_device,'revoke','Synthetic revocation');
+ if v_result<>v_device
+  or (select status from public.research_device_registrations where id=v_device)<>'revoked'
+  or (select revoked_by from public.research_device_registrations where id=v_device)<>v_sg then
+  raise exception 'DEVICE_ENROLMENT_RUNTIME_REVOCATION_FAILED';
+ end if;
+
+ if (select count(*) from public.research_device_events
+  where device_registration_id=v_device
+   and event_type in ('registration_requested','proof_verified','approval_granted','device_revoked'))<>4 then
+  raise exception 'DEVICE_ENROLMENT_RUNTIME_AUDIT_CHAIN_INCOMPLETE';
+ end if;
+end;
+$test$;
+
+rollback;
