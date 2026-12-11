@@ -249,6 +249,10 @@ export async function updateResearchOfflineQueueStatus({
   const binding = identityFields(identity);
   assert(["queued", "sending", "retryable_failure", "conflict"].includes(status),
     "QUEUE_STATUS_INVALID");
+  if (error_code !== null) {
+    assert(typeof error_code === "string" && /^[A-Z0-9_]{1,80}$/.test(error_code),
+      "QUEUE_ERROR_CODE_INVALID");
+  }
   const db = await openResearchOfflineDatabase(indexedDBImpl);
   try {
     const tx = db.transaction(QUEUE_STORE, "readwrite");
@@ -256,6 +260,13 @@ export async function updateResearchOfflineQueueStatus({
     const store = tx.objectStore(QUEUE_STORE);
     const item = await requestResult(store.get(queue_item_id));
     assert(item && sameIdentity(item, binding), "QUEUE_ITEM_NOT_FOUND_FOR_DEVICE");
+    const allowedTransitions = {
+      queued: ["queued", "sending"],
+      retryable_failure: ["retryable_failure", "sending"],
+      sending: ["sending", "retryable_failure", "conflict"],
+      conflict: ["conflict"],
+    };
+    assert(allowedTransitions[item.status]?.includes(status), "QUEUE_STATUS_TRANSITION_INVALID");
     item.status = status;
     item.last_error_code = error_code;
     if (status === "sending") item.attempt_count += 1;
