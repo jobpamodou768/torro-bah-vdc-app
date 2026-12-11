@@ -43,8 +43,11 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
     members: member,
   };
   let challenge: Record<string, unknown> | null = null;
-  let device: Record<string, unknown> | null = null;
+  let rotationChallenge: Record<string, unknown> | null = null;
+  let rotationKeyVersion: Record<string, unknown> | null = null;
+  let device: Record<string, unknown> | null = overrides.initialDevice as Record<string, unknown> ?? null;
   let completionCalls = 0;
+  let rotationCompletionCalls = 0;
   let canCollect = overrides.noCollectionPermission !== true;
 
   const serviceClient = {
@@ -63,6 +66,10 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
         maybeSingle() {
           const row: any = table === "research_device_enrolment_challenges"
             ? challenge
+            : table === "research_device_key_rotation_challenges"
+            ? rotationChallenge
+            : table === "research_device_key_versions"
+            ? rotationKeyVersion
             : table === "research_device_registrations"
             ? device : fixtures[table] ?? null;
           const matches = row && filters.every((filter) => filter.kind === "eq"
@@ -116,6 +123,46 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
         }
         return { data: DEVICE_ID, error: null };
       }
+      if (name === "research_stage_device_key_rotation") {
+        const createdAt = new Date().toISOString();
+        const nonceHex = String(args.p_nonce).replace(/^\\x/, "");
+        const nonceBytes = Uint8Array.from(
+          nonceHex.match(/.{2}/g)!.map((pair) => Number.parseInt(pair, 16)),
+        );
+        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", nonceBytes));
+        rotationChallenge = {
+          id: "e2000000-0000-4000-8000-000000000018",
+          vdc_id: VDC_ID, user_id: USER_ID, device_registration_id: DEVICE_ID,
+          key_version_id: "e2000000-0000-4000-8000-000000000019",
+          expected_active_key_version: args.p_expected_active_key_version,
+          agreement_fingerprint: args.p_agreement_fingerprint,
+          signing_fingerprint: args.p_signing_fingerprint,
+          nonce_sha256: "\\x" + Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join(""),
+          created_at: createdAt, expires_at: args.p_expires_at, consumed_at: null,
+        };
+        rotationKeyVersion = {
+          id: rotationChallenge.key_version_id, key_version: 2, status: "pending_proof",
+          agreement_public_key_jwk: args.p_agreement_public_jwk,
+          agreement_fingerprint: args.p_agreement_fingerprint,
+          signing_public_key_jwk: args.p_signing_public_jwk,
+          signing_fingerprint: args.p_signing_fingerprint,
+          proof_verified_at: null,
+        };
+        return { data: [{
+          key_version_id: rotationChallenge.key_version_id,
+          key_version: 2,
+          challenge_id: rotationChallenge.id,
+        }], error: null };
+      }
+      if (name === "research_complete_device_key_rotation_proof") {
+        rotationCompletionCalls += 1;
+        if (rotationChallenge) rotationChallenge.consumed_at = new Date().toISOString();
+        if (rotationKeyVersion) {
+          rotationKeyVersion.status = "pending_approval";
+          rotationKeyVersion.proof_verified_at = new Date().toISOString();
+        }
+        return { data: rotationKeyVersion?.id, error: null };
+      }
       throw new Error("UNEXPECTED_RPC");
     },
   };
@@ -145,8 +192,12 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
   return {
     handler,
     get completionCalls() { return completionCalls; },
+    get rotationCompletionCalls() { return rotationCompletionCalls; },
     get challenge() { return challenge; },
+    get rotationChallenge() { return rotationChallenge; },
+    get rotationKeyVersion() { return rotationKeyVersion; },
     get device() { return device; },
+    setDeviceKeyVersion(value: number) { if (device) device.key_version = value; },
     setCollectionPermission(value: boolean) { canCollect = value; },
   };
 }
@@ -482,6 +533,83 @@ Deno.test("signed sync gateway rejects changed payload and revoked collection pe
 
 
 
+
+
+
+Deno.test("key rotation gateway binds successor proof and leaves the active key unchanged", async () => {
+  const harness = makeHarness({
+    initialDevice: {
+      id: DEVICE_ID, vdc_id: VDC_ID, user_id: USER_ID, status: "active", key_version: 1,
+    },
+  });
+  const keys = await generateResearchDeviceKeyPairs(crypto);
+  const start = await harness.handler(new Request("https://gateway.test/key-rotation/start", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      device_id: DEVICE_ID,
+      expected_active_key_version: 1,
+      signing_public_jwk: keys.signingPublicJwk,
+      agreement_public_jwk: keys.agreementPublicJwk,
+    }),
+  }));
+  if (start.status !== 201) throw new Error("KEY_ROTATION_START_FAILED:" + await start.text());
+  const started = await start.json();
+  if (started.key_version !== 2
+    || started.signed_envelope.previous_key_version !== 1
+    || started.signed_envelope.key_version !== 2) {
+    throw new Error("KEY_ROTATION_VERSION_BINDING_MISSING");
+  }
+  const signature = await signResearchP256Proof(crypto, keys.signingPrivateKey, started.signed_envelope);
+  const verified = await harness.handler(new Request("https://gateway.test/key-rotation/verify", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: started.challenge_id,
+      nonce: started.signed_envelope.nonce,
+      signature,
+    }),
+  }));
+  if (verified.status !== 200) throw new Error("KEY_ROTATION_PROOF_FAILED:" + await verified.text());
+  const result = await verified.json();
+  if (result.status !== "pending_approval" || harness.rotationCompletionCalls !== 1
+    || harness.device?.key_version !== 1
+    || harness.rotationKeyVersion?.status !== "pending_approval") {
+    throw new Error("KEY_ROTATION_ACTIVATED_BEFORE_APPROVAL_OR_MIGRATION");
+  }
+});
+
+Deno.test("key rotation gateway rejects active-version drift after challenge issuance", async () => {
+  const harness = makeHarness({
+    initialDevice: {
+      id: DEVICE_ID, vdc_id: VDC_ID, user_id: USER_ID, status: "active", key_version: 1,
+    },
+  });
+  const keys = await generateResearchDeviceKeyPairs(crypto);
+  const start = await harness.handler(new Request("https://gateway.test/key-rotation/start", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      device_id: DEVICE_ID, expected_active_key_version: 1,
+      signing_public_jwk: keys.signingPublicJwk, agreement_public_jwk: keys.agreementPublicJwk,
+    }),
+  }));
+  if (start.status !== 201) throw new Error("KEY_ROTATION_START_FAILED");
+  const started = await start.json();
+  const signature = await signResearchP256Proof(crypto, keys.signingPrivateKey, started.signed_envelope);
+  harness.setDeviceKeyVersion(2);
+  const denied = await harness.handler(new Request("https://gateway.test/key-rotation/verify", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: started.challenge_id, nonce: started.signed_envelope.nonce, signature,
+    }),
+  }));
+  if (denied.status !== 400 || harness.rotationCompletionCalls !== 0
+    || harness.rotationKeyVersion?.status !== "pending_proof") {
+    throw new Error("KEY_ROTATION_ACTIVE_VERSION_DRIFT_WAS_NOT_REJECTED");
+  }
+});
 
 Deno.test("signed sync gateway rejects a device key-version change after challenge issuance", async () => {
   const keys = await generateResearchDeviceKeyPairs(crypto);
