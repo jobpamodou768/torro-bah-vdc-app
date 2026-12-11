@@ -82,17 +82,6 @@ begin
     raise exception using errcode='55000', message='INDEPENDENTLY_APPROVED_SUCCESSOR_KEY_REQUIRED';
   end if;
 
-  -- Idempotent retry is allowed only for the exact same signed manifest.
-  if v_new.status='active' then
-    if v_new.activation_manifest_digest=p_manifest_digest
-      and v_new.activation_item_count=p_migrated_item_count
-      and v_new.activation_signature_reference=p_signature_reference then
-      return query select v_device.id,v_new.key_version,'retired'::text;
-      return;
-    end if;
-    raise exception using errcode='55000', message='DEVICE_KEY_ROTATION_ACTIVATION_CONFLICT';
-  end if;
-
   update public.research_device_key_versions
   set status='retired', updated_at=now()
   where id=v_old.id and status='active';
