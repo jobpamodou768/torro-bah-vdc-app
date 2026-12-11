@@ -109,6 +109,11 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
       }
       if (name === "research_complete_device_enrolment_proof") {
         completionCalls += 1;
+        if (challenge) challenge.consumed_at = new Date().toISOString();
+        if (device) {
+          device.status = "pending_approval";
+          device.proof_verified_at = new Date().toISOString();
+        }
         return { data: DEVICE_ID, error: null };
       }
       throw new Error("UNEXPECTED_RPC");
@@ -183,6 +188,20 @@ Deno.test("gateway issues a short-lived challenge and verifies a real P-256 sign
   const result = await verified.json();
   if (result.status !== "pending_approval" || harness.completionCalls !== 1) {
     throw new Error("PROOF_COMPLETION_NOT_RECORDED");
+  }
+  const retried = await harness.handler(new Request("https://gateway.test/enrolment/verify", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: started.challenge_id,
+      nonce: started.signed_envelope.nonce,
+      signature,
+    }),
+  }));
+  const retryResult = await retried.json();
+  if (retried.status !== 200 || retryResult.status !== "pending_approval"
+    || harness.completionCalls !== 1) {
+    throw new Error("DEVICE_PROOF_RETRY_NOT_IDEMPOTENT");
   }
 });
 
