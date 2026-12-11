@@ -24,6 +24,15 @@ declare
  v_device_two uuid;
  v_challenge_two uuid;
  v_result uuid;
+ v_consent uuid;
+ v_interview uuid;
+ v_sync_challenge uuid;
+ v_sync_batch uuid:='e2000000-0000-4000-8000-000000000099';
+ v_sync_nonce bytea:=decode(repeat('34',32),'hex');
+ v_sync_answers jsonb:='[{"question_id":"question_1","answer_status":"answered","answer_value":true}]'::jsonb;
+ v_sync_payload bytea:=convert_to('[{"answer_status":"answered","answer_value":true,"question_id":"question_1"}]','UTF8');
+ v_sync_digest bytea;
+ v_sync_receipt jsonb;
  v_failed boolean;
 begin
  insert into public.research_studies(
@@ -136,6 +145,55 @@ begin
   or (select status from public.research_device_registrations where id=v_device)<>'active'
   or (select approved_by from public.research_device_registrations where id=v_device)<>v_sg then
   raise exception 'DEVICE_ENROLMENT_RUNTIME_INDEPENDENT_APPROVAL_FAILED';
+ end if;
+
+ -- Exercise the signed-sync database transaction with synthetic-only data.
+ -- The Edge HTTP suite separately verifies the P-256 signature boundary.
+ v_sync_digest:=extensions.digest(v_sync_payload,'sha256');
+ insert into public.research_participant_consents(
+  id,vdc_id,study_id,fieldwork_authorization_id,instrument_id,instrument_version,
+  instrument_digest,participant_ref,consent_protocol_ref,consent_version,
+  consent_decision,consent_method,recorded_by
+ ) values(
+  'e2000000-0000-4000-8000-000000000098',v_vdc,v_study,v_auth,v_instrument,'1',
+  v_instrument_digest,'SYNTH-PARTICIPANT-01','SYNTH-CONSENT','1',
+  'agreed','written',v_user
+ ) returning id into v_consent;
+ insert into public.research_interviews(
+  id,vdc_id,study_id,fieldwork_authorization_id,instrument_id,instrument_version,
+  instrument_digest,assignment_id,enumerator_user_id,device_registration_id,
+  consent_id,participant_ref,client_interview_id,revision_number,status,created_by
+ ) values(
+  'e2000000-0000-4000-8000-000000000097',v_vdc,v_study,v_auth,v_instrument,'1',
+  v_instrument_digest,v_assignment,v_user,v_device,v_consent,'SYNTH-PARTICIPANT-01',
+  'e2000000-0000-4000-8000-000000000096',1,'draft',v_user
+ ) returning id into v_interview;
+ select challenge_id into v_sync_challenge
+ from public.research_issue_device_sync_challenge(
+  v_user,v_vdc,v_device,v_interview,1,v_sync_batch,v_sync_digest,
+  v_sync_nonce,now()+interval '90 seconds'
+ );
+ v_sync_receipt:=public.research_accept_device_sync_batch(
+  v_user,v_sync_challenge,extensions.digest(v_sync_nonce,'sha256'),
+  v_sync_digest,v_sync_answers
+ );
+ if v_sync_receipt->>'status'<>'accepted'
+  or (v_sync_receipt->>'saved_count')::integer<>1
+  or (v_sync_receipt->>'new_revision')::integer<>2
+  or (select revision_number from public.research_interviews where id=v_interview)<>2
+  or not exists(select 1 from public.research_responses
+   where interview_id=v_interview and question_id='question_1'
+    and answer_status='answered' and answer_value='true'::jsonb and last_revision=2)
+  or not exists(select 1 from public.research_device_sync_batches
+   where device_registration_id=v_device and batch_id=v_sync_batch) then
+  raise exception 'DEVICE_SYNC_RUNTIME_BATCH_NOT_ATOMICALLY_ACCEPTED';
+ end if;
+ v_sync_receipt:=public.research_accept_device_sync_batch(
+  v_user,v_sync_challenge,extensions.digest(v_sync_nonce,'sha256'),
+  v_sync_digest,v_sync_answers
+ );
+ if v_sync_receipt->>'idempotent_retry'<>'true' then
+  raise exception 'DEVICE_SYNC_RUNTIME_EXACT_RETRY_NOT_IDEMPOTENT';
  end if;
 
  v_result:=public.research_decide_device_registration(v_vdc,v_device,'revoke','Synthetic revocation');
