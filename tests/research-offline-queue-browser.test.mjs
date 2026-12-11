@@ -347,3 +347,121 @@ test("real Chromium verifies accepted receipt against decrypted payload before q
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test("real Chromium resumes interrupted versioned key migration without deleting source ciphertext", async () => {
+  const server = createServer(async (req, res) => {
+    const path = new URL(req.url, "http://localhost").pathname;
+    if (path === "/") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.end("<!doctype html><html lang='en'><body>Key rotation migration test</body></html>");
+      return;
+    }
+    const file = files.get(path);
+    if (!file) { res.writeHead(404); res.end("not found"); return; }
+    try {
+      res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" });
+      res.end(await readFile(file, "utf8"));
+    } catch { res.writeHead(500); res.end("file unavailable"); }
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.goto(`http://127.0.0.1:${server.address().port}`);
+    const result = await page.evaluate(async () => {
+      const queue = await import("/research-offline-queue.mjs");
+      const identity = {
+        user_id: "rotation-browser-user",
+        vdc_id: "rotation-browser-vdc",
+        study_id: "rotation-browser-study",
+        assignment_id: "rotation-browser-assignment",
+        device_id: "rotation-browser-device-001",
+        key_version: 1,
+      };
+      await queue.initializeResearchOfflineDevice({ identity });
+      const payloads = [
+        ["rotation-browser-queue-001", { answer: "synthetic-first" }],
+        ["rotation-browser-queue-002", { answer: "synthetic-second" }],
+      ];
+      for (const [queue_item_id, payload] of payloads) {
+        await queue.enqueueResearchOfflineItem({
+          identity, queue_item_id, schema_version: 1, plaintext: JSON.stringify(payload),
+        });
+      }
+      const candidate = await queue.createResearchOfflineKeyRotationCandidate({ identity });
+      const bound = await queue.bindResearchOfflineKeyRotationCandidate({
+        identity,
+        transition_id: candidate.transition_id,
+        key_version_id: "synthetic-browser-server-key-version-2",
+        key_version: 2,
+        challenge_id: "synthetic-browser-rotation-challenge-2",
+        challenge_expires_at: new Date(Date.now() + 60_000).toISOString(),
+      });
+      await queue.updateResearchOfflineKeyTransitionState({
+        transition_id: candidate.transition_id, next_state: "proof_verified",
+      });
+      await queue.updateResearchOfflineKeyTransitionState({
+        transition_id: candidate.transition_id, next_state: "approved",
+      });
+      const safeTransition = await queue.readResearchOfflineKeyTransition({
+        transition_id: candidate.transition_id,
+      });
+      const started = await queue.beginResearchOfflineQueueMigration({
+        identity, transition_id: candidate.transition_id,
+      });
+      const first = await queue.migrateResearchOfflineQueueItem({
+        identity, transition_id: candidate.transition_id,
+        queue_item_id: payloads[0][0],
+      });
+      // This is the restart boundary: a second call resumes from the durable
+      // staged target/journal and completes the remaining queue item.
+      const completed = await queue.migrateResearchOfflineQueue({
+        identity, transition_id: candidate.transition_id,
+      });
+      const successorIdentity = { ...identity, key_version: bound.key_version };
+      const migratedPlaintext = [];
+      for (const [queue_item_id] of payloads) {
+        migratedPlaintext.push(await queue.readResearchOfflineItem({
+          identity: successorIdentity, queue_item_id,
+        }));
+      }
+      const originalPlaintext = await queue.readResearchOfflineItem({
+        identity, queue_item_id: payloads[0][0],
+      });
+      const oldItems = await queue.listResearchOfflineQueue({ identity });
+      const newItems = await queue.listResearchOfflineQueue({ identity: successorIdentity });
+      return {
+        started: started.state,
+        first: first.state,
+        completed: completed.state,
+        migratedCount: completed.migrated_count,
+        safeTransitionHasPrivateKey: Object.hasOwn(safeTransition, "signingPrivateKey")
+          || Object.hasOwn(safeTransition, "agreementPrivateKey")
+          || Object.hasOwn(safeTransition, "kdfSalt"),
+        migratedPlaintext,
+        originalPlaintext,
+        oldCount: oldItems.length,
+        oldStatuses: oldItems.map(item => item.status),
+        newCount: newItems.length,
+        newStatuses: newItems.map(item => item.status),
+      };
+    });
+    assert.equal(result.started, "migrating");
+    assert.equal(result.first, "staged");
+    assert.equal(result.completed, "migrated");
+    assert.equal(result.migratedCount, 2);
+    assert.equal(result.safeTransitionHasPrivateKey, false);
+    assert.deepEqual(result.migratedPlaintext, [
+      JSON.stringify({ answer: "synthetic-first" }),
+      JSON.stringify({ answer: "synthetic-second" }),
+    ]);
+    assert.equal(result.originalPlaintext, JSON.stringify({ answer: "synthetic-first" }));
+    assert.equal(result.oldCount, 2);
+    assert.deepEqual(result.oldStatuses, ["queued", "queued"]);
+    assert.equal(result.newCount, 2);
+    assert.deepEqual(result.newStatuses, ["migration_staged", "migration_staged"]);
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
