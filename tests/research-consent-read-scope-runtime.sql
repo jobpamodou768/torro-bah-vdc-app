@@ -35,17 +35,38 @@ values ('30000000-0000-4000-8000-000000000050','20000000-0000-4000-8000-00000000
  'CONSENT-SCOPE-CI','Synthetic consent scope study','Synthetic CI only.','approved',
  '10000000-0000-4000-8000-000000000001')
 on conflict(id) do nothing;
+insert into public.research_instruments(
+ id,vdc_id,study_id,instrument_code,instrument_version,title,purpose,question_schema,
+ status,created_by,approved_by,approved_at,content_digest
+) values (
+ '60000000-0000-4000-8000-000000000050','20000000-0000-4000-8000-000000000002',
+ '30000000-0000-4000-8000-000000000050','CONSENT_SCOPE_050','v1',
+ 'Synthetic consent instrument','Synthetic-only instrument for RLS acceptance tests.',
+ jsonb_build_array(jsonb_build_object('id','Q1','type','text','prompt','Synthetic question')),
+ 'approved','10000000-0000-4000-8000-000000000001',
+ '12000000-0000-4000-8000-000000000012',now(),
+ public.research_instrument_content_digest(
+  'CONSENT_SCOPE_050','v1','Synthetic consent instrument',
+  'Synthetic-only instrument for RLS acceptance tests.',
+  jsonb_build_array(jsonb_build_object('id','Q1','type','text','prompt','Synthetic question')))
+) on conflict(id) do nothing;
+
 insert into public.research_fieldwork_authorizations(
- id,vdc_id,study_id,request_no,fieldwork_start,fieldwork_end,safeguards,status,requested_by,decided_by,decided_at
+ id,vdc_id,study_id,request_no,fieldwork_start,fieldwork_end,safeguards,status,
+ requested_by,decided_by,decided_at,instrument_id,instrument_version,instrument_digest
 ) values
  ('40000000-0000-4000-8000-000000000050','20000000-0000-4000-8000-000000000002',
   '30000000-0000-4000-8000-000000000050','CONSENT-SCOPE-CURRENT',current_date-1,current_date+1,
   jsonb_build_object('consent_protocol_ref','CONSENT-SCOPE-PROTOCOL'),'authorized',
-  '10000000-0000-4000-8000-000000000001','12000000-0000-4000-8000-000000000012',now()),
+  '10000000-0000-4000-8000-000000000001','12000000-0000-4000-8000-000000000012',now(),
+  '60000000-0000-4000-8000-000000000050','v1',
+  public.research_instrument_content_digest('CONSENT_SCOPE_050','v1','Synthetic consent instrument','Synthetic-only instrument for RLS acceptance tests.',jsonb_build_array(jsonb_build_object('id','Q1','type','text','prompt','Synthetic question')))),
  ('40000000-0000-4000-8000-000000000051','20000000-0000-4000-8000-000000000002',
   '30000000-0000-4000-8000-000000000050','CONSENT-SCOPE-OLD',current_date-10,current_date-5,
   jsonb_build_object('consent_protocol_ref','CONSENT-SCOPE-PROTOCOL'),'revoked',
-  '10000000-0000-4000-8000-000000000001','12000000-0000-4000-8000-000000000012',now())
+  '10000000-0000-4000-8000-000000000001','12000000-0000-4000-8000-000000000012',now(),
+  '60000000-0000-4000-8000-000000000050','v1',
+  public.research_instrument_content_digest('CONSENT_SCOPE_050','v1','Synthetic consent instrument','Synthetic-only instrument for RLS acceptance tests.',jsonb_build_array(jsonb_build_object('id','Q1','type','text','prompt','Synthetic question'))))
 on conflict(id) do nothing;
 insert into public.research_enumerator_assignments(
  id,vdc_id,study_id,fieldwork_authorization_id,enumerator_user_id,assigned_by,
@@ -67,11 +88,13 @@ on conflict(id) do nothing;
 
 -- Seed a historical consent record for the expired/revoked assignment.
 insert into public.research_participant_consents(
- id,vdc_id,study_id,fieldwork_authorization_id,participant_ref,consent_protocol_ref,
- consent_version,consent_decision,consent_method,recorded_by
+ id,vdc_id,study_id,fieldwork_authorization_id,instrument_id,instrument_version,instrument_digest,
+ participant_ref,consent_protocol_ref,consent_version,consent_decision,consent_method,recorded_by
 ) values (
  '50000000-0000-4000-8000-000000000052','20000000-0000-4000-8000-000000000002',
  '30000000-0000-4000-8000-000000000050','40000000-0000-4000-8000-000000000051',
+ '60000000-0000-4000-8000-000000000050','v1',
+ public.research_instrument_content_digest('CONSENT_SCOPE_050','v1','Synthetic consent instrument','Synthetic-only instrument for RLS acceptance tests.',jsonb_build_array(jsonb_build_object('id','Q1','type','text','prompt','Synthetic question'))),
  'PSEUDO-OLD-050','CONSENT-SCOPE-PROTOCOL','v1','agreed','written',
  '20000000-0000-4000-8000-000000000050'
 ) on conflict(id) do nothing;
