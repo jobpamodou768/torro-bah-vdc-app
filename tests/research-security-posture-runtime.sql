@@ -164,7 +164,7 @@ begin
   from pg_proc p
   join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public'
-    and p.proname like 'research\\_%' escape '\\'
+    and p.proname like 'research\_%' escape '\'
     and p.prosecdef
     and has_function_privilege('authenticated',p.oid,'EXECUTE')
     and not exists (select 1 from approved_rpc a where a.proname=p.proname);
