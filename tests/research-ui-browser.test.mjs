@@ -454,7 +454,12 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator("#researchDeviceAssignment").selectOption("mock-assignment-device");
     await page.locator("#researchDeviceLabel").fill("Android field device");
     await page.locator("#researchDeviceEnrollButton").click();
-    await page.waitForFunction(()=>document.getElementById("researchDeviceMessage").innerText.includes("Device proof verified"));
+    await page.waitForFunction(()=>{
+      const message=document.getElementById("researchDeviceMessage").innerText;
+      return message.includes("Device proof verified") || message.includes("Device registration was not completed");
+    });
+    const enrollmentMessage=await page.locator("#researchDeviceMessage").innerText();
+    assert.match(enrollmentMessage,/Device proof verified/,enrollmentMessage);
     assert.match(await page.locator("#researchDeviceList").innerText(),/pending approval/i);
     const gatewayCalls=await page.evaluate(()=>window.__mockGatewayCalls.map(call=>call.name));
     assert.deepEqual(gatewayCalls,[
