@@ -141,7 +141,8 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
           created_at: createdAt, expires_at: args.p_expires_at, consumed_at: null,
         };
         rotationKeyVersion = {
-          id: rotationChallenge.key_version_id, key_version: 2, status: "pending_proof",
+          id: rotationChallenge.key_version_id, device_registration_id: DEVICE_ID,
+          key_version: 2, status: "pending_proof",
           agreement_public_key_jwk: args.p_agreement_public_jwk,
           agreement_fingerprint: args.p_agreement_fingerprint,
           signing_public_key_jwk: args.p_signing_public_jwk,
