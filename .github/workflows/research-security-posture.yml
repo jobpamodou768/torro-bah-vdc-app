@@ -129,7 +129,8 @@ jobs:
             202612110004_research_collection_permission.sql \
             202612110005_research_signed_sync_acceptance.sql \
             202612110006_research_device_manager_rls_alignment.sql \
-            202612110007_research_sync_challenge_key_version.sql
+            202612110007_research_sync_challenge_key_version.sql \\
+            202612110008_research_device_key_rotation_registry.sql
           do
             psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
           done
