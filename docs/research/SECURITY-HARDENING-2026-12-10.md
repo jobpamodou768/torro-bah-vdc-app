@@ -40,6 +40,27 @@ The disposable PostgreSQL security-posture test checks:
 
 The CodeQL workflow analyzes JavaScript/TypeScript. The SQL posture test separately checks database catalogues and grants because CodeQL does not validate PostgreSQL RLS configuration. Dependabot is configured to propose weekly GitHub Actions dependency updates.
 
+## Authenticated Research RPC allowlist and overload hardening — 11 December 2026
+
+The database security test now checks both sides of the authenticated Research `SECURITY DEFINER` RPC boundary:
+
+- An explicit allowlist rejects any unexpected Research privileged function executable by `authenticated`.
+- Every allowlisted RPC must exist and be executable by `authenticated`.
+- An allowlisted name cannot conceal additional authenticated `SECURITY DEFINER` overloads; overloads are counted and rejected.
+
+The first run of the overload assertion exposed a test-query defect (nested aggregate calls), not an application authorization failure. The query was corrected to aggregate a grouped subquery. The latest run on commit `e93d78a05e12caba4dee8420fec85871d5baaa68` passed on PostgreSQL 17, including the full migration chain, RLS/grant/search-path checks, RPC allowlist and overload assertions, SDK pin check, and JavaScript syntax check.
+
+The indicator catalogue workflow also passed on the same commit. Its successful result validates the catalogue's schema and workflow migrations and their governance, consent, instrument, and source-binding dependencies.
+
+## Expanded source-review observations
+
+- The study, instrument, fieldwork, enumerator, and consent RPC paths reviewed derive the actor from `auth.uid()` and apply the relevant VDC permission or exact active assignment checks.
+- Indicator authoring and source-binding RPCs require the VDC-scoped `manage_research_indicators` permission. Indicator review and retirement require `review_research_indicators` and reject actors who also hold the management permission. Validation requires either the management or review capability.
+- Enumerator consent recording is constrained to the authenticated enumerator's active assignment for the exact VDC, study, and currently authorised fieldwork record, with the approved study and consent protocol checked.
+- The consent-withdrawal channel remains caller-reported, not independently identity-verified, as detailed below.
+
+This is a documented source-review snapshot, not a claim that every Research helper, all 33 non-Research privileged functions, or the hosted Supabase deployment has completed an independent security audit. Real-data collection and publication remain disabled.
+
 ## CodeQL coverage correction
 
 The first CodeQL run reported a JavaScript parse error in the legacy `preview/app-v69.js` file at the asynchronous reports-panel initializer. The current `preview/index.html` loads `app-v80.js`, and the repository's three HTML entry points do not reference `app-v69.js`; nevertheless, the stale script was corrected by marking the initializer `async`. The security workflow now runs `node --check` against that file. The corrected CodeQL run completed successfully and reported analysis coverage of 95/95 JavaScript files, 12/12 GitHub Actions workflow files, and 3/3 HTML files.
