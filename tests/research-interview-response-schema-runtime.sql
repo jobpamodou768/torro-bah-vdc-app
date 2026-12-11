@@ -63,10 +63,18 @@ begin
   raise exception 'INTERVIEW_RPC_COLLECTION_PERMISSION_RECHECK_MISSING';
  end if;
 
+ if public.research_validate_question_schema(
+  '[{"id":"question_1","type":"text","required":true,"storage_classification":"aggregate_safe","direct_identifier":false}]'::jsonb
+ ) is not true then
+  raise exception 'BASE_QUESTION_SCHEMA_VALIDATION_REJECTED';
+ end if;
  if public.research_validate_capture_instrument_schema(
   '[{"id":"question_1","type":"text","required":true,"storage_classification":"aggregate_safe","direct_identifier":false}]'::jsonb
  ) is not true then
-  raise exception 'CAPTURE_SCHEMA_VALID_SAFE_QUESTION_REJECTED';
+  raise exception 'CAPTURE_SCHEMA_VALID_SAFE_QUESTION_REJECTED:base=%',
+   public.research_validate_question_schema(
+    '[{"id":"question_1","type":"text","required":true,"storage_classification":"aggregate_safe","direct_identifier":false}]'::jsonb
+   );
  end if;
  if public.research_validate_capture_instrument_schema(
   '[{"id":"question_1","type":"text","required":true}]'::jsonb
