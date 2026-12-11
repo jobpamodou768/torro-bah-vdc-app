@@ -216,7 +216,7 @@ begin
    v_sync_answers
   );
  exception when others then
-  if sqlerrm='SYNC_PAYLOAD_DIGEST_MISMATCH' then v_failed:=true;
+  if sqlerrm='SYNC_BATCH_ID_PAYLOAD_CONFLICT' then v_failed:=true;
   else raise; end if;
  end;
  if not v_failed
