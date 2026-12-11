@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../preview/index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../preview/app-v80.js", import.meta.url), "utf8");
 const moduleJs = await readFile(new URL("../preview/research-module.js", import.meta.url), "utf8");
+const deviceWorkspace = await readFile(new URL("../preview/research-device-workspace.js", import.meta.url), "utf8");
 const worker = await readFile(new URL("../preview/sw-v97.js", import.meta.url), "utf8");
 
 test("Research navigation is a separate VDC workspace panel", () => {
@@ -50,6 +51,14 @@ test("Research access is role and permission gated and project services are back
   assert.match(moduleJs, /availablePages = new Set/);
   assert.match(moduleJs, /granted\.has\("create_research_projects"\)/);
   assert.match(moduleJs, /granted\.has\("collect_research"\)/);
+  assert.match(moduleJs, /initializeResearchDeviceWorkspace/);
+  assert.match(moduleJs, /manage_research_enumerator_assignments/);
+  assert.match(deviceWorkspace, /research-device-gateway\/enrolment\/start/);
+  assert.match(deviceWorkspace, /research-device-gateway\/enrolment\/verify/);
+  assert.match(deviceWorkspace, /research_decide_device_registration/);
+  assert.match(deviceWorkspace, /pending_approval/);
+  assert.match(deviceWorkspace, /bindResearchOfflineDeviceRegistration/);
+  assert.match(deviceWorkspace, /signResearchOfflineDeviceEnvelope/);
   assert.match(moduleJs, /button\.hidden = !allowed/);
   assert.match(moduleJs, /studyWorkspace\.hidden = true/);
 });
@@ -105,6 +114,8 @@ test("PWA worker caches the Research UI assets under a new cache version", () =>
   assert.match(worker, /research-module\.js\?v=20/);
   assert.match(worker, /research-offline-queue\.mjs/);
   assert.match(worker, /research-device-crypto\.mjs/);
+  assert.match(worker, /research-device-workspace\.js/);
+  assert.match(worker, /v134/);
   assert.match(app, /sw-v97\.js/);
 });
 
