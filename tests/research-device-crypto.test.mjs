@@ -151,6 +151,7 @@ test("device key generation keeps signing and agreement private keys non-extract
 test("AES-256-GCM queue encryption binds ciphertext to VDC and assignment context", async () => {
   const key = await createResearchQueueEncryptionKey(cryptoImpl);
   const context = {
+    user_id: "user-a",
     vdc_id: "vdc-a",
     study_id: "study-a",
     assignment_id: "assignment-a",
@@ -194,6 +195,7 @@ test("HKDF derives a non-extractable queue key bound to device, VDC and assignme
   const deviceKeys = await generateResearchDeviceKeyPairs(cryptoImpl);
   const salt = cryptoImpl.getRandomValues(new Uint8Array(32));
   const binding = {
+    user_id: "user-a",
     vdc_id: "vdc-a",
     study_id: "study-a",
     assignment_id: "assignment-a",
