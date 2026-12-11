@@ -1,0 +1,105 @@
+-- Schema and privilege acceptance for Research device-sync persistence.
+-- Disposable PostgreSQL only. No real respondent data is created.
+begin;
+
+do $test$
+declare
+ v_table text;
+ v_tables text[]:=array[
+  'research_device_registrations',
+  'research_device_events',
+  'research_device_enrolment_challenges',
+  'research_device_sync_challenges',
+  'research_device_sync_batches'
+ ];
+ v_rel oid;
+ v_bad integer;
+begin
+ foreach v_table in array v_tables loop
+  select c.oid into v_rel
+  from pg_class c join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='public' and c.relname=v_table and c.relkind='r';
+  if v_rel is null then
+   raise exception 'DEVICE_SYNC_TABLE_MISSING:%',v_table;
+  end if;
+  if not (select relrowsecurity from pg_class where oid=v_rel) then
+   raise exception 'DEVICE_SYNC_RLS_DISABLED:%',v_table;
+  end if;
+  if has_table_privilege('anon',v_rel,'SELECT')
+   or has_table_privilege('anon',v_rel,'INSERT')
+   or has_table_privilege('authenticated',v_rel,'INSERT')
+   or has_table_privilege('authenticated',v_rel,'UPDATE')
+   or has_table_privilege('authenticated',v_rel,'DELETE')
+   or has_table_privilege('authenticated',v_rel,'TRUNCATE') then
+   raise exception 'DEVICE_SYNC_CLIENT_WRITE_OR_ANON_ACCESS_GRANTED:%',v_table;
+  end if;
+ end loop;
+
+ if not has_table_privilege('authenticated','public.research_device_registrations','SELECT')
+  or not has_table_privilege('authenticated','public.research_device_events','SELECT')
+  or not has_table_privilege('authenticated','public.research_device_sync_batches','SELECT') then
+  raise exception 'DEVICE_SYNC_REQUIRED_READ_GRANTS_MISSING';
+ end if;
+
+ if not has_table_privilege('service_role','public.research_device_registrations','INSERT')
+  or not has_table_privilege('service_role','public.research_device_sync_challenges','INSERT')
+  or not has_table_privilege('service_role','public.research_device_sync_batches','INSERT') then
+  raise exception 'DEVICE_SYNC_GATEWAY_ROLE_GRANTS_MISSING';
+ end if;
+
+ -- No private key, shared secret, or raw challenge nonce may be persisted.
+ select count(*) into v_bad
+ from information_schema.columns
+ where table_schema='public'
+  and table_name=any(v_tables)
+  and column_name ~* '(private_key|secret_key|raw_nonce|private_jwk|plaintext_key)';
+ if v_bad<>0 then
+  raise exception 'DEVICE_SYNC_PRIVATE_MATERIAL_COLUMN_PRESENT';
+ end if;
+
+ if not exists(
+  select 1 from pg_trigger t
+  join pg_class c on c.oid=t.tgrelid
+  join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='public' and c.relname='research_device_events'
+   and t.tgname='research_device_events_immutable' and not t.tgisinternal
+ ) or not exists(
+  select 1 from pg_trigger t
+  join pg_class c on c.oid=t.tgrelid
+  join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='public' and c.relname='research_device_sync_batches'
+   and t.tgname='research_device_sync_batches_immutable' and not t.tgisinternal
+ ) then
+  raise exception 'DEVICE_SYNC_APPEND_ONLY_TRIGGERS_MISSING';
+ end if;
+
+ if has_function_privilege('anon','public.research_device_history_immutable()','EXECUTE')
+  or has_function_privilege('authenticated','public.research_device_history_immutable()','EXECUTE')
+  or has_function_privilege('public','public.research_device_history_immutable()','EXECUTE') then
+  raise exception 'DEVICE_SYNC_TRIGGER_FUNCTION_EXECUTABLE_BY_CLIENT';
+ end if;
+
+ -- Challenge rows are deliberately not client-readable; only the trusted
+ -- gateway role may issue, inspect or consume them.
+ if has_table_privilege('authenticated','public.research_device_enrolment_challenges','SELECT')
+  or has_table_privilege('authenticated','public.research_device_sync_challenges','SELECT') then
+  raise exception 'DEVICE_SYNC_CHALLENGE_TABLE_EXPOSED_TO_CLIENT';
+ end if;
+
+ if exists(
+  select 1 from pg_policies
+  where schemaname='public'
+   and tablename in ('research_device_enrolment_challenges','research_device_sync_challenges')
+   and roles && array['anon','authenticated']::name[]
+ ) then
+  raise exception 'DEVICE_SYNC_CHALLENGE_CLIENT_POLICY_PRESENT';
+ end if;
+
+ -- This migration must not silently introduce response capture tables.
+ if to_regclass('public.research_responses') is not null then
+  raise exception 'DEVICE_SYNC_MIGRATION_MUST_NOT_CREATE_RESPONSES';
+ end if;
+end;
+$test$;
+
+rollback;
