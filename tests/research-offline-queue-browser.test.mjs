@@ -548,6 +548,58 @@ test("real Chromium resumes interrupted versioned key migration without deleting
         identity: successorIdentity,
       });
       const syncModule = await import("/research-device-sync.mjs");
+      const blockedRetirementClient = {
+        functions: {
+          invoke: async (name, options = {}) => {
+            if (name === "research-device-gateway/sync/receipt/verify") {
+              return {
+                data: { status: "verified", receipt: serverReceipts.get(options.body.batch_id) },
+                error: null,
+              };
+            }
+            if (name === "research-device-gateway/key-rotation/retirement/verify") {
+              return {
+                data: {
+                  status: "active",
+                  device_id: options.body.device_id,
+                  retired_key_version: options.body.old_key_version,
+                  active_key_version: options.body.successor_key_version,
+                },
+                error: null,
+              };
+            }
+            return { data: null, error: { message: "UNEXPECTED_BLOCKED_RETIREMENT_ROUTE" } };
+          },
+        },
+      };
+      const blockedResults = await syncModule.retryPendingResearchDeviceKeyRetirements({
+        client: blockedRetirementClient,
+        identity: successorIdentity,
+      });
+      const oldItemsAfterBlockedRetirement = await queue.listResearchOfflineQueue({ identity });
+      const newItemsAfterBlockedRetirement = await queue.listResearchOfflineQueue({
+        identity: successorIdentity,
+      });
+      const blockedDb = await queue.openResearchOfflineDatabase();
+      let oldKeyPresentAfterBlockedRetirement = false;
+      try {
+        const tx = blockedDb.transaction("device_key_versions", "readonly");
+        const request = tx.objectStore("device_key_versions").get([
+          identity.device_id, identity.key_version,
+        ]);
+        const oldKey = await new Promise((resolve, reject) => {
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        await new Promise((resolve, reject) => {
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error);
+        });
+        oldKeyPresentAfterBlockedRetirement = Boolean(oldKey);
+      } finally {
+        blockedDb.close();
+      }
       const retirementClient = {
         functions: {
           invoke: async (name, options = {}) => {
@@ -635,6 +687,10 @@ test("real Chromium resumes interrupted versioned key migration without deleting
         journalAcceptanceCount,
         acceptedTargetsBeforeReconcileCount: acceptedTargetsBeforeReconcile.length,
         acceptedTargetsBeforeReconcileStatuses: acceptedTargetsBeforeReconcile.map(item => item.status),
+        blockedRetirementStatus: blockedResults[0]?.status,
+        oldCountAfterBlockedRetirement: oldItemsAfterBlockedRetirement.length,
+        newCountAfterBlockedRetirement: newItemsAfterBlockedRetirement.length,
+        oldKeyPresentAfterBlockedRetirement,
         activationAttempts,
         deniedError,
         deniedKeepsQueueStaged: afterDenial.every(item => item.status === "migration_staged"),
@@ -677,6 +733,10 @@ test("real Chromium resumes interrupted versioned key migration without deleting
     assert.equal(result.journalAcceptanceCount, 2);
     assert.equal(result.acceptedTargetsBeforeReconcileCount, 2);
     assert.deepEqual(result.acceptedTargetsBeforeReconcileStatuses, ["accepted", "accepted"]);
+    assert.equal(result.blockedRetirementStatus, "pending");
+    assert.equal(result.oldCountAfterBlockedRetirement, 2);
+    assert.equal(result.newCountAfterBlockedRetirement, 2);
+    assert.equal(result.oldKeyPresentAfterBlockedRetirement, true);
     assert.equal(result.activationAttempts, 3);
     assert.equal(result.deniedError, "DEVICE_KEY_ROTATION_SERVER_ACTIVATION_NOT_CONFIRMED");
     assert.equal(result.deniedKeepsQueueStaged, true);
