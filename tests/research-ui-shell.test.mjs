@@ -75,6 +75,9 @@ test("Research access is role and permission gated and project services are back
   assert.match(deviceWorkspace, /signResearchOfflineDeviceEnvelope/);
   assert.match(offlineWorkspace, /listResearchOfflineQueue/);
   assert.match(offlineWorkspace, /syncResearchOfflineQueueItem/);
+  assert.match(offlineWorkspace, /"sending", "accepted"/);
+  assert.match(offlineWorkspace, /Recover server receipt/);
+  assert.match(offlineWorkspace, /conflict/);
   assert.match(offlineWorkspace, /research_device_sync_batches/);
   assert.match(offlineWorkspace, /manage_research_devices|collect_research/);
   assert.match(offlineWorkspace, /Response contents remain encrypted/);
