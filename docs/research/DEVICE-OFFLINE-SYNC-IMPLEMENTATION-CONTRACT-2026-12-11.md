@@ -19,7 +19,7 @@ Every device registration is bound to all of:
 - one active enumerator assignment and fieldwork authorisation;
 - one unique device identifier and key version.
 
-A device is not a substitute for user authentication or fieldwork authorisation. The server rechecks the current user, VDC membership, Research collection permission, approved study, active assignment, fieldwork dates, consent state, device status and key version at both challenge issuance and batch acceptance. Revocation or permission removal takes effect on the next server request.
+A device is not a substitute for user authentication or fieldwork authorisation. Collection requires the explicit `collect_research` capability granted to the `research_enumerator` role, plus an active assignment for the exact study and fieldwork authorisation. The role grant alone never authorises collection. The Edge enrolment gateway and interview create/submit RPCs recheck the current collection permission; the planned sync transaction must also recheck it at batch acceptance. Revocation or permission removal takes effect on the next server request.
 
 A device must never gain access to a different VDC, study, assignment, respondent, or instrument by changing client-supplied identifiers.
 
