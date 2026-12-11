@@ -16,6 +16,7 @@ on:
       - "tests/research-device-sync-schema-runtime.sql"
       - "tests/research-device-crypto.test.mjs"
       - "supabase/functions/_shared/research-device-crypto.mjs"
+      - "supabase/functions/research-device-gateway/index.ts"
       - "tests/fixtures/**"
       - ".github/workflows/research-security-posture.yml"
   pull_request:
@@ -109,6 +110,12 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-schema-runtime.sql
+      - name: Install Deno for Edge Function type checks
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Research device gateway
+        run: deno check supabase/functions/research-device-gateway/index.ts
       - name: Verify P-256 device proof verifier
         run: node --test tests/research-device-crypto.test.mjs
       - name: Verify exact browser SDK version pins
