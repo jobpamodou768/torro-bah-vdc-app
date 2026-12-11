@@ -17,12 +17,12 @@ on:
       - "tests/research-device-crypto.test.mjs"
       - "tests/research-device-enrolment-runtime.sql"
       - "tests/research-offline-queue.test.mjs"
+      - "supabase/functions/research-device-gateway/index.test.ts"
       - "preview/research-offline-queue.mjs"
       - "preview/research-device-crypto.mjs"
       - "tests/research-device-crypto-parity.test.mjs"
       - "preview/sw-v97.js"
-      - "supabase/functions/_shared/research-device-crypto.mjs"
-      - "supabase/functions/research-device-gateway/index.ts"
+      - "supabase/functions/**"
       - "tests/fixtures/**"
       - ".github/workflows/research-security-posture.yml"
   pull_request:
@@ -131,6 +131,8 @@ jobs:
           deno-version: v2.x
       - name: Type-check Research device gateway
         run: deno check supabase/functions/research-device-gateway/index.ts
+      - name: Run device gateway HTTP and signature tests
+        run: deno test --allow-net supabase/functions/research-device-gateway/index.test.ts
       - name: Verify synthetic device enrolment lifecycle
         env:
           PGPASSWORD: postgres
