@@ -134,6 +134,7 @@ async function syncResearchOfflineQueueItemUnlocked({
   const item = queue.find((row) => row.queue_item_id === queue_item_id);
   assert(item, "QUEUE_ITEM_NOT_FOUND_FOR_DEVICE");
   assert(item.status !== "conflict", "QUEUE_ITEM_REQUIRES_CONFLICT_REVIEW");
+  let acceptedReceiptPersisted = item.status === "accepted";
 
   const plaintext = await readResearchOfflineItem({
     identity, queue_item_id, cryptoImpl, indexedDBImpl,
@@ -168,6 +169,7 @@ async function syncResearchOfflineQueueItemUnlocked({
         await updateResearchOfflineQueueStatus({
           identity, queue_item_id, status: "accepted", receipt: priorReceipt, indexedDBImpl,
         });
+        acceptedReceiptPersisted = true;
       }
       await removeAcceptedItemWithServerReceipt({ client, identity, queue_item_id, cryptoImpl, indexedDBImpl });
       return priorReceipt;
@@ -238,6 +240,7 @@ async function syncResearchOfflineQueueItemUnlocked({
     await updateResearchOfflineQueueStatus({
       identity, queue_item_id, status: "accepted", receipt, indexedDBImpl,
     });
+    acceptedReceiptPersisted = true;
     await removeAcceptedItemWithServerReceipt({ client, identity, queue_item_id, cryptoImpl, indexedDBImpl });
     return receipt;
   } catch (error) {
@@ -256,7 +259,7 @@ async function syncResearchOfflineQueueItemUnlocked({
           return receipt;
         }
       } catch (receiptError) {
-        if (receiptError instanceof Error) {
+        if (receiptError instanceof Error && !acceptedReceiptPersisted) {
           const receiptLookupFailed = receiptError.message === "SYNC_RECEIPT_LOOKUP_FAILED";
           await updateResearchOfflineQueueStatus({
             identity, queue_item_id,
@@ -274,11 +277,13 @@ async function syncResearchOfflineQueueItemUnlocked({
       "INTERVIEW_REVISION_OR_SCOPE_CONFLICT", "SYNC_RESPONSE_VALIDATION_FAILED",
     ]).has(code) || code.startsWith("SYNC_RECEIPT_")
       || code.startsWith("SYNC_CHALLENGE_") || code.includes("BINDING");
-    await updateResearchOfflineQueueStatus({
-      identity, queue_item_id,
-      status: conflict ? "conflict" : "retryable_failure",
-      error_code: code, indexedDBImpl,
-    });
+    if (!acceptedReceiptPersisted) {
+      await updateResearchOfflineQueueStatus({
+        identity, queue_item_id,
+        status: conflict ? "conflict" : "retryable_failure",
+        error_code: code, indexedDBImpl,
+      });
+    }
     throw new Error(code);
   }
 }
