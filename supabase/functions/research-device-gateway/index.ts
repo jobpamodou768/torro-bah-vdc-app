@@ -285,6 +285,7 @@ async function acceptSyncBatch(req: Request, dependencies: any) {
 
   const signedEnvelope = {
     protocol: "torro-bah-research-device-sync-v1", purpose: "response_batch_sync",
+    key_version: challenge.key_version,
     challenge_id: challenge.id, nonce: nonceBase64Url, user_id: challenge.user_id,
     vdc_id: challenge.vdc_id, study_id: challenge.study_id, assignment_id: challenge.assignment_id,
     device_registration_id: challenge.device_registration_id, interview_id: challenge.interview_id,
