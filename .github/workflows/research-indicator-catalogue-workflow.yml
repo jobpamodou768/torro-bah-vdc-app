@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "feature/research-indicator-catalogue-workflow-2026-12-10"
+      - "feature/research-security-hardening-2026-12-10"
     paths:
       - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
       - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
