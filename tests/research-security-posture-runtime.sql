@@ -151,6 +151,7 @@ begin
       ('research_approve_study'),
       ('research_create_instrument'),
       ('research_create_study'),
+      ('research_decide_device_registration'),
       ('research_decide_fieldwork'),
       ('research_decide_instrument'),
       ('research_governance_authority_decide'),
@@ -197,7 +198,7 @@ begin
   with approved_rpc(proname) as (
     values
       ('research_approve_study'),('research_create_instrument'),('research_create_study'),
-      ('research_decide_fieldwork'),('research_decide_instrument'),
+      ('research_decide_device_registration'),('research_decide_fieldwork'),('research_decide_instrument'),
       ('research_governance_authority_decide'),('research_governance_authority_propose'),
       ('research_governance_authority_revoke'),('research_governance_create'),
       ('research_governance_endorse'),('research_governance_record_admin_decision'),
