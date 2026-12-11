@@ -186,6 +186,22 @@ function sameIdentity(record, identity) {
     .every((field) => record[field] === identity[field]);
 }
 
+function sameIdentityScope(record, identity) {
+  return Boolean(record) && ["user_id", "vdc_id", "study_id", "assignment_id", "device_id"]
+    .every((field) => record[field] === identity[field]);
+}
+
+function normalizeLegacyQueueRecord(record) {
+  return {
+    ...record,
+    key_version: Number.isSafeInteger(record.key_version) ? record.key_version : 1,
+    status: record.status ?? "queued",
+    attempt_count: record.attempt_count ?? 0,
+    last_error_code: record.last_error_code ?? null,
+    receipt: record.receipt ?? null,
+  };
+}
+
 function assertQueueNotFrozen(transitions, binding) {
   const frozen = transitions.some((transition) => {
     if (transition.device_id !== binding.device_id) return false;
@@ -1704,12 +1720,24 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
       && lease.key_version === binding.key_version && lease.expires_at > now);
     assert(activeLeases.length === 0, "OFFLINE_KEY_RETIREMENT_ACTIVE_LEASES_REMAIN");
 
-    const legacyItems = legacyQueue.filter((item) => item.device_id === binding.device_id
-      && item.key_version === binding.key_version);
+    const legacyForDevice = legacyQueue.filter((item) => item.device_id === binding.device_id);
+    const legacyItems = legacyForDevice.filter((item) =>
+      normalizeLegacyQueueRecord(item).key_version === binding.key_version);
+    assert(legacyItems.length === legacyForDevice.length,
+      "OFFLINE_KEY_RETIREMENT_LEGACY_QUEUE_VERSION_UNRESOLVED");
     for (const legacy of legacyItems) {
       const source = sourceById.get(legacy.queue_item_id);
-      assert(source && queueRecordDigest(legacy) === queueRecordDigest(source),
-        "OFFLINE_KEY_RETIREMENT_LEGACY_QUEUE_COPY_MISMATCH");
+      assert(source
+        && queueRecordDigest(normalizeLegacyQueueRecord(legacy)) === queueRecordDigest(source),
+      "OFFLINE_KEY_RETIREMENT_LEGACY_QUEUE_COPY_MISMATCH");
+    }
+
+    if (legacyDevice) {
+      const legacyVersion = Number.isSafeInteger(legacyDevice.key_version)
+        ? legacyDevice.key_version : 1;
+      assert(sameIdentityScope(legacyDevice, binding)
+        && (legacyVersion === binding.key_version || legacyVersion === transition.key_version),
+      "OFFLINE_KEY_RETIREMENT_LEGACY_KEY_VERSION_UNRESOLVED");
     }
 
     for (const journal of journals) {
@@ -1845,12 +1873,17 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
     assert(!currentLeases.some((lease) => lease.device_id === binding.device_id
       && lease.key_version === binding.key_version && lease.expires_at > now),
     "OFFLINE_KEY_RETIREMENT_ACTIVE_LEASES_REMAIN");
-    const currentLegacyItems = currentLegacyQueue.filter((item) =>
-      item.device_id === binding.device_id && item.key_version === binding.key_version);
+    const currentLegacyForDevice = currentLegacyQueue.filter((item) =>
+      item.device_id === binding.device_id);
+    const currentLegacyItems = currentLegacyForDevice.filter((item) =>
+      normalizeLegacyQueueRecord(item).key_version === binding.key_version);
     assert(currentLegacyItems.length === legacyItems.length
+      && currentLegacyForDevice.length === legacyItems.length
       && legacyItems.every((snapshot) => {
         const current = currentLegacyItems.find((item) => item.queue_item_id === snapshot.queue_item_id);
-        return current && queueRecordDigest(current) === queueRecordDigest(snapshot);
+        return current
+          && queueRecordDigest(normalizeLegacyQueueRecord(current))
+            === queueRecordDigest(normalizeLegacyQueueRecord(snapshot));
       }),
     "OFFLINE_KEY_RETIREMENT_LEGACY_QUEUE_CHANGED_DURING_COMMIT");
 
@@ -1866,10 +1899,15 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
       leaseStore.delete(lease.queue_item_id);
     }
     keyStore.delete([binding.device_id, binding.key_version]);
-    if (currentLegacyDevice && currentLegacyDevice.key_version === binding.key_version) {
-      assert(sameIdentity(currentLegacyDevice, binding),
-        "OFFLINE_KEY_RETIREMENT_LEGACY_KEY_SCOPE_MISMATCH");
-      legacyDeviceStore.delete(binding.device_id);
+    if (currentLegacyDevice) {
+      const legacyVersion = Number.isSafeInteger(currentLegacyDevice.key_version)
+        ? currentLegacyDevice.key_version : 1;
+      assert(sameIdentityScope(currentLegacyDevice, binding)
+        && (legacyVersion === binding.key_version || legacyVersion === transition.key_version),
+      "OFFLINE_KEY_RETIREMENT_LEGACY_KEY_CHANGED_DURING_COMMIT");
+      if (legacyVersion === binding.key_version) {
+        legacyDeviceStore.delete(binding.device_id);
+      }
     }
     currentTransition.state = "retired";
     currentTransition.retired_at = retiredAt;
