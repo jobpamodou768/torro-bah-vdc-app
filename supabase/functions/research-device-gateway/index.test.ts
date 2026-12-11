@@ -26,9 +26,9 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
     instrument_id: "e2000000-0000-4000-8000-000000000009",
     instrument_version: "1", instrument_digest: "d".repeat(64),
   };
-  const study = { id: STUDY_ID, status: "approved" };
+  const study = { id: STUDY_ID, vdc_id: VDC_ID, status: "approved" };
   const instrument = {
-    id: authorization.instrument_id, status: "approved",
+    id: authorization.instrument_id, vdc_id: VDC_ID, study_id: STUDY_ID, status: "approved",
     approved_by: "independent-approver", created_by: "instrument-creator",
     content_digest: authorization.instrument_digest, instrument_version: "1",
   };
