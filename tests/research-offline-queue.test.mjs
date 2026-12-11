@@ -63,9 +63,9 @@ test("offline queue persists non-extractable keys and ciphertext only", async ()
   assert.equal(receipt.status, "queued");
 
   const db = await openResearchOfflineDatabase(indexedDB);
-  const tx = db.transaction("queue_items", "readonly");
+  const tx = db.transaction("queue_item_versions", "readonly");
   const records = await new Promise((resolve, reject) => {
-    const request = tx.objectStore("queue_items").getAll();
+    const request = tx.objectStore("queue_item_versions").getAll();
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
@@ -453,15 +453,15 @@ test("accepted queue items retain a bound receipt and can only then be removed",
   assert.equal(listed.find((row) => row.queue_item_id === queueId).status, "accepted");
   const tamperDb = await openResearchOfflineDatabase(indexedDB);
   try {
-    const tx = tamperDb.transaction("queue_items", "readwrite");
+    const tx = tamperDb.transaction("queue_item_versions", "readwrite");
     const done = new Promise((resolve, reject) => {
       tx.oncomplete = resolve;
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
     });
-    const store = tx.objectStore("queue_items");
+    const store = tx.objectStore("queue_item_versions");
     const row = await new Promise((resolve, reject) => {
-      const request = store.get(queueId);
+      const request = store.get([queueId, identity.key_version]);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -477,15 +477,15 @@ test("accepted queue items retain a bound receipt and can only then be removed",
   );
   const repairDb = await openResearchOfflineDatabase(indexedDB);
   try {
-    const tx = repairDb.transaction("queue_items", "readwrite");
+    const tx = repairDb.transaction("queue_item_versions", "readwrite");
     const done = new Promise((resolve, reject) => {
       tx.oncomplete = resolve;
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
     });
-    const store = tx.objectStore("queue_items");
+    const store = tx.objectStore("queue_item_versions");
     const row = await new Promise((resolve, reject) => {
-      const request = store.get(queueId);
+      const request = store.get([queueId, identity.key_version]);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
