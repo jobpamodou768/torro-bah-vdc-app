@@ -180,7 +180,7 @@ export async function createResearchQueueEncryptionKey(cryptoImpl) {
 
 function validateQueueContext(context) {
   const required = [
-    "vdc_id", "study_id", "assignment_id", "device_id",
+    "user_id", "vdc_id", "study_id", "assignment_id", "device_id",
     "queue_item_id", "schema_version", "key_version",
   ];
   assert(context && typeof context === "object" && !Array.isArray(context),
@@ -284,6 +284,7 @@ export async function deriveResearchQueueEncryptionKey(
     );
     const info = encoder.encode(canonicalizeResearchEnvelope({
       protocol: "torro-bah-research-offline-queue-key-v1",
+      user_id: binding.user_id,
       vdc_id: binding.vdc_id,
       study_id: binding.study_id,
       assignment_id: binding.assignment_id,
