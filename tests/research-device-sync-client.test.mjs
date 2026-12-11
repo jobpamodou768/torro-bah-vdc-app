@@ -204,7 +204,7 @@ test("a stale interview revision is quarantined for human conflict review and ne
   const conflicted = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
   assert.equal(conflicted.length, 1);
   assert.equal(conflicted[0].status, "conflict");
-  assert.equal(conflicted[0].error_code, "SYNC_REVISION_CONFLICT");
+  assert.equal(conflicted[0].last_error_code, "SYNC_REVISION_CONFLICT");
   assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 0 });
 
   await assert.rejects(
