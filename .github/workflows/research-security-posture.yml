@@ -18,6 +18,9 @@ on:
       - "tests/research-device-enrolment-runtime.sql"
       - "tests/research-offline-queue.test.mjs"
       - "preview/research-offline-queue.mjs"
+      - "preview/research-device-crypto.mjs"
+      - "tests/research-device-crypto-parity.test.mjs"
+      - "preview/sw-v97.js"
       - "supabase/functions/_shared/research-device-crypto.mjs"
       - "supabase/functions/research-device-gateway/index.ts"
       - "tests/fixtures/**"
@@ -125,6 +128,8 @@ jobs:
         run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-device-enrolment-runtime.sql
       - name: Install offline queue test dependency
         run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4
+      - name: Verify preview and Edge cryptographic helper parity
+        run: node --test tests/research-device-crypto-parity.test.mjs
       - name: Verify encrypted IndexedDB offline queue
         run: node --test tests/research-offline-queue.test.mjs
       - name: Verify P-256 device proof verifier
