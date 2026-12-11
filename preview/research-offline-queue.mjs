@@ -8,8 +8,10 @@ import {
 } from "./research-device-crypto.mjs";
 
 const DATABASE_NAME = "torro-bah-research-offline-v1";
-const DATABASE_VERSION = 2;
-const DEVICE_STORE = "device_keys";
+const DATABASE_VERSION = 3;
+const DEVICE_STORE = "device_keys"; // retained as the v1/v2 migration source
+const KEY_VERSION_STORE = "device_key_versions";
+const TRANSITION_STORE = "device_key_transitions";
 const QUEUE_STORE = "queue_items";
 const LEASE_STORE = "sync_leases";
 
@@ -60,6 +62,7 @@ export async function openResearchOfflineDatabase(indexedDBImpl = globalThis.ind
     let settled = false;
     request.onupgradeneeded = () => {
       const upgradingDb = request.result;
+      const upgradeTx = request.transaction;
       if (!upgradingDb.objectStoreNames.contains(DEVICE_STORE)) {
         upgradingDb.createObjectStore(DEVICE_STORE, { keyPath: "device_id" });
       }
@@ -70,6 +73,32 @@ export async function openResearchOfflineDatabase(indexedDBImpl = globalThis.ind
       }
       if (!upgradingDb.objectStoreNames.contains(LEASE_STORE)) {
         upgradingDb.createObjectStore(LEASE_STORE, { keyPath: "queue_item_id" });
+      }
+      if (!upgradingDb.objectStoreNames.contains(KEY_VERSION_STORE)) {
+        const versioned = upgradingDb.createObjectStore(
+          KEY_VERSION_STORE, { keyPath: ["device_id", "key_version"] },
+        );
+        // Preserve the legacy key record and copy it transactionally into the
+        // versioned store. The old row is retained until verified retirement.
+        if (upgradingDb.objectStoreNames.contains(DEVICE_STORE)) {
+          const cursorRequest = upgradeTx.objectStore(DEVICE_STORE).openCursor();
+          cursorRequest.onsuccess = () => {
+            const cursor = cursorRequest.result;
+            if (!cursor) return;
+            const legacy = cursor.value;
+            if (!Number.isSafeInteger(legacy.key_version) || legacy.key_version < 1
+              || legacy.device_id !== cursor.primaryKey) {
+              upgradeTx.abort();
+              return;
+            }
+            versioned.put(legacy);
+            cursor.continue();
+          };
+          cursorRequest.onerror = () => upgradeTx.abort();
+        }
+      }
+      if (!upgradingDb.objectStoreNames.contains(TRANSITION_STORE)) {
+        upgradingDb.createObjectStore(TRANSITION_STORE, { keyPath: "transition_id" });
       }
     };
     request.onblocked = () => {
@@ -97,7 +126,10 @@ export async function openResearchOfflineDatabase(indexedDBImpl = globalThis.ind
     };
   });
   assert(db.objectStoreNames.contains(DEVICE_STORE)
-    && db.objectStoreNames.contains(QUEUE_STORE), "INDEXEDDB_SCHEMA_INVALID");
+    && db.objectStoreNames.contains(KEY_VERSION_STORE)
+    && db.objectStoreNames.contains(TRANSITION_STORE)
+    && db.objectStoreNames.contains(QUEUE_STORE)
+    && db.objectStoreNames.contains(LEASE_STORE), "INDEXEDDB_SCHEMA_INVALID");
   return db;
 }
 
@@ -119,20 +151,23 @@ function sameIdentity(record, identity) {
     .every((field) => record[field] === identity[field]);
 }
 
-async function readDeviceRecord(db, deviceId) {
-  const tx = db.transaction(DEVICE_STORE, "readonly");
+async function readDeviceRecord(db, deviceId, keyVersion) {
+  assert(Number.isSafeInteger(keyVersion) && keyVersion > 0, "OFFLINE_KEY_VERSION_INVALID");
+  const tx = db.transaction(KEY_VERSION_STORE, "readonly");
   const done = transactionDone(tx);
-  const record = await requestResult(tx.objectStore(DEVICE_STORE).get(deviceId));
+  const record = await requestResult(
+    tx.objectStore(KEY_VERSION_STORE).get([deviceId, keyVersion]),
+  );
   await done;
   return record;
 }
 
-async function hasQueuedItemsForDevice(db, deviceId) {
+async function hasQueuedItemsForDeviceVersion(db, deviceId, keyVersion) {
   const tx = db.transaction(QUEUE_STORE, "readonly");
   const done = transactionDone(tx);
   const records = await requestResult(tx.objectStore(QUEUE_STORE).getAll());
   await done;
-  return records.some((record) => record.device_id === deviceId);
+  return records.some((record) => record.device_id === deviceId && record.key_version === keyVersion);
 }
 
 export async function initializeResearchOfflineDevice({
@@ -144,7 +179,7 @@ export async function initializeResearchOfflineDevice({
   const binding = identityFields(identity);
   const db = await openResearchOfflineDatabase(indexedDBImpl);
   try {
-    const existing = await readDeviceRecord(db, binding.device_id);
+    const existing = await readDeviceRecord(db, binding.device_id, binding.key_version);
     if (existing) {
       assert(sameIdentity(existing, binding), "OFFLINE_DEVICE_IDENTITY_MISMATCH");
       assert(existing.agreementPrivateKey?.extractable === false
@@ -160,7 +195,7 @@ export async function initializeResearchOfflineDevice({
     // Never silently mint replacement keys when ciphertext still depends on
     // the missing device key. A replacement identity needs explicit recovery
     // and must not make old queue records appear recoverable.
-    assert(!(await hasQueuedItemsForDevice(db, binding.device_id)),
+    assert(!(await hasQueuedItemsForDeviceVersion(db, binding.device_id, binding.key_version)),
       "OFFLINE_DEVICE_KEYS_MISSING_QUEUE_UNRECOVERABLE");
 
     const keys = await generateResearchDeviceKeyPairs(cryptoImpl);
@@ -173,9 +208,9 @@ export async function initializeResearchOfflineDevice({
       kdfSalt: cryptoImpl.getRandomValues(new Uint8Array(32)),
       created_at: new Date().toISOString(),
     };
-    const tx = db.transaction(DEVICE_STORE, "readwrite");
+    const tx = db.transaction(KEY_VERSION_STORE, "readwrite");
     const done = transactionDone(tx);
-    tx.objectStore(DEVICE_STORE).add(record);
+    tx.objectStore(KEY_VERSION_STORE).add(record);
     await done;
     return {
       signingPublicJwk: keys.signingPublicJwk,
@@ -217,11 +252,11 @@ export async function bindResearchOfflineDeviceRegistration({
   assert(local_device_id !== binding.device_id, "LOCAL_AND_SERVER_DEVICE_IDS_MUST_DIFFER");
   const db = await openResearchOfflineDatabase(indexedDBImpl);
   try {
-    const tx = db.transaction(DEVICE_STORE, "readwrite");
+    const tx = db.transaction(KEY_VERSION_STORE, "readwrite");
     const done = transactionDone(tx);
-    const store = tx.objectStore(DEVICE_STORE);
-    const localRequest = store.get(local_device_id);
-    const serverRequest = store.get(binding.device_id);
+    const store = tx.objectStore(KEY_VERSION_STORE);
+    const localRequest = store.get([local_device_id, binding.key_version]);
+    const serverRequest = store.get([binding.device_id, binding.key_version]);
     const [localRecord, serverRecord] = await Promise.all([
       requestResult(localRequest), requestResult(serverRequest),
     ]);
@@ -245,7 +280,7 @@ export async function bindResearchOfflineDeviceRegistration({
       && localRecord.agreementPrivateKey?.extractable === false,
     "OFFLINE_PRIVATE_KEY_STORAGE_INVALID");
     const boundRecord = { ...localRecord, ...binding, bound_at: new Date().toISOString() };
-    store.delete(local_device_id);
+    store.delete([local_device_id, binding.key_version]);
     store.add(boundRecord);
     await done;
     return {
@@ -268,7 +303,7 @@ export async function signResearchOfflineDeviceEnvelope({
   assert(cryptoImpl?.subtle, "WEBCRYPTO_UNAVAILABLE");
   const db = await openResearchOfflineDatabase(indexedDBImpl);
   try {
-    const device = await readDeviceRecord(db, binding.device_id);
+    const device = await readDeviceRecord(db, binding.device_id, binding.key_version);
     assert(device && sameIdentity(device, binding), "OFFLINE_DEVICE_IDENTITY_MISMATCH");
     assert(device.signingPrivateKey?.extractable === false
       && device.signingPrivateKey?.algorithm?.name === "ECDSA"
@@ -300,7 +335,7 @@ export async function enqueueResearchOfflineItem({
   assert(typeof plaintext === "string", "QUEUE_PLAINTEXT_MUST_BE_SERIALIZED_TEXT");
   const db = await openResearchOfflineDatabase(indexedDBImpl);
   try {
-    const device = await readDeviceRecord(db, binding.device_id);
+    const device = await readDeviceRecord(db, binding.device_id, binding.key_version);
     assert(device && sameIdentity(device, binding), "OFFLINE_DEVICE_IDENTITY_MISMATCH");
     const kdfBinding = { ...binding, schema_version, queue_item_id: "queue-key-derivation" };
     const key = await deriveResearchQueueEncryptionKey(
@@ -371,7 +406,7 @@ export async function readResearchOfflineItem({
   const db = await openResearchOfflineDatabase(indexedDBImpl);
   try {
     const [device, item] = await Promise.all([
-      readDeviceRecord(db, binding.device_id),
+      readDeviceRecord(db, binding.device_id, binding.key_version),
       (async () => {
         const tx = db.transaction(QUEUE_STORE, "readonly");
         const done = transactionDone(tx);
@@ -551,7 +586,7 @@ export async function removeAcceptedResearchOfflineItem({
 
     // Re-open the encrypted payload and recompute its digest immediately before
     // deletion. A locally altered receipt alone must never authorise data loss.
-    const device = await readDeviceRecord(db, binding.device_id);
+    const device = await readDeviceRecord(db, binding.device_id, binding.key_version);
     assert(device && sameIdentity(device, binding), "OFFLINE_DEVICE_IDENTITY_MISMATCH");
     const key = await deriveResearchQueueEncryptionKey(
       cryptoImpl,
