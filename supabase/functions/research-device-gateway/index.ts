@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 import {
+  decodeResearchBase64Url,
   encodeResearchSignatureBase64Url,
   researchPublicKeyFingerprint,
   validateP256PublicJwk,
@@ -235,11 +236,7 @@ async function completeEnrolment(req: Request) {
     throw new Error("DEVICE_ENROLMENT_KEY_BINDING_INVALID");
   }
 
-  const nonce = Uint8Array.from(
-    atob(nonceBase64Url.replace(/-/g, "+").replace(/_/g, "/")
-      + "=".repeat((4 - nonceBase64Url.length % 4) % 4)),
-    (char) => char.charCodeAt(0),
-  );
+  const nonce = decodeResearchBase64Url(nonceBase64Url);
   if (nonce.length !== 32) throw new Error("DEVICE_ENROLMENT_NONCE_INVALID");
   const nonceDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", nonce));
   const storedNonceHex = String(challenge.nonce_sha256).replace(/^\\x/, "");
