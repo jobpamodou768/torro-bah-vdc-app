@@ -9,6 +9,7 @@
     "create_research_projects","approve_research_projects","audit_research_history",
     "manage_research","collect_research","review_research",
     "view_research_reports","audit_research","manage_research_devices",
+    "manage_research_enumerator_assignments",
     "request_research_fieldwork","authorize_research_fieldwork",
     "manage_research_indicators","review_research_indicators"
   ]);
@@ -314,6 +315,11 @@
     activeResearchVdcId = vdcId;
     activeResearchUserId = user.id;
     activeResearchPermissions = granted;
+    if (typeof window.initializeResearchDeviceWorkspace === "function") {
+      void window.initializeResearchDeviceWorkspace({
+        supabaseClient: client, user, vdcId, permissions: granted
+      });
+    }
 
     const canCreate = granted.has("create_research_projects");
     const canApprove = granted.has("approve_research_projects");
@@ -321,7 +327,9 @@
     const canCollect = roles.has("research_enumerator") || granted.has("collect_research");
     const canRequestFieldwork = granted.has("request_research_fieldwork");
     const canAuthorizeFieldwork = granted.has("authorize_research_fieldwork");
-    const canManageDevices = roles.has("research_coordinator") || granted.has("manage_research_devices");
+    const canManageDevices = roles.has("research_coordinator")
+      || granted.has("manage_research_devices")
+      || granted.has("manage_research_enumerator_assignments");
     const canReviewReports = roles.has("research_auditor") || granted.has("review_research")
       || granted.has("view_research_reports") || granted.has("audit_research")
       || canApprove || canAudit;
@@ -332,7 +340,7 @@
     if (canCreate || canApprove || canAudit || granted.has("manage_research_governance")) availablePages.add("governance");
     if (canCollect || canRequestFieldwork || canAuthorizeFieldwork || canAudit) availablePages.add("fieldwork");
     if (canCollect) availablePages.add("offline");
-    if (canCreate || canManageDevices) availablePages.add("devices");
+    if (canCreate || canManageDevices || canCollect) availablePages.add("devices");
     if (canReviewReports) availablePages.add("reports");
     if (canViewAudit) availablePages.add("privacy");
     const canView = availablePages.size > 1
