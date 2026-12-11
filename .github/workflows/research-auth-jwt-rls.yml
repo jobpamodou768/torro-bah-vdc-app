@@ -1,15 +1,6 @@
 name: Research real Supabase Auth JWT and PostgREST RLS checks
 
 on:
-  push:
-    branches:
-      - "feature/research-consent-governance-combined-validation-2026-12-10"
-    paths:
-      - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
-      - "supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql"
-      - "tests/supabase-auth-rls/acceptance.mjs"
-      - "tests/supabase-auth-rls/supabase/**"
-      - ".github/workflows/research-auth-jwt-rls.yml"
   pull_request:
     branches:
       - "feature/research-consent-withdrawal-lock-order-2026-12-10"
@@ -20,6 +11,10 @@ on:
       - "tests/supabase-auth-rls/acceptance.mjs"
       - "tests/supabase-auth-rls/supabase/**"
       - ".github/workflows/research-auth-jwt-rls.yml"
+
+concurrency:
+  group: research-auth-jwt-rls-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
