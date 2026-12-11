@@ -67,6 +67,73 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     throw new Error(`AUTHENTICATED_PERMISSION_DENIAL_MISMATCH:${denied.status}:${JSON.stringify(payload)}`);
   }
 
+  // Seed the same relational VDC role/permission model used by the real
+  // permission-engine regression suite, then query it through GoTrue JWT + PostgREST.
+  const vdcId = crypto.randomUUID();
+  const otherVdcId = crypto.randomUUID();
+  const memberId = crypto.randomUUID();
+  const roleId = crypto.randomUUID();
+  const assignmentId = crypto.randomUUID();
+  const permissionId = crypto.randomUUID();
+  const permissionRows = [
+    ["vdcs", { id: vdcId }],
+    ["vdcs", { id: otherVdcId }],
+    ["permissions", { id: permissionId, permission_code: "collect_research" }],
+    ["roles", { id: roleId, role_code: "synthetic_field_enumerator", is_active: true }],
+    ["members", { id: memberId, user_id: session.user.id, status: "approved", vdc_id: vdcId }],
+    ["user_accounts", { id: session.user.id, member_id: memberId, account_status: "active" }],
+    ["member_role_assignments", {
+      id: assignmentId, member_id: memberId, role_id: roleId, vdc_id: vdcId,
+      is_active: true, start_date: "2026-01-01", end_date: null,
+    }],
+    ["role_permissions", { role_id: roleId, permission_id: permissionId }],
+  ] as const;
+  for (const [table, row] of permissionRows) {
+    const inserted = await fetch(`${url}/rest/v1/${table}`, {
+      method: "POST",
+      headers: restHeaders,
+      body: JSON.stringify(row),
+    });
+    if (!inserted.ok) {
+      throw new Error(`PERMISSION_FIXTURE_INSERT_FAILED:${table}:${inserted.status}:${await inserted.text()}`);
+    }
+  }
+
+  const permissionRpc = async (targetVdcId: string) => {
+    const response = await fetch(`${url}/rest/v1/rpc/has_vdc_permission`, {
+      method: "POST",
+      headers: {
+        apikey: anonKey,
+        authorization: `Bearer ${session.access_token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ p_permission_code: "collect_research", p_vdc_id: targetVdcId }),
+    });
+    if (!response.ok) throw new Error(`REAL_PERMISSION_RPC_FAILED:${response.status}:${await response.text()}`);
+    return await response.json();
+  };
+  const allowedInOwnVdc = await permissionRpc(vdcId);
+  const deniedAcrossVdc = await permissionRpc(otherVdcId);
+  if (allowedInOwnVdc !== true || deniedAcrossVdc !== false) {
+    throw new Error(`VDC_PERMISSION_SCOPE_MISMATCH:own=${allowedInOwnVdc}:other=${deniedAcrossVdc}`);
+  }
+
+  const revokeAssignment = await fetch(
+    `${url}/rest/v1/member_role_assignments?id=eq.${assignmentId}`,
+    {
+      method: "PATCH",
+      headers: { ...restHeaders, prefer: "return=minimal" },
+      body: JSON.stringify({ is_active: false }),
+    },
+  );
+  if (!revokeAssignment.ok) {
+    throw new Error(`PERMISSION_ASSIGNMENT_REVOKE_FAILED:${revokeAssignment.status}:${await revokeAssignment.text()}`);
+  }
+  const deniedAfterRevocation = await permissionRpc(vdcId);
+  if (deniedAfterRevocation !== false) {
+    throw new Error("REVOKED_VDC_ROLE_RETAINED_PERMISSION");
+  }
+
   const deviceId = crypto.randomUUID();
   const restHeaders = {
     apikey: serviceRoleKey,
