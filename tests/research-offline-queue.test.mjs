@@ -265,6 +265,11 @@ test("accepted queue items retain a bound receipt and can only then be removed",
   const tamperDb = await openResearchOfflineDatabase(indexedDB);
   try {
     const tx = tamperDb.transaction("queue_items", "readwrite");
+    const done = new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
     const store = tx.objectStore("queue_items");
     const row = await new Promise((resolve, reject) => {
       const request = store.get(queueId);
@@ -273,11 +278,7 @@ test("accepted queue items retain a bound receipt and can only then be removed",
     });
     row.receipt.payload_sha256 = "tampered";
     store.put(row);
-    await new Promise((resolve, reject) => {
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error);
-    });
+    await done;
   } finally {
     tamperDb.close();
   }
@@ -288,6 +289,11 @@ test("accepted queue items retain a bound receipt and can only then be removed",
   const repairDb = await openResearchOfflineDatabase(indexedDB);
   try {
     const tx = repairDb.transaction("queue_items", "readwrite");
+    const done = new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
     const store = tx.objectStore("queue_items");
     const row = await new Promise((resolve, reject) => {
       const request = store.get(queueId);
@@ -296,11 +302,7 @@ test("accepted queue items retain a bound receipt and can only then be removed",
     });
     row.receipt = receipt;
     store.put(row);
-    await new Promise((resolve, reject) => {
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error);
-    });
+    await done;
   } finally {
     repairDb.close();
   }
