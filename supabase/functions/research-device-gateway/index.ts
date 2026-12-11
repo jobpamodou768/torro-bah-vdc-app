@@ -197,7 +197,8 @@ async function issueSyncChallenge(req: Request, dependencies: any) {
   });
   if (issueError || !issued?.[0]) {
     const message = issueError?.message ?? "SYNC_CHALLENGE_ISSUE_FAILED";
-    throw new Error(message.includes("INTERVIEW_REVISION") ? "INTERVIEW_REVISION_OR_SCOPE_CONFLICT"
+    throw new Error(message.includes("SYNC_BATCH_ALREADY_ACCEPTED") ? "SYNC_BATCH_ALREADY_ACCEPTED"
+      : message.includes("INTERVIEW_REVISION") ? "INTERVIEW_REVISION_OR_SCOPE_CONFLICT"
       : message.includes("ACTIVE_APPROVED_DEVICE") ? "ACTIVE_APPROVED_DEVICE_REQUIRED"
       : message.includes("ACTIVE_FIELDWORK") ? "ACTIVE_FIELDWORK_CONSENT_AND_INSTRUMENT_REQUIRED"
       : message.includes("RATE_LIMITED") ? "DEVICE_SYNC_RATE_LIMITED" : "SYNC_CHALLENGE_ISSUE_FAILED");
@@ -521,6 +522,7 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
         "DEVICE_KEY_ALREADY_REGISTERED",
         "DEVICE_ENROLMENT_CHALLENGE_ALREADY_ACTIVE",
         "SYNC_BATCH_ID_PAYLOAD_CONFLICT",
+        "SYNC_BATCH_ALREADY_ACCEPTED",
         "INTERVIEW_REVISION_OR_SCOPE_CONFLICT",
         "SYNC_REVISION_CONFLICT",
       ]);
