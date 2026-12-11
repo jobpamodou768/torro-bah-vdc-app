@@ -9,10 +9,10 @@
 Read-only inspection found:
 
 - Preview migration ledger: **96 entries**.
-- Repository SQL migration files on the Research development branch: **39 files**.
+- Repository SQL migration files on the Research development branch: **40 files**.
 - Normalized filename/ledger-name matches: **27**.
 - Preview ledger entries without a normalized repository filename match: **69**.
-- Repository migration files without a normalized preview ledger-name match: **12**.
+- Repository migration files without a normalized preview ledger-name match: **13**.
 
 A normalized name match is only a naming comparison. It does **not** prove that the SQL contents are identical, that the migration was applied exactly as committed, or that the current schema is equivalent to the repository.
 
