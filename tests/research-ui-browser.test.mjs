@@ -586,7 +586,13 @@ test("Research module renders, checks access and hides management pages from enu
     assert.match(await page.locator("#researchOfflineQueueSummary").innerText(),/No encrypted response batches/);
     const savedMockBatches=await page.evaluate(()=>window.__mockSyncBatches||[]);
     assert.equal(savedMockBatches.length,1,JSON.stringify(savedMockBatches));
-    assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/Accepted batch e3000000-0000-4000-8000-000000000001/);
+    const receiptDiagnostics=await page.evaluate(()=>({
+      selectedDevice:document.getElementById("researchOfflineDevice").value,
+      receiptHtml:document.getElementById("researchOfflineReceiptList").innerHTML,
+      mockReceiptCount:(window.__mockSyncBatches||[]).length,
+      offlineMessage:document.getElementById("researchOfflineMessage").innerText
+    }));
+    assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/Accepted batch e3000000-0000-4000-8000-000000000001/,JSON.stringify(receiptDiagnostics));
     const syncRoutes=await page.evaluate(()=>window.__mockGatewayCalls.map(call=>call.name).filter(name=>name.includes("/sync/")));
     assert.deepEqual(syncRoutes,[
       "research-device-gateway/sync/challenge",
