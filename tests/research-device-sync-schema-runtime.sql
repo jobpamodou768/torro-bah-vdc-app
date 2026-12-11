@@ -109,6 +109,10 @@ begin
  end if;
 
 
+ if not has_function_privilege('service_role','public.has_vdc_permission(text,uuid)','EXECUTE') then
+  raise exception 'DEVICE_SYNC_PERMISSION_RECHECK_NOT_AVAILABLE_TO_GATEWAY';
+ end if;
+
  -- Signed batch RPCs must be callable only by the trusted Edge service role.
  if has_function_privilege('anon',
    'public.research_issue_device_sync_challenge(uuid,uuid,uuid,uuid,integer,uuid,bytea,bytea,timestamptz)','EXECUTE')
