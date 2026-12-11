@@ -123,6 +123,16 @@ begin
     raise exception 'Research functions executable by anon or PUBLIC: %', v_bad;
   end if;
 
+  -- Trigger entry points are invoked by PostgreSQL, not by API roles.
+  -- Keep the append-only governance trigger inaccessible to authenticated callers.
+  if has_function_privilege(
+    'authenticated',
+    'public.research_governance_authority_event_immutable()',
+    'EXECUTE'
+  ) then
+    raise exception 'Research governance trigger function must not be executable by authenticated';
+  end if;
+
   select count(*) into v_count
   from pg_class c
   join pg_namespace n on n.oid=c.relnamespace
