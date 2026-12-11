@@ -179,4 +179,14 @@ The feature branch now contains a first, non-activating server tranche:
 - Approval deliberately does not activate the successor or change the registration's active `key_version`. The current browser implementation has one local key slot and has no safe queue re-encryption journal yet. Keeping version 1 active avoids locking existing encrypted queue items.
 - The migration and synthetic database tests are branch-only and must pass disposable CI before further integration.
 
-This is not a complete rotation feature. Edge HTTP routes for key rotation, activation, overlap/draining, local versioned key slots, queue re-encryption, old-key retirement, Android crash drills and lost-device recovery remain outstanding. Do not deploy the migration or enable fieldwork.
+This is not a complete rotation feature. Edge HTTP routes `/key-rotation/start` and `/key-rotation/verify` now stage a successor and verify its P-256 proof; automated gateway tests cover successful proof and active-version drift rejection. Activation, overlap/draining, local versioned key slots, queue re-encryption, old-key retirement, Android crash drills and lost-device recovery remain outstanding. Do not deploy the migration or enable fieldwork.
+
+
+### Gateway integration added
+
+The Edge gateway now exposes two authenticated POST routes:
+
+- `/key-rotation/start`: verifies that the caller owns the active device, validates fresh P-256 public keys, asks the server to allocate the next version, and returns a five-minute signed challenge bound to both old and successor versions.
+- `/key-rotation/verify`: reloads the server-held challenge, staged public key and active registration; rejects version drift; verifies the P-256 signature; then calls the gateway-only proof-completion RPC. A repeated valid proof returns the existing state without changing approval.
+
+Synthetic gateway tests exercise successful staging/proof and active-version drift. The database runtime test exercises wrong-proof non-consumption, valid proof, self-approval rejection, independent approval, non-activation, and revocation cleanup.
