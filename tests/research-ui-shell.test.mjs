@@ -53,8 +53,8 @@ test("Research access is role and permission gated and project services are back
   assert.match(moduleJs, /granted\.has\("collect_research"\)/);
   assert.match(moduleJs, /initializeResearchDeviceWorkspace/);
   assert.match(moduleJs, /manage_research_enumerator_assignments/);
-  assert.match(deviceWorkspace, /research-device-gateway\/enrolment\/start/);
-  assert.match(deviceWorkspace, /research-device-gateway\/enrolment\/verify/);
+  assert.match(deviceWorkspace, /invokeGateway\(client, "enrolment\/start"/);
+  assert.match(deviceWorkspace, /invokeGateway\(client, "enrolment\/verify"/);
   assert.match(deviceWorkspace, /research_decide_device_registration/);
   assert.match(deviceWorkspace, /pending_approval/);
   assert.match(deviceWorkspace, /bindResearchOfflineDeviceRegistration/);
