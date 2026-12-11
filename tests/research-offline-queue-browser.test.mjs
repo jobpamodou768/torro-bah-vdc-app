@@ -179,9 +179,14 @@ test("mobile-sized Chromium keeps encrypted queue operations available while off
       touch: navigator.maxTouchPoints > 0,
     })).then(result => result.width <= 360 && result.touch), true);
 
+    // Load the module while online; offline mode must test its already-loaded
+    // local capabilities, not block the browser's first network module fetch.
+    await page.evaluate(async () => {
+      window.researchOfflineQueue = await import("/research-offline-queue.mjs");
+    });
     await context.setOffline(true);
     const offlineResult = await page.evaluate(async () => {
-      const queue = await import("/research-offline-queue.mjs");
+      const queue = window.researchOfflineQueue;
       const identity = {
         user_id: "mobile-synthetic-user",
         vdc_id: "mobile-synthetic-vdc",
