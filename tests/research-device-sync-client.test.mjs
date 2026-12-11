@@ -14,6 +14,7 @@ import {
   canonicalizeResearchEnvelope,
   researchPublicKeyFingerprint,
   verifyResearchP256Proof,
+  generateResearchDeviceKeyPairs,
 } from "../preview/research-device-crypto.mjs";
 import { syncResearchOfflineQueueItem } from "../preview/research-device-sync.mjs";
 
