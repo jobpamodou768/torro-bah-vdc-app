@@ -267,7 +267,7 @@ begin
     or (v_type='multi_choice' and (jsonb_typeof(v_value)<>'array'
       or exists(select 1 from jsonb_array_elements(v_value) x
        where jsonb_typeof(x)<>'string' or not exists(
-        select 1 from jsonb_array_elements(v_question->'options') o where o#>>'{}'=x#>>'{}')))
+        select 1 from jsonb_array_elements(v_question->'options') o where o#>>'{}'=x#>>'{}'))))
     or (v_type='date' and (jsonb_typeof(v_value)<>'string' or (v_value#>>'{}') !~ '^\\d{4}-\\d{2}-\\d{2}$')) then
     raise exception using errcode='22023',message='RESPONSE_VALUE_TYPE_INVALID';
    end if;
