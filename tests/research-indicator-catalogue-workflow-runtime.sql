@@ -463,6 +463,7 @@ begin
  if v_retired is null then raise exception 'Indicator definition was not retired after its final approved version was retired'; end if;
 
  -- A retired indicator family cannot be reopened through the ordinary revision RPC.
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
  begin
   perform public.research_indicator_create_revision(v_vdc,v_revision_rejected);
   raise exception 'A new draft revision was created under a retired indicator definition';
