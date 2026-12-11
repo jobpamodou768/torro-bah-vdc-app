@@ -71,6 +71,7 @@ as $function$
       and p.permission_code=p_permission_code
   );
 $function$;
+grant usage on schema public to authenticated;
 revoke all on function public.has_vdc_permission(text,uuid) from public,anon;
 grant execute on function public.has_vdc_permission(text,uuid) to authenticated;
 
