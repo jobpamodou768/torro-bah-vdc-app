@@ -12,7 +12,7 @@ declare
  v_auth uuid:='e2000000-0000-4000-8000-000000000002';
  v_instrument uuid:='e2000000-0000-4000-8000-000000000004';
  v_instrument_digest text;
- v_question_schema jsonb:='[{\"id\":\"q1\",\"type\":\"boolean\",\"required\":false}]'::jsonb;
+ v_question_schema jsonb:='[{"id":"q1","type":"boolean","required":false}]'::jsonb;
  v_assignment uuid:='e2000000-0000-4000-8000-000000000003';
  v_nonce bytea:=decode(repeat('ab',32),'hex');
  v_signing_fp text:=repeat('a',64);
