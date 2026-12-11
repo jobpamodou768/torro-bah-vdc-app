@@ -130,7 +130,8 @@ jobs:
             202612110005_research_signed_sync_acceptance.sql \
             202612110006_research_device_manager_rls_alignment.sql \
             202612110007_research_sync_challenge_key_version.sql \
-            202612110008_research_device_key_rotation_registry.sql
+            202612110008_research_device_key_rotation_registry.sql \\
+            202612110009_research_device_key_rotation_activation.sql
           do
             psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
           done
@@ -172,3 +173,41 @@ jobs:
         run: node --test tests/research-sdk-version.test.mjs
       - name: Verify legacy preview script syntax
         run: node --check preview/app-v69.js && node --check preview/research-device-sync.mjs && node --check preview/research-device-workspace.js && node --check preview/research-offline-workspace.js
+
+  supabase-auth-http-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Start isolated local Supabase Auth and PostgREST services
+        working-directory: tests/supabase-http-integration
+        run: supabase start -x studio,mailpit,storage-api,realtime,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Install minimal permission RPC fixture
+        working-directory: tests/supabase-http-integration
+        env:
+          PGPASSWORD: postgres
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54342/postgres" -v ON_ERROR_STOP=1 -f bootstrap.sql
+      - name: Export local Supabase credentials
+        working-directory: tests/supabase-http-integration
+        run: |
+          supabase status -o env >> "$GITHUB_ENV"
+          {
+            echo "SUPABASE_URL=http://127.0.0.1:54341"
+            echo "SUPABASE_ANON_KEY=$(supabase status -o env | sed -n 's/^ANON_KEY=//p' | tr -d '"')"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY=//p' | tr -d '"')"
+          } >> "$GITHUB_ENV"
+      - name: Exercise gateway through real local Auth and PostgREST HTTP
+        run: deno test --allow-net --allow-env tests/research-device-gateway-supabase-http.integration.ts
+      - name: Stop isolated local Supabase stack
+        if: always()
+        working-directory: tests/supabase-http-integration
+        run: supabase stop --no-backup
