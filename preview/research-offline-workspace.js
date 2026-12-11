@@ -260,8 +260,15 @@
     const sequence = ++initializationSequence;
     const scopeKey = context?.user?.id && context?.vdcId
       ? context.user.id + ":" + context.vdcId : null;
+    const previousScopeKey = activeScopeKey;
     const sameScope = Boolean(scopeKey && scopeKey === activeScopeKey);
     activeContext = context;
+    window.__researchOfflineInitDebug = {
+      sequence, scopeKey, previousScopeKey, sameScope,
+      userId: context?.user?.id || null,
+      vdcId: context?.vdcId || null,
+      permission: Boolean(context?.permissions?.has?.("collect_research")),
+    };
     if (!sameScope) {
       activeScopeKey = scopeKey;
       activeDevices = new Map();
@@ -277,6 +284,7 @@
       && context?.vdcId && permissions.has("collect_research"));
     workspace.hidden = !allowed;
     if (!allowed) {
+      window.__researchOfflineInitDebug.allowed = false;
       activeScopeKey = null;
       activeDevices = new Map();
       select.replaceChildren();
@@ -286,6 +294,7 @@
       message("Offline queue access requires the explicit VDC collection permission.", "warning");
       return;
     }
+    window.__researchOfflineInitDebug.allowed = true;
     try {
       const devices = await loadActiveDevices(context);
       if (sequence !== initializationSequence) return;
