@@ -257,7 +257,7 @@
         </div>
         <div class="research-progress-list">
           <div class="research-progress-item"><span class="research-progress-number">1</span><div><strong>Security and sync foundation</strong><small>Cryptography, dual-control key recovery and real HTTP gateway tests have passed in isolated CI.</small></div></div>
-          <div class="research-progress-item"><span class="research-progress-number">2</span><div><strong>Research workflow interface</strong><small>Study management, adaptive questionnaires, consent and fieldwork screens remain in development.</small></div></div>
+          <div class="research-progress-item"><span class="research-progress-number">2</span><div><strong>Research workflow interface</strong><small>Study and questionnaire screens, enumerator assignment, fieldwork authorization and consent/withdrawal workflows are implemented in Preview; integration and acceptance testing remain in progress. Respondent answer capture is disabled.</small></div></div>
           <div class="research-progress-item"><span class="research-progress-number">3</span><div><strong>Statistics and Master Development Record</strong><small>Reporting, disclosure review and approved development-record integration remain to be completed.</small></div></div>
         </div>
         <div class="research-locked-note"><strong>Development safeguard:</strong> no respondent-data entry, interview submission or public statistical release is enabled in this Preview.</div>
@@ -312,8 +312,8 @@
 
       <section class="research-page" data-research-panel="fieldwork" hidden aria-labelledby="researchFieldworkHeading">
         <h3 id="researchFieldworkHeading">Fieldwork & consent</h3>
-        <p class="hint">The planned workflow will verify an approved enumerator assignment, explain the study, record informed consent and apply question-level eligibility before accepting answers.</p>
-        <div class="research-locked-note">Interview and respondent-data entry are disabled. Consent, withdrawal and adaptive interview screens still require implementation and review.</div>
+        <p class="hint">The Preview workflow verifies an approved enumerator assignment and fieldwork authorization, then records informed consent or withdrawal. Respondent questionnaire answers are not accepted.</p>
+        <div class="research-locked-note">Consent and withdrawal screens are implemented in Preview. Live Supabase Auth/JWT/RLS acceptance, canonical schema reconciliation and production review remain outstanding. Interview answer entry remains disabled.</div>
       </section>
 
       <section class="research-page" data-research-panel="offline" hidden aria-labelledby="researchOfflineHeading">
