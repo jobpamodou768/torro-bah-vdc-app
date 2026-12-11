@@ -559,6 +559,311 @@ export async function updateResearchOfflineKeyTransitionState({
   }
 }
 
+async function sha256Hex(cryptoImpl, value) {
+  const bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+  return Array.from(new Uint8Array(await cryptoImpl.subtle.digest("SHA-256", bytes)),
+    (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function queueRecordDigest(record) {
+  return canonicalizeResearchEnvelope({
+    queue_item_id: record.queue_item_id,
+    device_id: record.device_id,
+    key_version: record.key_version,
+    schema_version: record.schema_version,
+    algorithm: record.algorithm,
+    iv: record.iv,
+    ciphertext: record.ciphertext,
+    aad: record.aad,
+    status: record.status,
+    attempt_count: record.attempt_count,
+    last_error_code: record.last_error_code ?? null,
+    receipt: record.receipt ?? null,
+  });
+}
+
+export async function beginResearchOfflineQueueMigration({
+  identity,
+  transition_id,
+  indexedDBImpl = globalThis.indexedDB,
+  now = Date.now(),
+}) {
+  const binding = identityFields(identity);
+  assert(typeof transition_id === "string" && transition_id.length >= 16,
+    "OFFLINE_KEY_ROTATION_ID_INVALID");
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const tx = db.transaction([TRANSITION_STORE, LEASE_STORE], "readwrite");
+    const done = transactionDone(tx);
+    const transitions = tx.objectStore(TRANSITION_STORE);
+    const [transition, leases] = await Promise.all([
+      requestResult(transitions.get(transition_id)),
+      requestResult(tx.objectStore(LEASE_STORE).getAll()),
+    ]);
+    assert(transition && transition.device_id === binding.device_id
+      && transition.user_id === binding.user_id
+      && transition.vdc_id === binding.vdc_id
+      && transition.old_key_version === binding.key_version,
+    "OFFLINE_KEY_ROTATION_TRANSITION_BINDING_INVALID");
+    if (transition.state === "migrating" || transition.state === "migrated") {
+      await done;
+      return { transition_id, state: transition.state, resumed: true };
+    }
+    assert(transition.state === "approved", "OFFLINE_KEY_ROTATION_NOT_APPROVED");
+    const activeLeases = leases.filter((lease) => lease.device_id === binding.device_id
+      && lease.key_version === binding.key_version && lease.expires_at > now);
+    assert(activeLeases.length === 0, "OFFLINE_QUEUE_SYNC_LEASES_STILL_ACTIVE");
+    transition.state = "migrating";
+    transition.migration_started_at = new Date(now).toISOString();
+    transition.updated_at = new Date(now).toISOString();
+    transitions.put(transition);
+    await done;
+    return { transition_id, state: "migrating", resumed: false };
+  } finally {
+    db.close();
+  }
+}
+
+export async function migrateResearchOfflineQueueItem({
+  identity,
+  transition_id,
+  queue_item_id,
+  cryptoImpl = globalThis.crypto,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const oldBinding = identityFields(identity);
+  assert(typeof queue_item_id === "string" && queue_item_id.length >= 8,
+    "QUEUE_ITEM_ID_INVALID");
+  assert(cryptoImpl?.subtle, "WEBCRYPTO_UNAVAILABLE");
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const readTx = db.transaction(
+      [TRANSITION_STORE, QUEUE_STORE, QUEUE_MIGRATION_STORE], "readonly",
+    );
+    const readDone = transactionDone(readTx);
+    const [transition, source, target, journal] = await Promise.all([
+      requestResult(readTx.objectStore(TRANSITION_STORE).get(transition_id)),
+      requestResult(readTx.objectStore(QUEUE_STORE).get([queue_item_id, oldBinding.key_version])),
+      requestResult(readTx.objectStore(QUEUE_STORE).get([queue_item_id, 0])),
+      requestResult(readTx.objectStore(QUEUE_MIGRATION_STORE).get([transition_id, queue_item_id])),
+    ]);
+    await readDone;
+    assert(transition && transition.device_id === oldBinding.device_id
+      && transition.old_key_version === oldBinding.key_version
+      && transition.state === "migrating",
+    "OFFLINE_QUEUE_MIGRATION_NOT_ACTIVE");
+    const newVersion = transition.key_version;
+    assert(Number.isSafeInteger(newVersion) && newVersion > oldBinding.key_version,
+      "OFFLINE_KEY_ROTATION_VERSION_INVALID");
+    const newBinding = identityFields({ ...identity, key_version: newVersion });
+    const versionedReadTx = db.transaction(QUEUE_STORE, "readonly");
+    const versionedReadDone = transactionDone(versionedReadTx);
+    const existingTarget = await requestResult(
+      versionedReadTx.objectStore(QUEUE_STORE).get([queue_item_id, newVersion]),
+    );
+    await versionedReadDone;
+
+    assert(source && sameIdentity(source, oldBinding), "QUEUE_ITEM_NOT_FOUND_FOR_DEVICE");
+    assert(source.status !== "sending", "OFFLINE_QUEUE_ITEM_SYNC_IN_PROGRESS");
+    const sourceDigest = await sha256Hex(cryptoImpl, queueRecordDigest(source));
+
+    if (existingTarget || journal) {
+      assert(existingTarget && journal, "OFFLINE_QUEUE_MIGRATION_PARTIAL_RECORD");
+      assert(journal.device_id === oldBinding.device_id
+        && journal.old_key_version === oldBinding.key_version
+        && journal.new_key_version === newVersion
+        && journal.source_digest === sourceDigest
+        && journal.target_digest === await sha256Hex(cryptoImpl, queueRecordDigest(existingTarget)),
+      "OFFLINE_QUEUE_MIGRATION_JOURNAL_BINDING_INVALID");
+      assert(existingTarget.status === "migration_staged"
+        && existingTarget.migration_transition_id === transition_id,
+      "OFFLINE_QUEUE_MIGRATION_TARGET_BINDING_INVALID");
+      const [oldDevice, newDevice] = await Promise.all([
+        readDeviceRecord(db, oldBinding.device_id, oldBinding.key_version),
+        readDeviceRecord(db, newBinding.device_id, newBinding.key_version),
+      ]);
+      assert(oldDevice && newDevice, "OFFLINE_QUEUE_MIGRATION_KEY_SLOT_MISSING");
+      const targetKey = await deriveResearchQueueEncryptionKey(
+        cryptoImpl,newDevice.agreementPrivateKey,newDevice.agreementPublicJwk,newDevice.kdfSalt,
+        { ...newBinding, schema_version: existingTarget.schema_version, queue_item_id: "queue-key-derivation" },
+      );
+      const targetPlaintext = await decryptResearchQueueItem(
+        cryptoImpl,targetKey,
+        { algorithm: existingTarget.algorithm,iv: existingTarget.iv,
+          ciphertext: existingTarget.ciphertext,aad: existingTarget.aad },
+        { ...newBinding,queue_item_id: queue_item_id,schema_version: existingTarget.schema_version },
+      );
+      assert(await sha256Hex(cryptoImpl,targetPlaintext) === journal.plaintext_digest,
+        "OFFLINE_QUEUE_MIGRATION_TARGET_DIGEST_INVALID");
+      return { queue_item_id, state: "staged", reused: true };
+    }
+
+    assert(!target, "OFFLINE_QUEUE_MIGRATION_TARGET_WITHOUT_JOURNAL");
+    assert(["queued","retryable_failure","conflict","accepted"].includes(source.status),
+      "OFFLINE_QUEUE_ITEM_STATE_NOT_MIGRATABLE");
+    const [oldDevice, newDevice] = await Promise.all([
+      readDeviceRecord(db, oldBinding.device_id, oldBinding.key_version),
+      readDeviceRecord(db, newBinding.device_id, newBinding.key_version),
+    ]);
+    assert(oldDevice && sameIdentity(oldDevice, oldBinding)
+      && newDevice && sameIdentity(newDevice, newBinding),
+    "OFFLINE_QUEUE_MIGRATION_KEY_SLOT_MISSING");
+
+    const oldKey = await deriveResearchQueueEncryptionKey(
+      cryptoImpl,oldDevice.agreementPrivateKey,oldDevice.agreementPublicJwk,oldDevice.kdfSalt,
+      { ...oldBinding, schema_version: source.schema_version, queue_item_id: "queue-key-derivation" },
+    );
+    const plaintext = await decryptResearchQueueItem(
+      cryptoImpl,oldKey,
+      { algorithm: source.algorithm,iv: source.iv,ciphertext: source.ciphertext,aad: source.aad },
+      { ...oldBinding,queue_item_id: queue_item_id,schema_version: source.schema_version },
+    );
+    const newKey = await deriveResearchQueueEncryptionKey(
+      cryptoImpl,newDevice.agreementPrivateKey,newDevice.agreementPublicJwk,newDevice.kdfSalt,
+      { ...newBinding, schema_version: source.schema_version, queue_item_id: "queue-key-derivation" },
+    );
+    const encrypted = await encryptResearchQueueItem(
+      cryptoImpl,newKey,plaintext,
+      { ...newBinding,queue_item_id: queue_item_id,schema_version: source.schema_version },
+    );
+    const plaintextDigest = await sha256Hex(cryptoImpl,plaintext);
+    const verification = await decryptResearchQueueItem(
+      cryptoImpl,newKey,encrypted,
+      { ...newBinding,queue_item_id: queue_item_id,schema_version: source.schema_version },
+    );
+    assert(await sha256Hex(cryptoImpl,verification) === plaintextDigest,
+      "OFFLINE_QUEUE_MIGRATION_ROUNDTRIP_FAILED");
+
+    const targetRecord = {
+      ...newBinding,
+      queue_item_id,
+      schema_version: source.schema_version,
+      ...encrypted,
+      status: "migration_staged",
+      attempt_count: source.attempt_count,
+      created_at: source.created_at,
+      last_error_code: source.last_error_code ?? null,
+      ...(source.receipt ? { receipt: source.receipt } : {}),
+      migration_transition_id: transition_id,
+      migration_source_status: source.status,
+    };
+    const targetDigest = await sha256Hex(cryptoImpl,queueRecordDigest(targetRecord));
+    const migrationJournal = {
+      transition_id,
+      queue_item_id,
+      device_id: oldBinding.device_id,
+      user_id: oldBinding.user_id,
+      vdc_id: oldBinding.vdc_id,
+      old_key_version: oldBinding.key_version,
+      new_key_version: newVersion,
+      schema_version: source.schema_version,
+      source_status: source.status,
+      source_digest: sourceDigest,
+      target_digest: targetDigest,
+      plaintext_digest: plaintextDigest,
+      state: "staged",
+      verified_at: new Date().toISOString(),
+    };
+
+    const writeTx = db.transaction(
+      [TRANSITION_STORE, QUEUE_STORE, QUEUE_MIGRATION_STORE], "readwrite",
+    );
+    const writeDone = transactionDone(writeTx);
+    const [currentTransition, currentSource, currentTarget, currentJournal] = await Promise.all([
+      requestResult(writeTx.objectStore(TRANSITION_STORE).get(transition_id)),
+      requestResult(writeTx.objectStore(QUEUE_STORE).get([queue_item_id, oldBinding.key_version])),
+      requestResult(writeTx.objectStore(QUEUE_STORE).get([queue_item_id, newVersion])),
+      requestResult(writeTx.objectStore(QUEUE_MIGRATION_STORE).get([transition_id, queue_item_id])),
+    ]);
+    assert(currentTransition?.state === "migrating"
+      && currentTransition.device_id === oldBinding.device_id,
+    "OFFLINE_QUEUE_MIGRATION_NOT_ACTIVE");
+    assert(currentSource && currentSource.ciphertext === source.ciphertext
+      && currentSource.iv === source.iv && currentSource.aad === source.aad
+      && currentSource.status === source.status
+      && currentSource.attempt_count === source.attempt_count
+      && JSON.stringify(currentSource.receipt ?? null) === JSON.stringify(source.receipt ?? null),
+    "OFFLINE_QUEUE_SOURCE_CHANGED_DURING_MIGRATION");
+    assert(!currentTarget && !currentJournal, "OFFLINE_QUEUE_MIGRATION_TARGET_ALREADY_EXISTS");
+    writeTx.objectStore(QUEUE_STORE).add(targetRecord);
+    writeTx.objectStore(QUEUE_MIGRATION_STORE).add(migrationJournal);
+    await writeDone;
+    return { queue_item_id, state: "staged", reused: false };
+  } finally {
+    db.close();
+  }
+}
+
+export async function migrateResearchOfflineQueue({
+  identity,
+  transition_id,
+  cryptoImpl = globalThis.crypto,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const binding = identityFields(identity);
+  let transition = await readResearchOfflineKeyTransition({ transition_id, indexedDBImpl });
+  assert(transition && transition.device_id === binding.device_id
+    && transition.old_key_version === binding.key_version,
+  "OFFLINE_KEY_ROTATION_TRANSITION_BINDING_INVALID");
+  if (transition.state === "approved") {
+    await beginResearchOfflineQueueMigration({ identity, transition_id, indexedDBImpl });
+    transition = await readResearchOfflineKeyTransition({ transition_id, indexedDBImpl });
+  }
+  if (transition.state === "migrated") {
+    return { transition_id, state: "migrated", migrated_count: transition.migrated_count ?? 0, reused: true };
+  }
+  assert(transition.state === "migrating", "OFFLINE_QUEUE_MIGRATION_NOT_APPROVED");
+
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  let sourceItems;
+  try {
+    const tx = db.transaction(QUEUE_STORE, "readonly");
+    const done = transactionDone(tx);
+    sourceItems = (await requestResult(tx.objectStore(QUEUE_STORE).getAll()))
+      .filter((item) => item.device_id === binding.device_id
+        && item.key_version === binding.key_version
+        && sameIdentity(item, binding))
+      .sort((a,b) => a.created_at.localeCompare(b.created_at));
+    await done;
+  } finally {
+    db.close();
+  }
+  for (const item of sourceItems) {
+    await migrateResearchOfflineQueueItem({
+      identity, transition_id, queue_item_id: item.queue_item_id, cryptoImpl, indexedDBImpl,
+    });
+  }
+
+  const verifyDb = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const tx = verifyDb.transaction(QUEUE_MIGRATION_STORE, "readonly");
+    const done = transactionDone(tx);
+    const journals = await requestResult(tx.objectStore(QUEUE_MIGRATION_STORE).getAll());
+    const staged = journals.filter((item) => item.transition_id === transition_id
+      && item.device_id === binding.device_id
+      && item.old_key_version === binding.key_version
+      && item.state === "staged");
+    await done;
+    assert(staged.length === sourceItems.length, "OFFLINE_QUEUE_MIGRATION_INCOMPLETE");
+    transition = await readResearchOfflineKeyTransition({ transition_id, indexedDBImpl });
+    assert(transition?.state === "migrating", "OFFLINE_QUEUE_MIGRATION_STATE_CHANGED");
+    const txUpdate = verifyDb.transaction(TRANSITION_STORE, "readwrite");
+    const updateDone = transactionDone(txUpdate);
+    const store = txUpdate.objectStore(TRANSITION_STORE);
+    const current = await requestResult(store.get(transition_id));
+    assert(current?.state === "migrating", "OFFLINE_QUEUE_MIGRATION_STATE_CHANGED");
+    current.state = "migrated";
+    current.migrated_count = staged.length;
+    current.migration_completed_at = new Date().toISOString();
+    current.updated_at = current.migration_completed_at;
+    store.put(current);
+    await updateDone;
+    return { transition_id, state: "migrated", migrated_count: staged.length, reused: false };
+  } finally {
+    verifyDb.close();
+  }
+}
+
 export async function signResearchOfflineDeviceEnvelope({
   identity,
   signedEnvelope,
