@@ -120,7 +120,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
   const page=await browser.newPage();
   page.on("pageerror",e=>pageErrors.push(e.message));
-  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",route=>
+  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0",route=>
    route.fulfill({status:200,contentType:"application/javascript",body:supabaseStub})
   );
   await page.addInitScript(()=>Object.defineProperty(navigator,"serviceWorker",{configurable:true,value:{register:async()=>({})}}));
