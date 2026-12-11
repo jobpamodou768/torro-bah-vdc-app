@@ -462,6 +462,15 @@ begin
  select retired_at into v_retired from public.research_indicator_definitions where id=(select indicator_id from public.research_indicator_versions where id=v_version);
  if v_retired is null then raise exception 'Indicator definition was not retired after its final approved version was retired'; end if;
 
+ -- A retired indicator family cannot be reopened through the ordinary revision RPC.
+ begin
+  perform public.research_indicator_create_revision(v_vdc,v_revision_rejected);
+  raise exception 'A new draft revision was created under a retired indicator definition';
+ exception when sqlstate '55000' then
+  get stacked diagnostics v_detail=message_text;
+  if v_detail<>'RETIRED_INDICATOR_DEFINITION_CANNOT_BE_REVISED' then raise; end if;
+ end;
+
  select count(*) into v_count from public.research_indicator_events
  where vdc_id=v_vdc and indicator_id in (
   select indicator_id from public.research_indicator_versions where id in (v_version,v_revision)
