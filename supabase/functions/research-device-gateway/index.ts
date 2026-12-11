@@ -60,14 +60,14 @@ function getClients(req: Request) {
   return { userClient, serviceClient };
 }
 
-async function authenticatedUser(userClient: ReturnType<typeof createClient>) {
+async function authenticatedUser(userClient: any) {
   const { data, error } = await userClient.auth.getUser();
   if (error || !data.user) throw new Error("AUTHENTICATION_REQUIRED");
   return data.user;
 }
 
 async function verifyCurrentAssignment(
-  serviceClient: ReturnType<typeof createClient>,
+  serviceClient: any,
   userId: string,
   vdcId: string,
   studyId: string,
