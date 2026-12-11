@@ -953,7 +953,9 @@ export async function activateResearchOfflineDeviceKeyRotation({
     ]);
     await done;
     transition = storedTransition;
-    assert(transition && sameIdentity(transition, binding)
+    assert(transition
+      && ["user_id", "vdc_id", "study_id", "assignment_id", "device_id"]
+        .every((field) => transition[field] === binding[field])
       && transition.old_key_version === binding.key_version
       && transition.state === "migrated"
       && transition.challenge_id && transition.key_version_id
