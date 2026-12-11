@@ -52,6 +52,43 @@ window.supabase = {
           });
           return {data:{device_id:"mock-enrolled-device-01",status:"pending_approval"},error:null};
         }
+        if (name === "research-device-gateway/sync/challenge") {
+          const cryptoModule=await import("/research-device-crypto.mjs");
+          const bytes=new TextEncoder().encode(cryptoModule.canonicalizeResearchEnvelope(body.answers));
+          const digestBytes=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+          const digest=[...digestBytes].map(x=>x.toString(16).padStart(2,"0")).join("");
+          const challengeId="e3000000-0000-4000-8000-000000000003";
+          const envelope={
+            protocol:"torro-bah-research-device-sync-v1",purpose:"response_batch_sync",
+            challenge_id:challengeId,nonce:"c3ludGhldGljLW5vbmNl",
+            user_id:window.__mockUserId,vdc_id:body.vdc_id,
+            study_id:"synthetic-device-study",assignment_id:"mock-assignment-device",
+            device_registration_id:body.device_id,interview_id:body.interview_id,
+            expected_revision:body.expected_revision,batch_id:body.batch_id,
+            payload_sha256:digest,issued_at:new Date().toISOString(),
+            expires_at:new Date(Date.now()+60000).toISOString()
+          };
+          window.__mockCurrentSync={envelope,digest,body};
+          return {data:{status:"challenge_issued",challenge_id:challengeId,signed_envelope:envelope},error:null};
+        }
+        if (name === "research-device-gateway/sync/accept") {
+          const current=window.__mockCurrentSync;
+          const receipt={
+            receipt_version:1,status:"accepted",challenge_id:current.envelope.challenge_id,
+            batch_id:current.body.batch_id,interview_id:current.body.interview_id,
+            device_id:current.body.device_id,saved_count:current.body.answers.length,
+            previous_revision:current.body.expected_revision,
+            new_revision:current.body.expected_revision+1,payload_sha256:current.digest,
+            accepted_at:new Date().toISOString()
+          };
+          (window.__mockSyncBatches ||= []).push({
+            batch_id:receipt.batch_id,interview_id:receipt.interview_id,
+            saved_count:receipt.saved_count,new_revision:receipt.new_revision,
+            payload_sha256:String.fromCharCode(92)+"x"+current.digest,
+            receipt_data:receipt,accepted_at:receipt.accepted_at
+          });
+          return {data:receipt,error:null};
+        }
         return {data:null,error:{message:"UNEXPECTED_EDGE_ROUTE"}};
       }
     },
@@ -129,11 +166,18 @@ window.supabase = {
       return {data:null,error:null};
     },
     from: (table) => {
+      const filters={};
       const query = {
         select(){return this;},
-        eq(){return this;},
+        eq(key,value){filters[key]=value;return this;},
         in(){return this;},
         order(){return this;},
+        maybeSingle: async()=>{
+          if(table!=="research_device_sync_batches") return {data:null,error:null};
+          const row=(window.__mockSyncBatches||[]).find(item=>
+            Object.entries(filters).every(([key,value])=>item[key]===value));
+          return {data:row||null,error:null};
+        },
         then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="research_studies"?(window.__mockStudies||[]):table==="research_device_registrations"?(window.__mockDeviceRegistrations||[]):table==="research_device_sync_batches"?(window.__mockSyncBatches||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
         limit: async () => table==="research_device_sync_batches"
           ? ({data:window.__mockSyncBatches||[],error:null})
@@ -499,6 +543,24 @@ test("Research module renders, checks access and hides management pages from enu
         proof_verified_at:new Date().toISOString()
       }];
       window.__mockSyncBatches=[];
+      const queueModule=await import("/research-offline-queue.mjs");
+      const offlineIdentity={
+        user_id:"synthetic-enumerator",vdc_id:"synthetic-vdc",
+        study_id:"synthetic-device-study",assignment_id:"mock-assignment-device",
+        device_id:"mock-active-device-03",key_version:1
+      };
+      await queueModule.initializeResearchOfflineDevice({identity:offlineIdentity});
+      await queueModule.enqueueResearchOfflineItem({
+        identity:offlineIdentity,
+        queue_item_id:"e3000000-0000-4000-8000-000000000001",
+        schema_version:1,
+        plaintext:JSON.stringify({
+          schema_version:1,
+          interview_id:"e3000000-0000-4000-8000-000000000002",
+          expected_revision:1,
+          answers:[{question_id:"synthetic_question_1",answer_status:"answered",answer_value:true}]
+        })
+      });
       await window.initializeResearchModule({
         user:{id:"synthetic-enumerator"},vdcId:"synthetic-vdc",
         roleCodes:["research_enumerator"],
@@ -513,8 +575,16 @@ test("Research module renders, checks access and hides management pages from enu
     const offlineStatus=await page.locator("#researchOfflineMessage").innerText();
     assert.match(offlineStatus,/Queue metadata and server receipt history loaded/,offlineStatus);
     assert.match(await page.locator("#researchOfflineDevice").inputValue(),/mock-active-device-03/);
+    assert.match(await page.locator("#researchOfflineQueueSummary").innerText(),/1 encrypted item/);
+    await page.getByRole("button",{name:"Synchronise this batch"}).click();
+    await page.waitForFunction(()=>document.getElementById("researchOfflineMessage").innerText.includes("Server receipt confirmed"));
     assert.match(await page.locator("#researchOfflineQueueSummary").innerText(),/No encrypted response batches/);
-    assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/No server receipts/);
+    assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/Accepted batch e3000000-0000-4000-8000-000000000001/);
+    const syncRoutes=await page.evaluate(()=>window.__mockGatewayCalls.map(call=>call.name).filter(name=>name.includes("/sync/")));
+    assert.deepEqual(syncRoutes,[
+      "research-device-gateway/sync/challenge",
+      "research-device-gateway/sync/accept"
+    ]);
 
     // Device oversight is a separate permission and approval is performed by
     // a different authenticated VDC officer from the enrolled enumerator.
