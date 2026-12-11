@@ -16,6 +16,7 @@ on:
       - "tests/research-device-sync-schema-runtime.sql"
       - "tests/research-device-crypto.test.mjs"
       - "tests/research-device-enrolment-runtime.sql"
+      - "tests/research-interview-response-schema-runtime.sql"
       - "tests/research-offline-queue.test.mjs"
       - "supabase/functions/research-device-gateway/index.test.ts"
       - "preview/research-offline-queue.mjs"
@@ -113,7 +114,8 @@ jobs:
             202612100007_research_indicator_rule_set_rls.sql \
             202612100008_research_trigger_function_execute_restrictions.sql \
             202612110001_research_device_sync_persistence.sql \
-            202612110002_research_device_enrolment_rpc.sql
+            202612110002_research_device_enrolment_rpc.sql \
+            202612110003_research_interview_response_schema.sql
           do
             psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
           done
@@ -131,6 +133,10 @@ jobs:
           deno-version: v2.x
       - name: Type-check Research device gateway
         run: deno check supabase/functions/research-device-gateway/index.ts
+      - name: Verify consent-bound interview and response schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-interview-response-schema-runtime.sql
       - name: Run device gateway HTTP and signature tests
         run: deno test --allow-net supabase/functions/research-device-gateway/index.test.ts
       - name: Verify synthetic device enrolment lifecycle
