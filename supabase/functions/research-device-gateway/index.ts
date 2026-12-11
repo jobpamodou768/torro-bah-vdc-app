@@ -241,9 +241,24 @@ async function acceptSyncBatch(req: Request, dependencies: any) {
     .from("research_device_sync_challenges")
     .select("id,vdc_id,user_id,device_registration_id,assignment_id,study_id,interview_id,expected_revision,batch_id,nonce_sha256,payload_sha256,created_at,expires_at,consumed_at")
     .eq("id", challengeId).eq("user_id", user.id).maybeSingle();
-  if (challengeError || !challenge || challenge.consumed_at
-    || new Date(challenge.expires_at).getTime() <= Date.now()
+  if (challengeError || !challenge
     || new Date(challenge.expires_at).getTime() - new Date(challenge.created_at).getTime() > 2 * 60 * 1000) {
+    throw new Error("SYNC_CHALLENGE_INVALID");
+  }
+  if (challenge.consumed_at) {
+    const { data: priorBatch, error: priorBatchError } = await serviceClient
+      .from("research_device_sync_batches")
+      .select("payload_sha256")
+      .eq("device_registration_id", challenge.device_registration_id)
+      .eq("batch_id", challenge.batch_id)
+      .maybeSingle();
+    const storedDigest = String(challenge.payload_sha256).replace(/^\\x/, "");
+    const priorDigest = priorBatch?.payload_sha256
+      ? String(priorBatch.payload_sha256).replace(/^\\x/, "") : "";
+    if (priorBatchError || !priorBatch || priorDigest !== storedDigest) {
+      throw new Error("SYNC_CHALLENGE_INVALID");
+    }
+  } else if (new Date(challenge.expires_at).getTime() <= Date.now()) {
     throw new Error("SYNC_CHALLENGE_INVALID");
   }
   await requireCollectionPermission(userClient, challenge.vdc_id);
