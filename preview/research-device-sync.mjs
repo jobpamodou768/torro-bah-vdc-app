@@ -156,7 +156,7 @@ export async function syncResearchOfflineQueueItem({
           identity, queue_item_id, status: "accepted", receipt: priorReceipt, indexedDBImpl,
         });
       }
-      await removeAcceptedResearchOfflineItem({ identity, queue_item_id, indexedDBImpl });
+      await removeAcceptedResearchOfflineItem({ identity, queue_item_id, cryptoImpl, indexedDBImpl });
       return priorReceipt;
     }
   } catch (error) {
