@@ -238,14 +238,20 @@ test("IndexedDB v1 device keys and queue records survive the additive v3 version
     assert.equal(migratedKey.signingPrivateKey.extractable, false);
     assert.equal(migratedKey.agreementPrivateKey.extractable, false);
     assert.deepEqual(migratedKey.signingPublicJwk, legacyKeys.signingPublicJwk);
-    const tx = upgraded.transaction(["queue_items"], "readonly");
+    const tx = upgraded.transaction(["queue_item_versions", "queue_items"], "readonly");
     const record = await new Promise((resolve, reject) => {
-      const request = tx.objectStore("queue_items").get(legacyQueueItemId);
+      const request = tx.objectStore("queue_item_versions").get([legacyQueueItemId, 1]);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
     assert.equal(record.ciphertext, "synthetic-ciphertext");
     assert.equal(record.status, "queued");
+    const retainedLegacy = await new Promise((resolve, reject) => {
+      const request = tx.objectStore("queue_items").get(legacyQueueItemId);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    assert.equal(retainedLegacy.ciphertext, "synthetic-ciphertext");
   } finally {
     upgraded.close();
   }
@@ -355,8 +361,8 @@ test("a receipt bound to a different challenge is rejected and ciphertext is pre
   const db = await openResearchOfflineDatabase(indexedDB);
   try {
     await new Promise((resolve, reject) => {
-      const tx = db.transaction("queue_items", "readwrite");
-      tx.objectStore("queue_items").delete(queueItemId);
+      const tx = db.transaction("queue_item_versions", "readwrite");
+      tx.objectStore("queue_item_versions").delete([queueItemId, identity.key_version]);
       tx.oncomplete = resolve;
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
@@ -408,8 +414,8 @@ test("permission revoked after challenge issuance quarantines the batch without 
   const db = await openResearchOfflineDatabase(indexedDB);
   try {
     await new Promise((resolve, reject) => {
-      const tx = db.transaction("queue_items", "readwrite");
-      tx.objectStore("queue_items").delete(queueItemId);
+      const tx = db.transaction("queue_item_versions", "readwrite");
+      tx.objectStore("queue_item_versions").delete([queueItemId, identity.key_version]);
       tx.oncomplete = resolve;
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
