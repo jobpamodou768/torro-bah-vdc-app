@@ -240,3 +240,64 @@ export async function decryptResearchQueueItem(cryptoImpl, key, encrypted, conte
 export function decodeResearchBase64Url(value) {
   return decodeBase64Url(value);
 }
+
+
+export async function deriveResearchQueueEncryptionKey(
+  cryptoImpl,
+  agreementPrivateKey,
+  agreementPublicJwk,
+  saltBytes,
+  context,
+) {
+  assert(cryptoImpl?.subtle, "WEBCRYPTO_UNAVAILABLE");
+  assert(agreementPrivateKey?.type === "private"
+    && agreementPrivateKey.extractable === false
+    && agreementPrivateKey.algorithm?.name === "ECDH"
+    && agreementPrivateKey.algorithm?.namedCurve === "P-256",
+    "DEVICE_AGREEMENT_PRIVATE_KEY_INVALID");
+  assert(saltBytes instanceof Uint8Array && saltBytes.length === 32,
+    "QUEUE_KDF_SALT_INVALID");
+  const binding = validateQueueContext({
+    ...context,
+    queue_item_id: "queue-key-derivation",
+  });
+  const publicJwk = validateP256PublicJwk(agreementPublicJwk);
+  const peerPublicKey = await cryptoImpl.subtle.importKey(
+    "jwk",
+    publicJwk,
+    { name: "ECDH", namedCurve: "P-256" },
+    false,
+    [],
+  );
+  const sharedSecret = new Uint8Array(await cryptoImpl.subtle.deriveBits(
+    { name: "ECDH", public: peerPublicKey },
+    agreementPrivateKey,
+    256,
+  ));
+  try {
+    const hkdfKey = await cryptoImpl.subtle.importKey(
+      "raw",
+      sharedSecret,
+      "HKDF",
+      false,
+      ["deriveKey"],
+    );
+    const info = encoder.encode(canonicalizeResearchEnvelope({
+      protocol: "torro-bah-research-offline-queue-key-v1",
+      vdc_id: binding.vdc_id,
+      study_id: binding.study_id,
+      assignment_id: binding.assignment_id,
+      device_id: binding.device_id,
+      key_version: binding.key_version,
+    }));
+    return await cryptoImpl.subtle.deriveKey(
+      { name: "HKDF", hash: "SHA-256", salt: saltBytes, info },
+      hkdfKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"],
+    );
+  } finally {
+    sharedSecret.fill(0);
+  }
+}
