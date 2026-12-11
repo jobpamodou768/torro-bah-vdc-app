@@ -11,6 +11,7 @@ declare
   v_actor constant uuid := '10000000-0000-4000-8000-000000000001';
   v_vdc constant uuid := '20000000-0000-4000-8000-000000000002';
   v_role constant uuid := 'b0000000-0000-4000-8000-000000000001';
+  v_permission uuid;
   v_study constant uuid := 'e1000000-0000-4000-8000-000000000001';
   v_questionnaire constant uuid := 'e1000000-0000-4000-8000-000000000002';
   v_version constant uuid := 'e1000000-0000-4000-8000-000000000003';
@@ -35,9 +36,11 @@ begin
   -- Give one synthetic, approved member the collect_research permission.
   insert into public.permissions(id,permission_code,permission_name)
   values ('a0000000-0000-4000-8000-000000000010','collect_research','Collect Research')
-  on conflict (permission_code) do update set id=excluded.id,permission_name=excluded.permission_name;
+  on conflict (permission_code) do nothing;
+  select id into v_permission from public.permissions where permission_code='collect_research';
+  if v_permission is null then raise exception 'SYNC_RUNTIME_PERMISSION_FIXTURE_MISSING'; end if;
   insert into public.role_permissions(role_id,permission_id)
-  values (v_role,'a0000000-0000-4000-8000-000000000010')
+  values (v_role,v_permission)
   on conflict do nothing;
 
   insert into public.research_studies(id,vdc_id,study_code,title,purpose,status,created_by)
@@ -237,7 +240,7 @@ begin
     extensions.digest(v_payload_one,'sha256')
   );
   delete from public.role_permissions
-  where role_id=v_role and permission_id='a0000000-0000-4000-8000-000000000010';
+  where role_id=v_role and permission_id=v_permission;
   v_failed:=false;
   begin
     perform * from public.research_accept_device_sync_batch(
@@ -249,7 +252,7 @@ begin
   end;
   if not v_failed then raise exception 'SYNC_RUNTIME_PERMISSION_REMOVAL_NOT_ENFORCED'; end if;
   insert into public.role_permissions(role_id,permission_id)
-  values (v_role,'a0000000-0000-4000-8000-000000000010')
+  values (v_role,v_permission)
   on conflict do nothing;
 
   -- Device revocation after challenge issuance must block the acceptance.
