@@ -31,6 +31,27 @@ function transactionDone(transaction) {
   });
 }
 
+function validateStoredAcceptanceReceipt(receipt, binding, queueItemId) {
+  assert(receipt && receipt.receipt_version === 1 && receipt.status === "accepted",
+    "SYNC_RECEIPT_STATUS_INVALID");
+  assert(receipt.batch_id === queueItemId && receipt.device_id === binding.device_id,
+    "SYNC_RECEIPT_BINDING_INVALID");
+  assert(typeof receipt.challenge_id === "string" && receipt.challenge_id.length > 0
+    && typeof receipt.interview_id === "string" && receipt.interview_id.length > 0,
+  "SYNC_RECEIPT_SCOPE_BINDING_INVALID");
+  assert(Number.isSafeInteger(receipt.saved_count) && receipt.saved_count > 0,
+    "SYNC_RECEIPT_COUNT_INVALID");
+  assert(Number.isSafeInteger(receipt.previous_revision) && receipt.previous_revision >= 1
+    && Number.isSafeInteger(receipt.new_revision)
+    && receipt.new_revision === receipt.previous_revision + 1,
+  "SYNC_RECEIPT_REVISION_BINDING_INVALID");
+  assert(typeof receipt.payload_sha256 === "string" && /^[a-f0-9]{64}$/i.test(receipt.payload_sha256),
+    "SYNC_RECEIPT_DIGEST_BINDING_INVALID");
+  assert(typeof receipt.accepted_at === "string" && Number.isFinite(Date.parse(receipt.accepted_at)),
+    "SYNC_RECEIPT_TIMESTAMP_INVALID");
+  return true;
+}
+
 export async function openResearchOfflineDatabase(indexedDBImpl = globalThis.indexedDB) {
   assert(indexedDBImpl, "INDEXEDDB_UNAVAILABLE");
   const request = indexedDBImpl.open(DATABASE_NAME, DATABASE_VERSION);
@@ -350,11 +371,7 @@ export async function updateResearchOfflineQueueStatus({
   assert(["queued", "sending", "retryable_failure", "conflict", "accepted"].includes(status),
     "QUEUE_STATUS_INVALID");
   if (status === "accepted") {
-    assert(receipt && receipt.status === "accepted"
-      && receipt.batch_id === queue_item_id
-      && receipt.device_id === binding.device_id
-      && Number.isSafeInteger(receipt.saved_count) && receipt.saved_count >= 0,
-    "SYNC_RECEIPT_BINDING_INVALID");
+    validateStoredAcceptanceReceipt(receipt, binding, queue_item_id);
   }
   if (error_code !== null) {
     assert(typeof error_code === "string" && /^[A-Z0-9_]{1,80}$/.test(error_code),
@@ -415,8 +432,8 @@ export async function removeAcceptedResearchOfflineItem({
     const store = tx.objectStore(QUEUE_STORE);
     const item = await requestResult(store.get(queue_item_id));
     assert(item && sameIdentity(item, binding), "QUEUE_ITEM_NOT_FOUND_FOR_DEVICE");
-    assert(item.status === "accepted" && item.receipt?.status === "accepted",
-      "ONLY_ACCEPTED_QUEUE_ITEMS_CAN_BE_REMOVED");
+    assert(item.status === "accepted", "ONLY_ACCEPTED_QUEUE_ITEMS_CAN_BE_REMOVED");
+    validateStoredAcceptanceReceipt(item.receipt, binding, queue_item_id);
     store.delete(queue_item_id);
     await done;
     return { queue_item_id, removed: true };
