@@ -7,7 +7,8 @@ on:
     paths:
       - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
       - "supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql"
-      - "tests/supabase-auth-rls/**"
+      - "tests/supabase-auth-rls/acceptance.mjs"
+      - "tests/supabase-auth-rls/supabase/**"
       - ".github/workflows/research-auth-jwt-rls.yml"
   pull_request:
     branches:
@@ -16,7 +17,8 @@ on:
     paths:
       - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
       - "supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql"
-      - "tests/supabase-auth-rls/**"
+      - "tests/supabase-auth-rls/acceptance.mjs"
+      - "tests/supabase-auth-rls/supabase/**"
       - ".github/workflows/research-auth-jwt-rls.yml"
 
 permissions:
