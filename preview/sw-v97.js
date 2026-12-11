@@ -1,8 +1,8 @@
 const CACHE_PREFIX = "torro-bah-vdc-preview-";
-const CACHE = CACHE_PREFIX + "v133";
+const CACHE = CACHE_PREFIX + "v134";
 const FILES = [
   "./", "./index.html", "./styles-v60.css", "./research-module.css?v=5",
-  "./app-v80.js", "./research-module.js?v=20", "./config-v51.js",
+  "./app-v80.js", "./research-module.js?v=21", "./config-v51.js",
   "./qrcode-generator.js", "./qr-canvas-adapter.js",
   "./research-offline-queue.mjs", "./research-device-crypto.mjs",
   "./research-device-workspace.js?v=1",
