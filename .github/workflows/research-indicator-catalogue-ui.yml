@@ -28,6 +28,7 @@ on:
       - "preview/research-module.css"
       - "tests/research-ui-shell.test.mjs"
       - "tests/research-indicator-ui-browser.test.mjs"
+      - "tests/research-ui-browser.test.mjs"
       - ".github/workflows/research-indicator-catalogue-ui.yml"
   workflow_dispatch:
 
