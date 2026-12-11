@@ -1532,3 +1532,229 @@ export async function removeAcceptedResearchOfflineItem({
     db.close();
   }
 }
+
+
+export async function retireResearchOfflineDeviceKeyAfterReconciliation({
+  identity,
+  transition_id,
+  verifyServerReceipt,
+  verifyServerRetirement,
+  indexedDBImpl = globalThis.indexedDB,
+  now = Date.now(),
+}) {
+  const binding = identityFields(identity);
+  assert(typeof transition_id === "string" && transition_id.length >= 16,
+    "OFFLINE_KEY_RETIREMENT_TRANSITION_ID_INVALID");
+  assert(typeof verifyServerReceipt === "function"
+    && typeof verifyServerRetirement === "function",
+  "OFFLINE_KEY_RETIREMENT_SERVER_VERIFIERS_REQUIRED");
+
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const readTx = db.transaction(
+      [TRANSITION_STORE, QUEUE_STORE, QUEUE_MIGRATION_STORE, LEASE_STORE,
+        KEY_VERSION_STORE, DEVICE_STORE, LEGACY_QUEUE_STORE],
+      "readonly",
+    );
+    const readDone = transactionDone(readTx);
+    const [transition, allQueue, allJournals, allLeases, oldKey, legacyDevice, legacyQueue] =
+      await Promise.all([
+        requestResult(readTx.objectStore(TRANSITION_STORE).get(transition_id)),
+        requestResult(readTx.objectStore(QUEUE_STORE).getAll()),
+        requestResult(readTx.objectStore(QUEUE_MIGRATION_STORE).getAll()),
+        requestResult(readTx.objectStore(LEASE_STORE).getAll()),
+        requestResult(readTx.objectStore(KEY_VERSION_STORE).get([
+          binding.device_id, binding.key_version,
+        ])),
+        requestResult(readTx.objectStore(DEVICE_STORE).get(binding.device_id)),
+        requestResult(readTx.objectStore(LEGACY_QUEUE_STORE).getAll()),
+      ]);
+    await readDone;
+
+    assert(transition
+      && ["user_id", "vdc_id", "study_id", "assignment_id", "device_id"]
+        .every((field) => transition[field] === binding[field])
+      && transition.old_key_version === binding.key_version
+      && transition.state === "activated"
+      && transition.activation_receipt?.status === "activated"
+      && Number.isSafeInteger(transition.key_version)
+      && transition.key_version > binding.key_version,
+    "OFFLINE_KEY_RETIREMENT_TRANSITION_NOT_ACTIVATED");
+    assert(oldKey && sameIdentity(oldKey, binding),
+      "OFFLINE_KEY_RETIREMENT_OLD_KEY_SLOT_MISSING");
+
+    const journals = allJournals.filter((entry) => entry.transition_id === transition_id
+      && entry.device_id === binding.device_id
+      && entry.old_key_version === binding.key_version
+      && entry.new_key_version === transition.key_version);
+    assert(journals.length === transition.migrated_count
+      && journals.every((entry) => entry.state === "activated"),
+    "OFFLINE_KEY_RETIREMENT_MIGRATION_JOURNAL_INCOMPLETE");
+
+    const sourceItems = allQueue.filter((item) => item.device_id === binding.device_id
+      && item.key_version === binding.key_version && sameIdentity(item, binding));
+    assert(sourceItems.length === journals.length,
+      "OFFLINE_KEY_RETIREMENT_SOURCE_QUEUE_SET_MISMATCH");
+    const sourceById = new Map(sourceItems.map((item) => [item.queue_item_id, item]));
+    const journalById = new Map(journals.map((entry) => [entry.queue_item_id, entry]));
+    assert(sourceById.size === sourceItems.length && journalById.size === journals.length,
+      "OFFLINE_KEY_RETIREMENT_DUPLICATE_QUEUE_BINDING");
+
+    const targetReferences = allQueue.filter((item) => item.device_id === binding.device_id
+      && item.key_version === transition.key_version
+      && item.migration_transition_id === transition_id);
+    assert(targetReferences.length === 0,
+      "OFFLINE_KEY_RETIREMENT_SUCCESSOR_QUEUE_ITEMS_REMAIN");
+
+    const activeLeases = allLeases.filter((lease) => lease.device_id === binding.device_id
+      && lease.key_version === binding.key_version && lease.expires_at > now);
+    assert(activeLeases.length === 0, "OFFLINE_KEY_RETIREMENT_ACTIVE_LEASES_REMAIN");
+
+    const legacyItems = legacyQueue.filter((item) => item.device_id === binding.device_id
+      && item.key_version === binding.key_version);
+    for (const legacy of legacyItems) {
+      const source = sourceById.get(legacy.queue_item_id);
+      assert(source && queueRecordDigest(legacy) === queueRecordDigest(source),
+        "OFFLINE_KEY_RETIREMENT_LEGACY_QUEUE_COPY_MISMATCH");
+    }
+
+    for (const journal of journals) {
+      const source = sourceById.get(journal.queue_item_id);
+      assert(source && journal.acceptance_receipt && journal.acceptance_verified_at
+        && journal.source_digest === await sha256Hex(globalThis.crypto, queueRecordDigest(source))
+        && journal.source_ciphertext_digest === await sha256Hex(
+          globalThis.crypto, queueCiphertextDigestEnvelope(source),
+        ),
+      "OFFLINE_KEY_RETIREMENT_SOURCE_OR_ACCEPTANCE_EVIDENCE_MISSING");
+      validateStoredAcceptanceReceipt(journal.acceptance_receipt, binding, journal.queue_item_id);
+      const verification = await verifyServerReceipt({
+        device_id: binding.device_id,
+        batch_id: journal.queue_item_id,
+      });
+      assert(verification?.status === "verified" && verification.receipt
+        && canonicalizeResearchEnvelope(verification.receipt)
+          === canonicalizeResearchEnvelope(journal.acceptance_receipt),
+      "OFFLINE_KEY_RETIREMENT_SERVER_RECEIPT_RECHECK_FAILED");
+    }
+
+    const serverRetirement = await verifyServerRetirement({
+      device_id: binding.device_id,
+      old_key_version: binding.key_version,
+      successor_key_version: transition.key_version,
+    });
+    assert(serverRetirement?.status === "retired"
+      && serverRetirement.device_id === binding.device_id
+      && serverRetirement.retired_key_version === binding.key_version
+      && serverRetirement.active_key_version === transition.key_version,
+    "OFFLINE_KEY_RETIREMENT_SERVER_STATE_UNCONFIRMED");
+
+    const retiredAt = new Date(now).toISOString();
+    const tx = db.transaction(
+      [TRANSITION_STORE, QUEUE_STORE, QUEUE_MIGRATION_STORE, LEASE_STORE,
+        KEY_VERSION_STORE, DEVICE_STORE, LEGACY_QUEUE_STORE],
+      "readwrite",
+    );
+    const done = transactionDone(tx);
+    const transitionStore = tx.objectStore(TRANSITION_STORE);
+    const queueStore = tx.objectStore(QUEUE_STORE);
+    const journalStore = tx.objectStore(QUEUE_MIGRATION_STORE);
+    const leaseStore = tx.objectStore(LEASE_STORE);
+    const keyStore = tx.objectStore(KEY_VERSION_STORE);
+    const legacyDeviceStore = tx.objectStore(DEVICE_STORE);
+    const legacyQueueStore = tx.objectStore(LEGACY_QUEUE_STORE);
+    const [currentTransition, currentQueue, currentJournals, currentLeases,
+      currentOldKey, currentLegacyDevice, currentLegacyQueue] = await Promise.all([
+      requestResult(transitionStore.get(transition_id)),
+      requestResult(queueStore.getAll()),
+      requestResult(journalStore.getAll()),
+      requestResult(leaseStore.getAll()),
+      requestResult(keyStore.get([binding.device_id, binding.key_version])),
+      requestResult(legacyDeviceStore.get(binding.device_id)),
+      requestResult(legacyQueueStore.getAll()),
+    ]);
+    assert(currentTransition?.state === "activated"
+      && currentTransition.old_key_version === binding.key_version
+      && currentTransition.key_version === transition.key_version
+      && currentTransition.activation_receipt?.manifest_digest
+        === transition.activation_receipt.manifest_digest,
+    "OFFLINE_KEY_RETIREMENT_STATE_CHANGED_DURING_COMMIT");
+    assert(currentOldKey && sameIdentity(currentOldKey, binding),
+      "OFFLINE_KEY_RETIREMENT_OLD_KEY_CHANGED_DURING_COMMIT");
+
+    const currentSources = currentQueue.filter((item) => item.device_id === binding.device_id
+      && item.key_version === binding.key_version && sameIdentity(item, binding));
+    assert(currentSources.length === sourceItems.length
+      && currentSources.every((item) => {
+        const snapshot = sourceById.get(item.queue_item_id);
+        return snapshot && queueRecordDigest(item) === queueRecordDigest(snapshot);
+      }),
+    "OFFLINE_KEY_RETIREMENT_SOURCE_QUEUE_CHANGED_DURING_COMMIT");
+    const currentTargetReferences = currentQueue.filter((item) =>
+      item.device_id === binding.device_id
+      && item.key_version === transition.key_version
+      && item.migration_transition_id === transition_id);
+    assert(currentTargetReferences.length === 0,
+      "OFFLINE_KEY_RETIREMENT_SUCCESSOR_QUEUE_ITEMS_REMAIN");
+    const currentMigrationJournals = currentJournals.filter((entry) =>
+      entry.transition_id === transition_id && entry.device_id === binding.device_id);
+    assert(currentMigrationJournals.length === journals.length
+      && journals.every((snapshot) => {
+        const current = currentMigrationJournals.find((entry) =>
+          entry.queue_item_id === snapshot.queue_item_id);
+        return current && current.state === "activated"
+          && current.source_digest === snapshot.source_digest
+          && current.target_ciphertext_digest === snapshot.target_ciphertext_digest
+          && canonicalizeResearchEnvelope(current.acceptance_receipt)
+            === canonicalizeResearchEnvelope(snapshot.acceptance_receipt);
+      }),
+    "OFFLINE_KEY_RETIREMENT_JOURNAL_CHANGED_DURING_COMMIT");
+    assert(!currentLeases.some((lease) => lease.device_id === binding.device_id
+      && lease.key_version === binding.key_version && lease.expires_at > now),
+    "OFFLINE_KEY_RETIREMENT_ACTIVE_LEASES_REMAIN");
+    const currentLegacyItems = currentLegacyQueue.filter((item) =>
+      item.device_id === binding.device_id && item.key_version === binding.key_version);
+    assert(currentLegacyItems.length === legacyItems.length
+      && legacyItems.every((snapshot) => {
+        const current = currentLegacyItems.find((item) => item.queue_item_id === snapshot.queue_item_id);
+        return current && queueRecordDigest(current) === queueRecordDigest(snapshot);
+      }),
+    "OFFLINE_KEY_RETIREMENT_LEGACY_QUEUE_CHANGED_DURING_COMMIT");
+
+    for (const source of sourceItems) {
+      queueStore.delete([source.queue_item_id, binding.key_version]);
+    }
+    for (const legacy of legacyItems) legacyQueueStore.delete(legacy.queue_item_id);
+    for (const lease of currentLeases.filter((entry) => entry.device_id === binding.device_id
+      && entry.key_version === binding.key_version)) {
+      leaseStore.delete(lease.queue_item_id);
+    }
+    keyStore.delete([binding.device_id, binding.key_version]);
+    if (currentLegacyDevice && currentLegacyDevice.key_version === binding.key_version) {
+      assert(sameIdentity(currentLegacyDevice, binding),
+        "OFFLINE_KEY_RETIREMENT_LEGACY_KEY_SCOPE_MISMATCH");
+      legacyDeviceStore.delete(binding.device_id);
+    }
+    currentTransition.state = "retired";
+    currentTransition.retired_at = retiredAt;
+    currentTransition.retirement_receipt = {
+      status: serverRetirement.status,
+      retired_key_version: serverRetirement.retired_key_version,
+      active_key_version: serverRetirement.active_key_version,
+      confirmed_at: retiredAt,
+    };
+    currentTransition.updated_at = retiredAt;
+    transitionStore.put(currentTransition);
+    await done;
+    return {
+      status: "retired",
+      transition_id,
+      retired_key_version: binding.key_version,
+      active_key_version: transition.key_version,
+      removed_source_items: sourceItems.length,
+      removed_legacy_copies: legacyItems.length,
+      old_key_removed: true,
+    };
+  } finally {
+    db.close();
+  }
+}
