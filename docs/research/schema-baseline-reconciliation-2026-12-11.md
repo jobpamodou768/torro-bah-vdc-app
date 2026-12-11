@@ -16,6 +16,23 @@ Read-only inspection found:
 
 A normalized name match is only a naming comparison. It does **not** prove that the SQL contents are identical, that the migration was applied exactly as committed, or that the current schema is equivalent to the repository.
 
+Repository-only migration filenames in this snapshot:
+
+- `202612090011_research_admin_authority_enforcement.sql`
+- `202612090014_research_instrument_consent_relational_binding.sql`
+- `202612100009_research_explicit_offline_upload_deadline.sql`
+- `202612100010_research_question_privacy_classification.sql`
+- `202612100011_research_question_option_identifiers.sql`
+- `202612100012_revoke_research_authority_trigger_execute.sql`
+- `202612100013_revoke_member_role_trigger_execute.sql`
+- `202612100014_research_consent_null_input_validation.sql`
+- `202612100015_research_authority_null_decision_validation.sql`
+- `202612100016_research_consent_withdrawal_live_assignment_guard.sql`
+- `202612100017_research_consent_assignment_row_lock.sql`
+- `202612100018_research_withdrawal_assignment_lock_order.sql`
+- `202612100019_research_consent_read_scope_current_authorization.sql`
+
+
 The preview ledger includes generated baseline batches for public tables, constraints, foreign keys, indexes, functions, RLS policies and triggers, as well as finance, membership, documents, officer workflows and Research migrations. The repository does not contain a complete, ordered reconstruction of those baseline batches.
 
 ## Known Research drift
