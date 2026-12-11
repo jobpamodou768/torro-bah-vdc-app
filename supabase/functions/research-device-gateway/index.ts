@@ -506,6 +506,200 @@ async function completeEnrolment(req: Request, dependencies: any) {
   });
 }
 
+async function startKeyRotation(req: Request, dependencies: any) {
+  const { userClient, serviceClient } = getClients(
+    req, dependencies.createClientImpl, dependencies.envReader,
+  );
+  const cryptoImpl = dependencies.cryptoImpl;
+  const user = await authenticatedUser(userClient);
+  const body = await readJson(req);
+  const deviceId = requiredString(body.device_id, 80);
+  const expectedVersion = Number(body.expected_active_key_version);
+  if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
+    throw new TypeError("DEVICE_KEY_ROTATION_VERSION_INVALID");
+  }
+
+  const { data: device, error: deviceError } = await serviceClient
+    .from("research_device_registrations")
+    .select("id,vdc_id,user_id,status,key_version")
+    .eq("id", deviceId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (deviceError || !device || device.status !== "active"
+    || device.key_version !== expectedVersion) {
+    throw new Error("ACTIVE_DEVICE_KEY_VERSION_REQUIRED");
+  }
+
+  const signingJwk = validateP256PublicJwk(body.signing_public_jwk);
+  const agreementJwk = validateP256PublicJwk(body.agreement_public_jwk);
+  const [signingFingerprint, agreementFingerprint] = await Promise.all([
+    researchPublicKeyFingerprint(cryptoImpl, signingJwk),
+    researchPublicKeyFingerprint(cryptoImpl, agreementJwk),
+  ]);
+  const nonce = cryptoImpl.getRandomValues(new Uint8Array(32));
+  const nonceBase64Url = encodeResearchSignatureBase64Url(nonce);
+  const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+  const { data: created, error: createError } = await serviceClient.rpc(
+    "research_stage_device_key_rotation",
+    {
+      p_actor_user_id: user.id,
+      p_device_id: device.id,
+      p_expected_active_key_version: expectedVersion,
+      p_agreement_public_jwk: agreementJwk,
+      p_agreement_fingerprint: agreementFingerprint,
+      p_signing_public_jwk: signingJwk,
+      p_signing_fingerprint: signingFingerprint,
+      p_nonce: `\\x${bytesToHex(nonce)}`,
+      p_expires_at: expiresAt,
+    },
+  );
+  if (createError || !created?.[0]) throw new Error("DEVICE_KEY_ROTATION_START_FAILED");
+  const row = created[0];
+  const { data: challenge, error: challengeError } = await serviceClient
+    .from("research_device_key_rotation_challenges")
+    .select("created_at,expires_at")
+    .eq("id", row.challenge_id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (challengeError || !challenge) throw new Error("DEVICE_KEY_ROTATION_CHALLENGE_UNAVAILABLE");
+
+  const signedEnvelope = {
+    protocol: "torro-bah-research-device-key-rotation-v1",
+    purpose: "device_key_rotation",
+    challenge_id: row.challenge_id,
+    nonce: nonceBase64Url,
+    user_id: user.id,
+    vdc_id: device.vdc_id,
+    device_registration_id: device.id,
+    previous_key_version: expectedVersion,
+    key_version: row.key_version,
+    signing_fingerprint: signingFingerprint,
+    agreement_fingerprint: agreementFingerprint,
+    issued_at: challenge.created_at,
+    expires_at: challenge.expires_at,
+  };
+  return response(201, {
+    device_id: device.id,
+    key_version_id: row.key_version_id,
+    challenge_id: row.challenge_id,
+    key_version: row.key_version,
+    signed_envelope: signedEnvelope,
+    status: "pending_proof",
+  });
+}
+
+async function completeKeyRotationProof(req: Request, dependencies: any) {
+  const { userClient, serviceClient } = getClients(
+    req, dependencies.createClientImpl, dependencies.envReader,
+  );
+  const cryptoImpl = dependencies.cryptoImpl;
+  const user = await authenticatedUser(userClient);
+  const body = await readJson(req);
+  const challengeId = requiredString(body.challenge_id, 80);
+  const nonceBase64Url = requiredString(body.nonce, 100);
+  const signatureBase64Url = requiredString(body.signature, 200);
+
+  const { data: challenge, error: challengeError } = await serviceClient
+    .from("research_device_key_rotation_challenges")
+    .select("id,vdc_id,user_id,device_registration_id,key_version_id,expected_active_key_version,agreement_fingerprint,signing_fingerprint,nonce_sha256,created_at,expires_at,consumed_at")
+    .eq("id", challengeId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (challengeError || !challenge
+    || (!challenge.consumed_at && new Date(challenge.expires_at).getTime() <= Date.now())
+    || new Date(challenge.expires_at).getTime() - new Date(challenge.created_at).getTime() > 5 * 60 * 1000) {
+    throw new Error("DEVICE_KEY_ROTATION_CHALLENGE_INVALID");
+  }
+  const { data: keyVersion, error: keyError } = await serviceClient
+    .from("research_device_key_versions")
+    .select("id,key_version,status,agreement_public_key_jwk,agreement_fingerprint,signing_public_key_jwk,signing_fingerprint,proof_verified_at")
+    .eq("id", challenge.key_version_id)
+    .eq("device_registration_id", challenge.device_registration_id)
+    .maybeSingle();
+  const { data: device, error: deviceError } = await serviceClient
+    .from("research_device_registrations")
+    .select("id,status,key_version")
+    .eq("id", challenge.device_registration_id)
+    .eq("vdc_id", challenge.vdc_id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (keyError || !keyVersion || deviceError || !device
+    || device.status !== "active"
+    || device.key_version !== challenge.expected_active_key_version
+    || keyVersion.key_version <= device.key_version
+    || keyVersion.agreement_fingerprint !== challenge.agreement_fingerprint
+    || keyVersion.signing_fingerprint !== challenge.signing_fingerprint
+    || (challenge.consumed_at
+      ? !["pending_approval", "approved"].includes(keyVersion.status) || !keyVersion.proof_verified_at
+      : keyVersion.status !== "pending_proof" || keyVersion.proof_verified_at)) {
+    throw new Error("DEVICE_KEY_ROTATION_KEY_BINDING_INVALID");
+  }
+
+  const nonce = decodeResearchBase64Url(nonceBase64Url);
+  if (nonce.length !== 32) throw new Error("DEVICE_KEY_ROTATION_NONCE_INVALID");
+  const nonceDigest = new Uint8Array(await cryptoImpl.subtle.digest("SHA-256", nonce));
+  const storedNonceHex = String(challenge.nonce_sha256).replace(/^\\x/, "");
+  if (bytesToHex(nonceDigest) !== storedNonceHex) {
+    throw new Error("DEVICE_KEY_ROTATION_NONCE_MISMATCH");
+  }
+  const signedEnvelope = {
+    protocol: "torro-bah-research-device-key-rotation-v1",
+    purpose: "device_key_rotation",
+    challenge_id: challenge.id,
+    nonce: nonceBase64Url,
+    user_id: challenge.user_id,
+    vdc_id: challenge.vdc_id,
+    device_registration_id: challenge.device_registration_id,
+    previous_key_version: challenge.expected_active_key_version,
+    key_version: keyVersion.key_version,
+    signing_fingerprint: challenge.signing_fingerprint,
+    agreement_fingerprint: challenge.agreement_fingerprint,
+    issued_at: challenge.created_at,
+    expires_at: challenge.expires_at,
+  };
+  const verified = await verifyResearchP256Proof({
+    cryptoImpl,
+    publicJwk: keyVersion.signing_public_key_jwk,
+    expectedFingerprint: challenge.signing_fingerprint,
+    signatureBase64Url,
+    signedEnvelope,
+  });
+  const proofReferenceBytes = new Uint8Array(await cryptoImpl.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(canonicalizeResearchEnvelope({
+      signed_envelope: signedEnvelope,
+      signature: signatureBase64Url,
+    })),
+  ));
+  const proofReference = bytesToHex(proofReferenceBytes);
+  if (challenge.consumed_at) {
+    return response(200, {
+      device_id: device.id,
+      key_version: keyVersion.key_version,
+      status: keyVersion.status,
+      message: "The successor key proof was already verified; its approval state is unchanged.",
+    });
+  }
+  const { data: completed, error: completionError } = await serviceClient.rpc(
+    "research_complete_device_key_rotation_proof",
+    {
+      p_actor_user_id: user.id,
+      p_challenge_id: challenge.id,
+      p_nonce_sha256: `\\x${storedNonceHex}`,
+      p_agreement_fingerprint: challenge.agreement_fingerprint,
+      p_signing_fingerprint: verified.publicKeyFingerprint,
+      p_verification_reference: proofReference,
+    },
+  );
+  if (completionError || !completed) throw new Error("DEVICE_KEY_ROTATION_PROOF_COMPLETION_FAILED");
+  return response(200, {
+    key_version_id: completed,
+    key_version: keyVersion.key_version,
+    status: "pending_approval",
+    message: "Successor key proof verified. Independent VDC approval is required; the current key remains active.",
+  });
+}
+
 export function createResearchDeviceGatewayHandler(overrides: any = {}) {
   const dependencies = {
     createClientImpl: overrides.createClientImpl ?? createClient,
@@ -519,6 +713,8 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
       const path = new URL(req.url).pathname;
       if (path.endsWith("/enrolment/start")) return await startEnrolment(req, dependencies);
       if (path.endsWith("/enrolment/verify")) return await completeEnrolment(req, dependencies);
+      if (path.endsWith("/key-rotation/start")) return await startKeyRotation(req, dependencies);
+      if (path.endsWith("/key-rotation/verify")) return await completeKeyRotationProof(req, dependencies);
       if (path.endsWith("/sync/challenge")) return await issueSyncChallenge(req, dependencies);
       if (path.endsWith("/sync/accept")) return await acceptSyncBatch(req, dependencies);
       return response(404, { error: "ROUTE_NOT_FOUND" });
@@ -527,6 +723,7 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
       const conflictErrors = new Set([
         "DEVICE_KEY_ALREADY_REGISTERED",
         "DEVICE_ENROLMENT_CHALLENGE_ALREADY_ACTIVE",
+        "DEVICE_KEY_ROTATION_ALREADY_PENDING",
         "SYNC_BATCH_ID_PAYLOAD_CONFLICT",
         "SYNC_BATCH_ALREADY_ACCEPTED",
         "INTERVIEW_REVISION_OR_SCOPE_CONFLICT",
@@ -541,6 +738,8 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
         "ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED",
         "ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED",
         "ACTIVE_APPROVED_DEVICE_REQUIRED",
+        "ACTIVE_DEVICE_KEY_VERSION_REQUIRED",
+        "DEVICE_SELF_APPROVAL_NOT_ALLOWED",
         "ACTIVE_FIELDWORK_CONSENT_AND_INSTRUMENT_REQUIRED",
         "ACTIVE_AGREED_PARTICIPANT_CONSENT_REQUIRED",
         "FIELDWORK_DATE_WINDOW_CLOSED",
