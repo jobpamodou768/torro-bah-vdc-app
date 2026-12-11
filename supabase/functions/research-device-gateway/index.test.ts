@@ -287,3 +287,177 @@ Deno.test("gateway rechecks collect_research permission before device proof comp
     throw new Error("PERMISSION_REMOVAL_BETWEEN_ENROLMENT_STEPS_NOT_ENFORCED");
   }
 });
+
+
+const SYNC_DEVICE_ID = "e3000000-0000-4000-8000-000000000001";
+const SYNC_INTERVIEW_ID = "e3000000-0000-4000-8000-000000000002";
+const SYNC_BATCH_ID = "e3000000-0000-4000-8000-000000000003";
+const SYNC_CHALLENGE_ID = "e3000000-0000-4000-8000-000000000004";
+
+function makeSyncHarness(keys: Awaited<ReturnType<typeof generateResearchDeviceKeyPairs>>) {
+  let permission = true;
+  let challenge: Record<string, any> | null = null;
+  let batch: Record<string, any> | null = null;
+  let acceptedCalls = 0;
+  const fingerprintPromise = researchPublicKeyFingerprint(crypto, keys.signingPublicJwk);
+  const userClient = {
+    auth: { async getUser() { return { data: { user: { id: USER_ID } }, error: null }; } },
+    async rpc(name: string, args: Record<string, unknown>) {
+      if (name !== "has_vdc_permission" || args.p_permission_code !== "collect_research"
+        || args.p_vdc_id !== VDC_ID) throw new Error("UNEXPECTED_PERMISSION_RPC");
+      return { data: permission, error: null };
+    },
+  };
+  const serviceClient = {
+    from(table: string) {
+      const filters: Array<[string, unknown]> = [];
+      return {
+        select() { return this; },
+        eq(field: string, value: unknown) { filters.push([field, value]); return this; },
+        maybeSingle() {
+          const row = table === "research_device_sync_challenges" ? challenge
+            : table === "research_device_registrations" ? {
+              id: SYNC_DEVICE_ID, status: "active",
+              proof_signing_public_key_jwk: keys.signingPublicJwk,
+              proof_signing_fingerprint: "pending",
+            }
+            : table === "research_device_sync_batches" ? batch : null;
+          const match = row && filters.every(([field, value]) => row[field] === value);
+          return Promise.resolve({ data: match ? row : null, error: null });
+        },
+      };
+    },
+    async rpc(name: string, args: Record<string, any>) {
+      if (name === "research_issue_device_sync_challenge") {
+        const nonceHex = String(args.p_nonce).replace(/^\\x/, "");
+        const nonceBytes = Uint8Array.from(nonceHex.match(/.{2}/g)!, (x) => Number.parseInt(x, 16));
+        const nonceDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", nonceBytes));
+        const toHex = (v: Uint8Array) => Array.from(v, (x) => x.toString(16).padStart(2, "0")).join("");
+        const now = new Date().toISOString();
+        challenge = {
+          id: SYNC_CHALLENGE_ID, vdc_id: VDC_ID, user_id: USER_ID,
+          device_registration_id: SYNC_DEVICE_ID, assignment_id: ASSIGNMENT_ID,
+          study_id: STUDY_ID, interview_id: SYNC_INTERVIEW_ID, expected_revision: 1,
+          batch_id: SYNC_BATCH_ID, nonce_sha256: "\\x" + toHex(nonceDigest),
+          payload_sha256: args.p_payload_sha256, created_at: now,
+          expires_at: args.p_expires_at, consumed_at: null,
+        };
+        const fp = await fingerprintPromise;
+        const device = {
+          id: SYNC_DEVICE_ID, status: "active",
+          proof_signing_public_key_jwk: keys.signingPublicJwk,
+          proof_signing_fingerprint: fp,
+        };
+        return { data: [{ challenge_id: SYNC_CHALLENGE_ID, issued_at: now }], error: null };
+      }
+      if (name === "research_accept_device_sync_batch") {
+        acceptedCalls += 1;
+        if (batch) return { data: { ...batch.receipt_data, idempotent_retry: true }, error: null };
+        const receipt = {
+          receipt_version: 1, challenge_id: SYNC_CHALLENGE_ID, batch_id: SYNC_BATCH_ID,
+          interview_id: SYNC_INTERVIEW_ID, device_id: SYNC_DEVICE_ID, saved_count: 1,
+          previous_revision: 1, new_revision: 2, status: "accepted",
+        };
+        batch = {
+          device_registration_id: SYNC_DEVICE_ID, batch_id: SYNC_BATCH_ID,
+          payload_sha256: challenge?.payload_sha256, receipt_data: receipt,
+        };
+        if (challenge) challenge.consumed_at = new Date().toISOString();
+        return { data: receipt, error: null };
+      }
+      throw new Error("UNEXPECTED_SYNC_RPC");
+    },
+  };
+  const handler = createResearchDeviceGatewayHandler({
+    createClientImpl: (_url: string, key: string) => key === "service-key" ? serviceClient : userClient,
+    envReader: (name: string) => ({
+      SUPABASE_URL: "https://example.supabase.co",
+      SUPABASE_ANON_KEY: "anon-key",
+      SUPABASE_SERVICE_ROLE_KEY: "service-key",
+    } as Record<string, string>)[name],
+    cryptoImpl: crypto,
+  });
+  return {
+    handler,
+    setPermission(value: boolean) { permission = value; },
+    get acceptedCalls() { return acceptedCalls; },
+  };
+}
+
+Deno.test("signed sync gateway accepts a valid P-256 batch and supports exact idempotent retry", async () => {
+  const keys = await generateResearchDeviceKeyPairs(crypto);
+  const harness = makeSyncHarness(keys);
+  const answers = [{ question_id: "question_1", answer_status: "answered", answer_value: true }];
+  const issuedResponse = await harness.handler(new Request("https://gateway.test/sync/challenge", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: VDC_ID, device_id: SYNC_DEVICE_ID, interview_id: SYNC_INTERVIEW_ID,
+      expected_revision: 1, batch_id: SYNC_BATCH_ID, answers,
+    }),
+  }));
+  if (issuedResponse.status !== 201) throw new Error("SYNC_CHALLENGE_ISSUE_FAILED");
+  const issued = await issuedResponse.json();
+  const envelope = issued.signed_envelope;
+  const signature = await signResearchP256Proof(crypto, keys.signingPrivateKey, envelope);
+  const acceptBody = {
+    challenge_id: issued.challenge_id, nonce: envelope.nonce, signature, answers,
+  };
+  const accepted = await harness.handler(new Request("https://gateway.test/sync/accept", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify(acceptBody),
+  }));
+  const receipt = await accepted.json();
+  if (accepted.status !== 200 || receipt.status !== "accepted" || receipt.saved_count !== 1) {
+    throw new Error("SIGNED_SYNC_BATCH_NOT_ACCEPTED");
+  }
+  const retry = await harness.handler(new Request("https://gateway.test/sync/accept", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify(acceptBody),
+  }));
+  const retryReceipt = await retry.json();
+  if (retry.status !== 200 || retryReceipt.idempotent_retry !== true || harness.acceptedCalls !== 2) {
+    throw new Error("EXACT_SYNC_RETRY_NOT_IDEMPOTENT");
+  }
+});
+
+Deno.test("signed sync gateway rejects changed payload and revoked collection permission", async () => {
+  const keys = await generateResearchDeviceKeyPairs(crypto);
+  const harness = makeSyncHarness(keys);
+  const answers = [{ question_id: "question_1", answer_status: "answered", answer_value: true }];
+  const issuedResponse = await harness.handler(new Request("https://gateway.test/sync/challenge", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: VDC_ID, device_id: SYNC_DEVICE_ID, interview_id: SYNC_INTERVIEW_ID,
+      expected_revision: 1, batch_id: SYNC_BATCH_ID, answers,
+    }),
+  }));
+  const issued = await issuedResponse.json();
+  const envelope = issued.signed_envelope;
+  const signature = await signResearchP256Proof(crypto, keys.signingPrivateKey, envelope);
+  const changed = await harness.handler(new Request("https://gateway.test/sync/accept", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: issued.challenge_id, nonce: envelope.nonce, signature,
+      answers: [{ question_id: "question_1", answer_status: "answered", answer_value: false }],
+    }),
+  }));
+  if (changed.status !== 400 || harness.acceptedCalls !== 0) {
+    throw new Error("ALTERED_SYNC_PAYLOAD_NOT_REJECTED");
+  }
+  harness.setPermission(false);
+  const denied = await harness.handler(new Request("https://gateway.test/sync/accept", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: issued.challenge_id, nonce: envelope.nonce, signature, answers,
+    }),
+  }));
+  if (denied.status !== 403 || harness.acceptedCalls !== 0) {
+    throw new Error("REVOKED_COLLECTION_PERMISSION_DID_NOT_BLOCK_SYNC");
+  }
+});
