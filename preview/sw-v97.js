@@ -5,6 +5,7 @@ const FILES = [
   "./app-v80.js", "./research-module.js?v=20", "./config-v51.js",
   "./qrcode-generator.js", "./qr-canvas-adapter.js",
   "./research-offline-queue.mjs", "./research-device-crypto.mjs",
+  "./research-device-workspace.js?v=1",
   "./manifest.webmanifest", "./assets/torro-bah-vdc-icon.svg"
 ];
 self.addEventListener("install", event => event.waitUntil(
