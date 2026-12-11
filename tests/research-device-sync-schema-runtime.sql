@@ -99,6 +99,14 @@ begin
   or not has_function_privilege('authenticated','public.research_decide_device_registration(uuid,uuid,text,text)','EXECUTE') then
   raise exception 'DEVICE_SYNC_DEVICE_APPROVAL_RPC_GRANTS_INVALID';
  end if;
+ if not exists(
+  select 1 from public.permissions p
+  join public.role_permissions rp on rp.permission_id=p.id
+  join public.roles r on r.id=rp.role_id
+  where p.permission_code='manage_research_devices' and r.role_code='secretary_general'
+ ) then
+  raise exception 'DEVICE_SYNC_DEDICATED_DEVICE_MANAGER_PERMISSION_NOT_SEEDED';
+ end if;
  if exists(
   select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public'
