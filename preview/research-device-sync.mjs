@@ -224,7 +224,7 @@ export async function syncResearchOfflineQueueItem({
     await updateResearchOfflineQueueStatus({
       identity, queue_item_id, status: "accepted", receipt, indexedDBImpl,
     });
-    await removeAcceptedResearchOfflineItem({ identity, queue_item_id, indexedDBImpl });
+    await removeAcceptedResearchOfflineItem({ identity, queue_item_id, cryptoImpl, indexedDBImpl });
     return receipt;
   } catch (error) {
     const code = safeErrorCode(error instanceof Error ? error.message : "SYNC_REQUEST_FAILED");
@@ -238,7 +238,7 @@ export async function syncResearchOfflineQueueItem({
           await updateResearchOfflineQueueStatus({
             identity, queue_item_id, status: "accepted", receipt, indexedDBImpl,
           });
-          await removeAcceptedResearchOfflineItem({ identity, queue_item_id, indexedDBImpl });
+          await removeAcceptedResearchOfflineItem({ identity, queue_item_id, cryptoImpl, indexedDBImpl });
           return receipt;
         }
       } catch (receiptError) {
