@@ -1539,10 +1539,12 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
   transition_id,
   verifyServerReceipt,
   verifyServerRetirement,
+  cryptoImpl = globalThis.crypto,
   indexedDBImpl = globalThis.indexedDB,
   now = Date.now(),
 }) {
   const binding = identityFields(identity);
+  assert(cryptoImpl?.subtle, "WEBCRYPTO_UNAVAILABLE");
   assert(typeof transition_id === "string" && transition_id.length >= 16,
     "OFFLINE_KEY_RETIREMENT_TRANSITION_ID_INVALID");
   assert(typeof verifyServerReceipt === "function"
@@ -1621,9 +1623,9 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
     for (const journal of journals) {
       const source = sourceById.get(journal.queue_item_id);
       assert(source && journal.acceptance_receipt && journal.acceptance_verified_at
-        && journal.source_digest === await sha256Hex(globalThis.crypto, queueRecordDigest(source))
+        && journal.source_digest === await sha256Hex(cryptoImpl, queueRecordDigest(source))
         && journal.source_ciphertext_digest === await sha256Hex(
-          globalThis.crypto, queueCiphertextDigestEnvelope(source),
+          cryptoImpl, queueCiphertextDigestEnvelope(source),
         ),
       "OFFLINE_KEY_RETIREMENT_SOURCE_OR_ACCEPTANCE_EVIDENCE_MISSING");
       validateStoredAcceptanceReceipt(journal.acceptance_receipt, binding, journal.queue_item_id);
