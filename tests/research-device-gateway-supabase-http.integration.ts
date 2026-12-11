@@ -282,6 +282,110 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     throw new Error(`ENROLMENT_PROOF_PERSISTENCE_FAILED:${enrolDeviceState.status}:${JSON.stringify(enrolDeviceRows)}`);
   }
 
+
+  const managerPermissionId = crypto.randomUUID();
+  const selfManagerRoleId = crypto.randomUUID();
+  const selfManagerAssignmentId = crypto.randomUUID();
+  const managerPermission = await fetch(`${url}/rest/v1/permissions`, {
+    method: "POST", headers: restHeaders,
+    body: JSON.stringify({ id: managerPermissionId, permission_code: "manage_research_devices" }),
+  });
+  if (!managerPermission.ok) throw new Error(`DEVICE_MANAGER_PERMISSION_FIXTURE_FAILED:${await managerPermission.text()}`);
+  const selfManagerRows = [
+    ["roles", { id: selfManagerRoleId, role_code: "synthetic_device_manager_self_test", is_active: true }],
+    ["role_permissions", { role_id: selfManagerRoleId, permission_id: managerPermissionId }],
+    ["member_role_assignments", {
+      id: selfManagerAssignmentId, member_id: memberId, role_id: selfManagerRoleId, vdc_id: vdcId, is_active: true,
+    }],
+  ];
+  for (const [table, row] of selfManagerRows as Array<[string, Record<string, unknown>]>) {
+    const seeded = await fetch(`${url}/rest/v1/${table}`, {
+      method: "POST", headers: restHeaders, body: JSON.stringify(row),
+    });
+    if (!seeded.ok) throw new Error(`DEVICE_MANAGER_SELF_ROLE_FIXTURE_FAILED:${await seeded.text()}`);
+  }
+  const decideDevice = (token: string, decision: string, reason: string | null) =>
+    fetch(`${url}/rest/v1/rpc/research_decide_device_registration`, {
+      method: "POST",
+      headers: { apikey: anonKey, authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        p_vdc_id: vdcId, p_device_id: enrolStartPayload.device_id,
+        p_decision: decision, p_reason: reason,
+      }),
+    });
+  const selfApproval = await decideDevice(session.access_token, "approve", null);
+  const selfApprovalPayload = await selfApproval.json();
+  if (selfApproval.status !== 403 || selfApprovalPayload.message !== "DEVICE_SELF_APPROVAL_NOT_ALLOWED") {
+    throw new Error(`DEVICE_SELF_APPROVAL_NOT_BLOCKED:${selfApproval.status}:${JSON.stringify(selfApprovalPayload)}`);
+  }
+
+  const approverEmail = `research-approver-${crypto.randomUUID()}@example.test`;
+  const approverPassword = `Test-${crypto.randomUUID()}-Aa9!`;
+  const approverCreate = await fetch(`${url}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: { apikey: serviceRoleKey, authorization: `Bearer ${serviceRoleKey}`, "content-type": "application/json" },
+    body: JSON.stringify({ email: approverEmail, password: approverPassword, email_confirm: true }),
+  });
+  if (!approverCreate.ok) throw new Error(`DEVICE_APPROVER_AUTH_CREATE_FAILED:${await approverCreate.text()}`);
+  const approverSignIn = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    method: "POST", headers: { apikey: anonKey, "content-type": "application/json" },
+    body: JSON.stringify({ email: approverEmail, password: approverPassword }),
+  });
+  if (!approverSignIn.ok) throw new Error(`DEVICE_APPROVER_SIGNIN_FAILED:${await approverSignIn.text()}`);
+  const approverSession = await approverSignIn.json();
+  const approverMemberId = crypto.randomUUID();
+  const approverRoleId = crypto.randomUUID();
+  const approverAssignmentId = crypto.randomUUID();
+  const approverRows = [
+    ["members", { id: approverMemberId, user_id: approverSession.user.id, status: "approved", vdc_id: vdcId }],
+    ["user_accounts", { id: approverSession.user.id, member_id: approverMemberId, account_status: "active" }],
+    ["roles", { id: approverRoleId, role_code: "synthetic_independent_device_approver", is_active: true }],
+    ["role_permissions", { role_id: approverRoleId, permission_id: managerPermissionId }],
+    ["member_role_assignments", {
+      id: approverAssignmentId, member_id: approverMemberId, role_id: approverRoleId, vdc_id: vdcId, is_active: true,
+    }],
+  ];
+  for (const [table, row] of approverRows as Array<[string, Record<string, unknown>]>) {
+    const seeded = await fetch(`${url}/rest/v1/${table}`, {
+      method: "POST", headers: restHeaders, body: JSON.stringify(row),
+    });
+    if (!seeded.ok) throw new Error(`DEVICE_APPROVER_ROLE_FIXTURE_FAILED:${await seeded.text()}`);
+  }
+  const independentApproval = await decideDevice(approverSession.access_token, "approve", "Synthetic independent approval");
+  const independentApprovalPayload = await independentApproval.json();
+  if (!independentApproval.ok || independentApprovalPayload !== enrolStartPayload.device_id) {
+    throw new Error(`INDEPENDENT_DEVICE_APPROVAL_FAILED:${independentApproval.status}:${JSON.stringify(independentApprovalPayload)}`);
+  }
+  const approvedDeviceResponse = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=status,approved_by,approved_at`,
+    { headers: restHeaders },
+  );
+  const approvedDeviceRows = await approvedDeviceResponse.json();
+  if (!approvedDeviceResponse.ok || approvedDeviceRows[0]?.status !== "active"
+    || approvedDeviceRows[0]?.approved_by !== approverSession.user.id || !approvedDeviceRows[0]?.approved_at) {
+    throw new Error(`INDEPENDENT_APPROVAL_NOT_PERSISTED:${approvedDeviceResponse.status}:${JSON.stringify(approvedDeviceRows)}`);
+  }
+  const missingReasonRevoke = await decideDevice(approverSession.access_token, "revoke", "no");
+  const missingReasonPayload = await missingReasonRevoke.json();
+  if (missingReasonRevoke.status !== 400 || missingReasonPayload.message !== "DEVICE_DECISION_REASON_REQUIRED") {
+    throw new Error(`DEVICE_REVOCATION_REASON_NOT_REQUIRED:${missingReasonRevoke.status}:${JSON.stringify(missingReasonPayload)}`);
+  }
+  const revokeDevice = await decideDevice(approverSession.access_token, "revoke", "Synthetic security test revocation");
+  const revokePayload = await revokeDevice.json();
+  if (!revokeDevice.ok || revokePayload !== enrolStartPayload.device_id) {
+    throw new Error(`INDEPENDENT_DEVICE_REVOCATION_FAILED:${revokeDevice.status}:${JSON.stringify(revokePayload)}`);
+  }
+  const revokedDeviceState = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=status,revoked_by,revoked_at,revocation_reason`,
+    { headers: restHeaders },
+  );
+  const revokedDeviceRows = await revokedDeviceState.json();
+  if (!revokedDeviceState.ok || revokedDeviceRows[0]?.status !== "revoked"
+    || revokedDeviceRows[0]?.revoked_by !== approverSession.user.id
+    || revokedDeviceRows[0]?.revocation_reason !== "Synthetic security test revocation") {
+    throw new Error(`DEVICE_REVOCATION_NOT_PERSISTED:${revokedDeviceState.status}:${JSON.stringify(revokedDeviceRows)}`);
+  }
+
   const syncDeviceId = crypto.randomUUID();
   const syncStudyId = crypto.randomUUID();
   const syncAssignmentId = crypto.randomUUID();
