@@ -161,7 +161,10 @@ function hexToBytes(value: string): Uint8Array {
 }
 
 async function sha256Hex(cryptoImpl: Crypto, value: Uint8Array): Promise<string> {
-  return bytesToHex(new Uint8Array(await cryptoImpl.subtle.digest("SHA-256", value)));
+  const ownedBytes = new Uint8Array(value);
+  return bytesToHex(new Uint8Array(await cryptoImpl.subtle.digest(
+    "SHA-256", ownedBytes.buffer as ArrayBuffer,
+  )));
 }
 
 async function requireCollectionPermission(userClient: any, vdcId: string) {
