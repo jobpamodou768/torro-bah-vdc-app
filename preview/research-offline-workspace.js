@@ -4,6 +4,8 @@
   const byId = id => document.getElementById(id);
   let activeContext = null;
   let activeDevices = new Map();
+  let activeScopeKey = null;
+  let initializationSequence = 0;
 
   function isCurrentDeviceContext(context, device) {
     // Device registration IDs are globally unique and bound to one user/VDC.
@@ -255,21 +257,30 @@
     const select = byId("researchOfflineDevice");
     const queueList = byId("researchOfflineQueueList");
     if (!workspace || !select || !queueList) return;
+    const sequence = ++initializationSequence;
+    const scopeKey = context?.user?.id && context?.vdcId
+      ? context.user.id + ":" + context.vdcId : null;
+    const sameScope = Boolean(scopeKey && scopeKey === activeScopeKey);
     activeContext = context;
-    activeDevices = new Map();
-    select.replaceChildren();
-    select.disabled = true;
-    queueList.replaceChildren();
-    byId("researchOfflineReceiptList").replaceChildren();
-    byId("researchOfflineQueueSummary").textContent = "Queue status will appear here.";
+    if (!sameScope) {
+      activeScopeKey = scopeKey;
+      activeDevices = new Map();
+      select.replaceChildren();
+      select.disabled = true;
+      queueList.replaceChildren();
+      byId("researchOfflineReceiptList").replaceChildren();
+      byId("researchOfflineQueueSummary").textContent = "Queue status will appear here.";
+    }
     const permissions = context?.permissions instanceof Set
       ? context.permissions : new Set(context?.permissions || []);
     const allowed = Boolean(context?.supabaseClient && context?.user?.id
       && context?.vdcId && permissions.has("collect_research"));
     workspace.hidden = !allowed;
     if (!allowed) {
+      activeScopeKey = null;
       activeDevices = new Map();
       select.replaceChildren();
+      select.disabled = true;
       queueList.replaceChildren();
       byId("researchOfflineReceiptList").replaceChildren();
       message("Offline queue access requires the explicit VDC collection permission.", "warning");
@@ -277,6 +288,8 @@
     }
     try {
       const devices = await loadActiveDevices(context);
+      if (sequence !== initializationSequence) return;
+      const previousDeviceId = sameScope ? select.value : "";
       activeDevices = new Map(devices.map(device => [device.id, device]));
       select.replaceChildren();
       const placeholder = document.createElement("option");
@@ -289,16 +302,22 @@
         option.textContent = device.device_label + " · " + device.platform;
         select.append(option);
       }
+      const selectedDeviceId = activeDevices.has(previousDeviceId)
+        ? previousDeviceId : (devices[0]?.id || "");
+      select.value = selectedDeviceId;
       select.disabled = devices.length === 0;
-      if (devices.length) {
-        select.value = devices[0].id;
-        await refreshSelectedDevice();
+      if (selectedDeviceId) {
+        await refreshSelectedDevice(context, activeDevices.get(selectedDeviceId));
       } else {
-        await refreshSelectedDevice();
-        message("No independently approved active device is available. Device registration and approval must finish first.", "warning");
+        await refreshSelectedDevice(context, null);
+        if (sequence === initializationSequence) {
+          message("No independently approved active device is available. Device registration and approval must finish first.", "warning");
+        }
       }
     } catch (error) {
-      message(error instanceof Error ? error.message : "OFFLINE_WORKSPACE_UNAVAILABLE", "error");
+      if (sequence === initializationSequence) {
+        message(error instanceof Error ? error.message : "OFFLINE_WORKSPACE_UNAVAILABLE", "error");
+      }
     }
 
     if (select.dataset.bound !== "true") {
