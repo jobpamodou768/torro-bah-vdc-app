@@ -88,17 +88,19 @@
         addText(card, "p",
           "This batch is paused. Do not alter or resend it automatically; an authorised reviewer must resolve the underlying study, consent, device or revision issue.",
           "research-locked-note");
-      } else if (item.status === "queued" || item.status === "retryable_failure") {
+      } else if (["queued", "retryable_failure", "sending", "accepted"].includes(item.status)) {
         const retry = document.createElement("button");
         retry.type = "button";
         retry.className = "primary";
-        retry.textContent = "Synchronise this batch";
+        retry.textContent = item.status === "sending" || item.status === "accepted"
+          ? "Recover server receipt" : "Synchronise this batch";
         retry.dataset.syncBatch = item.queue_item_id;
         card.append(retry);
-      } else if (item.status === "sending") {
-        addText(card, "p",
-          "A previous attempt may have reached the server. Retry will first look for its durable receipt.",
-          "hint");
+        if (item.status === "sending" || item.status === "accepted") {
+          addText(card, "p",
+            "A previous attempt may have reached the server. Recovery checks the durable receipt before any resend.",
+            "hint");
+        }
       }
       list.append(card);
     }
