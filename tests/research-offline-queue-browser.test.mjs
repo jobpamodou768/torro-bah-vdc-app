@@ -622,8 +622,8 @@ test("real Chromium resumes interrupted versioned key migration without deleting
         activationState: activated.status,
         activationManifestStable: firstManifest?.manifest_digest === retryManifest?.manifest_digest
           && retryManifest?.manifest_digest === finalManifest?.manifest_digest,
-        oldSourcePreservedAfterActivation: oldItems.length === 2
-          && oldItems.every(item => item.status === "queued"),
+        oldSourcePreservedAfterActivation: oldItemsBeforeCleanup.length === 2
+          && oldItemsBeforeCleanup.every(item => item.status === "queued"),
       };
     });
     assert.equal(result.started, "migrating");
@@ -632,10 +632,18 @@ test("real Chromium resumes interrupted versioned key migration without deleting
     assert.equal(result.migratedCount, 2);
     assert.equal(result.safeTransitionHasPrivateKey, false);
     assert.deepEqual(result.migratedPlaintext, [
-      JSON.stringify({ answer: "synthetic-first" }),
-      JSON.stringify({ answer: "synthetic-second" }),
+      JSON.stringify({
+        schema_version: 1, interview_id: "rotation-browser-interview-001",
+        expected_revision: 1,
+        answers: [{ question_id: "synthetic-q1", answer_status: "answered", answer_value: "synthetic-first" }],
+      }),
+      JSON.stringify({
+        schema_version: 1, interview_id: "rotation-browser-interview-002",
+        expected_revision: 3,
+        answers: [{ question_id: "synthetic-q2", answer_status: "answered", answer_value: "synthetic-second" }],
+      }),
     ]);
-    assert.equal(result.originalPlaintext, JSON.stringify({ answer: "synthetic-first" }));
+    assert.equal(result.originalPlaintext, result.migratedPlaintext[0]);
     assert.equal(result.oldCountBeforeCleanup, 2);
     assert.deepEqual(result.oldStatusesBeforeCleanup, ["queued", "queued"]);
     assert.equal(result.newCountBeforeCleanup, 2);
