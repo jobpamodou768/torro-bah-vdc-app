@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
-import { indexedDB } from "fake-indexeddb";
+import { IDBFactory, indexedDB } from "fake-indexeddb";
 import {
   enqueueResearchOfflineItem,
   initializeResearchOfflineDevice,
@@ -414,4 +414,41 @@ test("a stale interview revision is quarantined for human conflict review and ne
     /QUEUE_ITEM_REQUIRES_CONFLICT_REVIEW/,
   );
   assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 0 });
+});
+
+
+test("blocked IndexedDB upgrades fail clearly and current connections close on versionchange", async () => {
+  const isolatedIndexedDB = new IDBFactory();
+  const databaseName = "torro-bah-research-offline-v1";
+  const legacyDb = await new Promise((resolve, reject) => {
+    const request = isolatedIndexedDB.open(databaseName, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      db.createObjectStore("device_keys", { keyPath: "device_id" });
+      const queue = db.createObjectStore("queue_items", { keyPath: "queue_item_id" });
+      queue.createIndex("by_device_created", ["device_id", "created_at"], { unique: false });
+      queue.createIndex("by_device_status", ["device_id", "status"], { unique: false });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+  await assert.rejects(
+    openResearchOfflineDatabase(isolatedIndexedDB),
+    /INDEXEDDB_UPGRADE_BLOCKED_RELOAD_OLDER_TABS/,
+  );
+  legacyDb.close();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  const currentDb = await openResearchOfflineDatabase(isolatedIndexedDB);
+  assert.equal(currentDb.version, 2);
+  const versionThree = await new Promise((resolve, reject) => {
+    const request = isolatedIndexedDB.open(databaseName, 3);
+    request.onupgradeneeded = () => request.result.createObjectStore("versionchange_probe");
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error("CURRENT_CONNECTION_DID_NOT_CLOSE_ON_VERSIONCHANGE"));
+  });
+  assert.equal(versionThree.version, 3);
+  versionThree.close();
 });
