@@ -47,8 +47,10 @@ jobs:
       - name: Apply the exact Research consent RLS migration
         shell: bash
         run: |
+          cp supabase/migrations/202612100017_research_consent_assignment_row_lock.sql \
+            tests/supabase-auth-rls/supabase/migrations/202612110002_research_consent_assignment_row_lock.sql
           cp supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql \
-            tests/supabase-auth-rls/supabase/migrations/202612110002_research_consent_read_scope_current_authorization.sql
+            tests/supabase-auth-rls/supabase/migrations/202612110003_research_consent_read_scope_current_authorization.sql
           supabase db reset --workdir tests/supabase-auth-rls --yes
 
       - name: Test real Auth sign-in, JWT identity and PostgREST RLS
