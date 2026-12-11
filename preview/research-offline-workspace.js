@@ -172,6 +172,7 @@
         : "Receipt fields do not match the immutable server batch record. Do not treat this as a confirmed receipt.",
       valid ? "hint" : "research-locked-note");
       addText(card, "p", "Recorded: " + new Date(row.accepted_at).toLocaleString(), "hint");
+      list.append(card);
     }
     window.__researchOfflineRenderDebug = {
       rowCount: rows.length, listId: list.id, listTag: list.tagName, htmlAfterRender: list.innerHTML,
