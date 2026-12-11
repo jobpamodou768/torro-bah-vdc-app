@@ -36,6 +36,7 @@ The disposable PostgreSQL security-posture test checks:
 - The private metadata rule-set catalogue is not directly readable by `authenticated`.
 - Every Research SECURITY DEFINER function has an empty pinned `search_path`.
 - No Research function is executable by `anon` or `PUBLIC`.
+- Authenticated execution of Research `SECURITY DEFINER` functions is restricted to an explicit allowlist of approved RPC names; unexpected privileged functions and missing approved RPC grants fail CI.
 
 The CodeQL workflow analyzes JavaScript/TypeScript. The SQL posture test separately checks database catalogues and grants because CodeQL does not validate PostgreSQL RLS configuration. Dependabot is configured to propose weekly GitHub Actions dependency updates.
 
