@@ -246,7 +246,7 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
       signature: proof, answers: answerSet,
     }),
   }));
-  const invalidProof = await acceptanceRequest("invalid-signature");
+  const invalidProof = await acceptanceRequest("invalidsig12345");
   const invalidProofPayload = await invalidProof.json();
   if (invalidProof.status !== 400 || invalidProofPayload.error !== "DEVICE_PROOF_SIGNATURE_FORMAT_INVALID") {
     throw new Error(`INVALID_SYNC_SIGNATURE_NOT_REJECTED:${invalidProof.status}:${JSON.stringify(invalidProofPayload)}`);
