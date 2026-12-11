@@ -405,7 +405,11 @@ begin
  v_result:=public.research_decide_device_registration(v_vdc,v_device,'revoke','Synthetic revocation');
  if v_result<>v_device
   or (select status from public.research_device_registrations where id=v_device)<>'revoked'
-  or (select revoked_by from public.research_device_registrations where id=v_device)<>v_sg then
+  or (select revoked_by from public.research_device_registrations where id=v_device)<>v_sg
+  or (select status from public.research_device_key_versions
+   where device_registration_id=v_device and key_version=1)<>'retired'
+  or (select status from public.research_device_key_versions
+   where id=v_rotation_key_id)<>'aborted' then
   raise exception 'DEVICE_ENROLMENT_RUNTIME_REVOCATION_FAILED';
  end if;
 
