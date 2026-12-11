@@ -422,18 +422,63 @@ export async function updateResearchOfflineQueueStatus({
 export async function removeAcceptedResearchOfflineItem({
   identity,
   queue_item_id,
+  cryptoImpl = globalThis.crypto,
   indexedDBImpl = globalThis.indexedDB,
 }) {
   const binding = identityFields(identity);
+  assert(cryptoImpl?.subtle, "WEBCRYPTO_UNAVAILABLE");
   const db = await openResearchOfflineDatabase(indexedDBImpl);
   try {
-    const tx = db.transaction(QUEUE_STORE, "readwrite");
-    const done = transactionDone(tx);
-    const store = tx.objectStore(QUEUE_STORE);
-    const item = await requestResult(store.get(queue_item_id));
+    const readTx = db.transaction(QUEUE_STORE, "readonly");
+    const readDone = transactionDone(readTx);
+    const item = await requestResult(readTx.objectStore(QUEUE_STORE).get(queue_item_id));
+    await readDone;
     assert(item && sameIdentity(item, binding), "QUEUE_ITEM_NOT_FOUND_FOR_DEVICE");
     assert(item.status === "accepted", "ONLY_ACCEPTED_QUEUE_ITEMS_CAN_BE_REMOVED");
     validateStoredAcceptanceReceipt(item.receipt, binding, queue_item_id);
+
+    // Re-open the encrypted payload and recompute its digest immediately before
+    // deletion. A locally altered receipt alone must never authorise data loss.
+    const device = await readDeviceRecord(db, binding.device_id);
+    assert(device && sameIdentity(device, binding), "OFFLINE_DEVICE_IDENTITY_MISMATCH");
+    const key = await deriveResearchQueueEncryptionKey(
+      cryptoImpl,
+      device.agreementPrivateKey,
+      device.agreementPublicJwk,
+      device.kdfSalt,
+      { ...binding, schema_version: item.schema_version, queue_item_id: "queue-key-derivation" },
+    );
+    const plaintext = await decryptResearchQueueItem(
+      cryptoImpl, key,
+      { algorithm: item.algorithm, iv: item.iv, ciphertext: item.ciphertext, aad: item.aad },
+      { ...binding, queue_item_id: item.queue_item_id, schema_version: item.schema_version },
+    );
+    let payload;
+    try { payload = JSON.parse(new TextDecoder().decode(plaintext)); }
+    catch { throw new Error("ACCEPTED_QUEUE_PAYLOAD_INVALID"); }
+    assert(payload && payload.schema_version === item.schema_version
+      && payload.interview_id === item.receipt.interview_id
+      && payload.expected_revision === item.receipt.previous_revision
+      && Array.isArray(payload.answers)
+      && payload.answers.length === item.receipt.saved_count,
+    "SYNC_RECEIPT_PAYLOAD_BINDING_INVALID");
+    const digest = Array.from(new Uint8Array(await cryptoImpl.subtle.digest(
+      "SHA-256", new TextEncoder().encode(canonicalizeResearchEnvelope(payload.answers)),
+    )), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    assert(digest === item.receipt.payload_sha256.toLowerCase(),
+      "SYNC_RECEIPT_DIGEST_BINDING_INVALID");
+
+    // Re-check the exact receipt and ciphertext in a fresh write transaction
+    // so a concurrent local mutation cannot swap the record between verify/delete.
+    const tx = db.transaction(QUEUE_STORE, "readwrite");
+    const done = transactionDone(tx);
+    const store = tx.objectStore(QUEUE_STORE);
+    const current = await requestResult(store.get(queue_item_id));
+    assert(current && sameIdentity(current, binding) && current.status === "accepted",
+      "ACCEPTED_QUEUE_ITEM_CHANGED_DURING_VERIFICATION");
+    assert(JSON.stringify(current.receipt) === JSON.stringify(item.receipt)
+      && current.ciphertext === item.ciphertext && current.iv === item.iv,
+    "ACCEPTED_QUEUE_ITEM_CHANGED_DURING_VERIFICATION");
     store.delete(queue_item_id);
     await done;
     return { queue_item_id, removed: true };
