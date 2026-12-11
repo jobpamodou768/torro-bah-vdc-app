@@ -155,7 +155,7 @@ create table public.research_enumerator_assignments (
 );
 
 create table public.research_participant_consents (
- id uuid primary key,
+ id uuid primary key default gen_random_uuid(),
  vdc_id uuid not null,
  study_id uuid not null,
  fieldwork_authorization_id uuid not null,
