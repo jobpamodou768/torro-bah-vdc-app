@@ -1622,7 +1622,8 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
       "OFFLINE_KEY_RETIREMENT_DUPLICATE_QUEUE_BINDING");
 
     const targetItems = allQueue.filter((item) => item.device_id === binding.device_id
-      && item.key_version === transition.key_version && journalById.has(item.queue_item_id));
+      && item.key_version === transition.key_version
+      && (item.migration_transition_id === transition_id || journalById.has(item.queue_item_id)));
     assert(targetItems.length === journals.length
       && targetItems.every((item) => item.migration_transition_id === transition_id
         && item.status === "accepted"),
@@ -1749,7 +1750,7 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
     const currentTargetItems = currentQueue.filter((item) =>
       item.device_id === binding.device_id
       && item.key_version === transition.key_version
-      && journalById.has(item.queue_item_id));
+      && (item.migration_transition_id === transition_id || journalById.has(item.queue_item_id)));
     assert(currentTargetItems.length === targetItems.length
       && targetItems.every((snapshot) => {
         const current = currentTargetItems.find((item) => item.queue_item_id === snapshot.queue_item_id);
