@@ -21,6 +21,8 @@ declare
  v_agreement_fp text:=repeat('b',64);
  v_device uuid;
  v_challenge uuid;
+ v_device_two uuid;
+ v_challenge_two uuid;
  v_result uuid;
  v_failed boolean;
 begin
@@ -149,6 +151,35 @@ begin
   raise exception 'DEVICE_ENROLMENT_RUNTIME_AUDIT_CHAIN_INCOMPLETE';
  end if;
 
+ -- Expired proof challenges cannot advance a device to pending approval.
+ perform set_config('request.jwt.claim.role','service_role',true);
+ select device_id,challenge_id into v_device_two,v_challenge_two
+ from public.research_start_device_enrolment(
+  v_user,v_vdc,v_study,v_auth,v_assignment,'Synthetic expired challenge device','pwa',
+  '{"kty":"EC","crv":"P-256","x":"EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE","y":"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"}'::jsonb,
+  repeat('d',64),
+  '{"kty":"EC","crv":"P-256","x":"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG","y":"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"}'::jsonb,
+  repeat('e',64),decode(repeat('ef',32),'hex'),now()+interval '4 minutes'
+ );
+ update public.research_device_enrolment_challenges
+ set expires_at=now()-interval '1 second'
+ where id=v_challenge_two;
+ v_failed:=false;
+ begin
+  perform public.research_complete_device_enrolment_proof(
+   v_challenge_two,v_user,extensions.digest(decode(repeat('ef',32),'hex'),'sha256'),
+   repeat('e',64),repeat('d',64),repeat('c',64)
+  );
+ exception when others then
+  if sqlerrm='DEVICE_ENROLMENT_CHALLENGE_INVALID' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed
+  or (select status from public.research_device_registrations where id=v_device_two)<>'pending_proof'
+  or (select consumed_at from public.research_device_enrolment_challenges where id=v_challenge_two) is not null then
+  raise exception 'DEVICE_ENROLMENT_EXPIRED_CHALLENGE_ACCEPTED';
+ end if;
+
  -- A retired instrument invalidates future device enrolment for its fieldwork
  -- authorisation; it cannot be silently replaced by a different client schema.
  perform set_config('request.jwt.claim.role','service_role',true);
@@ -158,9 +189,9 @@ begin
   perform * from public.research_start_device_enrolment(
    v_user,v_vdc,v_study,v_auth,v_assignment,'Synthetic retired instrument device','pwa',
    '{"kty":"EC","crv":"P-256","x":"EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE","y":"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"}'::jsonb,
-   repeat('d',64),
-   '{"kty":"EC","crv":"P-256","x":"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG","y":"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"}'::jsonb,
-   repeat('e',64),decode(repeat('ef',32),'hex'),now()+interval '4 minutes'
+   repeat('f',64),
+   '{"kty":"EC","crv":"P-256","x":"IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII","y":"JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ"}'::jsonb,
+   repeat('g',64),decode(repeat('12',32),'hex'),now()+interval '4 minutes'
   );
  exception when others then
   if sqlerrm='ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED' then v_failed:=true;
