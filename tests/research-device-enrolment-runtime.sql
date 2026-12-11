@@ -29,10 +29,13 @@ declare
  v_interview uuid;
  v_sync_challenge uuid;
  v_sync_challenge_two uuid;
+ v_sync_challenge_three uuid;
  v_sync_batch uuid:='e2000000-0000-4000-8000-000000000099';
  v_sync_batch_two uuid:='e2000000-0000-4000-8000-000000000100';
+ v_sync_batch_three uuid:='e2000000-0000-4000-8000-000000000101';
  v_sync_nonce bytea:=decode(repeat('34',32),'hex');
  v_sync_nonce_two bytea:=decode(repeat('56',32),'hex');
+ v_sync_nonce_three bytea:=decode(repeat('78',32),'hex');
  v_sync_answers jsonb:='[{"question_id":"question_1","answer_status":"answered","answer_value":true}]'::jsonb;
  v_sync_payload bytea:=convert_to('[{"answer_status":"answered","answer_value":true,"question_id":"question_1"}]','UTF8');
  v_sync_digest bytea;
@@ -255,6 +258,15 @@ begin
  where p.permission_code='collect_research'
  on conflict do nothing;
 
+ -- Issue a fresh challenge while the device is active, then revoke it before
+ -- acceptance. The database transaction must independently reject the batch.
+ perform set_config('request.jwt.claim.role','service_role',true);
+ select challenge_id into v_sync_challenge_three
+ from public.research_issue_device_sync_challenge(
+  v_user,v_vdc,v_device,v_interview,2,v_sync_batch_three,v_sync_digest,
+  v_sync_nonce_three,now()+interval '90 seconds'
+ );
+
  perform set_config('request.jwt.claim.role','authenticated',true);
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_result:=public.research_decide_device_registration(v_vdc,v_device,'revoke','Synthetic revocation');
@@ -262,6 +274,24 @@ begin
   or (select status from public.research_device_registrations where id=v_device)<>'revoked'
   or (select revoked_by from public.research_device_registrations where id=v_device)<>v_sg then
   raise exception 'DEVICE_ENROLMENT_RUNTIME_REVOCATION_FAILED';
+ end if;
+
+ perform set_config('request.jwt.claim.role','service_role',true);
+ v_failed:=false;
+ begin
+  perform public.research_accept_device_sync_batch(
+   v_user,v_sync_challenge_three,extensions.digest(v_sync_nonce_three,'sha256'),
+   v_sync_digest,v_sync_answers
+  );
+ exception when others then
+  if sqlerrm='ACTIVE_APPROVED_DEVICE_REQUIRED' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed
+  or (select consumed_at from public.research_device_sync_challenges where id=v_sync_challenge_three) is not null
+  or (select revision_number from public.research_interviews where id=v_interview)<>2
+  or exists(select 1 from public.research_device_sync_batches where batch_id=v_sync_batch_three) then
+  raise exception 'DEVICE_SYNC_RUNTIME_REVOKED_DEVICE_ACCEPTED';
  end if;
 
  if (select count(*) from public.research_device_events
