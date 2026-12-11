@@ -39,6 +39,10 @@ begin
   select 1 from public.research_enumerator_assignments a
   join public.research_fieldwork_authorizations f
    on f.id=a.fieldwork_authorization_id and f.vdc_id=a.vdc_id and f.study_id=a.study_id
+  join public.research_studies s on s.id=a.study_id and s.vdc_id=a.vdc_id
+  join public.research_instruments i
+   on i.id=f.instrument_id and i.vdc_id=f.vdc_id and i.study_id=f.study_id
+    and i.instrument_version=f.instrument_version and i.content_digest=f.instrument_digest
   join public.user_accounts ua on ua.id=a.enumerator_user_id
   join public.members m on m.id=ua.member_id and m.user_id=ua.id
   where a.id=p_assignment_id and a.vdc_id=p_vdc_id and a.study_id=p_study_id
@@ -46,6 +50,10 @@ begin
    and a.enumerator_user_id=p_actor_user_id and a.status='active'
    and current_date between a.assignment_start and a.assignment_end
    and f.status='authorized' and current_date between f.fieldwork_start and f.fieldwork_end
+   and s.status in ('approved','active')
+   and i.status='approved' and i.approved_by is not null and i.approved_by<>i.created_by
+   and i.content_digest=public.research_instrument_content_digest(
+    i.instrument_code,i.instrument_version,i.title,i.purpose,i.question_schema)
    and ua.account_status='active' and m.status='approved' and m.vdc_id=p_vdc_id
  ) then
   raise exception using errcode='42501',message='ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED';
@@ -268,6 +276,10 @@ begin
     and a.status='active' and current_date between a.assignment_start and a.assignment_end
     and f.id=v_device.fieldwork_authorization_id and f.status='authorized'
     and current_date between f.fieldwork_start and f.fieldwork_end
+    and s.status in ('approved','active')
+    and i.status='approved' and i.approved_by is not null and i.approved_by<>i.created_by
+    and i.content_digest=public.research_instrument_content_digest(
+     i.instrument_code,i.instrument_version,i.title,i.purpose,i.question_schema)
   ) then
    raise exception using errcode='42501',message='ACTIVE_FIELDWORK_ASSIGNMENT_REQUIRED_FOR_DEVICE_APPROVAL';
   end if;
