@@ -327,7 +327,7 @@
     const canCollect = roles.has("research_enumerator") || granted.has("collect_research");
     const canRequestFieldwork = granted.has("request_research_fieldwork");
     const canAuthorizeFieldwork = granted.has("authorize_research_fieldwork");
-    const canManageDevices = granted.has("manage_research_enumerator_assignments");
+    const canManageDevices = granted.has("manage_research_devices");
     const canReviewReports = roles.has("research_auditor") || granted.has("review_research")
       || granted.has("view_research_reports") || granted.has("audit_research")
       || canApprove || canAudit;
