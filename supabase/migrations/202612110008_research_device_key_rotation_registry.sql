@@ -3,6 +3,11 @@
 -- one local key slot and cannot safely re-encrypt queued ciphertext yet.
 begin;
 
+-- The device table's existing unique key includes additional scope columns; add the exact
+-- composite target needed by the version/challenge foreign keys.
+create unique index if not exists research_device_registrations_id_vdc_user_uq
+ on public.research_device_registrations(id,vdc_id,user_id);
+
 create table if not exists public.research_device_key_versions (
  id uuid primary key default gen_random_uuid(),
  vdc_id uuid not null,
@@ -37,11 +42,6 @@ create table if not exists public.research_device_key_versions (
  check(approved_at is null or approved_by is not null),
  check(proof_verification_reference is null or proof_verification_reference ~ '^[0-9a-f]{64}$')
 );
-
--- The device table's existing unique key includes additional scope columns; add the exact
--- composite target needed by the version/challenge foreign keys.
-create unique index if not exists research_device_registrations_id_vdc_user_uq
- on public.research_device_registrations(id,vdc_id,user_id);
 
 -- Seed the existing, already approved registration key as version 1 without changing it.
 insert into public.research_device_key_versions(
