@@ -67,6 +67,13 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     throw new Error(`AUTHENTICATED_PERMISSION_DENIAL_MISMATCH:${denied.status}:${JSON.stringify(payload)}`);
   }
 
+  const restHeaders = {
+    apikey: serviceRoleKey,
+    authorization: `Bearer ${serviceRoleKey}`,
+    "content-type": "application/json",
+    prefer: "return=minimal",
+  };
+
   // Seed the same relational VDC role/permission model used by the real
   // permission-engine regression suite, then query it through GoTrue JWT + PostgREST.
   const vdcId = crypto.randomUUID();
@@ -135,12 +142,6 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   }
 
   const deviceId = crypto.randomUUID();
-  const restHeaders = {
-    apikey: serviceRoleKey,
-    authorization: `Bearer ${serviceRoleKey}`,
-    "content-type": "application/json",
-    prefer: "return=minimal",
-  };
   const deviceInsert = await fetch(`${url}/rest/v1/research_device_registrations`, {
     method: "POST",
     headers: restHeaders,
