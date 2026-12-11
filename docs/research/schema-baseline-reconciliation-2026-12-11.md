@@ -30,6 +30,20 @@ Read-only catalog checks previously confirmed:
 
 These differences are expected because the new migrations have not been deployed. No hosted schema changes were made during this inspection.
 
+## Additional consent-access finding
+
+The read-only hosted policy inspection found that the enumerator consent-register SELECT policy allowed reads through any active assignment matching the study and fieldwork authorization, without checking the assignment date window or the authorization's current status/date window. It also did not distinguish consent records recorded by different enumerators assigned to the same fieldwork request.
+
+Development migration `202612100019_research_consent_read_scope_current_authorization.sql` addresses this in the branch by:
+- limiting enumerator consent reads to records recorded by that enumerator;
+- requiring the enumerator's exact study/authorization assignment to be active and within its date window;
+- requiring the linked fieldwork authorization to be authorized and within its date window;
+- applying equivalent restrictions to enumerator consent-event reads;
+- retaining VDC assignment managers and auditors' VDC-scoped access; and
+- restricting enumerator withdrawal to their own consent record, while preserving the VDC manager's ability to record a withdrawal after fieldwork closes.
+
+Synthetic PostgreSQL tests cover two enumerators assigned to the same request, expired/revoked fieldwork, own-record withdrawal, denied cross-enumerator withdrawal and auditor visibility. These changes are branch-only and have not been applied to the hosted preview. The hosted policy/function state must not be described as fixed until a separately approved deployment occurs.
+
 ## Safe recovery plan
 
 1. Preserve the current preview database. Do not reset it, replay all repository migrations, or apply the 12 repository-only migrations as a batch.
