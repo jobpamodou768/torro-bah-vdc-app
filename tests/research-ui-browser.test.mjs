@@ -60,7 +60,7 @@ window.supabase = {
           const challengeId="e3000000-0000-4000-8000-000000000003";
           const envelope={
             protocol:"torro-bah-research-device-sync-v1",purpose:"response_batch_sync",
-            challenge_id:challengeId,nonce:"c3ludGhldGljLW5vbmNl",
+            key_version:1,challenge_id:challengeId,nonce:"c3ludGhldGljLW5vbmNl",
             user_id:window.__mockUserId,vdc_id:body.vdc_id,
             study_id:"synthetic-device-study",assignment_id:"mock-assignment-device",
             device_registration_id:body.device_id,interview_id:body.interview_id,
