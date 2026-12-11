@@ -260,14 +260,9 @@ async function completeEnrolment(req: Request, dependencies: any) {
     || new Date(challenge.expires_at).getTime() - new Date(challenge.created_at).getTime() > 5 * 60 * 1000) {
     throw new Error("DEVICE_ENROLMENT_CHALLENGE_INVALID");
   }
-  await verifyCurrentAssignment(
-    userClient, serviceClient, user.id, challenge.vdc_id, challenge.study_id,
-    challenge.fieldwork_authorization_id, challenge.assignment_id,
-  );
-
   const { data: device, error: deviceError } = await serviceClient
     .from("research_device_registrations")
-    .select("id,status,proof_signing_public_key_jwk,proof_signing_fingerprint,public_key_fingerprint")
+    .select("id,status,fieldwork_authorization_id,proof_signing_public_key_jwk,proof_signing_fingerprint,public_key_fingerprint")
     .eq("id", challenge.device_registration_id)
     .eq("vdc_id", challenge.vdc_id)
     .eq("user_id", user.id)
@@ -278,6 +273,10 @@ async function completeEnrolment(req: Request, dependencies: any) {
     || device.public_key_fingerprint !== challenge.agreement_fingerprint) {
     throw new Error("DEVICE_ENROLMENT_KEY_BINDING_INVALID");
   }
+  await verifyCurrentAssignment(
+    userClient, serviceClient, user.id, challenge.vdc_id, challenge.study_id,
+    device.fieldwork_authorization_id, challenge.assignment_id,
+  );
 
   const nonce = decodeResearchBase64Url(nonceBase64Url);
   if (nonce.length !== 32) throw new Error("DEVICE_ENROLMENT_NONCE_INVALID");
