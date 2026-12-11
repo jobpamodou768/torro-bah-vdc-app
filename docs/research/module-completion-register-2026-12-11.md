@@ -21,7 +21,7 @@ This register distinguishes implemented security foundations from features that 
 - [x] Assignment/authorization lock ordering and current-assignment checks for consent and withdrawal.
 - [x] Consent register privacy: enumerators see only their own consent records under a current assignment and authorized fieldwork; cross-enumerator and cross-VDC access is denied.
 - [x] RPC and trigger-function EXECUTE privilege regression checks.
-- [x] Playwright regression coverage for consent UI scoping and fail-closed behavior.
+- [x] Playwright regression coverage for consent UI scoping, fail-closed behavior and auditor read-only access.
 - [x] Isolated local Supabase Auth/JWT/PostgREST test harness using synthetic users and the VDC permission-engine function implementation.
 
 ## Partially implemented — integration and acceptance still required
