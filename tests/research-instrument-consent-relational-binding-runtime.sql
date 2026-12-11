@@ -250,10 +250,10 @@ begin
  exception when insufficient_privilege then v_denied:=true;
  end;
  if not v_denied then raise exception 'Not-yet-active assignment recorded consent'; end if;
+ reset role;
  select count(*) into v_count from public.research_participant_consents
  where vdc_id=v_vdc and study_id=v_study and participant_ref='PSEUDO-CI-NOT-YET-ACTIVE';
  if v_count<>0 then raise exception 'Denied consent attempt persisted a record'; end if;
- reset role;
  update public.research_enumerator_assignments set assignment_start=current_date where id=v_assignment;
  set local role authenticated;
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
@@ -303,10 +303,10 @@ begin
  exception when insufficient_privilege then v_denied:=true;
  end;
  if not v_denied then raise exception 'Not-yet-active enumerator assignment could withdraw consent'; end if;
+ reset role;
  select count(*) into v_count from public.research_participant_consents
  where id=v_consent and withdrawn_at is null;
  if v_count<>1 then raise exception 'Not-yet-active assignment attempt changed consent history'; end if;
- reset role;
  update public.research_enumerator_assignments
  set assignment_start=current_date where id=v_assignment;
  set local role authenticated;
@@ -335,9 +335,12 @@ begin
  exception when insufficient_privilege then v_denied:=true;
  end;
  if not v_denied then raise exception 'Revoked authorization accepted new consent capture'; end if;
+ reset role;
  select count(*) into v_count from public.research_participant_consents
  where vdc_id=v_vdc and study_id=v_study and participant_ref='PSEUDO-CI-REVOKED-AUTH';
  if v_count<>0 then raise exception 'Revoked authorization attempt persisted a consent record'; end if;
+ set local role authenticated;
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
  v_denied:=false;
  begin
   perform public.research_withdraw_participant_consent(
@@ -345,9 +348,11 @@ begin
  exception when insufficient_privilege then v_denied:=true;
  end;
  if not v_denied then raise exception 'Revoked fieldwork authorization allowed enumerator withdrawal'; end if;
+ reset role;
  select count(*) into v_count from public.research_participant_consents
  where id=v_consent and withdrawn_at is null;
  if v_count<>1 then raise exception 'Revoked authorization attempt changed enumerator consent history'; end if;
+ set local role authenticated;
 
  -- A designated VDC manager can still record participant withdrawal after
  -- fieldwork closure, preserving the participant's continuing rights.
