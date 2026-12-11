@@ -42,7 +42,7 @@ function toHex(value) {
   return [...new Uint8Array(value)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-async function createFixture({ loseFirstReceipt = false, challengeError = null, acceptError = null, alterReceiptChallenge = false } = {}) {
+async function createFixture({ loseFirstReceipt = false, challengeError = null, acceptError = null, alterReceiptChallenge = false, challengeGate = null } = {}) {
   const keys = await initializeResearchOfflineDevice({
     identity, cryptoImpl, indexedDBImpl: indexedDB,
   });
@@ -89,6 +89,7 @@ async function createFixture({ loseFirstReceipt = false, challengeError = null, 
           }
           assert.equal(options.body.batch_id, queueItemId);
           assert.equal(options.body.interview_id, interviewId);
+          if (challengeGate) await challengeGate();
           assert.deepEqual(options.body.answers, answers);
           return {
             data: {
@@ -158,6 +159,37 @@ async function createFixture({ loseFirstReceipt = false, challengeError = null, 
   };
   return { client, receipt: () => receipt, calls: () => ({ challengeCalls, acceptCalls }) };
 }
+
+test("concurrent sync attempts for one queue item are serialized across IndexedDB connections", async () => {
+  let releaseChallenge;
+  let markChallengeStarted;
+  const challengeStarted = new Promise((resolve) => { markChallengeStarted = resolve; });
+  const challengeGate = () => {
+    markChallengeStarted();
+    return new Promise((resolve) => { releaseChallenge = resolve; });
+  };
+  const fixture = await createFixture({ challengeGate });
+  const firstSync = syncResearchOfflineQueueItem({
+    client: fixture.client, identity, queue_item_id: queueItemId,
+    cryptoImpl, indexedDBImpl: indexedDB,
+  });
+  await challengeStarted;
+  try {
+    await assert.rejects(
+      syncResearchOfflineQueueItem({
+        client: fixture.client, identity, queue_item_id: queueItemId,
+        cryptoImpl, indexedDBImpl: indexedDB,
+      }),
+      /QUEUE_ITEM_SYNC_IN_PROGRESS/,
+    );
+  } finally {
+    releaseChallenge();
+  }
+  const result = await firstSync;
+  assert.equal(result.status, "accepted");
+  assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 1 });
+  assert.deepEqual(await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB }), []);
+});
 
 test("signed offline sync verifies the server receipt before deleting ciphertext", async () => {
   const fixture = await createFixture();
