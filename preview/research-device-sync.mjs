@@ -224,8 +224,10 @@ export async function syncResearchOfflineQueueItem({
         }
       } catch (receiptError) {
         if (receiptError instanceof Error) {
+          const receiptLookupFailed = receiptError.message === "SYNC_RECEIPT_LOOKUP_FAILED";
           await updateResearchOfflineQueueStatus({
-            identity, queue_item_id, status: "conflict",
+            identity, queue_item_id,
+            status: receiptLookupFailed ? "retryable_failure" : "conflict",
             error_code: receiptError.message, indexedDBImpl,
           });
         }
