@@ -295,7 +295,9 @@ begin
   v_user,v_vdc,v_device,v_interview,2,v_sync_batch_five,v_sync_digest,
   v_sync_nonce_five,now()+interval '90 seconds'
  );
- update public.research_participant_consents set withdrawn_at=now() where id=v_consent;
+ update public.research_participant_consents
+ set withdrawn_at=now(),withdrawal_scope='future_collection_only',withdrawal_channel='participant'
+ where id=v_consent;
  v_failed:=false;
  begin
   perform public.research_accept_device_sync_batch(
@@ -311,7 +313,8 @@ begin
   or (select revision_number from public.research_interviews where id=v_interview)<>2 then
   raise exception 'DEVICE_SYNC_RUNTIME_WITHDRAWN_CONSENT_ACCEPTED';
  end if;
- update public.research_participant_consents set withdrawn_at=null where id=v_consent;
+ update public.research_participant_consents
+ set withdrawn_at=null,withdrawal_scope=null,withdrawal_channel=null where id=v_consent;
 
  -- Issue a fresh challenge while the device is active, then revoke it before
  -- acceptance. The database transaction must independently reject the batch.
