@@ -739,7 +739,7 @@ Deno.test("key rotation activation requires verified manifest and independent ap
   }
   harness.approveRotation();
   const activated = await harness.handler(request());
-  if (activated.status !== 200 || harness.activationCalls !== 1 || harness.device?.key_version !== 2) {
+  if (activated.status !== 200 || Number(harness.activationCalls) !== 1 || Number(harness.device?.key_version) !== 2) {
     throw new Error("APPROVED_SUCCESSOR_KEY_ACTIVATION_FAILED:" + await activated.text());
   }
 });
