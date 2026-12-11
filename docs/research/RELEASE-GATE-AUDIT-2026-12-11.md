@@ -15,11 +15,13 @@ Record what is actually present in the current feature branch and prevent previe
 - Initial device persistence schema: device registrations, enrolment challenges, sync challenges, batch receipts and append-only device events, all with RLS and no direct client writes.
 - Gateway-only enrolment-start and proof-completion RPCs; independent authenticated device approval/rejection/revocation RPC.
 - Edge Function enrolment gateway with JWT authentication, current assignment and VDC membership checks, exact approved-study/instrument binding, short-lived one-use challenges, P-256 ECDSA proof verification and independent officer approval.
-- Deno handler tests with a mocked Supabase boundary verify successful P-256 challenge/proof completion, altered-signature rejection, revoked-assignment denial and unauthenticated-request denial.
+- Deno handler tests with a mocked Supabase boundary verify successful P-256 challenge/proof completion, altered-signature rejection, revoked-assignment denial, unauthenticated-request denial, missing collection permission and permission removal between enrolment steps.
 - Shared P-256/WebCrypto, HKDF-SHA-256 and AES-256-GCM primitives; non-extractable device private keys and identity-bound queue key derivation.
 - An IndexedDB encrypted queue library that stores ciphertext and non-extractable CryptoKey objects, with identity-bound HKDF key derivation and controlled retry/conflict states.
 - Playwright/Chromium tests now confirm CryptoKey non-extractability, ciphertext-only persistence, successful decryption after page reload and rejection after account switching (run 48738874892). Node tests also cover cryptographic and synthetic IndexedDB behaviours.
-- CI passes for the device schema/RPC lifecycle, Edge Function type checking and handler tests, cryptographic tests, preview/Edge helper parity and browser queue tests (database/gateway run 48740058067; Chromium run 48739874457). The gateway tests use mocked Supabase calls; they are not live Supabase HTTP integration, production deployment or physical Android-device acceptance.
+- The explicit `collect_research` capability is seeded for the `research_enumerator` role; interview creation/submission and the enrolment gateway recheck current collection permission as well as assignment and fieldwork constraints.
+- Capture-schema validation explicitly rejects missing/null storage-classification and direct-identifier flags; regression tests cover SQL NULL fail-open cases.
+- CI passes for the device schema/RPC lifecycle, Edge Function type checking and signed-enrolment handler tests, privacy-schema validation, cryptographic tests, preview/Edge helper parity and synthetic IndexedDB queue tests (database/security run 48742890855; Chromium run 48738874892). Gateway HTTP tests use a mocked Supabase boundary; they are not live Supabase HTTP integration, production deployment or physical Android-device acceptance.
 - Research UI shell and browser tests; corrected browser suite passed in CI.
 
 ## Not accepted / implementation gaps
@@ -30,7 +32,7 @@ Record what is actually present in the current feature branch and prevent previe
 - The offline queue library uses IndexedDB, non-extractable CryptoKey objects, ECDH-derived HKDF queue keys and AES-256-GCM ciphertext. Synthetic Playwright/Chromium tests pass, but physical Android-device/browser-profile testing, browser compromise assessment, full key lifecycle, device recovery and restore drills remain unaccepted.
 - The Research Offline page is still a placeholder; there is no respondent-entry form, queue count/retry/conflict UI, or verified sync receipt.
 - No signed sync batch HTTP endpoint or database acceptance transaction is implemented. The sync challenge and receipt tables are only persistence foundations; the old aspirational SQL test is not wired as an acceptance test and must not be treated as passing.
-- No respondent-response table or real-data capture path is authorised by this workstream. Static asset caching is not offline respondent-data collection.
+- A synthetic-only interview/response schema now exists with no direct client writes. There is no live response-sync acceptance endpoint, and no real respondent data or fieldwork is authorised by this workstream. Static asset caching is not offline respondent-data collection.
 - Therefore end-to-end device enrolment, encrypted offline respondent collection, signed HTTP sync, replay-safe batch acceptance, conflict resolution and recovery are not accepted.
 ### AI Research Workspace
 
