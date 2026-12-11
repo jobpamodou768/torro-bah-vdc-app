@@ -1594,6 +1594,15 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
     "OFFLINE_KEY_RETIREMENT_TRANSITION_NOT_ACTIVATED");
     assert(oldKey && sameIdentity(oldKey, binding),
       "OFFLINE_KEY_RETIREMENT_OLD_KEY_SLOT_MISSING");
+    const successorBinding = identityFields({ ...binding, key_version: transition.key_version });
+    const successorKeyTx = db.transaction(KEY_VERSION_STORE, "readonly");
+    const successorKeyDone = transactionDone(successorKeyTx);
+    const successorKey = await requestResult(successorKeyTx.objectStore(KEY_VERSION_STORE).get([
+      binding.device_id, transition.key_version,
+    ]));
+    await successorKeyDone;
+    assert(successorKey && sameIdentity(successorKey, successorBinding),
+      "OFFLINE_KEY_RETIREMENT_SUCCESSOR_KEY_SLOT_MISSING");
 
     const journals = allJournals.filter((entry) => entry.transition_id === transition_id
       && entry.device_id === binding.device_id
@@ -1612,11 +1621,15 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
     assert(sourceById.size === sourceItems.length && journalById.size === journals.length,
       "OFFLINE_KEY_RETIREMENT_DUPLICATE_QUEUE_BINDING");
 
-    const targetReferences = allQueue.filter((item) => item.device_id === binding.device_id
-      && item.key_version === transition.key_version
-      && (item.migration_transition_id === transition_id || journalById.has(item.queue_item_id)));
-    assert(targetReferences.length === 0,
-      "OFFLINE_KEY_RETIREMENT_SUCCESSOR_QUEUE_ITEMS_REMAIN");
+    const targetItems = allQueue.filter((item) => item.device_id === binding.device_id
+      && item.key_version === transition.key_version && journalById.has(item.queue_item_id));
+    assert(targetItems.length === journals.length
+      && targetItems.every((item) => item.migration_transition_id === transition_id
+        && item.status === "accepted"),
+    "OFFLINE_KEY_RETIREMENT_SUCCESSOR_QUEUE_SET_INCOMPLETE");
+    const targetById = new Map(targetItems.map((item) => [item.queue_item_id, item]));
+    assert(targetById.size === targetItems.length,
+      "OFFLINE_KEY_RETIREMENT_DUPLICATE_SUCCESSOR_QUEUE_BINDING");
 
     const activeLeases = allLeases.filter((lease) => lease.device_id === binding.device_id
       && lease.key_version === binding.key_version && lease.expires_at > now);
@@ -1632,13 +1645,45 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
 
     for (const journal of journals) {
       const source = sourceById.get(journal.queue_item_id);
-      assert(source && journal.acceptance_receipt && journal.acceptance_verified_at
+      const target = targetById.get(journal.queue_item_id);
+      assert(source && target && journal.acceptance_receipt && journal.acceptance_verified_at
         && journal.source_digest === await sha256Hex(cryptoImpl, queueRecordDigest(source))
         && journal.source_ciphertext_digest === await sha256Hex(
           cryptoImpl, queueCiphertextDigestEnvelope(source),
-        ),
+        )
+        && journal.target_ciphertext_digest === await sha256Hex(
+          cryptoImpl, queueCiphertextDigestEnvelope(target),
+        )
+        && canonicalizeResearchEnvelope(target.receipt)
+          === canonicalizeResearchEnvelope(journal.acceptance_receipt),
       "OFFLINE_KEY_RETIREMENT_SOURCE_OR_ACCEPTANCE_EVIDENCE_MISSING");
-      validateStoredAcceptanceReceipt(journal.acceptance_receipt, binding, journal.queue_item_id);
+      validateStoredAcceptanceReceipt(journal.acceptance_receipt, successorBinding, journal.queue_item_id);
+      const targetKey = await deriveResearchQueueEncryptionKey(
+        cryptoImpl,
+        successorKey.agreementPrivateKey,
+        successorKey.agreementPublicJwk,
+        successorKey.kdfSalt,
+        { ...successorBinding, schema_version: target.schema_version, queue_item_id: "queue-key-derivation" },
+      );
+      const plaintext = await decryptResearchQueueItem(
+        cryptoImpl, targetKey,
+        { algorithm: target.algorithm, iv: target.iv, ciphertext: target.ciphertext, aad: target.aad },
+        { ...successorBinding, queue_item_id: target.queue_item_id, schema_version: target.schema_version },
+      );
+      let payload;
+      try { payload = JSON.parse(new TextDecoder().decode(plaintext)); }
+      catch { throw new Error("OFFLINE_KEY_RETIREMENT_SUCCESSOR_PAYLOAD_INVALID"); }
+      assert(payload && payload.schema_version === target.schema_version
+        && payload.interview_id === journal.acceptance_receipt.interview_id
+        && payload.expected_revision === journal.acceptance_receipt.previous_revision
+        && Array.isArray(payload.answers)
+        && payload.answers.length === journal.acceptance_receipt.saved_count,
+      "OFFLINE_KEY_RETIREMENT_SUCCESSOR_PAYLOAD_BINDING_INVALID");
+      const payloadDigest = await sha256Hex(
+        cryptoImpl, canonicalizeResearchEnvelope(payload.answers),
+      );
+      assert(payloadDigest === journal.acceptance_receipt.payload_sha256.toLowerCase(),
+        "OFFLINE_KEY_RETIREMENT_SUCCESSOR_PAYLOAD_DIGEST_INVALID");
       const verification = await verifyServerReceipt({
         device_id: binding.device_id,
         batch_id: journal.queue_item_id,
@@ -1701,15 +1746,22 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
         return snapshot && queueRecordDigest(item) === queueRecordDigest(snapshot);
       }),
     "OFFLINE_KEY_RETIREMENT_SOURCE_QUEUE_CHANGED_DURING_COMMIT");
-    const currentTargetReferences = currentQueue.filter((item) =>
+    const currentTargetItems = currentQueue.filter((item) =>
       item.device_id === binding.device_id
       && item.key_version === transition.key_version
-      && (item.migration_transition_id === transition_id
-        || journalById.has(item.queue_item_id)));
-    assert(currentTargetReferences.length === 0,
-      "OFFLINE_KEY_RETIREMENT_SUCCESSOR_QUEUE_ITEMS_REMAIN");
+      && journalById.has(item.queue_item_id));
+    assert(currentTargetItems.length === targetItems.length
+      && targetItems.every((snapshot) => {
+        const current = currentTargetItems.find((item) => item.queue_item_id === snapshot.queue_item_id);
+        return current && current.migration_transition_id === transition_id
+          && current.status === "accepted"
+          && queueRecordDigest(current) === queueRecordDigest(snapshot);
+      }),
+    "OFFLINE_KEY_RETIREMENT_SUCCESSOR_QUEUE_CHANGED_DURING_COMMIT");
     const currentMigrationJournals = currentJournals.filter((entry) =>
-      entry.transition_id === transition_id && entry.device_id === binding.device_id);
+      entry.transition_id === transition_id && entry.device_id === binding.device_id
+      && entry.old_key_version === binding.key_version
+      && entry.new_key_version === transition.key_version);
     assert(currentMigrationJournals.length === journals.length
       && journals.every((snapshot) => {
         const current = currentMigrationJournals.find((entry) =>
@@ -1735,6 +1787,9 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
 
     for (const source of sourceItems) {
       queueStore.delete([source.queue_item_id, binding.key_version]);
+    }
+    for (const target of targetItems) {
+      queueStore.delete([target.queue_item_id, transition.key_version]);
     }
     for (const legacy of legacyItems) legacyQueueStore.delete(legacy.queue_item_id);
     for (const lease of currentLeases.filter((entry) => entry.device_id === binding.device_id
