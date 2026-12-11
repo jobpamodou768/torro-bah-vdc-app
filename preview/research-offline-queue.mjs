@@ -946,14 +946,10 @@ export async function activateResearchOfflineDeviceKeyRotation({
       "readonly",
     );
     const done = transactionDone(tx);
-    const [storedTransition, allQueue, allJournals, successorKey] = await Promise.all([
+    const [storedTransition, allQueue, allJournals] = await Promise.all([
       requestResult(tx.objectStore(TRANSITION_STORE).get(transition_id)),
       requestResult(tx.objectStore(QUEUE_STORE).getAll()),
       requestResult(tx.objectStore(QUEUE_MIGRATION_STORE).getAll()),
-      requestResult(tx.objectStore(KEY_VERSION_STORE).get([
-        binding.device_id,
-        Number.MAX_SAFE_INTEGER,
-      ])),
     ]);
     await done;
     transition = storedTransition;
