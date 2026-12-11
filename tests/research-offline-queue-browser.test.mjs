@@ -332,11 +332,7 @@ test("real Chromium verifies accepted receipt against decrypted payload before q
       const removed = await queue.removeAcceptedResearchOfflineItem({
         identity,
         queue_item_id: queueId,
-        gateway_url: "https://gateway.test",
-        access_token: "synthetic-access-token-123456",
-        fetchImpl: async () => new Response(JSON.stringify({ status: "verified", receipt }), {
-          status: 200, headers: { "content-type": "application/json" },
-        }),
+        verifyServerReceipt: async () => ({ status: "verified", receipt }),
       });
       const remaining = await queue.listResearchOfflineQueue({ identity });
       return {
