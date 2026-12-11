@@ -1128,11 +1128,11 @@ export async function activateResearchOfflineDeviceKeyRotation({
       const snapshot = targetSnapshots.find((item) => item.queue_item_id === target.queue_item_id);
       const journal = allJournals.find((item) => item.transition_id === transition_id
         && item.queue_item_id === target.queue_item_id);
-      assert(snapshot && journal && journal.state === "staged"
+      const journalSnapshot = journals.find((item) => item.queue_item_id === target.queue_item_id);
+      assert(snapshot && journal && journalSnapshot && journal.state === "staged"
         && queueRecordDigest(target) === queueRecordDigest(snapshot)
-        && journal.target_ciphertext_digest === await sha256Hex(
-          cryptoImpl, queueCiphertextDigestEnvelope(target),
-        ),
+        && journal.target_digest === journalSnapshot.target_digest
+        && journal.target_ciphertext_digest === journalSnapshot.target_ciphertext_digest,
       "OFFLINE_QUEUE_MIGRATION_TARGET_CHANGED_DURING_ACTIVATION");
       target.status = target.migration_source_status;
       delete target.migration_source_status;
