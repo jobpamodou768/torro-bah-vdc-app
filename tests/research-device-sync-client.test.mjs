@@ -1,0 +1,188 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
+import { indexedDB } from "fake-indexeddb";
+import {
+  enqueueResearchOfflineItem,
+  initializeResearchOfflineDevice,
+  listResearchOfflineQueue,
+} from "../preview/research-offline-queue.mjs";
+import {
+  canonicalizeResearchEnvelope,
+  researchPublicKeyFingerprint,
+  verifyResearchP256Proof,
+} from "../preview/research-device-crypto.mjs";
+import { syncResearchOfflineQueueItem } from "../preview/research-device-sync.mjs";
+
+const cryptoImpl = webcrypto;
+const identity = {
+  user_id: "synthetic-sync-user",
+  vdc_id: "synthetic-sync-vdc",
+  study_id: "synthetic-sync-study",
+  assignment_id: "synthetic-sync-assignment",
+  device_id: "synthetic-sync-device-0001",
+  key_version: 1,
+};
+const queueItemId = "e3000000-0000-4000-8000-000000000001";
+const interviewId = "e3000000-0000-4000-8000-000000000002";
+const answers = [{
+  question_id: "synthetic_question_1",
+  answer_status: "answered",
+  answer_value: true,
+}];
+const payload = {
+  schema_version: 1,
+  interview_id: interviewId,
+  expected_revision: 1,
+  answers,
+};
+
+function toHex(value) {
+  return [...new Uint8Array(value)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+async function createFixture({ loseFirstReceipt = false } = {}) {
+  const keys = await initializeResearchOfflineDevice({
+    identity, cryptoImpl, indexedDBImpl: indexedDB,
+  });
+  await enqueueResearchOfflineItem({
+    identity,
+    queue_item_id: queueItemId,
+    schema_version: 1,
+    plaintext: JSON.stringify(payload),
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  });
+  const digest = toHex(await cryptoImpl.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(canonicalizeResearchEnvelope(answers)),
+  ));
+  const fingerprint = await researchPublicKeyFingerprint(cryptoImpl, keys.signingPublicJwk);
+  let receipt = null;
+  let challengeCalls = 0;
+  let acceptCalls = 0;
+  const envelope = {
+    protocol: "torro-bah-research-device-sync-v1",
+    purpose: "response_batch_sync",
+    challenge_id: "e3000000-0000-4000-8000-000000000003",
+    nonce: "c3ludGhldGljLW5vbmNl",
+    user_id: identity.user_id,
+    vdc_id: identity.vdc_id,
+    study_id: identity.study_id,
+    assignment_id: identity.assignment_id,
+    device_registration_id: identity.device_id,
+    interview_id: interviewId,
+    expected_revision: 1,
+    batch_id: queueItemId,
+    payload_sha256: digest,
+    issued_at: new Date().toISOString(),
+    expires_at: new Date(Date.now() + 60000).toISOString(),
+  };
+  const client = {
+    functions: {
+      invoke: async (name, options = {}) => {
+        if (name === "research-device-gateway/sync/challenge") {
+          challengeCalls += 1;
+          assert.equal(options.body.batch_id, queueItemId);
+          assert.equal(options.body.interview_id, interviewId);
+          assert.deepEqual(options.body.answers, answers);
+          return {
+            data: {
+              challenge_id: envelope.challenge_id,
+              signed_envelope: envelope,
+              status: "challenge_issued",
+            },
+            error: null,
+          };
+        }
+        if (name === "research-device-gateway/sync/accept") {
+          acceptCalls += 1;
+          assert.equal(options.body.challenge_id, envelope.challenge_id);
+          const valid = await verifyResearchP256Proof({
+            cryptoImpl,
+            publicJwk: keys.signingPublicJwk,
+            expectedFingerprint: fingerprint,
+            signatureBase64Url: options.body.signature,
+            signedEnvelope: envelope,
+          });
+          assert.equal(valid.publicKeyFingerprint, fingerprint);
+          receipt = {
+            receipt_version: 1,
+            status: "accepted",
+            challenge_id: envelope.challenge_id,
+            batch_id: queueItemId,
+            interview_id: interviewId,
+            device_id: identity.device_id,
+            saved_count: answers.length,
+            previous_revision: 1,
+            new_revision: 2,
+            payload_sha256: digest,
+            accepted_at: new Date().toISOString(),
+          };
+          if (loseFirstReceipt && acceptCalls === 1) {
+            return { data: null, error: { message: "NETWORK_CONNECTION_LOST_AFTER_SERVER_ACCEPT" } };
+          }
+          return { data: receipt, error: null };
+        }
+        return { data: null, error: { message: "UNEXPECTED_GATEWAY_ROUTE" } };
+      },
+    },
+    from: (table) => {
+      assert.equal(table, "research_device_sync_batches");
+      const filters = {};
+      const query = {
+        select() { return this; },
+        eq(key, value) { filters[key] = value; return this; },
+        maybeSingle: async () => {
+          if (!receipt) return { data: null, error: null };
+          assert.equal(filters.device_registration_id, identity.device_id);
+          assert.equal(filters.user_id, identity.user_id);
+          assert.equal(filters.batch_id, queueItemId);
+          return {
+            data: {
+              batch_id: queueItemId,
+              payload_sha256: "\\x" + digest,
+              receipt_data: receipt,
+            },
+            error: null,
+          };
+        },
+      };
+      return query;
+    },
+  };
+  return { client, receipt: () => receipt, calls: () => ({ challengeCalls, acceptCalls }) };
+}
+
+test("signed offline sync verifies the server receipt before deleting ciphertext", async () => {
+  const fixture = await createFixture();
+  const result = await syncResearchOfflineQueueItem({
+    client: fixture.client, identity, queue_item_id: queueItemId,
+    cryptoImpl, indexedDBImpl: indexedDB,
+  });
+  assert.equal(result.status, "accepted");
+  assert.equal(result.batch_id, queueItemId);
+  assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 1 });
+  assert.deepEqual(await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB }), []);
+});
+
+test("a lost HTTP receipt is recovered from the durable server batch without resending", async () => {
+  const fixture = await createFixture({ loseFirstReceipt: true });
+  await assert.rejects(
+    syncResearchOfflineQueueItem({
+      client: fixture.client, identity, queue_item_id: queueItemId,
+      cryptoImpl, indexedDBImpl: indexedDB,
+    }),
+    /NETWORK_CONNECTION_LOST_AFTER_SERVER_ACCEPT/,
+  );
+  const queuedAfterLostReceipt = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
+  assert.equal(queuedAfterLostReceipt[0].status, "retryable_failure");
+
+  const result = await syncResearchOfflineQueueItem({
+    client: fixture.client, identity, queue_item_id: queueItemId,
+    cryptoImpl, indexedDBImpl: indexedDB,
+  });
+  assert.equal(result.status, "accepted");
+  assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 1 });
+  assert.deepEqual(await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB }), []);
+});
