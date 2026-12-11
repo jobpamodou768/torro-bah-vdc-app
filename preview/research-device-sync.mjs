@@ -179,7 +179,7 @@ export async function retryPendingResearchDeviceKeyRetirements({
         transition_id: transition.transition_id,
         indexedDBImpl,
       });
-      for (const target of targets.filter((item) => item.status === "accepted")) {
+      for (const target of targets.filter((item) => item.status === "accepted" && !item.has_acceptance_receipt)) {
         await removeAcceptedResearchOfflineItem({
           identity,
           queue_item_id: target.queue_item_id,
