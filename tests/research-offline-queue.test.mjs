@@ -19,6 +19,7 @@ import {
   updateResearchOfflineKeyTransitionState,
   migrateResearchOfflineQueue,
   migrateResearchOfflineQueueItem,
+  beginResearchOfflineQueueMigration,
   acquireResearchOfflineQueueLease,
   releaseResearchOfflineQueueLease,
 } from "../preview/research-offline-queue.mjs";
@@ -147,6 +148,14 @@ test("local rotation candidate is bound to server version without changing v1 qu
     cryptoImpl,
     indexedDBImpl: indexedDB,
   });
+  const secondOldQueue = await enqueueResearchOfflineItem({
+    identity: rotationIdentity,
+    queue_item_id: "synthetic-local-rotation-queue-002",
+    schema_version: 1,
+    plaintext: JSON.stringify({ synthetic: "second-old-key-queue-preserved" }),
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  });
 
   const candidate = await createResearchOfflineKeyRotationCandidate({
     identity: rotationIdentity, cryptoImpl, indexedDBImpl: indexedDB,
@@ -266,6 +275,22 @@ test("local rotation candidate is bound to server version without changing v1 qu
     indexedDBImpl: indexedDB,
   });
 
+  // Simulate an interrupted browser session: persist one staged target, stop,
+  // then resume the complete migration from its durable journal.
+  const started = await beginResearchOfflineQueueMigration({
+    identity: rotationIdentity,
+    transition_id: candidate.transition_id,
+    indexedDBImpl: indexedDB,
+  });
+  assert.equal(started.state, "migrating");
+  const firstStage = await migrateResearchOfflineQueueItem({
+    identity: rotationIdentity,
+    transition_id: candidate.transition_id,
+    queue_item_id: oldQueue.queue_item_id,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  });
+  assert.equal(firstStage.state, "staged");
   const migrated = await migrateResearchOfflineQueue({
     identity: rotationIdentity,
     transition_id: candidate.transition_id,
@@ -273,7 +298,7 @@ test("local rotation candidate is bound to server version without changing v1 qu
     indexedDBImpl: indexedDB,
   });
   assert.equal(migrated.state, "migrated");
-  assert.equal(migrated.migrated_count, 1);
+  assert.equal(migrated.migrated_count, 2);
   const successorIdentity = { ...rotationIdentity, key_version: 2 };
   assert.equal(await readResearchOfflineItem({
     identity: successorIdentity,
@@ -281,12 +306,29 @@ test("local rotation candidate is bound to server version without changing v1 qu
     cryptoImpl,
     indexedDBImpl: indexedDB,
   }), JSON.stringify({ synthetic: "old-key-queue-preserved" }));
-  assert.equal((await listResearchOfflineQueue({
+  assert.equal(await readResearchOfflineItem({
+    identity: successorIdentity,
+    queue_item_id: secondOldQueue.queue_item_id,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  }), JSON.stringify({ synthetic: "second-old-key-queue-preserved" }));
+  const newQueue = await listResearchOfflineQueue({
     identity: successorIdentity, indexedDBImpl: indexedDB,
-  }))[0].status, "migration_staged");
-  assert.equal((await listResearchOfflineQueue({
+  });
+  assert.equal(newQueue.length, 2);
+  assert.deepEqual(newQueue.map((item) => item.status), ["migration_staged", "migration_staged"]);
+  const oldQueueAfterMigration = await listResearchOfflineQueue({
     identity: rotationIdentity, indexedDBImpl: indexedDB,
-  }))[0].status, "queued");
+  });
+  assert.equal(oldQueueAfterMigration.length, 2);
+  assert.deepEqual(oldQueueAfterMigration.map((item) => item.status), ["queued", "queued"]);
+  // The source version remains readable and is not retired/deleted by local migration.
+  assert.equal(await readResearchOfflineItem({
+    identity: rotationIdentity,
+    queue_item_id: oldQueue.queue_item_id,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  }), JSON.stringify({ synthetic: "old-key-queue-preserved" }));
 
   const retriedItem = await migrateResearchOfflineQueueItem({
     identity: rotationIdentity,
