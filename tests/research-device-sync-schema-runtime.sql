@@ -10,7 +10,9 @@ declare
   'research_device_events',
   'research_device_enrolment_challenges',
   'research_device_sync_challenges',
-  'research_device_sync_batches'
+  'research_device_sync_batches',
+  'research_device_key_versions',
+  'research_device_key_rotation_challenges'
  ];
  v_rel oid;
  v_bad integer;
@@ -186,6 +188,38 @@ begin
     where n.nspname='public' and p.proname='research_bind_sync_challenge_key_version'
      and a.grantee=0) then
   raise exception 'DEVICE_SYNC_KEY_VERSION_TRIGGER_FUNCTION_CLIENT_EXECUTABLE';
+ end if;
+
+ -- The version registry is visible only through scoped read policy; clients cannot mutate it.
+ if not has_table_privilege('authenticated','public.research_device_key_versions','SELECT')
+  or not has_table_privilege('service_role','public.research_device_key_versions','INSERT')
+  or not has_table_privilege('service_role','public.research_device_key_rotation_challenges','INSERT')
+  or has_table_privilege('authenticated','public.research_device_key_rotation_challenges','SELECT') then
+  raise exception 'DEVICE_KEY_VERSION_TABLE_GRANTS_INVALID';
+ end if;
+ if not exists(select 1 from pg_trigger t join pg_class c on c.oid=t.tgrelid
+  join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='public' and c.relname='research_device_key_versions'
+   and t.tgname='research_device_key_version_immutable' and not t.tgisinternal) then
+  raise exception 'DEVICE_KEY_VERSION_IMMUTABILITY_TRIGGER_MISSING';
+ end if;
+ if has_function_privilege('anon','public.research_stage_device_key_rotation(uuid,uuid,integer,jsonb,text,jsonb,text,bytea,timestamptz)','EXECUTE')
+  or has_function_privilege('authenticated','public.research_stage_device_key_rotation(uuid,uuid,integer,jsonb,text,jsonb,text,bytea,timestamptz)','EXECUTE')
+  or not has_function_privilege('service_role','public.research_stage_device_key_rotation(uuid,uuid,integer,jsonb,text,jsonb,text,bytea,timestamptz)','EXECUTE')
+  or has_function_privilege('authenticated','public.research_complete_device_key_rotation_proof(uuid,uuid,bytea,text,text,text)','EXECUTE')
+  or not has_function_privilege('service_role','public.research_complete_device_key_rotation_proof(uuid,uuid,bytea,text,text,text)','EXECUTE')
+  or has_function_privilege('anon','public.research_decide_device_key_rotation(uuid,uuid,integer,text,text)','EXECUTE')
+  or not has_function_privilege('authenticated','public.research_decide_device_key_rotation(uuid,uuid,integer,text,text)','EXECUTE') then
+  raise exception 'DEVICE_KEY_ROTATION_RPC_ROLE_BOUNDARY_INVALID';
+ end if;
+ if not exists(select 1 from information_schema.columns
+  where table_schema='public' and table_name='research_device_key_versions'
+   and column_name='key_version' and is_nullable='NO')
+  or not exists(select 1 from pg_indexes where schemaname='public'
+   and indexname='research_device_key_versions_one_active_idx')
+  or not exists(select 1 from pg_indexes where schemaname='public'
+   and indexname='research_device_key_versions_one_pending_idx') then
+  raise exception 'DEVICE_KEY_VERSION_REGISTRY_CONSTRAINTS_MISSING';
  end if;
 
  -- Challenge rows are deliberately not client-readable; only the trusted
