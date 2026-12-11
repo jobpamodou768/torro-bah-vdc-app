@@ -134,6 +134,12 @@ async function createFixture({ loseFirstReceipt = false, challengeError = null, 
           }
           return { data: receipt, error: null };
         }
+        if (name === "research-device-gateway/sync/receipt/verify") {
+          if (!receipt) return { data: null, error: { message: "SYNC_RECEIPT_NOT_FOUND" } };
+          assert.equal(options.body.device_id, identity.device_id);
+          assert.equal(options.body.batch_id, queueItemId);
+          return { data: { status: "verified", receipt }, error: null };
+        }
         return { data: null, error: { message: "UNEXPECTED_GATEWAY_ROUTE" } };
       },
     },
