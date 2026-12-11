@@ -86,6 +86,17 @@ begin
  ) is not false then
   raise exception 'CAPTURE_SCHEMA_DIRECT_IDENTIFIER_ACCEPTED';
  end if;
+
+ if public.research_validate_capture_instrument_schema(
+  '[{"id":"question_1","type":"text","label":"Synthetic question","required":true,"storage_classification":"aggregate_safe"}]'::jsonb
+ ) is not false then
+  raise exception 'CAPTURE_SCHEMA_MISSING_DIRECT_IDENTIFIER_FLAG_ACCEPTED';
+ end if;
+ if public.research_validate_capture_instrument_schema(
+  '[{"id":"question_1","type":"text","label":"Synthetic question","required":true,"storage_classification":null,"direct_identifier":false}]'::jsonb
+ ) is not false then
+  raise exception 'CAPTURE_SCHEMA_NULL_CLASSIFICATION_ACCEPTED';
+ end if;
  if public.research_validate_capture_instrument_schema(
   '[{"id":"question_1","type":"text","label":"Synthetic question","required":true,"storage_classification":"sensitive","direct_identifier":false}]'::jsonb
  ) is not false then
