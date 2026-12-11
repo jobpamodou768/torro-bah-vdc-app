@@ -22,6 +22,8 @@ begin
  end if;
  if p_actor_user_id is null or p_nonce_sha256 is null
   or octet_length(p_nonce_sha256)<>32
+  or p_signing_fingerprint is null or p_agreement_fingerprint is null
+  or p_verification_reference is null
   or p_signing_fingerprint !~ '^[0-9a-f]{64}$'
   or p_agreement_fingerprint !~ '^[0-9a-f]{64}$'
   or p_verification_reference !~ '^[0-9a-f]{64}$' then
@@ -32,6 +34,7 @@ begin
  from public.research_device_enrolment_challenges c
  where c.id=p_challenge_id and c.user_id=p_actor_user_id
   and c.consumed_at is null and c.expires_at>now()
+  and c.expires_at<=c.created_at+interval '5 minutes'
   and c.nonce_sha256=p_nonce_sha256
   and c.signing_fingerprint=p_signing_fingerprint
   and c.agreement_fingerprint=p_agreement_fingerprint
@@ -110,11 +113,12 @@ begin
  ) then
   raise exception using errcode='42501',message='DEVICE_MANAGEMENT_NOT_AUTHORISED';
  end if;
- if p_decision not in ('approve','reject','revoke') then
+ if p_decision is null or p_decision not in ('approve','reject','revoke') then
   raise exception using errcode='22023',message='DEVICE_DECISION_INVALID';
  end if;
- if p_decision in ('reject','revoke')
-  and length(btrim(coalesce(p_reason,''))) not between 5 and 1000 then
+ if (p_decision in ('reject','revoke')
+  and length(btrim(coalesce(p_reason,''))) not between 5 and 1000)
+  or (p_decision='approve' and length(coalesce(p_reason,''))>1000) then
   raise exception using errcode='22023',message='DEVICE_DECISION_REASON_REQUIRED';
  end if;
 
