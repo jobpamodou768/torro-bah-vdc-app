@@ -9,7 +9,7 @@ function canonicalValue(value, depth = 0) {
   if (value === null || typeof value === "string" || typeof value === "boolean") return value;
   if (typeof value === "number") {
     assert(Number.isFinite(value), "CANONICAL_JSON_NONFINITE_NUMBER");
-    assert(Number.isSafeInteger(value) || Object.is(value, -0) || Number.isInteger(value),
+    assert(!Number.isInteger(value) || Number.isSafeInteger(value) || Object.is(value, -0),
       "CANONICAL_JSON_UNSAFE_NUMBER");
     return Object.is(value, -0) ? 0 : value;
   }
