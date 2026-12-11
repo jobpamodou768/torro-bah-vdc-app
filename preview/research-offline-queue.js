@@ -1,0 +1,268 @@
+import {
+  decryptResearchQueueItem,
+  deriveResearchQueueEncryptionKey,
+  encryptResearchQueueItem,
+  generateResearchDeviceKeyPairs,
+} from "../supabase/functions/_shared/research-device-crypto.mjs";
+
+const DATABASE_NAME = "torro-bah-research-offline-v1";
+const DATABASE_VERSION = 1;
+const DEVICE_STORE = "device_keys";
+const QUEUE_STORE = "queue_items";
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function requestResult(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("INDEXEDDB_REQUEST_FAILED"));
+  });
+}
+
+function transactionDone(transaction) {
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error ?? new Error("INDEXEDDB_TRANSACTION_FAILED"));
+    transaction.onabort = () => reject(transaction.error ?? new Error("INDEXEDDB_TRANSACTION_ABORTED"));
+  });
+}
+
+export async function openResearchOfflineDatabase(indexedDBImpl = globalThis.indexedDB) {
+  assert(indexedDBImpl, "INDEXEDDB_UNAVAILABLE");
+  const request = indexedDBImpl.open(DATABASE_NAME, DATABASE_VERSION);
+  request.onupgradeneeded = () => {
+    const db = request.result;
+    if (!db.objectStoreNames.contains(DEVICE_STORE)) {
+      db.createObjectStore(DEVICE_STORE, { keyPath: "device_id" });
+    }
+    if (!db.objectStoreNames.contains(QUEUE_STORE)) {
+      const store = db.createObjectStore(QUEUE_STORE, { keyPath: "queue_item_id" });
+      store.createIndex("by_device_created", ["device_id", "created_at"], { unique: false });
+      store.createIndex("by_device_status", ["device_id", "status"], { unique: false });
+    }
+  };
+  const db = await requestResult(request);
+  assert(db.objectStoreNames.contains(DEVICE_STORE)
+    && db.objectStoreNames.contains(QUEUE_STORE), "INDEXEDDB_SCHEMA_INVALID");
+  return db;
+}
+
+function identityFields(identity) {
+  const fields = [
+    "user_id", "vdc_id", "study_id", "assignment_id", "device_id", "key_version",
+  ];
+  for (const field of fields) {
+    assert(identity?.[field] !== undefined && identity[field] !== null
+      && String(identity[field]).length > 0, "OFFLINE_DEVICE_IDENTITY_INCOMPLETE");
+  }
+  assert(Number.isSafeInteger(identity.key_version) && identity.key_version > 0,
+    "OFFLINE_KEY_VERSION_INVALID");
+  return Object.fromEntries(fields.map((field) => [field, identity[field]]));
+}
+
+function sameIdentity(record, identity) {
+  return ["user_id", "vdc_id", "study_id", "assignment_id", "device_id", "key_version"]
+    .every((field) => record[field] === identity[field]);
+}
+
+async function readDeviceRecord(db, deviceId) {
+  const tx = db.transaction(DEVICE_STORE, "readonly");
+  const done = transactionDone(tx);
+  const record = await requestResult(tx.objectStore(DEVICE_STORE).get(deviceId));
+  await done;
+  return record;
+}
+
+export async function initializeResearchOfflineDevice({
+  identity,
+  cryptoImpl = globalThis.crypto,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  assert(cryptoImpl?.subtle && cryptoImpl?.getRandomValues, "WEBCRYPTO_UNAVAILABLE");
+  const binding = identityFields(identity);
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const existing = await readDeviceRecord(db, binding.device_id);
+    if (existing) {
+      assert(sameIdentity(existing, binding), "OFFLINE_DEVICE_IDENTITY_MISMATCH");
+      assert(existing.agreementPrivateKey?.extractable === false
+        && existing.signingPrivateKey?.extractable === false,
+      "OFFLINE_PRIVATE_KEY_STORAGE_INVALID");
+      return {
+        signingPublicJwk: existing.signingPublicJwk,
+        agreementPublicJwk: existing.agreementPublicJwk,
+        reused: true,
+      };
+    }
+
+    const keys = await generateResearchDeviceKeyPairs(cryptoImpl);
+    const record = {
+      ...binding,
+      agreementPrivateKey: keys.agreementPrivateKey,
+      signingPrivateKey: keys.signingPrivateKey,
+      agreementPublicJwk: keys.agreementPublicJwk,
+      signingPublicJwk: keys.signingPublicJwk,
+      kdfSalt: cryptoImpl.getRandomValues(new Uint8Array(32)),
+      created_at: new Date().toISOString(),
+    };
+    const tx = db.transaction(DEVICE_STORE, "readwrite");
+    const done = transactionDone(tx);
+    tx.objectStore(DEVICE_STORE).add(record);
+    await done;
+    return {
+      signingPublicJwk: keys.signingPublicJwk,
+      agreementPublicJwk: keys.agreementPublicJwk,
+      reused: false,
+    };
+  } finally {
+    db.close();
+  }
+}
+
+export async function enqueueResearchOfflineItem({
+  identity,
+  queue_item_id,
+  schema_version,
+  plaintext,
+  cryptoImpl = globalThis.crypto,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const binding = identityFields(identity);
+  assert(typeof queue_item_id === "string" && queue_item_id.length >= 8
+    && queue_item_id.length <= 100, "QUEUE_ITEM_ID_INVALID");
+  assert(Number.isSafeInteger(schema_version) && schema_version > 0,
+    "QUEUE_SCHEMA_VERSION_INVALID");
+  assert(typeof plaintext === "string", "QUEUE_PLAINTEXT_MUST_BE_SERIALIZED_TEXT");
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const device = await readDeviceRecord(db, binding.device_id);
+    assert(device && sameIdentity(device, binding), "OFFLINE_DEVICE_IDENTITY_MISMATCH");
+    const kdfBinding = { ...binding, schema_version, queue_item_id: "queue-key-derivation" };
+    const key = await deriveResearchQueueEncryptionKey(
+      cryptoImpl,
+      device.agreementPrivateKey,
+      device.agreementPublicJwk,
+      device.kdfSalt,
+      kdfBinding,
+    );
+    const aad = { ...binding, queue_item_id, schema_version };
+    const encrypted = await encryptResearchQueueItem(cryptoImpl, key, plaintext, aad);
+    const record = {
+      ...binding,
+      queue_item_id,
+      schema_version,
+      algorithm: encrypted.algorithm,
+      iv: encrypted.iv,
+      ciphertext: encrypted.ciphertext,
+      aad: encrypted.aad,
+      status: "queued",
+      attempt_count: 0,
+      created_at: new Date().toISOString(),
+      last_error_code: null,
+    };
+    const tx = db.transaction(QUEUE_STORE, "readwrite");
+    const done = transactionDone(tx);
+    tx.objectStore(QUEUE_STORE).add(record);
+    await done;
+    return {
+      queue_item_id,
+      status: record.status,
+      created_at: record.created_at,
+    };
+  } finally {
+    db.close();
+  }
+}
+
+export async function listResearchOfflineQueue({
+  identity,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const binding = identityFields(identity);
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const tx = db.transaction(QUEUE_STORE, "readonly");
+    const done = transactionDone(tx);
+    const all = await requestResult(tx.objectStore(QUEUE_STORE).getAll());
+    await done;
+    return all
+      .filter((item) => item.device_id === binding.device_id && sameIdentity(item, binding))
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .map(({ queue_item_id, status, attempt_count, created_at, last_error_code }) => ({
+        queue_item_id, status, attempt_count, created_at, last_error_code,
+      }));
+  } finally {
+    db.close();
+  }
+}
+
+export async function readResearchOfflineItem({
+  identity,
+  queue_item_id,
+  cryptoImpl = globalThis.crypto,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const binding = identityFields(identity);
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const [device, item] = await Promise.all([
+      readDeviceRecord(db, binding.device_id),
+      (async () => {
+        const tx = db.transaction(QUEUE_STORE, "readonly");
+        const done = transactionDone(tx);
+        const result = await requestResult(tx.objectStore(QUEUE_STORE).get(queue_item_id));
+        await done;
+        return result;
+      })(),
+    ]);
+    assert(device && sameIdentity(device, binding), "OFFLINE_DEVICE_IDENTITY_MISMATCH");
+    assert(item && item.device_id === binding.device_id && sameIdentity(item, binding),
+      "QUEUE_ITEM_NOT_FOUND_FOR_DEVICE");
+    const key = await deriveResearchQueueEncryptionKey(
+      cryptoImpl,
+      device.agreementPrivateKey,
+      device.agreementPublicJwk,
+      device.kdfSalt,
+      { ...binding, schema_version: item.schema_version, queue_item_id: "queue-key-derivation" },
+    );
+    const plaintext = await decryptResearchQueueItem(
+      cryptoImpl,
+      key,
+      { algorithm: item.algorithm, iv: item.iv, ciphertext: item.ciphertext, aad: item.aad },
+      { ...binding, queue_item_id: item.queue_item_id, schema_version: item.schema_version },
+    );
+    return new TextDecoder().decode(plaintext);
+  } finally {
+    db.close();
+  }
+}
+
+export async function updateResearchOfflineQueueStatus({
+  identity,
+  queue_item_id,
+  status,
+  error_code = null,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const binding = identityFields(identity);
+  assert(["queued", "sending", "retryable_failure", "conflict", "accepted"].includes(status),
+    "QUEUE_STATUS_INVALID");
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const tx = db.transaction(QUEUE_STORE, "readwrite");
+    const done = transactionDone(tx);
+    const store = tx.objectStore(QUEUE_STORE);
+    const item = await requestResult(store.get(queue_item_id));
+    assert(item && sameIdentity(item, binding), "QUEUE_ITEM_NOT_FOUND_FOR_DEVICE");
+    item.status = status;
+    item.last_error_code = error_code;
+    if (status === "sending") item.attempt_count += 1;
+    store.put(item);
+    await done;
+    return { queue_item_id, status, attempt_count: item.attempt_count };
+  } finally {
+    db.close();
+  }
+}
