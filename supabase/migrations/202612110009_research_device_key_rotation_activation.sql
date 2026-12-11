@@ -18,7 +18,11 @@ alter table public.research_device_key_versions
       and activation_signature_reference is null and activated_at is null)
     or
     (activation_manifest_digest is not null
-      and activation_manifest_digest ~ '^[0-9a-f]{64}
+      and activation_manifest_digest ~ '^[0-9a-f]{64}$'
+      and activation_item_count is not null and activation_item_count >= 0
+      and activation_signature_reference is not null
+      and activation_signature_reference ~ '^[0-9a-f]{64}$'
+      and activated_at is not null)
   );
 
 create or replace function public.research_activate_device_key_rotation(
