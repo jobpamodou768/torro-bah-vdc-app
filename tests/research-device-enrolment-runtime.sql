@@ -8,6 +8,7 @@ do $test$
 declare
  v_vdc uuid:='20000000-0000-4000-8000-000000000002';
  v_user uuid:='10000000-0000-4000-8000-000000000001';
+ v_role uuid:='b0000000-0000-4000-8000-000000000001';
  v_sg uuid:='1a000000-0000-4000-8000-000000000010';
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_study uuid:='e2000000-0000-4000-8000-000000000001';
@@ -35,6 +36,11 @@ declare
  v_sync_receipt jsonb;
  v_failed boolean;
 begin
+ insert into public.role_permissions(role_id,permission_id)
+ select v_role,p.id from public.permissions p
+ where p.permission_code='collect_research'
+ on conflict do nothing;
+
  insert into public.research_studies(
   id,vdc_id,study_code,title,purpose,status,created_by
  ) values(
