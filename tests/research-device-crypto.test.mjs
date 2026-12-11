@@ -5,6 +5,7 @@ import {
   canonicalizeResearchEnvelope,
   createResearchQueueEncryptionKey,
   decryptResearchQueueItem,
+  deriveResearchQueueEncryptionKey,
   encodeResearchSignatureBase64Url,
   encryptResearchQueueItem,
   generateResearchDeviceKeyPairs,
@@ -185,5 +186,56 @@ test("queue encryption refuses incomplete or invalid binding context", async () 
   await assert.rejects(
     encryptResearchQueueItem(cryptoImpl, key, "synthetic", { vdc_id: "vdc-a" }),
     /CONTEXT_INCOMPLETE/,
+  );
+});
+
+
+test("HKDF derives a non-extractable queue key bound to device, VDC and assignment", async () => {
+  const deviceKeys = await generateResearchDeviceKeyPairs(cryptoImpl);
+  const salt = cryptoImpl.getRandomValues(new Uint8Array(32));
+  const binding = {
+    vdc_id: "vdc-a",
+    study_id: "study-a",
+    assignment_id: "assignment-a",
+    device_id: "device-a",
+    schema_version: 1,
+    key_version: 1,
+  };
+  const firstKey = await deriveResearchQueueEncryptionKey(
+    cryptoImpl, deviceKeys.agreementPrivateKey, deviceKeys.agreementPublicJwk, salt, binding,
+  );
+  const restoredKey = await deriveResearchQueueEncryptionKey(
+    cryptoImpl, deviceKeys.agreementPrivateKey, deviceKeys.agreementPublicJwk, salt, binding,
+  );
+  assert.equal(firstKey.extractable, false);
+  assert.equal(restoredKey.extractable, false);
+  const queueContext = { ...binding, queue_item_id: "record-001" };
+  const encrypted = await encryptResearchQueueItem(
+    cryptoImpl, firstKey, '{"synthetic":"offline"}', queueContext,
+  );
+  assert.equal(
+    new TextDecoder().decode(
+      await decryptResearchQueueItem(cryptoImpl, restoredKey, encrypted, queueContext),
+    ),
+    '{"synthetic":"offline"}',
+  );
+
+  const changedAssignmentKey = await deriveResearchQueueEncryptionKey(
+    cryptoImpl,
+    deviceKeys.agreementPrivateKey,
+    deviceKeys.agreementPublicJwk,
+    salt,
+    { ...binding, assignment_id: "assignment-b" },
+  );
+  await assert.rejects(
+    decryptResearchQueueItem(cryptoImpl, changedAssignmentKey, encrypted, queueContext),
+  );
+  const changedSalt = cryptoImpl.getRandomValues(new Uint8Array(32));
+  const changedSaltKey = await deriveResearchQueueEncryptionKey(
+    cryptoImpl, deviceKeys.agreementPrivateKey, deviceKeys.agreementPublicJwk,
+    changedSalt, binding,
+  );
+  await assert.rejects(
+    decryptResearchQueueItem(cryptoImpl, changedSaltKey, encrypted, queueContext),
   );
 });
