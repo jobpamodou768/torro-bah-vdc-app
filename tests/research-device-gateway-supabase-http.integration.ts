@@ -174,6 +174,68 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     throw new Error("REVOKED_VDC_ROLE_RETAINED_PERMISSION");
   }
 
+  const restoreMember = await fetch(`${url}/rest/v1/members?id=eq.${memberId}`, {
+    method: "PATCH", headers: restHeaders, body: JSON.stringify({ status: "approved" }),
+  });
+  if (!restoreMember.ok) throw new Error("MEMBER_RESTORE_FIXTURE_FAILED");
+  const restoreAssignment = await fetch(
+    `${url}/rest/v1/member_role_assignments?id=eq.${assignmentId}`,
+    { method: "PATCH", headers: restHeaders, body: JSON.stringify({ is_active: true }) },
+  );
+  if (!restoreAssignment.ok || await permissionRpc(vdcId) !== true) {
+    throw new Error("PERMISSION_RESTORE_FIXTURE_FAILED");
+  }
+
+  const syncDeviceId = crypto.randomUUID();
+  const syncStudyId = crypto.randomUUID();
+  const syncAssignmentId = crypto.randomUUID();
+  const syncInterviewId = crypto.randomUUID();
+  const syncDeviceInsert = await fetch(`${url}/rest/v1/research_device_registrations`, {
+    method: "POST", headers: restHeaders,
+    body: JSON.stringify({
+      id: syncDeviceId, user_id: session.user.id, vdc_id: vdcId,
+      status: "active", key_version: 1,
+      proof_signing_public_key_jwk: { kty: "EC", crv: "P-256", x: "synthetic", y: "synthetic" },
+      proof_signing_fingerprint: "synthetic-fingerprint",
+    }),
+  });
+  if (!syncDeviceInsert.ok) throw new Error(`SYNC_DEVICE_FIXTURE_FAILED:${await syncDeviceInsert.text()}`);
+  const eligibilityInsert = await fetch(`${url}/rest/v1/research_sync_eligibility`, {
+    method: "POST", headers: restHeaders,
+    body: JSON.stringify({
+      device_registration_id: syncDeviceId, user_id: session.user.id, vdc_id: vdcId,
+      study_id: syncStudyId, assignment_id: syncAssignmentId, interview_id: syncInterviewId,
+      fieldwork_status: "authorized", consent_status: "agreed", expected_revision: 1,
+    }),
+  });
+  if (!eligibilityInsert.ok) throw new Error(`SYNC_ELIGIBILITY_FIXTURE_FAILED:${await eligibilityInsert.text()}`);
+  const syncRequest = () => handler(new Request(`${url}/functions/v1/research-device-gateway/sync/challenge`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: vdcId, device_id: syncDeviceId, interview_id: syncInterviewId,
+      expected_revision: 1, batch_id: crypto.randomUUID(),
+      answers: [{ question_id: "synthetic-question", value: "synthetic-answer" }],
+    }),
+  }));
+  const issuedChallenge = await syncRequest();
+  const issuedPayload = await issuedChallenge.json();
+  if (issuedChallenge.status !== 201 || issuedPayload.status !== "challenge_issued"
+    || !issuedPayload.challenge_id || issuedPayload.signed_envelope?.key_version !== 1) {
+    throw new Error(`SYNC_CHALLENGE_HTTP_FLOW_FAILED:${issuedChallenge.status}:${JSON.stringify(issuedPayload)}`);
+  }
+  const denyConsent = await fetch(
+    `${url}/rest/v1/research_sync_eligibility?device_registration_id=eq.${syncDeviceId}`,
+    { method: "PATCH", headers: restHeaders, body: JSON.stringify({ consent_status: "withdrawn" }) },
+  );
+  if (!denyConsent.ok) throw new Error("CONSENT_WITHDRAWAL_FIXTURE_FAILED");
+  const blockedByConsent = await syncRequest();
+  const blockedConsentPayload = await blockedByConsent.json();
+  if (blockedByConsent.status !== 403
+    || blockedConsentPayload.error !== "ACTIVE_FIELDWORK_CONSENT_AND_INSTRUMENT_REQUIRED") {
+    throw new Error(`WITHDRAWN_CONSENT_NOT_BLOCKED:${blockedByConsent.status}:${JSON.stringify(blockedConsentPayload)}`);
+  }
+
   const deviceId = crypto.randomUUID();
   const deviceInsert = await fetch(`${url}/rest/v1/research_device_registrations`, {
     method: "POST",
