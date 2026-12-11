@@ -161,6 +161,33 @@ begin
  ) then
   raise exception 'DEVICE_SYNC_ACCEPTANCE_RPC_SECURITY_DEFINER_OR_SEARCH_PATH_INVALID';
  end if;
+ -- Every signed sync challenge must persist a positive, server-bound key version.
+ if not exists(
+  select 1 from information_schema.columns
+  where table_schema='public' and table_name='research_device_sync_challenges'
+   and column_name='key_version' and is_nullable='NO'
+ ) then
+  raise exception 'DEVICE_SYNC_CHALLENGE_KEY_VERSION_COLUMN_MISSING_OR_NULLABLE';
+ end if;
+ if not exists(
+  select 1 from pg_trigger t
+  join pg_class c on c.oid=t.tgrelid
+  join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='public' and c.relname='research_device_sync_challenges'
+   and t.tgname='research_sync_challenge_key_version_binding'
+   and not t.tgisinternal
+ ) then
+  raise exception 'DEVICE_SYNC_CHALLENGE_KEY_VERSION_TRIGGER_MISSING';
+ end if;
+ if has_function_privilege('anon','public.research_bind_sync_challenge_key_version()','EXECUTE')
+  or has_function_privilege('authenticated','public.research_bind_sync_challenge_key_version()','EXECUTE')
+  or exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace,
+    lateral aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+    where n.nspname='public' and p.proname='research_bind_sync_challenge_key_version'
+     and a.grantee=0) then
+  raise exception 'DEVICE_SYNC_KEY_VERSION_TRIGGER_FUNCTION_CLIENT_EXECUTABLE';
+ end if;
+
  -- Challenge rows are deliberately not client-readable; only the trusted
  -- gateway role may issue, inspect or consume them.
  if has_table_privilege('authenticated','public.research_device_enrolment_challenges','SELECT')
