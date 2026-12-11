@@ -3,6 +3,7 @@ import {
   generateResearchDeviceKeyPairs,
   researchPublicKeyFingerprint,
   signResearchP256Proof,
+  canonicalizeResearchEnvelope,
 } from "../_shared/research-device-crypto.mjs";
 
 const USER_ID = "10000000-0000-4000-8000-000000000001";
@@ -48,6 +49,7 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
   let device: Record<string, unknown> | null = overrides.initialDevice as Record<string, unknown> ?? null;
   let completionCalls = 0;
   let rotationCompletionCalls = 0;
+  let activationCalls = 0;
   let canCollect = overrides.noCollectionPermission !== true;
 
   const serviceClient = {
@@ -164,6 +166,17 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
         }
         return { data: rotationKeyVersion?.id, error: null };
       }
+      if (name === "research_activate_device_key_rotation") {
+        activationCalls += 1;
+        if (!device || device.key_version !== args.p_expected_active_key_version
+          || rotationKeyVersion?.status !== "approved"
+          || rotationKeyVersion.approved_by === USER_ID) {
+          return { data: null, error: { message: "INDEPENDENTLY_APPROVED_SUCCESSOR_KEY_REQUIRED" } };
+        }
+        device.key_version = args.p_successor_key_version;
+        rotationKeyVersion.status = "active";
+        return { data: [{ device_id: DEVICE_ID, active_key_version: args.p_successor_key_version, previous_key_status: "retired" }], error: null };
+      }
       throw new Error("UNEXPECTED_RPC");
     },
   };
@@ -197,6 +210,8 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
     get challenge() { return challenge; },
     get rotationChallenge() { return rotationChallenge; },
     get rotationKeyVersion() { return rotationKeyVersion; },
+    get activationCalls() { return activationCalls; },
+    approveRotation(userId = 'independent-approver') { if (rotationKeyVersion) { rotationKeyVersion.status = 'approved'; rotationKeyVersion.approved_by = userId; } },
     get device() { return device; },
     setDeviceKeyVersion(value: number) { if (device) device.key_version = value; },
     setCollectionPermission(value: boolean) { canCollect = value; },
@@ -670,5 +685,61 @@ Deno.test("signed sync gateway rechecks device revocation between challenge and 
   }));
   if (denied.status !== 403 || harness.acceptedCalls !== 0) {
     throw new Error("REVOKED_DEVICE_WAS_ALLOWED_TO_SYNC");
+  }
+});
+
+
+Deno.test("key rotation activation requires verified manifest and independent approval", async () => {
+  const harness = makeHarness({ initialDevice: {
+    id: DEVICE_ID, vdc_id: VDC_ID, user_id: USER_ID, status: "active", key_version: 1,
+  } });
+  const keys = await generateResearchDeviceKeyPairs(crypto);
+  const start = await harness.handler(new Request("https://gateway.test/key-rotation/start", {
+    method: "POST", headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({ device_id: DEVICE_ID, expected_active_key_version: 1,
+      signing_public_jwk: keys.signingPublicJwk, agreement_public_jwk: keys.agreementPublicJwk }),
+  }));
+  if (start.status !== 201) throw new Error("KEY_ROTATION_START_FAILED");
+  const issued = await start.json();
+  const proof = await signResearchP256Proof(crypto, keys.signingPrivateKey, issued.signed_envelope);
+  const verified = await harness.handler(new Request("https://gateway.test/key-rotation/verify", {
+    method: "POST", headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({ challenge_id: issued.challenge_id, nonce: issued.signed_envelope.nonce, signature: proof }),
+  }));
+  if (verified.status !== 200) throw new Error("KEY_ROTATION_PROOF_FAILED");
+
+  const payload = {
+    protocol: "torro-bah-research-device-key-migration-v1", purpose: "offline_queue_key_migration",
+    migration_id: "0123456789abcdef0123456789abcdef", user_id: USER_ID, vdc_id: VDC_ID,
+    device_registration_id: DEVICE_ID, challenge_id: issued.challenge_id,
+    previous_key_version: 1, successor_key_version: 2, migrated_item_count: 0,
+    source_ciphertext_sha256: "a".repeat(64), target_ciphertext_sha256: "b".repeat(64),
+  };
+  const digestBytes = new Uint8Array(await crypto.subtle.digest("SHA-256",
+    new TextEncoder().encode(canonicalizeResearchEnvelope(payload))));
+  const digest = Array.from(digestBytes, b => b.toString(16).padStart(2, "0")).join("");
+  const manifest = { ...payload, manifest_digest: digest };
+  const envelope = {
+    protocol: "torro-bah-research-device-key-activation-v1", purpose: "activate_migrated_device_key",
+    user_id: USER_ID, vdc_id: VDC_ID, device_registration_id: DEVICE_ID,
+    challenge_id: issued.challenge_id, previous_key_version: 1, successor_key_version: 2,
+    migration_id: payload.migration_id, manifest_digest: digest, migrated_item_count: 0,
+    source_ciphertext_sha256: payload.source_ciphertext_sha256,
+    target_ciphertext_sha256: payload.target_ciphertext_sha256,
+  };
+  const activationSignature = await signResearchP256Proof(crypto, keys.signingPrivateKey, envelope);
+  const request = () => new Request("https://gateway.test/key-rotation/activate", {
+    method: "POST", headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({ device_id: DEVICE_ID, challenge_id: issued.challenge_id,
+      manifest, signature: activationSignature }),
+  });
+  const denied = await harness.handler(request());
+  if (denied.status !== 403 || harness.activationCalls !== 0 || harness.device?.key_version !== 1) {
+    throw new Error("UNAPPROVED_SUCCESSOR_KEY_ACTIVATED");
+  }
+  harness.approveRotation();
+  const activated = await harness.handler(request());
+  if (activated.status !== 200 || harness.activationCalls !== 1 || harness.device?.key_version !== 2) {
+    throw new Error("APPROVED_SUCCESSOR_KEY_ACTIVATION_FAILED:" + await activated.text());
   }
 });
