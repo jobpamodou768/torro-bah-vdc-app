@@ -30,12 +30,18 @@ declare
  v_sync_challenge uuid;
  v_sync_challenge_two uuid;
  v_sync_challenge_three uuid;
+ v_sync_challenge_four uuid;
+ v_sync_challenge_five uuid;
  v_sync_batch uuid:='e2000000-0000-4000-8000-000000000099';
  v_sync_batch_two uuid:='e2000000-0000-4000-8000-000000000100';
  v_sync_batch_three uuid:='e2000000-0000-4000-8000-000000000101';
+ v_sync_batch_four uuid:='e2000000-0000-4000-8000-000000000102';
+ v_sync_batch_five uuid:='e2000000-0000-4000-8000-000000000103';
  v_sync_nonce bytea:=decode(repeat('34',32),'hex');
  v_sync_nonce_two bytea:=decode(repeat('56',32),'hex');
  v_sync_nonce_three bytea:=decode(repeat('78',32),'hex');
+ v_sync_nonce_four bytea:=decode(repeat('9a',32),'hex');
+ v_sync_nonce_five bytea:=decode(repeat('bc',32),'hex');
  v_sync_answers jsonb:='[{"question_id":"question_1","answer_status":"answered","answer_value":true}]'::jsonb;
  v_sync_payload bytea:=convert_to('[{"answer_status":"answered","answer_value":true,"question_id":"question_1"}]','UTF8');
  v_sync_digest bytea;
@@ -257,6 +263,55 @@ begin
  select v_role,p.id from public.permissions p
  where p.permission_code='collect_research'
  on conflict do nothing;
+
+ -- Assignment revocation after challenge issuance must block database commit.
+ perform set_config('request.jwt.claim.role','service_role',true);
+ select challenge_id into v_sync_challenge_four
+ from public.research_issue_device_sync_challenge(
+  v_user,v_vdc,v_device,v_interview,2,v_sync_batch_four,v_sync_digest,
+  v_sync_nonce_four,now()+interval '90 seconds'
+ );
+ update public.research_enumerator_assignments set status='revoked' where id=v_assignment;
+ v_failed:=false;
+ begin
+  perform public.research_accept_device_sync_batch(
+   v_user,v_sync_challenge_four,extensions.digest(v_sync_nonce_four,'sha256'),
+   v_sync_digest,v_sync_answers
+  );
+ exception when others then
+  if sqlerrm='ACTIVE_APPROVED_ENUMERATOR_ASSIGNMENT_REQUIRED' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed
+  or (select consumed_at from public.research_device_sync_challenges where id=v_sync_challenge_four) is not null
+  or (select revision_number from public.research_interviews where id=v_interview)<>2 then
+  raise exception 'DEVICE_SYNC_RUNTIME_REVOKED_ASSIGNMENT_ACCEPTED';
+ end if;
+ update public.research_enumerator_assignments set status='active' where id=v_assignment;
+
+ -- Consent withdrawal after challenge issuance must block database commit.
+ select challenge_id into v_sync_challenge_five
+ from public.research_issue_device_sync_challenge(
+  v_user,v_vdc,v_device,v_interview,2,v_sync_batch_five,v_sync_digest,
+  v_sync_nonce_five,now()+interval '90 seconds'
+ );
+ update public.research_participant_consents set withdrawn_at=now() where id=v_consent;
+ v_failed:=false;
+ begin
+  perform public.research_accept_device_sync_batch(
+   v_user,v_sync_challenge_five,extensions.digest(v_sync_nonce_five,'sha256'),
+   v_sync_digest,v_sync_answers
+  );
+ exception when others then
+  if sqlerrm='ACTIVE_AGREED_PARTICIPANT_CONSENT_REQUIRED' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed
+  or (select consumed_at from public.research_device_sync_challenges where id=v_sync_challenge_five) is not null
+  or (select revision_number from public.research_interviews where id=v_interview)<>2 then
+  raise exception 'DEVICE_SYNC_RUNTIME_WITHDRAWN_CONSENT_ACCEPTED';
+ end if;
+ update public.research_participant_consents set withdrawn_at=null where id=v_consent;
 
  -- Issue a fresh challenge while the device is active, then revoke it before
  -- acceptance. The database transaction must independently reject the batch.
