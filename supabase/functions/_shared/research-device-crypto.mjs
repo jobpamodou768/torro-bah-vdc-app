@@ -82,8 +82,9 @@ export function validateP256PublicJwk(jwk) {
   if (jwk.alg !== undefined) assert(jwk.alg === "ES256", "DEVICE_PUBLIC_JWK_ALGORITHM_INVALID");
   if (jwk.use !== undefined) assert(jwk.use === "sig", "DEVICE_PUBLIC_JWK_USE_INVALID");
   if (jwk.key_ops !== undefined) {
-    assert(Array.isArray(jwk.key_ops) && jwk.key_ops.length === 1
-      && jwk.key_ops[0] === "verify", "DEVICE_PUBLIC_JWK_KEY_OPS_INVALID");
+    assert(Array.isArray(jwk.key_ops) && (jwk.key_ops.length === 0
+      || (jwk.key_ops.length === 1 && jwk.key_ops[0] === "verify")),
+      "DEVICE_PUBLIC_JWK_KEY_OPS_INVALID");
   }
   if (jwk.ext !== undefined) assert(jwk.ext === true, "DEVICE_PUBLIC_JWK_EXT_INVALID");
   return {
