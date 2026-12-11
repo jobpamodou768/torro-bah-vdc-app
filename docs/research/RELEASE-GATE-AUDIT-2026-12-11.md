@@ -12,19 +12,24 @@ Record what is actually present in the current feature branch and prevent previe
 - Relational instrument/version/content-digest binding for consent and fieldwork authorization.
 - Versioned statistical indicator catalogue, exact approved-question binding, metadata validation history and retirement safeguards.
 - Research database security posture tests and explicit authenticated RPC allowlist checks.
+- Initial device persistence schema: device registrations, enrolment challenges, sync challenges, batch receipts and append-only device events, all with RLS and no direct client writes.
+- Gateway-only enrolment-start and proof-completion RPCs; independent authenticated device approval/rejection/revocation RPC.
+- Edge Function enrolment gateway with JWT authentication, current assignment and VDC membership checks, short-lived one-use challenges, P-256 ECDSA proof verification and independent officer approval.
+- Shared P-256/WebCrypto, HKDF-SHA-256 and AES-256-GCM primitives; non-extractable device private keys and identity-bound queue key derivation.
+- An IndexedDB encrypted queue library that stores ciphertext and non-extractable CryptoKey objects, with synthetic persistence, identity-isolation and queue-state tests.
+- CI passes for the device schema/RPC lifecycle, Edge Function type checking, cryptographic tests, preview/Edge helper parity and synthetic IndexedDB queue tests (run 48737807823). These are disposable CI tests, not production deployment or physical-device acceptance.
 - Research UI shell and browser tests; corrected browser suite passed in CI.
 
 ## Not accepted / implementation gaps
 
 ### Offline collection and device security
 
-- The current Research Offline page is a placeholder; it has no respondent-entry form, queue count, retry control, conflict-resolution UI or sync receipt.
-- The PWA service worker caches static application assets. Static asset caching is not an encrypted respondent-data queue.
-- The current feature branch contains no Supabase Edge Function implementation for Research device proof or batch synchronisation.
-- `tests/research-device-sync-runtime.sql` exists as a database runtime exercise, but the current workflow set does not invoke it and the required device/sync migrations are not present in this branch's migration chain.
-- The SQL test itself explicitly does not test Edge P-256 signature verification.
-- Therefore device enrolment, cryptographic proof verification, encrypted local response storage, key lifecycle, signed HTTP sync, replay-safe retry and restore/recovery are not accepted.
-
+- Initial device registration and cryptographic proof-verification code now exists in the development branch. It has synthetic database and cryptographic tests, but the Edge Function has not been deployed or exercised against a live Supabase Auth/HTTP environment.
+- The offline queue library uses IndexedDB, non-extractable CryptoKey objects, ECDH-derived HKDF queue keys and AES-256-GCM ciphertext. Its automated persistence tests use a synthetic IndexedDB implementation; actual Android/Chrome browser storage, browser-profile compromise, key lifecycle, device recovery and restore drills remain unaccepted.
+- The Research Offline page is still a placeholder; there is no respondent-entry form, queue count/retry/conflict UI, or verified sync receipt.
+- No signed sync batch HTTP endpoint or database acceptance transaction is implemented. The sync challenge and receipt tables are only persistence foundations; the old aspirational SQL test is not wired as an acceptance test and must not be treated as passing.
+- No respondent-response table or real-data capture path is authorised by this workstream. Static asset caching is not offline respondent-data collection.
+- Therefore end-to-end device enrolment, encrypted offline respondent collection, signed HTTP sync, replay-safe batch acceptance, conflict resolution and recovery are not accepted.
 ### AI Research Workspace
 
 - No AI Research Workspace UI, backend route/RPC, provider integration, permission boundary, prompt/data minimisation layer, cost control or AI audit log is present in the current Research module.
@@ -45,13 +50,14 @@ Record what is actually present in the current feature branch and prevent previe
 
 ## Required acceptance sequence
 
-1. Implement and test device cryptography and Edge gateway in a disposable environment; wire every migration, SQL runtime test and HTTP/Playwright test into CI.
-2. Implement encrypted offline storage and account/VDC-bound queue lifecycle; test logout, account switching, device revocation, duplicate retry, partial connectivity, corrupted payloads, expiry and recovery.
-3. Implement participant-facing fieldwork and consent screens only after the fieldwork authorization gate is complete.
-4. Implement response validation, data-quality checks, privacy-safe aggregation, suppression and report export.
-5. Implement independent report review and Chairperson final publication endorsement, with cross-VDC isolation tests.
-6. Design and implement the AI Research Workspace only after the data-classification, provider privacy, retention, cost, permission and audit controls are approved.
-7. Complete end-to-end acceptance and a documented operational/ethical review before authorising real-data fieldwork.
+1. Add live-like HTTP integration tests for the Edge enrolment gateway, including valid and invalid JWTs, signatures, nonce replay, expiry, assignment revocation and rate limits; keep deployment disabled.
+2. Implement signed sync challenge issuance and atomic batch acceptance, with exact approved instrument, consent, interview revision, idempotency, replay and cross-VDC checks.
+3. Complete real-browser/Android IndexedDB tests, offline queue state UI, sign-out/account-switch handling, device revocation, restore and lost-device drills.
+4. Implement participant-facing fieldwork and consent screens only after the fieldwork authorization gate is complete.
+5. Implement response validation, data-quality checks, privacy-safe aggregation, suppression and report export.
+6. Implement independent report review and Chairperson final publication endorsement, with cross-VDC isolation tests.
+7. Design and implement the AI Research Workspace only after the data-classification, provider privacy, retention, cost, permission and audit controls are approved.
+8. Complete end-to-end acceptance and a documented operational/ethical review before authorising real-data fieldwork.
 
 ## Release decision
 
