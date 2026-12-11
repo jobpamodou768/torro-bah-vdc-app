@@ -81,6 +81,27 @@ begin
   raise exception 'DEVICE_SYNC_TRIGGER_FUNCTION_EXECUTABLE_BY_CLIENT';
  end if;
 
+
+ -- The gateway-only proof completion RPC cannot be called with an ordinary
+ -- authenticated token; independent approval is an authenticated permission RPC.
+ if has_function_privilege('anon','public.research_complete_device_enrolment_proof(uuid,uuid,bytea,text,text,text)','EXECUTE')
+  or has_function_privilege('authenticated','public.research_complete_device_enrolment_proof(uuid,uuid,bytea,text,text,text)','EXECUTE')
+  or not has_function_privilege('service_role','public.research_complete_device_enrolment_proof(uuid,uuid,bytea,text,text,text)','EXECUTE') then
+  raise exception 'DEVICE_SYNC_PROOF_RPC_ROLE_BOUNDARY_INVALID';
+ end if;
+ if has_function_privilege('anon','public.research_decide_device_registration(uuid,uuid,text,text)','EXECUTE')
+  or not has_function_privilege('authenticated','public.research_decide_device_registration(uuid,uuid,text,text)','EXECUTE') then
+  raise exception 'DEVICE_SYNC_DEVICE_APPROVAL_RPC_GRANTS_INVALID';
+ end if;
+ if exists(
+  select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public'
+   and p.proname in ('research_complete_device_enrolment_proof','research_decide_device_registration')
+   and not coalesce(p.proconfig,'{}'::text[]) @> array['search_path=""']
+ ) then
+  raise exception 'DEVICE_SYNC_RPC_SEARCH_PATH_NOT_PINNED';
+ end if;
+
  -- Challenge rows are deliberately not client-readable; only the trusted
  -- gateway role may issue, inspect or consume them.
  if has_table_privilege('authenticated','public.research_device_enrolment_challenges','SELECT')
