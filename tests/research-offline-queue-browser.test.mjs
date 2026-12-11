@@ -507,8 +507,93 @@ test("real Chromium resumes interrupted versioned key migration without deleting
       }
       const afterLostResponse = await queue.listResearchOfflineQueue({ identity: successorIdentity });
       const activated = await queue.activateResearchOfflineDeviceKeyRotation(activationArgs);
+      const oldItemsBeforeCleanup = await queue.listResearchOfflineQueue({ identity });
+      const newItemsBeforeCleanup = await queue.listResearchOfflineQueue({ identity: successorIdentity });
+      const serverReceipts = new Map();
+      for (const [queue_item_id] of payloads) {
+        const plaintext = await queue.readResearchOfflineItem({
+          identity: successorIdentity, queue_item_id,
+        });
+        const acceptedPayload = JSON.parse(plaintext);
+        await queue.updateResearchOfflineQueueStatus({
+          identity: successorIdentity, queue_item_id, status: "sending",
+        });
+        const payloadDigest = [...new Uint8Array(await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(canonicalizeResearchEnvelope(acceptedPayload.answers)),
+        ))].map(byte => byte.toString(16).padStart(2, "0")).join("");
+        const receipt = {
+          receipt_version: 1,
+          challenge_id: "rotation-browser-sync-challenge-" + queue_item_id.slice(-3),
+          batch_id: queue_item_id,
+          interview_id: acceptedPayload.interview_id,
+          device_id: identity.device_id,
+          saved_count: acceptedPayload.answers.length,
+          previous_revision: acceptedPayload.expected_revision,
+          new_revision: acceptedPayload.expected_revision + 1,
+          payload_sha256: payloadDigest,
+          accepted_at: new Date().toISOString(),
+          status: "accepted",
+        };
+        await queue.updateResearchOfflineQueueStatus({
+          identity: successorIdentity, queue_item_id, status: "accepted", receipt,
+        });
+        serverReceipts.set(queue_item_id, receipt);
+        await queue.removeAcceptedResearchOfflineItem({
+          identity: successorIdentity,
+          queue_item_id,
+          verifyServerReceipt: async () => ({ status: "verified", receipt }),
+        });
+      }
+      const retirement = await queue.retireResearchOfflineDeviceKeyAfterReconciliation({
+        identity,
+        transition_id: candidate.transition_id,
+        verifyServerReceipt: async ({ batch_id }) => ({
+          status: "verified", receipt: serverReceipts.get(batch_id),
+        }),
+        verifyServerRetirement: async () => ({
+          status: "retired",
+          device_id: identity.device_id,
+          retired_key_version: identity.key_version,
+          active_key_version: successorIdentity.key_version,
+        }),
+      });
       const oldItems = await queue.listResearchOfflineQueue({ identity });
       const newItems = await queue.listResearchOfflineQueue({ identity: successorIdentity });
+      const retiredTransition = await queue.readResearchOfflineKeyTransition({
+        transition_id: candidate.transition_id,
+      });
+      const inspectDb = await queue.openResearchOfflineDatabase();
+      let oldKeyPresent = false;
+      let journalAcceptanceCount = 0;
+      try {
+        const tx = inspectDb.transaction(["device_key_versions", "queue_migration_items"], "readonly");
+        const [oldKey, journals] = await Promise.all([
+          new Promise((resolve, reject) => {
+            const request = tx.objectStore("device_key_versions").get([
+              identity.device_id, identity.key_version,
+            ]);
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          }),
+          new Promise((resolve, reject) => {
+            const request = tx.objectStore("queue_migration_items").getAll();
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          }),
+        ]);
+        await new Promise((resolve, reject) => {
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error);
+        });
+        oldKeyPresent = Boolean(oldKey);
+        journalAcceptanceCount = journals.filter(item =>
+          item.transition_id === candidate.transition_id && item.acceptance_receipt?.status === "accepted"
+        ).length;
+      } finally {
+        inspectDb.close();
+      }
       return {
         started: started.state,
         first: first.state,
@@ -519,10 +604,16 @@ test("real Chromium resumes interrupted versioned key migration without deleting
           || Object.hasOwn(safeTransition, "kdfSalt"),
         migratedPlaintext,
         originalPlaintext,
-        oldCount: oldItems.length,
-        oldStatuses: oldItems.map(item => item.status),
-        newCount: newItems.length,
-        newStatuses: newItems.map(item => item.status),
+        oldCountBeforeCleanup: oldItemsBeforeCleanup.length,
+        oldStatusesBeforeCleanup: oldItemsBeforeCleanup.map(item => item.status),
+        newCountBeforeCleanup: newItemsBeforeCleanup.length,
+        newStatusesBeforeCleanup: newItemsBeforeCleanup.map(item => item.status),
+        oldCountAfterCleanup: oldItems.length,
+        newCountAfterCleanup: newItems.length,
+        retirementStatus: retirement.status,
+        retiredTransitionState: retiredTransition.state,
+        oldKeyPresent,
+        journalAcceptanceCount,
         activationAttempts,
         deniedError,
         deniedKeepsQueueStaged: afterDenial.every(item => item.status === "migration_staged"),
@@ -545,10 +636,16 @@ test("real Chromium resumes interrupted versioned key migration without deleting
       JSON.stringify({ answer: "synthetic-second" }),
     ]);
     assert.equal(result.originalPlaintext, JSON.stringify({ answer: "synthetic-first" }));
-    assert.equal(result.oldCount, 2);
-    assert.deepEqual(result.oldStatuses, ["queued", "queued"]);
-    assert.equal(result.newCount, 2);
-    assert.deepEqual(result.newStatuses, ["queued", "queued"]);
+    assert.equal(result.oldCountBeforeCleanup, 2);
+    assert.deepEqual(result.oldStatusesBeforeCleanup, ["queued", "queued"]);
+    assert.equal(result.newCountBeforeCleanup, 2);
+    assert.deepEqual(result.newStatusesBeforeCleanup, ["queued", "queued"]);
+    assert.equal(result.oldCountAfterCleanup, 0);
+    assert.equal(result.newCountAfterCleanup, 0);
+    assert.equal(result.retirementStatus, "retired");
+    assert.equal(result.retiredTransitionState, "retired");
+    assert.equal(result.oldKeyPresent, false);
+    assert.equal(result.journalAcceptanceCount, 2);
     assert.equal(result.activationAttempts, 3);
     assert.equal(result.deniedError, "DEVICE_KEY_ROTATION_SERVER_ACTIVATION_NOT_CONFIRMED");
     assert.equal(result.deniedKeepsQueueStaged, true);
