@@ -136,6 +136,28 @@ create trigger research_seed_approved_device_key_version_update
  after update of status on public.research_device_registrations
  for each row execute function public.research_seed_approved_device_key_version();
 
+-- Device revocation retires the active public-key version and aborts any
+-- staged/approved successor. Outstanding challenges then fail device-state checks.
+create or replace function public.research_retire_device_key_versions_on_revocation()
+returns trigger language plpgsql security definer set search_path=''
+as $function$
+begin
+ if new.status='revoked' and old.status is distinct from 'revoked' then
+  update public.research_device_key_versions
+  set status=case when status='active' then 'retired' else 'aborted' end,
+      updated_at=now()
+  where device_registration_id=new.id
+   and status in ('active','pending_proof','pending_approval','approved');
+ end if;
+ return new;
+end;
+$function$;
+revoke all on function public.research_retire_device_key_versions_on_revocation() from public,anon,authenticated;
+drop trigger if exists research_retire_device_key_versions_on_revocation on public.research_device_registrations;
+create trigger research_retire_device_key_versions_on_revocation
+ after update of status on public.research_device_registrations
+ for each row execute function public.research_retire_device_key_versions_on_revocation();
+
 -- Extend append-only event vocabulary for the rotation lifecycle.
 alter table public.research_device_events drop constraint if exists research_device_events_event_type_check;
 alter table public.research_device_events add constraint research_device_events_event_type_check
