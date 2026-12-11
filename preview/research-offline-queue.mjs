@@ -649,7 +649,7 @@ export async function migrateResearchOfflineQueueItem({
     await readDone;
     assert(transition && transition.device_id === oldBinding.device_id
       && transition.old_key_version === oldBinding.key_version
-      && transition.state === "migrating",
+      && ["migrating", "migrated"].includes(transition.state),
     "OFFLINE_QUEUE_MIGRATION_NOT_ACTIVE");
     const newVersion = transition.key_version;
     assert(Number.isSafeInteger(newVersion) && newVersion > oldBinding.key_version,
@@ -708,6 +708,7 @@ export async function migrateResearchOfflineQueueItem({
       return { queue_item_id, state: "staged", reused: true };
     }
 
+    assert(transition.state === "migrating", "OFFLINE_QUEUE_MIGRATION_ALREADY_FINALIZED");
     assert(["queued","retryable_failure","conflict","accepted","sending"].includes(source.status),
       "OFFLINE_QUEUE_ITEM_STATE_NOT_MIGRATABLE");
     const restoredStatus = source.status === "sending" ? "retryable_failure" : source.status;
