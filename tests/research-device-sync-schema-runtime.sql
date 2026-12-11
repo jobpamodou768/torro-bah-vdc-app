@@ -82,6 +82,12 @@ begin
  end if;
 
 
+ -- Both enrolment entry points are restricted to the trusted service gateway.
+ if has_function_privilege('anon','public.research_start_device_enrolment(uuid,uuid,uuid,uuid,uuid,text,text,jsonb,text,jsonb,text,bytea,timestamptz)','EXECUTE')
+  or has_function_privilege('authenticated','public.research_start_device_enrolment(uuid,uuid,uuid,uuid,uuid,text,text,jsonb,text,jsonb,text,bytea,timestamptz)','EXECUTE')
+  or not has_function_privilege('service_role','public.research_start_device_enrolment(uuid,uuid,uuid,uuid,uuid,text,text,jsonb,text,jsonb,text,bytea,timestamptz)','EXECUTE') then
+  raise exception 'DEVICE_SYNC_ENROLMENT_START_RPC_ROLE_BOUNDARY_INVALID';
+ end if;
  -- The gateway-only proof completion RPC cannot be called with an ordinary
  -- authenticated token; independent approval is an authenticated permission RPC.
  if has_function_privilege('anon','public.research_complete_device_enrolment_proof(uuid,uuid,bytea,text,text,text)','EXECUTE')
