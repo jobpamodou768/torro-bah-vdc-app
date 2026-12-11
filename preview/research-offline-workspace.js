@@ -212,8 +212,12 @@
         identity: identityFor(device, context),
         queue_item_id: batchId,
       });
-      await refreshSelectedDevice(context, device);
+      const queue = await loadQueueModule();
+      const remainingItems = await queue.listResearchOfflineQueue({
+        identity: identityFor(device, context),
+      });
       if (isCurrentDeviceContext(context, device)) {
+        renderQueue(remainingItems, identityFor(device, context), byId("researchOfflineQueueList"));
         renderReceipts([{
           batch_id: receipt.batch_id,
           interview_id: receipt.interview_id,
