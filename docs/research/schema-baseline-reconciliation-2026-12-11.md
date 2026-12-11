@@ -25,6 +25,8 @@ Read-only catalog checks previously confirmed:
 - The preview contains 14 Research tables and RLS is enabled on each.
 - The Research tables expose authenticated read access in the inspected grants/policies; this catalogue observation is not proof that tenant isolation works correctly under real JWT requests.
 - The preview's `research_instruments` table does not yet contain the `content_digest` field expected by later branch migrations.
+- The preview's `research_fieldwork_authorizations` table does not yet contain the relational `instrument_id`, `instrument_version` and `instrument_digest` binding fields.
+- The preview's `research_participant_consents` table does not yet contain the corresponding relational instrument-binding fields. This means the exact instrument-to-fieldwork-to-consent chain from migration 014 is branch-only.
 - The hosted consent-capture and withdrawal functions do not yet include the latest assignment-lock and lock-order safeguards present in the development branch.
 - The hosted migration ledger currently ends with Research governance/delegation migrations from 2026-12-09; the later consent, privacy, offline-deadline and trigger-ACL migrations in this branch remain repository-only.
 
