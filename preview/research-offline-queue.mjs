@@ -1077,7 +1077,10 @@ export async function activateResearchOfflineDeviceKeyRotation({
     const transitions = tx.objectStore(TRANSITION_STORE);
     const queue = tx.objectStore(QUEUE_STORE);
     const current = await requestResult(transitions.get(transition_id));
-    assert(current && sameIdentity(current, binding)
+    assert(current
+      && ["user_id", "vdc_id", "study_id", "assignment_id", "device_id"]
+        .every((field) => current[field] === binding[field])
+      && current.old_key_version === binding.key_version
       && current.state === "migrated", "OFFLINE_KEY_ROTATION_STATE_CHANGED_DURING_ACTIVATION");
     const allQueue = await requestResult(queue.getAll());
     for (const target of allQueue.filter((item) => item.device_id === binding.device_id
