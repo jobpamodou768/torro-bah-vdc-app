@@ -48,6 +48,8 @@ on:
       - "preview/research-offline-queue.mjs"
       - "preview/research-device-crypto.mjs"
       - "preview/research-device-workspace.js"
+      - "preview/research-device-sync.mjs"
+      - "tests/research-device-sync-client.test.mjs"
       - "preview/sw-v97.js"
       - "supabase/functions/**"
       - "tests/fixtures/**"
