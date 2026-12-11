@@ -29,6 +29,12 @@ function isUuid(value) {
     && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
+function safeErrorCode(value) {
+  const normalized = String(value ?? "SYNC_REQUEST_FAILED")
+    .toUpperCase().replace(/[^A-Z0-9_]/g, "_").replace(/_+/g, "_").slice(0, 80);
+  return normalized || "SYNC_REQUEST_FAILED";
+}
+
 function validatePayload(value) {
   assert(value && typeof value === "object" && value.schema_version === 1,
     "OFFLINE_SYNC_PAYLOAD_VERSION_INVALID");
@@ -211,7 +217,7 @@ export async function syncResearchOfflineQueueItem({
     await removeAcceptedResearchOfflineItem({ identity, queue_item_id, indexedDBImpl });
     return receipt;
   } catch (error) {
-    const code = error instanceof Error ? error.message : "SYNC_REQUEST_FAILED";
+    const code = safeErrorCode(error instanceof Error ? error.message : "SYNC_REQUEST_FAILED");
     if (code === "SYNC_BATCH_ALREADY_ACCEPTED") {
       try {
         const receipt = await findAcceptedReceipt({
@@ -231,7 +237,7 @@ export async function syncResearchOfflineQueueItem({
           await updateResearchOfflineQueueStatus({
             identity, queue_item_id,
             status: receiptLookupFailed ? "retryable_failure" : "conflict",
-            error_code: receiptError.message, indexedDBImpl,
+            error_code: safeErrorCode(receiptError.message), indexedDBImpl,
           });
         }
         throw receiptError;
