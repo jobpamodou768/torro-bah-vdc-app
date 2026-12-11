@@ -31,6 +31,10 @@ test("Research preview permits project setup but no respondent data-entry contro
   assert.match(panel, /researchStudyCode/);
   assert.match(panel, /no respondent-data entry/i);
   assert.match(panel, /disabled/i);
+  assert.match(panel, /does not yet provide an accepted encrypted response queue/i);
+  assert.match(panel, /cryptographic proof verification/i);
+  assert.match(panel, /AI-assisted research/i);
+  assert.doesNotMatch(panel, /encrypted offline queue and signed synchronisation client have passed synthetic tests/i);
 });
 
 test("Research access is role and permission gated and project services are backend checked", () => {
