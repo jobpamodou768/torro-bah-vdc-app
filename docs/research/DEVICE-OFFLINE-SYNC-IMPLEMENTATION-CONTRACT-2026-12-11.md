@@ -146,3 +146,12 @@ This addendum supersedes earlier statements in this contract that the signed syn
 - The staged version progresses to `pending_approval`; the independent device manager then uses `research_decide_device_key_rotation` to approve or reject.
 - Approval does not change the active registration key version. Existing v1 offline data remains protected until local versioned key slots and crash-safe queue migration are implemented.
 - Device revocation retires the active version and aborts pending or approved successors. Sync challenge issuance requires the active registration pointer to match an active row in the server key-version registry.
+
+
+## Local rotation candidate preparation (2026-12-11)
+
+- `createResearchOfflineKeyRotationCandidate` generates fresh non-extractable signing/agreement keys and a fresh KDF salt in a local transition candidate without replacing the active key.
+- `bindResearchOfflineKeyRotationCandidate` binds that candidate to the server-allocated key version and challenge, atomically moving key material into the versioned key store and writing a non-secret transition journal record.
+- `readResearchOfflineKeyTransition` returns only non-secret journal metadata. Explicit transition-state updates enforce the permitted local lifecycle.
+- Automated tests verify successor proof signing, public-key verification, preservation/decryption of v1 queued ciphertext, and rejection of invalid state transitions.
+- Queue re-encryption, crash-safe per-item migration, server activation, overlap/draining and retirement remain outstanding. No key is activated by these local helpers.
