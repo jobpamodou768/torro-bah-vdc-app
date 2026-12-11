@@ -11,6 +11,8 @@ begin;
 create unique index if not exists research_enumerator_assignment_device_binding_uq
  on public.research_enumerator_assignments
  (id,vdc_id,study_id,fieldwork_authorization_id,enumerator_user_id);
+create unique index if not exists research_enumerator_assignment_user_binding_uq
+ on public.research_enumerator_assignments(id,vdc_id,study_id,enumerator_user_id);
 
 create table if not exists public.research_device_registrations (
  id uuid primary key default gen_random_uuid(),
@@ -88,6 +90,7 @@ create table if not exists public.research_device_enrolment_challenges (
  id uuid primary key default gen_random_uuid(),
  vdc_id uuid not null,
  user_id uuid not null references auth.users(id) on delete restrict,
+ study_id uuid not null,
  assignment_id uuid not null,
  device_registration_id uuid,
  signing_fingerprint text not null check(signing_fingerprint ~ '^[0-9a-f]{64}$'),
@@ -96,10 +99,10 @@ create table if not exists public.research_device_enrolment_challenges (
  expires_at timestamptz not null,
  consumed_at timestamptz,
  created_at timestamptz not null default now(),
- foreign key(assignment_id,vdc_id)
-  references public.research_enumerator_assignments(id,vdc_id) on delete restrict,
- foreign key(device_registration_id,vdc_id)
-  references public.research_device_registrations(id,vdc_id) on delete restrict,
+ foreign key(assignment_id,vdc_id,study_id,user_id)
+  references public.research_enumerator_assignments(id,vdc_id,study_id,enumerator_user_id) on delete restrict,
+ foreign key(device_registration_id,vdc_id,user_id,study_id,assignment_id)
+  references public.research_device_registrations(id,vdc_id,user_id,study_id,assignment_id) on delete restrict,
  check(expires_at>created_at),
  check(consumed_at is null or consumed_at>=created_at)
 );
