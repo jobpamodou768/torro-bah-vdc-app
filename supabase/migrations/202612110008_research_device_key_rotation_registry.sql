@@ -127,9 +127,13 @@ begin
 end;
 $function$;
 revoke all on function public.research_seed_approved_device_key_version() from public,anon,authenticated;
-drop trigger if exists research_seed_approved_device_key_version on public.research_device_registrations;
-create trigger research_seed_approved_device_key_version
- after insert or update of status on public.research_device_registrations
+drop trigger if exists research_seed_approved_device_key_version_insert on public.research_device_registrations;
+drop trigger if exists research_seed_approved_device_key_version_update on public.research_device_registrations;
+create trigger research_seed_approved_device_key_version_insert
+ after insert on public.research_device_registrations
+ for each row execute function public.research_seed_approved_device_key_version();
+create trigger research_seed_approved_device_key_version_update
+ after update of status on public.research_device_registrations
  for each row execute function public.research_seed_approved_device_key_version();
 
 -- Extend append-only event vocabulary for the rotation lifecycle.
