@@ -15,8 +15,10 @@ on conflict(permission_code) do update
      description=excluded.description;
 
 insert into public.roles(role_code,is_active)
-values ('research_enumerator',true)
-on conflict(role_code) do nothing;
+select 'research_enumerator',true
+where not exists(
+ select 1 from public.roles where role_code='research_enumerator'
+);
 
 insert into public.role_permissions(role_id,permission_id)
 select r.id,p.id
