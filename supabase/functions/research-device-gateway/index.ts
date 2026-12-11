@@ -700,6 +700,137 @@ async function completeKeyRotationProof(req: Request, dependencies: any) {
   });
 }
 
+
+async function activateKeyRotation(req: Request, dependencies: any) {
+  const { userClient, serviceClient } = getClients(
+    req, dependencies.createClientImpl, dependencies.envReader,
+  );
+  const cryptoImpl = dependencies.cryptoImpl;
+  const user = await authenticatedUser(userClient);
+  const body = await readJson(req);
+  const deviceId = requiredString(body.device_id, 80);
+  const challengeId = requiredString(body.challenge_id, 80);
+  const signature = requiredString(body.signature, 200);
+  const manifest = body.manifest;
+  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
+    throw new TypeError("DEVICE_KEY_ROTATION_MANIFEST_INVALID");
+  }
+  const requiredManifestStrings = [
+    "protocol", "purpose", "migration_id", "user_id", "vdc_id",
+    "device_registration_id", "challenge_id", "source_ciphertext_sha256",
+    "target_ciphertext_sha256",
+  ];
+  for (const field of requiredManifestStrings) requiredString(manifest[field], 160);
+  if (manifest.protocol !== "torro-bah-research-device-key-migration-v1"
+    || manifest.purpose !== "offline_queue_key_migration"
+    || manifest.user_id !== user.id
+    || manifest.device_registration_id !== deviceId
+    || manifest.challenge_id !== challengeId
+    || !Number.isSafeInteger(manifest.previous_key_version) || manifest.previous_key_version < 1
+    || !Number.isSafeInteger(manifest.successor_key_version)
+    || manifest.successor_key_version <= manifest.previous_key_version
+    || !Number.isSafeInteger(manifest.migrated_item_count) || manifest.migrated_item_count < 0
+    || !/^[0-9a-f]{64}$/.test(manifest.source_ciphertext_sha256)
+    || !/^[0-9a-f]{64}$/.test(manifest.target_ciphertext_sha256)) {
+    throw new TypeError("DEVICE_KEY_ROTATION_MANIFEST_INVALID");
+  }
+  const { manifest_digest: suppliedDigest, ...manifestPayload } = manifest;
+  if (typeof suppliedDigest !== "string" || !/^[0-9a-f]{64}$/.test(suppliedDigest)) {
+    throw new TypeError("DEVICE_KEY_ROTATION_MANIFEST_DIGEST_INVALID");
+  }
+  const computedDigest = await sha256Hex(
+    cryptoImpl,
+    new TextEncoder().encode(canonicalizeResearchEnvelope(manifestPayload)),
+  );
+  if (computedDigest !== suppliedDigest) throw new Error("DEVICE_KEY_ROTATION_MANIFEST_DIGEST_MISMATCH");
+
+  const { data: device, error: deviceError } = await serviceClient
+    .from("research_device_registrations")
+    .select("id,vdc_id,user_id,status,key_version")
+    .eq("id", deviceId).eq("user_id", user.id).maybeSingle();
+  if (deviceError || !device || device.status !== "active"
+    || device.key_version !== manifest.previous_key_version
+    || device.vdc_id !== manifest.vdc_id) {
+    throw new Error("ACTIVE_DEVICE_KEY_VERSION_REQUIRED");
+  }
+  const { data: challenge, error: challengeError } = await serviceClient
+    .from("research_device_key_rotation_challenges")
+    .select("id,vdc_id,user_id,device_registration_id,key_version_id,expected_active_key_version,consumed_at")
+    .eq("id", challengeId).eq("user_id", user.id).maybeSingle();
+  if (challengeError || !challenge || !challenge.consumed_at
+    || challenge.vdc_id !== device.vdc_id
+    || challenge.device_registration_id !== device.id
+    || challenge.expected_active_key_version !== manifest.previous_key_version) {
+    throw new Error("DEVICE_KEY_ROTATION_CHALLENGE_INVALID");
+  }
+  const { data: successor, error: successorError } = await serviceClient
+    .from("research_device_key_versions")
+    .select("id,key_version,status,signing_public_key_jwk,signing_fingerprint,proof_verified_at,approved_by")
+    .eq("id", challenge.key_version_id)
+    .eq("device_registration_id", device.id).maybeSingle();
+  if (successorError || !successor
+    || successor.key_version !== manifest.successor_key_version
+    || !["approved", "active"].includes(successor.status)
+    || !successor.proof_verified_at || !successor.approved_by
+    || successor.approved_by === user.id) {
+    throw new Error("INDEPENDENTLY_APPROVED_SUCCESSOR_KEY_REQUIRED");
+  }
+
+  const signedEnvelope = {
+    protocol: "torro-bah-research-device-key-activation-v1",
+    purpose: "activate_migrated_device_key",
+    user_id: user.id,
+    vdc_id: device.vdc_id,
+    device_registration_id: device.id,
+    challenge_id: challenge.id,
+    previous_key_version: manifest.previous_key_version,
+    successor_key_version: manifest.successor_key_version,
+    migration_id: manifest.migration_id,
+    manifest_digest: suppliedDigest,
+    migrated_item_count: manifest.migrated_item_count,
+    source_ciphertext_sha256: manifest.source_ciphertext_sha256,
+    target_ciphertext_sha256: manifest.target_ciphertext_sha256,
+  };
+  const verified = await verifyResearchP256Proof({
+    cryptoImpl,
+    publicJwk: successor.signing_public_key_jwk,
+    expectedFingerprint: successor.signing_fingerprint,
+    signatureBase64Url: signature,
+    signedEnvelope,
+  });
+  const signatureReference = await sha256Hex(
+    cryptoImpl,
+    new TextEncoder().encode(canonicalizeResearchEnvelope({
+      signed_envelope: signedEnvelope, signature,
+    })),
+  );
+  const { data: activated, error: activationError } = await serviceClient.rpc(
+    "research_activate_device_key_rotation",
+    {
+      p_actor_user_id: user.id,
+      p_device_id: device.id,
+      p_expected_active_key_version: manifest.previous_key_version,
+      p_successor_key_version: manifest.successor_key_version,
+      p_manifest_digest: suppliedDigest,
+      p_migrated_item_count: manifest.migrated_item_count,
+      p_signature_reference: signatureReference,
+    },
+  );
+  if (activationError || !activated?.[0]) {
+    const message = activationError?.message ?? "DEVICE_KEY_ROTATION_ACTIVATION_FAILED";
+    throw new Error(message.includes("INDEPENDENTLY_APPROVED") ? "INDEPENDENTLY_APPROVED_SUCCESSOR_KEY_REQUIRED"
+      : message.includes("ACTIVE_DEVICE") ? "ACTIVE_DEVICE_KEY_VERSION_REQUIRED"
+      : "DEVICE_KEY_ROTATION_ACTIVATION_FAILED");
+  }
+  return response(200, {
+    device_id: device.id,
+    active_key_version: activated[0].active_key_version,
+    previous_key_status: activated[0].previous_key_status,
+    manifest_digest: suppliedDigest,
+    status: "activated",
+  });
+}
+
 export function createResearchDeviceGatewayHandler(overrides: any = {}) {
   const dependencies = {
     createClientImpl: overrides.createClientImpl ?? createClient,
@@ -715,6 +846,7 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
       if (path.endsWith("/enrolment/verify")) return await completeEnrolment(req, dependencies);
       if (path.endsWith("/key-rotation/start")) return await startKeyRotation(req, dependencies);
       if (path.endsWith("/key-rotation/verify")) return await completeKeyRotationProof(req, dependencies);
+      if (path.endsWith("/key-rotation/activate")) return await activateKeyRotation(req, dependencies);
       if (path.endsWith("/sync/challenge")) return await issueSyncChallenge(req, dependencies);
       if (path.endsWith("/sync/accept")) return await acceptSyncBatch(req, dependencies);
       return response(404, { error: "ROUTE_NOT_FOUND" });
