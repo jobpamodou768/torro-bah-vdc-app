@@ -62,8 +62,8 @@ test("real Chromium persists only encrypted queue data and non-extractable keys"
         plaintext,
       });
       const db = await queue.openResearchOfflineDatabase();
-      const tx = db.transaction(["device_keys", "queue_items"], "readonly");
-      const deviceRequest = tx.objectStore("device_keys").get(identity.device_id);
+      const tx = db.transaction(["device_key_versions", "queue_items"], "readonly");
+      const deviceRequest = tx.objectStore("device_key_versions").get([identity.device_id, identity.key_version]);
       const itemRequest = tx.objectStore("queue_items").get(saved.queue_item_id);
       const [device, item] = await Promise.all([
         new Promise((resolve, reject) => {
