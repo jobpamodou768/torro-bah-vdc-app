@@ -84,3 +84,17 @@ Record what is actually present in the current feature branch and prevent previe
 **Not ready for real respondent data, fieldwork, AI processing of research data, statistical publication or production deployment.**
 
 The current work is a protected development foundation. CI passes for specific database and browser suites do not waive the unimplemented release gates above.
+
+
+## Verification addendum — offline sync revocation coverage
+
+Latest verified commit: `7e9404c7e6b28df440d809e5c12b7dba1b5670aa`.
+
+- Research database security workflow `48790442910`: **passed**.
+- The run applied the complete disposable PostgreSQL migration/security chain, type-checked the Edge gateway, ran gateway HTTP/P-256 signature tests, and ran the synthetic device lifecycle test.
+- The lifecycle test now verifies that database acceptance refuses a batch when the enumerator assignment is revoked after challenge issuance, when participant consent is withdrawn after challenge issuance, and when the device is revoked after challenge issuance. Each rejection must leave the interview revision unchanged and the corresponding challenge unconsumed.
+- Consent withdrawal remains one-way and immutable in the synthetic test; the fixture supplies the required withdrawal scope and channel and does not attempt to restore consent.
+- The same run passed cryptographic helper parity, encrypted IndexedDB queue tests, signed sync-client/lost-receipt recovery tests, P-256 proof verification, SDK pin checks and preview syntax checks.
+- Earlier related evidence remains: CodeQL run `48789807002` passed on commit `bdcfe88e6e652174f1142defab2f76a02adb2b0e`; Chromium run `48789367992` passed on `71fc79891464a05d7955dac55d492de5b24b741e`.
+
+These are synthetic disposable-database, mocked-handler and browser automation checks. They do not constitute live Supabase Auth/HTTP integration, physical Android acceptance, independent cryptographic review, ethics approval or production release approval. PR #105 remains draft and unmerged; no hosted migrations or Edge deployment have occurred, and real respondent collection remains disabled.
