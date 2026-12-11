@@ -110,12 +110,7 @@ const [tokenA, tokenB, managerToken, auditorToken, otherVdcToken] = await Promis
 ]);
 
 const anonymousRead = await request(`/rest/v1/research_participant_consents?select=id`, { key: anonKey, token: anonKey });
-if (anonymousRead.response.ok) {
-  assert.ok(Array.isArray(anonymousRead.data), "Anonymous PostgREST response must be a row list.");
-  assert.equal(anonymousRead.data.length, 0, "Anonymous API role must not receive consent-register rows.");
-} else {
-  assert.ok([401, 403].includes(anonymousRead.response.status), "Anonymous consent access must be denied by PostgREST.");
-}
+assert.ok(!anonymousRead.response.ok, "Anonymous API role must not read the consent register.");
 const anonymousWithdrawal = await request("/rest/v1/rpc/research_withdraw_participant_consent", {
   key: anonKey,
   token: anonKey,
