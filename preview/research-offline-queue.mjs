@@ -518,6 +518,28 @@ export async function readResearchOfflineKeyTransition({
   }
 }
 
+export async function listResearchOfflineKeyTransitions({
+  identity,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const binding = identityFields(identity);
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const tx = db.transaction(TRANSITION_STORE, "readonly");
+    const done = transactionDone(tx);
+    const transitions = await requestResult(tx.objectStore(TRANSITION_STORE).getAll());
+    await done;
+    return transitions
+      .filter((transition) => transition.device_id === binding.device_id
+        && ["user_id", "vdc_id", "study_id", "assignment_id", "device_id"]
+          .every((field) => transition[field] === binding[field]))
+      .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
+      .map(publicResearchOfflineKeyTransition);
+  } finally {
+    db.close();
+  }
+}
+
 export async function updateResearchOfflineKeyTransitionState({
   transition_id,
   next_state,
