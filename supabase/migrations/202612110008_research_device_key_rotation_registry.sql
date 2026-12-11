@@ -101,6 +101,37 @@ create policy research_device_key_versions_read on public.research_device_key_ve
   or public.has_vdc_permission('audit_research_history',vdc_id)
 );
 
+-- New registrations are enrolled after this migration is installed. Capture their
+-- approved v1 public keys when (and only when) independent device approval activates them.
+create or replace function public.research_seed_approved_device_key_version()
+returns trigger language plpgsql security definer set search_path=''
+as $function$
+begin
+ if new.status='active' and (tg_op='INSERT' or old.status is distinct from 'active') then
+  insert into public.research_device_key_versions(
+   vdc_id,device_registration_id,user_id,key_version,
+   agreement_public_key_jwk,agreement_fingerprint,
+   signing_public_key_jwk,signing_fingerprint,status,
+   proof_verified_at,proof_verification_reference,approved_by,approved_at,approval_reason,
+   created_at,updated_at
+  ) values(
+   new.vdc_id,new.id,new.user_id,new.key_version,
+   new.public_key_jwk,new.public_key_fingerprint,
+   new.proof_signing_public_key_jwk,new.proof_signing_fingerprint,'active',
+   new.proof_verified_at,new.proof_verification_reference,new.approved_by,new.approved_at,
+   new.approval_reason,new.created_at,new.updated_at
+  )
+  on conflict(device_registration_id,key_version) do nothing;
+ end if;
+ return new;
+end;
+$function$;
+revoke all on function public.research_seed_approved_device_key_version() from public,anon,authenticated;
+drop trigger if exists research_seed_approved_device_key_version on public.research_device_registrations;
+create trigger research_seed_approved_device_key_version
+ after insert or update of status on public.research_device_registrations
+ for each row execute function public.research_seed_approved_device_key_version();
+
 -- Extend append-only event vocabulary for the rotation lifecycle.
 alter table public.research_device_events drop constraint if exists research_device_events_event_type_check;
 alter table public.research_device_events add constraint research_device_events_event_type_check
