@@ -89,6 +89,49 @@ test("offline queue persists non-extractable keys and ciphertext only", async ()
   assert.deepEqual(listed.map((row) => row.status), ["queued"]);
 });
 
+test("missing device keys never silently replace keys while encrypted queue data remains", async () => {
+  const lostIdentity = { ...identity, device_id: "synthetic-device-key-loss-001" };
+  await initializeResearchOfflineDevice({
+    identity: lostIdentity, cryptoImpl, indexedDBImpl: indexedDB,
+  });
+  await enqueueResearchOfflineItem({
+    identity: lostIdentity,
+    queue_item_id: "synthetic-key-loss-queue-0001",
+    schema_version: 1,
+    plaintext: JSON.stringify({ synthetic: "preserve ciphertext" }),
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  });
+
+  const db = await openResearchOfflineDatabase(indexedDB);
+  try {
+    const tx = db.transaction("device_keys", "readwrite");
+    const done = new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    tx.objectStore("device_keys").delete(lostIdentity.device_id);
+    await done;
+  } finally {
+    db.close();
+  }
+
+  await assert.rejects(
+    initializeResearchOfflineDevice({
+      identity: lostIdentity, cryptoImpl, indexedDBImpl: indexedDB,
+    }),
+    /OFFLINE_DEVICE_KEYS_MISSING_QUEUE_UNRECOVERABLE/,
+  );
+  const queue = await listResearchOfflineQueue({
+    identity: lostIdentity, indexedDBImpl: indexedDB,
+  });
+  assert.deepEqual(queue.map((item) => item.queue_item_id), [
+    "synthetic-key-loss-queue-0001",
+  ]);
+  assert.equal(queue[0].status, "queued");
+});
+
 test("offline queue rejects a different user, VDC or assignment identity", async () => {
   const changedUser = { ...identity, user_id: "synthetic-user-b" };
   await assert.rejects(
