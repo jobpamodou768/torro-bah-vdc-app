@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "feature/research-instrument-consent-binding-2026-12-09"
+      - "feature/research-security-hardening-2026-12-10"
     paths:
       - "supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql"
       - "tests/research-instrument-consent-relational-binding-runtime.sql"
