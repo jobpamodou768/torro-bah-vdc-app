@@ -752,7 +752,7 @@ Deno.test("key rotation activation requires verified manifest and independent ap
     headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
     body: JSON.stringify({
       device_id: DEVICE_ID, challenge_id: issued.challenge_id, manifest,
-      signature: activationSignature.slice(0, -1) + (activationSignature.endsWith("A") ? "B" : "A"),
+      signature: (activationSignature.startsWith("A") ? "B" : "A") + activationSignature.slice(1),
     }),
   }));
   if (invalidSignature.status !== 403 || Number(harness.activationCalls) !== 0
