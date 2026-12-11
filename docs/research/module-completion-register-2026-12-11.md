@@ -1,0 +1,72 @@
+# Research & Statistics module completion register
+
+**Snapshot date:** 2026-12-11  
+**Branch:** `feature/research-consent-governance-combined-validation-2026-12-10`  
+**Release status:** In development. Not approved for live respondent-data collection or deployment.
+
+This register distinguishes implemented security foundations from features that are still incomplete. “CI-tested” means synthetic data in disposable test environments; it does not mean deployed or accepted against the hosted VDC application.
+
+## Implemented and covered by automated tests
+
+- [x] Study proposal, submission, independent approval/rejection and audit history.
+- [x] Research governance decision register and Chairperson endorsement/rejection workflow.
+- [x] Delegated administrative authority with VDC scope, dates, separation of duties, revocation and immutable audit history.
+- [x] Questionnaire/instrument registry with versioning, independent approval and immutable approved content.
+- [x] Stable question and option identifiers and server-side schema/answer validation primitives.
+- [x] Question privacy classification and explicit offline-upload deadline safeguards.
+- [x] Exact relational instrument binding in the development migrations: fieldwork authorization and consent records reference the approved instrument version and digest.
+- [x] Fieldwork authorization gate and Chairperson revocation workflow.
+- [x] Enumerator assignment, eligibility and date-window controls.
+- [x] Consent capture, participant withdrawal, append-only consent history and manager withdrawal after fieldwork closes.
+- [x] Assignment/authorization lock ordering and current-assignment checks for consent and withdrawal.
+- [x] Consent register privacy: enumerators see only their own consent records under a current assignment and authorized fieldwork; cross-enumerator and cross-VDC access is denied.
+- [x] RPC and trigger-function EXECUTE privilege regression checks.
+- [x] Playwright regression coverage for consent UI scoping and fail-closed behavior.
+- [x] Isolated local Supabase Auth/JWT/PostgREST test harness using synthetic users and the VDC permission-engine function implementation.
+
+## Partially implemented — integration and acceptance still required
+
+- [ ] Complete role-by-role browser acceptance for all Research pages, including Secretary General, Chairperson, Auditor, Research Manager, enumerator and read-only roles.
+- [ ] End-to-end integration of study, instrument, governance, fieldwork and consent screens against the reconciled hosted schema.
+- [ ] Offline collection interface, encrypted local queue, retry handling, conflict resolution, signed synchronization and receipts. Existing work is a security foundation and synthetic test groundwork, not a connected collection workflow.
+- [ ] Device enrolment, device-bound key lifecycle, revocation interface and two-person recovery workflow. Existing work is a security foundation; enrolment and recovery drills remain incomplete.
+- [ ] Privacy notice and participant-facing explanation workflow.
+- [ ] Retention schedule, deletion workflow, anonymisation/pseudonymisation review and documented ethical-review process.
+- [ ] Data-quality dashboard and validation/reconciliation workflow.
+
+## Not yet complete
+
+- [ ] AI Research Workspace with safe, VDC-scoped assistance for methodology, instruments, analysis and reporting.
+- [ ] Statistics and reporting engine with small-group suppression and disclosure controls.
+- [ ] Chairperson final publication endorsement, public release workflow and publication history.
+- [ ] Approved Research outputs integrated into the VDC Master Development Record.
+- [ ] Full actual-hosted-schema Auth/JWT/PostgREST acceptance across all Research tables and roles.
+- [ ] Canonical schema-only baseline reconciliation for the hosted preview project.
+
+## Explicitly disabled release features
+
+- [ ] Respondent-answer storage and capture endpoints.
+- [ ] Live questionnaire interviewing and fieldwork activation.
+- [ ] Offline response queue and synchronization activation.
+- [ ] Public statistics/report publication.
+
+These remain disabled until the schema baseline is reconciled, security and privacy controls are accepted, ethical and governance requirements are documented, and a separate release decision is approved.
+
+## Remaining release gates
+
+1. Recover and reconcile the canonical schema-only baseline. Do not replay the incomplete repository migration set or reset the hosted preview.
+2. Rebuild a reproducible disposable database from that baseline and apply the migration chain in order.
+3. Extend real Supabase Auth/JWT/PostgREST tests from the consent workflow to every Research table, RPC and role.
+4. Complete end-to-end UI and integration acceptance across all relevant roles.
+5. Complete privacy, retention, deletion, anonymisation, ethical-review and publication governance requirements.
+6. Complete offline synchronization, device enrolment, revocation and recovery drills.
+7. Conduct final security review and record evidence for each acceptance criterion.
+8. Obtain explicit approval before enabling respondent-response capture, activating fieldwork or deploying changes to a hosted environment.
+
+## Current branch and hosted environment boundary
+
+- PR #104 remains draft and unmerged.
+- All recent automated tests use synthetic data in disposable CI databases or a disposable local Supabase stack.
+- No hosted database migrations have been applied during this work.
+- The hosted preview's migration history and schema still differ from the repository; the differences are recorded in `schema-baseline-reconciliation-2026-12-11.md`.
+- No respondent-response tables, answer-capture RPCs or Edge Functions have been created.
