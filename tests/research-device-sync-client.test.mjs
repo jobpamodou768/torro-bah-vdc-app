@@ -225,8 +225,9 @@ test("IndexedDB v1 device keys and queue records survive the additive v3 version
 
   const upgraded = await openResearchOfflineDatabase(indexedDB);
   try {
-    assert.equal(upgraded.version, 4);
+    assert.equal(upgraded.version, 5);
     assert(upgraded.objectStoreNames.contains("sync_leases"));
+    assert(upgraded.objectStoreNames.contains("queue_migration_items"));
     assert(upgraded.objectStoreNames.contains("queue_item_versions"));
     assert(upgraded.objectStoreNames.contains("device_key_versions"));
     assert(upgraded.objectStoreNames.contains("device_key_transitions"));
@@ -477,14 +478,14 @@ test("blocked IndexedDB upgrades fail clearly and current connections close on v
   await new Promise((resolve) => setTimeout(resolve, 0));
 
   const currentDb = await openResearchOfflineDatabase(isolatedIndexedDB);
-  assert.equal(currentDb.version, 4);
-  const versionFive = await new Promise((resolve, reject) => {
-    const request = isolatedIndexedDB.open(databaseName, 5);
+  assert.equal(currentDb.version, 5);
+  const versionSix = await new Promise((resolve, reject) => {
+    const request = isolatedIndexedDB.open(databaseName, 6);
     request.onupgradeneeded = () => request.result.createObjectStore("versionchange_probe");
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
     request.onblocked = () => reject(new Error("CURRENT_CONNECTION_DID_NOT_CLOSE_ON_VERSIONCHANGE"));
   });
-  assert.equal(versionFive.version, 5);
-  versionFive.close();
+  assert.equal(versionSix.version, 6);
+  versionSix.close();
 });
