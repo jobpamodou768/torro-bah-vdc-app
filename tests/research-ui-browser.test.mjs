@@ -414,7 +414,7 @@ test("Research module renders, checks access and hides management pages from enu
     assert.match(await page.locator("#researchParticipantConsentList").innerText(),/PSEUDO-UI-001/);
     assert.doesNotMatch(await page.locator("#researchParticipantConsentList").innerText(),/PSEUDO-EXPIRED/);
     assert.equal(await page.locator('#researchParticipantWithdrawalForm [name="consent_id"] option').count(),2);
-    await page.locator('#researchParticipantWithdrawalForm [name="consent_id"]').selectOption("mock-consent-1");
+    await page.locator('#researchParticipantWithdrawalForm [name="consent_id"]').selectOption("mock-consent-2");
     await page.locator("#researchParticipantWithdrawalForm button[type=submit]").click();
     await page.waitForFunction(()=>document.getElementById("researchParticipantConsentMessage").innerText.includes("Success: participant withdrawal recorded"));
     assert.match(await page.locator("#researchParticipantConsentList").innerText(),/future_collection_only/);
