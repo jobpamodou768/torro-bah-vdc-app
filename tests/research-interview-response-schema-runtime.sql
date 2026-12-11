@@ -63,6 +63,15 @@ begin
   raise exception 'INTERVIEW_RPC_COLLECTION_PERMISSION_RECHECK_MISSING';
  end if;
 
+ if not exists(
+  select 1 from public.permissions p
+  join public.role_permissions rp on rp.permission_id=p.id
+  join public.roles r on r.id=rp.role_id
+  where p.permission_code='collect_research' and r.role_code='research_enumerator'
+ ) then
+  raise exception 'RESEARCH_ENUMERATOR_COLLECTION_PERMISSION_NOT_SEEDED';
+ end if;
+
  if public.research_validate_question_schema(
   '[{"id":"question_1","type":"text","label":"Synthetic question","required":true,"storage_classification":"aggregate_safe","direct_identifier":false}]'::jsonb
  ) is not true then
