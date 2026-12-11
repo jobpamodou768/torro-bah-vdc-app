@@ -962,6 +962,7 @@ export async function activateResearchOfflineDeviceKeyRotation({
   let signedEnvelope;
   let signature;
   let targetSnapshots = [];
+  let journalSnapshots = [];
   try {
     const tx = db.transaction(
       [TRANSITION_STORE, QUEUE_STORE, QUEUE_MIGRATION_STORE, KEY_VERSION_STORE],
@@ -1002,6 +1003,7 @@ export async function activateResearchOfflineDeviceKeyRotation({
       && item.new_key_version === transition.key_version
       && item.state === "staged")
       .sort((a,b) => a.queue_item_id.localeCompare(b.queue_item_id));
+    journalSnapshots = journals;
     const sourceItems = allQueue.filter((item) => item.device_id === binding.device_id
       && item.key_version === binding.key_version && sameIdentity(item, binding))
       .sort((a,b) => a.queue_item_id.localeCompare(b.queue_item_id));
@@ -1129,7 +1131,7 @@ export async function activateResearchOfflineDeviceKeyRotation({
       const snapshot = targetSnapshots.find((item) => item.queue_item_id === target.queue_item_id);
       const journal = allJournals.find((item) => item.transition_id === transition_id
         && item.queue_item_id === target.queue_item_id);
-      const journalSnapshot = journals.find((item) => item.queue_item_id === target.queue_item_id);
+      const journalSnapshot = journalSnapshots.find((item) => item.queue_item_id === target.queue_item_id);
       assert(snapshot && journal && journalSnapshot && journal.state === "staged"
         && queueRecordDigest(target) === queueRecordDigest(snapshot)
         && journal.target_digest === journalSnapshot.target_digest
