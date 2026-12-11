@@ -504,7 +504,12 @@ test("Research module renders, checks access and hides management pages from enu
       });
     });
     await page.locator('[data-research-page="offline"]').click();
-    await page.waitForFunction(()=>document.getElementById("researchOfflineMessage").innerText.includes("Queue metadata and server receipt history loaded"));
+    await page.waitForFunction(()=>{
+      const node=document.getElementById("researchOfflineMessage");
+      return node.innerText.includes("Queue metadata and server receipt history loaded") || node.dataset.state==="error";
+    });
+    const offlineStatus=await page.locator("#researchOfflineMessage").innerText();
+    assert.match(offlineStatus,/Queue metadata and server receipt history loaded/,offlineStatus);
     assert.match(await page.locator("#researchOfflineDevice").inputValue(),/mock-active-device-03/);
     assert.match(await page.locator("#researchOfflineQueueSummary").innerText(),/No encrypted response batches/);
     assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/No server receipts/);
