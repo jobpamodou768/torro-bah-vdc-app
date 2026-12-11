@@ -166,3 +166,17 @@ For each known unsynced batch, record one outcome: accepted with verified receip
 - Explicit owner approval before any hosted migration or Edge Function deployment.
 
 Until these gates are satisfied, key rotation and recovery remain **not implemented**, and this design must not be interpreted as permission for respondent capture, real fieldwork, AI processing or publication.
+
+
+## 11. Server-side staged rotation work (2026-12-11)
+
+The feature branch now contains a first, non-activating server tranche:
+
+- `research_device_key_versions` stores immutable public-key material and fingerprints by monotonically allocated device key version. Existing active registrations are backfilled as version 1.
+- `research_device_key_rotation_challenges` stores short-lived, single-use proof challenges bound to the current active version and the staged successor.
+- Gateway-only RPCs stage a successor and complete its proof after the Edge gateway verifies possession. A separate authenticated RPC allows an independently authorised device manager to approve or reject the staged key; self-approval is denied.
+- Audit events record staging, proof verification and approval/rejection. Client roles cannot write key material or challenge rows.
+- Approval deliberately does not activate the successor or change the registration's active `key_version`. The current browser implementation has one local key slot and has no safe queue re-encryption journal yet. Keeping version 1 active avoids locking existing encrypted queue items.
+- The migration and synthetic database tests are branch-only and must pass disposable CI before further integration.
+
+This is not a complete rotation feature. Edge HTTP routes for key rotation, activation, overlap/draining, local versioned key slots, queue re-encryption, old-key retirement, Android crash drills and lost-device recovery remain outstanding. Do not deploy the migration or enable fieldwork.
