@@ -1374,9 +1374,7 @@ export async function updateResearchOfflineQueueStatus({
 export async function removeAcceptedResearchOfflineItem({
   identity,
   queue_item_id,
-  gateway_url,
-  access_token,
-  fetchImpl = globalThis.fetch,
+  verifyServerReceipt,
   cryptoImpl = globalThis.crypto,
   indexedDBImpl = globalThis.indexedDB,
 }) {
