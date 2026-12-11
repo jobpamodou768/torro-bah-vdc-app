@@ -1085,8 +1085,12 @@ export async function activateResearchOfflineDeviceKeyRotation({
           cryptoImpl, queueCiphertextDigestEnvelope(target),
         ),
       "OFFLINE_QUEUE_MIGRATION_MANIFEST_SOURCE_TARGET_MISMATCH");
-      sourceDigests.push({ queue_item_id: journal.queue_item_id, digest: journal.source_digest });
-      targetDigests.push({ queue_item_id: journal.queue_item_id, digest: journal.target_digest });
+      sourceDigests.push({
+        queue_item_id: journal.queue_item_id, digest: journal.source_ciphertext_digest,
+      });
+      targetDigests.push({
+        queue_item_id: journal.queue_item_id, digest: journal.target_ciphertext_digest,
+      });
       targetSnapshots.push(target);
     }
     const sourceCiphertextDigest = await sha256Hex(
