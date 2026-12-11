@@ -67,6 +67,7 @@ async function createFixture({ loseFirstReceipt = false, challengeError = null, 
   const envelope = {
     protocol: "torro-bah-research-device-sync-v1",
     purpose: "response_batch_sync",
+    key_version: identity.key_version,
     challenge_id: "e3000000-0000-4000-8000-000000000003",
     nonce: "c3ludGhldGljLW5vbmNl",
     user_id: identity.user_id,
