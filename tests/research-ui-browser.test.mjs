@@ -135,7 +135,9 @@ window.supabase = {
         in(){return this;},
         order(){return this;},
         then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="research_studies"?(window.__mockStudies||[]):table==="research_device_registrations"?(window.__mockDeviceRegistrations||[]):table==="research_device_sync_batches"?(window.__mockSyncBatches||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
-        limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
+        limit: async () => table==="research_device_sync_batches"
+          ? ({data:window.__mockSyncBatches||[],error:null})
+          : ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
     }
