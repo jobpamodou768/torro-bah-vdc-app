@@ -11,6 +11,17 @@ The current client stores one device-key record per server device ID in IndexedD
 
 This is useful key-version separation, but it is **not key rotation**: there is no second key slot, no server-side staged key transition, no dual-version queue reader, no re-encryption journal and no safe retirement procedure. The current design also has no mechanism to recover a non-extractable private key after browser-profile loss.
 
+### Additional implementation audit (2026-12-11)
+
+A source-level audit of the current migration, enrolment RPC and Edge gateway found three concrete blockers that must be addressed before any rotation code is activated:
+
+- **Server registration is single-version in practice.** `research_device_registrations` stores one agreement key, one signing key and one `key_version` on the device row. The enrolment RPC creates version 1 directly; it does not stage a successor version or retain multiple approved public-key versions.
+- **The sync challenge protocol does not explicitly bind a key version.** The gateway fetches the current signing public key from the device row after challenge issuance, while the signed envelope omits `key_version` and the challenge record does not persist it. Rotation therefore needs a server-selected, immutable key-version binding at challenge issuance and acceptance—not a client-supplied version.
+- **Local queue key derivation is version-bound, but local storage is not versioned.** The current IndexedDB device store is keyed only by `device_id`; initialization expects one key record. A safe dual-version period requires a backward-compatible migration to versioned key slots and a transition journal before any queue item is re-encrypted.
+
+These findings mean a client-only rotation patch would be unsafe. The implementation must be delivered as one coordinated, additive change across database schema/RPCs, Edge gateway challenge and signature verification, local key slots, crash-safe queue migration, retirement, and synthetic acceptance tests. Keep the current version-1 path intact until the complete successor path passes. Do not change the hosted Supabase project during this work.
+
+
 Do not implement rotation by overwriting the existing device record or simply incrementing `key_version`. That would make old queued ciphertext undecryptable.
 
 ## 2. Security invariants
