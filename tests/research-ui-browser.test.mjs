@@ -627,6 +627,20 @@ test("Research module renders, checks access and hides management pages from enu
     });
     await page.waitForFunction(()=>document.getElementById("researchOfflineMessage").innerText.includes("Queue metadata and server receipt history loaded"));
     assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/Accepted batch e3000000-0000-4000-8000-000000000001/);
+    // A receipt with a changed payload digest must be downgraded to review,
+    // never displayed as accepted merely because the batch row exists.
+    await page.evaluate(async()=>{
+      window.__mockSyncBatches[0].receipt_data.payload_sha256="0".repeat(64);
+      await window.initializeResearchOfflineWorkspace({
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon"),
+        user:{id:"synthetic-enumerator"},vdcId:"synthetic-vdc",
+        permissions:new Set(["collect_research"])
+      });
+    });
+    await page.waitForFunction(()=>document.getElementById("researchOfflineMessage").innerText.includes("Queue metadata and server receipt history loaded"));
+    const tamperedReceiptText=await page.locator("#researchOfflineReceiptList").innerText();
+    assert.match(tamperedReceiptText,/Receipt requires review/);
+    assert.doesNotMatch(tamperedReceiptText,/Accepted batch e3000000-0000-4000-8000-000000000001/);
     const conflictCard=page.locator("#researchOfflineQueueList article").filter({hasText:"e3000000-0000-4000-8000-000000000003"});
     assert.match(await conflictCard.innerText(),/interview changed on the server/i);
     assert.match(await conflictCard.innerText(),/locked against automatic retry/i);
