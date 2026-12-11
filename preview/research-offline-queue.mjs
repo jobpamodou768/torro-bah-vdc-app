@@ -1527,9 +1527,17 @@ export async function removeAcceptedResearchOfflineItem({
       journal.acceptance_verified_at = new Date().toISOString();
       journalStore.put(journal);
     }
-    store.delete([queue_item_id, binding.key_version]);
+    // Keep the successor ciphertext until every migrated item is reconciled.
+    // This lets final retirement re-check the ciphertext digest against the
+    // server receipt instead of trusting a receipt-only local journal.
+    const retainedForKeyRetirement = Boolean(item.migration_transition_id);
+    if (!retainedForKeyRetirement) store.delete([queue_item_id, binding.key_version]);
     await done;
-    return { queue_item_id, removed: true };
+    return {
+      queue_item_id,
+      removed: !retainedForKeyRetirement,
+      retained_for_key_retirement: retainedForKeyRetirement,
+    };
   } finally {
     db.close();
   }
