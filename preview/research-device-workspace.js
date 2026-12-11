@@ -278,7 +278,7 @@
     const permissions = context?.permissions instanceof Set
       ? context.permissions : new Set(context?.permissions || []);
     const canCollect = permissions.has("collect_research");
-    const canManage = permissions.has("manage_research_enumerator_assignments");
+    const canManage = permissions.has("manage_research_devices");
     workspace.hidden = !canCollect;
     if (!client || !user?.id || !vdcId || (!canCollect && !canManage)) {
       setMessage("No device registration or management permission is assigned to this account.", "warning");
@@ -322,7 +322,7 @@
             assignment, label, button
           });
           setMessage("Device proof verified. The device is now waiting for independent VDC approval; collection remains disabled.", "success");
-          const canManageNow = activePermissions.has("manage_research_enumerator_assignments");
+          const canManageNow = activePermissions.has("manage_research_devices");
           const devices = await loadDevices(active.supabaseClient, active.vdcId, active.user.id, canManageNow);
           renderDevices(devices, list, canManageNow);
           form.reset();
@@ -340,7 +340,7 @@
         const active = lastContext;
         const activePermissions = active?.permissions instanceof Set
           ? active.permissions : new Set(active?.permissions || []);
-        const canManageNow = activePermissions.has("manage_research_enumerator_assignments");
+        const canManageNow = activePermissions.has("manage_research_devices");
         if (!button || !canManageNow || !active) return;
         button.disabled = true;
         try {
