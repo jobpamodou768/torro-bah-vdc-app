@@ -203,3 +203,8 @@ The browser now has a local preparation path that complements the server staging
 - Synthetic tests verify the successor key can sign a proof envelope, the proof verifies against its public key, the v1 queue remains decryptable, and invalid local state transitions are rejected.
 
 This is a client-side preparation primitive only. The application does not yet orchestrate the full server approval-to-queue-migration-to-activation workflow.
+
+
+### Versioned encrypted queue records
+
+IndexedDB schema v4 adds `queue_item_versions`, keyed by `[queue_item_id,key_version]`. Existing encrypted queue records are copied into it in the same version-change transaction; the legacy `queue_items` source is retained unchanged. New enqueue, read, status, receipt verification and deletion operations use the compound key. This allows a future re-encrypted successor record to coexist with its original ciphertext while a transition is pending. The current application still does not perform queue re-encryption or activate a successor.
