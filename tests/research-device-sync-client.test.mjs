@@ -162,6 +162,64 @@ async function createFixture({ loseFirstReceipt = false, challengeError = null, 
   return { client, receipt: () => receipt, calls: () => ({ challengeCalls, acceptCalls }) };
 }
 
+test("IndexedDB v1 queue records survive the additive v2 lease-store upgrade", async () => {
+  const databaseName = "torro-bah-research-offline-v1";
+  await new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase(databaseName);
+    request.onsuccess = resolve;
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error("TEST_DATABASE_DELETE_BLOCKED"));
+  });
+  const legacyDb = await new Promise((resolve, reject) => {
+    const request = indexedDB.open(databaseName, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      db.createObjectStore("device_keys", { keyPath: "device_id" });
+      const queue = db.createObjectStore("queue_items", { keyPath: "queue_item_id" });
+      queue.createIndex("by_device_created", ["device_id", "created_at"], { unique: false });
+      queue.createIndex("by_device_status", ["device_id", "status"], { unique: false });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  const legacyRecord = {
+    queue_item_id: queueItemId,
+    device_id: identity.device_id,
+    user_id: identity.user_id,
+    vdc_id: identity.vdc_id,
+    study_id: identity.study_id,
+    assignment_id: identity.assignment_id,
+    key_version: identity.key_version,
+    status: "queued",
+    ciphertext: "synthetic-ciphertext",
+    created_at: new Date(0).toISOString(),
+  };
+  await new Promise((resolve, reject) => {
+    const tx = legacyDb.transaction("queue_items", "readwrite");
+    tx.objectStore("queue_items").add(legacyRecord);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+  legacyDb.close();
+
+  const upgraded = await openResearchOfflineDatabase(indexedDB);
+  try {
+    assert.equal(upgraded.version, 2);
+    assert(upgraded.objectStoreNames.contains("sync_leases"));
+    const tx = upgraded.transaction(["queue_items"], "readonly");
+    const record = await new Promise((resolve, reject) => {
+      const request = tx.objectStore("queue_items").get(queueItemId);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    assert.equal(record.ciphertext, "synthetic-ciphertext");
+    assert.equal(record.status, "queued");
+  } finally {
+    upgraded.close();
+  }
+});
+
 test("expired leases can be reclaimed and stale owners cannot release a successor lease", async () => {
   const first = await acquireResearchOfflineQueueLease({
     identity, queue_item_id: queueItemId, cryptoImpl, indexedDBImpl: indexedDB,
