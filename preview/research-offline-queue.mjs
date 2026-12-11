@@ -921,7 +921,9 @@ export async function signResearchOfflineDeviceEnvelope({
 export async function activateResearchOfflineDeviceKeyRotation({
   identity,
   transition_id,
-  verifyServerReceipt,
+  gateway_url,
+  access_token,
+  fetchImpl = globalThis.fetch,
   cryptoImpl = globalThis.crypto,
   indexedDBImpl = globalThis.indexedDB,
 }) {
