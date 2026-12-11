@@ -109,6 +109,16 @@ const [tokenA, tokenB, managerToken, auditorToken, otherVdcToken] = await Promis
   signIn(enumeratorA), signIn(enumeratorB), signIn(manager), signIn(auditor), signIn(otherVdcEnumerator)
 ]);
 
+const anonymousRead = await request(`/rest/v1/research_participant_consents?select=id`, { key: anonKey, token: anonKey });
+assert.ok(!anonymousRead.response.ok, "Anonymous API role must not read the consent register.");
+const anonymousWithdrawal = await request("/rest/v1/rpc/research_withdraw_participant_consent", {
+  key: anonKey,
+  token: anonKey,
+  method: "POST",
+  body: { p_vdc_id: vdc, p_consent_id: consentA, p_scope: "future_collection_only", p_channel: "participant" }
+});
+assert.ok(!anonymousWithdrawal.response.ok, "Anonymous API role must not execute the consent withdrawal RPC.");
+
 await insert("members", [
   { id: "c0000000-0000-4000-8000-000000000001", user_id: enumeratorA.id, status: "approved", vdc_id: vdc },
   { id: "c0000000-0000-4000-8000-000000000002", user_id: enumeratorB.id, status: "approved", vdc_id: vdc },
@@ -209,8 +219,12 @@ assert.ok(managerWithdrawal.response.ok, `VDC manager must retain withdrawal cap
 
 const managerRows = await rows("research_participant_consents", managerToken, `select=id&vdc_id=eq.${vdc}`);
 assert.equal(managerRows.length, 3, "VDC assignment manager must retain VDC-wide consent register access.");
+const managerCannotSeeOtherVdc = await rows("research_participant_consents", managerToken, `select=id&vdc_id=eq.${vdcB}`);
+assert.equal(managerCannotSeeOtherVdc.length, 0, "Manager permission must remain scoped to the manager's VDC.");
 const auditRows = await rows("research_participant_consents", auditorToken, `select=id&vdc_id=eq.${vdc}`);
 assert.equal(auditRows.length, 3, "Auditor must retain VDC-wide consent register visibility.");
+const auditorCannotSeeOtherVdc = await rows("research_participant_consents", auditorToken, `select=id&vdc_id=eq.${vdcB}`);
+assert.equal(auditorCannotSeeOtherVdc.length, 0, "Auditor permission must remain scoped to the auditor's VDC.");
 const auditEvents = await rows("research_participant_consent_events", auditorToken, `select=id&vdc_id=eq.${vdc}`);
 assert.equal(auditEvents.length, 5, "Auditor must retain full consent lifecycle audit visibility.");
 
