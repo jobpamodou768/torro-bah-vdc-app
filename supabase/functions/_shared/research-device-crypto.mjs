@@ -236,3 +236,7 @@ export async function decryptResearchQueueItem(cryptoImpl, key, encrypted, conte
   );
   return new Uint8Array(plaintext);
 }
+
+export function decodeResearchBase64Url(value) {
+  return decodeBase64Url(value);
+}
