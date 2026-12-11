@@ -1,0 +1,147 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const files = new Map([
+  ["/research-offline-queue.mjs", new URL("../preview/research-offline-queue.mjs", import.meta.url)],
+  ["/research-device-crypto.mjs", new URL("../preview/research-device-crypto.mjs", import.meta.url)],
+]);
+
+test("real Chromium persists only encrypted queue data and non-extractable keys", async () => {
+  const server = createServer(async (req, res) => {
+    const path = new URL(req.url, "http://localhost").pathname;
+    if (path === "/") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.end("<!doctype html><html><head><meta charset='utf-8'></head><body>Research offline queue test</body></html>");
+      return;
+    }
+    const file = files.get(path);
+    if (!file) {
+      res.writeHead(404);
+      res.end("not found");
+      return;
+    }
+    try {
+      const source = await readFile(file, "utf8");
+      res.writeHead(200, {
+        "content-type": "text/javascript; charset=utf-8",
+        "cache-control": "no-store",
+      });
+      res.end(source);
+    } catch {
+      res.writeHead(500);
+      res.end("file unavailable");
+    }
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  const origin = `http://127.0.0.1:${address.port}`;
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.goto(origin);
+    const initial = await page.evaluate(async () => {
+      const queue = await import("/research-offline-queue.mjs");
+      const identity = {
+        user_id: "browser-synthetic-user",
+        vdc_id: "browser-synthetic-vdc",
+        study_id: "browser-synthetic-study",
+        assignment_id: "browser-synthetic-assignment",
+        device_id: "browser-synthetic-device-001",
+        key_version: 1,
+      };
+      const keys = await queue.initializeResearchOfflineDevice({ identity });
+      const plaintext = JSON.stringify({ answer: "synthetic-only", respondent: "NOT-REAL" });
+      const saved = await queue.enqueueResearchOfflineItem({
+        identity,
+        queue_item_id: "browser-synthetic-queue-001",
+        schema_version: 1,
+        plaintext,
+      });
+      const db = await queue.openResearchOfflineDatabase();
+      const tx = db.transaction(["device_keys", "queue_items"], "readonly");
+      const deviceRequest = tx.objectStore("device_keys").get(identity.device_id);
+      const itemRequest = tx.objectStore("queue_items").get(saved.queue_item_id);
+      const [device, item] = await Promise.all([
+        new Promise((resolve, reject) => {
+          deviceRequest.onsuccess = () => resolve(deviceRequest.result);
+          deviceRequest.onerror = () => reject(deviceRequest.error);
+        }),
+        new Promise((resolve, reject) => {
+          itemRequest.onsuccess = () => resolve(itemRequest.result);
+          itemRequest.onerror = () => reject(itemRequest.error);
+        }),
+      ]);
+      await new Promise((resolve, reject) => {
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+      db.close();
+      const restored = await queue.readResearchOfflineItem({
+        identity, queue_item_id: saved.queue_item_id,
+      });
+      return {
+        reused: keys.reused,
+        savedStatus: saved.status,
+        signingPrivateExtractable: device.signingPrivateKey.extractable,
+        agreementPrivateExtractable: device.agreementPrivateKey.extractable,
+        hasPlaintextField: Object.hasOwn(item, "plaintext"),
+        ciphertextContainsPlaintext: item.ciphertext.includes("NOT-REAL"),
+        restored,
+      };
+    });
+
+    assert.equal(initial.reused, false);
+    assert.equal(initial.savedStatus, "queued");
+    assert.equal(initial.signingPrivateExtractable, false);
+    assert.equal(initial.agreementPrivateExtractable, false);
+    assert.equal(initial.hasPlaintextField, false);
+    assert.equal(initial.ciphertextContainsPlaintext, false);
+    assert.equal(JSON.parse(initial.restored).respondent, "NOT-REAL");
+
+    await page.reload();
+    const afterReload = await page.evaluate(async () => {
+      const queue = await import("/research-offline-queue.mjs");
+      return queue.readResearchOfflineItem({
+        identity: {
+          user_id: "browser-synthetic-user",
+          vdc_id: "browser-synthetic-vdc",
+          study_id: "browser-synthetic-study",
+          assignment_id: "browser-synthetic-assignment",
+          device_id: "browser-synthetic-device-001",
+          key_version: 1,
+        },
+        queue_item_id: "browser-synthetic-queue-001",
+      });
+    });
+    assert.equal(afterReload, initial.restored);
+
+    const switchedAccount = await page.evaluate(async () => {
+      const queue = await import("/research-offline-queue.mjs");
+      try {
+        await queue.readResearchOfflineItem({
+          identity: {
+            user_id: "different-user",
+            vdc_id: "browser-synthetic-vdc",
+            study_id: "browser-synthetic-study",
+            assignment_id: "browser-synthetic-assignment",
+            device_id: "browser-synthetic-device-001",
+            key_version: 1,
+          },
+          queue_item_id: "browser-synthetic-queue-001",
+        });
+        return false;
+      } catch (error) {
+        return String(error.message).includes("IDENTITY_MISMATCH");
+      }
+    });
+    assert.equal(switchedAccount, true);
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
