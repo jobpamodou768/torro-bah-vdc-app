@@ -4,6 +4,7 @@ import {
   signResearchOfflineDeviceEnvelope,
   updateResearchOfflineQueueStatus,
   removeAcceptedResearchOfflineItem,
+  retireResearchOfflineDeviceKeyAfterReconciliation,
   acquireResearchOfflineQueueLease,
   releaseResearchOfflineQueueLease,
 } from "./research-offline-queue.mjs";
@@ -117,6 +118,30 @@ async function removeAcceptedItemWithServerReceipt({
     identity, queue_item_id, cryptoImpl, indexedDBImpl,
     verifyServerReceipt: ({ device_id, batch_id }) => invokeGateway(
       client, "sync/receipt/verify", { device_id, batch_id },
+    ),
+  });
+}
+
+export async function retireResearchDeviceKeyAfterSyncReconciliation({
+  client,
+  identity,
+  transition_id,
+  cryptoImpl = globalThis.crypto,
+  indexedDBImpl = globalThis.indexedDB,
+  now = Date.now(),
+}) {
+  assert(client?.functions?.invoke, "DEVICE_GATEWAY_CLIENT_UNAVAILABLE");
+  return retireResearchOfflineDeviceKeyAfterReconciliation({
+    identity,
+    transition_id,
+    cryptoImpl,
+    indexedDBImpl,
+    now,
+    verifyServerReceipt: ({ device_id, batch_id }) => invokeGateway(
+      client, "sync/receipt/verify", { device_id, batch_id },
+    ),
+    verifyServerRetirement: (args) => invokeGateway(
+      client, "key-rotation/retirement/verify", args,
     ),
   });
 }
