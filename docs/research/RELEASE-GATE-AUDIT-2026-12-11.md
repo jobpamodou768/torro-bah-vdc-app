@@ -172,3 +172,8 @@ This addendum supersedes earlier statements above that key rotation, queue re-en
 - The same independent manager is required to provide a meaningful revocation reason; missing/short reason is rejected, and a valid reason revokes the device with actor, timestamp and reason persisted.
 - Research database security posture workflow `48847561901` passed on commit `039c07b6f8bd4ee6abc730c565544c9a2e32585c`: disposable PostgreSQL migration/security checks and local Auth/PostgREST HTTP integration both passed; HTTP integration reported 1 passed, 0 failed.
 - This synthetic manager fixture tests the real permission predicate and self-approval boundary but does not change production role assignments or authority. The fixture is not a complete production-schema substitute. No hosted deployment, live migration, or real-data fieldwork is authorised.
+
+
+## CodeQL confirmation for enrolment and device-manager HTTP tests (2026-12-11)
+- CodeQL security analysis workflow `48847555538` passed on test implementation commit `2b7ba509844773b28353c4e3f8eed08e8f55c868`.
+- The companion Research database security posture workflow `48847561901` passed on the subsequent fixture commit `039c07b6f8bd4ee6abc730c565544c9a2e32585c`; both PostgreSQL and local Auth/PostgREST jobs passed.
