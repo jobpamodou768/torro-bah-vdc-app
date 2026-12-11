@@ -98,3 +98,17 @@ Latest verified commit: `7e9404c7e6b28df440d809e5c12b7dba1b5670aa`.
 - Earlier related evidence remains: CodeQL run `48789807002` passed on commit `bdcfe88e6e652174f1142defab2f76a02adb2b0e`; Chromium run `48789367992` passed on `71fc79891464a05d7955dac55d492de5b24b741e`.
 
 These are synthetic disposable-database, mocked-handler and browser automation checks. They do not constitute live Supabase Auth/HTTP integration, physical Android acceptance, independent cryptographic review, ethics approval or production release approval. PR #105 remains draft and unmerged; no hosted migrations or Edge deployment have occurred, and real respondent collection remains disabled.
+
+
+## Latest device key lifecycle and operational readiness addendum — 2026-12-11
+
+This addendum supersedes earlier statements above that key rotation, queue re-encryption, activation and retirement remain unimplemented.
+
+- Coordinated client/server key rotation is now implemented in the feature branch: server-allocated successor version, proof of possession, independent approval, versioned local key slots, crash-safe per-item ciphertext migration, signed canonical activation manifest, server-side atomic activation, and safe idempotent activation retry.
+- Activation is blocked while old-version sync challenges remain unconsumed/unexpired. Activation does not itself delete old queue data or local key material.
+- Retirement now requires complete journal/target reconciliation, accepted server receipts, ciphertext digest checks, successor-key decryption, payload/receipt binding and canonical payload digest verification. Only after the server confirms retirement does the client atomically remove old source ciphertext, temporary successor copies and the old local key. The transition journal remains for audit.
+- Negative tests cover missing independent approval, invalid successor signature, incomplete/blocked retirement, interrupted local receipt persistence and retry after a lost activation response. Successful retirement tests assert old key and both legacy/temporary queue copies are removed only after verified confirmation.
+- Latest Playwright/Chromium run 48832522734 and CodeQL run 48832522882 passed on head 6af35bb9cd60487d730251a5a04702587a90c24a. Research database security posture run 48832278349 passed on implementation commit 4e7bb8a8dde1f6bc7107736695cbe490452def7e; the later head commit changes only the browser regression test.
+- Added draft operational procedure `DEVICE-INCIDENT-LOSS-AND-RECOVERY-PROCEDURE-DRAFT-v0.1.md` for lost/stolen/compromised devices, revocation, evidence minimisation, unsynchronised-data limits and replacement enrolment. It is not an approved VDC policy.
+
+**Still not accepted:** live Supabase Auth/HTTP integration, physical Android/browser-profile loss and restore drills, independent cryptographic threat-model review, privacy/ethics review, formal governance approvals and production acceptance. Automated tests are synthetic/disposable and do not replace these gates. PR #105 remains draft/unmerged; no hosted migrations or Edge Function deployment have occurred. Real respondent data and fieldwork remain disabled.
