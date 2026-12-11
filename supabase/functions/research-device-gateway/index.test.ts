@@ -299,7 +299,7 @@ function makeSyncHarness(keys: Awaited<ReturnType<typeof generateResearchDeviceK
   let challenge: Record<string, any> | null = null;
   let batch: Record<string, any> | null = null;
   let acceptedCalls = 0;
-  const fingerprintPromise = researchPublicKeyFingerprint(crypto, keys.signingPublicJwk);
+  let signingFingerprint = "";
   const userClient = {
     auth: { async getUser() { return { data: { user: { id: USER_ID } }, error: null }; } },
     async rpc(name: string, args: Record<string, unknown>) {
@@ -319,7 +319,7 @@ function makeSyncHarness(keys: Awaited<ReturnType<typeof generateResearchDeviceK
             : table === "research_device_registrations" ? {
               id: SYNC_DEVICE_ID, status: "active",
               proof_signing_public_key_jwk: keys.signingPublicJwk,
-              proof_signing_fingerprint: "pending",
+              proof_signing_fingerprint: signingFingerprint,
             }
             : table === "research_device_sync_batches" ? batch : null;
           const match = row && filters.every(([field, value]) => row[field] === value);
@@ -342,12 +342,7 @@ function makeSyncHarness(keys: Awaited<ReturnType<typeof generateResearchDeviceK
           payload_sha256: args.p_payload_sha256, created_at: now,
           expires_at: args.p_expires_at, consumed_at: null,
         };
-        const fp = await fingerprintPromise;
-        const device = {
-          id: SYNC_DEVICE_ID, status: "active",
-          proof_signing_public_key_jwk: keys.signingPublicJwk,
-          proof_signing_fingerprint: fp,
-        };
+        signingFingerprint = await researchPublicKeyFingerprint(crypto, keys.signingPublicJwk);
         return { data: [{ challenge_id: SYNC_CHALLENGE_ID, issued_at: now }], error: null };
       }
       if (name === "research_accept_device_sync_batch") {
