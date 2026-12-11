@@ -17,6 +17,7 @@ import {
 import {
   researchPublicKeyFingerprint,
   verifyResearchP256Proof,
+  canonicalizeResearchEnvelope,
 } from "../preview/research-device-crypto.mjs";
 
 const cryptoImpl = webcrypto;
@@ -222,18 +223,27 @@ test("pending device keys bind to the server registration and sign the exact syn
 
 test("accepted queue items retain a bound receipt and can only then be removed", async () => {
   const queueId = "synthetic-accepted-batch-0001";
+  const answers = [{ question_id: "q1", answer_status: "answered", answer_value: "yes" }];
+  const payload = {
+    schema_version: 1, interview_id: "synthetic-interview-accepted-01",
+    expected_revision: 1, answers,
+  };
+  const plaintext = JSON.stringify(payload);
+  const digest = Array.from(new Uint8Array(await cryptoImpl.subtle.digest(
+    "SHA-256", new TextEncoder().encode(canonicalizeResearchEnvelope(answers)),
+  )), (byte) => byte.toString(16).padStart(2, "0")).join("");
   await enqueueResearchOfflineItem({
     identity, queue_item_id: queueId, schema_version: 1,
-    plaintext: '{"synthetic":true}', cryptoImpl, indexedDBImpl: indexedDB,
+    plaintext, cryptoImpl, indexedDBImpl: indexedDB,
   });
   await updateResearchOfflineQueueStatus({
     identity, queue_item_id: queueId, status: "sending", indexedDBImpl: indexedDB,
   });
   const receipt = {
     receipt_version: 1, challenge_id: "synthetic-challenge-accepted-01",
-    batch_id: queueId, interview_id: "synthetic-interview-accepted-01",
-    device_id: identity.device_id, saved_count: 1, previous_revision: 1,
-    new_revision: 2, payload_sha256: "b".repeat(64),
+    batch_id: queueId, interview_id: payload.interview_id,
+    device_id: identity.device_id, saved_count: answers.length, previous_revision: 1,
+    new_revision: 2, payload_sha256: digest,
     accepted_at: new Date().toISOString(), status: "accepted",
   };
   await assert.rejects(
@@ -276,7 +286,7 @@ test("accepted queue items retain a bound receipt and can only then be removed",
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
-    row.receipt.payload_sha256 = "tampered";
+    row.receipt.payload_sha256 = "c".repeat(64);
     store.put(row);
     await done;
   } finally {
