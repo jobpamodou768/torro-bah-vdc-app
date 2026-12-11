@@ -54,6 +54,14 @@ Synthetic PostgreSQL tests cover two enumerators assigned to the same request, e
 6. Add genuine Supabase Auth/JWT/PostgREST tests using dedicated synthetic accounts and credentials stored only in protected CI secrets. Do not place credentials in source files, issues, PR comments or chat.
 7. Only after those checks pass should a separately reviewed deployment plan be prepared. Deployment, fieldwork activation and respondent-response capture remain separate approval gates.
 
+## Real Supabase Auth/JWT/PostgREST test harness
+
+An isolated local Supabase stack is now configured under `tests/supabase-auth-rls/`. The GitHub Actions workflow `.github/workflows/research-auth-jwt-rls.yml` applies the exact branch migration `202612100019_research_consent_read_scope_current_authorization.sql` to a disposable local Supabase database, creates synthetic Auth users through the local Auth Admin API, signs them in to obtain real JWTs, and tests the policies through PostgREST.
+
+The acceptance test passed on both push and pull-request runs on 2026-12-11. It verifies own-record visibility, cross-enumerator denial, expired/revoked authorization denial, own-record withdrawal, denial after revocation, manager withdrawal after closure, and auditor visibility. This closes the previous gap in which Research RLS was tested only through a PostgreSQL compatibility fixture and simulated browser client.
+
+This is a local disposable stack with a minimal synthetic VDC permission fixture, not a full export of the hosted core schema. It materially improves Auth/JWT/PostgREST coverage but does not replace canonical schema reconciliation or testing against the actual hosted project configuration.
+
 ## Current release boundary
 
 - No respondent-response or answer-capture tables, RPCs, Edge Functions or UI.
