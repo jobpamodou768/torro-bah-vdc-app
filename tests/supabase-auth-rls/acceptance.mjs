@@ -225,6 +225,12 @@ const capturedOtherVdc = await captureConsent(otherVdcToken, vdcB, studyB, other
 assert.ok(capturedOtherVdc.response.ok, `Other-VDC consent capture failed (${capturedOtherVdc.response.status}): ${JSON.stringify(capturedOtherVdc.data)}`);
 const consentOtherVdcId = capturedOtherVdc.data;
 
+const deniedExpiredCapture = await captureConsent(tokenA, vdc, study, oldAuth, "CONSENT-PROTOCOL-A", "PSEUDO-LOCAL-EXPIRED-AUTH");
+assert.equal(deniedExpiredCapture.response.status, 403, "Expired/revoked fieldwork must deny consent capture through Auth.");
+const expiredCaptureRows = await rows("research_participant_consents", serviceKey,
+  "select=id&participant_ref=eq.PSEUDO-LOCAL-EXPIRED-AUTH", serviceKey);
+assert.equal(expiredCaptureRows.length, 0, "Denied expired-fieldwork capture must not persist a consent record.");
+
 const aRows = await rows("research_participant_consents", tokenA, `select=id,participant_ref&vdc_id=eq.${vdc}`);
 assert.deepEqual(new Set(aRows.map(x => x.id)), new Set([consentAId, consentBId]), "Enumerator A must see only own records for current authorised fieldwork.");
 const bRows = await rows("research_participant_consents", tokenB, `select=id&vdc_id=eq.${vdc}`);
