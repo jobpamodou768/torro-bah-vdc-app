@@ -8,7 +8,7 @@ create or replace function public.publish_vdc_officer_vacancy(p_vacancy_id uuid)
 returns text
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare v public.vdc_officer_vacancies%rowtype;
 begin
@@ -36,7 +36,7 @@ create or replace function public.review_vdc_officer_position_application(
 returns text
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare a public.vdc_officer_position_applications%rowtype;
 begin

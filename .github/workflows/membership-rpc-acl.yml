@@ -1,0 +1,55 @@
+name: Membership SECURITY DEFINER ACL regression
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "work/membership-governance-hardening-*"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  membership-rpc-acl:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare synthetic pre-migration ACL catalogue
+        run: psql -v ON_ERROR_STOP=1 -f tests/membership-acl-fixture.sql
+      - name: Apply membership RPC ACL migration to disposable PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612080001_harden_security_definer_rpc_execute_privileges.sql
+      - name: Revoke anonymous VDC governance table privileges
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612080002_revoke_anon_vdc_governance_table_privileges.sql
+      - name: Verify vacancy SECURITY DEFINER RPCs pin an empty search path
+        shell: bash
+        run: |
+          migration="supabase/migrations/20261202173000_secure_officer_vacancy_workflow.sql"
+          test "$(grep -Fc "set search_path = ''" "$migration")" -eq 2
+          if grep -Eq 'set search_path = (public|pg_temp)' "$migration"; then
+            echo "::error::Vacancy SECURITY DEFINER RPCs must not trust a writable schema in search_path."
+            exit 1
+          fi
+      - name: Verify exact authenticated allowlist, anonymous QR access and trigger isolation
+        run: psql -v ON_ERROR_STOP=1 -f tests/membership-rpc-execute-privileges.sql
