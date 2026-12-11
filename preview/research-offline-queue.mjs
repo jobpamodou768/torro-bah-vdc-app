@@ -98,6 +98,14 @@ async function readDeviceRecord(db, deviceId) {
   return record;
 }
 
+async function hasQueuedItemsForDevice(db, deviceId) {
+  const tx = db.transaction(QUEUE_STORE, "readonly");
+  const done = transactionDone(tx);
+  const records = await requestResult(tx.objectStore(QUEUE_STORE).getAll());
+  await done;
+  return records.some((record) => record.device_id === deviceId);
+}
+
 export async function initializeResearchOfflineDevice({
   identity,
   cryptoImpl = globalThis.crypto,
@@ -119,6 +127,12 @@ export async function initializeResearchOfflineDevice({
         reused: true,
       };
     }
+
+    // Never silently mint replacement keys when ciphertext still depends on
+    // the missing device key. A replacement identity needs explicit recovery
+    // and must not make old queue records appear recoverable.
+    assert(!(await hasQueuedItemsForDevice(db, binding.device_id)),
+      "OFFLINE_DEVICE_KEYS_MISSING_QUEUE_UNRECOVERABLE");
 
     const keys = await generateResearchDeviceKeyPairs(cryptoImpl);
     const record = {
