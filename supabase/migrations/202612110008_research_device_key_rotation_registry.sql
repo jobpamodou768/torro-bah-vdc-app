@@ -107,7 +107,24 @@ create or replace function public.research_seed_approved_device_key_version()
 returns trigger language plpgsql security definer set search_path=''
 as $function$
 begin
- if new.status='active' and (tg_op='INSERT' or old.status is distinct from 'active') then
+ if tg_op='INSERT' then
+  if new.status='active' then
+   insert into public.research_device_key_versions(
+   vdc_id,device_registration_id,user_id,key_version,
+   agreement_public_key_jwk,agreement_fingerprint,
+   signing_public_key_jwk,signing_fingerprint,status,
+   proof_verified_at,proof_verification_reference,approved_by,approved_at,approval_reason,
+   created_at,updated_at
+  ) values(
+   new.vdc_id,new.id,new.user_id,new.key_version,
+   new.public_key_jwk,new.public_key_fingerprint,
+   new.proof_signing_public_key_jwk,new.proof_signing_fingerprint,'active',
+   new.proof_verified_at,new.proof_verification_reference,new.approved_by,new.approved_at,
+   new.approval_reason,new.created_at,new.updated_at
+  )
+   on conflict(device_registration_id,key_version) do nothing;
+  end if;
+ elsif new.status='active' and old.status is distinct from 'active' then
   insert into public.research_device_key_versions(
    vdc_id,device_registration_id,user_id,key_version,
    agreement_public_key_jwk,agreement_fingerprint,
