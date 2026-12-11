@@ -187,10 +187,15 @@ function sameIdentity(record, identity) {
 }
 
 function assertQueueNotFrozen(transitions, binding) {
-  const frozen = transitions.some((transition) =>
-    transition.device_id === binding.device_id
-    && transition.old_key_version === binding.key_version
-    && ["migrating", "migrated", "activated", "retired"].includes(transition.state));
+  const frozen = transitions.some((transition) => {
+    if (transition.device_id !== binding.device_id) return false;
+    const sourceFrozen = transition.old_key_version === binding.key_version
+      && ["migrating", "migrated", "activated", "retired"].includes(transition.state);
+    const successorFrozen = transition.key_version === binding.key_version
+      && ["candidate_keys_created", "proof_pending", "proof_verified", "approved", "migrating", "migrated"]
+        .includes(transition.state);
+    return sourceFrozen || successorFrozen;
+  });
   assert(!frozen, "OFFLINE_QUEUE_FROZEN_FOR_KEY_MIGRATION");
 }
 
@@ -517,7 +522,7 @@ export async function updateResearchOfflineKeyTransitionState({
   const transitions = {
     proof_pending: ["proof_verified", "aborted"],
     proof_verified: ["approved", "aborted"],
-    approved: ["migrating", "aborted"],
+    approved: ["aborted"],
     migrating: ["migrated", "aborted"],
     migrated: ["activated", "aborted"],
     activated: ["retired"],
