@@ -1,0 +1,53 @@
+# Research schema baseline reconciliation
+
+**Snapshot date:** 2026-12-11  
+**Target:** Torro Bah Finance Preview Supabase project  
+**Purpose:** Prevent accidental replay of an incomplete repository migration set against the hosted preview or production database.
+
+## Current inventory
+
+Read-only inspection found:
+
+- Preview migration ledger: **96 entries**.
+- Repository SQL migration files on the Research development branch: **39 files**.
+- Normalized filename/ledger-name matches: **27**.
+- Preview ledger entries without a normalized repository filename match: **69**.
+- Repository migration files without a normalized preview ledger-name match: **12**.
+
+A normalized name match is only a naming comparison. It does **not** prove that the SQL contents are identical, that the migration was applied exactly as committed, or that the current schema is equivalent to the repository.
+
+The preview ledger includes generated baseline batches for public tables, constraints, foreign keys, indexes, functions, RLS policies and triggers, as well as finance, membership, documents, officer workflows and Research migrations. The repository does not contain a complete, ordered reconstruction of those baseline batches.
+
+## Known Research drift
+
+Read-only catalog checks previously confirmed:
+
+- The preview contains 14 Research tables and RLS is enabled on each.
+- The Research tables expose authenticated read access in the inspected grants/policies; this catalogue observation is not proof that tenant isolation works correctly under real JWT requests.
+- The preview's `research_instruments` table does not yet contain the `content_digest` field expected by later branch migrations.
+- The hosted consent-capture and withdrawal functions do not yet include the latest assignment-lock and lock-order safeguards present in the development branch.
+- The hosted migration ledger currently ends with Research governance/delegation migrations from 2026-12-09; the later consent, privacy, offline-deadline and trigger-ACL migrations in this branch remain repository-only.
+
+These differences are expected because the new migrations have not been deployed. No hosted schema changes were made during this inspection.
+
+## Safe recovery plan
+
+1. Preserve the current preview database. Do not reset it, replay all repository migrations, or apply the 12 repository-only migrations as a batch.
+2. Obtain a canonical schema-only export from a secure, authorised database administration route. The export must include table and column definitions, constraints, indexes, views, functions and their definitions, triggers, policies, grants, sequences, extensions and relevant Storage policies. Exclude table rows, Auth records, secrets, keys, Storage object contents and Vault values.
+3. Compare that export against the live catalog and repository migration history. Record each difference as: present in preview only, present in repository only, or definition mismatch.
+4. Reconstruct a clean baseline only after every baseline component is accounted for and reviewed. Keep the original preview intact during this work.
+5. Build disposable-database migration replay from the recovered baseline, then apply the Research migrations in order and run the PostgreSQL and browser suites.
+6. Add genuine Supabase Auth/JWT/PostgREST tests using dedicated synthetic accounts and credentials stored only in protected CI secrets. Do not place credentials in source files, issues, PR comments or chat.
+7. Only after those checks pass should a separately reviewed deployment plan be prepared. Deployment, fieldwork activation and respondent-response capture remain separate approval gates.
+
+## Current release boundary
+
+- No respondent-response or answer-capture tables, RPCs, Edge Functions or UI.
+- No real respondent data or fieldwork activation.
+- No offline queue or synchronization activation.
+- No hosted database changes or deployment.
+- No PR merge without explicit approval.
+
+## Evidence and limitations
+
+The inventory was collected through read-only Supabase migration/table/catalog queries and GitHub repository file listings on 2026-12-11. The available Supabase connector exposes migration history, table metadata and SQL catalog queries, but not a single canonical `pg_dump --schema-only` export operation. Catalog queries can support a structured reconstruction, but they must not be represented as a complete canonical export until all schema objects and dependencies are reconciled.
