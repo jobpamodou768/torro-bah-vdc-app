@@ -67,6 +67,62 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     throw new Error(`AUTHENTICATED_PERMISSION_DENIAL_MISMATCH:${denied.status}:${JSON.stringify(payload)}`);
   }
 
+  const deviceId = crypto.randomUUID();
+  const restHeaders = {
+    apikey: serviceRoleKey,
+    authorization: `Bearer ${serviceRoleKey}`,
+    "content-type": "application/json",
+    prefer: "return=minimal",
+  };
+  const deviceInsert = await fetch(`${url}/rest/v1/research_device_registrations`, {
+    method: "POST",
+    headers: restHeaders,
+    body: JSON.stringify({ id: deviceId, user_id: session.user.id, status: "active", key_version: 2 }),
+  });
+  if (!deviceInsert.ok) {
+    throw new Error(`SERVICE_ROLE_DEVICE_FIXTURE_INSERT_FAILED:${deviceInsert.status}:${await deviceInsert.text()}`);
+  }
+  const keyInsert = await fetch(`${url}/rest/v1/research_device_key_versions`, {
+    method: "POST",
+    headers: restHeaders,
+    body: JSON.stringify([
+      { device_registration_id: deviceId, user_id: session.user.id, key_version: 1, status: "retired" },
+      { device_registration_id: deviceId, user_id: session.user.id, key_version: 2, status: "active" },
+    ]),
+  });
+  if (!keyInsert.ok) {
+    throw new Error(`SERVICE_ROLE_KEY_FIXTURE_INSERT_FAILED:${keyInsert.status}:${await keyInsert.text()}`);
+  }
+
+  const retirementRequest = () => handler(new Request(`${url}/functions/v1/research-device-gateway/key-rotation/retirement/verify`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({ device_id: deviceId, old_key_version: 1, successor_key_version: 2 }),
+  }));
+  const verifiedRetirement = await retirementRequest();
+  const retirementReceipt = await verifiedRetirement.json();
+  if (verifiedRetirement.status !== 200 || retirementReceipt.status !== "retired"
+    || retirementReceipt.retired_key_version !== 1 || retirementReceipt.active_key_version !== 2) {
+    throw new Error(`SERVICE_ROLE_RETIREMENT_READ_PATH_FAILED:${verifiedRetirement.status}:${JSON.stringify(retirementReceipt)}`);
+  }
+
+  const tamperResponse = await fetch(
+    `${url}/rest/v1/research_device_key_versions?device_registration_id=eq.${deviceId}&user_id=eq.${session.user.id}&key_version=eq.1`,
+    {
+      method: "PATCH",
+      headers: { ...restHeaders, prefer: "return=minimal" },
+      body: JSON.stringify({ status: "active" }),
+    },
+  );
+  if (!tamperResponse.ok) {
+    throw new Error(`SERVICE_ROLE_KEY_STATE_UPDATE_FAILED:${tamperResponse.status}:${await tamperResponse.text()}`);
+  }
+  const blockedRetirement = await retirementRequest();
+  const blockedPayload = await blockedRetirement.json();
+  if (blockedRetirement.status !== 409 || blockedPayload.error !== "DEVICE_KEY_RETIREMENT_SERVER_STATE_INVALID") {
+    throw new Error(`STALE_OLD_KEY_STATE_NOT_REJECTED:${blockedRetirement.status}:${JSON.stringify(blockedPayload)}`);
+  }
+
   const userResponse = await fetch(`${url}/auth/v1/user`, {
     headers: { apikey: anonKey, authorization: `Bearer ${session.access_token}` },
   });
