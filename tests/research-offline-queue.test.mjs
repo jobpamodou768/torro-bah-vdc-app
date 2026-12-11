@@ -87,6 +87,38 @@ test("offline queue persists non-extractable keys and ciphertext only", async ()
 
   const listed = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
   assert.deepEqual(listed.map((row) => row.status), ["queued"]);
+  // A successor key slot can coexist with v1 while the original queue still
+  // decrypts under its original non-extractable key.
+  const successorIdentity = { ...identity, key_version: 2 };
+  const successor = await initializeResearchOfflineDevice({
+    identity: successorIdentity, cryptoImpl, indexedDBImpl: indexedDB,
+  });
+  assert.equal(successor.reused, false);
+  assert.notDeepEqual(successor.signingPublicJwk, initialized.signingPublicJwk);
+  assert.equal(await readResearchOfflineItem({
+    identity,
+    queue_item_id: receipt.queue_item_id,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  }), serialized);
+  const versionDb = await openResearchOfflineDatabase(indexedDB);
+  try {
+    const tx = versionDb.transaction("device_key_versions", "readonly");
+    const keys = await new Promise((resolve, reject) => {
+      const request = tx.objectStore("device_key_versions").getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    assert.deepEqual(keys.filter((key) => key.device_id === identity.device_id)
+      .map((key) => key.key_version).sort(), [1, 2]);
+  } finally {
+    versionDb.close();
+  }
 });
 
 test("missing device keys never silently replace keys while encrypted queue data remains", async () => {
