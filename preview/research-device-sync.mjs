@@ -24,11 +24,15 @@ async function payloadDigest(cryptoImpl, answers) {
   return hex(new Uint8Array(await cryptoImpl.subtle.digest("SHA-256", bytes)));
 }
 
+function isUuid(value) {
+  return typeof value === "string"
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 function validatePayload(value) {
   assert(value && typeof value === "object" && value.schema_version === 1,
     "OFFLINE_SYNC_PAYLOAD_VERSION_INVALID");
-  assert(typeof value.interview_id === "string" && value.interview_id.length > 0,
-    "OFFLINE_SYNC_INTERVIEW_BINDING_MISSING");
+  assert(isUuid(value.interview_id), "OFFLINE_SYNC_INTERVIEW_BINDING_MISSING");
   assert(Number.isSafeInteger(value.expected_revision) && value.expected_revision >= 1,
     "OFFLINE_SYNC_REVISION_INVALID");
   assert(Array.isArray(value.answers) && value.answers.length >= 1 && value.answers.length <= 100,
@@ -96,8 +100,7 @@ export async function syncResearchOfflineQueueItem({
   cryptoImpl = globalThis.crypto,
   indexedDBImpl = globalThis.indexedDB,
 }) {
-  assert(client && identity && typeof queue_item_id === "string" && queue_item_id.length >= 8,
-    "OFFLINE_SYNC_INPUT_INVALID");
+  assert(client && identity && isUuid(queue_item_id), "OFFLINE_SYNC_INPUT_INVALID");
   assert(cryptoImpl?.subtle && cryptoImpl?.getRandomValues, "WEBCRYPTO_UNAVAILABLE");
   const queue = await listResearchOfflineQueue({ identity, indexedDBImpl });
   const item = queue.find((row) => row.queue_item_id === queue_item_id);
@@ -239,7 +242,8 @@ export async function syncResearchOfflineQueueItem({
       "ACTIVE_APPROVED_DEVICE_REQUIRED", "ACTIVE_FIELDWORK_CONSENT_AND_INSTRUMENT_REQUIRED",
       "ACTIVE_AGREED_PARTICIPANT_CONSENT_REQUIRED", "ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED",
       "INTERVIEW_REVISION_OR_SCOPE_CONFLICT", "SYNC_RESPONSE_VALIDATION_FAILED",
-    ]).has(code);
+    ]).has(code) || code.startsWith("SYNC_RECEIPT_")
+      || code.startsWith("SYNC_CHALLENGE_") || code.includes("BINDING");
     await updateResearchOfflineQueueStatus({
       identity, queue_item_id,
       status: conflict ? "conflict" : "retryable_failure",
