@@ -96,6 +96,8 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
         challenge.nonce_sha256 = "\\x" + Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
         device = {
           id: DEVICE_ID,
+          vdc_id: VDC_ID,
+          user_id: USER_ID,
           status: "pending_proof",
           proof_signing_public_key_jwk: args.p_signing_public_jwk,
           proof_signing_fingerprint: args.p_signing_fingerprint,
