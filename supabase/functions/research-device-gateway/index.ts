@@ -340,6 +340,55 @@ async function verifyAcceptedSyncReceipt(req: Request, dependencies: any) {
   return response(200, { status: "verified", receipt });
 }
 
+
+async function verifyRetiredDeviceKey(req: Request, dependencies: any) {
+  const { userClient, serviceClient } = getClients(req, dependencies.createClientImpl, dependencies.envReader);
+  const user = await authenticatedUser(userClient);
+  const body = await readJson(req);
+  const deviceId = requiredString(body.device_id, 80);
+  const oldVersion = body.old_key_version;
+  const successorVersion = body.successor_key_version;
+  if (!Number.isSafeInteger(oldVersion) || oldVersion < 1
+    || !Number.isSafeInteger(successorVersion) || successorVersion <= oldVersion) {
+    throw new TypeError("DEVICE_KEY_RETIREMENT_INPUT_INVALID");
+  }
+
+  const { data: device, error: deviceError } = await serviceClient
+    .from("research_device_registrations")
+    .select("id,user_id,status,key_version")
+    .eq("id", deviceId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (deviceError || !device || device.status !== "active"
+    || device.key_version !== successorVersion) {
+    throw new Error("DEVICE_KEY_RETIREMENT_SERVER_STATE_INVALID");
+  }
+
+  const { data: oldKey, error: oldKeyError } = await serviceClient
+    .from("research_device_key_versions")
+    .select("device_registration_id,user_id,key_version,status")
+    .eq("device_registration_id", deviceId)
+    .eq("user_id", user.id)
+    .eq("key_version", oldVersion)
+    .maybeSingle();
+  const { data: successorKey, error: successorError } = await serviceClient
+    .from("research_device_key_versions")
+    .select("device_registration_id,user_id,key_version,status")
+    .eq("device_registration_id", deviceId)
+    .eq("user_id", user.id)
+    .eq("key_version", successorVersion)
+    .maybeSingle();
+  if (oldKeyError || successorError || oldKey?.status !== "retired"
+    || successorKey?.status !== "active") {
+    throw new Error("DEVICE_KEY_RETIREMENT_SERVER_STATE_INVALID");
+  }
+  return response(200, {
+    status: "retired",
+    device_id: deviceId,
+    retired_key_version: oldVersion,
+    active_key_version: successorVersion,
+  });
+}
 async function startEnrolment(req: Request, dependencies: any) {
   const { userClient, serviceClient } = getClients(
     req, dependencies.createClientImpl, dependencies.envReader,
@@ -874,6 +923,7 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
       if (path.endsWith("/key-rotation/start")) return await startKeyRotation(req, dependencies);
       if (path.endsWith("/key-rotation/verify")) return await completeKeyRotationProof(req, dependencies);
       if (path.endsWith("/key-rotation/activate")) return await activateKeyRotation(req, dependencies);
+      if (path.endsWith("/key-rotation/retirement/verify")) return await verifyRetiredDeviceKey(req, dependencies);
       if (path.endsWith("/sync/challenge")) return await issueSyncChallenge(req, dependencies);
       if (path.endsWith("/sync/accept")) return await acceptSyncBatch(req, dependencies);
       if (path.endsWith("/sync/receipt/verify")) return await verifyAcceptedSyncReceipt(req, dependencies);
@@ -886,6 +936,7 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
         "DEVICE_KEY_ROTATION_ALREADY_PENDING",
         "DEVICE_KEY_ROTATION_SYNC_CHALLENGES_PENDING",
         "DEVICE_KEY_ROTATION_ACTIVATION_CONFLICT",
+        "DEVICE_KEY_RETIREMENT_SERVER_STATE_INVALID",
         "SYNC_BATCH_ID_PAYLOAD_CONFLICT",
         "SYNC_BATCH_ALREADY_ACCEPTED",
         "SYNC_RECEIPT_NOT_FOUND",
