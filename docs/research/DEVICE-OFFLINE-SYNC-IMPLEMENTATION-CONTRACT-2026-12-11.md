@@ -177,3 +177,14 @@ This addendum supersedes earlier statements in this document that staged key rot
 - A draft operational procedure is available at `DEVICE-INCIDENT-LOSS-AND-RECOVERY-PROCEDURE-DRAFT-v0.1.md`. It is a draft for VDC review, not an approved policy.
 
 These results do not establish live Supabase Auth/HTTP integration, physical Android/browser-profile acceptance, storage-eviction/restore drills, independent cryptographic review, privacy/ethics approval or production readiness. No hosted migration or Edge deployment has occurred. No real respondent data or fieldwork is authorised.
+
+
+## Local Auth/PostgREST gateway integration evidence (2026-12-11)
+The isolated local Supabase harness now exercises these production gateway routes against local GoTrue Auth and PostgREST, with synthetic fixture rows only:
+- Device enrolment start and proof verification: public P-256 JWK registration, signed challenge, malformed proof rejection, successful proof completion, persisted `pending_approval` state and safe proof retry.
+- Independent device-manager decision: self-approval rejection, separate manager approval with approver identity/time, meaningful-reason requirement for revocation, and persisted revocation actor/time/reason.
+- Offline sync: signed challenge issuance, signed acceptance, persisted server receipt, exact idempotent retry, receipt verification, and altered-payload rejection.
+- Denial cases include withdrawn consent, revoked device, stale interview revision, invalid bearer token, anonymous permission RPC execution and VDC/role permission failures.
+- Research database security posture workflow `48847561901` passed on commit `039c07b6f8bd4ee6abc730c565544c9a2e32585c`; CodeQL workflow `48847555538` passed on test commit `2b7ba509844773b28353c4e3f8eed08e8f55c868`.
+
+**Scope boundary:** local HTTP fixture tables/RPCs are deliberately minimal and synthetic. They exercise real local Auth, gateway code, cryptographic verification, PostgREST reads/writes and RPC wiring; they do not replace disposable PostgreSQL tests of the complete production schema/transaction semantics, hosted Supabase configuration, physical Android testing or independent security/privacy review. No hosted migration, Edge deployment, or respondent fieldwork is authorised.
