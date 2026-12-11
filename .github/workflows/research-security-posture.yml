@@ -23,6 +23,8 @@ on:
       - "preview/research-offline-queue.mjs"
       - "preview/research-device-crypto.mjs"
       - "preview/research-device-workspace.js"
+      - "preview/research-device-sync.mjs"
+      - "tests/research-device-sync-client.test.mjs"
       - "tests/research-device-crypto-parity.test.mjs"
       - "preview/sw-v97.js"
       - "supabase/functions/**"
@@ -156,9 +158,11 @@ jobs:
         run: node --test tests/research-device-crypto-parity.test.mjs
       - name: Verify encrypted IndexedDB offline queue
         run: node --test tests/research-offline-queue.test.mjs
+      - name: Verify signed sync client and lost-receipt recovery
+        run: node --test tests/research-device-sync-client.test.mjs
       - name: Verify P-256 device proof verifier
         run: node --test tests/research-device-crypto.test.mjs
       - name: Verify exact browser SDK version pins
         run: node --test tests/research-sdk-version.test.mjs
       - name: Verify legacy preview script syntax
-        run: node --check preview/app-v69.js
+        run: node --check preview/app-v69.js && node --check preview/research-device-sync.mjs
