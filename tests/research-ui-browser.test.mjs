@@ -58,6 +58,15 @@ window.supabase = {
     rpc: async (name, params) => {
       if (name === "get_my_vdc_permissions") return {data:window.__mockPermissions || [],error:null};
       if (name === "research_list_studies") return {data:window.__mockStudies || [],error:null};
+      if (name === "research_decide_device_registration") {
+        const item=(window.__mockDeviceRegistrations||[]).find(x=>x.id===params?.p_device_id);
+        if(item){
+          item.status=params?.p_decision==="approve"?"active":params?.p_decision==="reject"?"rejected":"revoked";
+          item.approved_by=params?.p_decision==="approve"?window.__mockUserId:null;
+          item.approved_at=params?.p_decision==="approve"?new Date().toISOString():null;
+        }
+        return {data:item?.id||null,error:null};
+      }
       if (name === "research_create_instrument") {
         const item={id:"mock-instrument-1",study_id:params?.p_study_id,instrument_code:params?.p_code,instrument_version:params?.p_version,title:params?.p_title,purpose:params?.p_purpose,question_schema:params?.p_question_schema,status:"draft",created_by:window.__mockUserId};
         (window.__mockInstruments ||= []).push(item);return {data:item.id,error:null};
@@ -468,6 +477,32 @@ test("Research module renders, checks access and hides management pages from enu
       "research-device-gateway/enrolment/start",
       "research-device-gateway/enrolment/verify"
     ]);
+
+    // Device oversight is a separate permission and approval is performed by
+    // a different authenticated VDC officer from the enrolled enumerator.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"manage_research_devices"}];
+      window.__mockUserId="synthetic-device-manager";
+      window.__mockDeviceRegistrations=[{
+        id:"mock-pending-device-02",user_id:"synthetic-enumerator",
+        study_id:"synthetic-device-study",assignment_id:"mock-assignment-device",
+        device_label:"Enumerator Android",platform:"pwa",status:"pending_approval",
+        created_at:new Date().toISOString(),proof_verified_at:new Date().toISOString()
+      }];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-device-manager"},vdcId:"synthetic-vdc",
+        roleCodes:["secretary_general"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="devices"]').click();
+    await page.getByRole("heading",{name:"Enumerator Android"}).waitFor();
+    const approvalDialog=dialog=>dialog.accept();
+    page.on("dialog",approvalDialog);
+    await page.getByRole("button",{name:"Approve device"}).click();
+    await page.waitForFunction(()=>document.getElementById("researchDeviceMessage").innerText.includes("Device decision recorded successfully"));
+    assert.match(await page.locator("#researchDeviceList").innerText(),/Status: active/i);
+    assert.equal(await page.getByRole("button",{name:"Approve device"}).count(),0);
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
