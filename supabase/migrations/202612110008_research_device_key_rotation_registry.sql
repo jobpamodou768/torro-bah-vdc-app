@@ -38,6 +38,11 @@ create table if not exists public.research_device_key_versions (
  check(proof_verification_reference is null or proof_verification_reference ~ '^[0-9a-f]{64}$')
 );
 
+-- The device table's existing unique key includes additional scope columns; add the exact
+-- composite target needed by the version/challenge foreign keys.
+create unique index if not exists research_device_registrations_id_vdc_user_uq
+ on public.research_device_registrations(id,vdc_id,user_id);
+
 -- Seed the existing, already approved registration key as version 1 without changing it.
 insert into public.research_device_key_versions(
  vdc_id,device_registration_id,user_id,key_version,
@@ -185,7 +190,7 @@ begin
  end if;
  select coalesce(max(key_version),0)+1 into v_version
  from public.research_device_key_versions where device_registration_id=p_device_id;
- if v_version<>p_expected_active_key_version+1 then
+ if v_version<=p_expected_active_key_version then
   raise exception using errcode='40001',message='DEVICE_KEY_VERSION_SEQUENCE_CONFLICT';
  end if;
  insert into public.research_device_key_versions(
@@ -256,7 +261,7 @@ begin
  if not found then raise exception using errcode='42501',message='DEVICE_ACTIVE_KEY_VERSION_CHANGED'; end if;
  select * into v_key from public.research_device_key_versions k
  where k.id=v_challenge.key_version_id and k.device_registration_id=v_device.id
-  and k.user_id=p_actor_user_id and k.key_version=v_device.key_version+1
+  and k.user_id=p_actor_user_id and k.key_version>v_device.key_version
   and k.status='pending_proof'
   and k.agreement_fingerprint=p_agreement_fingerprint
   and k.signing_fingerprint=p_signing_fingerprint
@@ -309,7 +314,7 @@ begin
  if not found then raise exception using errcode='22023',message='DEVICE_KEY_VERSION_NOT_FOUND'; end if;
  if p_decision='approve' then
   if v_key.status<>'pending_approval' or v_key.proof_verified_at is null
-   or v_device.status<>'active' or v_device.key_version<>p_key_version-1 then
+   or v_device.status<>'active' or p_key_version<=v_device.key_version then
    raise exception using errcode='55000',message='VERIFIED_SUCCESSOR_KEY_PROOF_REQUIRED';
   end if;
   update public.research_device_key_versions set status='approved',
