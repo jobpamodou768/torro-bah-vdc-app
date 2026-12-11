@@ -1,0 +1,66 @@
+name: Research real Supabase Auth JWT and PostgREST RLS checks
+
+on:
+  push:
+    branches:
+      - "feature/research-consent-governance-combined-validation-2026-12-10"
+    paths:
+      - "supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql"
+      - "tests/supabase-auth-rls/**"
+      - ".github/workflows/research-auth-jwt-rls.yml"
+  pull_request:
+    branches:
+      - "feature/research-consent-withdrawal-lock-order-2026-12-10"
+      - main
+    paths:
+      - "supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql"
+      - "tests/supabase-auth-rls/**"
+      - ".github/workflows/research-auth-jwt-rls.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  auth-jwt-postgrest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start isolated local Supabase stack
+        shell: bash
+        run: |
+          supabase start --workdir tests/supabase-auth-rls > /tmp/research-supabase-start.log 2>&1 || {
+            cat /tmp/research-supabase-start.log
+            exit 1
+          }
+
+      - name: Apply the exact Research consent RLS migration
+        shell: bash
+        run: |
+          cp supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql \
+            tests/supabase-auth-rls/supabase/migrations/202612110002_research_consent_read_scope_current_authorization.sql
+          supabase db reset --workdir tests/supabase-auth-rls --yes
+
+      - name: Test real Auth sign-in, JWT identity and PostgREST RLS
+        shell: bash
+        run: |
+          set +x
+          eval "$(supabase status -o env --workdir tests/supabase-auth-rls)"
+          export SUPABASE_URL="$API_URL"
+          export SUPABASE_ANON_KEY="$ANON_KEY"
+          export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          node tests/supabase-auth-rls/acceptance.mjs
+
+      - name: Stop isolated local Supabase stack
+        if: always()
+        shell: bash
+        run: supabase stop --workdir tests/supabase-auth-rls --no-backup
