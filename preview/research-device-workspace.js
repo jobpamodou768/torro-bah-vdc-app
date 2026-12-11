@@ -199,7 +199,8 @@
   async function enrollDevice({ client, user, vdcId, assignment, label, button }) {
     const key = pendingStorageKey(user.id, vdcId, assignment.id);
     let pending = readPending(key);
-    const queue = await import("./research-offline-queue.mjs");
+    const queue = window.ResearchOfflineQueue;
+    if (!queue) throw new Error("RESEARCH_OFFLINE_QUEUE_MODULE_UNAVAILABLE");
     const localId = pending?.local_device_id || crypto.randomUUID();
     const localIdentity = {
       user_id: user.id, vdc_id: vdcId, study_id: assignment.study_id,
