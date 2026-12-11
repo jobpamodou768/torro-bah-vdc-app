@@ -1606,7 +1606,7 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
 
     const targetReferences = allQueue.filter((item) => item.device_id === binding.device_id
       && item.key_version === transition.key_version
-      && item.migration_transition_id === transition_id);
+      && (item.migration_transition_id === transition_id || journalById.has(item.queue_item_id)));
     assert(targetReferences.length === 0,
       "OFFLINE_KEY_RETIREMENT_SUCCESSOR_QUEUE_ITEMS_REMAIN");
 
@@ -1696,7 +1696,8 @@ export async function retireResearchOfflineDeviceKeyAfterReconciliation({
     const currentTargetReferences = currentQueue.filter((item) =>
       item.device_id === binding.device_id
       && item.key_version === transition.key_version
-      && item.migration_transition_id === transition_id);
+      && (item.migration_transition_id === transition_id
+        || journalById.has(item.queue_item_id)));
     assert(currentTargetReferences.length === 0,
       "OFFLINE_KEY_RETIREMENT_SUCCESSOR_QUEUE_ITEMS_REMAIN");
     const currentMigrationJournals = currentJournals.filter((entry) =>
