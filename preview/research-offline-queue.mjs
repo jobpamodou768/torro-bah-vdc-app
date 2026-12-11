@@ -550,17 +550,25 @@ export async function listResearchOfflineMigrationTargets({
     "OFFLINE_KEY_ROTATION_ID_INVALID");
   const db = await openResearchOfflineDatabase(indexedDBImpl);
   try {
-    const tx = db.transaction(QUEUE_STORE, "readonly");
+    const tx = db.transaction([QUEUE_STORE, QUEUE_MIGRATION_STORE], "readonly");
     const done = transactionDone(tx);
-    const items = await requestResult(tx.objectStore(QUEUE_STORE).getAll());
+    const [items, journals] = await Promise.all([
+      requestResult(tx.objectStore(QUEUE_STORE).getAll()),
+      requestResult(tx.objectStore(QUEUE_MIGRATION_STORE).getAll()),
+    ]);
     await done;
     return items
       .filter((item) => item.migration_transition_id === transition_id
         && sameIdentity(item, binding))
-      .map((item) => ({
-        queue_item_id: item.queue_item_id,
-        status: item.status,
-      }))
+      .map((item) => {
+        const journal = journals.find((entry) => entry.transition_id === transition_id
+          && entry.queue_item_id === item.queue_item_id);
+        return {
+          queue_item_id: item.queue_item_id,
+          status: item.status,
+          has_acceptance_receipt: Boolean(journal?.acceptance_receipt && journal.acceptance_verified_at),
+        };
+      })
       .sort((a, b) => a.queue_item_id.localeCompare(b.queue_item_id));
   } finally {
     db.close();
