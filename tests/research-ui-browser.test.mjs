@@ -48,7 +48,7 @@ window.supabase = {
         return {data:item?.id||null,error:null};
       }
       if (name === "research_record_participant_consent") {
-        const item={id:"mock-consent-"+((window.__mockConsents||[]).length+1),study_id:params?.p_study_id,fieldwork_authorization_id:params?.p_authorization_id,participant_ref:params?.p_participant_ref,consent_version:params?.p_consent_version,consent_decision:params?.p_decision,consent_method:params?.p_method,consented_at:"2026-12-09T00:15:00Z",withdrawn_at:null};
+        const item={id:"mock-consent-"+((window.__mockConsents||[]).length+1),study_id:params?.p_study_id,fieldwork_authorization_id:params?.p_authorization_id,recorded_by:window.__mockUserId,participant_ref:params?.p_participant_ref,consent_version:params?.p_consent_version,consent_decision:params?.p_decision,consent_method:params?.p_method,consented_at:"2026-12-09T00:15:00Z",withdrawn_at:null};
         (window.__mockConsents ||= []).push(item);return {data:item.id,error:null};
       }
       if (name === "research_withdraw_participant_consent") {
@@ -395,7 +395,7 @@ test("Research module renders, checks access and hides management pages from enu
     await page.evaluate(async()=>{
       window.__mockPermissions=[{permission_code:"collect_research"}];
       window.__mockUserId="synthetic-enumerator";
-      window.__mockConsents=[{id:"mock-consent-expired",study_id:"old-study",fieldwork_authorization_id:"old-auth",participant_ref:"PSEUDO-EXPIRED",consent_version:"v1",consent_decision:"agreed",consent_method:"written",consented_at:"2026-12-01T00:00:00Z",withdrawn_at:null}];
+      window.__mockConsents=[{id:"mock-consent-expired",study_id:"old-study",fieldwork_authorization_id:"old-auth",recorded_by:"synthetic-enumerator",participant_ref:"PSEUDO-EXPIRED",consent_version:"v1",consent_decision:"agreed",consent_method:"written",consented_at:"2026-12-01T00:00:00Z",withdrawn_at:null}];
       window.__mockEnumeratorAssignments.push({id:"mock-assignment-expired",study_id:"old-study",fieldwork_authorization_id:"old-auth",enumerator_user_id:"synthetic-enumerator",assignment_start:"2020-01-01",assignment_end:"2020-01-02",status:"active"});
       await window.initializeResearchModule({
         user:{id:"synthetic-enumerator"},vdcId:"synthetic-vdc",roleCodes:["research_enumerator"],
