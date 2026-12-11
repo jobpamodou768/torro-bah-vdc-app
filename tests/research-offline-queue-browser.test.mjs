@@ -546,19 +546,36 @@ test("real Chromium resumes interrupted versioned key migration without deleting
           verifyServerReceipt: async () => ({ status: "verified", receipt }),
         });
       }
-      const retirement = await queue.retireResearchOfflineDeviceKeyAfterReconciliation({
-        identity,
-        transition_id: candidate.transition_id,
-        verifyServerReceipt: async ({ batch_id }) => ({
-          status: "verified", receipt: serverReceipts.get(batch_id),
-        }),
-        verifyServerRetirement: async () => ({
-          status: "retired",
-          device_id: identity.device_id,
-          retired_key_version: identity.key_version,
-          active_key_version: successorIdentity.key_version,
-        }),
+      const syncModule = await import("/research-device-sync.mjs");
+      const retirementClient = {
+        functions: {
+          invoke: async (name, options = {}) => {
+            if (name === "research-device-gateway/sync/receipt/verify") {
+              return {
+                data: { status: "verified", receipt: serverReceipts.get(options.body.batch_id) },
+                error: null,
+              };
+            }
+            if (name === "research-device-gateway/key-rotation/retirement/verify") {
+              return {
+                data: {
+                  status: "retired",
+                  device_id: options.body.device_id,
+                  retired_key_version: options.body.old_key_version,
+                  active_key_version: options.body.successor_key_version,
+                },
+                error: null,
+              };
+            }
+            return { data: null, error: { message: "UNEXPECTED_RETIREMENT_ROUTE" } };
+          },
+        },
+      };
+      const retirementResults = await syncModule.retryPendingResearchDeviceKeyRetirements({
+        client: retirementClient,
+        identity: successorIdentity,
       });
+      const retirement = retirementResults[0];
       const oldItems = await queue.listResearchOfflineQueue({ identity });
       const newItems = await queue.listResearchOfflineQueue({ identity: successorIdentity });
       const retiredTransition = await queue.readResearchOfflineKeyTransition({
