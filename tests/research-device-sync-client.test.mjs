@@ -7,6 +7,8 @@ import {
   initializeResearchOfflineDevice,
   listResearchOfflineQueue,
   openResearchOfflineDatabase,
+  acquireResearchOfflineQueueLease,
+  releaseResearchOfflineQueueLease,
 } from "../preview/research-offline-queue.mjs";
 import {
   canonicalizeResearchEnvelope,
@@ -159,6 +161,48 @@ async function createFixture({ loseFirstReceipt = false, challengeError = null, 
   };
   return { client, receipt: () => receipt, calls: () => ({ challengeCalls, acceptCalls }) };
 }
+
+test("expired leases can be reclaimed and stale owners cannot release a successor lease", async () => {
+  const first = await acquireResearchOfflineQueueLease({
+    identity, queue_item_id: queueItemId, cryptoImpl, indexedDBImpl: indexedDB,
+    now: 1000, leaseDurationMs: 30_000,
+  });
+  assert(first);
+  assert.equal(await acquireResearchOfflineQueueLease({
+    identity, queue_item_id: queueItemId, cryptoImpl, indexedDBImpl: indexedDB,
+    now: 2000, leaseDurationMs: 30_000,
+  }), null);
+
+  const successor = await acquireResearchOfflineQueueLease({
+    identity, queue_item_id: queueItemId, cryptoImpl, indexedDBImpl: indexedDB,
+    now: 31_001, leaseDurationMs: 30_000,
+  });
+  assert(successor);
+  assert.notEqual(successor.owner_token, first.owner_token);
+
+  await releaseResearchOfflineQueueLease({
+    identity, queue_item_id: queueItemId, owner_token: first.owner_token,
+    indexedDBImpl: indexedDB,
+  });
+  assert.equal(await acquireResearchOfflineQueueLease({
+    identity, queue_item_id: queueItemId, cryptoImpl, indexedDBImpl: indexedDB,
+    now: 31_002, leaseDurationMs: 30_000,
+  }), null);
+
+  await releaseResearchOfflineQueueLease({
+    identity, queue_item_id: queueItemId, owner_token: successor.owner_token,
+    indexedDBImpl: indexedDB,
+  });
+  const afterRelease = await acquireResearchOfflineQueueLease({
+    identity, queue_item_id: queueItemId, cryptoImpl, indexedDBImpl: indexedDB,
+    now: 31_003, leaseDurationMs: 30_000,
+  });
+  assert(afterRelease);
+  await releaseResearchOfflineQueueLease({
+    identity, queue_item_id: queueItemId, owner_token: afterRelease.owner_token,
+    indexedDBImpl: indexedDB,
+  });
+});
 
 test("concurrent sync attempts for one queue item are serialized across IndexedDB connections", async () => {
   let releaseChallenge;
