@@ -17,6 +17,10 @@ import {
   bindResearchOfflineKeyRotationCandidate,
   readResearchOfflineKeyTransition,
   updateResearchOfflineKeyTransitionState,
+  migrateResearchOfflineQueue,
+  migrateResearchOfflineQueueItem,
+  acquireResearchOfflineQueueLease,
+  releaseResearchOfflineQueueLease,
 } from "../preview/research-offline-queue.mjs";
 import {
   researchPublicKeyFingerprint,
@@ -222,6 +226,92 @@ test("local rotation candidate is bound to server version without changing v1 qu
       indexedDBImpl: indexedDB,
     }),
     /OFFLINE_KEY_ROTATION_STATE_TRANSITION_INVALID/,
+  );
+
+  // A live sync lease prevents migration from starting. Once released, the
+  // transition freezes both source and successor queue operations.
+  const lease = await acquireResearchOfflineQueueLease({
+    identity: rotationIdentity,
+    queue_item_id: oldQueue.queue_item_id,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  });
+  assert(lease);
+  await assert.rejects(
+    migrateResearchOfflineQueue({
+      identity: rotationIdentity,
+      transition_id: candidate.transition_id,
+      cryptoImpl,
+      indexedDBImpl: indexedDB,
+    }),
+    /OFFLINE_QUEUE_SYNC_LEASES_STILL_ACTIVE/,
+  );
+  await releaseResearchOfflineQueueLease({
+    identity: rotationIdentity,
+    queue_item_id: oldQueue.queue_item_id,
+    owner_token: lease.owner_token,
+    indexedDBImpl: indexedDB,
+  });
+
+  const migrated = await migrateResearchOfflineQueue({
+    identity: rotationIdentity,
+    transition_id: candidate.transition_id,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  });
+  assert.equal(migrated.state, "migrated");
+  assert.equal(migrated.migrated_count, 1);
+  const successorIdentity = { ...rotationIdentity, key_version: 2 };
+  assert.equal(await readResearchOfflineItem({
+    identity: successorIdentity,
+    queue_item_id: oldQueue.queue_item_id,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  }), JSON.stringify({ synthetic: "old-key-queue-preserved" }));
+  assert.equal((await listResearchOfflineQueue({
+    identity: successorIdentity, indexedDBImpl: indexedDB,
+  }))[0].status, "migration_staged");
+  assert.equal((await listResearchOfflineQueue({
+    identity: rotationIdentity, indexedDBImpl: indexedDB,
+  }))[0].status, "queued");
+
+  const retriedItem = await migrateResearchOfflineQueueItem({
+    identity: rotationIdentity,
+    transition_id: candidate.transition_id,
+    queue_item_id: oldQueue.queue_item_id,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  });
+  assert.equal(retriedItem.reused, true);
+  const retriedMigration = await migrateResearchOfflineQueue({
+    identity: rotationIdentity,
+    transition_id: candidate.transition_id,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  });
+  assert.equal(retriedMigration.reused, true);
+
+  await assert.rejects(
+    enqueueResearchOfflineItem({
+      identity: rotationIdentity,
+      queue_item_id: "synthetic-old-version-new-queue",
+      schema_version: 1,
+      plaintext: "blocked during migration",
+      cryptoImpl,
+      indexedDBImpl: indexedDB,
+    }),
+    /OFFLINE_QUEUE_FROZEN_FOR_KEY_MIGRATION/,
+  );
+  await assert.rejects(
+    enqueueResearchOfflineItem({
+      identity: successorIdentity,
+      queue_item_id: "synthetic-new-version-new-queue",
+      schema_version: 1,
+      plaintext: "blocked until activation",
+      cryptoImpl,
+      indexedDBImpl: indexedDB,
+    }),
+    /OFFLINE_QUEUE_FROZEN_FOR_KEY_MIGRATION/,
   );
 });
 
