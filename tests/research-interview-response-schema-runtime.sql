@@ -54,6 +54,15 @@ begin
   raise exception 'INTERVIEW_SCHEMA_RPC_SEARCH_PATH_NOT_PINNED';
  end if;
 
+ if position('has_vdc_permission(''collect_research''' in pg_get_functiondef(
+   'public.research_create_interview(uuid,uuid,uuid,uuid,uuid,uuid,uuid)'::regprocedure
+  ))=0
+  or position('has_vdc_permission(''collect_research''' in pg_get_functiondef(
+   'public.research_submit_interview(uuid,uuid)'::regprocedure
+  ))=0 then
+  raise exception 'INTERVIEW_RPC_COLLECTION_PERMISSION_RECHECK_MISSING';
+ end if;
+
  if public.research_validate_capture_instrument_schema(
   '[{"id":"q1","type":"text","required":true,"storage_classification":"aggregate_safe","direct_identifier":false}]'::jsonb
  ) is not true then
