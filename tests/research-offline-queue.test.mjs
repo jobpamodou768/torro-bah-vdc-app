@@ -212,17 +212,30 @@ test("local rotation candidate is bound to server version without changing v1 qu
     indexedDBImpl: indexedDB,
   }), JSON.stringify({ synthetic: "old-key-queue-preserved" }));
 
-  await updateResearchOfflineKeyTransitionState({
+  const proofVerifiedState = await updateResearchOfflineKeyTransitionState({
     transition_id: candidate.transition_id, next_state: "proof_verified",
     indexedDBImpl: indexedDB,
   });
-  await updateResearchOfflineKeyTransitionState({
+  assert.equal(proofVerifiedState.state, "proof_verified");
+  assert.equal(Object.hasOwn(proofVerifiedState, "signingPrivateKey"), false);
+  assert.equal(Object.hasOwn(proofVerifiedState, "agreementPrivateKey"), false);
+  assert.equal(Object.hasOwn(proofVerifiedState, "kdfSalt"), false);
+  const approvedState = await updateResearchOfflineKeyTransitionState({
     transition_id: candidate.transition_id, next_state: "approved",
     indexedDBImpl: indexedDB,
   });
+  assert.equal(approvedState.state, "approved");
+  assert.equal(Object.hasOwn(approvedState, "signingPrivateKey"), false);
   await assert.rejects(
     updateResearchOfflineKeyTransitionState({
       transition_id: candidate.transition_id, next_state: "proof_pending",
+      indexedDBImpl: indexedDB,
+    }),
+    /OFFLINE_KEY_ROTATION_STATE_TRANSITION_INVALID/,
+  );
+  await assert.rejects(
+    updateResearchOfflineKeyTransitionState({
+      transition_id: candidate.transition_id, next_state: "activated",
       indexedDBImpl: indexedDB,
     }),
     /OFFLINE_KEY_ROTATION_STATE_TRANSITION_INVALID/,
