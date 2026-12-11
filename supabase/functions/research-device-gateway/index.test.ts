@@ -317,7 +317,7 @@ function makeSyncHarness(keys: Awaited<ReturnType<typeof generateResearchDeviceK
         maybeSingle() {
           const row = table === "research_device_sync_challenges" ? challenge
             : table === "research_device_registrations" ? {
-              id: SYNC_DEVICE_ID, status: "active",
+              id: SYNC_DEVICE_ID, vdc_id: VDC_ID, user_id: USER_ID, status: "active",
               proof_signing_public_key_jwk: keys.signingPublicJwk,
               proof_signing_fingerprint: signingFingerprint,
             }
