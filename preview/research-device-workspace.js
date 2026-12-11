@@ -334,6 +334,7 @@
         }
       });
       list.addEventListener("click", async event => {
+        if (!(event.target instanceof Element)) return;
         const button = event.target.closest("[data-device-action]");
         const active = lastContext;
         const activePermissions = active?.permissions instanceof Set
