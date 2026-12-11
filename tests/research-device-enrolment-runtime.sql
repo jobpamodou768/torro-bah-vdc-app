@@ -162,7 +162,8 @@ begin
   repeat('e',64),decode(repeat('ef',32),'hex'),now()+interval '4 minutes'
  );
  update public.research_device_enrolment_challenges
- set expires_at=now()-interval '1 second'
+ set created_at=now()-interval '10 minutes',
+     expires_at=now()-interval '1 second'
  where id=v_challenge_two;
  v_failed:=false;
  begin
