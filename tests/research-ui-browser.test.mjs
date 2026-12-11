@@ -503,8 +503,6 @@ test("Research module renders, checks access and hides management pages from enu
     });
     await page.locator('[data-research-page="devices"]').click();
     await page.getByRole("heading",{name:"Enumerator Android"}).waitFor();
-    const approvalDialog=dialog=>dialog.accept();
-    page.on("dialog",approvalDialog);
     await page.getByRole("button",{name:"Approve device"}).click();
     await page.waitForFunction(()=>document.getElementById("researchDeviceMessage").innerText.includes("Device decision recorded successfully"));
     assert.match(await page.locator("#researchDeviceList").innerText(),/Status: active/i);
