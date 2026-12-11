@@ -207,14 +207,14 @@
         identity: identityFor(device, context),
         queue_item_id: batchId,
       });
+      await refreshSelectedDevice();
       message("Server receipt confirmed: " + receipt.saved_count
         + " response(s) accepted at revision " + receipt.new_revision + ".", "success");
-      await refreshSelectedDevice();
     } catch (error) {
+      await refreshSelectedDevice();
       message(error instanceof Error
         ? "Synchronisation did not complete: " + error.message
         : "Synchronisation did not complete. Check the connection and retry.", "error");
-      await refreshSelectedDevice();
     } finally {
       button.disabled = false;
     }
