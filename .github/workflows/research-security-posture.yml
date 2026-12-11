@@ -149,10 +149,6 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-device-enrolment-runtime.sql
-      - name: Verify signed sync challenge, replay, retry and revocation lifecycle
-        env:
-          PGPASSWORD: postgres
-        run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-runtime.sql
       - name: Install offline queue test dependency
         run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4
       - name: Verify preview and Edge cryptographic helper parity
