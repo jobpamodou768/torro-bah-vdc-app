@@ -757,7 +757,7 @@ Deno.test("key rotation activation requires verified manifest and independent ap
   }));
   if (invalidSignature.status !== 403 || Number(harness.activationCalls) !== 0
     || Number(harness.device?.key_version) !== 1) {
-    throw new Error("INVALID_SUCCESSOR_SIGNATURE_REACHED_ACTIVATION_RPC");
+    throw new Error("INVALID_SUCCESSOR_SIGNATURE_GUARD_FAILED:status=" + invalidSignature.status + ":rpc=" + harness.activationCalls + ":version=" + harness.device?.key_version + ":body=" + await invalidSignature.text());
   }
   const activated = await harness.handler(request());
   if (activated.status !== 200 || Number(harness.activationCalls) !== 1 || Number(harness.device?.key_version) !== 2) {
