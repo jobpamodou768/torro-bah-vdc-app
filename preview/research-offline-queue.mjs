@@ -961,6 +961,7 @@ export async function activateResearchOfflineDeviceKeyRotation({
   let manifest;
   let signedEnvelope;
   let signature;
+  let targetSnapshots = [];
   try {
     const tx = db.transaction(
       [TRANSITION_STORE, QUEUE_STORE, QUEUE_MIGRATION_STORE, KEY_VERSION_STORE],
@@ -1008,7 +1009,7 @@ export async function activateResearchOfflineDeviceKeyRotation({
       "OFFLINE_QUEUE_MIGRATION_INCOMPLETE");
     const sourceDigests = [];
     const targetDigests = [];
-    const targetSnapshots = [];
+    targetSnapshots = [];
     for (const journal of journals) {
       const source = sourceItems.find((item) => item.queue_item_id === journal.queue_item_id);
       const target = allQueue.find((item) => item.queue_item_id === journal.queue_item_id
