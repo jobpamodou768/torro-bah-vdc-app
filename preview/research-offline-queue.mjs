@@ -663,7 +663,6 @@ export async function migrateResearchOfflineQueueItem({
     await versionedReadDone;
 
     assert(source && sameIdentity(source, oldBinding), "QUEUE_ITEM_NOT_FOUND_FOR_DEVICE");
-    assert(source.status !== "sending", "OFFLINE_QUEUE_ITEM_SYNC_IN_PROGRESS");
     const sourceDigest = await sha256Hex(cryptoImpl, queueRecordDigest(source));
 
     if (existingTarget || journal) {
@@ -675,7 +674,8 @@ export async function migrateResearchOfflineQueueItem({
         && journal.target_digest === await sha256Hex(cryptoImpl, queueRecordDigest(existingTarget)),
       "OFFLINE_QUEUE_MIGRATION_JOURNAL_BINDING_INVALID");
       assert(existingTarget.status === "migration_staged"
-        && existingTarget.migration_transition_id === transition_id,
+        && existingTarget.migration_transition_id === transition_id
+        && existingTarget.migration_source_status === journal.target_status,
       "OFFLINE_QUEUE_MIGRATION_TARGET_BINDING_INVALID");
       const [oldDevice, newDevice] = await Promise.all([
         readDeviceRecord(db, oldBinding.device_id, oldBinding.key_version),
@@ -708,8 +708,9 @@ export async function migrateResearchOfflineQueueItem({
       return { queue_item_id, state: "staged", reused: true };
     }
 
-    assert(["queued","retryable_failure","conflict","accepted"].includes(source.status),
+    assert(["queued","retryable_failure","conflict","accepted","sending"].includes(source.status),
       "OFFLINE_QUEUE_ITEM_STATE_NOT_MIGRATABLE");
+    const restoredStatus = source.status === "sending" ? "retryable_failure" : source.status;
     const [oldDevice, newDevice] = await Promise.all([
       readDeviceRecord(db, oldBinding.device_id, oldBinding.key_version),
       readDeviceRecord(db, newBinding.device_id, newBinding.key_version),
@@ -754,7 +755,7 @@ export async function migrateResearchOfflineQueueItem({
       last_error_code: source.last_error_code ?? null,
       ...(source.receipt ? { receipt: source.receipt } : {}),
       migration_transition_id: transition_id,
-      migration_source_status: source.status,
+      migration_source_status: restoredStatus,
     };
     const targetDigest = await sha256Hex(cryptoImpl,queueRecordDigest(targetRecord));
     const migrationJournal = {
@@ -767,6 +768,7 @@ export async function migrateResearchOfflineQueueItem({
       new_key_version: newVersion,
       schema_version: source.schema_version,
       source_status: source.status,
+      target_status: restoredStatus,
       source_digest: sourceDigest,
       target_digest: targetDigest,
       plaintext_digest: plaintextDigest,
