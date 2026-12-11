@@ -149,6 +149,7 @@ begin
 
  -- Exercise the signed-sync database transaction with synthetic-only data.
  -- The Edge HTTP suite separately verifies the P-256 signature boundary.
+ perform set_config('request.jwt.claim.role','service_role',true);
  v_sync_digest:=extensions.digest(v_sync_payload,'sha256');
  insert into public.research_participant_consents(
   id,vdc_id,study_id,fieldwork_authorization_id,instrument_id,instrument_version,
@@ -196,6 +197,8 @@ begin
   raise exception 'DEVICE_SYNC_RUNTIME_EXACT_RETRY_NOT_IDEMPOTENT';
  end if;
 
+ perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_result:=public.research_decide_device_registration(v_vdc,v_device,'revoke','Synthetic revocation');
  if v_result<>v_device
   or (select status from public.research_device_registrations where id=v_device)<>'revoked'
