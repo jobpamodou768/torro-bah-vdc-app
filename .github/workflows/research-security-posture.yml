@@ -23,6 +23,7 @@ on:
       - "preview/research-offline-queue.mjs"
       - "preview/research-device-crypto.mjs"
       - "preview/research-device-workspace.js"
+      - "preview/research-offline-workspace.js"
       - "preview/research-device-sync.mjs"
       - "tests/research-device-sync-client.test.mjs"
       - "tests/research-device-crypto-parity.test.mjs"
@@ -48,6 +49,7 @@ on:
       - "preview/research-offline-queue.mjs"
       - "preview/research-device-crypto.mjs"
       - "preview/research-device-workspace.js"
+      - "preview/research-offline-workspace.js"
       - "preview/research-device-sync.mjs"
       - "tests/research-device-sync-client.test.mjs"
       - "preview/sw-v97.js"
@@ -167,4 +169,4 @@ jobs:
       - name: Verify exact browser SDK version pins
         run: node --test tests/research-sdk-version.test.mjs
       - name: Verify legacy preview script syntax
-        run: node --check preview/app-v69.js && node --check preview/research-device-sync.mjs
+        run: node --check preview/app-v69.js && node --check preview/research-device-sync.mjs && node --check preview/research-device-workspace.js && node --check preview/research-offline-workspace.js
