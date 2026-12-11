@@ -145,3 +145,70 @@ test("real Chromium persists only encrypted queue data and non-extractable keys"
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+
+test("mobile-sized Chromium keeps encrypted queue operations available while offline", async () => {
+  const server = createServer(async (req, res) => {
+    const path = new URL(req.url, "http://localhost").pathname;
+    if (path === "/") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.end("<!doctype html><html lang='en'><meta name='viewport' content='width=device-width,initial-scale=1'><body>Mobile offline queue test</body></html>");
+      return;
+    }
+    const file = files.get(path);
+    if (!file) { res.writeHead(404); res.end("not found"); return; }
+    try {
+      res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" });
+      res.end(await readFile(file, "utf8"));
+    } catch { res.writeHead(500); res.end("file unavailable"); }
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+    screen: { width: 360, height: 800 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(origin);
+    assert.equal(await page.evaluate(() => ({
+      width: window.innerWidth,
+      touch: navigator.maxTouchPoints > 0,
+    })).then(result => result.width <= 360 && result.touch), true);
+
+    await context.setOffline(true);
+    const offlineResult = await page.evaluate(async () => {
+      const queue = await import("/research-offline-queue.mjs");
+      const identity = {
+        user_id: "mobile-synthetic-user",
+        vdc_id: "mobile-synthetic-vdc",
+        study_id: "mobile-synthetic-study",
+        assignment_id: "mobile-synthetic-assignment",
+        device_id: "mobile-synthetic-device-001",
+        key_version: 1,
+      };
+      await queue.initializeResearchOfflineDevice({ identity });
+      const saved = await queue.enqueueResearchOfflineItem({
+        identity,
+        queue_item_id: "mobile-synthetic-queue-001",
+        schema_version: 1,
+        plaintext: JSON.stringify({ answer: "offline-synthetic", respondent: "NOT-REAL" }),
+      });
+      const listed = await queue.listResearchOfflineQueue({ identity });
+      const restored = await queue.readResearchOfflineItem({
+        identity, queue_item_id: saved.queue_item_id,
+      });
+      return { savedStatus: saved.status, count: listed.length, restored };
+    });
+    assert.equal(offlineResult.savedStatus, "queued");
+    assert.equal(offlineResult.count, 1);
+    assert.equal(JSON.parse(offlineResult.restored).respondent, "NOT-REAL");
+  } finally {
+    await context.close();
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
