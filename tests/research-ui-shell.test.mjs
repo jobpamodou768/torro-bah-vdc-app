@@ -42,7 +42,7 @@ test("Research preview permits project setup but no respondent data-entry contro
   assert.match(fieldwork, /Interview and respondent-data entry are disabled/i);
   assert.match(offline, /Review encrypted local queue metadata/i);
   assert.match(offline, /Response content is never displayed/i);
-  assert.match(offline, /Interview and respondent-data entry remain disabled/i);
+  assert.match(panel, /Interview and respondent-data entry remain disabled/i);
   assert.match(panel, /Edge Function is not deployed to live Supabase/i);
   assert.match(panel, /Do not enter real respondent data/i);
   assert.match(panel, /cryptographic proof verification/i);
