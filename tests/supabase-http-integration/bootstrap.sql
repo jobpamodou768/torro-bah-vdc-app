@@ -417,3 +417,65 @@ revoke all on function public.research_complete_device_enrolment_proof(uuid,uuid
 grant execute on function public.research_complete_device_enrolment_proof(uuid,uuid,bytea,text,text,text)
  to service_role;
 notify pgrst, 'reload schema';
+
+-- Device-manager decision boundary used by the local authenticated HTTP test.
+alter table public.research_device_registrations
+  add column approved_by uuid,
+  add column approved_at timestamptz,
+  add column approval_reason text,
+  add column revoked_by uuid,
+  add column revoked_at timestamptz,
+  add column revocation_reason text;
+
+create or replace function public.research_decide_device_registration(
+ p_vdc_id uuid,p_device_id uuid,p_decision text,p_reason text default null
+) returns uuid
+language plpgsql security definer set search_path=''
+as $function$
+declare
+ actor_id uuid := auth.uid();
+ d public.research_device_registrations%rowtype;
+begin
+ if actor_id is null or not public.has_vdc_permission('manage_research_devices',p_vdc_id) then
+  raise exception using errcode='42501',message='DEVICE_MANAGEMENT_NOT_AUTHORISED';
+ end if;
+ if p_decision not in ('approve','reject','revoke') then
+  raise exception using errcode='22023',message='DEVICE_DECISION_INVALID';
+ end if;
+ if p_decision in ('reject','revoke') and length(btrim(coalesce(p_reason,''))) not between 5 and 1000 then
+  raise exception using errcode='22023',message='DEVICE_DECISION_REASON_REQUIRED';
+ end if;
+ select * into d from public.research_device_registrations
+  where id=p_device_id and vdc_id=p_vdc_id for update;
+ if not found then raise exception using errcode='22023',message='DEVICE_REGISTRATION_NOT_FOUND'; end if;
+ if d.user_id=actor_id then
+  raise exception using errcode='42501',message='DEVICE_SELF_APPROVAL_NOT_ALLOWED';
+ end if;
+ if p_decision='approve' then
+  if d.status<>'pending_approval' or d.proof_verified_at is null then
+   raise exception using errcode='55000',message='VERIFIED_DEVICE_PROOF_REQUIRED_BEFORE_APPROVAL';
+  end if;
+  update public.research_device_registrations
+   set status='active',approved_by=actor_id,approved_at=now(),
+     approval_reason=nullif(btrim(p_reason),'')
+   where id=d.id;
+  insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,event_data)
+   values(p_vdc_id,d.id,actor_id,'approval_granted',jsonb_build_object('decision','approve'));
+ elsif p_decision='revoke' then
+  if d.status<>'active' then raise exception using errcode='55000',message='ACTIVE_DEVICE_REQUIRED_FOR_REVOCATION'; end if;
+  update public.research_device_registrations
+   set status='revoked',revoked_by=actor_id,revoked_at=now(),revocation_reason=btrim(p_reason)
+   where id=d.id;
+  insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,event_data)
+   values(p_vdc_id,d.id,actor_id,'device_revoked',jsonb_build_object('reason',btrim(p_reason)));
+ else
+  raise exception using errcode='22023',message='UNSUPPORTED_FIXTURE_DECISION';
+ end if;
+ return d.id;
+end;
+$function$;
+revoke all on function public.research_decide_device_registration(uuid,uuid,text,text)
+ from public,anon;
+grant execute on function public.research_decide_device_registration(uuid,uuid,text,text)
+ to authenticated;
+notify pgrst, 'reload schema';
