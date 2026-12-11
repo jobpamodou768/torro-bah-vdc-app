@@ -295,6 +295,13 @@ begin
   v_user,v_vdc,v_device,v_interview,2,v_sync_batch_five,v_sync_digest,
   v_sync_nonce_five,now()+interval '90 seconds'
  );
+ -- Also issue the device-revocation challenge before the one-way consent
+ -- withdrawal, so each independent rejection path can be tested.
+ select challenge_id into v_sync_challenge_three
+ from public.research_issue_device_sync_challenge(
+  v_user,v_vdc,v_device,v_interview,2,v_sync_batch_three,v_sync_digest,
+  v_sync_nonce_three,now()+interval '90 seconds'
+ );
  update public.research_participant_consents
  set withdrawn_at=now(),withdrawal_scope='future_collection_only',withdrawal_channel='participant'
  where id=v_consent;
@@ -315,15 +322,7 @@ begin
  end if;
  -- Consent withdrawal is intentionally one-way; keep the synthetic record withdrawn.
 
- -- Issue a fresh challenge while the device is active, then revoke it before
- -- acceptance. The database transaction must independently reject the batch.
- perform set_config('request.jwt.claim.role','service_role',true);
- select challenge_id into v_sync_challenge_three
- from public.research_issue_device_sync_challenge(
-  v_user,v_vdc,v_device,v_interview,2,v_sync_batch_three,v_sync_digest,
-  v_sync_nonce_three,now()+interval '90 seconds'
- );
-
+ -- The database transaction must reject a device revoked after challenge issuance.
  perform set_config('request.jwt.claim.role','authenticated',true);
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_result:=public.research_decide_device_registration(v_vdc,v_device,'revoke','Synthetic revocation');
