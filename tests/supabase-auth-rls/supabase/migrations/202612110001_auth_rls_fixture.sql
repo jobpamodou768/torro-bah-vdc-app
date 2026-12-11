@@ -157,6 +157,10 @@ grant all on public.vdcs, public.permissions, public.roles, public.members,
  public.research_fieldwork_authorizations, public.research_enumerator_assignments,
  public.research_participant_consents, public.research_participant_consent_events
 to service_role;
+revoke all on public.research_fieldwork_authorizations,
+ public.research_enumerator_assignments,
+ public.research_participant_consents,
+ public.research_participant_consent_events from public, anon;
 grant select on public.research_fieldwork_authorizations,
  public.research_enumerator_assignments,
  public.research_participant_consents,
