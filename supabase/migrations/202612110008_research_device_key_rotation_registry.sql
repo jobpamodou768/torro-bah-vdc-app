@@ -262,8 +262,8 @@ begin
     or k.agreement_fingerprint=p_signing_fingerprint or k.signing_fingerprint=p_agreement_fingerprint)) then
   raise exception using errcode='55000',message='DEVICE_KEY_FINGERPRINT_ALREADY_USED';
  end if;
- select coalesce(max(key_version),0)+1 into v_version
- from public.research_device_key_versions where device_registration_id=p_device_id;
+ select coalesce(max(k.key_version),0)+1 into v_version
+ from public.research_device_key_versions k where k.device_registration_id=p_device_id;
  if v_version<=p_expected_active_key_version then
   raise exception using errcode='40001',message='DEVICE_KEY_VERSION_SEQUENCE_CONFLICT';
  end if;
