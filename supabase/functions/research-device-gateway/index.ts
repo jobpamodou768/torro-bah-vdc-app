@@ -749,7 +749,7 @@ async function activateKeyRotation(req: Request, dependencies: any) {
     .select("id,vdc_id,user_id,status,key_version")
     .eq("id", deviceId).eq("user_id", user.id).maybeSingle();
   if (deviceError || !device || device.status !== "active"
-    || device.key_version !== manifest.previous_key_version
+    || ![manifest.previous_key_version, manifest.successor_key_version].includes(device.key_version)
     || device.vdc_id !== manifest.vdc_id) {
     throw new Error("ACTIVE_DEVICE_KEY_VERSION_REQUIRED");
   }
@@ -772,7 +772,9 @@ async function activateKeyRotation(req: Request, dependencies: any) {
     || successor.key_version !== manifest.successor_key_version
     || !["approved", "active"].includes(successor.status)
     || !successor.proof_verified_at || !successor.approved_by
-    || successor.approved_by === user.id) {
+    || successor.approved_by === user.id
+    || (successor.status === "approved" && device.key_version !== manifest.previous_key_version)
+    || (successor.status === "active" && device.key_version !== manifest.successor_key_version)) {
     throw new Error("INDEPENDENTLY_APPROVED_SUCCESSOR_KEY_REQUIRED");
   }
 
