@@ -328,10 +328,32 @@ Deno.serve(async (req: Request) => {
     return response(404, { error: "ROUTE_NOT_FOUND" });
   } catch (error) {
     const message = error instanceof Error ? error.message : "REQUEST_FAILED";
+    const conflictErrors = new Set([
+      "DEVICE_KEY_ALREADY_REGISTERED",
+      "DEVICE_ENROLMENT_CHALLENGE_ALREADY_ACTIVE",
+    ]);
+    const forbiddenErrors = new Set([
+      "ACTIVE_ASSIGNMENT_REQUIRED",
+      "ACTIVE_FIELDWORK_AUTHORIZATION_REQUIRED",
+      "APPROVED_RESEARCH_STUDY_REQUIRED",
+      "EXACT_APPROVED_INSTRUMENT_REQUIRED",
+      "ACTIVE_VDC_MEMBERSHIP_REQUIRED",
+      "FIELDWORK_DATE_WINDOW_CLOSED",
+    ]);
+    const safeClientError = message === "AUTHENTICATION_REQUIRED"
+      || message === "REQUEST_TOO_LARGE"
+      || message === "DEVICE_ENROLMENT_RATE_LIMITED"
+      || conflictErrors.has(message)
+      || forbiddenErrors.has(message)
+      || message.includes("INVALID")
+      || message.includes("MISMATCH")
+      ? message : "REQUEST_FAILED";
     const status = message === "AUTHENTICATION_REQUIRED" ? 401
       : message === "REQUEST_TOO_LARGE" ? 413
-      : message.includes("INVALID") || message.includes("REQUIRED")
-      || message.includes("CLOSED") ? 400 : 403;
-    return response(status, { error: message });
+      : message === "DEVICE_ENROLMENT_RATE_LIMITED" ? 429
+      : conflictErrors.has(message) ? 409
+      : forbiddenErrors.has(message) ? 403
+      : safeClientError !== "REQUEST_FAILED" ? 400 : 500;
+    return response(status, { error: safeClientError });
   }
 });
