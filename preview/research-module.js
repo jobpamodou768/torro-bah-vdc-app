@@ -1072,6 +1072,11 @@
       activeAssignments=allAssignments.filter(a=>a.enumerator_user_id===userId&&a.status==="active"
         &&a.assignment_start<=new Date().toISOString().slice(0,10)&&a.assignment_end>=new Date().toISOString().slice(0,10));
       const auths=authorizationResult.data||[];
+      const today=new Date().toISOString().slice(0,10);
+      activeAssignments=activeAssignments.filter(a=>{
+        const auth=auths.find(x=>x.id===a.fieldwork_authorization_id);
+        return auth&&auth.status==="authorized"&&auth.fieldwork_start<=today&&auth.fieldwork_end>=today;
+      });
       assignmentSelect.replaceChildren();
       assignmentSelect.append(element("option","Choose an active assignment"));
       assignmentSelect.options[0].value="";
