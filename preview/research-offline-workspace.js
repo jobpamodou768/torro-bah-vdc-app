@@ -161,10 +161,10 @@
     renderReceipts(Array.isArray(data) ? data : [], device, list);
   }
 
-  async function refreshSelectedDevice() {
-    const context = activeContext;
+  async function refreshSelectedDevice(contextOverride = null, deviceOverride = null) {
+    const context = contextOverride || activeContext;
     const select = byId("researchOfflineDevice");
-    const device = activeDevices.get(select?.value);
+    const device = deviceOverride || activeDevices.get(select?.value);
     const queueList = byId("researchOfflineQueueList");
     const receiptList = byId("researchOfflineReceiptList");
     if (!context || !device) {
@@ -212,11 +212,11 @@
         identity: identityFor(device, context),
         queue_item_id: batchId,
       });
-      await refreshSelectedDevice();
+      await refreshSelectedDevice(context, device);
       message("Server receipt confirmed: " + receipt.saved_count
         + " response(s) accepted at revision " + receipt.new_revision + ".", "success");
     } catch (error) {
-      await refreshSelectedDevice();
+      await refreshSelectedDevice(context, device);
       message(error instanceof Error
         ? "Synchronisation did not complete: " + error.message
         : "Synchronisation did not complete. Check the connection and retry.", "error");
