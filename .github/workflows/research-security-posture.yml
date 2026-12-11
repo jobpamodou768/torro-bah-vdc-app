@@ -38,6 +38,7 @@ on:
       - "tests/research-device-sync-schema-runtime.sql"
       - "tests/research-device-crypto.test.mjs"
       - "tests/research-device-enrolment-runtime.sql"
+      - "tests/research-interview-response-schema-runtime.sql"
       - "tests/research-device-crypto-parity.test.mjs"
       - "tests/research-offline-queue.test.mjs"
       - "preview/research-offline-queue.mjs"
