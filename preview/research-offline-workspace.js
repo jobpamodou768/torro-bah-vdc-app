@@ -37,6 +37,17 @@
     return node;
   }
 
+  function conflictExplanation(code) {
+    const explanations = {
+      SYNC_REVISION_CONFLICT: "The interview changed on the server after this batch was prepared. A reviewer must compare the current approved record with this preserved batch.",
+      SYNC_CHALLENGE_INVALID: "The one-time server challenge is no longer valid. A reviewer must check the device and sync session before any further action.",
+      SYNC_BATCH_ID_PAYLOAD_CONFLICT: "The same batch identifier is associated with different content. This requires security review; neither version may be silently overwritten.",
+      INTERVIEW_REVISION_OR_SCOPE_CONFLICT: "The interview revision or authorised scope no longer matches this batch. A reviewer must check the assignment and interview scope.",
+      SYNC_RESPONSE_VALIDATION_FAILED: "The server rejected the response structure or validation rules. The approved instrument and batch must be reviewed.",
+    };
+    return explanations[code] || "The server or queue reported a conflict that requires an authorised reviewer. Keep this encrypted batch unchanged until the cause is established.";
+  }
+
   function identityFor(device, context) {
     return {
       user_id: context.user.id,
@@ -102,8 +113,10 @@
       if (item.last_error_code) addText(card, "p",
         "Last result: " + item.last_error_code, "hint");
       if (item.status === "conflict") {
+        addText(card, "p", "Review reason: " + conflictExplanation(item.last_error_code),
+          "research-locked-note");
         addText(card, "p",
-          "This batch is paused. Do not alter or resend it automatically; an authorised reviewer must resolve the underlying study, consent, device or revision issue.",
+          "This batch is locked against automatic retry. Keep the encrypted original unchanged; an authorised reviewer must investigate it through the approved review process. This screen does not resolve, edit, merge or delete the batch.",
           "research-locked-note");
       } else if (["queued", "retryable_failure", "sending", "accepted"].includes(item.status)) {
         const retry = document.createElement("button");
