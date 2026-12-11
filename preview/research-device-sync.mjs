@@ -110,6 +110,17 @@ async function findAcceptedReceipt({ client, identity, queueItemId, interviewId,
   );
 }
 
+async function removeAcceptedItemWithServerReceipt({
+  client, identity, queue_item_id, cryptoImpl, indexedDBImpl,
+}) {
+  return removeAcceptedResearchOfflineItem({
+    identity, queue_item_id, cryptoImpl, indexedDBImpl,
+    verifyServerReceipt: ({ device_id, batch_id }) => invokeGateway(
+      client, "sync/receipt/verify", { device_id, batch_id },
+    ),
+  });
+}
+
 async function syncResearchOfflineQueueItemUnlocked({
   client,
   identity,
@@ -158,7 +169,7 @@ async function syncResearchOfflineQueueItemUnlocked({
           identity, queue_item_id, status: "accepted", receipt: priorReceipt, indexedDBImpl,
         });
       }
-      await removeAcceptedResearchOfflineItem({ identity, queue_item_id, cryptoImpl, indexedDBImpl });
+      await removeAcceptedItemWithServerReceipt({ client, identity, queue_item_id, cryptoImpl, indexedDBImpl });
       return priorReceipt;
     }
   } catch (error) {
@@ -227,7 +238,7 @@ async function syncResearchOfflineQueueItemUnlocked({
     await updateResearchOfflineQueueStatus({
       identity, queue_item_id, status: "accepted", receipt, indexedDBImpl,
     });
-    await removeAcceptedResearchOfflineItem({ identity, queue_item_id, cryptoImpl, indexedDBImpl });
+    await removeAcceptedItemWithServerReceipt({ client, identity, queue_item_id, cryptoImpl, indexedDBImpl });
     return receipt;
   } catch (error) {
     const code = safeErrorCode(error instanceof Error ? error.message : "SYNC_REQUEST_FAILED");
@@ -241,7 +252,7 @@ async function syncResearchOfflineQueueItemUnlocked({
           await updateResearchOfflineQueueStatus({
             identity, queue_item_id, status: "accepted", receipt, indexedDBImpl,
           });
-          await removeAcceptedResearchOfflineItem({ identity, queue_item_id, cryptoImpl, indexedDBImpl });
+          await removeAcceptedItemWithServerReceipt({ client, identity, queue_item_id, cryptoImpl, indexedDBImpl });
           return receipt;
         }
       } catch (receiptError) {
