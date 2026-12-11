@@ -269,7 +269,10 @@
         }], device, byId("researchOfflineReceiptList"));
       }
       message("Server receipt confirmed: " + receipt.saved_count
-        + " response(s) accepted at revision " + receipt.new_revision + ".", "success");
+        + " response(s) accepted at revision " + receipt.new_revision + "."
+        + (receipt.key_retirement_status === "pending"
+          ? " Accepted migration records are retained while old-key retirement awaits full reconciliation."
+          : ""), "success");
     } catch (error) {
       await refreshSelectedDevice(context, device);
       message(error instanceof Error
