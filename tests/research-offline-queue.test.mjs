@@ -13,6 +13,11 @@ import {
   bindResearchOfflineDeviceRegistration,
   signResearchOfflineDeviceEnvelope,
   removeAcceptedResearchOfflineItem,
+  createResearchOfflineKeyRotationCandidate,
+  bindResearchOfflineKeyRotationCandidate,
+  readResearchOfflineKeyTransition,
+  updateResearchOfflineKeyTransitionState,
+  signResearchOfflineDeviceEnvelope,
 } from "../preview/research-offline-queue.mjs";
 import {
   researchPublicKeyFingerprint,
@@ -119,6 +124,106 @@ test("offline queue persists non-extractable keys and ciphertext only", async ()
   } finally {
     versionDb.close();
   }
+});
+
+
+
+test("local rotation candidate is bound to server version without changing v1 queue decryptability", async () => {
+  const rotationIdentity = {
+    ...identity,
+    device_id: "synthetic-local-rotation-device-001",
+  };
+  await initializeResearchOfflineDevice({
+    identity: rotationIdentity, cryptoImpl, indexedDBImpl: indexedDB,
+  });
+  const oldQueue = await enqueueResearchOfflineItem({
+    identity: rotationIdentity,
+    queue_item_id: "synthetic-local-rotation-queue-001",
+    schema_version: 1,
+    plaintext: JSON.stringify({ synthetic: "old-key-queue-preserved" }),
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  });
+
+  const candidate = await createResearchOfflineKeyRotationCandidate({
+    identity: rotationIdentity, cryptoImpl, indexedDBImpl: indexedDB,
+  });
+  assert.equal(candidate.previous_key_version, 1);
+  const candidateJournal = await readResearchOfflineKeyTransition({
+    transition_id: candidate.transition_id, indexedDBImpl: indexedDB,
+  });
+  assert.equal(candidateJournal.state, "candidate_keys_created");
+  assert.equal(Object.hasOwn(candidateJournal, "signingPrivateKey"), false);
+  assert.equal(Object.hasOwn(candidateJournal, "agreementPrivateKey"), false);
+
+  const bound = await bindResearchOfflineKeyRotationCandidate({
+    identity: rotationIdentity,
+    transition_id: candidate.transition_id,
+    key_version_id: "synthetic-server-key-version-0002",
+    key_version: 2,
+    challenge_id: "synthetic-server-rotation-challenge-02",
+    challenge_expires_at: new Date(Date.now() + 60_000).toISOString(),
+    indexedDBImpl: indexedDB,
+  });
+  assert.equal(bound.key_version, 2);
+  const proofEnvelope = {
+    protocol: "torro-bah-research-device-key-rotation-v1",
+    purpose: "device_key_rotation",
+    challenge_id: "synthetic-server-rotation-challenge-02",
+    nonce: "synthetic-nonce-placeholder",
+    user_id: rotationIdentity.user_id,
+    vdc_id: rotationIdentity.vdc_id,
+    device_registration_id: rotationIdentity.device_id,
+    previous_key_version: 1,
+    key_version: 2,
+    signing_fingerprint: await researchPublicKeyFingerprint(cryptoImpl, bound.signingPublicJwk),
+    agreement_fingerprint: await researchPublicKeyFingerprint(cryptoImpl, bound.agreementPublicJwk),
+    issued_at: new Date().toISOString(),
+    expires_at: new Date(Date.now() + 60_000).toISOString(),
+  };
+  const signature = await signResearchOfflineDeviceEnvelope({
+    identity: { ...rotationIdentity, key_version: 2 },
+    signedEnvelope: proofEnvelope,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  });
+  const verified = await verifyResearchP256Proof({
+    cryptoImpl,
+    publicJwk: bound.signingPublicJwk,
+    expectedFingerprint: proofEnvelope.signing_fingerprint,
+    signatureBase64Url: signature,
+    signedEnvelope: proofEnvelope,
+  });
+  assert.equal(verified.verified, true);
+
+  const transition = await readResearchOfflineKeyTransition({
+    transition_id: candidate.transition_id, indexedDBImpl: indexedDB,
+  });
+  assert.equal(transition.state, "proof_pending");
+  assert.equal(transition.key_version, 2);
+  assert.equal(Object.hasOwn(transition, "signingPrivateKey"), false);
+  assert.equal(await readResearchOfflineItem({
+    identity: rotationIdentity,
+    queue_item_id: oldQueue.queue_item_id,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  }), JSON.stringify({ synthetic: "old-key-queue-preserved" }));
+
+  await updateResearchOfflineKeyTransitionState({
+    transition_id: candidate.transition_id, next_state: "proof_verified",
+    indexedDBImpl: indexedDB,
+  });
+  await updateResearchOfflineKeyTransitionState({
+    transition_id: candidate.transition_id, next_state: "approved",
+    indexedDBImpl: indexedDB,
+  });
+  await assert.rejects(
+    updateResearchOfflineKeyTransitionState({
+      transition_id: candidate.transition_id, next_state: "proof_pending",
+      indexedDBImpl: indexedDB,
+    }),
+    /OFFLINE_KEY_ROTATION_STATE_TRANSITION_INVALID/,
+  );
 });
 
 test("missing device keys never silently replace keys while encrypted queue data remains", async () => {
