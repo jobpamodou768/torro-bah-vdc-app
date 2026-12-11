@@ -1,0 +1,223 @@
+import { createResearchDeviceGatewayHandler } from "./index.ts";
+import {
+  generateResearchDeviceKeyPairs,
+  researchPublicKeyFingerprint,
+  signResearchP256Proof,
+} from "../_shared/research-device-crypto.mjs";
+
+const USER_ID = "10000000-0000-4000-8000-000000000001";
+const VDC_ID = "20000000-0000-4000-8000-000000000002";
+const STUDY_ID = "e2000000-0000-4000-8000-000000000001";
+const AUTH_ID = "e2000000-0000-4000-8000-000000000002";
+const ASSIGNMENT_ID = "e2000000-0000-4000-8000-000000000003";
+const DEVICE_ID = "e2000000-0000-4000-8000-000000000007";
+const CHALLENGE_ID = "e2000000-0000-4000-8000-000000000008";
+
+function makeHarness(overrides: Record<string, unknown> = {}) {
+  const assignment = {
+    id: ASSIGNMENT_ID, vdc_id: VDC_ID, study_id: STUDY_ID,
+    fieldwork_authorization_id: AUTH_ID, enumerator_user_id: USER_ID,
+    assignment_start: "2026-01-01", assignment_end: "2027-12-31", status: "active",
+    ...(overrides.assignment as Record<string, unknown> ?? {}),
+  };
+  const authorization = {
+    id: AUTH_ID, vdc_id: VDC_ID, study_id: STUDY_ID,
+    fieldwork_start: "2026-01-01", fieldwork_end: "2027-12-31", status: "authorized",
+    instrument_id: "e2000000-0000-4000-8000-000000000009",
+    instrument_version: "1", instrument_digest: "d".repeat(64),
+  };
+  const study = { id: STUDY_ID, status: "approved" };
+  const instrument = {
+    id: authorization.instrument_id, status: "approved",
+    approved_by: "independent-approver", created_by: "instrument-creator",
+    content_digest: authorization.instrument_digest, instrument_version: "1",
+  };
+  const account = { id: USER_ID, member_id: "member-1", account_status: "active" };
+  const member = { id: "member-1", user_id: USER_ID, vdc_id: VDC_ID, status: "approved" };
+  const fixtures: Record<string, unknown> = {
+    research_enumerator_assignments: assignment,
+    research_fieldwork_authorizations: authorization,
+    research_studies: study,
+    research_instruments: instrument,
+    user_accounts: account,
+    members: member,
+  };
+  let challenge: Record<string, unknown> | null = null;
+  let device: Record<string, unknown> | null = null;
+  let completionCalls = 0;
+
+  const serviceClient = {
+    from(table: string) {
+      return {
+        select() { return this; },
+        eq() { return this; },
+        in() { return this; },
+        maybeSingle() {
+          if (table === "research_device_enrolment_challenges") {
+            return Promise.resolve({ data: challenge, error: null });
+          }
+          if (table === "research_device_registrations") {
+            return Promise.resolve({ data: device, error: null });
+          }
+          return Promise.resolve({ data: fixtures[table] ?? null, error: null });
+        },
+      };
+    },
+    async rpc(name: string, args: Record<string, unknown>) {
+      if (name === "research_start_device_enrolment") {
+        const createdAt = new Date().toISOString();
+        challenge = {
+          id: CHALLENGE_ID,
+          vdc_id: VDC_ID,
+          user_id: USER_ID,
+          study_id: STUDY_ID,
+          assignment_id: ASSIGNMENT_ID,
+          device_registration_id: DEVICE_ID,
+          signing_fingerprint: args.p_signing_fingerprint,
+          agreement_fingerprint: args.p_agreement_fingerprint,
+          nonce_sha256: args.p_nonce,
+          created_at: createdAt,
+          expires_at: args.p_expires_at,
+          consumed_at: null,
+        };
+        const nonceHex = String(args.p_nonce).replace(/^\\x/, "");
+        const nonceBytes = Uint8Array.from(
+          nonceHex.match(/.{2}/g)!.map((pair) => Number.parseInt(pair, 16)),
+        );
+        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", nonceBytes));
+        challenge.nonce_sha256 = "\\x" + Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+        device = {
+          id: DEVICE_ID,
+          status: "pending_proof",
+          proof_signing_public_key_jwk: args.p_signing_public_jwk,
+          proof_signing_fingerprint: args.p_signing_fingerprint,
+          public_key_fingerprint: args.p_agreement_fingerprint,
+        };
+        return { data: [{ device_id: DEVICE_ID, challenge_id: CHALLENGE_ID }], error: null };
+      }
+      if (name === "research_complete_device_enrolment_proof") {
+        completionCalls += 1;
+        return { data: DEVICE_ID, error: null };
+      }
+      throw new Error("UNEXPECTED_RPC");
+    },
+  };
+  const userClient = {
+    auth: {
+      async getUser() {
+        if (overrides.unauthenticated) return { data: { user: null }, error: new Error("NO_AUTH") };
+        return { data: { user: { id: USER_ID } }, error: null };
+      },
+    },
+  };
+  const handler = createResearchDeviceGatewayHandler({
+    createClientImpl: (_url: string, key: string) => key === "service-key" ? serviceClient : userClient,
+    envReader: (name: string) => ({
+      SUPABASE_URL: "https://example.supabase.co",
+      SUPABASE_ANON_KEY: "anon-key",
+      SUPABASE_SERVICE_ROLE_KEY: "service-key",
+    } as Record<string, string>)[name],
+    cryptoImpl: crypto,
+  });
+  return {
+    handler,
+    get completionCalls() { return completionCalls; },
+    get challenge() { return challenge; },
+    get device() { return device; },
+  };
+}
+
+Deno.test("gateway issues a short-lived challenge and verifies a real P-256 signature", async () => {
+  const harness = makeHarness();
+  const keys = await generateResearchDeviceKeyPairs(crypto);
+  const start = await harness.handler(new Request("https://gateway.test/enrolment/start", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: VDC_ID,
+      study_id: STUDY_ID,
+      fieldwork_authorization_id: AUTH_ID,
+      assignment_id: ASSIGNMENT_ID,
+      device_label: "Synthetic browser device",
+      platform: "pwa",
+      signing_public_jwk: keys.signingPublicJwk,
+      agreement_public_jwk: keys.agreementPublicJwk,
+    }),
+  }));
+  if (start.status !== 201) throw new Error("START_FAILED:" + await start.text());
+  const started = await start.json();
+  const fingerprint = await researchPublicKeyFingerprint(crypto, keys.signingPublicJwk);
+  if (fingerprint !== harness.challenge?.signing_fingerprint) {
+    throw new Error("SIGNING_FINGERPRINT_NOT_BOUND");
+  }
+  const signature = await signResearchP256Proof(crypto, keys.signingPrivateKey, started.signed_envelope);
+  const verified = await harness.handler(new Request("https://gateway.test/enrolment/verify", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: started.challenge_id,
+      nonce: started.signed_envelope.nonce,
+      signature,
+    }),
+  }));
+  if (verified.status !== 200) throw new Error("VERIFY_FAILED:" + await verified.text());
+  const result = await verified.json();
+  if (result.status !== "pending_approval" || harness.completionCalls !== 1) {
+    throw new Error("PROOF_COMPLETION_NOT_RECORDED");
+  }
+});
+
+Deno.test("gateway rejects modified signatures before database proof completion", async () => {
+  const harness = makeHarness();
+  const keys = await generateResearchDeviceKeyPairs(crypto);
+  const start = await harness.handler(new Request("https://gateway.test/enrolment/start", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: VDC_ID, study_id: STUDY_ID,
+      fieldwork_authorization_id: AUTH_ID, assignment_id: ASSIGNMENT_ID,
+      device_label: "Synthetic invalid proof device", platform: "pwa",
+      signing_public_jwk: keys.signingPublicJwk,
+      agreement_public_jwk: keys.agreementPublicJwk,
+    }),
+  }));
+  const started = await start.json();
+  const signature = await signResearchP256Proof(crypto, keys.signingPrivateKey, started.signed_envelope);
+  const altered = (signature[0] === "A" ? "B" : "A") + signature.slice(1);
+  const verify = await harness.handler(new Request("https://gateway.test/enrolment/verify", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: started.challenge_id,
+      nonce: started.signed_envelope.nonce,
+      signature: altered,
+    }),
+  }));
+  if (verify.status !== 400 || harness.completionCalls !== 0) {
+    throw new Error("ALTERED_SIGNATURE_WAS_NOT_REJECTED");
+  }
+});
+
+Deno.test("gateway refuses inactive assignments and unauthenticated requests", async () => {
+  const inactive = makeHarness({ assignment: { status: "revoked" } });
+  const denied = await inactive.handler(new Request("https://gateway.test/enrolment/start", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: VDC_ID, study_id: STUDY_ID,
+      fieldwork_authorization_id: AUTH_ID, assignment_id: ASSIGNMENT_ID,
+      device_label: "Synthetic denied device", platform: "pwa",
+      signing_public_jwk: { kty: "EC", crv: "P-256", x: "A".repeat(43), y: "B".repeat(43) },
+      agreement_public_jwk: { kty: "EC", crv: "P-256", x: "C".repeat(43), y: "D".repeat(43) },
+    }),
+  }));
+  if (denied.status !== 403) throw new Error("REVOKED_ASSIGNMENT_NOT_DENIED");
+
+  const unauthenticated = makeHarness({ unauthenticated: true });
+  const response = await unauthenticated.handler(new Request("https://gateway.test/enrolment/start", {
+    method: "POST",
+    headers: { authorization: "Bearer invalid", "content-type": "application/json" },
+    body: "{}",
+  }));
+  if (response.status !== 401) throw new Error("UNAUTHENTICATED_CALLER_NOT_DENIED");
+});
