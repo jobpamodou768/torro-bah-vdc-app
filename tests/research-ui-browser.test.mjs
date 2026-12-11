@@ -526,6 +526,7 @@ test("Research module renders, checks access and hides management pages from enu
         supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
       });
     });
+    assert.equal(await page.locator("#researchOfflineDevice option").count(),0);
     await page.locator('[data-research-page="devices"]').click();
     await page.getByRole("heading",{name:"Enumerator Android"}).waitFor();
     await page.getByRole("button",{name:"Approve device"}).click();
