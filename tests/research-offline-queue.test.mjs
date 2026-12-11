@@ -293,7 +293,7 @@ test("accepted queue items retain a bound receipt and can only then be removed",
     tamperDb.close();
   }
   await assert.rejects(
-    removeAcceptedResearchOfflineItem({ identity, queue_item_id: queueId, indexedDBImpl: indexedDB }),
+    removeAcceptedResearchOfflineItem({ identity, queue_item_id: queueId, cryptoImpl, indexedDBImpl: indexedDB }),
     /RECEIPT_DIGEST_BINDING_INVALID/,
   );
   const repairDb = await openResearchOfflineDatabase(indexedDB);
@@ -317,7 +317,7 @@ test("accepted queue items retain a bound receipt and can only then be removed",
     repairDb.close();
   }
   const removed = await removeAcceptedResearchOfflineItem({
-    identity, queue_item_id: queueId, indexedDBImpl: indexedDB,
+    identity, queue_item_id: queueId, cryptoImpl, indexedDBImpl: indexedDB,
   });
   assert.equal(removed.removed, true);
   const after = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
