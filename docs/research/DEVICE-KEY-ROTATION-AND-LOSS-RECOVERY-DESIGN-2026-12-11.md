@@ -232,3 +232,20 @@ The earlier source-level findings above describe the starting point before the c
 6. Automated checks for the latest commits were not observable through the connected GitHub Actions status query at the time of this update. The new test code is committed but must pass the existing disposable PostgreSQL/Deno/Node CI workflow before acceptance.
 
 Accordingly, the branch provides a **staged, resumable local migration foundation**, not a completed production key-rotation lifecycle. Keep the current version-1 path intact. Do not deploy this migration or gateway, enable real collection, activate successor keys, or retire version 1 until all six gaps are closed and independently verified.
+
+
+## 12. Server activation foundation — 2026-12-11
+
+A new branch-only migration, `202612110009_research_device_key_rotation_activation.sql`, adds the database activation primitive. The gateway-only RPC accepts a canonical manifest digest, migrated-item count and signature-verification reference; it requires the device's current active version and an independently approved, proof-verified successor. In one transaction it retires the prior registry version, activates the successor, updates the device registration's active public-key pointers, and appends a `key_rotated` audit event. It records the activation attestation metadata on the successor version.
+
+**This is not yet an invocable end-to-end feature.** The gateway endpoint that validates the manifest and successor-key signature has not been implemented, and the client does not yet produce or submit the canonical manifest or switch its local active identity after a server receipt. The RPC is service-role-only and must not be called directly by a client. No migration has been applied to any Supabase project.
+
+The earlier gap list is therefore refined as follows:
+
+1. The database activation primitive now exists on the feature branch; the Edge gateway still must verify the exact transition-bound manifest signature and invoke it safely.
+2. The client still needs canonical manifest generation/signing, server-confirmed activation handling, atomic local active-key switch and receipt/dependency reconciliation.
+3. Coordinated retirement and safe local deletion of the old key remain unimplemented; old records and key material must be retained until sync reconciliation and retirement proof are complete.
+4. Lost-profile recovery, quota exhaustion, transaction-boundary crash injection, multi-tab contention and physical Android restore remain unaccepted.
+5. Fresh disposable PostgreSQL, Deno, Node and Playwright CI results remain required; no passing result is claimed here.
+
+Keep this feature branch isolated. Do not deploy the migration, enable fieldwork, or treat key rotation as complete.
