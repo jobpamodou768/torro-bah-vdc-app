@@ -236,6 +236,40 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     throw new Error(`WITHDRAWN_CONSENT_NOT_BLOCKED:${blockedByConsent.status}:${JSON.stringify(blockedConsentPayload)}`);
   }
 
+  const restoreConsent = await fetch(
+    `${url}/rest/v1/research_sync_eligibility?device_registration_id=eq.${syncDeviceId}`,
+    { method: "PATCH", headers: restHeaders, body: JSON.stringify({ consent_status: "agreed" }) },
+  );
+  if (!restoreConsent.ok) throw new Error("CONSENT_RESTORE_FIXTURE_FAILED");
+  const revokeSyncDevice = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${syncDeviceId}`,
+    { method: "PATCH", headers: restHeaders, body: JSON.stringify({ status: "revoked" }) },
+  );
+  if (!revokeSyncDevice.ok) throw new Error("SYNC_DEVICE_REVOCATION_FIXTURE_FAILED");
+  const blockedByRevokedDevice = await syncRequest();
+  const revokedDevicePayload = await blockedByRevokedDevice.json();
+  if (blockedByRevokedDevice.status !== 403
+    || revokedDevicePayload.error !== "ACTIVE_APPROVED_DEVICE_REQUIRED") {
+    throw new Error(`REVOKED_DEVICE_NOT_BLOCKED:${blockedByRevokedDevice.status}:${JSON.stringify(revokedDevicePayload)}`);
+  }
+
+  const reactivateSyncDevice = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${syncDeviceId}`,
+    { method: "PATCH", headers: restHeaders, body: JSON.stringify({ status: "active" }) },
+  );
+  if (!reactivateSyncDevice.ok) throw new Error("SYNC_DEVICE_RESTORE_FIXTURE_FAILED");
+  const changeRevision = await fetch(
+    `${url}/rest/v1/research_sync_eligibility?device_registration_id=eq.${syncDeviceId}`,
+    { method: "PATCH", headers: restHeaders, body: JSON.stringify({ expected_revision: 2 }) },
+  );
+  if (!changeRevision.ok) throw new Error("REVISION_FIXTURE_UPDATE_FAILED");
+  const blockedByRevision = await syncRequest();
+  const revisionPayload = await blockedByRevision.json();
+  if (blockedByRevision.status !== 409
+    || revisionPayload.error !== "INTERVIEW_REVISION_OR_SCOPE_CONFLICT") {
+    throw new Error(`STALE_INTERVIEW_REVISION_NOT_BLOCKED:${blockedByRevision.status}:${JSON.stringify(revisionPayload)}`);
+  }
+
   const deviceId = crypto.randomUUID();
   const deviceInsert = await fetch(`${url}/rest/v1/research_device_registrations`, {
     method: "POST",
