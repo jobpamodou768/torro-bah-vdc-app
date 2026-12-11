@@ -250,11 +250,11 @@ const unchangedAfterDenied = await rows("research_participant_consents", service
 assert.equal(unchangedAfterDenied[0]?.withdrawn_at, null, "Denied withdrawal must not mutate consent history.");
 
 const ownWithdrawal = await rpc(tokenA, {
-  p_vdc_id: vdc, p_consent_id: consentA,
+  p_vdc_id: vdc, p_consent_id: consentAId,
   p_scope: "future_collection_only", p_channel: "participant"
 });
 assert.ok(ownWithdrawal.response.ok, `Enumerator must be able to withdraw their own current record: ${JSON.stringify(ownWithdrawal.data)}`);
-const ownEvents = await rows("research_participant_consent_events", tokenA, `select=id&consent_id=eq.${consentA}`);
+const ownEvents = await rows("research_participant_consent_events", tokenA, `select=id&consent_id=eq.${consentAId}`);
 assert.equal(ownEvents.length, 2, "Enumerator must see their own consent and withdrawal events.");
 
 await patch("research_fieldwork_authorizations", `id=eq.${currentAuth}`, { status: "revoked" });
@@ -270,7 +270,7 @@ const deniedAfterRevocation = await rpc(tokenA, {
 assert.equal(deniedAfterRevocation.response.status, 403, "Enumerator withdrawal must be denied after fieldwork revocation.");
 
 const managerWithdrawal = await rpc(managerToken, {
-  p_vdc_id: vdc, p_consent_id: consentB,
+  p_vdc_id: vdc, p_consent_id: consentBId,
   p_scope: "future_and_existing_data_review", p_channel: "participant"
 });
 assert.ok(managerWithdrawal.response.ok, `VDC manager must retain withdrawal capability after fieldwork closure: ${JSON.stringify(managerWithdrawal.data)}`);
