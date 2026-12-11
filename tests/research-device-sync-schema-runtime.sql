@@ -107,6 +107,23 @@ begin
  ) then
   raise exception 'DEVICE_SYNC_DEDICATED_DEVICE_MANAGER_PERMISSION_NOT_SEEDED';
  end if;
+
+ if exists(
+  select 1 from pg_policies
+  where schemaname='public'
+   and tablename in ('research_device_registrations','research_device_events','research_device_sync_batches')
+   and (
+    position('manage_research_devices' in coalesce(qual,''))=0
+    or position('manage_research_enumerator_assignments' in coalesce(qual,''))>0
+   )
+ ) or (
+  select count(*) from pg_policies
+  where schemaname='public'
+   and tablename in ('research_device_registrations','research_device_events','research_device_sync_batches')
+   and position('manage_research_devices' in coalesce(qual,''))>0
+ )<>3 then
+  raise exception 'DEVICE_SYNC_READ_POLICIES_NOT_ALIGNED_TO_DEDICATED_PERMISSION';
+ end if;
  if exists(
   select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public'
