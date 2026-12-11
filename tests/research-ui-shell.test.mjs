@@ -52,7 +52,7 @@ test("Research access is role and permission gated and project services are back
   assert.match(moduleJs, /granted\.has\("create_research_projects"\)/);
   assert.match(moduleJs, /granted\.has\("collect_research"\)/);
   assert.match(moduleJs, /initializeResearchDeviceWorkspace/);
-  assert.match(moduleJs, /manage_research_enumerator_assignments/);
+  assert.match(moduleJs, /manage_research_devices/);
   assert.match(deviceWorkspace, /invokeGateway\(client, "enrolment\/start"/);
   assert.match(deviceWorkspace, /invokeGateway\(client, "enrolment\/verify"/);
   assert.match(deviceWorkspace, /research_decide_device_registration/);
@@ -93,7 +93,7 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
   assert.match(moduleJs, /research_request_fieldwork/);
   assert.match(moduleJs, /research_decide_fieldwork/);
   assert.match(moduleJs, /research_revoke_fieldwork/);
-  assert.match(moduleJs, /manage_research_enumerator_assignments/);
+  assert.match(moduleJs, /manage_research_devices/);
   assert.match(moduleJs, /research_manage_enumerator_assignment/);
   assert.match(moduleJs, /training_evidence_ref/);
   assert.match(moduleJs, /safeguarding_check_ref/);
