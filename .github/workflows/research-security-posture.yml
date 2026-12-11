@@ -15,6 +15,7 @@ on:
       - "tests/research-security-posture-runtime.sql"
       - "tests/research-device-sync-schema-runtime.sql"
       - "tests/research-device-crypto.test.mjs"
+      - "tests/research-device-enrolment-runtime.sql"
       - "supabase/functions/_shared/research-device-crypto.mjs"
       - "supabase/functions/research-device-gateway/index.ts"
       - "tests/fixtures/**"
@@ -116,6 +117,10 @@ jobs:
           deno-version: v2.x
       - name: Type-check Research device gateway
         run: deno check supabase/functions/research-device-gateway/index.ts
+      - name: Verify synthetic device enrolment lifecycle
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-device-enrolment-runtime.sql
       - name: Verify P-256 device proof verifier
         run: node --test tests/research-device-crypto.test.mjs
       - name: Verify exact browser SDK version pins
