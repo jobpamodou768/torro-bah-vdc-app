@@ -5,6 +5,7 @@ on:
     branches:
       - "feature/research-consent-governance-combined-validation-2026-12-10"
     paths:
+      - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
       - "supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql"
       - "tests/supabase-auth-rls/**"
       - ".github/workflows/research-auth-jwt-rls.yml"
@@ -13,6 +14,7 @@ on:
       - "feature/research-consent-withdrawal-lock-order-2026-12-10"
       - main
     paths:
+      - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
       - "supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql"
       - "tests/supabase-auth-rls/**"
       - ".github/workflows/research-auth-jwt-rls.yml"
