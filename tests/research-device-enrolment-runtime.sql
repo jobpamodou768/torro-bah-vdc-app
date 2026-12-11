@@ -151,6 +151,7 @@ begin
 
  -- A retired instrument invalidates future device enrolment for its fieldwork
  -- authorisation; it cannot be silently replaced by a different client schema.
+ perform set_config('request.jwt.claim.role','service_role',true);
  update public.research_instruments set status='retired' where id=v_instrument;
  v_failed:=false;
  begin
