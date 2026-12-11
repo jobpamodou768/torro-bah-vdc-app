@@ -14,8 +14,8 @@ on conflict(permission_code) do update
  set permission_name=excluded.permission_name,
      description=excluded.description;
 
-insert into public.roles(role_code,is_active)
-select 'research_enumerator',true
+insert into public.roles(id,role_code,is_active)
+select gen_random_uuid(),'research_enumerator',true
 where not exists(
  select 1 from public.roles where role_code='research_enumerator'
 );
