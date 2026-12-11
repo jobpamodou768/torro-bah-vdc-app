@@ -1489,6 +1489,7 @@ export async function removeAcceptedResearchOfflineItem({
     const itemCiphertextDigest = await sha256Hex(
       cryptoImpl, queueCiphertextDigestEnvelope(item),
     );
+    let retirementInfo = null;
 
     // Re-check the exact receipt and ciphertext in a fresh write transaction
     // so a concurrent local mutation cannot swap the record between verify/delete.
@@ -1526,6 +1527,11 @@ export async function removeAcceptedResearchOfflineItem({
       journal.acceptance_receipt = verification.receipt;
       journal.acceptance_verified_at = new Date().toISOString();
       journalStore.put(journal);
+      retirementInfo = {
+        transition_id: journal.transition_id,
+        old_key_version: journal.old_key_version,
+        successor_key_version: journal.new_key_version,
+      };
     }
     // Keep the successor ciphertext until every migrated item is reconciled.
     // This lets final retirement re-check the ciphertext digest against the
@@ -1537,6 +1543,7 @@ export async function removeAcceptedResearchOfflineItem({
       queue_item_id,
       removed: !retainedForKeyRetirement,
       retained_for_key_retirement: retainedForKeyRetirement,
+      ...(retirementInfo ?? {}),
     };
   } finally {
     db.close();
