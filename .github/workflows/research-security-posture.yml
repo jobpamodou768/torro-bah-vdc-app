@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "feature/research-security-hardening-2026-12-10"
+      - "feature/research-device-offline-sync-2026-12-11"
     paths:
       - "supabase/migrations/**"
       - "docs/research/SECURITY-HARDENING-2026-12-10.md"
@@ -12,6 +13,24 @@ on:
       - "preview/app-v69.js"
       - "tests/research-sdk-version.test.mjs"
       - "tests/research-security-posture-runtime.sql"
+      - "tests/research-device-sync-schema-runtime.sql"
+      - "tests/research-device-sync-runtime.sql"
+      - "tests/research-device-crypto.test.mjs"
+      - "tests/research-device-enrolment-runtime.sql"
+      - "tests/research-interview-response-schema-runtime.sql"
+      - "tests/research-offline-queue.test.mjs"
+      - "supabase/functions/research-device-gateway/index.test.ts"
+      - "preview/research-offline-queue.mjs"
+      - "preview/research-device-crypto.mjs"
+      - "preview/research-device-workspace.js"
+      - "preview/research-offline-workspace.js"
+      - "preview/research-device-sync.mjs"
+      - "tests/research-device-sync-client.test.mjs"
+      - "tests/research-device-crypto-parity.test.mjs"
+      - "tests/research-device-gateway-supabase-http.integration.ts"
+      - "tests/supabase-http-integration/**"
+      - "preview/sw-v97.js"
+      - "supabase/functions/**"
       - "tests/fixtures/**"
       - ".github/workflows/research-security-posture.yml"
   pull_request:
@@ -23,6 +42,22 @@ on:
       - "preview/index.html"
       - "tests/research-sdk-version.test.mjs"
       - "tests/research-security-posture-runtime.sql"
+      - "tests/research-device-sync-schema-runtime.sql"
+      - "tests/research-device-crypto.test.mjs"
+      - "tests/research-device-enrolment-runtime.sql"
+      - "tests/research-interview-response-schema-runtime.sql"
+      - "tests/research-device-crypto-parity.test.mjs"
+      - "tests/research-device-gateway-supabase-http.integration.ts"
+      - "tests/supabase-http-integration/**"
+      - "tests/research-offline-queue.test.mjs"
+      - "preview/research-offline-queue.mjs"
+      - "preview/research-device-crypto.mjs"
+      - "preview/research-device-workspace.js"
+      - "preview/research-offline-workspace.js"
+      - "preview/research-device-sync.mjs"
+      - "tests/research-device-sync-client.test.mjs"
+      - "preview/sw-v97.js"
+      - "supabase/functions/**"
       - "tests/fixtures/**"
       - ".github/workflows/research-security-posture.yml"
   workflow_dispatch:
@@ -91,7 +126,16 @@ jobs:
             202612100005_research_indicator_validation_history.sql \
             202612100006_research_indicator_rule_set_pinning.sql \
             202612100007_research_indicator_rule_set_rls.sql \
-            202612100008_research_trigger_function_execute_restrictions.sql
+            202612100008_research_trigger_function_execute_restrictions.sql \
+            202612110001_research_device_sync_persistence.sql \
+            202612110002_research_device_enrolment_rpc.sql \
+            202612110003_research_interview_response_schema.sql \
+            202612110004_research_collection_permission.sql \
+            202612110005_research_signed_sync_acceptance.sql \
+            202612110006_research_device_manager_rls_alignment.sql \
+            202612110007_research_sync_challenge_key_version.sql \
+            202612110008_research_device_key_rotation_registry.sql \
+            202612110009_research_device_key_rotation_activation.sql
           do
             psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
           done
@@ -99,7 +143,75 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-security-posture-runtime.sql
+      - name: Verify device-sync schema isolation and grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-schema-runtime.sql
+      - name: Install Deno for Edge Function type checks
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Research device gateway
+        run: deno check supabase/functions/research-device-gateway/index.ts
+      - name: Verify consent-bound interview and response schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-interview-response-schema-runtime.sql
+      - name: Run device gateway HTTP and signature tests
+        run: deno test --allow-net supabase/functions/research-device-gateway/index.test.ts
+      - name: Verify synthetic device enrolment lifecycle
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-device-enrolment-runtime.sql
+      - name: Install offline queue test dependency
+        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4
+      - name: Verify preview and Edge cryptographic helper parity
+        run: node --test tests/research-device-crypto-parity.test.mjs
+      - name: Verify encrypted IndexedDB offline queue
+        run: node --test tests/research-offline-queue.test.mjs
+      - name: Verify signed sync client and lost-receipt recovery
+        run: node --test tests/research-device-sync-client.test.mjs
+      - name: Verify P-256 device proof verifier
+        run: node --test tests/research-device-crypto.test.mjs
       - name: Verify exact browser SDK version pins
         run: node --test tests/research-sdk-version.test.mjs
       - name: Verify legacy preview script syntax
-        run: node --check preview/app-v69.js
+        run: node --check preview/app-v69.js && node --check preview/research-device-sync.mjs && node --check preview/research-device-workspace.js && node --check preview/research-offline-workspace.js
+
+  supabase-auth-http-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Start isolated local Supabase Auth and PostgREST services
+        working-directory: tests/supabase-http-integration
+        run: supabase start -x studio,mailpit,storage-api,realtime,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Install minimal permission RPC fixture
+        working-directory: tests/supabase-http-integration
+        env:
+          PGPASSWORD: postgres
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54342/postgres" -v ON_ERROR_STOP=1 -f bootstrap.sql
+      - name: Export local Supabase credentials
+        working-directory: tests/supabase-http-integration
+        run: |
+          supabase status -o env >> "$GITHUB_ENV"
+          {
+            echo "SUPABASE_URL=http://127.0.0.1:54341"
+            echo "SUPABASE_ANON_KEY=$(supabase status -o env | sed -n 's/^ANON_KEY=//p' | tr -d '"')"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY=//p' | tr -d '"')"
+          } >> "$GITHUB_ENV"
+      - name: Exercise gateway through real local Auth and PostgREST HTTP
+        run: deno test --allow-net --allow-env tests/research-device-gateway-supabase-http.integration.ts
+      - name: Stop isolated local Supabase stack
+        if: always()
+        working-directory: tests/supabase-http-integration
+        run: supabase stop --no-backup

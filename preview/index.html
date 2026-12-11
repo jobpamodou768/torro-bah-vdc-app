@@ -257,8 +257,8 @@
           </article>
         </div>
         <div class="research-progress-list">
-          <div class="research-progress-item"><span class="research-progress-number">1</span><div><strong>Research governance and database security</strong><small>Permission boundaries, tenant-scoped access, consent safeguards and indicator workflows have passed isolated database and browser checks. Device cryptography and end-to-end sync are not yet accepted.</small></div></div>
-          <div class="research-progress-item"><span class="research-progress-number">2</span><div><strong>Research workflow and AI workspace</strong><small>Study setup is in progress. Interview forms, AI-assisted research, fieldwork, device management and consent screens remain to be implemented and security-reviewed.</small></div></div>
+          <div class="research-progress-item"><span class="research-progress-number">1</span><div><strong>Research governance and database security</strong><small>Permission boundaries, tenant-scoped access, consent safeguards and indicator workflows have passed isolated database and browser checks. Device enrolment, encrypted queue and signed-sync foundations now pass isolated PostgreSQL, WebCrypto, Edge-handler and Chromium checks; live Supabase and physical Android acceptance remain outstanding.</small></div></div>
+          <div class="research-progress-item"><span class="research-progress-number">2</span><div><strong>Research workflow and AI workspace</strong><small>Study setup is in progress. Device registration and independent approval, plus encrypted queue metadata, retry and receipt workspaces, are implemented in this development branch. Respondent interview, consent/withdrawal and AI-assisted research screens remain to be implemented and security-reviewed; device recovery and live integration are still open.</small></div></div>
           <div class="research-progress-item"><span class="research-progress-number">3</span><div><strong>Statistics and Master Development Record</strong><small>Reporting, disclosure review and approved development-record integration remain to be completed.</small></div></div>
         </div>
         <div class="research-locked-note"><strong>Development safeguard:</strong> no respondent-data entry, interview submission, AI processing of research data or public statistical release is enabled in this Preview.</div>
@@ -371,14 +371,52 @@
 
       <section class="research-page" data-research-panel="offline" hidden aria-labelledby="researchOfflineHeading">
         <h3 id="researchOfflineHeading">Offline collection</h3>
-        <p class="hint">Offline collection is a planned capability. The current preview does not yet provide an accepted encrypted response queue or a connected signed synchronisation client.</p>
-        <div class="research-locked-note">No respondent data may be entered. The queue, cryptographic signing gateway, queue count, retry controls, conflict resolution, sync receipts and end-to-end HTTP tests must be implemented and independently tested before fieldwork is enabled.</div>
+        <p class="hint">Review encrypted local queue metadata, retry eligible batches and inspect server-verified receipts. Response content is never displayed in this queue screen.</p>
+        <p id="researchOfflineMessage" class="hint" role="status" aria-live="polite">Checking approved devices and local queue...</p>
+        <div id="researchOfflineWorkspace" hidden>
+          <div class="field">
+            <label for="researchOfflineDevice">Approved active device *</label>
+            <select id="researchOfflineDevice">
+              <option value="">Loading approved devices...</option>
+            </select>
+          </div>
+          <section aria-labelledby="researchOfflineQueueHeading">
+            <h4 id="researchOfflineQueueHeading">Encrypted local queue</h4>
+            <p id="researchOfflineQueueSummary" class="hint">Queue status will appear here.</p>
+            <div id="researchOfflineQueueList" aria-live="polite"></div>
+          </section>
+          <section aria-labelledby="researchOfflineReceiptsHeading">
+            <h4 id="researchOfflineReceiptsHeading">Verified server receipts</h4>
+            <div id="researchOfflineReceiptList" aria-live="polite"></div>
+          </section>
+        </div>
+        <div class="research-locked-note">Interview and respondent-data entry remain disabled. The Edge Function is not deployed to live Supabase, and physical Android/browser-profile recovery tests are outstanding. Do not enter real respondent data or begin fieldwork. This preview remains a synthetic-data development environment.</div>
       </section>
 
       <section class="research-page" data-research-panel="devices" hidden aria-labelledby="researchDevicesHeading">
         <h3 id="researchDevicesHeading">Devices & recovery</h3>
-        <p class="hint">Device-bound signing, encrypted study-key handling and controlled recovery are required design goals; this preview does not yet expose an accepted end-to-end device security workflow.</p>
-        <div class="research-locked-note">Device enrolment, cryptographic proof verification, officer approval, key protection, one-time recovery-code backup, recovery request/approval screens, revocation and replacement-device restore drills remain to be implemented and tested.</div>
+        <p class="hint">Register this browser as an enumerator device using non-extractable P-256 keys and cryptographic proof verification by the server. Registration is not activation: an independent authorised VDC officer must approve the device before it can collect or synchronise responses.</p>
+        <p id="researchDeviceMessage" class="hint" role="status" aria-live="polite">Checking device access and approved assignments...</p>
+        <div id="researchDeviceEnrollmentWorkspace" hidden>
+          <form id="researchDeviceEnrollmentForm" class="record-form">
+            <h4>Register this device</h4>
+            <div class="field">
+              <label for="researchDeviceAssignment">Approved fieldwork assignment *</label>
+              <select id="researchDeviceAssignment" required>
+                <option value="">Loading your active assignments...</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="researchDeviceLabel">Device label *</label>
+              <input id="researchDeviceLabel" type="text" minlength="2" maxlength="100" value="Android field device" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="primary" id="researchDeviceEnrollButton">Register device securely</button>
+            </div>
+          </form>
+        </div>
+        <div id="researchDeviceList" aria-live="polite"></div>
+        <div class="research-locked-note">Respondent data entry remains locked until device approval, the approved interview and consent screens, and live server deployment have all passed their release checks. Device recovery and restore drills are still outstanding.</div>
       </section>
 
       <section class="research-page" data-research-panel="reports" hidden aria-labelledby="researchReportsHeading">
@@ -1220,7 +1258,13 @@ window.addEventListener("unhandledrejection", function(event) {
 <script src="qr-canvas-adapter.js"></script>
 <script defer src="app-v80.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
-<script defer src="research-module.js?v=20"></script>
+<script defer src="research-module.js?v=21"></script>
+<script type="module">
+  import * as ResearchOfflineQueue from "./research-offline-queue.mjs";
+  window.ResearchOfflineQueue = ResearchOfflineQueue;
+</script>
+<script defer src="research-device-workspace.js?v=1"></script>
+<script defer src="research-offline-workspace.js?v=1"></script>
 
 
   <dialog id="officerAppointmentReviewDialog" aria-labelledby="officerAppointmentReviewTitle">

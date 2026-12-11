@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "feature/research-security-hardening-2026-12-10"
+      - "feature/research-device-offline-sync-2026-12-11"
     paths:
       - "**/*.js"
       - "**/*.mjs"

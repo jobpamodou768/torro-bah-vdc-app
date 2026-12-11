@@ -5,13 +5,19 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../preview/index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../preview/app-v80.js", import.meta.url), "utf8");
 const moduleJs = await readFile(new URL("../preview/research-module.js", import.meta.url), "utf8");
+const deviceWorkspace = await readFile(new URL("../preview/research-device-workspace.js", import.meta.url), "utf8");
+const offlineWorkspace = await readFile(new URL("../preview/research-offline-workspace.js", import.meta.url), "utf8");
+const deviceSyncClient = await readFile(new URL("../preview/research-device-sync.mjs", import.meta.url), "utf8");
 const worker = await readFile(new URL("../preview/sw-v97.js", import.meta.url), "utf8");
 
 test("Research navigation is a separate VDC workspace panel", () => {
   assert.match(html, /data-tab="research" id="researchTab"/);
   assert.match(html, /<section id="research" class="panel"/);
-  assert.match(html, /research-module\.js\?v=20/);
-  assert.match(html, /research-module\.js\?v=20/);
+  assert.match(html, /research-module\.js\?v=21/);
+  assert.match(html, /research-device-workspace\.js\?v=1/);
+  assert.match(html, /research-offline-workspace\.js\?v=1/);
+  assert.match(html, /researchOfflineQueueList/);
+  assert.match(html, /researchOfflineReceiptList/);
   for (const page of ["overview", "studies", "indicators", "fieldwork", "offline", "devices", "reports", "privacy"]) {
     assert.match(html, new RegExp(`data-research-page="${page}"`));
     assert.match(html, new RegExp(`data-research-panel="${page}"`));
@@ -26,13 +32,22 @@ test("Research preview permits project setup but no respondent data-entry contro
   const fieldwork = panel.match(/<section class="research-page" data-research-panel="fieldwork"[\s\S]*?<\/section>/)?.[0] || "";
   const offline = panel.match(/<section class="research-page" data-research-panel="offline"[\s\S]*?<\/section>/)?.[0] || "";
   assert.ok(fieldwork && offline, "fieldwork and offline pages must exist");
-  assert.doesNotMatch(fieldwork + offline, /<form\b|<input\b|<textarea\b|<select\b/i);
+  assert.doesNotMatch(fieldwork, /<form\b|<input\b|<textarea\b|<select\b/i);
+  assert.doesNotMatch(offline, /<form\b|<input\b|<textarea\b/i);
+  assert.match(offline, /<select id="researchOfflineDevice"/);
+  assert.match(offline, /researchOfflineQueueList/);
+  assert.match(panel, /researchOfflineReceiptList/);
   assert.match(panel, /<form id="researchStudyForm"/);
   assert.match(panel, /researchStudyCode/);
-  assert.match(panel, /no respondent-data entry/i);
-  assert.match(panel, /disabled/i);
-  assert.match(panel, /does not yet provide an accepted encrypted response queue/i);
+  assert.match(fieldwork, /Interview and respondent-data entry are disabled/i);
+  assert.match(offline, /Review encrypted local queue metadata/i);
+  assert.match(offline, /Response content is never displayed/i);
+  assert.match(panel, /Interview and respondent-data entry remain disabled/i);
+  assert.match(panel, /Edge Function is not deployed to live Supabase/i);
+  assert.match(panel, /Do not enter real respondent data/i);
   assert.match(panel, /cryptographic proof verification/i);
+  assert.match(panel, /Device enrolment, encrypted queue and signed-sync foundations now pass isolated PostgreSQL/i);
+  assert.match(panel, /Device registration and independent approval/i);
   assert.match(panel, /AI-assisted research/i);
   assert.doesNotMatch(panel, /encrypted offline queue and signed synchronisation client have passed synthetic tests/i);
 });
@@ -50,6 +65,24 @@ test("Research access is role and permission gated and project services are back
   assert.match(moduleJs, /availablePages = new Set/);
   assert.match(moduleJs, /granted\.has\("create_research_projects"\)/);
   assert.match(moduleJs, /granted\.has\("collect_research"\)/);
+  assert.match(moduleJs, /initializeResearchDeviceWorkspace/);
+  assert.match(moduleJs, /manage_research_devices/);
+  assert.match(deviceWorkspace, /invokeGateway\(client, "enrolment\/start"/);
+  assert.match(deviceWorkspace, /invokeGateway\(client, "enrolment\/verify"/);
+  assert.match(deviceWorkspace, /research_decide_device_registration/);
+  assert.match(deviceWorkspace, /manage_research_devices/);
+  assert.doesNotMatch(deviceWorkspace, /manage_research_enumerator_assignments/);
+  assert.match(deviceWorkspace, /pending_approval/);
+  assert.match(deviceWorkspace, /bindResearchOfflineDeviceRegistration/);
+  assert.match(deviceWorkspace, /signResearchOfflineDeviceEnvelope/);
+  assert.match(offlineWorkspace, /listResearchOfflineQueue/);
+  assert.match(offlineWorkspace, /syncResearchOfflineQueueItem/);
+  assert.match(offlineWorkspace, /"sending", "accepted"/);
+  assert.match(offlineWorkspace, /Recover server receipt/);
+  assert.match(offlineWorkspace, /conflict/);
+  assert.match(offlineWorkspace, /research_device_sync_batches/);
+  assert.match(offlineWorkspace, /manage_research_devices|collect_research/);
+  assert.match(offlineWorkspace, /Response contents remain encrypted/);
   assert.match(moduleJs, /button\.hidden = !allowed/);
   assert.match(moduleJs, /studyWorkspace\.hidden = true/);
 });
@@ -84,7 +117,7 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
   assert.match(moduleJs, /research_request_fieldwork/);
   assert.match(moduleJs, /research_decide_fieldwork/);
   assert.match(moduleJs, /research_revoke_fieldwork/);
-  assert.match(moduleJs, /manage_research_enumerator_assignments/);
+  assert.match(moduleJs, /manage_research_devices/);
   assert.match(moduleJs, /research_manage_enumerator_assignment/);
   assert.match(moduleJs, /training_evidence_ref/);
   assert.match(moduleJs, /safeguarding_check_ref/);
@@ -100,9 +133,19 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v132"/);
-  assert.match(worker, /research-module\.js\?v=20/);
-  assert.match(worker, /research-module\.js\?v=20/);
+  assert.match(worker, /CACHE_PREFIX \+ "v136"/);
+  assert.match(worker, /research-module\.js\?v=21/);
+  assert.match(worker, /research-device-workspace\.js\?v=1/);
+  assert.match(worker, /research-offline-queue\.mjs/);
+  assert.match(worker, /research-device-crypto\.mjs/);
+  assert.match(worker, /research-device-workspace\.js/);
+  assert.match(worker, /research-offline-workspace\.js/);
+  assert.match(worker, /v136/);
+  assert.match(worker, /research-device-sync\.mjs/);
+  assert.match(deviceSyncClient, /syncResearchOfflineQueueItem/);
+  assert.match(deviceSyncClient, /findAcceptedReceipt/);
+  assert.match(deviceSyncClient, /SYNC_RECEIPT_DIGEST_BINDING_INVALID/);
+  assert.match(worker, /v136/);
   assert.match(app, /sw-v97\.js/);
 });
 
