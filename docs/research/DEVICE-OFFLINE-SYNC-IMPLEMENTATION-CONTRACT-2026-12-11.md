@@ -137,3 +137,12 @@ This addendum supersedes earlier statements in this contract that the signed syn
 - The offline client rejects a challenge whose key version differs from its locally enrolled identity.
 - This is a binding safeguard, not key rotation: registrations still have one active key pair and version 1 remains the only supported key lifecycle. Versioned key slots, staged key proof/approval, old-version overlap, queue migration and retirement remain outstanding.
 - The migration is committed to the feature branch only. It has not been applied to hosted Supabase.
+
+
+## Staged device key rotation API (2026-12-11)
+
+- `POST /research-device-gateway/key-rotation/start` stages a server-allocated successor version and returns a signed five-minute P-256 proof challenge. The caller must own the active device and supply fresh P-256 public keys.
+- `POST /research-device-gateway/key-rotation/verify` validates the exact stored challenge, active-version pointer, key fingerprints, nonce and ECDSA signature before calling the service-role proof-completion RPC.
+- The staged version progresses to `pending_approval`; the independent device manager then uses `research_decide_device_key_rotation` to approve or reject.
+- Approval does not change the active registration key version. Existing v1 offline data remains protected until local versioned key slots and crash-safe queue migration are implemented.
+- Device revocation retires the active version and aborts pending or approved successors. Sync challenge issuance requires the active registration pointer to match an active row in the server key-version registry.
