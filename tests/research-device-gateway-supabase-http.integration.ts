@@ -1,4 +1,10 @@
 import { createResearchDeviceGatewayHandler } from "../supabase/functions/research-device-gateway/index.ts";
+import {
+  canonicalizeResearchEnvelope,
+  generateResearchDeviceKeyPairs,
+  researchPublicKeyFingerprint,
+  signResearchP256Proof,
+} from "../supabase/functions/_shared/research-device-crypto.mjs";
 
 const url = Deno.env.get("SUPABASE_URL");
 const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
@@ -186,6 +192,9 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     throw new Error("PERMISSION_RESTORE_FIXTURE_FAILED");
   }
 
+  const syncKeys = await generateResearchDeviceKeyPairs(crypto);
+  const signingPublicJwk = syncKeys.signingPublicJwk;
+  const signingFingerprint = await researchPublicKeyFingerprint(crypto, signingPublicJwk);
   const syncDeviceId = crypto.randomUUID();
   const syncStudyId = crypto.randomUUID();
   const syncAssignmentId = crypto.randomUUID();
@@ -195,8 +204,8 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     body: JSON.stringify({
       id: syncDeviceId, user_id: session.user.id, vdc_id: vdcId,
       status: "active", key_version: 1,
-      proof_signing_public_key_jwk: { kty: "EC", crv: "P-256", x: "synthetic", y: "synthetic" },
-      proof_signing_fingerprint: "synthetic-fingerprint",
+      proof_signing_public_key_jwk: signingPublicJwk,
+      proof_signing_fingerprint: signingFingerprint,
     }),
   });
   if (!syncDeviceInsert.ok) throw new Error(`SYNC_DEVICE_FIXTURE_FAILED:${await syncDeviceInsert.text()}`);
@@ -215,7 +224,7 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     body: JSON.stringify({
       vdc_id: vdcId, device_id: syncDeviceId, interview_id: syncInterviewId,
       expected_revision: 1, batch_id: crypto.randomUUID(),
-      answers: [{ question_id: "synthetic-question", value: "synthetic-answer" }],
+      answers: [{ question_id: "synthetic-question", answer_status: "answered", answer_value: "synthetic-answer" }],
     }),
   }));
   const issuedChallenge = await syncRequest();
@@ -224,6 +233,57 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     || !issuedPayload.challenge_id || issuedPayload.signed_envelope?.key_version !== 1) {
     throw new Error(`SYNC_CHALLENGE_HTTP_FLOW_FAILED:${issuedChallenge.status}:${JSON.stringify(issuedPayload)}`);
   }
+
+  const signedEnvelope = issuedPayload.signed_envelope;
+  const signature = await signResearchP256Proof(crypto, syncKeys.signingPrivateKey, signedEnvelope);
+  const acceptanceRequest = (proof = signature, answerSet = [
+    { question_id: "synthetic-question", answer_status: "answered", answer_value: "synthetic-answer" },
+  ]) => handler(new Request(`${url}/functions/v1/research-device-gateway/sync/accept`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: issuedPayload.challenge_id, nonce: signedEnvelope.nonce,
+      signature: proof, answers: answerSet,
+    }),
+  }));
+  const invalidProof = await acceptanceRequest("invalid-signature");
+  const invalidProofPayload = await invalidProof.json();
+  if (invalidProof.status !== 400 || invalidProofPayload.error !== "DEVICE_PROOF_SIGNATURE_FORMAT_INVALID") {
+    throw new Error(`INVALID_SYNC_SIGNATURE_NOT_REJECTED:${invalidProof.status}:${JSON.stringify(invalidProofPayload)}`);
+  }
+  const acceptedResponse = await acceptanceRequest();
+  const acceptedReceipt = await acceptedResponse.json();
+  if (acceptedResponse.status !== 200 || acceptedReceipt.status !== "accepted"
+    || acceptedReceipt.saved_count !== 1 || acceptedReceipt.previous_revision !== 1
+    || acceptedReceipt.new_revision !== 2 || acceptedReceipt.batch_id !== signedEnvelope.batch_id
+    || acceptedReceipt.device_id !== syncDeviceId || acceptedReceipt.payload_sha256 !== signedEnvelope.payload_sha256) {
+    throw new Error(`SYNC_ACCEPTANCE_HTTP_FLOW_FAILED:${acceptedResponse.status}:${JSON.stringify(acceptedReceipt)}`);
+  }
+  const retryResponse = await acceptanceRequest();
+  const retryReceipt = await retryResponse.json();
+  if (retryResponse.status !== 200 || retryReceipt.idempotent_retry !== true
+    || retryReceipt.batch_id !== acceptedReceipt.batch_id
+    || retryReceipt.payload_sha256 !== acceptedReceipt.payload_sha256) {
+    throw new Error(`SYNC_ACCEPTANCE_IDEMPOTENT_RETRY_FAILED:${retryResponse.status}:${JSON.stringify(retryReceipt)}`);
+  }
+  const receiptVerifyResponse = await handler(new Request(`${url}/functions/v1/research-device-gateway/sync/receipt/verify`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({ device_id: syncDeviceId, batch_id: signedEnvelope.batch_id }),
+  }));
+  const verifiedReceipt = await receiptVerifyResponse.json();
+  if (receiptVerifyResponse.status !== 200 || verifiedReceipt.status !== "verified"
+    || verifiedReceipt.receipt?.payload_sha256 !== acceptedReceipt.payload_sha256) {
+    throw new Error(`SYNC_RECEIPT_HTTP_VERIFICATION_FAILED:${receiptVerifyResponse.status}:${JSON.stringify(verifiedReceipt)}`);
+  }
+  const mismatchedRetry = await acceptanceRequest(signature, [
+    { question_id: "synthetic-question", answer_status: "answered", answer_value: "tampered-answer" },
+  ]);
+  const mismatchedRetryPayload = await mismatchedRetry.json();
+  if (mismatchedRetry.status !== 400 || mismatchedRetryPayload.error !== "SYNC_PAYLOAD_DIGEST_MISMATCH") {
+    throw new Error(`SYNC_PAYLOAD_MUTATION_NOT_REJECTED:${mismatchedRetry.status}:${JSON.stringify(mismatchedRetryPayload)}`);
+  }
+
   const denyConsent = await fetch(
     `${url}/rest/v1/research_sync_eligibility?device_registration_id=eq.${syncDeviceId}`,
     { method: "PATCH", headers: restHeaders, body: JSON.stringify({ consent_status: "withdrawn" }) },
