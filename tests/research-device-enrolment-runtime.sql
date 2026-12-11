@@ -313,8 +313,7 @@ begin
   or (select revision_number from public.research_interviews where id=v_interview)<>2 then
   raise exception 'DEVICE_SYNC_RUNTIME_WITHDRAWN_CONSENT_ACCEPTED';
  end if;
- update public.research_participant_consents
- set withdrawn_at=null,withdrawal_scope=null,withdrawal_channel=null where id=v_consent;
+ -- Consent withdrawal is intentionally one-way; keep the synthetic record withdrawn.
 
  -- Issue a fresh challenge while the device is active, then revoke it before
  -- acceptance. The database transaction must independently reject the batch.
