@@ -27,6 +27,8 @@ on:
       - "preview/research-device-sync.mjs"
       - "tests/research-device-sync-client.test.mjs"
       - "tests/research-device-crypto-parity.test.mjs"
+      - "tests/research-device-gateway-supabase-http.integration.ts"
+      - "tests/supabase-http-integration/**"
       - "preview/sw-v97.js"
       - "supabase/functions/**"
       - "tests/fixtures/**"
