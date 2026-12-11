@@ -302,3 +302,21 @@ export async function deriveResearchQueueEncryptionKey(
     sharedSecret.fill(0);
   }
 }
+
+
+export async function signResearchP256Proof(cryptoImpl, signingPrivateKey, signedEnvelope) {
+  assert(cryptoImpl?.subtle, "WEBCRYPTO_UNAVAILABLE");
+  assert(signingPrivateKey?.type === "private"
+    && signingPrivateKey.extractable === false
+    && signingPrivateKey.algorithm?.name === "ECDSA"
+    && signingPrivateKey.algorithm?.namedCurve === "P-256"
+    && signingPrivateKey.usages.includes("sign"),
+    "DEVICE_SIGNING_PRIVATE_KEY_INVALID");
+  const payload = encoder.encode(canonicalizeResearchEnvelope(signedEnvelope));
+  const signature = await cryptoImpl.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    signingPrivateKey,
+    payload,
+  );
+  return encodeBase64Url(new Uint8Array(signature));
+}
