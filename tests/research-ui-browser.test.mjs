@@ -593,6 +593,15 @@ test("Research module renders, checks access and hides management pages from enu
       offlineMessage:document.getElementById("researchOfflineMessage").innerText
     }));
     assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/Accepted batch e3000000-0000-4000-8000-000000000001/,JSON.stringify(receiptDiagnostics));
+    await page.evaluate(async()=>{
+      await window.initializeResearchOfflineWorkspace({
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon"),
+        user:{id:"synthetic-enumerator"},vdcId:"synthetic-vdc",
+        permissions:new Set(["collect_research"])
+      });
+    });
+    await page.waitForFunction(()=>document.getElementById("researchOfflineMessage").innerText.includes("Queue metadata and server receipt history loaded"));
+    assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/Accepted batch e3000000-0000-4000-8000-000000000001/);
     const syncRoutes=await page.evaluate(()=>window.__mockGatewayCalls.map(call=>call.name).filter(name=>name.includes("/sync/")));
     assert.deepEqual(syncRoutes,[
       "research-device-gateway/sync/challenge",
