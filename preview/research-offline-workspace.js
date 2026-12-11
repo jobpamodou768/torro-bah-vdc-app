@@ -164,6 +164,9 @@
       addText(receiptList, "p", "No server receipts can be shown until an approved active device is selected.", "hint");
       return;
     }
+    queueList.replaceChildren();
+    receiptList.replaceChildren();
+    byId("researchOfflineQueueSummary").textContent = "Loading encrypted queue metadata...";
     try {
       message("Reading encrypted queue metadata and server receipts...");
       const identity = identityFor(device, context);
