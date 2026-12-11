@@ -395,7 +395,8 @@ test("Research module renders, checks access and hides management pages from enu
     await page.evaluate(async()=>{
       window.__mockPermissions=[{permission_code:"collect_research"}];
       window.__mockUserId="synthetic-enumerator";
-      window.__mockConsents=[];
+      window.__mockConsents=[{id:"mock-consent-expired",study_id:"old-study",fieldwork_authorization_id:"old-auth",participant_ref:"PSEUDO-EXPIRED",consent_version:"v1",consent_decision:"agreed",consent_method:"written",consented_at:"2026-12-01T00:00:00Z",withdrawn_at:null}];
+      window.__mockEnumeratorAssignments.push({id:"mock-assignment-expired",study_id:"old-study",fieldwork_authorization_id:"old-auth",enumerator_user_id:"synthetic-enumerator",assignment_start:"2020-01-01",assignment_end:"2020-01-02",status:"active"});
       await window.initializeResearchModule({
         user:{id:"synthetic-enumerator"},vdcId:"synthetic-vdc",roleCodes:["research_enumerator"],
         supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
@@ -411,6 +412,8 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator("#researchParticipantConsentForm button[type=submit]").click();
     await page.waitForFunction(()=>document.getElementById("researchParticipantConsentMessage").innerText.includes("Success: participant consent decision recorded"));
     assert.match(await page.locator("#researchParticipantConsentList").innerText(),/PSEUDO-UI-001/);
+    assert.doesNotMatch(await page.locator("#researchParticipantConsentList").innerText(),/PSEUDO-EXPIRED/);
+    assert.equal(await page.locator('#researchParticipantWithdrawalForm [name="consent_id"] option').count(),2);
     await page.locator('#researchParticipantWithdrawalForm [name="consent_id"]').selectOption("mock-consent-1");
     await page.locator("#researchParticipantWithdrawalForm button[type=submit]").click();
     await page.waitForFunction(()=>document.getElementById("researchParticipantConsentMessage").innerText.includes("Success: participant withdrawal recorded"));
