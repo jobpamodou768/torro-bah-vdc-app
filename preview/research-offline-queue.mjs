@@ -8,9 +8,10 @@ import {
 } from "./research-device-crypto.mjs";
 
 const DATABASE_NAME = "torro-bah-research-offline-v1";
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 const DEVICE_STORE = "device_keys";
 const QUEUE_STORE = "queue_items";
+const LEASE_STORE = "sync_leases";
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -64,6 +65,9 @@ export async function openResearchOfflineDatabase(indexedDBImpl = globalThis.ind
       const store = db.createObjectStore(QUEUE_STORE, { keyPath: "queue_item_id" });
       store.createIndex("by_device_created", ["device_id", "created_at"], { unique: false });
       store.createIndex("by_device_status", ["device_id", "status"], { unique: false });
+    }
+    if (!db.objectStoreNames.contains(LEASE_STORE)) {
+      db.createObjectStore(LEASE_STORE, { keyPath: "queue_item_id" });
     }
   };
   const db = await requestResult(request);
@@ -368,6 +372,75 @@ export async function readResearchOfflineItem({
       { ...binding, queue_item_id: item.queue_item_id, schema_version: item.schema_version },
     );
     return new TextDecoder().decode(plaintext);
+  } finally {
+    db.close();
+  }
+}
+
+export async function acquireResearchOfflineQueueLease({
+  identity,
+  queue_item_id,
+  cryptoImpl = globalThis.crypto,
+  indexedDBImpl = globalThis.indexedDB,
+  now = Date.now(),
+  leaseDurationMs = 5 * 60 * 1000,
+}) {
+  const binding = identityFields(identity);
+  assert(typeof queue_item_id === "string" && queue_item_id.length >= 8,
+    "QUEUE_ITEM_ID_INVALID");
+  assert(cryptoImpl?.getRandomValues, "WEBCRYPTO_UNAVAILABLE");
+  assert(Number.isSafeInteger(leaseDurationMs) && leaseDurationMs >= 30_000
+    && leaseDurationMs <= 15 * 60 * 1000, "QUEUE_LEASE_DURATION_INVALID");
+  const tokenBytes = cryptoImpl.getRandomValues(new Uint8Array(24));
+  const owner_token = Array.from(tokenBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const tx = db.transaction(LEASE_STORE, "readwrite");
+    const done = transactionDone(tx);
+    const store = tx.objectStore(LEASE_STORE);
+    const request = store.get(queue_item_id);
+    let acquired = false;
+    request.onsuccess = () => {
+      const current = request.result;
+      if (current && current.expires_at > now) return;
+      store.put({
+        queue_item_id,
+        ...binding,
+        owner_token,
+        acquired_at: now,
+        expires_at: now + leaseDurationMs,
+      });
+      acquired = true;
+    };
+    await done;
+    return acquired ? { queue_item_id, owner_token, expires_at: now + leaseDurationMs } : null;
+  } finally {
+    db.close();
+  }
+}
+
+export async function releaseResearchOfflineQueueLease({
+  identity,
+  queue_item_id,
+  owner_token,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const binding = identityFields(identity);
+  assert(typeof owner_token === "string" && owner_token.length === 48,
+    "QUEUE_LEASE_OWNER_INVALID");
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const tx = db.transaction(LEASE_STORE, "readwrite");
+    const done = transactionDone(tx);
+    const store = tx.objectStore(LEASE_STORE);
+    const request = store.get(queue_item_id);
+    request.onsuccess = () => {
+      const current = request.result;
+      if (current && current.owner_token === owner_token
+        && sameIdentity(current, binding)) store.delete(queue_item_id);
+    };
+    await done;
+    return { released: true };
   } finally {
     db.close();
   }
