@@ -489,6 +489,17 @@ export async function bindResearchOfflineKeyRotationCandidate({
   }
 }
 
+function publicResearchOfflineKeyTransition(transition) {
+  if (!transition) return null;
+  const {
+    agreementPrivateKey: _agreementPrivateKey,
+    signingPrivateKey: _signingPrivateKey,
+    kdfSalt: _kdfSalt,
+    ...safeTransition
+  } = transition;
+  return safeTransition;
+}
+
 export async function readResearchOfflineKeyTransition({
   transition_id,
   indexedDBImpl = globalThis.indexedDB,
@@ -501,14 +512,7 @@ export async function readResearchOfflineKeyTransition({
     const done = transactionDone(tx);
     const transition = await requestResult(tx.objectStore(TRANSITION_STORE).get(transition_id));
     await done;
-    if (!transition) return null;
-    const {
-      agreementPrivateKey: _agreementPrivateKey,
-      signingPrivateKey: _signingPrivateKey,
-      kdfSalt: _kdfSalt,
-      ...safeTransition
-    } = transition;
-    return safeTransition;
+    return publicResearchOfflineKeyTransition(transition);
   } finally {
     db.close();
   }
@@ -524,8 +528,6 @@ export async function updateResearchOfflineKeyTransitionState({
     proof_verified: ["approved", "aborted"],
     approved: [],
     migrating: ["migrated"],
-    migrated: ["activated"],
-    activated: ["retired"],
     candidate_keys_created: ["aborted"],
   };
   assert(typeof transition_id === "string" && transition_id.length >= 16,
@@ -553,7 +555,11 @@ export async function updateResearchOfflineKeyTransitionState({
     }
     store.put(transition);
     await done;
-    return transition;
+    // Never return CryptoKey objects or KDF material to UI callers. Activation
+    // and retirement require a server-confirmed protocol, not a local state flip.
+    assert(!["activated", "retired"].includes(next_state),
+      "OFFLINE_KEY_ROTATION_SERVER_CONFIRMATION_REQUIRED");
+    return publicResearchOfflineKeyTransition(transition);
   } finally {
     db.close();
   }
