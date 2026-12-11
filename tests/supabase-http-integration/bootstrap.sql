@@ -154,7 +154,7 @@ begin
     expected_revision,batch_id,key_version,nonce_sha256,payload_sha256,created_at,expires_at
   ) values (
     v_id,p_vdc_id,p_actor_user_id,p_device_id,e.assignment_id,e.study_id,p_interview_id,
-    p_expected_revision,p_batch_id,d.key_version,p_nonce,p_payload_sha256,now(),p_expires_at
+    p_expected_revision,p_batch_id,d.key_version,extensions.digest(p_nonce,'sha256'),p_payload_sha256,now(),p_expires_at
   );
   return query select v_id;
 end;
