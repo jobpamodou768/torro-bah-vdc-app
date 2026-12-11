@@ -127,3 +127,13 @@ This addendum supersedes earlier statements in this contract that the signed syn
 - The feature branch remains draft and unmerged. No hosted migrations or Edge Function deployment have occurred. No respondent capture UI, real fieldwork, AI processing or publication is authorised.
 
 **Release decision remains unchanged:** this is a tested development foundation, not approval for production deployment or real respondent data collection.
+
+## Server-selected key-version binding (2026-12-11)
+
+- Added migration `202612110007_research_sync_challenge_key_version.sql`.
+- Existing challenge rows are backfilled from their bound device registration; the new key-version field is then required and positive.
+- A database trigger selects the active device registration's key version when a sync challenge is inserted and makes that challenge's version immutable. A client-supplied mismatch is rejected.
+- The gateway includes the persisted version in both the challenge envelope and the acceptance-time signature verification envelope, and checks that the currently registered device key version matches the challenge.
+- The offline client rejects a challenge whose key version differs from its locally enrolled identity.
+- This is a binding safeguard, not key rotation: registrations still have one active key pair and version 1 remains the only supported key lifecycle. Versioned key slots, staged key proof/approval, old-version overlap, queue migration and retirement remain outstanding.
+- The migration is committed to the feature branch only. It has not been applied to hosted Supabase.
