@@ -10,6 +10,7 @@ import {
   encryptResearchQueueItem,
   generateResearchDeviceKeyPairs,
   researchPublicKeyFingerprint,
+  signResearchP256Proof,
   validateP256PublicJwk,
   verifyResearchP256Proof,
 } from "../supabase/functions/_shared/research-device-crypto.mjs";
@@ -240,4 +241,32 @@ test("HKDF derives a non-extractable queue key bound to device, VDC and assignme
   await assert.rejects(
     decryptResearchQueueItem(cryptoImpl, changedSaltKey, encrypted, queueContext),
   );
+});
+
+
+test("non-extractable device signing key creates a verifiable enrolment proof", async () => {
+  const keys = await generateResearchDeviceKeyPairs(cryptoImpl);
+  const envelope = {
+    protocol: "torro-bah-research-device-proof-v1",
+    purpose: "device_enrolment",
+    challenge_id: "synthetic-signing-challenge",
+    nonce: "synthetic-nonce",
+    user_id: "synthetic-user",
+    vdc_id: "synthetic-vdc",
+  };
+  const signatureBase64Url = await signResearchP256Proof(
+    cryptoImpl, keys.signingPrivateKey, envelope,
+  );
+  const fingerprint = await researchPublicKeyFingerprint(
+    cryptoImpl, keys.signingPublicJwk,
+  );
+  const result = await verifyResearchP256Proof({
+    cryptoImpl,
+    publicJwk: keys.signingPublicJwk,
+    expectedFingerprint: fingerprint,
+    signatureBase64Url,
+    signedEnvelope: envelope,
+  });
+  assert.equal(result.verified, true);
+  assert.equal(keys.signingPrivateKey.extractable, false);
 });
