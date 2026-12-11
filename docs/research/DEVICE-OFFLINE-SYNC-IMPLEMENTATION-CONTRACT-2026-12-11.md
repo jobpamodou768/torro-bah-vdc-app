@@ -1,0 +1,102 @@
+# Research device security and offline synchronisation contract
+
+**Status:** engineering contract; not an implementation or release approval  
+**Date:** 2026-12-11  
+**Scope:** synthetic development only. No respondent-response data is authorised by this document.
+
+## Release boundary
+
+The Research preview currently does not contain an accepted device enrolment service, signed sync gateway, encrypted respondent-data queue, or end-to-end device sync workflow. A service-worker cache is only an application-asset cache; it is not an encrypted data queue. Do not describe offline collection or sync as implemented until every gate below passes.
+
+No migration in this workstream may be applied to the hosted Supabase project without explicit owner approval. No real-data fieldwork, response capture, AI processing, or statistical publication is enabled by this contract.
+
+## Security principals and scope
+
+Every device registration is bound to all of:
+- one authenticated Supabase user;
+- one VDC;
+- one approved study;
+- one active enumerator assignment and fieldwork authorisation;
+- one unique device identifier and key version.
+
+A device is not a substitute for user authentication or fieldwork authorisation. The server rechecks the current user, VDC membership, Research collection permission, approved study, active assignment, fieldwork dates, consent state, device status and key version at both challenge issuance and batch acceptance. Revocation or permission removal takes effect on the next server request.
+
+A device must never gain access to a different VDC, study, assignment, respondent, or instrument by changing client-supplied identifiers.
+
+## Cryptographic profile
+
+1. Use Web Crypto ECDSA P-256 with SHA-256 for device proof signatures. The signing private key is generated in the browser as non-extractable. Only its public JWK and a server-computed SHA-256 fingerprint are registered. The browser profile is labelled `browser_non_hardware`; do not claim hardware-backed storage unless a platform attestation mechanism independently proves it.
+2. Use a separate ECDH P-256 key pair for key agreement. Do not reuse the signing key for ECDH. Public keys are validated for curve, coordinate encoding, algorithm, use and fingerprint; private keys are never uploaded.
+3. A cryptographic enrolment challenge is unpredictable, short-lived, one-use and bound to the authenticated user, VDC, proposed device, both public-key fingerprints, key version and enrolment purpose. The Edge Function verifies the signature before a device can be marked proof-verified. Administrative approval is a separate step and is not implied by proof of possession.
+4. Encrypt queued records with AES-256-GCM using a fresh 96-bit nonce for every encryption. Authenticated additional data binds ciphertext to VDC, study, assignment, device, queue item, schema version and key version. Never reuse a nonce with the same AES-GCM key.
+5. Keep the queue encryption key separate from signing and ECDH keys. Wrap it using a key derived from ECDH with a reviewed KDF and authenticated context. Do not persist plaintext queue keys in local storage, logs, URLs, analytics or crash reports. IndexedDB may store ciphertext and non-extractable CryptoKey objects where supported; capability failure must disable offline capture rather than silently downgrade.
+6. Browser storage is not hardware secure. The UI must disclose that device compromise, browser-profile loss, malware, or physical access may expose locally unlocked records. Clear decrypted memory and local session material on sign-out, account switch, device revocation and explicit lock. Do not promise reliable secure deletion from flash storage.
+
+## Signed sync protocol
+
+1. The client serialises the batch with a deterministic canonical JSON algorithm and computes SHA-256 over the exact UTF-8 bytes. The signed envelope includes protocol version, device ID, key version, VDC ID, study ID, assignment ID, interview ID, expected revision, batch UUID, payload digest, challenge ID, nonce and issue/expiry timestamps.
+2. The server authenticates the Supabase JWT, checks all current permissions and assignment constraints, issues a cryptographically random 32-byte challenge, stores only its SHA-256 digest and the payload digest, and returns the raw nonce once. Challenges expire quickly (target five minutes) and are single-use.
+3. The Edge Function verifies the ECDSA signature against the currently approved, non-revoked device public key, validates canonical envelope fields and payload digest, then invokes a narrowly scoped database transaction. A caller must not be able to invoke a service-role-only SQL function directly.
+4. The database transaction rechecks all authorisation and binding constraints, validates every response field against the exact approved instrument/question schema, checks consent and interview revision, prevents undeclared fields and cross-tenant references, writes all accepted records atomically, consumes the challenge and appends immutable audit events.
+5. A repeated batch UUID with the same payload digest returns the original receipt without writing or incrementing a revision. Reuse of a batch UUID with a different digest is rejected. A consumed challenge cannot be replayed. Stale revisions return a conflict requiring explicit review; never silently overwrite or last-write-wins.
+6. Failed validation does not partially write response rows or consume a challenge. Invalid signatures, malformed payloads, expired challenges, revoked devices and removed permissions are rejected. Rate limits and payload-size limits apply at the gateway.
+
+## Local queue and conflict behaviour
+
+- Queue entries are encrypted before persistence. Store only ciphertext, nonce, authenticated context, protocol metadata and opaque IDs.
+- Show queued, sending, accepted, retryable failure and conflict states separately. A successful local save is not a server receipt.
+- Retry the exact same immutable batch ID and bytes after network failure. A changed payload requires a new batch ID and a new challenge.
+- A server receipt includes batch ID, payload digest, accepted count, new revision, server timestamp and audit reference. Verify receipt-to-batch binding before deleting the local ciphertext.
+- Conflicts are presented for authorised human resolution; no automatic merge of conflicting respondent answers.
+- Device revocation blocks further sync and requires a controlled, audited local data disposition. Lost-key recovery must not bypass consent or authorisation. There is no plaintext server-side key escrow.
+
+## Required database objects and RPC boundary
+
+The migration sequence must add, with tenant-scoped foreign keys and RLS:
+- device registrations (user/VDC, label/platform, ECDH public JWK/fingerprint, ECDSA public JWK/fingerprint, key version, assurance level, status, proof verification and independent approval/revocation metadata);
+- append-only device events;
+- one-use sync challenges (nonce digest, payload digest, actor/device/VDC/study/assignment/interview/batch/revision bindings, expiry and consumption timestamps);
+- idempotent sync batch receipts (unique device + batch ID, payload digest and result metadata).
+
+Direct client INSERT/UPDATE/DELETE on these tables is denied. Authenticated users receive only narrowly scoped reads. Mutations occur through audited SECURITY DEFINER RPCs or the Edge gateway, with pinned empty search_path, explicit role grants, explicit tenant and actor checks, and no PUBLIC/anon execution. Trigger functions are not callable as RPCs. Database functions accept verified gateway identity only through a protected boundary; a client-set JWT claim or arbitrary parameter must never be treated as proof of a cryptographic signature.
+
+The existing aspirational SQL test `tests/research-device-sync-runtime.sql` specifies expected replay, expiry, idempotency, payload-shape, permission-revocation, device-revocation and audit behaviours. It currently does not prove ECDSA verification and must not be considered passing until its complete prerequisite migrations and an actual Edge HTTP test are present.
+
+## Mandatory test matrix
+
+### PostgreSQL transaction tests
+- exact VDC/study/assignment/instrument binding; cross-VDC and cross-study attempts;
+- missing, inactive, expired or revoked assignment/fieldwork authorisation;
+- user membership/permission removal between challenge and acceptance;
+- device approval missing, device revoked, wrong key version;
+- malformed public JWK, fingerprint mismatch, invalid signature and wrong algorithm;
+- nonce digest, payload digest, expiry, one-use and replay checks;
+- duplicate batch with same digest returns same receipt; same batch ID with changed digest is rejected;
+- malformed JSON, extra keys, wrong question, wrong answer type, sensitive-field classification and payload-size boundaries;
+- stale interview revision and conflicting batch;
+- atomic rollback on every failed validation;
+- immutable append-only device/audit history and RLS tenant isolation.
+
+### Edge Function HTTP tests
+- valid JWT + valid device signature succeeds only for the bound active assignment;
+- invalid signature, altered envelope, altered body, expired challenge, replay, revoked device and permission removal fail;
+- JWT subject cannot be spoofed by body fields;
+- CORS, content type, request size, rate limiting and error redaction;
+- no secret/private key in response, logs or database;
+- gateway cannot be bypassed by direct authenticated/anon RPC invocation.
+
+### Browser/Playwright tests
+- signing and ECDH keys are non-extractable; unsupported Web Crypto/IndexedDB disables offline mode;
+- AES-GCM nonce uniqueness and AAD binding; ciphertext-at-rest assertions;
+- offline queue survives reload but is unreadable without unlocked key;
+- sign-out/account switch clears unlocked state; device revoke stops sync;
+- retry preserves exact batch bytes and batch ID; server receipt is verified before queue deletion;
+- conflict is visible and requires explicit human resolution;
+- accessibility, mobile layout, offline/online transitions and user-facing disclosure.
+
+### Release acceptance
+All tests above must be wired into required CI workflows and pass on a clean disposable PostgreSQL database and browser environment. Add independent code review of cryptographic protocol, threat model and data-protection controls. Conduct restore/lost-device drills and review participant consent, retention, deletion, ethics and incident response. Only then may the VDC separately approve a limited, supervised pilot. Production deployment and real respondent collection require explicit owner approval and the applicable governance approvals.
+
+## Explicit non-goals
+
+This contract does not implement device registration, key generation, Edge Functions, response capture, offline storage, batch upload, cryptographic proof verification, reporting, AI processing or production deployment. It defines the acceptance boundary so partial work cannot be mistaken for a secure completed system.
