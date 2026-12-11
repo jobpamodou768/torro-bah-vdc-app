@@ -314,6 +314,18 @@ test("real Chromium verifies accepted receipt against decrypted payload before q
       }
       const retainedAfterTamper = (await queue.listResearchOfflineQueue({ identity }))
         .some(item => item.queue_item_id === queueId && item.status === "accepted");
+      let unavailableVerifierRejected = false;
+      try {
+        await queue.removeAcceptedResearchOfflineItem({
+          identity,
+          queue_item_id: queueId,
+          verifyServerReceipt: async () => { throw new Error("SYNC_RECEIPT_SERVER_UNAVAILABLE"); },
+        });
+      } catch (error) {
+        unavailableVerifierRejected = String(error.message).includes("SYNC_RECEIPT_SERVER_UNAVAILABLE");
+      }
+      const retainedAfterUnavailableVerifier = (await queue.listResearchOfflineQueue({ identity }))
+        .some(item => item.queue_item_id === queueId && item.status === "accepted");
 
       const restoreDb = await queue.openResearchOfflineDatabase();
       const restoreTx = restoreDb.transaction("queue_item_versions", "readwrite");
@@ -342,12 +354,16 @@ test("real Chromium verifies accepted receipt against decrypted payload before q
       return {
         tamperedReceiptRejected,
         retainedAfterTamper,
+        unavailableVerifierRejected,
+        retainedAfterUnavailableVerifier,
         removed: removed.removed,
         remainingCount: remaining.length,
       };
     });
     assert.equal(result.tamperedReceiptRejected, true);
     assert.equal(result.retainedAfterTamper, true);
+    assert.equal(result.unavailableVerifierRejected, true);
+    assert.equal(result.retainedAfterUnavailableVerifier, true);
     assert.equal(result.removed, true);
     assert.equal(result.remainingCount, 0);
   } finally {
