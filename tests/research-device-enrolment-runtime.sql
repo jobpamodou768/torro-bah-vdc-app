@@ -25,6 +25,11 @@ declare
  v_device_two uuid;
  v_challenge_two uuid;
  v_result uuid;
+ v_rotation_key_id uuid;
+ v_rotation_challenge uuid;
+ v_rotation_version integer;
+ v_rotation_nonce bytea:=decode(repeat('ef',32),'hex');
+ v_rotation_nonce_sha bytea;
  v_consent uuid;
  v_interview uuid;
  v_sync_challenge uuid;
@@ -163,6 +168,78 @@ begin
   or (select status from public.research_device_registrations where id=v_device)<>'active'
   or (select approved_by from public.research_device_registrations where id=v_device)<>v_sg then
   raise exception 'DEVICE_ENROLMENT_RUNTIME_INDEPENDENT_APPROVAL_FAILED';
+ end if;
+
+ -- Stage a successor key version, prove possession, and require independent approval.
+ -- The approved successor must NOT become active before client-side queue migration exists.
+ perform set_config('request.jwt.claim.role','service_role',true);
+ select key_version_id,key_version,challenge_id
+ into v_rotation_key_id,v_rotation_version,v_rotation_challenge
+ from public.research_stage_device_key_rotation(
+  v_user,v_device,1,
+  '{"kty":"EC","crv":"P-256","x":"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK","y":"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"}'::jsonb,
+  repeat('1',64),
+  '{"kty":"EC","crv":"P-256","x":"MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM","y":"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"}'::jsonb,
+  repeat('2',64),v_rotation_nonce,now()+interval '4 minutes'
+ );
+ if v_rotation_key_id is null or v_rotation_challenge is null or v_rotation_version<>2
+  or (select key_version from public.research_device_registrations where id=v_device)<>1
+  or (select status from public.research_device_key_versions where id=v_rotation_key_id)<>'pending_proof' then
+  raise exception 'DEVICE_KEY_ROTATION_STAGE_FAILED';
+ end if;
+ v_rotation_nonce_sha:=extensions.digest(v_rotation_nonce,'sha256');
+ v_failed:=false;
+ begin
+  perform public.research_complete_device_key_rotation_proof(
+   v_user,v_rotation_challenge,decode(repeat('aa',32),'hex'),
+   repeat('1',64),repeat('2',64),repeat('3',64)
+  );
+ exception when others then
+  if sqlerrm='DEVICE_KEY_ROTATION_CHALLENGE_INVALID' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed
+  or (select consumed_at from public.research_device_key_rotation_challenges where id=v_rotation_challenge) is not null
+  or (select status from public.research_device_key_versions where id=v_rotation_key_id)<>'pending_proof' then
+  raise exception 'DEVICE_KEY_ROTATION_WRONG_PROOF_MUTATED_STATE';
+ end if;
+ v_result:=public.research_complete_device_key_rotation_proof(
+  v_user,v_rotation_challenge,v_rotation_nonce_sha,
+  repeat('1',64),repeat('2',64),repeat('3',64)
+ );
+ if v_result<>v_rotation_key_id
+  or (select status from public.research_device_key_versions where id=v_rotation_key_id)<>'pending_approval'
+  or (select consumed_at from public.research_device_key_rotation_challenges where id=v_rotation_challenge) is null then
+  raise exception 'DEVICE_KEY_ROTATION_PROOF_COMPLETION_FAILED';
+ end if;
+
+ -- The device owner cannot approve their own successor key.
+ insert into public.role_permissions(role_id,permission_id)
+ select v_role,p.id from public.permissions p
+ where p.permission_code='manage_research_devices' on conflict do nothing;
+ perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('request.jwt.claim.sub',v_user::text,true);
+ v_failed:=false;
+ begin
+  perform public.research_decide_device_key_rotation(v_vdc,v_device,v_rotation_version,'approve','Owner self-approval attempt');
+ exception when others then
+  if sqlerrm='DEVICE_SELF_APPROVAL_NOT_ALLOWED' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed then raise exception 'DEVICE_KEY_ROTATION_SELF_APPROVAL_ALLOWED'; end if;
+
+ -- An independent authorised manager may approve, but activation remains deferred.
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_result:=public.research_decide_device_key_rotation(
+  v_vdc,v_device,v_rotation_version,'approve','Synthetic independent approval'
+ );
+ if v_result<>v_rotation_key_id
+  or (select status from public.research_device_key_versions where id=v_rotation_key_id)<>'approved'
+  or (select approved_by from public.research_device_key_versions where id=v_rotation_key_id)<>v_sg
+  or (select key_version from public.research_device_registrations where id=v_device)<>1
+  or (select count(*) from public.research_device_key_versions
+   where device_registration_id=v_device and status='active')<>1 then
+  raise exception 'DEVICE_KEY_ROTATION_APPROVAL_OR_NONACTIVATION_FAILED';
  end if;
 
  -- Exercise the signed-sync database transaction with synthetic-only data.
