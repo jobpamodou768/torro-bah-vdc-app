@@ -584,6 +584,8 @@ test("Research module renders, checks access and hides management pages from enu
     const syncStatus=await page.locator("#researchOfflineMessage").innerText();
     assert.match(syncStatus,/Server receipt confirmed/,syncStatus);
     assert.match(await page.locator("#researchOfflineQueueSummary").innerText(),/No encrypted response batches/);
+    const savedMockBatches=await page.evaluate(()=>window.__mockSyncBatches||[]);
+    assert.equal(savedMockBatches.length,1,JSON.stringify(savedMockBatches));
     assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/Accepted batch e3000000-0000-4000-8000-000000000001/);
     const syncRoutes=await page.evaluate(()=>window.__mockGatewayCalls.map(call=>call.name).filter(name=>name.includes("/sync/")));
     assert.deepEqual(syncRoutes,[
