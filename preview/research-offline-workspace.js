@@ -214,12 +214,20 @@
       message("Reading encrypted queue metadata and server receipts...");
       const identity = identityFor(device, context);
       const queue = await loadQueueModule();
+      const sync = await loadSyncModule();
+      const retirementResults = await sync.retryPendingResearchDeviceKeyRetirements({
+        client: context.supabaseClient,
+        identity,
+      });
       const items = await queue.listResearchOfflineQueue({ identity });
       if (!isCurrentDeviceContext(context, device)) return;
       renderQueue(items, identity, queueList);
       await refreshReceipts(context, device);
       if (isCurrentDeviceContext(context, device)) {
-        message("Queue metadata and server receipt history loaded. Response contents remain encrypted and are not displayed.");
+        const retirementPending = retirementResults.some((result) => result.status === "pending");
+        message(retirementPending
+          ? "Accepted records are preserved. Old-key retirement is waiting for complete server reconciliation; no source records or keys were deleted."
+          : "Queue metadata and server receipt history loaded. Response contents remain encrypted and are not displayed.");
       }
     } catch (error) {
       if (activeContext?.user?.id === context?.user?.id
