@@ -56,9 +56,30 @@ begin
   select * into v_device
   from public.research_device_registrations d
   where d.id=p_device_id and d.user_id=p_actor_user_id and d.status='active'
-    and d.key_version=p_expected_active_key_version
   for update;
   if not found then
+    raise exception using errcode='42501', message='ACTIVE_DEVICE_KEY_VERSION_REQUIRED';
+  end if;
+
+  -- A retry after a lost HTTP response is safe only when the exact same
+  -- activation evidence is already committed for this successor version.
+  if v_device.key_version=p_successor_key_version then
+    select * into v_new
+    from public.research_device_key_versions k
+    where k.device_registration_id=v_device.id
+      and k.vdc_id=v_device.vdc_id and k.user_id=v_device.user_id
+      and k.key_version=p_successor_key_version and k.status='active'
+      and k.activation_manifest_digest=p_manifest_digest
+      and k.activation_item_count=p_migrated_item_count
+      and k.activation_signature_reference=p_signature_reference
+    for update;
+    if found then
+      return query select v_device.id,v_new.key_version,'retired'::text;
+      return;
+    end if;
+    raise exception using errcode='55000', message='DEVICE_KEY_ROTATION_ACTIVATION_CONFLICT';
+  end if;
+  if v_device.key_version<>p_expected_active_key_version then
     raise exception using errcode='42501', message='ACTIVE_DEVICE_KEY_VERSION_REQUIRED';
   end if;
 
