@@ -17,7 +17,6 @@ import {
   bindResearchOfflineKeyRotationCandidate,
   readResearchOfflineKeyTransition,
   updateResearchOfflineKeyTransitionState,
-  signResearchOfflineDeviceEnvelope,
 } from "../preview/research-offline-queue.mjs";
 import {
   researchPublicKeyFingerprint,
