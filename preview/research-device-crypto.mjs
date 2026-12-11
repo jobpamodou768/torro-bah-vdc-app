@@ -160,9 +160,12 @@ export async function generateResearchDeviceKeyPairs(cryptoImpl) {
   const signingPublicJwk = validateP256PublicJwk(
     await cryptoImpl.subtle.exportKey("jwk", signing.publicKey),
   );
-  const agreementPublicJwk = validateP256PublicJwk(
-    await cryptoImpl.subtle.exportKey("jwk", agreement.publicKey),
-  );
+  const agreementExportedJwk = await cryptoImpl.subtle.exportKey("jwk", agreement.publicKey);
+  // ECDH public JWKs may carry an ECDH-ES alg/use hint. The imported key is
+  // explicitly constrained to ECDH P-256 below; omit cross-runtime hints.
+  delete agreementExportedJwk.alg;
+  delete agreementExportedJwk.use;
+  const agreementPublicJwk = validateP256PublicJwk(agreementExportedJwk);
   return {
     signingPrivateKey: signing.privateKey,
     signingPublicJwk,
