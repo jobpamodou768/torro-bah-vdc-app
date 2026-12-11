@@ -284,6 +284,9 @@ begin
  select * into v_device from public.research_device_registrations d
  where d.id=p_device_id and d.user_id=p_actor_user_id and d.status='active'
   and d.key_version=p_expected_active_key_version
+  and exists(select 1 from public.research_device_key_versions k
+   where k.device_registration_id=d.id and k.vdc_id=d.vdc_id
+    and k.user_id=d.user_id and k.key_version=d.key_version and k.status='active')
  for update;
  if not found then raise exception using errcode='42501',message='ACTIVE_DEVICE_KEY_VERSION_REQUIRED'; end if;
  if exists(select 1 from public.research_device_key_versions k
