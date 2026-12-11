@@ -67,6 +67,7 @@ async function authenticatedUser(userClient: any) {
 }
 
 async function verifyCurrentAssignment(
+  userClient: any,
   serviceClient: any,
   userId: string,
   vdcId: string,
@@ -74,6 +75,14 @@ async function verifyCurrentAssignment(
   authorizationId: string,
   assignmentId: string,
 ) {
+  const { data: canCollect, error: permissionError } = await userClient.rpc(
+    "has_vdc_permission",
+    { p_permission_code: "collect_research", p_vdc_id: vdcId },
+  );
+  if (permissionError || canCollect !== true) {
+    throw new Error("ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED");
+  }
+
   const { data: assignment, error: assignmentError } = await serviceClient
     .from("research_enumerator_assignments")
     .select("id,vdc_id,study_id,fieldwork_authorization_id,enumerator_user_id,assignment_start,assignment_end,status")
@@ -170,7 +179,7 @@ async function startEnrolment(req: Request, dependencies: any) {
     researchPublicKeyFingerprint(cryptoImpl, agreementJwk),
   ]);
   await verifyCurrentAssignment(
-    serviceClient, user.id, vdcId, studyId, authorizationId, assignmentId,
+    userClient, serviceClient, user.id, vdcId, studyId, authorizationId, assignmentId,
   );
 
   const nonce = cryptoImpl.getRandomValues(new Uint8Array(32));
@@ -251,6 +260,10 @@ async function completeEnrolment(req: Request, dependencies: any) {
     || new Date(challenge.expires_at).getTime() - new Date(challenge.created_at).getTime() > 5 * 60 * 1000) {
     throw new Error("DEVICE_ENROLMENT_CHALLENGE_INVALID");
   }
+  await verifyCurrentAssignment(
+    userClient, serviceClient, user.id, challenge.vdc_id, challenge.study_id,
+    challenge.fieldwork_authorization_id, challenge.assignment_id,
+  );
 
   const { data: device, error: deviceError } = await serviceClient
     .from("research_device_registrations")
@@ -350,6 +363,7 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
         "APPROVED_RESEARCH_STUDY_REQUIRED",
         "EXACT_APPROVED_INSTRUMENT_REQUIRED",
         "ACTIVE_VDC_MEMBERSHIP_REQUIRED",
+        "ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED",
         "ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED",
         "FIELDWORK_DATE_WINDOW_CLOSED",
       ]);
