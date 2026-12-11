@@ -216,13 +216,13 @@ await insert("research_participant_consent_events", [
 ]);
 
 const capturedA = await captureConsent(tokenA, vdc, study, currentAuth, "CONSENT-PROTOCOL-A", "PSEUDO-LOCAL-A");
-assert.ok(capturedA.response.ok, "Real Auth consent capture failed for enumerator A.");
+assert.ok(capturedA.response.ok, `Real Auth consent capture failed for enumerator A (${capturedA.response.status}): ${JSON.stringify(capturedA.data)}`);
 const consentAId = capturedA.data;
 const capturedB = await captureConsent(tokenA, vdc, study, currentAuth, "CONSENT-PROTOCOL-A", "PSEUDO-LOCAL-B");
-assert.ok(capturedB.response.ok, "Second real Auth consent capture failed for enumerator A.");
+assert.ok(capturedB.response.ok, `Second real Auth consent capture failed for enumerator A (${capturedB.response.status}): ${JSON.stringify(capturedB.data)}`);
 const consentBId = capturedB.data;
 const capturedOtherVdc = await captureConsent(otherVdcToken, vdcB, studyB, otherVdcAuth, "CONSENT-PROTOCOL-B", "PSEUDO-LOCAL-OTHER-VDC");
-assert.ok(capturedOtherVdc.response.ok, "Other-VDC consent capture failed through its own Auth JWT.");
+assert.ok(capturedOtherVdc.response.ok, `Other-VDC consent capture failed (${capturedOtherVdc.response.status}): ${JSON.stringify(capturedOtherVdc.data)}`);
 const consentOtherVdcId = capturedOtherVdc.data;
 
 const aRows = await rows("research_participant_consents", tokenA, `select=id,participant_ref&vdc_id=eq.${vdc}`);
