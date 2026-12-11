@@ -409,22 +409,24 @@ async function completeEnrolment(req: Request, dependencies: any) {
     .eq("id", challengeId)
     .eq("user_id", user.id)
     .maybeSingle();
-  if (challengeError || !challenge || challenge.consumed_at
-    || new Date(challenge.expires_at).getTime() <= Date.now()
+  if (challengeError || !challenge
+    || (!challenge.consumed_at && new Date(challenge.expires_at).getTime() <= Date.now())
     || new Date(challenge.expires_at).getTime() - new Date(challenge.created_at).getTime() > 5 * 60 * 1000) {
     throw new Error("DEVICE_ENROLMENT_CHALLENGE_INVALID");
   }
   const { data: device, error: deviceError } = await serviceClient
     .from("research_device_registrations")
-    .select("id,status,fieldwork_authorization_id,proof_signing_public_key_jwk,proof_signing_fingerprint,public_key_fingerprint")
+    .select("id,status,proof_verified_at,fieldwork_authorization_id,proof_signing_public_key_jwk,proof_signing_fingerprint,public_key_fingerprint")
     .eq("id", challenge.device_registration_id)
     .eq("vdc_id", challenge.vdc_id)
     .eq("user_id", user.id)
-    .eq("status", "pending_proof")
     .maybeSingle();
   if (deviceError || !device
     || device.proof_signing_fingerprint !== challenge.signing_fingerprint
-    || device.public_key_fingerprint !== challenge.agreement_fingerprint) {
+    || device.public_key_fingerprint !== challenge.agreement_fingerprint
+    || (challenge.consumed_at
+      ? !["pending_approval", "active"].includes(device.status) || !device.proof_verified_at
+      : device.status !== "pending_proof" || device.proof_verified_at)) {
     throw new Error("DEVICE_ENROLMENT_KEY_BINDING_INVALID");
   }
   await verifyCurrentAssignment(
@@ -471,6 +473,13 @@ async function completeEnrolment(req: Request, dependencies: any) {
     })),
   ));
   const proofReference = bytesToHex(proofReferenceBytes);
+  if (challenge.consumed_at) {
+    return response(200, {
+      device_id: device.id,
+      status: device.status,
+      message: "The device proof was already verified. Its current approval state is unchanged.",
+    });
+  }
   const { data: completed, error: completionError } = await serviceClient.rpc(
     "research_complete_device_enrolment_proof",
     {
