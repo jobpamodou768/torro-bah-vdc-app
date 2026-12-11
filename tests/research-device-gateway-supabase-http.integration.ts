@@ -106,12 +106,12 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     }
   }
 
-  const permissionRpc = async (targetVdcId: string) => {
+  const permissionRpc = async (targetVdcId: string, bearer = session.access_token) => {
     const response = await fetch(`${url}/rest/v1/rpc/has_vdc_permission`, {
       method: "POST",
       headers: {
         apikey: anonKey,
-        authorization: `Bearer ${session.access_token}`,
+        authorization: `Bearer ${bearer}`,
         "content-type": "application/json",
       },
       body: JSON.stringify({ p_permission_code: "collect_research", p_vdc_id: targetVdcId }),
@@ -123,6 +123,39 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   const deniedAcrossVdc = await permissionRpc(otherVdcId);
   if (allowedInOwnVdc !== true || deniedAcrossVdc !== false) {
     throw new Error(`VDC_PERMISSION_SCOPE_MISMATCH:own=${allowedInOwnVdc}:other=${deniedAcrossVdc}`);
+  }
+
+  const anonymousPermissionAttempt = await fetch(`${url}/rest/v1/rpc/has_vdc_permission`, {
+    method: "POST",
+    headers: { apikey: anonKey, authorization: `Bearer ${anonKey}`, "content-type": "application/json" },
+    body: JSON.stringify({ p_permission_code: "collect_research", p_vdc_id: vdcId }),
+  });
+  if (anonymousPermissionAttempt.ok) {
+    throw new Error("ANONYMOUS_ROLE_EXECUTED_VDC_PERMISSION_FUNCTION");
+  }
+
+  const disableRole = await fetch(`${url}/rest/v1/roles?id=eq.${roleId}`, {
+    method: "PATCH",
+    headers: restHeaders,
+    body: JSON.stringify({ is_active: false }),
+  });
+  if (!disableRole.ok || await permissionRpc(vdcId) !== false) {
+    throw new Error("INACTIVE_ROLE_RETAINED_PERMISSION");
+  }
+  const restoreRole = await fetch(`${url}/rest/v1/roles?id=eq.${roleId}`, {
+    method: "PATCH",
+    headers: restHeaders,
+    body: JSON.stringify({ is_active: true }),
+  });
+  if (!restoreRole.ok) throw new Error("ROLE_RESTORE_FIXTURE_FAILED");
+
+  const suspendMember = await fetch(`${url}/rest/v1/members?id=eq.${memberId}`, {
+    method: "PATCH",
+    headers: restHeaders,
+    body: JSON.stringify({ status: "pending" }),
+  });
+  if (!suspendMember.ok || await permissionRpc(vdcId) !== false) {
+    throw new Error("UNAPPROVED_MEMBER_RETAINED_PERMISSION");
   }
 
   const revokeAssignment = await fetch(
