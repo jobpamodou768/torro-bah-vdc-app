@@ -25,6 +25,10 @@ begin
   or p_expires_at>now()+interval '2 minutes' then
   raise exception using errcode='22023',message='DEVICE_SYNC_CHALLENGE_INPUT_INVALID';
  end if;
+ perform set_config('request.jwt.claim.sub',p_actor_user_id::text,true);
+ if not public.has_vdc_permission('collect_research',p_vdc_id) then
+  raise exception using errcode='42501',message='ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED';
+ end if;
 
  select * into v_device from public.research_device_registrations d
  where d.id=p_device_id and d.vdc_id=p_vdc_id and d.user_id=p_actor_user_id
@@ -139,6 +143,10 @@ begin
  where c.id=p_challenge_id and c.user_id=p_actor_user_id
  for update;
  if not found then raise exception using errcode='42501',message='SYNC_CHALLENGE_INVALID'; end if;
+ perform set_config('request.jwt.claim.sub',p_actor_user_id::text,true);
+ if not public.has_vdc_permission('collect_research',v_challenge.vdc_id) then
+  raise exception using errcode='42501',message='ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED';
+ end if;
 
  -- Exact retry is acknowledged only after the first transaction committed.
  select * into v_existing from public.research_device_sync_batches b
@@ -335,5 +343,7 @@ revoke all on function public.research_accept_device_sync_batch(uuid,uuid,bytea,
  from public,anon,authenticated;
 grant execute on function public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea,jsonb)
  to service_role;
+
+grant execute on function public.has_vdc_permission(text,uuid) to service_role;
 
 commit;
