@@ -320,6 +320,11 @@
         supabaseClient: client, user, vdcId, permissions: granted
       });
     }
+    if (typeof window.initializeResearchOfflineWorkspace === "function") {
+      void window.initializeResearchOfflineWorkspace({
+        supabaseClient: client, user, vdcId, permissions: granted
+      });
+    }
 
     const canCreate = granted.has("create_research_projects");
     const canApprove = granted.has("approve_research_projects");
