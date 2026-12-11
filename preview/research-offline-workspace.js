@@ -132,6 +132,9 @@
     list.replaceChildren();
     if (!rows.length) {
       addText(list, "p", "No server receipts are recorded for this device yet.", "hint");
+      window.__researchOfflineRenderDebug = {
+        rowCount: 0, listId: list.id, listTag: list.tagName, htmlAfterRender: list.innerHTML,
+      };
       return;
     }
     for (const row of rows) {
@@ -157,6 +160,9 @@
       valid ? "hint" : "research-locked-note");
       addText(card, "p", "Recorded: " + new Date(row.accepted_at).toLocaleString(), "hint");
     }
+    window.__researchOfflineRenderDebug = {
+      rowCount: rows.length, listId: list.id, listTag: list.tagName, htmlAfterRender: list.innerHTML,
+    };
   }
 
   async function refreshReceipts(context, device) {
