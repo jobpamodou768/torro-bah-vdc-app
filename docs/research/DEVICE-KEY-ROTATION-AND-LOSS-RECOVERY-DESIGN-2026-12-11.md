@@ -220,6 +220,7 @@ The earlier source-level findings above describe the starting point before the c
 - Queue mutation is frozen while a transition is active, and migration waits for active old-version sync leases to expire.
 - Public transition read/update functions now redact private CryptoKey objects and KDF salt from their return values. Regression tests cover the redaction and reject unsupported local activation state changes.
 - A new synthetic regression scenario simulates interruption after one queue item is staged, resumes migration, verifies both items under the successor key, and confirms the original source records remain decryptable.
+- A real Chromium/Playwright acceptance test now exercises that interrupted-migration recovery in a browser, including two queue items, durable staged target reuse, secret redaction, and preservation of both old-version source records. The existing Playwright workflow includes this test path; its latest run result was not visible through the connected GitHub Actions status query.
 
 **Still not implemented or accepted:**
 
