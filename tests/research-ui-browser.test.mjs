@@ -171,7 +171,7 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator("#researchTab").evaluate(el=>{el.closest("details").open=true;});
     await page.locator("#researchTab").click();
     assert.equal(await page.locator("#research").evaluate(el=>el.classList.contains("active")),true);
-    assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
+    assert.equal(await page.locator('[data-research-page="devices"]').isHidden(),true);
     await page.locator('[data-research-page="studies"]').click();
     assert.equal(await page.locator("#researchStudyForm").isVisible(),true);
     // SG creates and submits a labelled instrument; Chairperson independently approves it.
