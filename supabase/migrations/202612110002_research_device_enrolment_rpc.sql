@@ -3,6 +3,18 @@
 -- The VDC's authorised device manager independently approves or rejects devices.
 begin;
 
+-- Device approval is a distinct capability from enumerator assignment
+-- management. The Secretary General receives this capability by default.
+insert into public.permissions(permission_code,permission_name,description)
+values ('manage_research_devices','Manage Research Devices',
+ 'Independently approve, reject and revoke cryptographically registered research devices.')
+on conflict(permission_code) do nothing;
+
+insert into public.role_permissions(role_id,permission_id)
+select r.id,p.id from public.roles r cross join public.permissions p
+where r.role_code='secretary_general' and p.permission_code='manage_research_devices'
+on conflict do nothing;
+
 create or replace function public.research_start_device_enrolment(
  p_actor_user_id uuid,p_vdc_id uuid,p_study_id uuid,
  p_authorization_id uuid,p_assignment_id uuid,
@@ -247,7 +259,7 @@ declare
  v_event text;
 begin
  if v_actor is null or not public.has_vdc_permission(
-  'manage_research_enumerator_assignments',p_vdc_id
+  'manage_research_devices',p_vdc_id
  ) then
   raise exception using errcode='42501',message='DEVICE_MANAGEMENT_NOT_AUTHORISED';
  end if;
