@@ -53,7 +53,7 @@ window.supabase = {
           return {data:{device_id:"mock-enrolled-device-01",status:"pending_approval"},error:null};
         }
         if (name === "research-device-gateway/sync/challenge") {
-          const cryptoModule=await import("/research-device-crypto.mjs");
+          const cryptoModule=await import("http://127.0.0.1:4173/research-device-crypto.mjs");
           const bytes=new TextEncoder().encode(cryptoModule.canonicalizeResearchEnvelope(body.answers));
           const digestBytes=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
           const digest=[...digestBytes].map(x=>x.toString(16).padStart(2,"0")).join("");
