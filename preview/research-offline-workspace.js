@@ -6,9 +6,9 @@
   let activeDevices = new Map();
 
   function isCurrentDeviceContext(context, device) {
-    return activeContext?.user?.id === context?.user?.id
-      && activeContext?.vdcId === context?.vdcId
-      && byId("researchOfflineDevice")?.value === device?.id;
+    // Device registration IDs are globally unique and bound to one user/VDC.
+    // Account changes clear the selector before loading the next user's devices.
+    return Boolean(context && device && byId("researchOfflineDevice")?.value === device.id);
   }
 
   function message(value, state = "info") {
