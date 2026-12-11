@@ -161,6 +161,17 @@ export async function bindResearchOfflineDeviceRegistration({
     const [localRecord, serverRecord] = await Promise.all([
       requestResult(localRequest), requestResult(serverRequest),
     ]);
+    if (!localRecord && serverRecord) {
+      assert(sameIdentity(serverRecord, binding), "OFFLINE_DEVICE_IDENTITY_MISMATCH");
+      assert(serverRecord.signingPrivateKey?.extractable === false
+        && serverRecord.agreementPrivateKey?.extractable === false,
+      "OFFLINE_PRIVATE_KEY_STORAGE_INVALID");
+      return {
+        device_id: binding.device_id,
+        signingPublicJwk: serverRecord.signingPublicJwk,
+        agreementPublicJwk: serverRecord.agreementPublicJwk,
+      };
+    }
     assert(localRecord, "PENDING_DEVICE_KEYS_NOT_FOUND");
     assert(!serverRecord, "SERVER_DEVICE_KEYS_ALREADY_BOUND");
     for (const field of ["user_id", "vdc_id", "study_id", "assignment_id", "key_version"]) {
