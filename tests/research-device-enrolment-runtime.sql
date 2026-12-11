@@ -28,8 +28,11 @@ declare
  v_consent uuid;
  v_interview uuid;
  v_sync_challenge uuid;
+ v_sync_challenge_two uuid;
  v_sync_batch uuid:='e2000000-0000-4000-8000-000000000099';
+ v_sync_batch_two uuid:='e2000000-0000-4000-8000-000000000100';
  v_sync_nonce bytea:=decode(repeat('34',32),'hex');
+ v_sync_nonce_two bytea:=decode(repeat('56',32),'hex');
  v_sync_answers jsonb:='[{"question_id":"question_1","answer_status":"answered","answer_value":true}]'::jsonb;
  v_sync_payload bytea:=convert_to('[{"answer_status":"answered","answer_value":true,"question_id":"question_1"}]','UTF8');
  v_sync_digest bytea;
@@ -202,6 +205,36 @@ begin
  if v_sync_receipt->>'idempotent_retry'<>'true' then
   raise exception 'DEVICE_SYNC_RUNTIME_EXACT_RETRY_NOT_IDEMPOTENT';
  end if;
+
+ -- Removing collection permission after challenge issuance must block the
+ -- acceptance transaction itself, even if the Edge permission check was stale.
+ select challenge_id into v_sync_challenge_two
+ from public.research_issue_device_sync_challenge(
+  v_user,v_vdc,v_device,v_interview,2,v_sync_batch_two,v_sync_digest,
+  v_sync_nonce_two,now()+interval '90 seconds'
+ );
+ delete from public.role_permissions rp using public.permissions p
+ where rp.role_id=v_role and rp.permission_id=p.id
+  and p.permission_code='collect_research';
+ v_failed:=false;
+ begin
+  perform public.research_accept_device_sync_batch(
+   v_user,v_sync_challenge_two,extensions.digest(v_sync_nonce_two,'sha256'),
+   v_sync_digest,v_sync_answers
+  );
+ exception when others then
+  if sqlerrm='ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed
+  or (select consumed_at from public.research_device_sync_challenges where id=v_sync_challenge_two) is not null
+  or (select revision_number from public.research_interviews where id=v_interview)<>2 then
+  raise exception 'DEVICE_SYNC_RUNTIME_PERMISSION_REVOCATION_NOT_ENFORCED';
+ end if;
+ insert into public.role_permissions(role_id,permission_id)
+ select v_role,p.id from public.permissions p
+ where p.permission_code='collect_research'
+ on conflict do nothing;
 
  perform set_config('request.jwt.claim.role','authenticated',true);
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
