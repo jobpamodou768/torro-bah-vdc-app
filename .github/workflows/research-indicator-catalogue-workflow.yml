@@ -87,6 +87,10 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090008_research_instrument_registry_approval.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090009_research_instrument_question_labels.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090010_research_governance_admin_record_hardening.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090011_research_admin_authority_enforcement.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090012_research_delegate_capability_scope.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090013_research_delegate_authority_read_scope.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql
       - name: Apply indicator catalogue migrations
         env:
