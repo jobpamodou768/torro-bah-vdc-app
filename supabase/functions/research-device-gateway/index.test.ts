@@ -449,6 +449,7 @@ function makeSyncHarness(keys: Awaited<ReturnType<typeof generateResearchDeviceK
           receipt_version: 1, challenge_id: SYNC_CHALLENGE_ID, batch_id: SYNC_BATCH_ID,
           interview_id: SYNC_INTERVIEW_ID, device_id: SYNC_DEVICE_ID, saved_count: 1,
           previous_revision: 1, new_revision: 2, status: "accepted",
+          payload_sha256: String(challenge?.payload_sha256 ?? "").replace(/^\\x/, ""),
         };
         batch = {
           device_registration_id: SYNC_DEVICE_ID, user_id: USER_ID, batch_id: SYNC_BATCH_ID,
