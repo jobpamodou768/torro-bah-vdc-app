@@ -192,7 +192,7 @@ begin
    '{"kty":"EC","crv":"P-256","x":"EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE","y":"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"}'::jsonb,
    repeat('f',64),
    '{"kty":"EC","crv":"P-256","x":"IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII","y":"JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ"}'::jsonb,
-   repeat('g',64),decode(repeat('12',32),'hex'),now()+interval '4 minutes'
+   repeat('7',64),decode(repeat('12',32),'hex'),now()+interval '4 minutes'
   );
  exception when others then
   if sqlerrm='ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED' then v_failed:=true;
