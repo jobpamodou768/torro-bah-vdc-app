@@ -540,12 +540,12 @@ test("real Chromium resumes interrupted versioned key migration without deleting
           identity: successorIdentity, queue_item_id, status: "accepted", receipt,
         });
         serverReceipts.set(queue_item_id, receipt);
-        await queue.removeAcceptedResearchOfflineItem({
-          identity: successorIdentity,
-          queue_item_id,
-          verifyServerReceipt: async () => ({ status: "verified", receipt }),
-        });
       }
+      // Simulate a crash after the server accepted both batches but before
+      // the client persisted their reconciliation receipts in the migration journal.
+      const acceptedTargetsBeforeReconcile = await queue.listResearchOfflineQueue({
+        identity: successorIdentity,
+      });
       const syncModule = await import("/research-device-sync.mjs");
       const retirementClient = {
         functions: {
@@ -632,6 +632,8 @@ test("real Chromium resumes interrupted versioned key migration without deleting
         retiredTransitionState: retiredTransition.state,
         oldKeyPresent,
         journalAcceptanceCount,
+        acceptedTargetsBeforeReconcileCount: acceptedTargetsBeforeReconcile.length,
+        acceptedTargetsBeforeReconcileStatuses: acceptedTargetsBeforeReconcile.map(item => item.status),
         activationAttempts,
         deniedError,
         deniedKeepsQueueStaged: afterDenial.every(item => item.status === "migration_staged"),
@@ -672,6 +674,8 @@ test("real Chromium resumes interrupted versioned key migration without deleting
     assert.equal(result.retiredTransitionState, "retired");
     assert.equal(result.oldKeyPresent, false);
     assert.equal(result.journalAcceptanceCount, 2);
+    assert.equal(result.acceptedTargetsBeforeReconcileCount, 2);
+    assert.deepEqual(result.acceptedTargetsBeforeReconcileStatuses, ["accepted", "accepted"]);
     assert.equal(result.activationAttempts, 3);
     assert.equal(result.deniedError, "DEVICE_KEY_ROTATION_SERVER_ACTIVATION_NOT_CONFIRMED");
     assert.equal(result.deniedKeepsQueueStaged, true);
