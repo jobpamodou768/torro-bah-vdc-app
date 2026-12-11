@@ -6,6 +6,7 @@ const html = await readFile(new URL("../preview/index.html", import.meta.url), "
 const app = await readFile(new URL("../preview/app-v80.js", import.meta.url), "utf8");
 const moduleJs = await readFile(new URL("../preview/research-module.js", import.meta.url), "utf8");
 const deviceWorkspace = await readFile(new URL("../preview/research-device-workspace.js", import.meta.url), "utf8");
+const offlineWorkspace = await readFile(new URL("../preview/research-offline-workspace.js", import.meta.url), "utf8");
 const deviceSyncClient = await readFile(new URL("../preview/research-device-sync.mjs", import.meta.url), "utf8");
 const worker = await readFile(new URL("../preview/sw-v97.js", import.meta.url), "utf8");
 
@@ -14,6 +15,9 @@ test("Research navigation is a separate VDC workspace panel", () => {
   assert.match(html, /<section id="research" class="panel"/);
   assert.match(html, /research-module\.js\?v=21/);
   assert.match(html, /research-device-workspace\.js\?v=1/);
+  assert.match(html, /research-offline-workspace\.js\?v=1/);
+  assert.match(html, /researchOfflineQueueList/);
+  assert.match(html, /researchOfflineReceiptList/);
   for (const page of ["overview", "studies", "indicators", "fieldwork", "offline", "devices", "reports", "privacy"]) {
     assert.match(html, new RegExp(`data-research-page="${page}"`));
     assert.match(html, new RegExp(`data-research-panel="${page}"`));
@@ -65,6 +69,11 @@ test("Research access is role and permission gated and project services are back
   assert.match(deviceWorkspace, /pending_approval/);
   assert.match(deviceWorkspace, /bindResearchOfflineDeviceRegistration/);
   assert.match(deviceWorkspace, /signResearchOfflineDeviceEnvelope/);
+  assert.match(offlineWorkspace, /listResearchOfflineQueue/);
+  assert.match(offlineWorkspace, /syncResearchOfflineQueueItem/);
+  assert.match(offlineWorkspace, /research_device_sync_batches/);
+  assert.match(offlineWorkspace, /manage_research_devices|collect_research/);
+  assert.match(offlineWorkspace, /Response contents remain encrypted/);
   assert.match(moduleJs, /button\.hidden = !allowed/);
   assert.match(moduleJs, /studyWorkspace\.hidden = true/);
 });
@@ -121,6 +130,8 @@ test("PWA worker caches the Research UI assets under a new cache version", () =>
   assert.match(worker, /research-offline-queue\.mjs/);
   assert.match(worker, /research-device-crypto\.mjs/);
   assert.match(worker, /research-device-workspace\.js/);
+  assert.match(worker, /research-offline-workspace\.js/);
+  assert.match(worker, /v135/);
   assert.match(worker, /research-device-sync\.mjs/);
   assert.match(deviceSyncClient, /syncResearchOfflineQueueItem/);
   assert.match(deviceSyncClient, /findAcceptedReceipt/);
