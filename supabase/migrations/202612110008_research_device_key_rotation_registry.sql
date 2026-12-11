@@ -36,8 +36,9 @@ create table if not exists public.research_device_key_versions (
   or status<>'active'
  ),
  check(
-  (status in ('pending_proof','rejected','aborted') and approved_by is null and approved_at is null)
+  (status in ('pending_proof','rejected') and approved_by is null and approved_at is null)
   or (status in ('pending_approval','approved','active','retired') and proof_verified_at is not null)
+  or status='aborted'
  ),
  check(approved_at is null or approved_by is not null),
  check(proof_verification_reference is null or proof_verification_reference ~ '^[0-9a-f]{64}$')
