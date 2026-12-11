@@ -1,0 +1,258 @@
+(function () {
+  "use strict";
+
+  const byId = id => document.getElementById(id);
+  let activeContext = null;
+  let activeDevices = new Map();
+
+  function message(value, state = "info") {
+    const node = byId("researchOfflineMessage");
+    if (!node) return;
+    node.textContent = value;
+    node.dataset.state = state;
+  }
+
+  function addText(parent, tag, value, className) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    if (className) node.className = className;
+    parent.append(node);
+    return node;
+  }
+
+  function identityFor(device, context) {
+    return {
+      user_id: context.user.id,
+      vdc_id: context.vdcId,
+      study_id: device.study_id,
+      assignment_id: device.assignment_id,
+      device_id: device.id,
+      key_version: device.key_version,
+    };
+  }
+
+  async function loadActiveDevices(context) {
+    const { data, error } = await context.supabaseClient
+      .from("research_device_registrations")
+      .select("id,user_id,vdc_id,study_id,assignment_id,device_label,platform,key_version,status,approved_at")
+      .eq("vdc_id", context.vdcId)
+      .eq("user_id", context.user.id)
+      .eq("status", "active")
+      .order("approved_at", { ascending: false });
+    if (error) throw new Error("APPROVED_DEVICE_LIST_UNAVAILABLE");
+    return Array.isArray(data) ? data.filter(device =>
+      device.user_id === context.user.id && device.vdc_id === context.vdcId
+      && device.status === "active" && Number.isSafeInteger(device.key_version)
+      && device.key_version > 0
+    ) : [];
+  }
+
+  async function loadQueueModule() {
+    const script = document.querySelector('script[src*="research-offline-workspace"]');
+    if (!script?.src) throw new Error("OFFLINE_WORKSPACE_SCRIPT_URL_UNAVAILABLE");
+    return import(new URL("./research-offline-queue.mjs", script.src).href);
+  }
+
+  async function loadSyncModule() {
+    const script = document.querySelector('script[src*="research-offline-workspace"]');
+    if (!script?.src) throw new Error("OFFLINE_WORKSPACE_SCRIPT_URL_UNAVAILABLE");
+    return import(new URL("./research-device-sync.mjs", script.src).href);
+  }
+
+  function renderQueue(items, identity, list) {
+    list.replaceChildren();
+    const summary = byId("researchOfflineQueueSummary");
+    const counts = { queued: 0, sending: 0, retryable_failure: 0, conflict: 0, accepted: 0 };
+    for (const item of items) {
+      if (Object.hasOwn(counts, item.status)) counts[item.status] += 1;
+    }
+    summary.textContent = items.length
+      ? items.length + " encrypted item(s): " + counts.queued + " queued, "
+        + counts.sending + " sending, " + counts.retryable_failure + " retryable, "
+        + counts.conflict + " conflict(s)."
+      : "No encrypted response batches are waiting on this device.";
+    if (!items.length) {
+      addText(list, "p", "The local queue is empty.", "hint");
+      return;
+    }
+    for (const item of items) {
+      const card = document.createElement("article");
+      card.className = "research-offline-queue-item";
+      addText(card, "h5", "Batch " + item.queue_item_id);
+      addText(card, "p", "Status: " + item.status.replaceAll("_", " ")
+        + " · Attempts: " + item.attempt_count, "hint");
+      addText(card, "p", "Created: " + new Date(item.created_at).toLocaleString(), "hint");
+      if (item.last_error_code) addText(card, "p",
+        "Last result: " + item.last_error_code, "hint");
+      if (item.status === "conflict") {
+        addText(card, "p",
+          "This batch is paused. Do not alter or resend it automatically; an authorised reviewer must resolve the underlying study, consent, device or revision issue.",
+          "research-locked-note");
+      } else if (item.status === "queued" || item.status === "retryable_failure") {
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "primary";
+        retry.textContent = "Synchronise this batch";
+        retry.dataset.syncBatch = item.queue_item_id;
+        card.append(retry);
+      } else if (item.status === "sending") {
+        addText(card, "p",
+          "A previous attempt may have reached the server. Retry will first look for its durable receipt.",
+          "hint");
+      }
+      list.append(card);
+    }
+  }
+
+  function normalizeDigest(value) {
+    return String(value ?? "").replace(/^\\x/, "").toLowerCase();
+  }
+
+  function renderReceipts(rows, device, list) {
+    list.replaceChildren();
+    if (!rows.length) {
+      addText(list, "p", "No server receipts are recorded for this device yet.", "hint");
+      return;
+    }
+    for (const row of rows) {
+      const receipt = row.receipt_data;
+      const valid = receipt && receipt.status === "accepted"
+        && receipt.batch_id === row.batch_id
+        && receipt.device_id === device.id
+        && receipt.interview_id === row.interview_id
+        && receipt.saved_count === row.saved_count
+        && receipt.new_revision === row.new_revision
+        && normalizeDigest(receipt.payload_sha256) === normalizeDigest(row.payload_sha256);
+      const card = document.createElement("article");
+      card.className = "research-offline-receipt";
+      addText(card, "h5", valid ? "Accepted batch " + row.batch_id : "Receipt requires review");
+      addText(card, "p", valid
+        ? "Server accepted " + receipt.saved_count + " response(s); interview revision "
+          + receipt.previous_revision + " → " + receipt.new_revision + "."
+        : "Receipt fields do not match the immutable server batch record. Do not treat this as a confirmed receipt.",
+      valid ? "hint" : "research-locked-note");
+      addText(card, "p", "Recorded: " + new Date(row.accepted_at).toLocaleString(), "hint");
+    }
+  }
+
+  async function refreshReceipts(context, device) {
+    const list = byId("researchOfflineReceiptList");
+    const { data, error } = await context.supabaseClient
+      .from("research_device_sync_batches")
+      .select("batch_id,interview_id,saved_count,new_revision,payload_sha256,receipt_data,accepted_at")
+      .eq("device_registration_id", device.id)
+      .eq("user_id", context.user.id)
+      .order("accepted_at", { ascending: false })
+      .limit(10);
+    if (error) throw new Error("SERVER_RECEIPT_HISTORY_UNAVAILABLE");
+    renderReceipts(Array.isArray(data) ? data : [], device, list);
+  }
+
+  async function refreshSelectedDevice() {
+    const context = activeContext;
+    const select = byId("researchOfflineDevice");
+    const device = activeDevices.get(select?.value);
+    const queueList = byId("researchOfflineQueueList");
+    const receiptList = byId("researchOfflineReceiptList");
+    if (!context || !device) {
+      byId("researchOfflineQueueSummary").textContent = "Select an approved active device to inspect its encrypted queue.";
+      queueList.replaceChildren();
+      receiptList.replaceChildren();
+      return;
+    }
+    try {
+      message("Reading encrypted queue metadata and server receipts...");
+      const identity = identityFor(device, context);
+      const queue = await loadQueueModule();
+      const items = await queue.listResearchOfflineQueue({ identity });
+      renderQueue(items, identity, queueList);
+      await refreshReceipts(context, device);
+      message("Queue metadata and server receipt history loaded. Response contents remain encrypted and are not displayed.");
+    } catch (error) {
+      message(error instanceof Error ? error.message : "OFFLINE_QUEUE_UNAVAILABLE", "error");
+    }
+  }
+
+  async function retryBatch(batchId, button) {
+    const context = activeContext;
+    const device = activeDevices.get(byId("researchOfflineDevice")?.value);
+    if (!context || !device || !context.permissions.has("collect_research")) return;
+    button.disabled = true;
+    try {
+      message("Checking for a previous server receipt before retrying...");
+      const sync = await loadSyncModule();
+      const receipt = await sync.syncResearchOfflineQueueItem({
+        client: context.supabaseClient,
+        identity: identityFor(device, context),
+        queue_item_id: batchId,
+      });
+      message("Server receipt confirmed: " + receipt.saved_count
+        + " response(s) accepted at revision " + receipt.new_revision + ".", "success");
+      await refreshSelectedDevice();
+    } catch (error) {
+      message(error instanceof Error
+        ? "Synchronisation did not complete: " + error.message
+        : "Synchronisation did not complete. Check the connection and retry.", "error");
+      await refreshSelectedDevice();
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  window.initializeResearchOfflineWorkspace = async function (context) {
+    const workspace = byId("researchOfflineWorkspace");
+    const select = byId("researchOfflineDevice");
+    const queueList = byId("researchOfflineQueueList");
+    if (!workspace || !select || !queueList) return;
+    activeContext = context;
+    const permissions = context?.permissions instanceof Set
+      ? context.permissions : new Set(context?.permissions || []);
+    const allowed = Boolean(context?.supabaseClient && context?.user?.id
+      && context?.vdcId && permissions.has("collect_research"));
+    workspace.hidden = !allowed;
+    if (!allowed) {
+      activeDevices = new Map();
+      select.replaceChildren();
+      queueList.replaceChildren();
+      byId("researchOfflineReceiptList").replaceChildren();
+      message("Offline queue access requires the explicit VDC collection permission.", "warning");
+      return;
+    }
+    try {
+      const devices = await loadActiveDevices(context);
+      activeDevices = new Map(devices.map(device => [device.id, device]));
+      select.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = devices.length ? "Select an approved device" : "No approved active device";
+      select.append(placeholder);
+      for (const device of devices) {
+        const option = document.createElement("option");
+        option.value = device.id;
+        option.textContent = device.device_label + " · " + device.platform;
+        select.append(option);
+      }
+      select.disabled = devices.length === 0;
+      if (devices.length) {
+        select.value = devices[0].id;
+        await refreshSelectedDevice();
+      } else {
+        await refreshSelectedDevice();
+        message("No independently approved active device is available. Device registration and approval must finish first.", "warning");
+      }
+    } catch (error) {
+      message(error instanceof Error ? error.message : "OFFLINE_WORKSPACE_UNAVAILABLE", "error");
+    }
+
+    if (select.dataset.bound !== "true") {
+      select.addEventListener("change", () => { void refreshSelectedDevice(); });
+      queueList.addEventListener("click", event => {
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest("[data-sync-batch]");
+        if (!button || button.disabled) return;
+        void retryBatch(button.dataset.syncBatch, button);
+      });
+      select.dataset.bound = "true";
+    }
+  };
+})();
