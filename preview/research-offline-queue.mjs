@@ -542,7 +542,7 @@ export async function updateResearchOfflineKeyTransitionState({
     assert(transition, "OFFLINE_KEY_ROTATION_TRANSITION_NOT_FOUND");
     if (transition.state === next_state) {
       await done;
-      return transition;
+      return publicResearchOfflineKeyTransition(transition);
     }
     assert((transitions[transition.state] ?? []).includes(next_state),
       "OFFLINE_KEY_ROTATION_STATE_TRANSITION_INVALID");
