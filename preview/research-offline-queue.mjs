@@ -8,11 +8,12 @@ import {
 } from "./research-device-crypto.mjs";
 
 const DATABASE_NAME = "torro-bah-research-offline-v1";
-const DATABASE_VERSION = 3;
+const DATABASE_VERSION = 4;
 const DEVICE_STORE = "device_keys"; // retained as the v1/v2 migration source
 const KEY_VERSION_STORE = "device_key_versions";
 const TRANSITION_STORE = "device_key_transitions";
-const QUEUE_STORE = "queue_items";
+const LEGACY_QUEUE_STORE = "queue_items";
+const QUEUE_STORE = "queue_item_versions";
 const LEASE_STORE = "sync_leases";
 
 function assert(condition, message) {
@@ -66,10 +67,37 @@ export async function openResearchOfflineDatabase(indexedDBImpl = globalThis.ind
       if (!upgradingDb.objectStoreNames.contains(DEVICE_STORE)) {
         upgradingDb.createObjectStore(DEVICE_STORE, { keyPath: "device_id" });
       }
+      if (!upgradingDb.objectStoreNames.contains(LEGACY_QUEUE_STORE)) {
+        const legacyQueue = upgradingDb.createObjectStore(
+          LEGACY_QUEUE_STORE, { keyPath: "queue_item_id" },
+        );
+        legacyQueue.createIndex("by_device_created", ["device_id", "created_at"], { unique: false });
+        legacyQueue.createIndex("by_device_status", ["device_id", "status"], { unique: false });
+      }
       if (!upgradingDb.objectStoreNames.contains(QUEUE_STORE)) {
-        const store = upgradingDb.createObjectStore(QUEUE_STORE, { keyPath: "queue_item_id" });
-        store.createIndex("by_device_created", ["device_id", "created_at"], { unique: false });
-        store.createIndex("by_device_status", ["device_id", "status"], { unique: false });
+        const versionedQueue = upgradingDb.createObjectStore(
+          QUEUE_STORE, { keyPath: ["queue_item_id", "key_version"] },
+        );
+        versionedQueue.createIndex("by_device_created", ["device_id", "created_at"], { unique: false });
+        versionedQueue.createIndex("by_device_status", ["device_id", "status"], { unique: false });
+        versionedQueue.createIndex(
+          "by_device_version_created", ["device_id", "key_version", "created_at"], { unique: false },
+        );
+        const cursorRequest = upgradeTx.objectStore(LEGACY_QUEUE_STORE).openCursor();
+        cursorRequest.onsuccess = () => {
+          const cursor = cursorRequest.result;
+          if (!cursor) return;
+          const legacy = cursor.value;
+          if (!Number.isSafeInteger(legacy.key_version) || legacy.key_version < 1
+            || typeof legacy.queue_item_id !== "string"
+            || legacy.queue_item_id !== cursor.primaryKey) {
+            upgradeTx.abort();
+            return;
+          }
+          versionedQueue.put(legacy);
+          cursor.continue();
+        };
+        cursorRequest.onerror = () => upgradeTx.abort();
       }
       if (!upgradingDb.objectStoreNames.contains(LEASE_STORE)) {
         upgradingDb.createObjectStore(LEASE_STORE, { keyPath: "queue_item_id" });
@@ -128,6 +156,7 @@ export async function openResearchOfflineDatabase(indexedDBImpl = globalThis.ind
   assert(db.objectStoreNames.contains(DEVICE_STORE)
     && db.objectStoreNames.contains(KEY_VERSION_STORE)
     && db.objectStoreNames.contains(TRANSITION_STORE)
+    && db.objectStoreNames.contains(LEGACY_QUEUE_STORE)
     && db.objectStoreNames.contains(QUEUE_STORE)
     && db.objectStoreNames.contains(LEASE_STORE), "INDEXEDDB_SCHEMA_INVALID");
   return db;
@@ -628,7 +657,7 @@ export async function readResearchOfflineItem({
       (async () => {
         const tx = db.transaction(QUEUE_STORE, "readonly");
         const done = transactionDone(tx);
-        const result = await requestResult(tx.objectStore(QUEUE_STORE).get(queue_item_id));
+        const result = await requestResult(tx.objectStore(QUEUE_STORE).get([queue_item_id, binding.key_version]));
         await done;
         return result;
       })(),
@@ -747,7 +776,7 @@ export async function updateResearchOfflineQueueStatus({
     const tx = db.transaction(QUEUE_STORE, "readwrite");
     const done = transactionDone(tx);
     const store = tx.objectStore(QUEUE_STORE);
-    const item = await requestResult(store.get(queue_item_id));
+    const item = await requestResult(store.get([queue_item_id, binding.key_version]));
     assert(item && sameIdentity(item, binding), "QUEUE_ITEM_NOT_FOUND_FOR_DEVICE");
     const allowedTransitions = {
       queued: ["queued", "sending"],
@@ -838,13 +867,13 @@ export async function removeAcceptedResearchOfflineItem({
     const tx = db.transaction(QUEUE_STORE, "readwrite");
     const done = transactionDone(tx);
     const store = tx.objectStore(QUEUE_STORE);
-    const current = await requestResult(store.get(queue_item_id));
+    const current = await requestResult(store.get([queue_item_id, binding.key_version]));
     assert(current && sameIdentity(current, binding) && current.status === "accepted",
       "ACCEPTED_QUEUE_ITEM_CHANGED_DURING_VERIFICATION");
     assert(JSON.stringify(current.receipt) === JSON.stringify(item.receipt)
       && current.ciphertext === item.ciphertext && current.iv === item.iv,
     "ACCEPTED_QUEUE_ITEM_CHANGED_DURING_VERIFICATION");
-    store.delete(queue_item_id);
+    store.delete([queue_item_id, binding.key_version]);
     await done;
     return { queue_item_id, removed: true };
   } finally {
