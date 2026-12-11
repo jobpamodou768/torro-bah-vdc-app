@@ -48,18 +48,26 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
 
   const serviceClient = {
     from(table: string) {
+      const filters: Array<{ field: string; value: unknown; kind: "eq" | "in" }> = [];
       return {
         select() { return this; },
-        eq() { return this; },
-        in() { return this; },
+        eq(field: string, value: unknown) {
+          filters.push({ field, value, kind: "eq" });
+          return this;
+        },
+        in(field: string, value: unknown[]) {
+          filters.push({ field, value, kind: "in" });
+          return this;
+        },
         maybeSingle() {
-          if (table === "research_device_enrolment_challenges") {
-            return Promise.resolve({ data: challenge, error: null });
-          }
-          if (table === "research_device_registrations") {
-            return Promise.resolve({ data: device, error: null });
-          }
-          return Promise.resolve({ data: fixtures[table] ?? null, error: null });
+          const row: any = table === "research_device_enrolment_challenges"
+            ? challenge
+            : table === "research_device_registrations"
+            ? device : fixtures[table] ?? null;
+          const matches = row && filters.every((filter) => filter.kind === "eq"
+            ? row[filter.field] === filter.value
+            : (filter.value as unknown[]).includes(row[filter.field]));
+          return Promise.resolve({ data: matches ? row : null, error: null });
         },
       };
     },
