@@ -3,7 +3,7 @@ import {
   deriveResearchQueueEncryptionKey,
   encryptResearchQueueItem,
   generateResearchDeviceKeyPairs,
-} from "../supabase/functions/_shared/research-device-crypto.mjs";
+} from "./research-device-crypto.mjs";
 
 const DATABASE_NAME = "torro-bah-research-offline-v1";
 const DATABASE_VERSION = 1;
