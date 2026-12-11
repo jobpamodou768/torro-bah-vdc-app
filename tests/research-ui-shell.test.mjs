@@ -46,6 +46,8 @@ test("Research preview permits project setup but no respondent data-entry contro
   assert.match(panel, /Edge Function is not deployed to live Supabase/i);
   assert.match(panel, /Do not enter real respondent data/i);
   assert.match(panel, /cryptographic proof verification/i);
+  assert.match(panel, /Device enrolment, encrypted queue and signed-sync foundations now pass isolated PostgreSQL/i);
+  assert.match(panel, /Device registration and independent approval/i);
   assert.match(panel, /AI-assisted research/i);
   assert.doesNotMatch(panel, /encrypted offline queue and signed synchronisation client have passed synthetic tests/i);
 });
@@ -131,19 +133,19 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v135"/);
+  assert.match(worker, /CACHE_PREFIX \+ "v136"/);
   assert.match(worker, /research-module\.js\?v=21/);
   assert.match(worker, /research-device-workspace\.js\?v=1/);
   assert.match(worker, /research-offline-queue\.mjs/);
   assert.match(worker, /research-device-crypto\.mjs/);
   assert.match(worker, /research-device-workspace\.js/);
   assert.match(worker, /research-offline-workspace\.js/);
-  assert.match(worker, /v135/);
+  assert.match(worker, /v136/);
   assert.match(worker, /research-device-sync\.mjs/);
   assert.match(deviceSyncClient, /syncResearchOfflineQueueItem/);
   assert.match(deviceSyncClient, /findAcceptedReceipt/);
   assert.match(deviceSyncClient, /SYNC_RECEIPT_DIGEST_BINDING_INVALID/);
-  assert.match(worker, /v135/);
+  assert.match(worker, /v136/);
   assert.match(app, /sw-v97\.js/);
 });
 
