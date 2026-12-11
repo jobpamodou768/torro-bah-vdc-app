@@ -15,7 +15,7 @@ const corsHeaders = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
 };
-const MAX_BODY_BYTES = 16 * 1024;
+const MAX_BODY_BYTES = 128 * 1024;
 
 function response(status: number, payload: Record<string, unknown>) {
   return new Response(JSON.stringify(payload), { status, headers: corsHeaders });
@@ -152,6 +152,147 @@ async function verifyCurrentAssignment(
     .eq("status", "approved")
     .maybeSingle();
   if (memberError || !member) throw new Error("ACTIVE_VDC_MEMBERSHIP_REQUIRED");
+}
+
+
+function hexToBytes(value: string): Uint8Array {
+  if (!/^[0-9a-f]{64}$/.test(value)) throw new TypeError("SYNC_DIGEST_INVALID");
+  return Uint8Array.from(value.match(/.{2}/g)!, (pair) => Number.parseInt(pair, 16));
+}
+
+async function sha256Hex(cryptoImpl: Crypto, value: Uint8Array): Promise<string> {
+  return bytesToHex(new Uint8Array(await cryptoImpl.subtle.digest("SHA-256", value)));
+}
+
+async function requireCollectionPermission(userClient: any, vdcId: string) {
+  const { data, error } = await userClient.rpc(
+    "has_vdc_permission",
+    { p_permission_code: "collect_research", p_vdc_id: vdcId },
+  );
+  if (error || data !== true) throw new Error("ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED");
+}
+
+async function issueSyncChallenge(req: Request, dependencies: any) {
+  const { userClient, serviceClient } = getClients(req, dependencies.createClientImpl, dependencies.envReader);
+  const cryptoImpl = dependencies.cryptoImpl;
+  const user = await authenticatedUser(userClient);
+  const body = await readJson(req);
+  const vdcId = requiredString(body.vdc_id, 80);
+  const deviceId = requiredString(body.device_id, 80);
+  const interviewId = requiredString(body.interview_id, 80);
+  const batchId = requiredString(body.batch_id, 80);
+  const expectedRevision = body.expected_revision;
+  if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1
+    || !Array.isArray(body.answers) || body.answers.length < 1 || body.answers.length > 100) {
+    throw new TypeError("SYNC_BATCH_INPUT_INVALID");
+  }
+  await requireCollectionPermission(userClient, vdcId);
+  const payloadBytes = new TextEncoder().encode(canonicalizeResearchEnvelope(body.answers));
+  const payloadDigestHex = await sha256Hex(cryptoImpl, payloadBytes);
+  const nonce = cryptoImpl.getRandomValues(new Uint8Array(32));
+  const expiresAt = new Date(Date.now() + 2 * 60 * 1000).toISOString();
+  const { data: issued, error: issueError } = await serviceClient.rpc("research_issue_device_sync_challenge", {
+    p_actor_user_id: user.id, p_vdc_id: vdcId, p_device_id: deviceId,
+    p_interview_id: interviewId, p_expected_revision: expectedRevision,
+    p_batch_id: batchId, p_payload_sha256: "\\x" + payloadDigestHex,
+    p_nonce: "\\x" + bytesToHex(nonce), p_expires_at: expiresAt,
+  });
+  if (issueError || !issued?.[0]) {
+    const message = issueError?.message ?? "SYNC_CHALLENGE_ISSUE_FAILED";
+    throw new Error(message.includes("INTERVIEW_REVISION") ? "INTERVIEW_REVISION_OR_SCOPE_CONFLICT"
+      : message.includes("ACTIVE_APPROVED_DEVICE") ? "ACTIVE_APPROVED_DEVICE_REQUIRED"
+      : message.includes("ACTIVE_FIELDWORK") ? "ACTIVE_FIELDWORK_CONSENT_AND_INSTRUMENT_REQUIRED"
+      : message.includes("RATE_LIMITED") ? "DEVICE_SYNC_RATE_LIMITED" : "SYNC_CHALLENGE_ISSUE_FAILED");
+  }
+  const challengeId = issued[0].challenge_id;
+  const { data: challenge, error: challengeError } = await serviceClient
+    .from("research_device_sync_challenges")
+    .select("id,vdc_id,user_id,device_registration_id,assignment_id,study_id,interview_id,expected_revision,batch_id,payload_sha256,created_at,expires_at")
+    .eq("id", challengeId).eq("user_id", user.id).maybeSingle();
+  const { data: device, error: deviceError } = await serviceClient
+    .from("research_device_registrations")
+    .select("id,proof_signing_public_key_jwk,proof_signing_fingerprint")
+    .eq("id", deviceId).eq("vdc_id", vdcId).eq("user_id", user.id).eq("status", "active").maybeSingle();
+  if (challengeError || !challenge || deviceError || !device) throw new Error("SYNC_CHALLENGE_UNAVAILABLE");
+  const signedEnvelope = {
+    protocol: "torro-bah-research-device-sync-v1", purpose: "response_batch_sync",
+    challenge_id: challenge.id, nonce: encodeResearchSignatureBase64Url(nonce),
+    user_id: challenge.user_id, vdc_id: challenge.vdc_id, study_id: challenge.study_id,
+    assignment_id: challenge.assignment_id, device_registration_id: challenge.device_registration_id,
+    interview_id: challenge.interview_id, expected_revision: challenge.expected_revision,
+    batch_id: challenge.batch_id, payload_sha256: payloadDigestHex,
+    issued_at: challenge.created_at, expires_at: challenge.expires_at,
+  };
+  return response(201, { challenge_id: challenge.id, signed_envelope: signedEnvelope, status: "challenge_issued" });
+}
+
+async function acceptSyncBatch(req: Request, dependencies: any) {
+  const { userClient, serviceClient } = getClients(req, dependencies.createClientImpl, dependencies.envReader);
+  const cryptoImpl = dependencies.cryptoImpl;
+  const user = await authenticatedUser(userClient);
+  const body = await readJson(req);
+  const challengeId = requiredString(body.challenge_id, 80);
+  const nonceBase64Url = requiredString(body.nonce, 100);
+  const signatureBase64Url = requiredString(body.signature, 200);
+  if (!Array.isArray(body.answers) || body.answers.length < 1 || body.answers.length > 100) {
+    throw new TypeError("SYNC_BATCH_INPUT_INVALID");
+  }
+  const { data: challenge, error: challengeError } = await serviceClient
+    .from("research_device_sync_challenges")
+    .select("id,vdc_id,user_id,device_registration_id,assignment_id,study_id,interview_id,expected_revision,batch_id,nonce_sha256,payload_sha256,created_at,expires_at,consumed_at")
+    .eq("id", challengeId).eq("user_id", user.id).maybeSingle();
+  if (challengeError || !challenge || challenge.consumed_at
+    || new Date(challenge.expires_at).getTime() <= Date.now()
+    || new Date(challenge.expires_at).getTime() - new Date(challenge.created_at).getTime() > 2 * 60 * 1000) {
+    throw new Error("SYNC_CHALLENGE_INVALID");
+  }
+  await requireCollectionPermission(userClient, challenge.vdc_id);
+  const { data: device, error: deviceError } = await serviceClient
+    .from("research_device_registrations")
+    .select("id,status,proof_signing_public_key_jwk,proof_signing_fingerprint")
+    .eq("id", challenge.device_registration_id).eq("vdc_id", challenge.vdc_id)
+    .eq("user_id", user.id).eq("status", "active").maybeSingle();
+  if (deviceError || !device) throw new Error("ACTIVE_APPROVED_DEVICE_REQUIRED");
+
+  const nonce = decodeResearchBase64Url(nonceBase64Url);
+  if (nonce.length !== 32) throw new Error("SYNC_NONCE_INVALID");
+  const nonceDigestHex = await sha256Hex(cryptoImpl, nonce);
+  const storedNonceHex = String(challenge.nonce_sha256).replace(/^\\x/, "");
+  if (nonceDigestHex !== storedNonceHex) throw new Error("SYNC_NONCE_MISMATCH");
+  const payloadBytes = new TextEncoder().encode(canonicalizeResearchEnvelope(body.answers));
+  const payloadDigestHex = await sha256Hex(cryptoImpl, payloadBytes);
+  const storedPayloadHex = String(challenge.payload_sha256).replace(/^\\x/, "");
+  if (payloadDigestHex !== storedPayloadHex) throw new Error("SYNC_PAYLOAD_DIGEST_MISMATCH");
+
+  const signedEnvelope = {
+    protocol: "torro-bah-research-device-sync-v1", purpose: "response_batch_sync",
+    challenge_id: challenge.id, nonce: nonceBase64Url, user_id: challenge.user_id,
+    vdc_id: challenge.vdc_id, study_id: challenge.study_id, assignment_id: challenge.assignment_id,
+    device_registration_id: challenge.device_registration_id, interview_id: challenge.interview_id,
+    expected_revision: challenge.expected_revision, batch_id: challenge.batch_id,
+    payload_sha256: payloadDigestHex, issued_at: challenge.created_at, expires_at: challenge.expires_at,
+  };
+  await verifyResearchP256Proof({
+    cryptoImpl, publicJwk: device.proof_signing_public_key_jwk,
+    expectedFingerprint: device.proof_signing_fingerprint,
+    signatureBase64Url, signedEnvelope,
+  });
+  await requireCollectionPermission(userClient, challenge.vdc_id);
+  const { data: receipt, error: acceptError } = await serviceClient.rpc("research_accept_device_sync_batch", {
+    p_actor_user_id: user.id, p_challenge_id: challenge.id,
+    p_nonce_sha256: "\\x" + nonceDigestHex, p_payload_sha256: "\\x" + payloadDigestHex,
+    p_answers: body.answers,
+  });
+  if (acceptError || !receipt) {
+    const message = acceptError?.message ?? "SYNC_BATCH_ACCEPTANCE_FAILED";
+    throw new Error(message.includes("REVISION") ? "SYNC_REVISION_CONFLICT"
+      : message.includes("CONSENT") ? "ACTIVE_AGREED_PARTICIPANT_CONSENT_REQUIRED"
+      : message.includes("DEVICE") ? "ACTIVE_APPROVED_DEVICE_REQUIRED"
+      : message.includes("PAYLOAD") || message.includes("CHALLENGE") ? "SYNC_CHALLENGE_INVALID"
+      : message.includes("RESPONSE") || message.includes("QUESTION") ? "SYNC_RESPONSE_VALIDATION_FAILED"
+      : "SYNC_BATCH_ACCEPTANCE_FAILED");
+  }
+  return response(200, { ...receipt, status: "accepted" });
 }
 
 async function startEnrolment(req: Request, dependencies: any) {
@@ -349,12 +490,17 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
       const path = new URL(req.url).pathname;
       if (path.endsWith("/enrolment/start")) return await startEnrolment(req, dependencies);
       if (path.endsWith("/enrolment/verify")) return await completeEnrolment(req, dependencies);
+      if (path.endsWith("/sync/challenge")) return await issueSyncChallenge(req, dependencies);
+      if (path.endsWith("/sync/accept")) return await acceptSyncBatch(req, dependencies);
       return response(404, { error: "ROUTE_NOT_FOUND" });
     } catch (error) {
       const message = error instanceof Error ? error.message : "REQUEST_FAILED";
       const conflictErrors = new Set([
         "DEVICE_KEY_ALREADY_REGISTERED",
         "DEVICE_ENROLMENT_CHALLENGE_ALREADY_ACTIVE",
+        "SYNC_BATCH_ID_PAYLOAD_CONFLICT",
+        "INTERVIEW_REVISION_OR_SCOPE_CONFLICT",
+        "SYNC_REVISION_CONFLICT",
       ]);
       const forbiddenErrors = new Set([
         "ACTIVE_ASSIGNMENT_REQUIRED",
@@ -364,11 +510,15 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
         "ACTIVE_VDC_MEMBERSHIP_REQUIRED",
         "ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED",
         "ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED",
+        "ACTIVE_APPROVED_DEVICE_REQUIRED",
+        "ACTIVE_FIELDWORK_CONSENT_AND_INSTRUMENT_REQUIRED",
+        "ACTIVE_AGREED_PARTICIPANT_CONSENT_REQUIRED",
         "FIELDWORK_DATE_WINDOW_CLOSED",
       ]);
       const safeClientError = message === "AUTHENTICATION_REQUIRED"
         || message === "REQUEST_TOO_LARGE"
         || message === "DEVICE_ENROLMENT_RATE_LIMITED"
+        || message === "DEVICE_SYNC_RATE_LIMITED"
         || conflictErrors.has(message)
         || forbiddenErrors.has(message)
         || message.includes("INVALID")
@@ -376,7 +526,7 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
         ? message : "REQUEST_FAILED";
       const status = message === "AUTHENTICATION_REQUIRED" ? 401
         : message === "REQUEST_TOO_LARGE" ? 413
-        : message === "DEVICE_ENROLMENT_RATE_LIMITED" ? 429
+        : message === "DEVICE_ENROLMENT_RATE_LIMITED" || message === "DEVICE_SYNC_RATE_LIMITED" ? 429
         : conflictErrors.has(message) ? 409
         : forbiddenErrors.has(message) ? 403
         : safeClientError !== "REQUEST_FAILED" ? 400 : 500;
