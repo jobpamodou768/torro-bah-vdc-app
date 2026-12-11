@@ -208,3 +208,26 @@ This is a client-side preparation primitive only. The application does not yet o
 ### Versioned encrypted queue records
 
 IndexedDB schema v4 adds `queue_item_versions`, keyed by `[queue_item_id,key_version]`. Existing encrypted queue records are copied into it in the same version-change transaction; the legacy `queue_items` source is retained unchanged. New enqueue, read, status, receipt verification and deletion operations use the compound key. This allows a future re-encrypted successor record to coexist with its original ciphertext while a transition is pending. The current application still does not perform queue re-encryption or activate a successor.
+
+## 11. Implementation status re-audit — after client hardening
+
+The earlier source-level findings above describe the starting point before the current branch's staged rotation work. The following implementation now exists in the feature branch:
+
+- The IndexedDB device-key store uses a compound device/version key, allowing a successor key slot to coexist with version 1.
+- The client can create a fresh non-extractable successor key pair, bind it to a server-allocated version and challenge, and create a proof envelope.
+- The client migration journal stores source/target ciphertext digests and a plaintext digest; each staged target is decrypted and verified before the journal is accepted.
+- Migration is resumable from durable staged targets. The source ciphertext and old key remain available; local migration does not delete them.
+- Queue mutation is frozen while a transition is active, and migration waits for active old-version sync leases to expire.
+- Public transition read/update functions now redact private CryptoKey objects and KDF salt from their return values. Regression tests cover the redaction and reject unsupported local activation state changes.
+- A new synthetic regression scenario simulates interruption after one queue item is staged, resumes migration, verifies both items under the successor key, and confirms the original source records remain decryptable.
+
+**Still not implemented or accepted:**
+
+1. The database currently stages and independently approves successor public keys, but there is no server RPC that activates the successor after a signed, server-verifiable migration-completion attestation.
+2. The Edge gateway has no activation endpoint that verifies a successor-key signature over a complete local migration manifest and binds it to the exact server transition.
+3. The client has no end-to-end activation flow that first receives server confirmation, atomically switches the active local identity, then reconciles pending sync receipts and old-version dependencies.
+4. Server-side retirement, challenge draining and client-side old-key deletion are not implemented as a coordinated, independently verified lifecycle. Old source records are intentionally retained.
+5. Lost browser-profile recovery, storage quota exhaustion, crash injection at every IndexedDB transaction boundary, multi-tab contention, and physical Android browser-profile restore remain unaccepted.
+6. Automated checks for the latest commits were not observable through the connected GitHub Actions status query at the time of this update. The new test code is committed but must pass the existing disposable PostgreSQL/Deno/Node CI workflow before acceptance.
+
+Accordingly, the branch provides a **staged, resumable local migration foundation**, not a completed production key-rotation lifecycle. Keep the current version-1 path intact. Do not deploy this migration or gateway, enable real collection, activate successor keys, or retire version 1 until all six gaps are closed and independently verified.
