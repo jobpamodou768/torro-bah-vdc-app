@@ -798,7 +798,7 @@ Deno.test("key retirement verification requires the owner's old key retired and 
         select() { return this; },
         eq(field: string, value: unknown) { filters.push([field, value]); return this; },
         maybeSingle() {
-          const rows = table === "research_device_registrations"
+          const rows: Array<Record<string, unknown>> = table === "research_device_registrations"
             ? [{ id: deviceId, user_id: USER_ID, status: "active", key_version: 2 }]
             : table === "research_device_key_versions"
             ? keyRows.map((row) => ({ ...row, status: row.key_version === 1 ? oldStatus : row.status }))
