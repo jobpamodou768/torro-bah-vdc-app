@@ -186,6 +186,9 @@ begin
  if v_actor is null or p_client_interview_id is null then
   raise exception using errcode='42501',message='INTERVIEW_CREATION_NOT_AUTHORISED';
  end if;
+ if not public.has_vdc_permission('collect_research',p_vdc_id) then
+  raise exception using errcode='42501',message='ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED';
+ end if;
 
  select * into v_auth from public.research_fieldwork_authorizations f
  where f.id=p_authorization_id and f.vdc_id=p_vdc_id and f.study_id=p_study_id
@@ -290,6 +293,9 @@ declare
  v_answered_count integer;
 begin
  if v_actor is null then raise exception using errcode='42501',message='INTERVIEW_SUBMISSION_NOT_AUTHORISED'; end if;
+ if not public.has_vdc_permission('collect_research',p_vdc_id) then
+  raise exception using errcode='42501',message='ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED';
+ end if;
  select * into v_interview from public.research_interviews i
  where i.id=p_interview_id and i.vdc_id=p_vdc_id and i.enumerator_user_id=v_actor
   and i.status='draft' for update;
