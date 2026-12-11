@@ -118,6 +118,7 @@ jobs:
             202612110002_research_device_enrolment_rpc.sql \
             202612110003_research_interview_response_schema.sql \
             202612110004_research_collection_permission.sql
+            202612110005_research_signed_sync_acceptance.sql
           do
             psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
           done
@@ -126,6 +127,10 @@ jobs:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-security-posture-runtime.sql
       - name: Verify device-sync schema isolation and grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-schema-runtime.sql
+      - name: Verify signed sync acceptance RPC boundary
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-schema-runtime.sql
