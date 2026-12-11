@@ -96,3 +96,30 @@ This CI result does not establish the live hosted Supabase project's current sta
 ## Release boundary
 
 This work remains in draft PR #70. It has not been merged or deployed. Real-data fieldwork and publication activation remain disabled.
+
+## Function-level authorization review — initial findings
+
+A source review of the core study, instrument, fieldwork, enumerator, consent, and delegated-governance RPC paths was performed after the database-wide posture checks. This is an initial review, not a completed approval of all deployed or proposed Research RPCs.
+
+### Controls confirmed in the reviewed paths
+
+- Study creation checks the VDC-scoped creation permission. Study approval and rejection check the VDC-scoped approval permission and prevent the creator from deciding their own submission.
+- Instrument creation/submission checks the management permission. Instrument approval checks the separate approval permission, rejects an actor who also has the management permission, and prevents the creator from approving their own instrument.
+- Fieldwork requests require the request permission and an approved study. Authorization requires the separate authorization permission and prevents the requester from approving their own request. The relational-binding migration additionally checks the exact approved instrument identity, version, and content digest at request and authorization time.
+- Consent recording checks current fieldwork authorization, approved study, exact instrument binding, consent-protocol reference, and an active enumerator assignment (or the narrowly scoped assignment-management permission). The active-agreement uniqueness rule is protected by both an advisory transaction lock and a partial unique index.
+- Delegated administrative recording checks the exact VDC, action code, delegate identity, approved authority, date window, independent approver, and active approved VDC membership. The authority lifecycle has separate proposal/decision/revocation events and regression coverage for self-approval, auditor denial, cross-VDC use, and post-revocation use.
+
+### Consent-withdrawal attribution limitation
+
+The withdrawal RPC records the authenticated actor in the append-only consent event, but the `p_channel` value (`participant`, `guardian`, or `authorized_representative`) is supplied by that same caller. The database therefore records the reported source of a withdrawal request; it does not independently authenticate the participant, guardian, or representative who originated it. This must not be presented in the UI or reports as identity-verified proof of who requested withdrawal.
+
+Before real-data fieldwork is enabled, the consent workflow must clearly distinguish:
+- the person or channel reported as requesting withdrawal;
+- the authenticated officer/enumerator who recorded it; and
+- any independent evidence or verification actually captured.
+
+The current actor/event audit is useful traceability, but it does not by itself resolve this attribution limitation. No real-data collection is authorised by this review.
+
+### Remaining review boundary
+
+The initial review does not complete a function-by-function authorization assessment of every Research RPC, every helper invoked by those RPCs, every non-Research permission helper, or the broader 33 non-Research SECURITY DEFINER functions. The complete migration chain still requires controlled integration testing, and the hosted preview remains behind the repository migration head. No hosted database changes were made.
