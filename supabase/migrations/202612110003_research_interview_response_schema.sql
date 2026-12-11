@@ -16,9 +16,9 @@ declare q jsonb;
 begin
  if not public.research_validate_question_schema(p_schema) then return false; end if;
  for q in select value from jsonb_array_elements(p_schema) loop
-  if q->>'storage_classification' not in ('aggregate_safe','restricted')
-   or jsonb_typeof(q->'direct_identifier')<>'boolean'
-   or (q->>'direct_identifier')<>'false' then
+  if coalesce(q->>'storage_classification','') not in ('aggregate_safe','restricted')
+   or jsonb_typeof(q->'direct_identifier') is distinct from 'boolean'
+   or q->'direct_identifier' is distinct from 'false'::jsonb then
    return false;
   end if;
  end loop;
