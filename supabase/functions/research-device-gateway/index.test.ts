@@ -50,6 +50,7 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
   let completionCalls = 0;
   let rotationCompletionCalls = 0;
   let activationCalls = 0;
+  let activationArgs: Record<string, unknown> | null = null;
   let canCollect = overrides.noCollectionPermission !== true;
 
   const serviceClient = {
@@ -168,11 +169,19 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
       }
       if (name === "research_activate_device_key_rotation") {
         activationCalls += 1;
+        if (device?.key_version === args.p_successor_key_version
+          && rotationKeyVersion?.status === "active"
+          && activationArgs?.p_manifest_digest === args.p_manifest_digest
+          && activationArgs?.p_migrated_item_count === args.p_migrated_item_count
+          && activationArgs?.p_signature_reference === args.p_signature_reference) {
+          return { data: [{ device_id: DEVICE_ID, active_key_version: args.p_successor_key_version, previous_key_status: "retired" }], error: null };
+        }
         if (!device || device.key_version !== args.p_expected_active_key_version
           || rotationKeyVersion?.status !== "approved"
           || rotationKeyVersion.approved_by === USER_ID) {
           return { data: null, error: { message: "INDEPENDENTLY_APPROVED_SUCCESSOR_KEY_REQUIRED" } };
         }
+        activationArgs = { ...args };
         device.key_version = args.p_successor_key_version;
         rotationKeyVersion.status = "active";
         return { data: [{ device_id: DEVICE_ID, active_key_version: args.p_successor_key_version, previous_key_status: "retired" }], error: null };
@@ -741,5 +750,10 @@ Deno.test("key rotation activation requires verified manifest and independent ap
   const activated = await harness.handler(request());
   if (activated.status !== 200 || Number(harness.activationCalls) !== 1 || Number(harness.device?.key_version) !== 2) {
     throw new Error("APPROVED_SUCCESSOR_KEY_ACTIVATION_FAILED:" + await activated.text());
+  }
+  const replay = await harness.handler(request());
+  if (replay.status !== 200 || Number(harness.activationCalls) !== 2
+    || Number(harness.device?.key_version) !== 2) {
+    throw new Error("LOST_ACTIVATION_RECEIPT_RETRY_NOT_IDEMPOTENT");
   }
 });
