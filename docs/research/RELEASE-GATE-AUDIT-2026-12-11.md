@@ -1,5 +1,7 @@
 # Research & Statistics release-gate audit — 2026-12-11
 
+> Updated after the device enrolment and offline queue workspace implementation. Current automated evidence: PostgreSQL/security and gateway suite run 48765958682 passed; Chromium queue/receipt and device approval suite run 48766648047 passed. CodeQL on the latest UI test commit was still running at the time of this update.
+
 ## Purpose
 
 Record what is actually present in the current feature branch and prevent preview wording or isolated database tests from being mistaken for production-ready Research functionality. This is an engineering acceptance record, not approval to collect real respondent data.
@@ -22,7 +24,9 @@ Record what is actually present in the current feature branch and prevent previe
 - The explicit `collect_research` capability is seeded for the `research_enumerator` role; interview creation/submission and the enrolment gateway recheck current collection permission as well as assignment and fieldwork constraints.
 - Capture-schema validation explicitly rejects missing/null storage-classification and direct-identifier flags; regression tests cover SQL NULL fail-open cases.
 - CI passes for the device schema/RPC lifecycle, Edge Function type checking and signed-enrolment handler tests, privacy-schema validation, cryptographic tests, preview/Edge helper parity and synthetic IndexedDB queue tests (database/security run 48742890855; Chromium run 48738874892). Gateway HTTP tests use a mocked Supabase boundary; they are not live Supabase HTTP integration, production deployment or physical Android-device acceptance.
-- Research UI shell and browser tests; corrected browser suite passed in CI.
+- Research UI shell and browser tests; Chromium now exercises enumerator device registration, independent device approval, active-device queue loading, empty queue/receipt states, and account-switch clearing. The offline workspace displays encrypted queue metadata only, offers retry/receipt recovery for eligible batches, pauses conflicts for authorised review, and displays immutable server receipts without exposing response contents (UI run 48766648047 passed).
+- The dedicated device manager capability is consistently used by the database policy, Research navigation and device oversight screen; enumerator assignment-management permission is not substituted for device approval authority.
+- The offline queue/receipt workspace is now connected to the signed sync client. The user-facing queue is not merely a placeholder, but it does not create or display respondent answers and does not authorise fieldwork.
 
 ## Not accepted / implementation gaps
 
@@ -30,11 +34,11 @@ Record what is actually present in the current feature branch and prevent previe
 
 - Initial device registration and cryptographic proof-verification code now exists in the development branch. It has synthetic database and mocked-handler HTTP tests, but the Edge Function has not been deployed or exercised against a live Supabase Auth/HTTP environment.
 - The offline queue library uses IndexedDB, non-extractable CryptoKey objects, ECDH-derived HKDF queue keys and AES-256-GCM ciphertext. Synthetic Playwright/Chromium tests pass, but physical Android-device/browser-profile testing, browser compromise assessment, full key lifecycle, device recovery and restore drills remain unaccepted.
-- The Research Offline page is still a placeholder; there is no respondent-entry form, queue count/retry/conflict UI, or verified sync receipt.
+- The Research Offline page now has a queue and receipt workspace: it shows queue counts/status, supports exact retry and lost-receipt recovery, pauses conflict items without rewriting them, and reads server receipt records through the user's RLS scope. It deliberately does not include respondent-answer entry, consent capture or conflict adjudication. The UI and receipt workflow have synthetic Chromium coverage; they have not been tested on a physical Android device or against live Supabase.
 - A signed sync challenge/acceptance endpoint and service-role-only atomic database transaction have now been implemented in the development branch. The current PostgreSQL runtime suite covers atomic acceptance, exact retry, changed-payload rejection, permission removal and device revocation.
 - A browser sync-client module now decrypts a queue item only in memory, requests a fresh challenge, signs the server-bound envelope with the device key, verifies the complete server receipt against batch/device/interview/revision/digest, and deletes ciphertext only after receipt verification. If the HTTP receipt is lost after server acceptance, it recovers the durable receipt from the user's RLS-scoped batch record rather than resending the batch. Node tests exercise valid signature delivery, receipt verification, lost-receipt recovery and no duplicate resend. The Edge gateway verifies the device P-256 signature, nonce and canonical payload digest; the transaction rechecks device, assignment, fieldwork, approved instrument, consent and interview revision, then writes responses, advances the revision, consumes the challenge and creates immutable receipts/events. Disposable CI run 48749831004 passed the full PostgreSQL migration/security chain, Edge type-check, signed P-256 gateway tests, payload-tamper and permission-revocation tests, synthetic atomic response persistence, and exact idempotent retry. The database transaction itself now rechecks the actor's live collect_research permission, so revocation after challenge issuance is rejected before any response write. CodeQL run 48749007880 also passed. These are isolated tests, not live Supabase HTTP integration or a production security review.
 - A synthetic-only interview/response schema now exists with no direct client writes. The response-sync endpoint exists only in the unmerged development branch and has not been deployed or exercised against live Supabase Auth/HTTP. No real respondent data or fieldwork is authorised by this workstream. Static asset caching is not offline respondent-data collection.
-- Therefore signed batch acceptance has initial isolated acceptance coverage, but end-to-end offline respondent collection, the user-facing queue/receipt workflow, physical Android/browser-profile behaviour, recovery, conflict resolution under real concurrency and live Supabase HTTP integration remain unaccepted.
+- Therefore signed batch acceptance and the user-facing queue/receipt workflow have isolated automated acceptance coverage, but end-to-end respondent collection, physical Android/browser-profile behaviour, device-key recovery and restore, conflict resolution under real concurrency, and live Supabase HTTP integration remain unaccepted.
 ### AI Research Workspace
 
 - No AI Research Workspace UI, backend route/RPC, provider integration, permission boundary, prompt/data minimisation layer, cost control or AI audit log is present in the current Research module.
@@ -55,13 +59,13 @@ Record what is actually present in the current feature branch and prevent previe
 
 ## Required acceptance sequence
 
-1. Add live-like HTTP integration tests for the Edge enrolment gateway, including valid and invalid JWTs, signatures, nonce replay, expiry, assignment revocation and rate limits; keep deployment disabled.
-2. Implement signed sync challenge issuance and atomic batch acceptance, with exact approved instrument, consent, interview revision, idempotency, replay and cross-VDC checks.
-3. Complete real-browser/Android IndexedDB tests, offline queue state UI, sign-out/account-switch handling, device revocation, restore and lost-device drills.
-4. Implement participant-facing fieldwork and consent screens only after the fieldwork authorization gate is complete.
+1. Add live Supabase-like HTTP integration for the Edge gateway using valid/invalid JWTs, real Auth, signatures, nonce replay, expiry, assignment revocation and rate limits. Do not deploy until explicit release approval.
+2. Complete physical Android and browser-profile acceptance: offline/online transitions, IndexedDB persistence, storage eviction, sign-out/account switching, revoked-device behaviour, key rotation, recovery and restore drills.
+3. Implement participant-facing fieldwork, consent/withdrawal and adaptive interview screens behind the existing fieldwork authorization gate. Keep real respondent collection disabled until ethical and governance approvals are complete.
+4. Complete conflict review/resolution under concurrent revisions and test the full interview lifecycle against the signed sync transaction.
 5. Implement response validation, data-quality checks, privacy-safe aggregation, suppression and report export.
 6. Implement independent report review and Chairperson final publication endorsement, with cross-VDC isolation tests.
-7. Design and implement the AI Research Workspace only after the data-classification, provider privacy, retention, cost, permission and audit controls are approved.
+7. Design and implement the AI Research Workspace only after data classification, provider privacy, retention, cost, permission and audit controls are approved.
 8. Complete end-to-end acceptance and a documented operational/ethical review before authorising real-data fieldwork.
 
 ## Release decision
