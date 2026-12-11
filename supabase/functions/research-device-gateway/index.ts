@@ -155,11 +155,6 @@ async function verifyCurrentAssignment(
 }
 
 
-function hexToBytes(value: string): Uint8Array {
-  if (!/^[0-9a-f]{64}$/.test(value)) throw new TypeError("SYNC_DIGEST_INVALID");
-  return Uint8Array.from(value.match(/.{2}/g)!, (pair) => Number.parseInt(pair, 16));
-}
-
 async function sha256Hex(cryptoImpl: Crypto, value: Uint8Array): Promise<string> {
   const ownedBytes = new Uint8Array(value);
   return bytesToHex(new Uint8Array(await cryptoImpl.subtle.digest(
@@ -537,6 +532,7 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
         || message === "REQUEST_TOO_LARGE"
         || message === "DEVICE_ENROLMENT_RATE_LIMITED"
         || message === "DEVICE_SYNC_RATE_LIMITED"
+        || message === "SYNC_RESPONSE_VALIDATION_FAILED"
         || conflictErrors.has(message)
         || forbiddenErrors.has(message)
         || message.includes("INVALID")
