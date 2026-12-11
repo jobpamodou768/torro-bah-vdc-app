@@ -45,6 +45,7 @@ test("real Chromium persists only encrypted queue data and non-extractable keys"
     await page.goto(origin);
     const initial = await page.evaluate(async () => {
       const queue = await import("/research-offline-queue.mjs");
+      const { canonicalizeResearchEnvelope } = await import("/research-device-crypto.mjs");
       const identity = {
         user_id: "browser-synthetic-user",
         vdc_id: "browser-synthetic-vdc",
@@ -404,8 +405,16 @@ test("real Chromium resumes interrupted versioned key migration without deleting
       };
       await queue.initializeResearchOfflineDevice({ identity });
       const payloads = [
-        ["rotation-browser-queue-001", { answer: "synthetic-first" }],
-        ["rotation-browser-queue-002", { answer: "synthetic-second" }],
+        ["rotation-browser-queue-001", {
+          schema_version: 1, interview_id: "rotation-browser-interview-001",
+          expected_revision: 1,
+          answers: [{ question_id: "synthetic-q1", answer_status: "answered", answer_value: "synthetic-first" }],
+        }],
+        ["rotation-browser-queue-002", {
+          schema_version: 1, interview_id: "rotation-browser-interview-002",
+          expected_revision: 3,
+          answers: [{ question_id: "synthetic-q2", answer_status: "answered", answer_value: "synthetic-second" }],
+        }],
       ];
       for (const [queue_item_id, payload] of payloads) {
         await queue.enqueueResearchOfflineItem({
