@@ -327,9 +327,7 @@
     const canCollect = roles.has("research_enumerator") || granted.has("collect_research");
     const canRequestFieldwork = granted.has("request_research_fieldwork");
     const canAuthorizeFieldwork = granted.has("authorize_research_fieldwork");
-    const canManageDevices = roles.has("research_coordinator")
-      || granted.has("manage_research_devices")
-      || granted.has("manage_research_enumerator_assignments");
+    const canManageDevices = granted.has("manage_research_enumerator_assignments");
     const canReviewReports = roles.has("research_auditor") || granted.has("review_research")
       || granted.has("view_research_reports") || granted.has("audit_research")
       || canApprove || canAudit;
@@ -340,7 +338,7 @@
     if (canCreate || canApprove || canAudit || granted.has("manage_research_governance")) availablePages.add("governance");
     if (canCollect || canRequestFieldwork || canAuthorizeFieldwork || canAudit) availablePages.add("fieldwork");
     if (canCollect) availablePages.add("offline");
-    if (canCreate || canManageDevices || canCollect) availablePages.add("devices");
+    if (canManageDevices || canCollect) availablePages.add("devices");
     if (canReviewReports) availablePages.add("reports");
     if (canViewAudit) availablePages.add("privacy");
     const canView = availablePages.size > 1
