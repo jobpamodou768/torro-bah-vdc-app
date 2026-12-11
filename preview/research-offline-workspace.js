@@ -213,6 +213,7 @@
     activeContext = context;
     activeDevices = new Map();
     select.replaceChildren();
+    select.disabled = true;
     queueList.replaceChildren();
     byId("researchOfflineReceiptList").replaceChildren();
     byId("researchOfflineQueueSummary").textContent = "Queue status will appear here.";
