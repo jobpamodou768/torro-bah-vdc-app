@@ -364,6 +364,20 @@ test("accepted ciphertext is retained when authoritative receipt verification is
   assert.equal(remaining.length, 1);
   assert.equal(remaining[0].status, "accepted");
   assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 1 });
+  // The test proves retention during verification failure, then clears only
+  // its synthetic fixture so later cases can reuse the same queue identifier.
+  const db = await openResearchOfflineDatabase(indexedDB);
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("queue_item_versions", "readwrite");
+      tx.objectStore("queue_item_versions").delete([queueItemId, identity.key_version]);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
 });
 
 test("a receipt bound to a different challenge is rejected and ciphertext is preserved", async () => {
