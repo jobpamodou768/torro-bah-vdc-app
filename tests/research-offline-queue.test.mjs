@@ -243,11 +243,67 @@ test("accepted queue items retain a bound receipt and can only then be removed",
     }),
     /RECEIPT_BINDING_INVALID/,
   );
+  await assert.rejects(
+    updateResearchOfflineQueueStatus({
+      identity, queue_item_id: queueId, status: "accepted",
+      receipt: { ...receipt, payload_sha256: "not-a-digest" }, indexedDBImpl: indexedDB,
+    }),
+    /RECEIPT_DIGEST_BINDING_INVALID/,
+  );
+  await assert.rejects(
+    updateResearchOfflineQueueStatus({
+      identity, queue_item_id: queueId, status: "accepted",
+      receipt: { ...receipt, new_revision: 99 }, indexedDBImpl: indexedDB,
+    }),
+    /RECEIPT_REVISION_BINDING_INVALID/,
+  );
   await updateResearchOfflineQueueStatus({
     identity, queue_item_id: queueId, status: "accepted", receipt, indexedDBImpl: indexedDB,
   });
   const listed = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
   assert.equal(listed.find((row) => row.queue_item_id === queueId).status, "accepted");
+  const tamperDb = await openResearchOfflineDatabase(indexedDB);
+  try {
+    const tx = tamperDb.transaction("queue_items", "readwrite");
+    const store = tx.objectStore("queue_items");
+    const row = await new Promise((resolve, reject) => {
+      const request = store.get(queueId);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    row.receipt.payload_sha256 = "tampered";
+    store.put(row);
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    tamperDb.close();
+  }
+  await assert.rejects(
+    removeAcceptedResearchOfflineItem({ identity, queue_item_id: queueId, indexedDBImpl: indexedDB }),
+    /RECEIPT_DIGEST_BINDING_INVALID/,
+  );
+  const repairDb = await openResearchOfflineDatabase(indexedDB);
+  try {
+    const tx = repairDb.transaction("queue_items", "readwrite");
+    const store = tx.objectStore("queue_items");
+    const row = await new Promise((resolve, reject) => {
+      const request = store.get(queueId);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    row.receipt = receipt;
+    store.put(row);
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    repairDb.close();
+  }
   const removed = await removeAcceptedResearchOfflineItem({
     identity, queue_item_id: queueId, indexedDBImpl: indexedDB,
   });
