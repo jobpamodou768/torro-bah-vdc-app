@@ -306,7 +306,7 @@ test("real Chromium verifies accepted receipt against decrypted payload before q
       try {
         await queue.removeAcceptedResearchOfflineItem({ identity, queue_item_id: queueId });
       } catch (error) {
-        tamperedReceiptRejected = String(error.message).includes("SYNC_RECEIPT_DIGEST_BINDING_INVALID");
+        tamperedReceiptRejected = String(error.message).includes("SYNC_RECEIPT_SERVER_VERIFICATION_FAILED");
       }
       const retainedAfterTamper = (await queue.listResearchOfflineQueue({ identity }))
         .some(item => item.queue_item_id === queueId && item.status === "accepted");
@@ -329,7 +329,15 @@ test("real Chromium verifies accepted receipt against decrypted payload before q
       await restoreDone;
       restoreDb.close();
 
-      const removed = await queue.removeAcceptedResearchOfflineItem({ identity, queue_item_id: queueId });
+      const removed = await queue.removeAcceptedResearchOfflineItem({
+        identity,
+        queue_item_id: queueId,
+        gateway_url: "https://gateway.test",
+        access_token: "synthetic-access-token-123456",
+        fetchImpl: async () => new Response(JSON.stringify({ status: "verified", receipt }), {
+          status: 200, headers: { "content-type": "application/json" },
+        }),
+      });
       const remaining = await queue.listResearchOfflineQueue({ identity });
       return {
         tamperedReceiptRejected,
