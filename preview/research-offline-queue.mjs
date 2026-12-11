@@ -588,6 +588,23 @@ function queueRecordDigest(record) {
   });
 }
 
+function queueCiphertextDigestEnvelope(record) {
+  return canonicalizeResearchEnvelope({
+    user_id: record.user_id,
+    vdc_id: record.vdc_id,
+    study_id: record.study_id,
+    assignment_id: record.assignment_id,
+    device_id: record.device_id,
+    queue_item_id: record.queue_item_id,
+    key_version: record.key_version,
+    schema_version: record.schema_version,
+    algorithm: record.algorithm,
+    iv: record.iv,
+    ciphertext: record.ciphertext,
+    aad: record.aad,
+  });
+}
+
 export async function beginResearchOfflineQueueMigration({
   identity,
   transition_id,
@@ -765,6 +782,8 @@ export async function migrateResearchOfflineQueueItem({
       migration_source_status: restoredStatus,
     };
     const targetDigest = await sha256Hex(cryptoImpl,queueRecordDigest(targetRecord));
+    const sourceCiphertextDigest = await sha256Hex(cryptoImpl,queueCiphertextDigestEnvelope(source));
+    const targetCiphertextDigest = await sha256Hex(cryptoImpl,queueCiphertextDigestEnvelope(targetRecord));
     const migrationJournal = {
       transition_id,
       queue_item_id,
@@ -778,6 +797,8 @@ export async function migrateResearchOfflineQueueItem({
       target_status: restoredStatus,
       source_digest: sourceDigest,
       target_digest: targetDigest,
+      source_ciphertext_digest: sourceCiphertextDigest,
+      target_ciphertext_digest: targetCiphertextDigest,
       plaintext_digest: plaintextDigest,
       state: "staged",
       verified_at: new Date().toISOString(),
