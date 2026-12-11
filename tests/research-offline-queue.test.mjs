@@ -9,7 +9,7 @@ import {
   openResearchOfflineDatabase,
   readResearchOfflineItem,
   updateResearchOfflineQueueStatus,
-} from "../preview/research-offline-queue.js";
+} from "../preview/research-offline-queue.mjs";
 
 const cryptoImpl = webcrypto;
 const identity = {
