@@ -6,19 +6,27 @@ on:
       - "feature/research-indicator-catalogue-workflow-2026-12-10"
       - "feature/research-security-hardening-2026-12-10"
     paths:
-      - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
-      - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
+      - "supabase/migrations/202612080001_research_project_creation.sql"
+      - "supabase/migrations/202612080002_research_project_separation_of_duties.sql"
+      - "supabase/migrations/2026120900*.sql"
+      - "supabase/migrations/20261210000*.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
+      - "tests/research-governance-authority-runtime.sql"
+      - "tests/research-security-posture-runtime.sql"
       - ".github/workflows/research-indicator-catalogue-workflow.yml"
   pull_request:
     branches:
       - main
     paths:
-      - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
-      - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
+      - "supabase/migrations/202612080001_research_project_creation.sql"
+      - "supabase/migrations/202612080002_research_project_separation_of_duties.sql"
+      - "supabase/migrations/2026120900*.sql"
+      - "supabase/migrations/20261210000*.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
+      - "tests/research-governance-authority-runtime.sql"
+      - "tests/research-security-posture-runtime.sql"
       - ".github/workflows/research-indicator-catalogue-workflow.yml"
   workflow_dispatch:
 
