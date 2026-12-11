@@ -3,6 +3,8 @@
 
 begin;
 
+create extension if not exists pgcrypto with schema extensions;
+
 create table public.vdcs (id uuid primary key);
 create table public.permissions (
  id uuid primary key,
@@ -88,13 +90,57 @@ as $function$
   );
 $function$;
 
+create table public.research_studies (
+ id uuid primary key,
+ vdc_id uuid not null,
+ status text not null,
+ created_by uuid not null references auth.users(id)
+);
+
+create table public.research_instruments (
+ id uuid primary key,
+ vdc_id uuid not null,
+ study_id uuid not null,
+ instrument_code text not null,
+ instrument_version text not null,
+ title text not null,
+ purpose text not null,
+ question_schema jsonb not null,
+ status text not null,
+ created_by uuid not null references auth.users(id),
+ approved_by uuid references auth.users(id),
+ approved_at timestamptz,
+ content_digest text not null,
+ unique(id,vdc_id,study_id,instrument_version,content_digest)
+);
+
+create or replace function public.research_instrument_content_digest(
+ p_code text,p_version text,p_title text,p_purpose text,p_schema jsonb
+) returns text
+language sql immutable set search_path=''
+as $function$
+ select encode(extensions.digest(convert_to(
+  jsonb_build_object(
+   'digest_format','torro-bah-research-instrument-v1',
+   'instrument_code',p_code,
+   'instrument_version',p_version,
+   'title',p_title,
+   'purpose',p_purpose,
+   'question_schema',p_schema
+  )::text,'UTF8'),'sha256'),'hex');
+$function$;
+
 create table public.research_fieldwork_authorizations (
  id uuid primary key,
  vdc_id uuid not null,
  study_id uuid not null,
  status text not null,
  fieldwork_start date not null,
- fieldwork_end date not null
+ fieldwork_end date not null,
+ safeguards jsonb not null default '{}'::jsonb,
+ instrument_id uuid not null,
+ instrument_version text not null,
+ instrument_digest text not null
 );
 
 create table public.research_enumerator_assignments (
@@ -113,9 +159,15 @@ create table public.research_participant_consents (
  vdc_id uuid not null,
  study_id uuid not null,
  fieldwork_authorization_id uuid not null,
- recorded_by uuid not null,
+ instrument_id uuid not null,
+ instrument_version text not null,
+ instrument_digest text not null,
  participant_ref text not null,
+ consent_protocol_ref text not null,
+ consent_version text not null,
  consent_decision text not null,
+ consent_method text not null,
+ recorded_by uuid not null,
  withdrawn_at timestamptz,
  withdrawal_scope text,
  withdrawal_channel text,
@@ -139,6 +191,8 @@ alter table public.members enable row level security;
 alter table public.user_accounts enable row level security;
 alter table public.member_role_assignments enable row level security;
 alter table public.role_permissions enable row level security;
+alter table public.research_studies enable row level security;
+alter table public.research_instruments enable row level security;
 alter table public.research_fieldwork_authorizations enable row level security;
 alter table public.research_enumerator_assignments enable row level security;
 alter table public.research_participant_consents enable row level security;
@@ -154,6 +208,7 @@ for select to authenticated using (
 
 grant all on public.vdcs, public.permissions, public.roles, public.members,
  public.user_accounts, public.member_role_assignments, public.role_permissions,
+ public.research_studies, public.research_instruments,
  public.research_fieldwork_authorizations, public.research_enumerator_assignments,
  public.research_participant_consents, public.research_participant_consent_events
 to service_role;
@@ -161,6 +216,9 @@ revoke all on public.research_fieldwork_authorizations,
  public.research_enumerator_assignments,
  public.research_participant_consents,
  public.research_participant_consent_events from public, anon;
+revoke all on function public.research_instrument_content_digest(text,text,text,text,jsonb) from public, anon, authenticated;
+grant execute on function public.research_instrument_content_digest(text,text,text,text,jsonb) to service_role;
+
 grant select on public.research_fieldwork_authorizations,
  public.research_enumerator_assignments,
  public.research_participant_consents,
