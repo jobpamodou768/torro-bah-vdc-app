@@ -442,6 +442,30 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   if (invalidProof.status !== 400 || invalidProofPayload.error !== "DEVICE_PROOF_SIGNATURE_FORMAT_INVALID") {
     throw new Error(`INVALID_SYNC_SIGNATURE_NOT_REJECTED:${invalidProof.status}:${JSON.stringify(invalidProofPayload)}`);
   }
+  // Revoke collection authority after challenge issuance and proof creation.
+  // The gateway must re-check the live VDC permission before accepting the batch;
+  // the challenge must remain usable after authority is restored.
+  const revokeCollectionBeforeAccept = await fetch(
+    `${url}/rest/v1/member_role_assignments?id=eq.${assignmentId}`,
+    { method: "PATCH", headers: restHeaders, body: JSON.stringify({ is_active: false }) },
+  );
+  if (!revokeCollectionBeforeAccept.ok) {
+    throw new Error(`COLLECTION_PERMISSION_REVOKE_BEFORE_ACCEPT_FAILED:${await revokeCollectionBeforeAccept.text()}`);
+  }
+  const deniedAfterPermissionRevocation = await acceptanceRequest();
+  const deniedAfterPermissionRevocationPayload = await deniedAfterPermissionRevocation.json();
+  if (deniedAfterPermissionRevocation.status !== 403
+    || deniedAfterPermissionRevocationPayload.error !== "ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED") {
+    throw new Error(`COLLECTION_PERMISSION_REVOCATION_NOT_ENFORCED_AT_ACCEPTANCE:${deniedAfterPermissionRevocation.status}:${JSON.stringify(deniedAfterPermissionRevocationPayload)}`);
+  }
+  const restoreCollectionBeforeAccept = await fetch(
+    `${url}/rest/v1/member_role_assignments?id=eq.${assignmentId}`,
+    { method: "PATCH", headers: restHeaders, body: JSON.stringify({ is_active: true }) },
+  );
+  if (!restoreCollectionBeforeAccept.ok || await permissionRpc(vdcId) !== true) {
+    throw new Error("COLLECTION_PERMISSION_RESTORE_BEFORE_ACCEPT_FAILED");
+  }
+
   const acceptedResponse = await acceptanceRequest();
   const acceptedReceipt = await acceptedResponse.json();
   if (acceptedResponse.status !== 200 || acceptedReceipt.status !== "accepted"
