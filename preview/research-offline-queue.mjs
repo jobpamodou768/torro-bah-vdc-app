@@ -453,7 +453,14 @@ export async function readResearchOfflineKeyTransition({
     const done = transactionDone(tx);
     const transition = await requestResult(tx.objectStore(TRANSITION_STORE).get(transition_id));
     await done;
-    return transition ?? null;
+    if (!transition) return null;
+    const {
+      agreementPrivateKey: _agreementPrivateKey,
+      signingPrivateKey: _signingPrivateKey,
+      kdfSalt: _kdfSalt,
+      ...safeTransition
+    } = transition;
+    return safeTransition;
   } finally {
     db.close();
   }
@@ -491,6 +498,11 @@ export async function updateResearchOfflineKeyTransitionState({
       "OFFLINE_KEY_ROTATION_STATE_TRANSITION_INVALID");
     transition.state = next_state;
     transition.updated_at = new Date().toISOString();
+    if (next_state === "aborted") {
+      delete transition.agreementPrivateKey;
+      delete transition.signingPrivateKey;
+      delete transition.kdfSalt;
+    }
     store.put(transition);
     await done;
     return transition;
