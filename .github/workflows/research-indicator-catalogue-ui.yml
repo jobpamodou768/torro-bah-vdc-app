@@ -6,6 +6,7 @@ on:
     branches:
       - "feature/research-indicator-catalogue-ui-2026-12-10"
       - "feature/research-indicator-session-reliability-2026-12-10"
+      - "feature/research-security-hardening-2026-12-10"
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
@@ -14,6 +15,7 @@ on:
       - "preview/research-module.css"
       - "tests/research-ui-shell.test.mjs"
       - "tests/research-indicator-ui-browser.test.mjs"
+      - "tests/research-ui-browser.test.mjs"
       - ".github/workflows/research-indicator-catalogue-ui.yml"
   pull_request:
     branches:
@@ -46,6 +48,6 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Run Research UI shell and indicator browser tests
-        run: node --test tests/research-ui-shell.test.mjs tests/research-indicator-ui-browser.test.mjs
+        run: node --test tests/research-ui-shell.test.mjs tests/research-ui-browser.test.mjs tests/research-indicator-ui-browser.test.mjs
       - name: Syntax-check Research module JavaScript
         run: node --check preview/research-module.js
