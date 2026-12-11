@@ -192,8 +192,8 @@ function assertQueueNotFrozen(transitions, binding) {
     const sourceFrozen = transition.old_key_version === binding.key_version
       && ["migrating", "migrated", "activated", "retired"].includes(transition.state);
     const successorFrozen = transition.key_version === binding.key_version
-      && ["candidate_keys_created", "proof_pending", "proof_verified", "approved", "migrating", "migrated"]
-        .includes(transition.state);
+      && ["candidate_keys_created", "proof_pending", "proof_verified", "approved",
+        "migrating", "migrated", "aborted"].includes(transition.state);
     return sourceFrozen || successorFrozen;
   });
   assert(!frozen, "OFFLINE_QUEUE_FROZEN_FOR_KEY_MIGRATION");
@@ -522,9 +522,9 @@ export async function updateResearchOfflineKeyTransitionState({
   const transitions = {
     proof_pending: ["proof_verified", "aborted"],
     proof_verified: ["approved", "aborted"],
-    approved: ["aborted"],
-    migrating: ["migrated", "aborted"],
-    migrated: ["activated", "aborted"],
+    approved: [],
+    migrating: ["migrated"],
+    migrated: ["activated"],
     activated: ["retired"],
     candidate_keys_created: ["aborted"],
   };
@@ -641,10 +641,9 @@ export async function migrateResearchOfflineQueueItem({
       [TRANSITION_STORE, QUEUE_STORE, QUEUE_MIGRATION_STORE], "readonly",
     );
     const readDone = transactionDone(readTx);
-    const [transition, source, target, journal] = await Promise.all([
+    const [transition, source, journal] = await Promise.all([
       requestResult(readTx.objectStore(TRANSITION_STORE).get(transition_id)),
       requestResult(readTx.objectStore(QUEUE_STORE).get([queue_item_id, oldBinding.key_version])),
-      requestResult(readTx.objectStore(QUEUE_STORE).get([queue_item_id, 0])),
       requestResult(readTx.objectStore(QUEUE_MIGRATION_STORE).get([transition_id, queue_item_id])),
     ]);
     await readDone;
@@ -683,6 +682,17 @@ export async function migrateResearchOfflineQueueItem({
         readDeviceRecord(db, newBinding.device_id, newBinding.key_version),
       ]);
       assert(oldDevice && newDevice, "OFFLINE_QUEUE_MIGRATION_KEY_SLOT_MISSING");
+      const oldKey = await deriveResearchQueueEncryptionKey(
+        cryptoImpl,oldDevice.agreementPrivateKey,oldDevice.agreementPublicJwk,oldDevice.kdfSalt,
+        { ...oldBinding, schema_version: source.schema_version, queue_item_id: "queue-key-derivation" },
+      );
+      const sourcePlaintext = await decryptResearchQueueItem(
+        cryptoImpl,oldKey,
+        { algorithm: source.algorithm,iv: source.iv,ciphertext: source.ciphertext,aad: source.aad },
+        { ...oldBinding,queue_item_id: queue_item_id,schema_version: source.schema_version },
+      );
+      assert(await sha256Hex(cryptoImpl,sourcePlaintext) === journal.plaintext_digest,
+        "OFFLINE_QUEUE_MIGRATION_SOURCE_DIGEST_INVALID");
       const targetKey = await deriveResearchQueueEncryptionKey(
         cryptoImpl,newDevice.agreementPrivateKey,newDevice.agreementPublicJwk,newDevice.kdfSalt,
         { ...newBinding, schema_version: existingTarget.schema_version, queue_item_id: "queue-key-derivation" },
@@ -698,7 +708,6 @@ export async function migrateResearchOfflineQueueItem({
       return { queue_item_id, state: "staged", reused: true };
     }
 
-    assert(!target, "OFFLINE_QUEUE_MIGRATION_TARGET_WITHOUT_JOURNAL");
     assert(["queued","retryable_failure","conflict","accepted"].includes(source.status),
       "OFFLINE_QUEUE_ITEM_STATE_NOT_MIGRATABLE");
     const [oldDevice, newDevice] = await Promise.all([
