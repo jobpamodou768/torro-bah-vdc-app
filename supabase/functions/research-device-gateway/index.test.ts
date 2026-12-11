@@ -337,7 +337,7 @@ function makeSyncHarness(keys: Awaited<ReturnType<typeof generateResearchDeviceK
         maybeSingle() {
           const row = table === "research_device_sync_challenges" ? challenge
             : table === "research_device_registrations" ? {
-              id: SYNC_DEVICE_ID, vdc_id: VDC_ID, user_id: USER_ID, status: deviceStatus,
+              id: SYNC_DEVICE_ID, vdc_id: VDC_ID, user_id: USER_ID, status: deviceStatus, key_version: 1,
               proof_signing_public_key_jwk: keys.signingPublicJwk,
               proof_signing_fingerprint: signingFingerprint,
             }
@@ -355,7 +355,7 @@ function makeSyncHarness(keys: Awaited<ReturnType<typeof generateResearchDeviceK
         const toHex = (v: Uint8Array) => Array.from(v, (x) => x.toString(16).padStart(2, "0")).join("");
         const now = new Date().toISOString();
         challenge = {
-          id: SYNC_CHALLENGE_ID, vdc_id: VDC_ID, user_id: USER_ID,
+          id: SYNC_CHALLENGE_ID, vdc_id: VDC_ID, user_id: USER_ID, key_version: 1,
           device_registration_id: SYNC_DEVICE_ID, assignment_id: ASSIGNMENT_ID,
           study_id: STUDY_ID, interview_id: SYNC_INTERVIEW_ID, expected_revision: 1,
           batch_id: SYNC_BATCH_ID, nonce_sha256: "\\x" + toHex(nonceDigest),
