@@ -371,8 +371,8 @@
 
       <section class="research-page" data-research-panel="offline" hidden aria-labelledby="researchOfflineHeading">
         <h3 id="researchOfflineHeading">Offline collection</h3>
-        <p class="hint">Offline collection is a planned capability. The current preview does not yet provide an accepted encrypted response queue or a connected signed synchronisation client.</p>
-        <div class="research-locked-note">No respondent data may be entered. The queue, cryptographic signing gateway, queue count, retry controls, conflict resolution, sync receipts and end-to-end HTTP tests must be implemented and independently tested before fieldwork is enabled.</div>
+        <p class="hint">The encrypted IndexedDB queue engine and signed P-256 synchronisation gateway are implemented in this development branch. Isolated PostgreSQL, WebCrypto, Edge-handler and browser tests cover encryption, proof verification, payload binding, replay prevention, permission rechecks and exact retries.</p>
+        <div class="research-locked-note">Respondent entry and the user-facing queue, retry, conflict-resolution and verified-receipt screens are not yet connected. The Edge Function is not deployed to live Supabase, and physical Android/browser-profile recovery tests are outstanding. Do not enter real respondent data or begin fieldwork. This preview remains a synthetic-data development environment.</div>
       </section>
 
       <section class="research-page" data-research-panel="devices" hidden aria-labelledby="researchDevicesHeading">
