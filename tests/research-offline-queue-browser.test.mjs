@@ -428,6 +428,37 @@ test("real Chromium resumes interrupted versioned key migration without deleting
       const originalPlaintext = await queue.readResearchOfflineItem({
         identity, queue_item_id: payloads[0][0],
       });
+      let activationAttempts = 0;
+      let firstManifest = null;
+      let secondManifest = null;
+      const activationArgs = {
+        identity,
+        transition_id: candidate.transition_id,
+        gateway_url: "https://gateway.synthetic.test",
+        access_token: "synthetic-browser-access-token-long-enough",
+        fetchImpl: async (_url, options) => {
+          const requestBody = JSON.parse(options.body);
+          activationAttempts += 1;
+          if (activationAttempts === 1) {
+            firstManifest = requestBody.manifest;
+            throw new Error("SIMULATED_RESPONSE_LOST_AFTER_SERVER_COMMIT");
+          }
+          secondManifest = requestBody.manifest;
+          return new Response(JSON.stringify({
+            status: "activated",
+            device_id: identity.device_id,
+            active_key_version: bound.key_version,
+            manifest_digest: requestBody.manifest.manifest_digest,
+          }), { status: 200, headers: { "content-type": "application/json" } });
+        },
+      };
+      let lostResponseError = "";
+      try {
+        await queue.activateResearchOfflineDeviceKeyRotation(activationArgs);
+      } catch (error) {
+        lostResponseError = error.message;
+      }
+      const activated = await queue.activateResearchOfflineDeviceKeyRotation(activationArgs);
       const oldItems = await queue.listResearchOfflineQueue({ identity });
       const newItems = await queue.listResearchOfflineQueue({ identity: successorIdentity });
       return {
@@ -444,6 +475,12 @@ test("real Chromium resumes interrupted versioned key migration without deleting
         oldStatuses: oldItems.map(item => item.status),
         newCount: newItems.length,
         newStatuses: newItems.map(item => item.status),
+        activationAttempts,
+        lostResponseError,
+        activationState: activated.status,
+        activationManifestStable: firstManifest?.manifest_digest === secondManifest?.manifest_digest,
+        oldSourcePreservedAfterActivation: oldItems.length === 2
+          && oldItems.every(item => item.status === "queued"),
       };
     });
     assert.equal(result.started, "migrating");
@@ -459,7 +496,12 @@ test("real Chromium resumes interrupted versioned key migration without deleting
     assert.equal(result.oldCount, 2);
     assert.deepEqual(result.oldStatuses, ["queued", "queued"]);
     assert.equal(result.newCount, 2);
-    assert.deepEqual(result.newStatuses, ["migration_staged", "migration_staged"]);
+    assert.deepEqual(result.newStatuses, ["queued", "queued"]);
+    assert.equal(result.activationAttempts, 2);
+    assert.equal(result.lostResponseError, "SIMULATED_RESPONSE_LOST_AFTER_SERVER_COMMIT");
+    assert.equal(result.activationState, "activated");
+    assert.equal(result.activationManifestStable, true);
+    assert.equal(result.oldSourcePreservedAfterActivation, true);
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
