@@ -153,9 +153,13 @@ drop policy if exists research_interview_events_read on public.research_intervie
 create policy research_interview_events_read on public.research_interview_events
  for select to authenticated using (
   public.has_vdc_permission('manage_research_enumerator_assignments',vdc_id)
+  or public.has_vdc_permission('audit_research_history',vdc_id)
   or exists(select 1 from public.research_interviews i
+   join public.research_enumerator_assignments a
+    on a.id=i.assignment_id and a.vdc_id=i.vdc_id
    where i.id=research_interview_events.interview_id and i.vdc_id=research_interview_events.vdc_id
-    and i.enumerator_user_id=auth.uid())
+    and i.enumerator_user_id=auth.uid() and a.enumerator_user_id=auth.uid()
+    and a.status='active' and current_date between a.assignment_start and a.assignment_end)
  );
 
 revoke all on public.research_interviews,public.research_responses,public.research_interview_events
@@ -298,7 +302,21 @@ begin
    and a.enumerator_user_id=v_actor and a.status='active'
    and current_date between a.assignment_start and a.assignment_end
    and f.id=v_interview.fieldwork_authorization_id and f.status='authorized'
-   and current_date between f.fieldwork_start and f.fieldwork_end) then
+   and f.instrument_id=v_interview.instrument_id
+   and f.instrument_version=v_interview.instrument_version
+   and f.instrument_digest=v_interview.instrument_digest
+   and current_date between f.fieldwork_start and f.fieldwork_end
+   and exists(select 1 from public.research_studies s
+    where s.id=v_interview.study_id and s.vdc_id=p_vdc_id and s.status in ('approved','active'))
+   and exists(select 1 from public.research_device_registrations d
+    where d.id=v_interview.device_registration_id and d.vdc_id=p_vdc_id
+     and d.user_id=v_actor and d.study_id=v_interview.study_id
+     and d.assignment_id=v_interview.assignment_id and d.status='active'
+     and d.proof_verified_at is not null and d.approved_by is not null)
+   and exists(select 1 from public.user_accounts ua
+    join public.members m on m.id=ua.member_id and m.user_id=ua.id
+    where ua.id=v_actor and ua.account_status='active'
+     and m.status='approved' and m.vdc_id=p_vdc_id)) then
   raise exception using errcode='42501',message='ACTIVE_FIELDWORK_ASSIGNMENT_REQUIRED';
  end if;
  if not exists(select 1 from public.research_participant_consents c
