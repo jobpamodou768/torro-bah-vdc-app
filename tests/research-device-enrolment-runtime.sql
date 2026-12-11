@@ -2,6 +2,8 @@
 -- This tests database binding and RPC boundaries, not Edge ECDSA verification.
 begin;
 
+select set_config('request.jwt.claim.role','service_role',true);
+
 do $test$
 declare
  v_vdc uuid:='20000000-0000-4000-8000-000000000002';
