@@ -62,9 +62,9 @@ test("real Chromium persists only encrypted queue data and non-extractable keys"
         plaintext,
       });
       const db = await queue.openResearchOfflineDatabase();
-      const tx = db.transaction(["device_key_versions", "queue_items"], "readonly");
+      const tx = db.transaction(["device_key_versions", "queue_item_versions"], "readonly");
       const deviceRequest = tx.objectStore("device_key_versions").get([identity.device_id, identity.key_version]);
-      const itemRequest = tx.objectStore("queue_items").get(saved.queue_item_id);
+      const itemRequest = tx.objectStore("queue_item_versions").get([saved.queue_item_id, identity.key_version]);
       const [device, item] = await Promise.all([
         new Promise((resolve, reject) => {
           deviceRequest.onsuccess = () => resolve(deviceRequest.result);
@@ -285,15 +285,15 @@ test("real Chromium verifies accepted receipt against decrypted payload before q
       });
 
       const db = await queue.openResearchOfflineDatabase();
-      const tamperTx = db.transaction("queue_items", "readwrite");
+      const tamperTx = db.transaction("queue_item_versions", "readwrite");
       const tamperDone = new Promise((resolve, reject) => {
         tamperTx.oncomplete = resolve;
         tamperTx.onerror = () => reject(tamperTx.error);
         tamperTx.onabort = () => reject(tamperTx.error);
       });
-      const store = tamperTx.objectStore("queue_items");
+      const store = tamperTx.objectStore("queue_item_versions");
       const row = await new Promise((resolve, reject) => {
-        const request = store.get(queueId);
+        const request = store.get([queueId, identity.key_version]);
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
@@ -312,15 +312,15 @@ test("real Chromium verifies accepted receipt against decrypted payload before q
         .some(item => item.queue_item_id === queueId && item.status === "accepted");
 
       const restoreDb = await queue.openResearchOfflineDatabase();
-      const restoreTx = restoreDb.transaction("queue_items", "readwrite");
+      const restoreTx = restoreDb.transaction("queue_item_versions", "readwrite");
       const restoreDone = new Promise((resolve, reject) => {
         restoreTx.oncomplete = resolve;
         restoreTx.onerror = () => reject(restoreTx.error);
         restoreTx.onabort = () => reject(restoreTx.error);
       });
-      const restoreStore = restoreTx.objectStore("queue_items");
+      const restoreStore = restoreTx.objectStore("queue_item_versions");
       const restoredRow = await new Promise((resolve, reject) => {
-        const request = restoreStore.get(queueId);
+        const request = restoreStore.get([queueId, identity.key_version]);
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
