@@ -257,11 +257,11 @@
           </article>
         </div>
         <div class="research-progress-list">
-          <div class="research-progress-item"><span class="research-progress-number">1</span><div><strong>Security and sync foundation</strong><small>Cryptography, dual-control key recovery and real HTTP gateway tests have passed in isolated CI.</small></div></div>
-          <div class="research-progress-item"><span class="research-progress-number">2</span><div><strong>Research workflow interface</strong><small>Study management, adaptive questionnaires, consent and fieldwork screens remain in development.</small></div></div>
+          <div class="research-progress-item"><span class="research-progress-number">1</span><div><strong>Research governance and database security</strong><small>Permission boundaries, tenant-scoped access, consent safeguards and indicator workflows have passed isolated database and browser checks. Device cryptography and end-to-end sync are not yet accepted.</small></div></div>
+          <div class="research-progress-item"><span class="research-progress-number">2</span><div><strong>Research workflow and AI workspace</strong><small>Study setup is in progress. Interview forms, AI-assisted research, fieldwork, device management and consent screens remain to be implemented and security-reviewed.</small></div></div>
           <div class="research-progress-item"><span class="research-progress-number">3</span><div><strong>Statistics and Master Development Record</strong><small>Reporting, disclosure review and approved development-record integration remain to be completed.</small></div></div>
         </div>
-        <div class="research-locked-note"><strong>Development safeguard:</strong> no respondent-data entry, interview submission or public statistical release is enabled in this Preview.</div>
+        <div class="research-locked-note"><strong>Development safeguard:</strong> no respondent-data entry, interview submission, AI processing of research data or public statistical release is enabled in this Preview.</div>
       </section>
 
       <section class="research-page" data-research-panel="studies" hidden aria-labelledby="researchStudiesHeading">
@@ -371,14 +371,14 @@
 
       <section class="research-page" data-research-panel="offline" hidden aria-labelledby="researchOfflineHeading">
         <h3 id="researchOfflineHeading">Offline collection</h3>
-        <p class="hint">The encrypted offline queue and signed synchronisation client have passed synthetic tests against the local HTTP Edge Function.</p>
-        <div class="research-locked-note">The fieldwork interface, queue count, retry controls, conflict resolution and user-visible sync receipts are not connected yet.</div>
+        <p class="hint">Offline collection is a planned capability. The current preview does not yet provide an accepted encrypted response queue or a connected signed synchronisation client.</p>
+        <div class="research-locked-note">No respondent data may be entered. The queue, cryptographic signing gateway, queue count, retry controls, conflict resolution, sync receipts and end-to-end HTTP tests must be implemented and independently tested before fieldwork is enabled.</div>
       </section>
 
       <section class="research-page" data-research-panel="devices" hidden aria-labelledby="researchDevicesHeading">
         <h3 id="researchDevicesHeading">Devices & recovery</h3>
-        <p class="hint">The security foundation supports device-bound signing keys, wrapped study keys, revocation safeguards and two-person recovery approval.</p>
-        <div class="research-locked-note">Device enrolment, officer approval, one-time recovery-code backup, recovery request/approval screens and replacement-device restore drills remain to be implemented.</div>
+        <p class="hint">Device-bound signing, encrypted study-key handling and controlled recovery are required design goals; this preview does not yet expose an accepted end-to-end device security workflow.</p>
+        <div class="research-locked-note">Device enrolment, cryptographic proof verification, officer approval, key protection, one-time recovery-code backup, recovery request/approval screens, revocation and replacement-device restore drills remain to be implemented and tested.</div>
       </section>
 
       <section class="research-page" data-research-panel="reports" hidden aria-labelledby="researchReportsHeading">
