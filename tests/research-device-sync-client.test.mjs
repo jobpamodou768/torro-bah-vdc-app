@@ -163,7 +163,7 @@ async function createFixture({ loseFirstReceipt = false, challengeError = null, 
   return { client, receipt: () => receipt, calls: () => ({ challengeCalls, acceptCalls }) };
 }
 
-test("IndexedDB v1 queue records survive the additive v2 lease-store upgrade", async () => {
+test("IndexedDB v1 device keys and queue records survive the additive v3 versioned-key upgrade", async () => {
   const databaseName = "torro-bah-research-offline-v1";
   const legacyQueueItemId = "f3000000-0000-4000-8000-000000000001";
   const legacyDeviceId = "synthetic-legacy-device-0001";
@@ -185,6 +185,21 @@ test("IndexedDB v1 queue records survive the additive v2 lease-store upgrade", a
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
+  const legacyKeys = await generateResearchDeviceKeyPairs(cryptoImpl);
+  const legacyDeviceRecord = {
+    device_id: legacyDeviceId,
+    user_id: identity.user_id,
+    vdc_id: identity.vdc_id,
+    study_id: identity.study_id,
+    assignment_id: identity.assignment_id,
+    key_version: 1,
+    agreementPrivateKey: legacyKeys.agreementPrivateKey,
+    signingPrivateKey: legacyKeys.signingPrivateKey,
+    agreementPublicJwk: legacyKeys.agreementPublicJwk,
+    signingPublicJwk: legacyKeys.signingPublicJwk,
+    kdfSalt: cryptoImpl.getRandomValues(new Uint8Array(32)),
+    created_at: new Date(0).toISOString(),
+  };
   const legacyRecord = {
     queue_item_id: legacyQueueItemId,
     device_id: legacyDeviceId,
@@ -198,7 +213,8 @@ test("IndexedDB v1 queue records survive the additive v2 lease-store upgrade", a
     created_at: new Date(0).toISOString(),
   };
   await new Promise((resolve, reject) => {
-    const tx = legacyDb.transaction("queue_items", "readwrite");
+    const tx = legacyDb.transaction(["device_keys", "queue_items"], "readwrite");
+    tx.objectStore("device_keys").add(legacyDeviceRecord);
     tx.objectStore("queue_items").add(legacyRecord);
     tx.oncomplete = resolve;
     tx.onerror = () => reject(tx.error);
@@ -208,8 +224,19 @@ test("IndexedDB v1 queue records survive the additive v2 lease-store upgrade", a
 
   const upgraded = await openResearchOfflineDatabase(indexedDB);
   try {
-    assert.equal(upgraded.version, 2);
+    assert.equal(upgraded.version, 3);
     assert(upgraded.objectStoreNames.contains("sync_leases"));
+    assert(upgraded.objectStoreNames.contains("device_key_versions"));
+    assert(upgraded.objectStoreNames.contains("device_key_transitions"));
+    const keyTx = upgraded.transaction(["device_key_versions"], "readonly");
+    const migratedKey = await new Promise((resolve, reject) => {
+      const request = keyTx.objectStore("device_key_versions").get([legacyDeviceId, 1]);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    assert.equal(migratedKey.signingPrivateKey.extractable, false);
+    assert.equal(migratedKey.agreementPrivateKey.extractable, false);
+    assert.deepEqual(migratedKey.signingPublicJwk, legacyKeys.signingPublicJwk);
     const tx = upgraded.transaction(["queue_items"], "readonly");
     const record = await new Promise((resolve, reject) => {
       const request = tx.objectStore("queue_items").get(legacyQueueItemId);
@@ -442,14 +469,14 @@ test("blocked IndexedDB upgrades fail clearly and current connections close on v
   await new Promise((resolve) => setTimeout(resolve, 0));
 
   const currentDb = await openResearchOfflineDatabase(isolatedIndexedDB);
-  assert.equal(currentDb.version, 2);
-  const versionThree = await new Promise((resolve, reject) => {
-    const request = isolatedIndexedDB.open(databaseName, 3);
+  assert.equal(currentDb.version, 3);
+  const versionFour = await new Promise((resolve, reject) => {
+    const request = isolatedIndexedDB.open(databaseName, 4);
     request.onupgradeneeded = () => request.result.createObjectStore("versionchange_probe");
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
     request.onblocked = () => reject(new Error("CURRENT_CONNECTION_DID_NOT_CLOSE_ON_VERSIONCHANGE"));
   });
-  assert.equal(versionThree.version, 3);
-  versionThree.close();
+  assert.equal(versionFour.version, 4);
+  versionFour.close();
 });
