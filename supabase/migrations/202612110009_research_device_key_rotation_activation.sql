@@ -105,6 +105,17 @@ begin
     raise exception using errcode='55000', message='INDEPENDENTLY_APPROVED_SUCCESSOR_KEY_REQUIRED';
   end if;
 
+  if exists (
+    select 1
+    from public.research_device_sync_challenges c
+    where c.device_registration_id=v_device.id
+      and c.key_version=p_expected_active_key_version
+      and c.consumed_at is null
+      and c.expires_at>now()
+  ) then
+    raise exception using errcode='55000', message='DEVICE_KEY_ROTATION_SYNC_CHALLENGES_PENDING';
+  end if;
+
   update public.research_device_key_versions
   set status='retired', updated_at=now()
   where id=v_old.id and status='active';
