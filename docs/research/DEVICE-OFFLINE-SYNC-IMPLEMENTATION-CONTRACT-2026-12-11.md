@@ -155,3 +155,11 @@ This addendum supersedes earlier statements in this contract that the signed syn
 - `readResearchOfflineKeyTransition` returns only non-secret journal metadata. Explicit transition-state updates enforce the permitted local lifecycle.
 - Automated tests verify successor proof signing, public-key verification, preservation/decryption of v1 queued ciphertext, and rejection of invalid state transitions.
 - Queue re-encryption, crash-safe per-item migration, server activation, overlap/draining and retirement remain outstanding. No key is activated by these local helpers.
+
+
+## Versioned queue storage (IndexedDB v4)
+
+- Added `queue_item_versions` with compound key `[queue_item_id,key_version]` and indexes by device, status and version.
+- Existing `queue_items` rows are copied transactionally into the versioned store during upgrade; the original store is retained and is not rewritten or deleted.
+- Queue enqueue/read/list/status/receipt verification/deletion now operate on the exact device key version.
+- This permits old and successor ciphertext for the same batch ID to coexist during a future migration. The actual decrypt/re-encrypt/verify/journal workflow and server activation are still pending.
