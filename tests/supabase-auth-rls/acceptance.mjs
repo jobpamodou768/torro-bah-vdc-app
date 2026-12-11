@@ -31,7 +31,7 @@ async function createUser(label) {
     method: "POST",
     body: { email, password, email_confirm: true }
   });
-  assert.equal(response.status, 200, `Auth admin user creation failed for ${label}: ${JSON.stringify(data)}`);
+  assert.ok(response.ok, `Auth admin user creation failed for ${label}: ${JSON.stringify(data)}`);
   const id = data?.id || data?.user?.id;
   assert.ok(id, `Auth did not return a user id for ${label}.`);
   return { id, email, password };
@@ -69,8 +69,8 @@ async function patch(table, filter, values) {
   assert.ok(response.ok, `Service-role fixture update failed for ${table}: ${JSON.stringify(data)}`);
 }
 
-async function rows(table, token, query = "select=*") {
-  const { response, data } = await request(`/rest/v1/${table}?${query}`, { token });
+async function rows(table, token, query = "select=*", key = anonKey) {
+  const { response, data } = await request(`/rest/v1/${table}?${query}`, { key, token });
   assert.ok(response.ok, `PostgREST SELECT failed for ${table}: ${JSON.stringify(data)}`);
   return data;
 }
@@ -146,7 +146,7 @@ const deniedOtherEnumerator = await rpc(tokenB, {
   p_scope: "future_collection_only", p_channel: "participant"
 });
 assert.equal(deniedOtherEnumerator.response.status, 403, "Another assigned enumerator's withdrawal must be denied.");
-const unchangedAfterDenied = await rows("research_participant_consents", serviceKey, `select=id,withdrawn_at&id=eq.${consentA}`);
+const unchangedAfterDenied = await rows("research_participant_consents", serviceKey, `select=id,withdrawn_at&id=eq.${consentA}`, serviceKey);
 assert.equal(unchangedAfterDenied[0]?.withdrawn_at, null, "Denied withdrawal must not mutate consent history.");
 
 const ownWithdrawal = await rpc(tokenA, {
