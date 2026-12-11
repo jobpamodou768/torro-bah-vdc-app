@@ -190,3 +190,16 @@ The Edge gateway now exposes two authenticated POST routes:
 - `/key-rotation/verify`: reloads the server-held challenge, staged public key and active registration; rejects version drift; verifies the P-256 signature; then calls the gateway-only proof-completion RPC. A repeated valid proof returns the existing state without changing approval.
 
 Synthetic gateway tests exercise successful staging/proof and active-version drift. The database runtime test exercises wrong-proof non-consumption, valid proof, self-approval rejection, independent approval, non-activation, and revocation cleanup.
+
+
+### Local candidate and transition journal
+
+The browser now has a local preparation path that complements the server staging API:
+
+- It creates a fresh non-extractable ECDSA signing key and ECDH agreement key in a local candidate record, while retaining the currently active key slot.
+- After the server allocates a successor version and returns its challenge identity, the candidate's key material is moved atomically into the versioned key store and the transition journal records the server version/challenge binding.
+- The journal exposes only non-secret metadata; private CryptoKeys and KDF salt are not returned to UI callers. An aborted unbound candidate has its private key references and salt cleared from the journal.
+- Explicit local transition states prevent skipping directly to approval, migration, activation or retirement.
+- Synthetic tests verify the successor key can sign a proof envelope, the proof verifies against its public key, the v1 queue remains decryptable, and invalid local state transitions are rejected.
+
+This is a client-side preparation primitive only. The application does not yet orchestrate the full server approval-to-queue-migration-to-activation workflow.
