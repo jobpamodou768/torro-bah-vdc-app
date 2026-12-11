@@ -146,6 +146,24 @@ begin
    and event_type in ('registration_requested','proof_verified','approval_granted','device_revoked'))<>4 then
   raise exception 'DEVICE_ENROLMENT_RUNTIME_AUDIT_CHAIN_INCOMPLETE';
  end if;
+
+ -- A retired instrument invalidates future device enrolment for its fieldwork
+ -- authorisation; it cannot be silently replaced by a different client schema.
+ update public.research_instruments set status='retired' where id=v_instrument;
+ v_failed:=false;
+ begin
+  perform * from public.research_start_device_enrolment(
+   v_user,v_vdc,v_study,v_auth,v_assignment,'Synthetic retired instrument device','pwa',
+   '{"kty":"EC","crv":"P-256","x":"EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE","y":"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"}'::jsonb,
+   repeat('d',64),
+   '{"kty":"EC","crv":"P-256","x":"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG","y":"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"}'::jsonb,
+   repeat('e',64),decode(repeat('ef',32),'hex'),now()+interval '4 minutes'
+  );
+ exception when others then
+  if sqlerrm='ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed then raise exception 'DEVICE_ENROLMENT_RETIRED_INSTRUMENT_ALLOWED'; end if;
 end;
 $test$;
 
