@@ -56,21 +56,46 @@ function validateStoredAcceptanceReceipt(receipt, binding, queueItemId) {
 export async function openResearchOfflineDatabase(indexedDBImpl = globalThis.indexedDB) {
   assert(indexedDBImpl, "INDEXEDDB_UNAVAILABLE");
   const request = indexedDBImpl.open(DATABASE_NAME, DATABASE_VERSION);
-  request.onupgradeneeded = () => {
-    const db = request.result;
-    if (!db.objectStoreNames.contains(DEVICE_STORE)) {
-      db.createObjectStore(DEVICE_STORE, { keyPath: "device_id" });
-    }
-    if (!db.objectStoreNames.contains(QUEUE_STORE)) {
-      const store = db.createObjectStore(QUEUE_STORE, { keyPath: "queue_item_id" });
-      store.createIndex("by_device_created", ["device_id", "created_at"], { unique: false });
-      store.createIndex("by_device_status", ["device_id", "status"], { unique: false });
-    }
-    if (!db.objectStoreNames.contains(LEASE_STORE)) {
-      db.createObjectStore(LEASE_STORE, { keyPath: "queue_item_id" });
-    }
-  };
-  const db = await requestResult(request);
+  const db = await new Promise((resolve, reject) => {
+    let settled = false;
+    request.onupgradeneeded = () => {
+      const upgradingDb = request.result;
+      if (!upgradingDb.objectStoreNames.contains(DEVICE_STORE)) {
+        upgradingDb.createObjectStore(DEVICE_STORE, { keyPath: "device_id" });
+      }
+      if (!upgradingDb.objectStoreNames.contains(QUEUE_STORE)) {
+        const store = upgradingDb.createObjectStore(QUEUE_STORE, { keyPath: "queue_item_id" });
+        store.createIndex("by_device_created", ["device_id", "created_at"], { unique: false });
+        store.createIndex("by_device_status", ["device_id", "status"], { unique: false });
+      }
+      if (!upgradingDb.objectStoreNames.contains(LEASE_STORE)) {
+        upgradingDb.createObjectStore(LEASE_STORE, { keyPath: "queue_item_id" });
+      }
+    };
+    request.onblocked = () => {
+      if (settled) return;
+      settled = true;
+      reject(new Error("INDEXEDDB_UPGRADE_BLOCKED_RELOAD_OLDER_TABS"));
+    };
+    request.onerror = () => {
+      if (settled) return;
+      settled = true;
+      reject(request.error ?? new Error("INDEXEDDB_OPEN_FAILED"));
+    };
+    request.onsuccess = () => {
+      const openedDb = request.result;
+      // If an older connection blocked this upgrade, the caller has already
+      // received a clear fail-closed error. Close any late success so it
+      // cannot become an untracked connection in the background.
+      if (settled) {
+        openedDb.close();
+        return;
+      }
+      settled = true;
+      openedDb.onversionchange = () => openedDb.close();
+      resolve(openedDb);
+    };
+  });
   assert(db.objectStoreNames.contains(DEVICE_STORE)
     && db.objectStoreNames.contains(QUEUE_STORE), "INDEXEDDB_SCHEMA_INVALID");
   return db;
