@@ -10,6 +10,9 @@ declare
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_study uuid:='e2000000-0000-4000-8000-000000000001';
  v_auth uuid:='e2000000-0000-4000-8000-000000000002';
+ v_instrument uuid:='e2000000-0000-4000-8000-000000000004';
+ v_instrument_digest text;
+ v_question_schema jsonb:='[{\"id\":\"q1\",\"type\":\"boolean\",\"required\":false}]'::jsonb;
  v_assignment uuid:='e2000000-0000-4000-8000-000000000003';
  v_nonce bytea:=decode(repeat('ab',32),'hex');
  v_signing_fp text:=repeat('a',64);
@@ -27,11 +30,26 @@ begin
   'approved',v_user
  );
 
+ v_instrument_digest:=public.research_instrument_content_digest(
+  'DEVICE-INSTRUMENT','1','Synthetic device instrument',
+  'Synthetic approved instrument for device lifecycle runtime test.',v_question_schema
+ );
+ insert into public.research_instruments(
+  id,vdc_id,study_id,instrument_code,instrument_version,title,purpose,
+  question_schema,status,created_by,approved_by,approved_at,content_digest
+ ) values(
+  v_instrument,v_vdc,v_study,'DEVICE-INSTRUMENT','1','Synthetic device instrument',
+  'Synthetic approved instrument for device lifecycle runtime test.',
+  v_question_schema,'approved',v_user,v_chair,now(),v_instrument_digest
+ );
+
  insert into public.research_fieldwork_authorizations(
-  id,vdc_id,study_id,request_no,fieldwork_start,fieldwork_end,safeguards,
+  id,vdc_id,study_id,instrument_id,instrument_version,instrument_digest,
+  request_no,fieldwork_start,fieldwork_end,safeguards,
   status,requested_by,decided_by,decided_at
  ) values(
-  v_auth,v_vdc,v_study,'DEVICE-ENROLMENT-RUNTIME',current_date,current_date+7,
+  v_auth,v_vdc,v_study,v_instrument,'1',v_instrument_digest,
+  'DEVICE-ENROLMENT-RUNTIME',current_date,current_date+7,
   '{"ethics_clearance_ref":"SYNTH-ETHICS","consent_protocol_ref":"SYNTH-CONSENT"}'::jsonb,
   'authorized',v_sg,v_chair,now()
  );
