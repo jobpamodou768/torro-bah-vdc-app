@@ -42,19 +42,19 @@ async function readJson(req: Request) {
   return JSON.parse(raw);
 }
 
-function getClients(req: Request) {
-  const url = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+function getClients(req: Request, createClientImpl: any, envReader: (name: string) => string | undefined) {
+  const url = envReader("SUPABASE_URL");
+  const anonKey = envReader("SUPABASE_ANON_KEY");
+  const serviceKey = envReader("SUPABASE_SERVICE_ROLE_KEY");
   const authorization = req.headers.get("authorization");
   if (!url || !anonKey || !serviceKey || !authorization?.startsWith("Bearer ")) {
     throw new Error("GATEWAY_CONFIGURATION_OR_AUTH_MISSING");
   }
-  const userClient = createClient(url, anonKey, {
+  const userClient = createClientImpl(url, anonKey, {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const serviceClient = createClient(url, serviceKey, {
+  const serviceClient = createClientImpl(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   return { userClient, serviceClient };
@@ -145,8 +145,11 @@ async function verifyCurrentAssignment(
   if (memberError || !member) throw new Error("ACTIVE_VDC_MEMBERSHIP_REQUIRED");
 }
 
-async function startEnrolment(req: Request) {
-  const { userClient, serviceClient } = getClients(req);
+async function startEnrolment(req: Request, dependencies: any) {
+  const { userClient, serviceClient } = getClients(
+    req, dependencies.createClientImpl, dependencies.envReader,
+  );
+  const cryptoImpl = dependencies.cryptoImpl;
   const user = await authenticatedUser(userClient);
   const body = await readJson(req);
 
@@ -163,14 +166,14 @@ async function startEnrolment(req: Request) {
   const signingJwk = validateP256PublicJwk(body.signing_public_jwk);
   const agreementJwk = validateP256PublicJwk(body.agreement_public_jwk);
   const [signingFingerprint, agreementFingerprint] = await Promise.all([
-    researchPublicKeyFingerprint(crypto, signingJwk),
-    researchPublicKeyFingerprint(crypto, agreementJwk),
+    researchPublicKeyFingerprint(cryptoImpl, signingJwk),
+    researchPublicKeyFingerprint(cryptoImpl, agreementJwk),
   ]);
   await verifyCurrentAssignment(
     serviceClient, user.id, vdcId, studyId, authorizationId, assignmentId,
   );
 
-  const nonce = crypto.getRandomValues(new Uint8Array(32));
+  const nonce = cryptoImpl.getRandomValues(new Uint8Array(32));
   const nonceBase64Url = encodeResearchSignatureBase64Url(nonce);
   const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
   const { data: created, error: createError } = await serviceClient.rpc(
@@ -226,8 +229,11 @@ async function startEnrolment(req: Request) {
   });
 }
 
-async function completeEnrolment(req: Request) {
-  const { userClient, serviceClient } = getClients(req);
+async function completeEnrolment(req: Request, dependencies: any) {
+  const { userClient, serviceClient } = getClients(
+    req, dependencies.createClientImpl, dependencies.envReader,
+  );
+  const cryptoImpl = dependencies.cryptoImpl;
   const user = await authenticatedUser(userClient);
   const body = await readJson(req);
   const challengeId = requiredString(body.challenge_id, 80);
@@ -262,7 +268,7 @@ async function completeEnrolment(req: Request) {
 
   const nonce = decodeResearchBase64Url(nonceBase64Url);
   if (nonce.length !== 32) throw new Error("DEVICE_ENROLMENT_NONCE_INVALID");
-  const nonceDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", nonce));
+  const nonceDigest = new Uint8Array(await cryptoImpl.subtle.digest("SHA-256", nonce));
   const storedNonceHex = String(challenge.nonce_sha256).replace(/^\\x/, "");
   if (bytesToHex(nonceDigest) !== storedNonceHex) {
     throw new Error("DEVICE_ENROLMENT_NONCE_MISMATCH");
@@ -284,14 +290,14 @@ async function completeEnrolment(req: Request) {
     expires_at: challenge.expires_at,
   };
   const verified = await verifyResearchP256Proof({
-    cryptoImpl: crypto,
+    cryptoImpl,
     publicJwk: device.proof_signing_public_key_jwk,
     expectedFingerprint: challenge.signing_fingerprint,
     signatureBase64Url,
     signedEnvelope,
   });
 
-  const proofReferenceBytes = new Uint8Array(await crypto.subtle.digest(
+  const proofReferenceBytes = new Uint8Array(await cryptoImpl.subtle.digest(
     "SHA-256",
     new TextEncoder().encode(canonicalizeResearchEnvelope({
       signed_envelope: signedEnvelope,
@@ -318,43 +324,54 @@ async function completeEnrolment(req: Request) {
   });
 }
 
-Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return response(405, { error: "METHOD_NOT_ALLOWED" });
-  try {
-    const path = new URL(req.url).pathname;
-    if (path.endsWith("/enrolment/start")) return await startEnrolment(req);
-    if (path.endsWith("/enrolment/verify")) return await completeEnrolment(req);
-    return response(404, { error: "ROUTE_NOT_FOUND" });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "REQUEST_FAILED";
-    const conflictErrors = new Set([
-      "DEVICE_KEY_ALREADY_REGISTERED",
-      "DEVICE_ENROLMENT_CHALLENGE_ALREADY_ACTIVE",
-    ]);
-    const forbiddenErrors = new Set([
-      "ACTIVE_ASSIGNMENT_REQUIRED",
-      "ACTIVE_FIELDWORK_AUTHORIZATION_REQUIRED",
-      "APPROVED_RESEARCH_STUDY_REQUIRED",
-      "EXACT_APPROVED_INSTRUMENT_REQUIRED",
-      "ACTIVE_VDC_MEMBERSHIP_REQUIRED",
-      "ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED",
-      "FIELDWORK_DATE_WINDOW_CLOSED",
-    ]);
-    const safeClientError = message === "AUTHENTICATION_REQUIRED"
-      || message === "REQUEST_TOO_LARGE"
-      || message === "DEVICE_ENROLMENT_RATE_LIMITED"
-      || conflictErrors.has(message)
-      || forbiddenErrors.has(message)
-      || message.includes("INVALID")
-      || message.includes("MISMATCH")
-      ? message : "REQUEST_FAILED";
-    const status = message === "AUTHENTICATION_REQUIRED" ? 401
-      : message === "REQUEST_TOO_LARGE" ? 413
-      : message === "DEVICE_ENROLMENT_RATE_LIMITED" ? 429
-      : conflictErrors.has(message) ? 409
-      : forbiddenErrors.has(message) ? 403
-      : safeClientError !== "REQUEST_FAILED" ? 400 : 500;
-    return response(status, { error: safeClientError });
-  }
-});
+export function createResearchDeviceGatewayHandler(overrides: any = {}) {
+  const dependencies = {
+    createClientImpl: overrides.createClientImpl ?? createClient,
+    envReader: overrides.envReader ?? ((name: string) => Deno.env.get(name)),
+    cryptoImpl: overrides.cryptoImpl ?? crypto,
+  };
+  return async (req: Request) => {
+    if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+    if (req.method !== "POST") return response(405, { error: "METHOD_NOT_ALLOWED" });
+    try {
+      const path = new URL(req.url).pathname;
+      if (path.endsWith("/enrolment/start")) return await startEnrolment(req, dependencies);
+      if (path.endsWith("/enrolment/verify")) return await completeEnrolment(req, dependencies);
+      return response(404, { error: "ROUTE_NOT_FOUND" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "REQUEST_FAILED";
+      const conflictErrors = new Set([
+        "DEVICE_KEY_ALREADY_REGISTERED",
+        "DEVICE_ENROLMENT_CHALLENGE_ALREADY_ACTIVE",
+      ]);
+      const forbiddenErrors = new Set([
+        "ACTIVE_ASSIGNMENT_REQUIRED",
+        "ACTIVE_FIELDWORK_AUTHORIZATION_REQUIRED",
+        "APPROVED_RESEARCH_STUDY_REQUIRED",
+        "EXACT_APPROVED_INSTRUMENT_REQUIRED",
+        "ACTIVE_VDC_MEMBERSHIP_REQUIRED",
+        "ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED",
+        "FIELDWORK_DATE_WINDOW_CLOSED",
+      ]);
+      const safeClientError = message === "AUTHENTICATION_REQUIRED"
+        || message === "REQUEST_TOO_LARGE"
+        || message === "DEVICE_ENROLMENT_RATE_LIMITED"
+        || conflictErrors.has(message)
+        || forbiddenErrors.has(message)
+        || message.includes("INVALID")
+        || message.includes("MISMATCH")
+        ? message : "REQUEST_FAILED";
+      const status = message === "AUTHENTICATION_REQUIRED" ? 401
+        : message === "REQUEST_TOO_LARGE" ? 413
+        : message === "DEVICE_ENROLMENT_RATE_LIMITED" ? 429
+        : conflictErrors.has(message) ? 409
+        : forbiddenErrors.has(message) ? 403
+        : safeClientError !== "REQUEST_FAILED" ? 400 : 500;
+      return response(status, { error: safeClientError });
+    }
+  };
+}
+
+if (import.meta.main) {
+  Deno.serve(createResearchDeviceGatewayHandler());
+}
