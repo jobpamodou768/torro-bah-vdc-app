@@ -35,7 +35,10 @@ These differences are expected because the new migrations have not been deployed
 
 ## Additional consent-access finding
 
-The read-only hosted policy inspection found that the enumerator consent-register SELECT policy allowed reads through any active assignment matching the study and fieldwork authorization, without checking the assignment date window or the authorization's current status/date window. It also did not distinguish consent records recorded by different enumerators assigned to the same fieldwork request.
+The read-only hosted policy inspection found:
+- The enumerator consent-register SELECT policy allowed reads through any active assignment matching the study and fieldwork authorization, without checking the assignment date window or the authorization's current status/date window. It also did not distinguish consent records recorded by different enumerators assigned to the same fieldwork request.
+- The consent-event SELECT policy similarly allowed event reads through an active assignment without checking the assignment dates, current authorization status/dates, or whether the requesting enumerator was the event actor/consent recorder.
+- The fieldwork-authorization SELECT policy checked active assignment status and assignment dates, but did not require the authorization itself to remain authorized and within its fieldwork date window.
 
 Development migration `202612100019_research_consent_read_scope_current_authorization.sql` addresses this in the branch by:
 - limiting enumerator consent reads to records recorded by that enumerator;
