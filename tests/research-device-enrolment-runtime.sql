@@ -242,6 +242,27 @@ begin
   raise exception 'DEVICE_KEY_ROTATION_APPROVAL_OR_NONACTIVATION_FAILED';
  end if;
 
+ -- A second transition cannot be staged while the approved successor awaits
+ -- local migration and activation.
+ perform set_config('request.jwt.claim.role','service_role',true);
+ v_failed:=false;
+ begin
+  perform * from public.research_stage_device_key_rotation(
+   v_user,v_device,1,
+   '{"kty":"EC","crv":"P-256","x":"OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO","y":"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"}'::jsonb,
+   repeat('4',64),
+   '{"kty":"EC","crv":"P-256","x":"QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ","y":"RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"}'::jsonb,
+   repeat('5',64),decode(repeat('23',32),'hex'),now()+interval '4 minutes'
+  );
+ exception when others then
+  if sqlerrm='DEVICE_KEY_ROTATION_ALREADY_PENDING' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed or (select count(*) from public.research_device_key_versions
+  where device_registration_id=v_device)<>2 then
+  raise exception 'DEVICE_KEY_ROTATION_DUPLICATE_TRANSITION_ALLOWED';
+ end if;
+
  -- Exercise the signed-sync database transaction with synthetic-only data.
  -- The Edge HTTP suite separately verifies the P-256 signature boundary.
  perform set_config('request.jwt.claim.role','service_role',true);
