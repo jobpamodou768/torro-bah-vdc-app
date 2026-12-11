@@ -316,6 +316,7 @@ const SYNC_CHALLENGE_ID = "e3000000-0000-4000-8000-000000000004";
 function makeSyncHarness(keys: Awaited<ReturnType<typeof generateResearchDeviceKeyPairs>>) {
   let permission = true;
   let deviceStatus = "active";
+  let deviceKeyVersion = 1;
   let challenge: Record<string, any> | null = null;
   let batch: Record<string, any> | null = null;
   let acceptedCalls = 0;
@@ -337,7 +338,7 @@ function makeSyncHarness(keys: Awaited<ReturnType<typeof generateResearchDeviceK
         maybeSingle() {
           const row = table === "research_device_sync_challenges" ? challenge
             : table === "research_device_registrations" ? {
-              id: SYNC_DEVICE_ID, vdc_id: VDC_ID, user_id: USER_ID, status: deviceStatus, key_version: 1,
+              id: SYNC_DEVICE_ID, vdc_id: VDC_ID, user_id: USER_ID, status: deviceStatus, key_version: deviceKeyVersion,
               proof_signing_public_key_jwk: keys.signingPublicJwk,
               proof_signing_fingerprint: signingFingerprint,
             }
@@ -396,6 +397,7 @@ function makeSyncHarness(keys: Awaited<ReturnType<typeof generateResearchDeviceK
     handler,
     setPermission(value: boolean) { permission = value; },
     setDeviceStatus(value: string) { deviceStatus = value; },
+    setDeviceKeyVersion(value: number) { deviceKeyVersion = value; },
     get acceptedCalls() { return acceptedCalls; },
   };
 }
@@ -478,6 +480,39 @@ Deno.test("signed sync gateway rejects changed payload and revoked collection pe
   }
 });
 
+
+
+
+Deno.test("signed sync gateway rejects a device key-version change after challenge issuance", async () => {
+  const keys = await generateResearchDeviceKeyPairs(crypto);
+  const harness = makeSyncHarness(keys);
+  const answers = [{ question_id: "question_1", answer_status: "answered", answer_value: true }];
+  const issuedResponse = await harness.handler(new Request("https://gateway.test/sync/challenge", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: VDC_ID, device_id: SYNC_DEVICE_ID, interview_id: SYNC_INTERVIEW_ID,
+      expected_revision: 1, batch_id: SYNC_BATCH_ID, answers,
+    }),
+  }));
+  if (issuedResponse.status !== 201) throw new Error("SYNC_CHALLENGE_ISSUE_FAILED");
+  const issued = await issuedResponse.json();
+  const envelope = issued.signed_envelope;
+  if (envelope.key_version !== 1) throw new Error("SYNC_CHALLENGE_KEY_VERSION_NOT_BOUND");
+  const signature = await signResearchP256Proof(crypto, keys.signingPrivateKey, envelope);
+
+  harness.setDeviceKeyVersion(2);
+  const denied = await harness.handler(new Request("https://gateway.test/sync/accept", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: issued.challenge_id, nonce: envelope.nonce, signature, answers,
+    }),
+  }));
+  if (denied.status !== 403 || harness.acceptedCalls !== 0) {
+    throw new Error("KEY_VERSION_CHANGED_AFTER_CHALLENGE_WAS_ALLOWED");
+  }
+});
 
 Deno.test("signed sync gateway rechecks device revocation between challenge and acceptance", async () => {
   const keys = await generateResearchDeviceKeyPairs(crypto);
