@@ -4,6 +4,8 @@ import {
   signResearchOfflineDeviceEnvelope,
   updateResearchOfflineQueueStatus,
   removeAcceptedResearchOfflineItem,
+  acquireResearchOfflineQueueLease,
+  releaseResearchOfflineQueueLease,
 } from "./research-offline-queue.mjs";
 import { canonicalizeResearchEnvelope } from "./research-device-crypto.mjs";
 
@@ -108,7 +110,7 @@ async function findAcceptedReceipt({ client, identity, queueItemId, interviewId,
   );
 }
 
-export async function syncResearchOfflineQueueItem({
+async function syncResearchOfflineQueueItemUnlocked({
   client,
   identity,
   queue_item_id,
@@ -266,5 +268,30 @@ export async function syncResearchOfflineQueueItem({
       error_code: code, indexedDBImpl,
     });
     throw new Error(code);
+  }
+}
+
+
+export async function syncResearchOfflineQueueItem({
+  client,
+  identity,
+  queue_item_id,
+  cryptoImpl = globalThis.crypto,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  assert(client && identity && isUuid(queue_item_id), "OFFLINE_SYNC_INPUT_INVALID");
+  const lease = await acquireResearchOfflineQueueLease({
+    identity, queue_item_id, cryptoImpl, indexedDBImpl,
+  });
+  assert(lease, "QUEUE_ITEM_SYNC_IN_PROGRESS");
+  try {
+    return await syncResearchOfflineQueueItemUnlocked({
+      client, identity, queue_item_id, cryptoImpl, indexedDBImpl,
+    });
+  } finally {
+    // A failed release is safe: the bounded lease expires and permits recovery.
+    await releaseResearchOfflineQueueLease({
+      identity, queue_item_id, owner_token: lease.owner_token, indexedDBImpl,
+    }).catch(() => {});
   }
 }
