@@ -96,7 +96,8 @@ jobs:
             202612100006_research_indicator_rule_set_pinning.sql \
             202612100007_research_indicator_rule_set_rls.sql \
             202612100008_research_trigger_function_execute_restrictions.sql \
-            202612110001_research_device_sync_persistence.sql
+            202612110001_research_device_sync_persistence.sql \
+            202612110002_research_device_enrolment_rpc.sql
           do
             psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
           done
