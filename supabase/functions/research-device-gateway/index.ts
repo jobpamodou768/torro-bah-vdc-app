@@ -315,6 +315,31 @@ async function acceptSyncBatch(req: Request, dependencies: any) {
   return response(200, { ...receipt, status: "accepted" });
 }
 
+
+async function verifyAcceptedSyncReceipt(req: Request, dependencies: any) {
+  const { userClient, serviceClient } = getClients(req, dependencies.createClientImpl, dependencies.envReader);
+  const user = await authenticatedUser(userClient);
+  const body = await readJson(req);
+  const deviceId = requiredString(body.device_id, 80);
+  const batchId = requiredString(body.batch_id, 80);
+  const { data: batch, error } = await serviceClient
+    .from("research_device_sync_batches")
+    .select("device_registration_id,user_id,batch_id,receipt_data")
+    .eq("device_registration_id", deviceId)
+    .eq("user_id", user.id)
+    .eq("batch_id", batchId)
+    .maybeSingle();
+  if (error || !batch || !batch.receipt_data) {
+    throw new Error("SYNC_RECEIPT_NOT_FOUND");
+  }
+  const receipt = batch.receipt_data;
+  if (receipt.status !== "accepted" || receipt.batch_id !== batchId
+    || receipt.device_id !== deviceId) {
+    throw new Error("SYNC_RECEIPT_SERVER_RECORD_INVALID");
+  }
+  return response(200, { status: "verified", receipt });
+}
+
 async function startEnrolment(req: Request, dependencies: any) {
   const { userClient, serviceClient } = getClients(
     req, dependencies.createClientImpl, dependencies.envReader,
@@ -851,6 +876,7 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
       if (path.endsWith("/key-rotation/activate")) return await activateKeyRotation(req, dependencies);
       if (path.endsWith("/sync/challenge")) return await issueSyncChallenge(req, dependencies);
       if (path.endsWith("/sync/accept")) return await acceptSyncBatch(req, dependencies);
+      if (path.endsWith("/sync/receipt/verify")) return await verifyAcceptedSyncReceipt(req, dependencies);
       return response(404, { error: "ROUTE_NOT_FOUND" });
     } catch (error) {
       const message = error instanceof Error ? error.message : "REQUEST_FAILED";
@@ -862,6 +888,8 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
         "DEVICE_KEY_ROTATION_ACTIVATION_CONFLICT",
         "SYNC_BATCH_ID_PAYLOAD_CONFLICT",
         "SYNC_BATCH_ALREADY_ACCEPTED",
+        "SYNC_RECEIPT_NOT_FOUND",
+        "SYNC_RECEIPT_SERVER_RECORD_INVALID",
         "INTERVIEW_REVISION_OR_SCOPE_CONFLICT",
         "SYNC_REVISION_CONFLICT",
       ]);
