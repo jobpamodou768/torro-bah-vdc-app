@@ -304,7 +304,11 @@ test("real Chromium verifies accepted receipt against decrypted payload before q
 
       let tamperedReceiptRejected = false;
       try {
-        await queue.removeAcceptedResearchOfflineItem({ identity, queue_item_id: queueId });
+        await queue.removeAcceptedResearchOfflineItem({
+          identity,
+          queue_item_id: queueId,
+          verifyServerReceipt: async () => ({ status: "verified", receipt }),
+        });
       } catch (error) {
         tamperedReceiptRejected = String(error.message).includes("SYNC_RECEIPT_SERVER_VERIFICATION_FAILED");
       }
