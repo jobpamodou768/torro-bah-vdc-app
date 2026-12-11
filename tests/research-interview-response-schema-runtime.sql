@@ -64,22 +64,22 @@ begin
  end if;
 
  if public.research_validate_capture_instrument_schema(
-  '[{"id":"q1","type":"text","required":true,"storage_classification":"aggregate_safe","direct_identifier":false}]'::jsonb
+  '[{"id":"question_1","type":"text","required":true,"storage_classification":"aggregate_safe","direct_identifier":false}]'::jsonb
  ) is not true then
   raise exception 'CAPTURE_SCHEMA_VALID_SAFE_QUESTION_REJECTED';
  end if;
  if public.research_validate_capture_instrument_schema(
-  '[{"id":"q1","type":"text","required":true}]'::jsonb
+  '[{"id":"question_1","type":"text","required":true}]'::jsonb
  ) is not false then
   raise exception 'CAPTURE_SCHEMA_MISSING_CLASSIFICATION_ACCEPTED';
  end if;
  if public.research_validate_capture_instrument_schema(
-  '[{"id":"q1","type":"text","required":true,"storage_classification":"aggregate_safe","direct_identifier":true}]'::jsonb
+  '[{"id":"question_1","type":"text","required":true,"storage_classification":"aggregate_safe","direct_identifier":true}]'::jsonb
  ) is not false then
   raise exception 'CAPTURE_SCHEMA_DIRECT_IDENTIFIER_ACCEPTED';
  end if;
  if public.research_validate_capture_instrument_schema(
-  '[{"id":"q1","type":"text","required":true,"storage_classification":"sensitive","direct_identifier":false}]'::jsonb
+  '[{"id":"question_1","type":"text","required":true,"storage_classification":"sensitive","direct_identifier":false}]'::jsonb
  ) is not false then
   raise exception 'CAPTURE_SCHEMA_SENSITIVE_QUESTION_ACCEPTED';
  end if;
