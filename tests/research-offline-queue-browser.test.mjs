@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 const files = new Map([
   ["/research-offline-queue.mjs", new URL("../preview/research-offline-queue.mjs", import.meta.url)],
   ["/research-device-crypto.mjs", new URL("../preview/research-device-crypto.mjs", import.meta.url)],
+  ["/research-device-sync.mjs", new URL("../preview/research-device-sync.mjs", import.meta.url)],
 ]);
 
 test("real Chromium persists only encrypted queue data and non-extractable keys", async () => {
