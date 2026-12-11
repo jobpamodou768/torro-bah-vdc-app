@@ -461,6 +461,7 @@ test("Research module renders, checks access and hides management pages from enu
     });
     const enrollmentMessage=await page.locator("#researchDeviceMessage").innerText();
     assert.match(enrollmentMessage,/Device proof verified/,enrollmentMessage);
+    assert.equal(await page.evaluate(()=>window.__mockGatewayCalls.length),2);
     assert.match(await page.locator("#researchDeviceList").innerText(),/pending approval/i);
     const gatewayCalls=await page.evaluate(()=>window.__mockGatewayCalls.map(call=>call.name));
     assert.deepEqual(gatewayCalls,[
