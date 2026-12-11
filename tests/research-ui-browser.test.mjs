@@ -655,7 +655,8 @@ test("Research module renders, checks access and hides management pages from enu
     const syncRoutes=await page.evaluate(()=>window.__mockGatewayCalls.map(call=>call.name).filter(name=>name.includes("/sync/")));
     assert.deepEqual(syncRoutes,[
       "research-device-gateway/sync/challenge",
-      "research-device-gateway/sync/accept"
+      "research-device-gateway/sync/accept",
+      "research-device-gateway/sync/receipt/verify"
     ]);
 
     // Device oversight is a separate permission and approval is performed by
