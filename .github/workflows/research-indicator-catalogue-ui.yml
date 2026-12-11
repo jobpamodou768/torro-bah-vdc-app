@@ -14,6 +14,7 @@ on:
       - "preview/sw-v97.js"
       - "preview/research-module.js"
       - "preview/research-device-workspace.js"
+      - "preview/research-device-sync.mjs"
       - "preview/research-module.css"
       - "tests/research-ui-shell.test.mjs"
       - "tests/research-indicator-ui-browser.test.mjs"
