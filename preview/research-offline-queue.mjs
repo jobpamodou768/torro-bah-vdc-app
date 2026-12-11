@@ -921,9 +921,7 @@ export async function signResearchOfflineDeviceEnvelope({
 export async function activateResearchOfflineDeviceKeyRotation({
   identity,
   transition_id,
-  gateway_url,
-  access_token,
-  fetchImpl = globalThis.fetch,
+  verifyServerReceipt,
   cryptoImpl = globalThis.crypto,
   indexedDBImpl = globalThis.indexedDB,
 }) {
@@ -1381,11 +1379,7 @@ export async function removeAcceptedResearchOfflineItem({
   indexedDBImpl = globalThis.indexedDB,
 }) {
   const binding = identityFields(identity);
-  assert(typeof gateway_url === "string" && /^https:\/\//.test(gateway_url),
-    "SYNC_RECEIPT_GATEWAY_URL_INVALID");
-  assert(typeof access_token === "string" && access_token.length >= 20,
-    "SYNC_RECEIPT_ACCESS_TOKEN_INVALID");
-  assert(typeof fetchImpl === "function", "FETCH_UNAVAILABLE");
+  assert(typeof verifyServerReceipt === "function", "SYNC_RECEIPT_SERVER_VERIFIER_REQUIRED");
   assert(cryptoImpl?.subtle, "WEBCRYPTO_UNAVAILABLE");
   const db = await openResearchOfflineDatabase(indexedDBImpl);
   try {
@@ -1400,25 +1394,11 @@ export async function removeAcceptedResearchOfflineItem({
     // A locally stored receipt is not proof of server acceptance. Require the
     // authenticated gateway to return its immutable database receipt before
     // allowing local deletion.
-    const verificationResponse = await fetchImpl(
-      gateway_url.replace(/\/$/, "") + "/sync/receipt/verify",
-      {
-        method: "POST",
-        headers: {
-          authorization: "Bearer " + access_token,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          device_id: binding.device_id,
-          batch_id: queue_item_id,
-        }),
-      },
-    );
-    let verification;
-    try { verification = await verificationResponse.json(); }
-    catch { throw new Error("SYNC_RECEIPT_SERVER_RESPONSE_INVALID"); }
-    assert(verificationResponse.ok && verification?.status === "verified"
-      && verification.receipt
+    const verification = await verifyServerReceipt({
+      device_id: binding.device_id,
+      batch_id: queue_item_id,
+    });
+    assert(verification?.status === "verified" && verification.receipt
       && canonicalizeResearchEnvelope(verification.receipt)
         === canonicalizeResearchEnvelope(item.receipt),
     "SYNC_RECEIPT_SERVER_VERIFICATION_FAILED");
