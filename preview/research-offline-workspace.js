@@ -211,6 +211,11 @@
     const queueList = byId("researchOfflineQueueList");
     if (!workspace || !select || !queueList) return;
     activeContext = context;
+    activeDevices = new Map();
+    select.replaceChildren();
+    queueList.replaceChildren();
+    byId("researchOfflineReceiptList").replaceChildren();
+    byId("researchOfflineQueueSummary").textContent = "Queue status will appear here.";
     const permissions = context?.permissions instanceof Set
       ? context.permissions : new Set(context?.permissions || []);
     const allowed = Boolean(context?.supabaseClient && context?.user?.id
