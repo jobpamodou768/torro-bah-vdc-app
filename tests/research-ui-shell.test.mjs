@@ -36,7 +36,7 @@ test("Research preview permits project setup but no respondent data-entry contro
   assert.doesNotMatch(offline, /<form\b|<input\b|<textarea\b/i);
   assert.match(offline, /<select id="researchOfflineDevice"/);
   assert.match(offline, /researchOfflineQueueList/);
-  assert.match(offline, /researchOfflineReceiptList/);
+  assert.match(panel, /researchOfflineReceiptList/);
   assert.match(panel, /<form id="researchStudyForm"/);
   assert.match(panel, /researchStudyCode/);
   assert.match(fieldwork, /Interview and respondent-data entry are disabled/i);
