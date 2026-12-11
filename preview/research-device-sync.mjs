@@ -114,12 +114,31 @@ async function findAcceptedReceipt({ client, identity, queueItemId, interviewId,
 async function removeAcceptedItemWithServerReceipt({
   client, identity, queue_item_id, cryptoImpl, indexedDBImpl,
 }) {
-  return removeAcceptedResearchOfflineItem({
+  const removal = await removeAcceptedResearchOfflineItem({
     identity, queue_item_id, cryptoImpl, indexedDBImpl,
     verifyServerReceipt: ({ device_id, batch_id }) => invokeGateway(
       client, "sync/receipt/verify", { device_id, batch_id },
     ),
   });
+  if (!removal.retained_for_key_retirement) {
+    return { ...removal, retirement_status: "not_required" };
+  }
+  try {
+    const retired = await retireResearchDeviceKeyAfterSyncReconciliation({
+      client,
+      identity: { ...identity, key_version: removal.old_key_version },
+      transition_id: removal.transition_id,
+      cryptoImpl,
+      indexedDBImpl,
+    });
+    return { ...removal, retirement_status: retired.status };
+  } catch (error) {
+    return {
+      ...removal,
+      retirement_status: "pending",
+      retirement_error: safeErrorCode(error instanceof Error ? error.message : "KEY_RETIREMENT_PENDING"),
+    };
+  }
 }
 
 export async function retireResearchDeviceKeyAfterSyncReconciliation({
@@ -266,8 +285,10 @@ async function syncResearchOfflineQueueItemUnlocked({
       identity, queue_item_id, status: "accepted", receipt, indexedDBImpl,
     });
     acceptedReceiptPersisted = true;
-    await removeAcceptedItemWithServerReceipt({ client, identity, queue_item_id, cryptoImpl, indexedDBImpl });
-    return receipt;
+    const removal = await removeAcceptedItemWithServerReceipt({
+      client, identity, queue_item_id, cryptoImpl, indexedDBImpl,
+    });
+    return { ...receipt, key_retirement_status: removal.retirement_status };
   } catch (error) {
     const code = safeErrorCode(error instanceof Error ? error.message : "SYNC_REQUEST_FAILED");
     if (code === "SYNC_BATCH_ALREADY_ACCEPTED") {
@@ -280,8 +301,10 @@ async function syncResearchOfflineQueueItemUnlocked({
           await updateResearchOfflineQueueStatus({
             identity, queue_item_id, status: "accepted", receipt, indexedDBImpl,
           });
-          await removeAcceptedItemWithServerReceipt({ client, identity, queue_item_id, cryptoImpl, indexedDBImpl });
-          return receipt;
+          const removal = await removeAcceptedItemWithServerReceipt({
+            client, identity, queue_item_id, cryptoImpl, indexedDBImpl,
+          });
+          return { ...receipt, key_retirement_status: removal.retirement_status };
         }
       } catch (receiptError) {
         if (receiptError instanceof Error && !acceptedReceiptPersisted) {
