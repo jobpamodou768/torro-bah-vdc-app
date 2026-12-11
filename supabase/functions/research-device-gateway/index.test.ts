@@ -451,7 +451,7 @@ function makeSyncHarness(keys: Awaited<ReturnType<typeof generateResearchDeviceK
           previous_revision: 1, new_revision: 2, status: "accepted",
         };
         batch = {
-          device_registration_id: SYNC_DEVICE_ID, batch_id: SYNC_BATCH_ID,
+          device_registration_id: SYNC_DEVICE_ID, user_id: USER_ID, batch_id: SYNC_BATCH_ID,
           payload_sha256: challenge?.payload_sha256, receipt_data: receipt,
         };
         if (challenge) challenge.consumed_at = new Date().toISOString();
@@ -505,6 +505,16 @@ Deno.test("signed sync gateway accepts a valid P-256 batch and supports exact id
   const receipt = await accepted.json();
   if (accepted.status !== 200 || receipt.status !== "accepted" || receipt.saved_count !== 1) {
     throw new Error("SIGNED_SYNC_BATCH_NOT_ACCEPTED");
+  }
+  const verifiedReceiptResponse = await harness.handler(new Request("https://gateway.test/sync/receipt/verify", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({ device_id: SYNC_DEVICE_ID, batch_id: SYNC_BATCH_ID }),
+  }));
+  const verifiedReceipt = await verifiedReceiptResponse.json();
+  if (verifiedReceiptResponse.status !== 200 || verifiedReceipt.status !== "verified"
+    || verifiedReceipt.receipt.batch_id !== SYNC_BATCH_ID) {
+    throw new Error("AUTHORITATIVE_SYNC_RECEIPT_VERIFICATION_FAILED");
   }
   const retry = await harness.handler(new Request("https://gateway.test/sync/accept", {
     method: "POST",
