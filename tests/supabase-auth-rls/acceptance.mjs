@@ -86,10 +86,14 @@ async function rpc(token, args) {
 const vdc = "00000000-0000-4000-8000-000000000001";
 const study = "00000000-0000-4000-8000-000000000010";
 const currentAuth = "00000000-0000-4000-8000-000000000020";
+const vdcB = "00000000-0000-4000-8000-000000000002";
+const studyB = "00000000-0000-4000-8000-000000000011";
+const otherVdcAuth = "00000000-0000-4000-8000-000000000022";
 const oldAuth = "00000000-0000-4000-8000-000000000021";
 const consentA = "00000000-0000-4000-8000-000000000030";
 const consentB = "00000000-0000-4000-8000-000000000031";
 const consentOld = "00000000-0000-4000-8000-000000000032";
+const consentOtherVdc = "00000000-0000-4000-8000-000000000033";
 const today = new Date();
 const date = (offset) => {
   const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + offset));
@@ -100,36 +104,58 @@ const enumeratorA = await createUser("enumerator-a");
 const enumeratorB = await createUser("enumerator-b");
 const manager = await createUser("manager");
 const auditor = await createUser("auditor");
-const [tokenA, tokenB, managerToken, auditorToken] = await Promise.all([
-  signIn(enumeratorA), signIn(enumeratorB), signIn(manager), signIn(auditor)
+const otherVdcEnumerator = await createUser("other-vdc-enumerator");
+const [tokenA, tokenB, managerToken, auditorToken, otherVdcToken] = await Promise.all([
+  signIn(enumeratorA), signIn(enumeratorB), signIn(manager), signIn(auditor), signIn(otherVdcEnumerator)
 ]);
 
-await insert("test_vdc_permissions", [
-  { user_id: manager.id, vdc_id: vdc, permission_code: "manage_research_enumerator_assignments" },
-  { user_id: auditor.id, vdc_id: vdc, permission_code: "audit_research_history" }
+await insert("members", [
+  { id: "c0000000-0000-4000-8000-000000000001", user_id: enumeratorA.id, status: "approved", vdc_id: vdc },
+  { id: "c0000000-0000-4000-8000-000000000002", user_id: enumeratorB.id, status: "approved", vdc_id: vdc },
+  { id: "c0000000-0000-4000-8000-000000000003", user_id: manager.id, status: "approved", vdc_id: vdc },
+  { id: "c0000000-0000-4000-8000-000000000004", user_id: auditor.id, status: "approved", vdc_id: vdc },
+  { id: "c0000000-0000-4000-8000-000000000005", user_id: otherVdcEnumerator.id, status: "approved", vdc_id: vdcB }
+]);
+await insert("user_accounts", [
+  { id: enumeratorA.id, member_id: "c0000000-0000-4000-8000-000000000001", account_status: "active" },
+  { id: enumeratorB.id, member_id: "c0000000-0000-4000-8000-000000000002", account_status: "active" },
+  { id: manager.id, member_id: "c0000000-0000-4000-8000-000000000003", account_status: "active" },
+  { id: auditor.id, member_id: "c0000000-0000-4000-8000-000000000004", account_status: "active" },
+  { id: otherVdcEnumerator.id, member_id: "c0000000-0000-4000-8000-000000000005", account_status: "active" }
+]);
+await insert("member_role_assignments", [
+  { id: "d0000000-0000-4000-8000-000000000001", member_id: "c0000000-0000-4000-8000-000000000001", role_id: "b0000000-0000-4000-8000-000000000014", vdc_id: vdc, is_active: true, start_date: date(-1), end_date: null },
+  { id: "d0000000-0000-4000-8000-000000000002", member_id: "c0000000-0000-4000-8000-000000000002", role_id: "b0000000-0000-4000-8000-000000000014", vdc_id: vdc, is_active: true, start_date: date(-1), end_date: null },
+  { id: "d0000000-0000-4000-8000-000000000003", member_id: "c0000000-0000-4000-8000-000000000003", role_id: "b0000000-0000-4000-8000-000000000015", vdc_id: vdc, is_active: true, start_date: date(-1), end_date: null },
+  { id: "d0000000-0000-4000-8000-000000000004", member_id: "c0000000-0000-4000-8000-000000000004", role_id: "b0000000-0000-4000-8000-000000000016", vdc_id: vdc, is_active: true, start_date: date(-1), end_date: null },
+  { id: "d0000000-0000-4000-8000-000000000005", member_id: "c0000000-0000-4000-8000-000000000005", role_id: "b0000000-0000-4000-8000-000000000014", vdc_id: vdcB, is_active: true, start_date: date(-1), end_date: null }
 ]);
 
 await insert("research_fieldwork_authorizations", [
   { id: currentAuth, vdc_id: vdc, study_id: study, status: "authorized", fieldwork_start: date(-1), fieldwork_end: date(1) },
-  { id: oldAuth, vdc_id: vdc, study_id: study, status: "revoked", fieldwork_start: date(-10), fieldwork_end: date(-5) }
+  { id: oldAuth, vdc_id: vdc, study_id: study, status: "revoked", fieldwork_start: date(-10), fieldwork_end: date(-5) },
+  { id: otherVdcAuth, vdc_id: vdcB, study_id: studyB, status: "authorized", fieldwork_start: date(-1), fieldwork_end: date(1) }
 ]);
 
 await insert("research_enumerator_assignments", [
   { id: "00000000-0000-4000-8000-000000000040", vdc_id: vdc, study_id: study, fieldwork_authorization_id: currentAuth, enumerator_user_id: enumeratorA.id, status: "active", assignment_start: date(-1), assignment_end: date(1) },
   { id: "00000000-0000-4000-8000-000000000041", vdc_id: vdc, study_id: study, fieldwork_authorization_id: currentAuth, enumerator_user_id: enumeratorB.id, status: "active", assignment_start: date(-1), assignment_end: date(1) },
-  { id: "00000000-0000-4000-8000-000000000042", vdc_id: vdc, study_id: study, fieldwork_authorization_id: oldAuth, enumerator_user_id: enumeratorA.id, status: "active", assignment_start: date(-10), assignment_end: date(-5) }
+  { id: "00000000-0000-4000-8000-000000000042", vdc_id: vdc, study_id: study, fieldwork_authorization_id: oldAuth, enumerator_user_id: enumeratorA.id, status: "active", assignment_start: date(-10), assignment_end: date(-5) },
+  { id: "00000000-0000-4000-8000-000000000043", vdc_id: vdcB, study_id: studyB, fieldwork_authorization_id: otherVdcAuth, enumerator_user_id: otherVdcEnumerator.id, status: "active", assignment_start: date(-1), assignment_end: date(1) }
 ]);
 
 await insert("research_participant_consents", [
   { id: consentA, vdc_id: vdc, study_id: study, fieldwork_authorization_id: currentAuth, recorded_by: enumeratorA.id, participant_ref: "PSEUDO-LOCAL-A", consent_decision: "agreed" },
   { id: consentB, vdc_id: vdc, study_id: study, fieldwork_authorization_id: currentAuth, recorded_by: enumeratorA.id, participant_ref: "PSEUDO-LOCAL-B", consent_decision: "agreed" },
-  { id: consentOld, vdc_id: vdc, study_id: study, fieldwork_authorization_id: oldAuth, recorded_by: enumeratorA.id, participant_ref: "PSEUDO-LOCAL-OLD", consent_decision: "agreed" }
+  { id: consentOld, vdc_id: vdc, study_id: study, fieldwork_authorization_id: oldAuth, recorded_by: enumeratorA.id, participant_ref: "PSEUDO-LOCAL-OLD", consent_decision: "agreed" },
+  { id: consentOtherVdc, vdc_id: vdcB, study_id: studyB, fieldwork_authorization_id: otherVdcAuth, recorded_by: otherVdcEnumerator.id, participant_ref: "PSEUDO-LOCAL-OTHER-VDC", consent_decision: "agreed" }
 ]);
 
 await insert("research_participant_consent_events", [
   { vdc_id: vdc, consent_id: consentA, actor_user_id: enumeratorA.id, event_type: "consent_agreed", event_data: {} },
   { vdc_id: vdc, consent_id: consentB, actor_user_id: enumeratorA.id, event_type: "consent_agreed", event_data: {} },
-  { vdc_id: vdc, consent_id: consentOld, actor_user_id: enumeratorA.id, event_type: "consent_agreed", event_data: {} }
+  { vdc_id: vdc, consent_id: consentOld, actor_user_id: enumeratorA.id, event_type: "consent_agreed", event_data: {} },
+  { vdc_id: vdcB, consent_id: consentOtherVdc, actor_user_id: otherVdcEnumerator.id, event_type: "consent_agreed", event_data: {} }
 ]);
 
 const aRows = await rows("research_participant_consents", tokenA, `select=id,participant_ref&vdc_id=eq.${vdc}`);
@@ -140,6 +166,12 @@ const oldAuthRows = await rows("research_fieldwork_authorizations", tokenA, `sel
 assert.equal(oldAuthRows.length, 0, "Enumerator must not read revoked/expired authorization.");
 const bEvents = await rows("research_participant_consent_events", tokenB, `select=id&vdc_id=eq.${vdc}`);
 assert.equal(bEvents.length, 0, "Enumerator B must not see another enumerator's consent events.");
+const otherVdcRows = await rows("research_participant_consents", otherVdcToken, `select=id&vdc_id=eq.${vdcB}`);
+assert.equal(otherVdcRows.length, 1, "Other-VDC enumerator must see their own VDC consent record.");
+const otherVdcCannotSeeA = await rows("research_participant_consents", otherVdcToken, `select=id&vdc_id=eq.${vdc}`);
+assert.equal(otherVdcCannotSeeA.length, 0, "Other-VDC enumerator must not read Torro Bah consent records.");
+const aCannotSeeOtherVdc = await rows("research_participant_consents", tokenA, `select=id&vdc_id=eq.${vdcB}`);
+assert.equal(aCannotSeeOtherVdc.length, 0, "Torro Bah enumerator must not read another VDC's consent records.");
 
 const deniedOtherEnumerator = await rpc(tokenB, {
   p_vdc_id: vdc, p_consent_id: consentA,
