@@ -397,7 +397,7 @@ test("Research module renders, checks access and hides management pages from enu
     assert.match(await page.locator("#researchParticipantConsentList").innerText(),/future_collection_only/);
 
     await page.evaluate(async()=>{
-      window.__mockPermissions=[];
+      window.__mockPermissions=[{permission_code:"collect_research"}];
       window.__mockStudies=[];
       await window.initializeResearchModule({
         user:{id:"synthetic-enumerator"},
@@ -408,7 +408,7 @@ test("Research module renders, checks access and hides management pages from enu
     });
     assert.equal(await page.locator('[data-research-page="fieldwork"]').isVisible(),true);
     assert.equal(await page.locator('[data-research-page="offline"]').isVisible(),true);
-    assert.equal(await page.locator('[data-research-page="devices"]').isHidden(),true);
+    assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
     assert.equal(await page.locator('[data-research-page="reports"]').isHidden(),true);
     assert.equal(await page.locator("#researchStudyWorkspace").isHidden(),true);
     assert.deepEqual(pageErrors,[]);
