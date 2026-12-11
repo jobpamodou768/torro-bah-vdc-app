@@ -115,7 +115,7 @@ test("proof rejects malformed signature encoding and malformed public coordinate
       cryptoImpl,
       publicJwk: fixture.publicJwk,
       expectedFingerprint: fixture.fingerprint,
-      signatureBase64Url: "not-a-valid-64-byte-signature",
+      signatureBase64Url: "AAAA",
       signedEnvelope: envelope,
     }),
     /SIGNATURE_FORMAT_INVALID/,
