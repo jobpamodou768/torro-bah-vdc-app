@@ -198,6 +198,7 @@ async function syncResearchOfflineQueueItemUnlocked({
       "SYNC_CHALLENGE_RESPONSE_INVALID");
     assert(envelope.protocol === "torro-bah-research-device-sync-v1"
       && envelope.purpose === "response_batch_sync"
+      && envelope.key_version === identity.key_version
       && envelope.user_id === identity.user_id
       && envelope.vdc_id === identity.vdc_id
       && envelope.study_id === identity.study_id
