@@ -88,13 +88,37 @@ async function verifyCurrentAssignment(
 
   const { data: authorization, error: authorizationError } = await serviceClient
     .from("research_fieldwork_authorizations")
-    .select("id,vdc_id,study_id,fieldwork_start,fieldwork_end,status")
+    .select("id,vdc_id,study_id,fieldwork_start,fieldwork_end,status,instrument_id,instrument_version,instrument_digest")
     .eq("id", authorizationId)
     .eq("vdc_id", vdcId)
     .eq("study_id", studyId)
     .eq("status", "authorized")
     .maybeSingle();
   if (authorizationError || !authorization) throw new Error("ACTIVE_FIELDWORK_AUTHORIZATION_REQUIRED");
+
+  const { data: study, error: studyError } = await serviceClient
+    .from("research_studies")
+    .select("id,status")
+    .eq("id", studyId)
+    .eq("vdc_id", vdcId)
+    .in("status", ["approved", "active"])
+    .maybeSingle();
+  if (studyError || !study) throw new Error("APPROVED_RESEARCH_STUDY_REQUIRED");
+
+  const { data: instrument, error: instrumentError } = await serviceClient
+    .from("research_instruments")
+    .select("id,status,approved_by,created_by,content_digest,instrument_version")
+    .eq("id", authorization.instrument_id)
+    .eq("vdc_id", vdcId)
+    .eq("study_id", studyId)
+    .eq("instrument_version", authorization.instrument_version)
+    .eq("content_digest", authorization.instrument_digest)
+    .eq("status", "approved")
+    .maybeSingle();
+  if (instrumentError || !instrument || !instrument.approved_by
+    || instrument.approved_by === instrument.created_by) {
+    throw new Error("EXACT_APPROVED_INSTRUMENT_REQUIRED");
+  }
 
   const today = new Date().toISOString().slice(0, 10);
   if (assignment.assignment_start > today || assignment.assignment_end < today
