@@ -144,3 +144,94 @@ export async function verifyResearchP256Proof({
 export function encodeResearchSignatureBase64Url(signatureBytes) {
   return encodeBase64Url(signatureBytes);
 }
+
+
+export async function generateResearchDeviceKeyPairs(cryptoImpl) {
+  assert(cryptoImpl?.subtle && cryptoImpl?.getRandomValues, "WEBCRYPTO_UNAVAILABLE");
+  const signing = await cryptoImpl.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"],
+  );
+  const agreement = await cryptoImpl.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"],
+  );
+  assert(signing.privateKey.extractable === false
+    && agreement.privateKey.extractable === false, "DEVICE_PRIVATE_KEY_MUST_BE_NONEXTRACTABLE");
+  const signingPublicJwk = validateP256PublicJwk(
+    await cryptoImpl.subtle.exportKey("jwk", signing.publicKey),
+  );
+  const agreementPublicJwk = validateP256PublicJwk(
+    await cryptoImpl.subtle.exportKey("jwk", agreement.publicKey),
+  );
+  return {
+    signingPrivateKey: signing.privateKey,
+    signingPublicJwk,
+    agreementPrivateKey: agreement.privateKey,
+    agreementPublicJwk,
+  };
+}
+
+export async function createResearchQueueEncryptionKey(cryptoImpl) {
+  assert(cryptoImpl?.subtle, "WEBCRYPTO_UNAVAILABLE");
+  return cryptoImpl.subtle.generateKey(
+    { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"],
+  );
+}
+
+function validateQueueContext(context) {
+  const required = [
+    "vdc_id", "study_id", "assignment_id", "device_id",
+    "queue_item_id", "schema_version", "key_version",
+  ];
+  assert(context && typeof context === "object" && !Array.isArray(context),
+    "QUEUE_CONTEXT_INVALID");
+  for (const key of required) {
+    assert(context[key] !== undefined && context[key] !== null
+      && String(context[key]).length > 0, "QUEUE_CONTEXT_INCOMPLETE");
+  }
+  assert(Number.isSafeInteger(context.schema_version) && context.schema_version > 0,
+    "QUEUE_SCHEMA_VERSION_INVALID");
+  assert(Number.isSafeInteger(context.key_version) && context.key_version > 0,
+    "QUEUE_KEY_VERSION_INVALID");
+  return Object.fromEntries(required.map((key) => [key, context[key]]));
+}
+
+export async function encryptResearchQueueItem(cryptoImpl, key, plaintext, context) {
+  assert(cryptoImpl?.subtle && cryptoImpl?.getRandomValues, "WEBCRYPTO_UNAVAILABLE");
+  assert(key && key.type === "secret" && key.extractable === false,
+    "QUEUE_KEY_MUST_BE_NONEXTRACTABLE");
+  assert(typeof plaintext === "string" || plaintext instanceof Uint8Array,
+    "QUEUE_PLAINTEXT_INVALID");
+  const aad = encoder.encode(canonicalizeResearchEnvelope(validateQueueContext(context)));
+  const iv = cryptoImpl.getRandomValues(new Uint8Array(12));
+  const data = typeof plaintext === "string" ? encoder.encode(plaintext) : plaintext;
+  const ciphertext = await cryptoImpl.subtle.encrypt(
+    { name: "AES-GCM", iv, additionalData: aad, tagLength: 128 }, key, data,
+  );
+  return {
+    algorithm: "AES-256-GCM",
+    iv: encodeBase64Url(iv),
+    ciphertext: encodeBase64Url(new Uint8Array(ciphertext)),
+    aad: new TextDecoder().decode(aad),
+  };
+}
+
+export async function decryptResearchQueueItem(cryptoImpl, key, encrypted, context) {
+  assert(cryptoImpl?.subtle, "WEBCRYPTO_UNAVAILABLE");
+  assert(key && key.type === "secret" && key.extractable === false,
+    "QUEUE_KEY_MUST_BE_NONEXTRACTABLE");
+  assert(encrypted?.algorithm === "AES-256-GCM", "QUEUE_CIPHERTEXT_ALGORITHM_INVALID");
+  const aad = encoder.encode(canonicalizeResearchEnvelope(validateQueueContext(context)));
+  const aadText = new TextDecoder().decode(aad);
+  assert(encrypted.aad === aadText, "QUEUE_CONTEXT_MISMATCH");
+  const plaintext = await cryptoImpl.subtle.decrypt(
+    {
+      name: "AES-GCM",
+      iv: decodeBase64Url(encrypted.iv),
+      additionalData: aad,
+      tagLength: 128,
+    },
+    key,
+    decodeBase64Url(encrypted.ciphertext),
+  );
+  return new Uint8Array(plaintext);
+}
