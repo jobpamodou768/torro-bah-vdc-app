@@ -46,8 +46,9 @@ function validatePayload(value) {
   return value;
 }
 
-function validateReceipt(receipt, identity, queueItemId, interviewId, expectedRevision, digest) {
-  assert(receipt && receipt.status === "accepted", "SYNC_RECEIPT_STATUS_INVALID");
+function validateReceipt(receipt, identity, queueItemId, interviewId, expectedRevision, digest, expectedChallengeId = null, expectedSavedCount = null) {
+  assert(receipt && receipt.receipt_version === 1 && receipt.status === "accepted",
+    "SYNC_RECEIPT_STATUS_INVALID");
   assert(receipt.batch_id === queueItemId, "SYNC_RECEIPT_BATCH_BINDING_INVALID");
   assert(receipt.device_id === identity.device_id, "SYNC_RECEIPT_DEVICE_BINDING_INVALID");
   assert(receipt.interview_id === interviewId, "SYNC_RECEIPT_INTERVIEW_BINDING_INVALID");
@@ -58,6 +59,14 @@ function validateReceipt(receipt, identity, queueItemId, interviewId, expectedRe
     "SYNC_RECEIPT_COUNT_INVALID");
   assert(typeof receipt.challenge_id === "string" && receipt.challenge_id.length > 0,
     "SYNC_RECEIPT_CHALLENGE_BINDING_MISSING");
+  if (expectedChallengeId !== null) {
+    assert(receipt.challenge_id === expectedChallengeId, "SYNC_RECEIPT_CHALLENGE_BINDING_INVALID");
+  }
+  if (expectedSavedCount !== null) {
+    assert(receipt.saved_count === expectedSavedCount, "SYNC_RECEIPT_COUNT_BINDING_INVALID");
+  }
+  assert(typeof receipt.accepted_at === "string" && Number.isFinite(Date.parse(receipt.accepted_at)),
+    "SYNC_RECEIPT_TIMESTAMP_INVALID");
   return receipt;
 }
 
@@ -210,6 +219,7 @@ export async function syncResearchOfflineQueueItem({
     });
     const receipt = validateReceipt(
       accepted, identity, queue_item_id, payload.interview_id, payload.expected_revision, digest,
+      challenge.challenge_id, payload.answers.length,
     );
     await updateResearchOfflineQueueStatus({
       identity, queue_item_id, status: "accepted", receipt, indexedDBImpl,
