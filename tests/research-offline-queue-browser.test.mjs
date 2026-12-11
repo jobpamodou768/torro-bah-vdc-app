@@ -423,6 +423,42 @@ test("real Chromium resumes interrupted versioned key migration without deleting
           identity, queue_item_id, schema_version: 1, plaintext: JSON.stringify(payload),
         });
       }
+      // Seed pre-versioned IndexedDB stores so retirement must also remove
+      // the original private-key and encrypted queue copies.
+      const legacySeedDb = await queue.openResearchOfflineDatabase();
+      try {
+        const tx = legacySeedDb.transaction(
+          ["device_key_versions", "device_keys", "queue_item_versions", "queue_items"],
+          "readwrite",
+        );
+        const [oldKey, sourceRows] = await Promise.all([
+          new Promise((resolve, reject) => {
+            const request = tx.objectStore("device_key_versions").get([
+              identity.device_id, identity.key_version,
+            ]);
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          }),
+          new Promise((resolve, reject) => {
+            const request = tx.objectStore("queue_item_versions").getAll();
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          }),
+        ]);
+        const { key_version: _oldKeyVersion, ...legacyDevice } = oldKey;
+        tx.objectStore("device_keys").put(legacyDevice);
+        for (const source of sourceRows.filter(item => item.device_id === identity.device_id)) {
+          const { key_version: _sourceKeyVersion, ...legacyQueueItem } = source;
+          tx.objectStore("queue_items").put(legacyQueueItem);
+        }
+        await new Promise((resolve, reject) => {
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error);
+        });
+      } finally {
+        legacySeedDb.close();
+      }
       const candidate = await queue.createResearchOfflineKeyRotationCandidate({ identity });
       const bound = await queue.bindResearchOfflineKeyRotationCandidate({
         identity,
