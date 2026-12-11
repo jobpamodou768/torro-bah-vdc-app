@@ -13,6 +13,7 @@ on:
       - "preview/app-v80.js"
       - "preview/sw-v97.js"
       - "preview/research-module.js"
+      - "preview/research-device-workspace.js"
       - "preview/research-module.css"
       - "tests/research-ui-shell.test.mjs"
       - "tests/research-indicator-ui-browser.test.mjs"
@@ -20,6 +21,7 @@ on:
       - "tests/research-offline-queue-browser.test.mjs"
       - "preview/research-offline-queue.mjs"
       - "preview/research-device-crypto.mjs"
+      - "preview/research-device-workspace.js"
       - ".github/workflows/research-indicator-catalogue-ui.yml"
   pull_request:
     branches:
