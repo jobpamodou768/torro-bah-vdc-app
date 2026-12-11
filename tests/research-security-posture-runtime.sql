@@ -126,16 +126,19 @@ begin
   -- Each approved RPC name must resolve to exactly one authenticated SECURITY DEFINER
   -- overload. A second overload with the same approved name must not inherit approval
   -- merely because the allowlist is name-based.
-  select string_agg(format('%I (%s overloads)',p.proname,count(*)), ', ' order by p.proname)
+  select string_agg(format('%I (%s overloads)',overloads.proname,overloads.overload_count), ', ' order by overloads.proname)
     into v_bad
-  from pg_proc p
-  join pg_namespace n on n.oid=p.pronamespace
-  where n.nspname='public'
-    and p.proname like 'research\\_%' escape '\\'
-    and p.prosecdef
-    and has_function_privilege('authenticated',p.oid,'EXECUTE')
-  group by p.proname
-  having count(*)>1;
+  from (
+    select p.proname,count(*) as overload_count
+    from pg_proc p
+    join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public'
+      and p.proname like 'research\_%' escape '\'
+      and p.prosecdef
+      and has_function_privilege('authenticated',p.oid,'EXECUTE')
+    group by p.proname
+    having count(*)>1
+  ) overloads;
 
   if v_bad is not null then
     raise exception 'Approved Research RPC names must not have extra authenticated SECURITY DEFINER overloads: %',v_bad;
