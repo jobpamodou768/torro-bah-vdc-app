@@ -236,6 +236,23 @@ begin
   or new.created_at is distinct from old.created_at then
   raise exception using errcode='55000',message='DEVICE_KEY_VERSION_MATERIAL_IMMUTABLE';
  end if;
+ if old.proof_verified_at is not null and new.proof_verified_at is distinct from old.proof_verified_at then
+  raise exception using errcode='55000',message='DEVICE_KEY_PROOF_METADATA_IMMUTABLE';
+ end if;
+ if old.proof_verification_reference is not null
+  and new.proof_verification_reference is distinct from old.proof_verification_reference then
+  raise exception using errcode='55000',message='DEVICE_KEY_PROOF_METADATA_IMMUTABLE';
+ end if;
+ if old.approved_by is not null and new.approved_by is distinct from old.approved_by then
+  raise exception using errcode='55000',message='DEVICE_KEY_APPROVAL_METADATA_IMMUTABLE';
+ end if;
+ if old.approved_at is not null and new.approved_at is distinct from old.approved_at then
+  raise exception using errcode='55000',message='DEVICE_KEY_APPROVAL_METADATA_IMMUTABLE';
+ end if;
+ if old.status in ('approved','active','retired','rejected','aborted')
+  and new.approval_reason is distinct from old.approval_reason then
+  raise exception using errcode='55000',message='DEVICE_KEY_APPROVAL_METADATA_IMMUTABLE';
+ end if;
  if new.status is distinct from old.status and not (
   (old.status='pending_proof' and new.status in ('pending_approval','rejected','aborted'))
   or (old.status='pending_approval' and new.status in ('approved','rejected','aborted'))
