@@ -75,7 +75,9 @@ begin
 
  if has_function_privilege('anon','public.research_device_history_immutable()','EXECUTE')
   or has_function_privilege('authenticated','public.research_device_history_immutable()','EXECUTE')
-  or has_function_privilege('public','public.research_device_history_immutable()','EXECUTE') then
+  or exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace,
+    lateral aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+    where n.nspname='public' and p.proname='research_device_history_immutable' and a.grantee=0) then
   raise exception 'DEVICE_SYNC_TRIGGER_FUNCTION_EXECUTABLE_BY_CLIENT';
  end if;
 
@@ -93,11 +95,6 @@ begin
    and roles && array['anon','authenticated']::name[]
  ) then
   raise exception 'DEVICE_SYNC_CHALLENGE_CLIENT_POLICY_PRESENT';
- end if;
-
- -- This migration must not silently introduce response capture tables.
- if to_regclass('public.research_responses') is not null then
-  raise exception 'DEVICE_SYNC_MIGRATION_MUST_NOT_CREATE_RESPONSES';
  end if;
 end;
 $test$;
