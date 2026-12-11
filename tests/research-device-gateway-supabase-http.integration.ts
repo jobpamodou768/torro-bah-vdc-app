@@ -195,6 +195,94 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   const syncKeys = await generateResearchDeviceKeyPairs(crypto);
   const signingPublicJwk = syncKeys.signingPublicJwk;
   const signingFingerprint = await researchPublicKeyFingerprint(crypto, signingPublicJwk);
+
+  const enrolStudyId = crypto.randomUUID();
+  const enrolAuthorizationId = crypto.randomUUID();
+  const enrolInstrumentId = crypto.randomUUID();
+  const enrolAssignmentId = crypto.randomUUID();
+  const today = new Date().toISOString().slice(0, 10);
+  const dateHeaders = { ...restHeaders, prefer: "return=minimal" };
+  const enrolRows = [
+    ["research_studies", {
+      id: enrolStudyId, vdc_id: vdcId, status: "approved",
+    }],
+    ["research_fieldwork_authorizations", {
+      id: enrolAuthorizationId, vdc_id: vdcId, study_id: enrolStudyId,
+      fieldwork_start: today, fieldwork_end: today, status: "authorized",
+      instrument_id: enrolInstrumentId, instrument_version: 1, instrument_digest: "synthetic-digest",
+    }],
+    ["research_instruments", {
+      id: enrolInstrumentId, vdc_id: vdcId, study_id: enrolStudyId,
+      instrument_version: 1, content_digest: "synthetic-digest", status: "approved",
+      approved_by: crypto.randomUUID(), created_by: crypto.randomUUID(),
+    }],
+    ["research_enumerator_assignments", {
+      id: enrolAssignmentId, vdc_id: vdcId, study_id: enrolStudyId,
+      fieldwork_authorization_id: enrolAuthorizationId, enumerator_user_id: session.user.id,
+      assignment_start: today, assignment_end: today, status: "active",
+    }],
+  ];
+  for (const [table, row] of enrolRows) {
+    const seeded = await fetch(`${url}/rest/v1/${table}`, {
+      method: "POST", headers: dateHeaders, body: JSON.stringify(row),
+    });
+    if (!seeded.ok) throw new Error(`ENROLMENT_${table.toUpperCase()}_FIXTURE_FAILED:${await seeded.text()}`);
+  }
+  const enrolKeys = await generateResearchDeviceKeyPairs(crypto);
+  const enrolSigningFingerprint = await researchPublicKeyFingerprint(crypto, enrolKeys.signingPublicJwk);
+  const enrolAgreementFingerprint = await researchPublicKeyFingerprint(crypto, enrolKeys.agreementPublicJwk);
+  const startEnrolment = await handler(new Request(`${url}/functions/v1/research-device-gateway/enrolment/start`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: vdcId, study_id: enrolStudyId,
+      fieldwork_authorization_id: enrolAuthorizationId, assignment_id: enrolAssignmentId,
+      device_label: "Synthetic HTTP test device", platform: "android",
+      signing_public_jwk: enrolKeys.signingPublicJwk, agreement_public_jwk: enrolKeys.agreementPublicJwk,
+    }),
+  }));
+  const enrolStartPayload = await startEnrolment.json();
+  if (startEnrolment.status !== 201 || enrolStartPayload.status !== "pending_proof"
+    || !enrolStartPayload.device_id || !enrolStartPayload.challenge_id) {
+    throw new Error(`DEVICE_ENROLMENT_START_HTTP_FAILED:${startEnrolment.status}:${JSON.stringify(enrolStartPayload)}`);
+  }
+  const enrolSignature = await signResearchP256Proof(crypto, enrolKeys.signingPrivateKey, enrolStartPayload.signed_envelope);
+  const finishEnrolment = (proof = enrolSignature) => handler(new Request(`${url}/functions/v1/research-device-gateway/enrolment/verify`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: enrolStartPayload.challenge_id,
+      nonce: enrolStartPayload.signed_envelope.nonce,
+      signature: proof,
+    }),
+  }));
+  const badEnrolProof = await finishEnrolment("invalidsig12345");
+  const badEnrolPayload = await badEnrolProof.json();
+  if (badEnrolProof.status !== 400 || badEnrolPayload.error !== "DEVICE_PROOF_SIGNATURE_FORMAT_INVALID") {
+    throw new Error(`INVALID_ENROLMENT_PROOF_NOT_REJECTED:${badEnrolProof.status}:${JSON.stringify(badEnrolPayload)}`);
+  }
+  const enrolVerified = await finishEnrolment();
+  const enrolVerifiedPayload = await enrolVerified.json();
+  if (enrolVerified.status !== 200 || enrolVerifiedPayload.status !== "pending_approval"
+    || enrolVerifiedPayload.device_id !== enrolStartPayload.device_id) {
+    throw new Error(`DEVICE_ENROLMENT_PROOF_HTTP_FAILED:${enrolVerified.status}:${JSON.stringify(enrolVerifiedPayload)}`);
+  }
+  const enrolRetry = await finishEnrolment();
+  const enrolRetryPayload = await enrolRetry.json();
+  if (enrolRetry.status !== 200 || enrolRetryPayload.status !== "pending_approval"
+    || !String(enrolRetryPayload.message ?? "").includes("already verified")) {
+    throw new Error(`DEVICE_ENROLMENT_PROOF_RETRY_FAILED:${enrolRetry.status}:${JSON.stringify(enrolRetryPayload)}`);
+  }
+  const enrolDeviceState = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=id,status,proof_verified_at,proof_verification_reference`,
+    { headers: restHeaders },
+  );
+  const enrolDeviceRows = await enrolDeviceState.json();
+  if (!enrolDeviceState.ok || enrolDeviceRows[0]?.status !== "pending_approval"
+    || !enrolDeviceRows[0]?.proof_verified_at || !/^[0-9a-f]{64}$/.test(enrolDeviceRows[0]?.proof_verification_reference ?? "")) {
+    throw new Error(`ENROLMENT_PROOF_PERSISTENCE_FAILED:${enrolDeviceState.status}:${JSON.stringify(enrolDeviceRows)}`);
+  }
+
   const syncDeviceId = crypto.randomUUID();
   const syncStudyId = crypto.randomUUID();
   const syncAssignmentId = crypto.randomUUID();
