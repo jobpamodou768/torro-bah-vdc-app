@@ -45,7 +45,7 @@ function toHex(value) {
   return [...new Uint8Array(value)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-async function createFixture({ loseFirstReceipt = false, challengeError = null, acceptError = null, alterReceiptChallenge = false, challengeGate = null } = {}) {
+async function createFixture({ loseFirstReceipt = false, challengeError = null, acceptError = null, alterReceiptChallenge = false, challengeGate = null, receiptVerifyError = null } = {}) {
   const keys = await initializeResearchOfflineDevice({
     identity, cryptoImpl, indexedDBImpl: indexedDB,
   });
@@ -135,6 +135,7 @@ async function createFixture({ loseFirstReceipt = false, challengeError = null, 
           return { data: receipt, error: null };
         }
         if (name === "research-device-gateway/sync/receipt/verify") {
+          if (receiptVerifyError) return { data: null, error: { message: receiptVerifyError } };
           if (!receipt) return { data: null, error: { message: "SYNC_RECEIPT_NOT_FOUND" } };
           assert.equal(options.body.device_id, identity.device_id);
           assert.equal(options.body.batch_id, queueItemId);
@@ -348,6 +349,22 @@ test("signed offline sync verifies the server receipt before deleting ciphertext
   assert.equal(result.batch_id, queueItemId);
   assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 1 });
   assert.deepEqual(await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB }), []);
+});
+
+test("accepted ciphertext is retained when authoritative receipt verification is unavailable", async () => {
+  const fixture = await createFixture({ receiptVerifyError: "SYNC_RECEIPT_SERVER_UNAVAILABLE" });
+  await assert.rejects(
+    syncResearchOfflineQueueItem({
+      client: fixture.client, identity, queue_item_id: queueItemId,
+      cryptoImpl, indexedDBImpl: indexedDB,
+    }),
+    /SYNC_RECEIPT_SERVER_UNAVAILABLE/,
+  );
+  const remaining = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
+  assert.equal(remaining.length, 1);
+  assert.equal(remaining[0].status, "accepted");
+  assert.equal(remaining[0].receipt?.status, "accepted");
+  assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 1 });
 });
 
 test("a receipt bound to a different challenge is rejected and ciphertext is preserved", async () => {
