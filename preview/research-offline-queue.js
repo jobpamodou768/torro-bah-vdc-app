@@ -247,7 +247,7 @@ export async function updateResearchOfflineQueueStatus({
   indexedDBImpl = globalThis.indexedDB,
 }) {
   const binding = identityFields(identity);
-  assert(["queued", "sending", "retryable_failure", "conflict", "accepted"].includes(status),
+  assert(["queued", "sending", "retryable_failure", "conflict"].includes(status),
     "QUEUE_STATUS_INVALID");
   const db = await openResearchOfflineDatabase(indexedDBImpl);
   try {
