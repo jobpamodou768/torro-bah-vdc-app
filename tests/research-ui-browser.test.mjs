@@ -590,6 +590,8 @@ test("Research module renders, checks access and hides management pages from enu
       selectedDevice:document.getElementById("researchOfflineDevice").value,
       receiptHtml:document.getElementById("researchOfflineReceiptList").innerHTML,
       mockReceiptCount:(window.__mockSyncBatches||[]).length,
+      renderCount:window.__researchOfflineRenderCount||0,
+      renderDebug:window.__researchOfflineDebug||null,
       offlineMessage:document.getElementById("researchOfflineMessage").innerText
     }));
     assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/Accepted batch e3000000-0000-4000-8000-000000000001/,JSON.stringify(receiptDiagnostics));
