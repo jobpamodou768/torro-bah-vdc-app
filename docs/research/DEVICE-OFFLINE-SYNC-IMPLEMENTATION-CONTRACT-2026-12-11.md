@@ -6,7 +6,7 @@
 
 ## Release boundary
 
-The Research preview currently does not contain an accepted deployed device enrolment service, signed sync gateway, respondent-data capture workflow, or end-to-end device sync workflow. A local encrypted IndexedDB queue library and device proof primitives are under development and have synthetic automated tests; they are not yet connected to authorised respondent collection or a sync endpoint. A service-worker cache is only an application-asset cache; it is not an encrypted data queue. Do not describe offline collection or sync as implemented until every gate below passes.
+The Research preview currently does not contain an accepted deployed device enrolment service, signed sync gateway, respondent-data capture workflow, or end-to-end device sync workflow. A local encrypted IndexedDB queue library and device proof primitives have synthetic automated tests, including headless Chromium persistence/reload and account-isolation checks; they are not yet connected to authorised respondent collection or a sync endpoint. Physical Android-device testing and live-like Edge HTTP integration remain outstanding. A service-worker cache is only an application-asset cache; it is not an encrypted data queue. Do not describe offline collection or sync as implemented until every gate below passes.
 
 No migration in this workstream may be applied to the hosted Supabase project without explicit owner approval. No real-data fieldwork, response capture, AI processing, or statistical publication is enabled by this contract.
 
