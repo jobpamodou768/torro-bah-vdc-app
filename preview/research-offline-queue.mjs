@@ -825,7 +825,7 @@ export async function removeAcceptedResearchOfflineItem({
   try {
     const readTx = db.transaction(QUEUE_STORE, "readonly");
     const readDone = transactionDone(readTx);
-    const item = await requestResult(readTx.objectStore(QUEUE_STORE).get(queue_item_id));
+    const item = await requestResult(readTx.objectStore(QUEUE_STORE).get([queue_item_id, binding.key_version]));
     await readDone;
     assert(item && sameIdentity(item, binding), "QUEUE_ITEM_NOT_FOUND_FOR_DEVICE");
     assert(item.status === "accepted", "ONLY_ACCEPTED_QUEUE_ITEMS_CAN_BE_REMOVED");
