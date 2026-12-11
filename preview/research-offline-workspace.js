@@ -4,6 +4,7 @@
   const byId = id => document.getElementById(id);
   let activeContext = null;
   let activeDevices = new Map();
+  let refreshGeneration = 0;
 
   function message(value, state = "info") {
     const node = byId("researchOfflineMessage");
@@ -137,7 +138,7 @@
     }
   }
 
-  async function refreshReceipts(context, device) {
+  async function refreshReceipts(context, device, generation) {
     const list = byId("researchOfflineReceiptList");
     const { data, error } = await context.supabaseClient
       .from("research_device_sync_batches")
@@ -147,10 +148,12 @@
       .order("accepted_at", { ascending: false })
       .limit(10);
     if (error) throw new Error("SERVER_RECEIPT_HISTORY_UNAVAILABLE");
+    if (generation !== refreshGeneration || byId("researchOfflineDevice")?.value !== device.id) return;
     renderReceipts(Array.isArray(data) ? data : [], device, list);
   }
 
   async function refreshSelectedDevice() {
+    const generation = ++refreshGeneration;
     const context = activeContext;
     const select = byId("researchOfflineDevice");
     const device = activeDevices.get(select?.value);
@@ -172,11 +175,16 @@
       const identity = identityFor(device, context);
       const queue = await loadQueueModule();
       const items = await queue.listResearchOfflineQueue({ identity });
+      if (generation !== refreshGeneration || select.value !== device.id) return;
       renderQueue(items, identity, queueList);
-      await refreshReceipts(context, device);
-      message("Queue metadata and server receipt history loaded. Response contents remain encrypted and are not displayed.");
+      await refreshReceipts(context, device, generation);
+      if (generation === refreshGeneration && select.value === device.id) {
+        message("Queue metadata and server receipt history loaded. Response contents remain encrypted and are not displayed.");
+      }
     } catch (error) {
-      message(error instanceof Error ? error.message : "OFFLINE_QUEUE_UNAVAILABLE", "error");
+      if (generation === refreshGeneration) {
+        message(error instanceof Error ? error.message : "OFFLINE_QUEUE_UNAVAILABLE", "error");
+      }
     }
   }
 
