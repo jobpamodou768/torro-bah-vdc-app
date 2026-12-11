@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "feature/research-security-hardening-2026-12-10"
+      - "feature/research-device-offline-sync-2026-12-11"
     paths:
       - "supabase/migrations/**"
       - "docs/research/SECURITY-HARDENING-2026-12-10.md"
@@ -12,6 +13,7 @@ on:
       - "preview/app-v69.js"
       - "tests/research-sdk-version.test.mjs"
       - "tests/research-security-posture-runtime.sql"
+      - "tests/research-device-sync-schema-runtime.sql"
       - "tests/fixtures/**"
       - ".github/workflows/research-security-posture.yml"
   pull_request:
@@ -91,7 +93,8 @@ jobs:
             202612100005_research_indicator_validation_history.sql \
             202612100006_research_indicator_rule_set_pinning.sql \
             202612100007_research_indicator_rule_set_rls.sql \
-            202612100008_research_trigger_function_execute_restrictions.sql
+            202612100008_research_trigger_function_execute_restrictions.sql \
+            202612110001_research_device_sync_persistence.sql
           do
             psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
           done
@@ -99,6 +102,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-security-posture-runtime.sql
+      - name: Verify device-sync schema isolation and grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-schema-runtime.sql
       - name: Verify exact browser SDK version pins
         run: node --test tests/research-sdk-version.test.mjs
       - name: Verify legacy preview script syntax
