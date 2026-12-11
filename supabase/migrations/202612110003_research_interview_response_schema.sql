@@ -330,7 +330,11 @@ begin
   and i.instrument_version=v_interview.instrument_version
   and i.content_digest=v_interview.instrument_digest and i.status='approved'
  for update;
- if not found or not public.research_validate_capture_instrument_schema(v_instrument.question_schema) then
+ if not found
+  or v_instrument.content_digest<>public.research_instrument_content_digest(
+   v_instrument.instrument_code,v_instrument.instrument_version,v_instrument.title,
+   v_instrument.purpose,v_instrument.question_schema)
+  or not public.research_validate_capture_instrument_schema(v_instrument.question_schema) then
   raise exception using errcode='42501',message='APPROVED_CAPTURE_READY_INSTRUMENT_REQUIRED';
  end if;
 
