@@ -262,6 +262,7 @@
   }
 
   let lastContext = null;
+  let currentAssignments = new Map();
   window.initializeResearchDeviceWorkspace = async function (context) {
     const panel = document.querySelector('[data-research-panel="devices"]');
     const form = byId("researchDeviceEnrollmentForm");
@@ -288,6 +289,7 @@
     try {
       if (canCollect) assignments = await loadAssignments(client, vdcId, user.id, assignmentSelect);
       else assignmentSelect.disabled = true;
+      currentAssignments = assignments;
       const devices = await loadDevices(client, vdcId, user.id, canManage);
       renderDevices(devices, list, canManage);
       setMessage(canCollect
@@ -300,8 +302,12 @@
     if (form.dataset.bound !== "true") {
       form.addEventListener("submit", async event => {
         event.preventDefault();
+        const active = lastContext;
+        const activePermissions = active?.permissions instanceof Set
+          ? active.permissions : new Set(active?.permissions || []);
+        if (!active || !activePermissions.has("collect_research")) return;
         const selected = assignmentSelect.value;
-        const assignment = assignments.get(selected);
+        const assignment = currentAssignments.get(selected);
         const label = byId("researchDeviceLabel")?.value?.trim();
         const button = byId("researchDeviceEnrollButton");
         if (!assignment || !label || label.length < 2 || label.length > 100) {
@@ -310,10 +316,14 @@
         }
         button.disabled = true;
         try {
-          const result = await enrollDevice({ client, user, vdcId, assignment, label, button });
+          const result = await enrollDevice({
+            client: active.supabaseClient, user: active.user, vdcId: active.vdcId,
+            assignment, label, button
+          });
           setMessage("Device proof verified. The device is now waiting for independent VDC approval; collection remains disabled.", "success");
-          const devices = await loadDevices(client, vdcId, user.id, canManage);
-          renderDevices(devices, list, canManage);
+          const canManageNow = activePermissions.has("manage_research_enumerator_assignments");
+          const devices = await loadDevices(active.supabaseClient, active.vdcId, active.user.id, canManageNow);
+          renderDevices(devices, list, canManageNow);
           form.reset();
         } catch (error) {
           setMessage(error instanceof Error
@@ -325,13 +335,17 @@
       });
       list.addEventListener("click", async event => {
         const button = event.target.closest("[data-device-action]");
-        if (!button || !canManage) return;
+        const active = lastContext;
+        const activePermissions = active?.permissions instanceof Set
+          ? active.permissions : new Set(active?.permissions || []);
+        const canManageNow = activePermissions.has("manage_research_enumerator_assignments");
+        if (!button || !canManageNow || !active) return;
         button.disabled = true;
         try {
-          const ok = await decideDevice(client, vdcId, button.dataset.deviceId, button.dataset.deviceAction);
+          const ok = await decideDevice(active.supabaseClient, active.vdcId, button.dataset.deviceId, button.dataset.deviceAction);
           if (ok) {
-            const devices = await loadDevices(client, vdcId, user.id, canManage);
-            renderDevices(devices, list, canManage);
+            const devices = await loadDevices(active.supabaseClient, active.vdcId, active.user.id, canManageNow);
+            renderDevices(devices, list, canManageNow);
             setMessage("Device decision recorded successfully.", "success");
           }
         } catch (error) {
