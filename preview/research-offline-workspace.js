@@ -213,6 +213,17 @@
         queue_item_id: batchId,
       });
       await refreshSelectedDevice(context, device);
+      if (isCurrentDeviceContext(context, device)) {
+        renderReceipts([{
+          batch_id: receipt.batch_id,
+          interview_id: receipt.interview_id,
+          saved_count: receipt.saved_count,
+          new_revision: receipt.new_revision,
+          payload_sha256: String.fromCharCode(92) + "x" + receipt.payload_sha256,
+          receipt_data: receipt,
+          accepted_at: receipt.accepted_at,
+        }], device, byId("researchOfflineReceiptList"));
+      }
       message("Server receipt confirmed: " + receipt.saved_count
         + " response(s) accepted at revision " + receipt.new_revision + ".", "success");
     } catch (error) {
