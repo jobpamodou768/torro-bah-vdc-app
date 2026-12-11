@@ -324,7 +324,7 @@ async function verifyAcceptedSyncReceipt(req: Request, dependencies: any) {
   const batchId = requiredString(body.batch_id, 80);
   const { data: batch, error } = await serviceClient
     .from("research_device_sync_batches")
-    .select("device_registration_id,user_id,batch_id,receipt_data")
+    .select("device_registration_id,user_id,batch_id,payload_sha256,receipt_data")
     .eq("device_registration_id", deviceId)
     .eq("user_id", user.id)
     .eq("batch_id", batchId)
@@ -333,8 +333,13 @@ async function verifyAcceptedSyncReceipt(req: Request, dependencies: any) {
     throw new Error("SYNC_RECEIPT_NOT_FOUND");
   }
   const receipt = batch.receipt_data;
+  const persistedDigest = typeof batch.payload_sha256 === "string"
+    ? batch.payload_sha256.replace(/^\\x/i, "").toLowerCase()
+    : "";
   if (receipt.status !== "accepted" || receipt.batch_id !== batchId
-    || receipt.device_id !== deviceId) {
+    || receipt.device_id !== deviceId
+    || !/^[0-9a-f]{64}$/.test(persistedDigest)
+    || receipt.payload_sha256 !== persistedDigest) {
     throw new Error("SYNC_RECEIPT_SERVER_RECORD_INVALID");
   }
   return response(200, { status: "verified", receipt });
