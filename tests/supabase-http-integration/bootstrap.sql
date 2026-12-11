@@ -261,3 +261,159 @@ revoke all on function public.research_accept_device_sync_batch(uuid,uuid,bytea,
 grant execute on function public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea,jsonb)
   to service_role;
 notify pgrst, 'reload schema';
+
+-- Minimal local enrolment HTTP contract. The actual gateway still performs
+-- Auth, permission, key validation, nonce checks and P-256 proof verification.
+alter table public.research_device_registrations
+  add column study_id uuid,
+  add column fieldwork_authorization_id uuid,
+  add column assignment_id uuid,
+  add column device_label text,
+  add column platform text,
+  add column key_algorithm text,
+  add column public_key_jwk jsonb,
+  add column public_key_fingerprint text,
+  add column proof_algorithm text,
+  add column assurance_level text,
+  add column proof_verified_at timestamptz,
+  add column proof_verification_reference text;
+
+create table public.research_studies (
+  id uuid primary key, vdc_id uuid not null, status text not null
+);
+create table public.research_fieldwork_authorizations (
+  id uuid primary key, vdc_id uuid not null, study_id uuid not null,
+  fieldwork_start date not null, fieldwork_end date not null, status text not null,
+  instrument_id uuid not null, instrument_version integer not null, instrument_digest text not null
+);
+create table public.research_instruments (
+  id uuid primary key, vdc_id uuid not null, study_id uuid not null,
+  instrument_version integer not null, content_digest text not null, status text not null,
+  approved_by uuid not null, created_by uuid not null
+);
+create table public.research_enumerator_assignments (
+  id uuid primary key, vdc_id uuid not null, study_id uuid not null,
+  fieldwork_authorization_id uuid not null, enumerator_user_id uuid not null,
+  assignment_start date not null, assignment_end date not null, status text not null
+);
+create table public.research_device_enrolment_challenges (
+  id uuid primary key default gen_random_uuid(), vdc_id uuid not null, user_id uuid not null,
+  study_id uuid not null, assignment_id uuid not null, device_registration_id uuid,
+  signing_fingerprint text not null, agreement_fingerprint text not null,
+  nonce_sha256 bytea not null, created_at timestamptz not null default now(),
+  expires_at timestamptz not null, consumed_at timestamptz
+);
+create table public.research_device_events (
+  id uuid primary key default gen_random_uuid(), vdc_id uuid not null,
+  device_registration_id uuid not null, actor_user_id uuid,
+  event_type text not null, event_data jsonb not null default '{}'::jsonb,
+  occurred_at timestamptz not null default now()
+);
+alter table public.research_studies enable row level security;
+alter table public.research_fieldwork_authorizations enable row level security;
+alter table public.research_instruments enable row level security;
+alter table public.research_enumerator_assignments enable row level security;
+alter table public.research_device_enrolment_challenges enable row level security;
+alter table public.research_device_events enable row level security;
+grant select, insert, update, delete on public.research_studies,
+  public.research_fieldwork_authorizations, public.research_instruments,
+  public.research_enumerator_assignments, public.research_device_enrolment_challenges,
+  public.research_device_events to service_role;
+
+create or replace function public.research_start_device_enrolment(
+ p_actor_user_id uuid,p_vdc_id uuid,p_study_id uuid,p_authorization_id uuid,
+ p_assignment_id uuid,p_device_label text,p_platform text,
+ p_agreement_public_jwk jsonb,p_agreement_fingerprint text,
+ p_signing_public_jwk jsonb,p_signing_fingerprint text,
+ p_nonce bytea,p_expires_at timestamptz
+) returns table(device_id uuid,challenge_id uuid)
+language plpgsql security definer set search_path=''
+as $function$
+declare
+ d_id uuid := gen_random_uuid();
+ c_id uuid := gen_random_uuid();
+begin
+ if coalesce(auth.role(),'') <> 'service_role' then
+  raise exception using errcode='42501', message='GATEWAY_ONLY';
+ end if;
+ if not exists(
+  select 1 from public.research_enumerator_assignments a
+  join public.research_fieldwork_authorizations f
+    on f.id=a.fieldwork_authorization_id and f.vdc_id=a.vdc_id and f.study_id=a.study_id
+  join public.research_studies s on s.id=a.study_id and s.vdc_id=a.vdc_id
+  join public.research_instruments i
+    on i.id=f.instrument_id and i.vdc_id=f.vdc_id and i.study_id=f.study_id
+  join public.user_accounts ua on ua.id=a.enumerator_user_id and ua.account_status='active'
+  join public.members m on m.id=ua.member_id and m.user_id=ua.id
+  where a.id=p_assignment_id and a.vdc_id=p_vdc_id and a.study_id=p_study_id
+    and a.fieldwork_authorization_id=p_authorization_id and a.enumerator_user_id=p_actor_user_id
+    and a.status='active' and current_date between a.assignment_start and a.assignment_end
+    and f.status='authorized' and current_date between f.fieldwork_start and f.fieldwork_end
+    and s.status in ('approved','active') and i.status='approved'
+    and i.approved_by<>i.created_by and i.content_digest=f.instrument_digest
+    and m.status='approved' and m.vdc_id=p_vdc_id
+ ) then raise exception using errcode='42501', message='ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED'; end if;
+ insert into public.research_device_registrations(
+  id,user_id,status,key_version,vdc_id,study_id,fieldwork_authorization_id,assignment_id,
+  device_label,platform,key_algorithm,public_key_jwk,public_key_fingerprint,
+  proof_algorithm,proof_signing_public_key_jwk,proof_signing_fingerprint,assurance_level
+ ) values(
+  d_id,p_actor_user_id,'pending_proof',1,p_vdc_id,p_study_id,p_authorization_id,p_assignment_id,
+  btrim(p_device_label),p_platform,'ECDH-P256',p_agreement_public_jwk,p_agreement_fingerprint,
+  'ECDSA-P256-SHA256',p_signing_public_jwk,p_signing_fingerprint,'browser_non_hardware'
+ );
+ insert into public.research_device_enrolment_challenges(
+  id,vdc_id,user_id,study_id,assignment_id,device_registration_id,
+  signing_fingerprint,agreement_fingerprint,nonce_sha256,expires_at
+ ) values(
+  c_id,p_vdc_id,p_actor_user_id,p_study_id,p_assignment_id,d_id,
+  p_signing_fingerprint,p_agreement_fingerprint,extensions.digest(p_nonce,'sha256'),p_expires_at
+ );
+ insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,event_data)
+ values(p_vdc_id,d_id,p_actor_user_id,'registration_requested',jsonb_build_object('challenge_id',c_id));
+ return query select d_id,c_id;
+end;
+$function$;
+revoke all on function public.research_start_device_enrolment(
+ uuid,uuid,uuid,uuid,uuid,text,text,jsonb,text,jsonb,text,bytea,timestamptz
+) from public,anon,authenticated;
+grant execute on function public.research_start_device_enrolment(
+ uuid,uuid,uuid,uuid,uuid,text,text,jsonb,text,jsonb,text,bytea,timestamptz
+) to service_role;
+
+create or replace function public.research_complete_device_enrolment_proof(
+ p_challenge_id uuid,p_actor_user_id uuid,p_nonce_sha256 bytea,
+ p_signing_fingerprint text,p_agreement_fingerprint text,p_verification_reference text
+) returns uuid
+language plpgsql security definer set search_path=''
+as $function$
+declare c public.research_device_enrolment_challenges%rowtype;
+begin
+ if coalesce(auth.role(),'') <> 'service_role' then
+  raise exception using errcode='42501', message='GATEWAY_ONLY';
+ end if;
+ select * into c from public.research_device_enrolment_challenges
+  where id=p_challenge_id and user_id=p_actor_user_id and consumed_at is null
+    and expires_at>now() and nonce_sha256=p_nonce_sha256
+    and signing_fingerprint=p_signing_fingerprint and agreement_fingerprint=p_agreement_fingerprint
+  for update;
+ if not found then raise exception using errcode='42501', message='DEVICE_ENROLMENT_CHALLENGE_INVALID'; end if;
+ update public.research_device_registrations
+  set status='pending_approval',proof_verified_at=now(),
+    proof_verification_reference=p_verification_reference
+  where id=c.device_registration_id and user_id=p_actor_user_id
+    and status='pending_proof' and proof_signing_fingerprint=p_signing_fingerprint
+    and public_key_fingerprint=p_agreement_fingerprint;
+ if not found then raise exception using errcode='42501', message='DEVICE_ENROLMENT_DEVICE_BINDING_INVALID'; end if;
+ update public.research_device_enrolment_challenges set consumed_at=now() where id=c.id;
+ insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,event_data)
+ values(c.vdc_id,c.device_registration_id,p_actor_user_id,'proof_verified',
+   jsonb_build_object('challenge_id',c.id,'verification_reference',p_verification_reference));
+ return c.device_registration_id;
+end;
+$function$;
+revoke all on function public.research_complete_device_enrolment_proof(uuid,uuid,bytea,text,text,text)
+ from public,anon,authenticated;
+grant execute on function public.research_complete_device_enrolment_proof(uuid,uuid,bytea,text,text,text)
+ to service_role;
+notify pgrst, 'reload schema';
