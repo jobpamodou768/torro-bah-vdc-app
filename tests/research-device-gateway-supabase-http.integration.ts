@@ -1,6 +1,5 @@
 import { createResearchDeviceGatewayHandler } from "../supabase/functions/research-device-gateway/index.ts";
 import {
-  canonicalizeResearchEnvelope,
   generateResearchDeviceKeyPairs,
   researchPublicKeyFingerprint,
   signResearchP256Proof,
@@ -202,7 +201,7 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   const enrolAssignmentId = crypto.randomUUID();
   const today = new Date().toISOString().slice(0, 10);
   const dateHeaders = { ...restHeaders, prefer: "return=minimal" };
-  const enrolRows = [
+  const enrolRows: Array<[string, Record<string, unknown>]> = [
     ["research_studies", {
       id: enrolStudyId, vdc_id: vdcId, status: "approved",
     }],
