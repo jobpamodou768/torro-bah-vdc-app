@@ -779,3 +779,58 @@ Deno.test("key rotation activation requires verified manifest and independent ap
     throw new Error("LOST_ACTIVATION_RECEIPT_RETRY_NOT_IDEMPOTENT");
   }
 });
+
+
+Deno.test("key retirement verification requires the owner's old key retired and successor active", async () => {
+  let oldStatus = "retired";
+  const deviceId = "e3000000-0000-4000-8000-000000000021";
+  const userClient = {
+    auth: { async getUser() { return { data: { user: { id: USER_ID } }, error: null }; } },
+  };
+  const keyRows = [
+    { device_registration_id: deviceId, user_id: USER_ID, key_version: 1, status: "retired" },
+    { device_registration_id: deviceId, user_id: USER_ID, key_version: 2, status: "active" },
+  ];
+  const serviceClient = {
+    from(table: string) {
+      const filters: Array<[string, unknown]> = [];
+      return {
+        select() { return this; },
+        eq(field: string, value: unknown) { filters.push([field, value]); return this; },
+        maybeSingle() {
+          const rows = table === "research_device_registrations"
+            ? [{ id: deviceId, user_id: USER_ID, status: "active", key_version: 2 }]
+            : table === "research_device_key_versions"
+            ? keyRows.map((row) => ({ ...row, status: row.key_version === 1 ? oldStatus : row.status }))
+            : [];
+          const row = rows.find((candidate) =>
+            filters.every(([field, value]) => candidate[field] === value));
+          return Promise.resolve({ data: row ?? null, error: null });
+        },
+      };
+    },
+  };
+  const handler = createResearchDeviceGatewayHandler({
+    createClientImpl: (_url: string, key: string) => key === "service-key" ? serviceClient : userClient,
+    envReader: (name: string) => ({
+      SUPABASE_URL: "https://example.supabase.co",
+      SUPABASE_ANON_KEY: "anon-key",
+      SUPABASE_SERVICE_ROLE_KEY: "service-key",
+    } as Record<string, string>)[name],
+    cryptoImpl: crypto,
+  });
+  const request = () => new Request("https://gateway.test/key-rotation/retirement/verify", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({ device_id: deviceId, old_key_version: 1, successor_key_version: 2 }),
+  });
+  const verified = await handler(request());
+  const receipt = await verified.json();
+  if (verified.status !== 200 || receipt.status !== "retired"
+    || receipt.retired_key_version !== 1 || receipt.active_key_version !== 2) {
+    throw new Error("SERVER_KEY_RETIREMENT_STATE_NOT_VERIFIED");
+  }
+  oldStatus = "active";
+  const denied = await handler(request());
+  if (denied.status !== 409) throw new Error("UNRETIRED_OLD_KEY_NOT_BLOCKED");
+});
