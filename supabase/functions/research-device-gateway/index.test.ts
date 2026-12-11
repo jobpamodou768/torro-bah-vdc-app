@@ -45,6 +45,7 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
   let challenge: Record<string, unknown> | null = null;
   let device: Record<string, unknown> | null = null;
   let completionCalls = 0;
+  let canCollect = overrides.noCollectionPermission !== true;
 
   const serviceClient = {
     from(table: string) {
@@ -98,6 +99,7 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
           id: DEVICE_ID,
           vdc_id: VDC_ID,
           user_id: USER_ID,
+          fieldwork_authorization_id: AUTH_ID,
           status: "pending_proof",
           proof_signing_public_key_jwk: args.p_signing_public_jwk,
           proof_signing_fingerprint: args.p_signing_fingerprint,
@@ -113,6 +115,12 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
     },
   };
   const userClient = {
+    async rpc(name: string, args: Record<string, unknown>) {
+      if (name !== "has_vdc_permission"
+        || args.p_permission_code !== "collect_research"
+        || args.p_vdc_id !== VDC_ID) throw new Error("UNEXPECTED_PERMISSION_RPC");
+      return { data: canCollect, error: null };
+    },
     auth: {
       async getUser() {
         if (overrides.unauthenticated) return { data: { user: null }, error: new Error("NO_AUTH") };
@@ -134,6 +142,7 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
     get completionCalls() { return completionCalls; },
     get challenge() { return challenge; },
     get device() { return device; },
+    setCollectionPermission(value: boolean) { canCollect = value; },
   };
 }
 
@@ -230,4 +239,51 @@ Deno.test("gateway refuses inactive assignments and unauthenticated requests", a
     body: "{}",
   }));
   if (response.status !== 401) throw new Error("UNAUTHENTICATED_CALLER_NOT_DENIED");
+});
+
+
+Deno.test("gateway rechecks collect_research permission before device proof completion", async () => {
+  const deniedAtStart = makeHarness({ noCollectionPermission: true });
+  const startDenied = await deniedAtStart.handler(new Request("https://gateway.test/enrolment/start", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: VDC_ID, study_id: STUDY_ID,
+      fieldwork_authorization_id: AUTH_ID, assignment_id: ASSIGNMENT_ID,
+      device_label: "Synthetic permission denied device", platform: "pwa",
+      signing_public_jwk: { kty: "EC", crv: "P-256", x: "A".repeat(43), y: "B".repeat(43) },
+      agreement_public_jwk: { kty: "EC", crv: "P-256", x: "C".repeat(43), y: "D".repeat(43) },
+    }),
+  }));
+  if (startDenied.status !== 403) throw new Error("MISSING_COLLECTION_PERMISSION_NOT_DENIED");
+
+  const revokedBetweenSteps = makeHarness();
+  const keys = await generateResearchDeviceKeyPairs(crypto);
+  const startedResponse = await revokedBetweenSteps.handler(new Request("https://gateway.test/enrolment/start", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: VDC_ID, study_id: STUDY_ID,
+      fieldwork_authorization_id: AUTH_ID, assignment_id: ASSIGNMENT_ID,
+      device_label: "Synthetic permission revocation device", platform: "pwa",
+      signing_public_jwk: keys.signingPublicJwk,
+      agreement_public_jwk: keys.agreementPublicJwk,
+    }),
+  }));
+  if (startedResponse.status !== 201) throw new Error("PERMISSION_TEST_ENROLMENT_START_FAILED");
+  const started = await startedResponse.json();
+  const signature = await signResearchP256Proof(crypto, keys.signingPrivateKey, started.signed_envelope);
+  revokedBetweenSteps.setCollectionPermission(false);
+  const verified = await revokedBetweenSteps.handler(new Request("https://gateway.test/enrolment/verify", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: started.challenge_id,
+      nonce: started.signed_envelope.nonce,
+      signature,
+    }),
+  }));
+  if (verified.status !== 403 || revokedBetweenSteps.completionCalls !== 0) {
+    throw new Error("PERMISSION_REMOVAL_BETWEEN_ENROLMENT_STEPS_NOT_ENFORCED");
+  }
 });
