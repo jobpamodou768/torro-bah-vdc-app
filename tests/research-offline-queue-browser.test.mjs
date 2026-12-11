@@ -672,14 +672,29 @@ test("real Chromium resumes interrupted versioned key migration without deleting
       });
       const inspectDb = await queue.openResearchOfflineDatabase();
       let oldKeyPresent = false;
+      let legacyDevicePresent = false;
+      let legacyQueueCount = 0;
       let journalAcceptanceCount = 0;
       try {
-        const tx = inspectDb.transaction(["device_key_versions", "queue_migration_items"], "readonly");
-        const [oldKey, journals] = await Promise.all([
+        const tx = inspectDb.transaction(
+          ["device_key_versions", "device_keys", "queue_items", "queue_migration_items"],
+          "readonly",
+        );
+        const [oldKey, legacyDevice, legacyQueue, journals] = await Promise.all([
           new Promise((resolve, reject) => {
             const request = tx.objectStore("device_key_versions").get([
               identity.device_id, identity.key_version,
             ]);
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          }),
+          new Promise((resolve, reject) => {
+            const request = tx.objectStore("device_keys").get(identity.device_id);
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          }),
+          new Promise((resolve, reject) => {
+            const request = tx.objectStore("queue_items").getAll();
             request.onsuccess = () => resolve(request.result);
             request.onerror = () => reject(request.error);
           }),
@@ -695,6 +710,8 @@ test("real Chromium resumes interrupted versioned key migration without deleting
           tx.onabort = () => reject(tx.error);
         });
         oldKeyPresent = Boolean(oldKey);
+        legacyDevicePresent = Boolean(legacyDevice);
+        legacyQueueCount = legacyQueue.filter(item => item.device_id === identity.device_id).length;
         journalAcceptanceCount = journals.filter(item =>
           item.transition_id === candidate.transition_id && item.acceptance_receipt?.status === "accepted"
         ).length;
@@ -720,6 +737,8 @@ test("real Chromium resumes interrupted versioned key migration without deleting
         retirementStatus: retirement.status,
         retiredTransitionState: retiredTransition.state,
         oldKeyPresent,
+        legacyDevicePresent,
+        legacyQueueCount,
         journalAcceptanceCount,
         acceptedTargetsBeforeReconcileCount: acceptedTargetsBeforeReconcile.length,
         acceptedTargetsBeforeReconcileStatuses: acceptedTargetsBeforeReconcile.map(item => item.status),
@@ -766,6 +785,8 @@ test("real Chromium resumes interrupted versioned key migration without deleting
     assert.equal(result.retirementStatus, "retired");
     assert.equal(result.retiredTransitionState, "retired");
     assert.equal(result.oldKeyPresent, false);
+    assert.equal(result.legacyDevicePresent, false);
+    assert.equal(result.legacyQueueCount, 0);
     assert.equal(result.journalAcceptanceCount, 2);
     assert.equal(result.acceptedTargetsBeforeReconcileCount, 2);
     assert.deepEqual(result.acceptedTargetsBeforeReconcileStatuses, ["accepted", "accepted"]);
