@@ -595,6 +595,8 @@ test("Research module renders, checks access and hides management pages from enu
       initDebug:window.__researchOfflineInitDebug||null,
       offlineMessage:document.getElementById("researchOfflineMessage").innerText
     }));
+    await page.waitForFunction(() => document.getElementById("researchOfflineReceiptList")
+      .innerText.includes("Accepted batch e3000000-0000-4000-8000-000000000001"));
     assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/Accepted batch e3000000-0000-4000-8000-000000000001/,JSON.stringify(receiptDiagnostics));
     await page.evaluate(async()=>{
       await window.initializeResearchOfflineWorkspace({
