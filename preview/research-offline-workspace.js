@@ -158,6 +158,8 @@
       byId("researchOfflineQueueSummary").textContent = "Select an approved active device to inspect its encrypted queue.";
       queueList.replaceChildren();
       receiptList.replaceChildren();
+      addText(queueList, "p", "Select an approved active device to inspect its local queue.", "hint");
+      addText(receiptList, "p", "No server receipts can be shown until an approved active device is selected.", "hint");
       return;
     }
     try {
