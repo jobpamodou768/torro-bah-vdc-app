@@ -164,3 +164,11 @@ This addendum supersedes earlier statements above that key rotation, queue re-en
 - Verified malformed proof rejection, successful proof completion, durable `pending_approval` state with verification timestamp/reference, and safe exact proof retry without advancing approval state.
 - Research database security posture workflow `48847190434` passed on implementation/test commit `4b91829ddbb2f0168fb90e7e14a57b56b6a7f471`: both disposable PostgreSQL migration/security checks and local Supabase Auth/PostgREST gateway integration passed; HTTP integration reported 1 passed, 0 failed.
 - This is a minimal synthetic HTTP contract fixture, not a production-schema substitute. Independent device-manager approval/rejection/revocation still has its own database security tests; the local HTTP fixture currently stops at `pending_approval`. No hosted deployment, live migration, or real-data fieldwork is authorised.
+
+
+## Independent device-manager approval and revocation HTTP integration (2026-12-11)
+- Extended the isolated local Supabase harness to exercise the authenticated `research_decide_device_registration` RPC over PostgREST with separate GoTrue users.
+- The enrollee's own synthetic account is given the device-management capability only in this fixture to prove self-approval is rejected. A separate synthetic VDC manager then independently approves the proof-verified device; the test confirms the server records the distinct approver identity and approval timestamp.
+- The same independent manager is required to provide a meaningful revocation reason; missing/short reason is rejected, and a valid reason revokes the device with actor, timestamp and reason persisted.
+- Research database security posture workflow `48847561901` passed on commit `039c07b6f8bd4ee6abc730c565544c9a2e32585c`: disposable PostgreSQL migration/security checks and local Auth/PostgREST HTTP integration both passed; HTTP integration reported 1 passed, 0 failed.
+- This synthetic manager fixture tests the real permission predicate and self-approval boundary but does not change production role assignments or authority. The fixture is not a complete production-schema substitute. No hosted deployment, live migration, or real-data fieldwork is authorised.
