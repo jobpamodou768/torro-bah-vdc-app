@@ -6,6 +6,7 @@ import {
   removeAcceptedResearchOfflineItem,
   retireResearchOfflineDeviceKeyAfterReconciliation,
   listResearchOfflineKeyTransitions,
+  listResearchOfflineMigrationTargets,
   acquireResearchOfflineQueueLease,
   releaseResearchOfflineQueueLease,
 } from "./research-offline-queue.mjs";
@@ -124,22 +125,15 @@ async function removeAcceptedItemWithServerReceipt({
   if (!removal.retained_for_key_retirement) {
     return { ...removal, retirement_status: "not_required" };
   }
-  try {
-    const retired = await retireResearchDeviceKeyAfterSyncReconciliation({
-      client,
-      identity: { ...identity, key_version: removal.old_key_version },
-      transition_id: removal.transition_id,
-      cryptoImpl,
-      indexedDBImpl,
-    });
-    return { ...removal, retirement_status: retired.status };
-  } catch (error) {
-    return {
-      ...removal,
-      retirement_status: "pending",
-      retirement_error: safeErrorCode(error instanceof Error ? error.message : "KEY_RETIREMENT_PENDING"),
-    };
-  }
+  const results = await retryPendingResearchDeviceKeyRetirements({
+    client, identity, cryptoImpl, indexedDBImpl,
+  });
+  const result = results.find((entry) => entry.transition_id === removal.transition_id);
+  return {
+    ...removal,
+    retirement_status: result?.status ?? "pending",
+    ...(result?.error_code ? { retirement_error: result.error_code } : {}),
+  };
 }
 
 export async function retireResearchDeviceKeyAfterSyncReconciliation({
@@ -180,6 +174,22 @@ export async function retryPendingResearchDeviceKeyRetirements({
   const results = [];
   for (const transition of pending) {
     try {
+      const targets = await listResearchOfflineMigrationTargets({
+        identity,
+        transition_id: transition.transition_id,
+        indexedDBImpl,
+      });
+      for (const target of targets.filter((item) => item.status === "accepted")) {
+        await removeAcceptedResearchOfflineItem({
+          identity,
+          queue_item_id: target.queue_item_id,
+          cryptoImpl,
+          indexedDBImpl,
+          verifyServerReceipt: ({ device_id, batch_id }) => invokeGateway(
+            client, "sync/receipt/verify", { device_id, batch_id },
+          ),
+        });
+      }
       const result = await retireResearchDeviceKeyAfterSyncReconciliation({
         client,
         identity: { ...identity, key_version: transition.old_key_version },
