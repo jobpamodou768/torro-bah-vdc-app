@@ -791,7 +791,7 @@ async function activateKeyRotation(req: Request, dependencies: any) {
     source_ciphertext_sha256: manifest.source_ciphertext_sha256,
     target_ciphertext_sha256: manifest.target_ciphertext_sha256,
   };
-  const verified = await verifyResearchP256Proof({
+  await verifyResearchP256Proof({
     cryptoImpl,
     publicJwk: successor.signing_public_key_jwk,
     expectedFingerprint: successor.signing_fingerprint,
