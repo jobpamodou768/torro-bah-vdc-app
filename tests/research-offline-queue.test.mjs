@@ -9,7 +9,15 @@ import {
   openResearchOfflineDatabase,
   readResearchOfflineItem,
   updateResearchOfflineQueueStatus,
+  prepareResearchOfflineDevice,
+  bindResearchOfflineDeviceRegistration,
+  signResearchOfflineDeviceEnvelope,
+  removeAcceptedResearchOfflineItem,
 } from "../preview/research-offline-queue.mjs";
+import {
+  researchPublicKeyFingerprint,
+  verifyResearchP256Proof,
+} from "../preview/research-device-crypto.mjs";
 
 const cryptoImpl = webcrypto;
 const identity = {
@@ -149,4 +157,101 @@ test("queue status transitions expose retry count without exposing response cont
   const listed = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
   assert.equal(listed[0].status, "conflict");
   assert.equal(listed[0].last_error_code, "STALE_REVISION");
+});
+
+
+test("pending device keys bind to the server registration and sign the exact sync envelope", async () => {
+  const localId = "local-pending-device-0001";
+  const serverId = "server-approved-device-0001";
+  const serverIdentity = { ...identity, device_id: serverId };
+  const prepared = await prepareResearchOfflineDevice({
+    identity,
+    local_device_id: localId,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  });
+  assert.equal(prepared.signingPublicJwk.crv, "P-256");
+  const bound = await bindResearchOfflineDeviceRegistration({
+    identity: serverIdentity,
+    local_device_id: localId,
+    indexedDBImpl: indexedDB,
+  });
+  assert.equal(bound.device_id, serverId);
+  const envelope = {
+    protocol: "torro-bah-research-device-sync-v1",
+    purpose: "response_batch_sync",
+    challenge_id: "synthetic-challenge-0001",
+    nonce: "synthetic-nonce",
+    user_id: serverIdentity.user_id,
+    vdc_id: serverIdentity.vdc_id,
+    study_id: serverIdentity.study_id,
+    assignment_id: serverIdentity.assignment_id,
+    device_registration_id: serverId,
+    interview_id: "synthetic-interview-0001",
+    expected_revision: 1,
+    batch_id: "synthetic-sync-batch-0001",
+    payload_sha256: "a".repeat(64),
+    issued_at: new Date().toISOString(),
+    expires_at: new Date(Date.now() + 60000).toISOString(),
+  };
+  const signature = await signResearchOfflineDeviceEnvelope({
+    identity: serverIdentity,
+    signedEnvelope: envelope,
+    cryptoImpl,
+    indexedDBImpl: indexedDB,
+  });
+  const fingerprint = await researchPublicKeyFingerprint(cryptoImpl, prepared.signingPublicJwk);
+  const verified = await verifyResearchP256Proof({
+    cryptoImpl,
+    publicJwk: prepared.signingPublicJwk,
+    expectedFingerprint: fingerprint,
+    signatureBase64Url: signature,
+    signedEnvelope: envelope,
+  });
+  assert.equal(verified.verified, true);
+  await assert.rejects(
+    signResearchOfflineDeviceEnvelope({
+      identity: { ...serverIdentity, user_id: "other-user" },
+      signedEnvelope: envelope,
+      cryptoImpl,
+      indexedDBImpl: indexedDB,
+    }),
+    /IDENTITY_MISMATCH/,
+  );
+});
+
+test("accepted queue items retain a bound receipt and can only then be removed", async () => {
+  const queueId = "synthetic-accepted-batch-0001";
+  await enqueueResearchOfflineItem({
+    identity, queue_item_id: queueId, schema_version: 1,
+    plaintext: '{"synthetic":true}', cryptoImpl, indexedDBImpl: indexedDB,
+  });
+  await updateResearchOfflineQueueStatus({
+    identity, queue_item_id: queueId, status: "sending", indexedDBImpl: indexedDB,
+  });
+  const receipt = {
+    receipt_version: 1, challenge_id: "synthetic-challenge-accepted-01",
+    batch_id: queueId, interview_id: "synthetic-interview-accepted-01",
+    device_id: identity.device_id, saved_count: 1, previous_revision: 1,
+    new_revision: 2, payload_sha256: "b".repeat(64),
+    accepted_at: new Date().toISOString(), status: "accepted",
+  };
+  await assert.rejects(
+    updateResearchOfflineQueueStatus({
+      identity, queue_item_id: queueId, status: "accepted",
+      receipt: { ...receipt, device_id: "another-device" }, indexedDBImpl: indexedDB,
+    }),
+    /RECEIPT_BINDING_INVALID/,
+  );
+  await updateResearchOfflineQueueStatus({
+    identity, queue_item_id: queueId, status: "accepted", receipt, indexedDBImpl: indexedDB,
+  });
+  const listed = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
+  assert.equal(listed.find((row) => row.queue_item_id === queueId).status, "accepted");
+  const removed = await removeAcceptedResearchOfflineItem({
+    identity, queue_item_id: queueId, indexedDBImpl: indexedDB,
+  });
+  assert.equal(removed.removed, true);
+  const after = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
+  assert.equal(after.some((row) => row.queue_item_id === queueId), false);
 });
