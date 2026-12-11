@@ -15,6 +15,8 @@ on:
       - "supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql"
       - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
       - "supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql"
+      - "supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql"
+      - "tests/research-consent-read-scope-runtime.sql"
       - "tests/research-rpc-execute-privileges.sql"
       - "supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql"
       - "supabase/migrations/202612100013_revoke_member_role_trigger_execute.sql"
@@ -54,6 +56,8 @@ on:
       - "supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql"
       - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
       - "supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql"
+      - "supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql"
+      - "tests/research-consent-read-scope-runtime.sql"
       - "tests/research-rpc-execute-privileges.sql"
       - "supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql"
       - "supabase/migrations/202612100013_revoke_member_role_trigger_execute.sql"
@@ -206,6 +210,11 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100017_research_consent_assignment_row_lock.sql
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql
+          psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql
+      - name: Test enumerator consent register privacy and live authorization scope
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-consent-read-scope-runtime.sql
       - name: Verify Research RPC and trigger-function EXECUTE privileges
         env:
           PGPASSWORD: postgres
