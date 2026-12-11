@@ -395,6 +395,7 @@ test("real Chromium resumes interrupted versioned key migration without deleting
     await page.goto(`http://127.0.0.1:${server.address().port}`);
     const result = await page.evaluate(async () => {
       const queue = await import("/research-offline-queue.mjs");
+      const { canonicalizeResearchEnvelope } = await import("/research-device-crypto.mjs");
       const identity = {
         user_id: "rotation-browser-user",
         vdc_id: "rotation-browser-vdc",
