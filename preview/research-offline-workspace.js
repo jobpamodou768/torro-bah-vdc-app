@@ -119,7 +119,11 @@
     }
     for (const row of rows) {
       const receipt = row.receipt_data;
-      const valid = receipt && receipt.status === "accepted"
+      const valid = receipt && receipt.receipt_version === 1
+        && receipt.status === "accepted"
+        && typeof receipt.challenge_id === "string" && receipt.challenge_id.length > 0
+        && Number.isSafeInteger(receipt.previous_revision)
+        && receipt.previous_revision + 1 === receipt.new_revision
         && receipt.batch_id === row.batch_id
         && receipt.device_id === device.id
         && receipt.interview_id === row.interview_id
