@@ -33,9 +33,15 @@ export function canonicalizeResearchEnvelope(value) {
 function decodeBase64Url(value) {
   assert(typeof value === "string" && /^[A-Za-z0-9_-]+$/.test(value),
     "DEVICE_CRYPTO_BASE64URL_INVALID");
+  assert(value.length % 4 !== 1, "DEVICE_CRYPTO_BASE64URL_INVALID");
   const padded = value.replace(/-/g, "+").replace(/_/g, "/")
     + "=".repeat((4 - value.length % 4) % 4);
-  const binary = atob(padded);
+  let binary;
+  try {
+    binary = atob(padded);
+  } catch {
+    throw new TypeError("DEVICE_CRYPTO_BASE64URL_INVALID");
+  }
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }
 
