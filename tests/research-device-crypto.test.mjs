@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
 import {
   canonicalizeResearchEnvelope,
+  createResearchQueueEncryptionKey,
+  decryptResearchQueueItem,
   encodeResearchSignatureBase64Url,
+  encryptResearchQueueItem,
+  generateResearchDeviceKeyPairs,
   researchPublicKeyFingerprint,
   validateP256PublicJwk,
   verifyResearchP256Proof,
@@ -123,5 +127,63 @@ test("proof rejects malformed signature encoding and malformed public coordinate
   assert.throws(
     () => validateP256PublicJwk({ kty: "EC", crv: "P-256", x: "AA", y: "AA" }),
     /COORDINATES_INVALID/,
+  );
+});
+
+
+test("device key generation keeps signing and agreement private keys non-extractable", async () => {
+  const keys = await generateResearchDeviceKeyPairs(cryptoImpl);
+  assert.equal(keys.signingPrivateKey.extractable, false);
+  assert.equal(keys.agreementPrivateKey.extractable, false);
+  assert.equal(keys.signingPrivateKey.algorithm.name, "ECDSA");
+  assert.equal(keys.agreementPrivateKey.algorithm.name, "ECDH");
+  assert.equal(keys.signingPublicJwk.crv, "P-256");
+  assert.equal(keys.agreementPublicJwk.crv, "P-256");
+  await assert.rejects(
+    cryptoImpl.subtle.exportKey("pkcs8", keys.signingPrivateKey),
+  );
+  await assert.rejects(
+    cryptoImpl.subtle.exportKey("pkcs8", keys.agreementPrivateKey),
+  );
+});
+
+test("AES-256-GCM queue encryption binds ciphertext to VDC and assignment context", async () => {
+  const key = await createResearchQueueEncryptionKey(cryptoImpl);
+  const context = {
+    vdc_id: "vdc-a",
+    study_id: "study-a",
+    assignment_id: "assignment-a",
+    device_id: "device-a",
+    queue_item_id: "queue-a",
+    schema_version: 1,
+    key_version: 1,
+  };
+  const encrypted = await encryptResearchQueueItem(
+    cryptoImpl, key, '{"synthetic":"record"}', context,
+  );
+  assert.equal(encrypted.algorithm, "AES-256-GCM");
+  assert.equal(key.extractable, false);
+  assert.equal(encrypted.iv.length > 0, true);
+  assert.equal(
+    new TextDecoder().decode(
+      await decryptResearchQueueItem(cryptoImpl, key, encrypted, context),
+    ),
+    '{"synthetic":"record"}',
+  );
+  await assert.rejects(
+    decryptResearchQueueItem(cryptoImpl, key, encrypted, { ...context, vdc_id: "vdc-b" }),
+    /CONTEXT_MISMATCH/,
+  );
+  const tampered = { ...encrypted, ciphertext: encrypted.ciphertext.slice(0, -2) + "AA" };
+  await assert.rejects(
+    decryptResearchQueueItem(cryptoImpl, key, tampered, context),
+  );
+});
+
+test("queue encryption refuses incomplete or invalid binding context", async () => {
+  const key = await createResearchQueueEncryptionKey(cryptoImpl);
+  await assert.rejects(
+    encryptResearchQueueItem(cryptoImpl, key, "synthetic", { vdc_id: "vdc-a" }),
+    /CONTEXT_INCOMPLETE/,
   );
 });
