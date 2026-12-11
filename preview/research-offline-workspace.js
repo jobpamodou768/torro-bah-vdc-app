@@ -178,7 +178,9 @@
   async function retryBatch(batchId, button) {
     const context = activeContext;
     const device = activeDevices.get(byId("researchOfflineDevice")?.value);
-    if (!context || !device || !context.permissions.has("collect_research")) return;
+    const permissions = context?.permissions instanceof Set
+      ? context.permissions : new Set(context?.permissions || []);
+    if (!context || !device || !permissions.has("collect_research")) return;
     button.disabled = true;
     try {
       message("Checking for a previous server receipt before retrying...");
