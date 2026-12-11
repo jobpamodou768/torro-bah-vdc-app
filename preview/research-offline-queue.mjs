@@ -186,6 +186,14 @@ function sameIdentity(record, identity) {
     .every((field) => record[field] === identity[field]);
 }
 
+function assertQueueNotFrozen(transitions, binding) {
+  const frozen = transitions.some((transition) =>
+    transition.device_id === binding.device_id
+    && transition.old_key_version === binding.key_version
+    && ["migrating", "migrated", "activated", "retired"].includes(transition.state));
+  assert(!frozen, "OFFLINE_QUEUE_FROZEN_FOR_KEY_MIGRATION");
+}
+
 async function readDeviceRecord(db, deviceId, keyVersion) {
   assert(Number.isSafeInteger(keyVersion) && keyVersion > 0, "OFFLINE_KEY_VERSION_INVALID");
   const tx = db.transaction(KEY_VERSION_STORE, "readonly");
@@ -613,8 +621,10 @@ export async function enqueueResearchOfflineItem({
       created_at: new Date().toISOString(),
       last_error_code: null,
     };
-    const tx = db.transaction(QUEUE_STORE, "readwrite");
+    const tx = db.transaction([QUEUE_STORE, TRANSITION_STORE], "readwrite");
     const done = transactionDone(tx);
+    const transitions = await requestResult(tx.objectStore(TRANSITION_STORE).getAll());
+    assertQueueNotFrozen(transitions, binding);
     tx.objectStore(QUEUE_STORE).add(record);
     await done;
     return {
@@ -708,25 +718,27 @@ export async function acquireResearchOfflineQueueLease({
   const owner_token = Array.from(tokenBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
   const db = await openResearchOfflineDatabase(indexedDBImpl);
   try {
-    const tx = db.transaction(LEASE_STORE, "readwrite");
+    const tx = db.transaction([LEASE_STORE, TRANSITION_STORE], "readwrite");
     const done = transactionDone(tx);
-    const store = tx.objectStore(LEASE_STORE);
-    const request = store.get(queue_item_id);
-    let acquired = false;
-    request.onsuccess = () => {
-      const current = request.result;
-      if (current && current.expires_at > now) return;
-      store.put({
-        queue_item_id,
-        ...binding,
-        owner_token,
-        acquired_at: now,
-        expires_at: now + leaseDurationMs,
-      });
-      acquired = true;
-    };
+    const leases = tx.objectStore(LEASE_STORE);
+    const [transitions, current] = await Promise.all([
+      requestResult(tx.objectStore(TRANSITION_STORE).getAll()),
+      requestResult(leases.get(queue_item_id)),
+    ]);
+    assertQueueNotFrozen(transitions, binding);
+    if (current && current.expires_at > now) {
+      await done;
+      return null;
+    }
+    leases.put({
+      queue_item_id,
+      ...binding,
+      owner_token,
+      acquired_at: now,
+      expires_at: now + leaseDurationMs,
+    });
     await done;
-    return acquired ? { queue_item_id, owner_token, expires_at: now + leaseDurationMs } : null;
+    return { queue_item_id, owner_token, expires_at: now + leaseDurationMs };
   } finally {
     db.close();
   }
@@ -779,10 +791,14 @@ export async function updateResearchOfflineQueueStatus({
   }
   const db = await openResearchOfflineDatabase(indexedDBImpl);
   try {
-    const tx = db.transaction(QUEUE_STORE, "readwrite");
+    const tx = db.transaction([QUEUE_STORE, TRANSITION_STORE], "readwrite");
     const done = transactionDone(tx);
     const store = tx.objectStore(QUEUE_STORE);
-    const item = await requestResult(store.get([queue_item_id, binding.key_version]));
+    const [item, transitions] = await Promise.all([
+      requestResult(store.get([queue_item_id, binding.key_version])),
+      requestResult(tx.objectStore(TRANSITION_STORE).getAll()),
+    ]);
+    assertQueueNotFrozen(transitions, binding);
     assert(item && sameIdentity(item, binding), "QUEUE_ITEM_NOT_FOUND_FOR_DEVICE");
     const allowedTransitions = {
       queued: ["queued", "sending"],
@@ -870,10 +886,14 @@ export async function removeAcceptedResearchOfflineItem({
 
     // Re-check the exact receipt and ciphertext in a fresh write transaction
     // so a concurrent local mutation cannot swap the record between verify/delete.
-    const tx = db.transaction(QUEUE_STORE, "readwrite");
+    const tx = db.transaction([QUEUE_STORE, TRANSITION_STORE], "readwrite");
     const done = transactionDone(tx);
     const store = tx.objectStore(QUEUE_STORE);
-    const current = await requestResult(store.get([queue_item_id, binding.key_version]));
+    const [current, transitions] = await Promise.all([
+      requestResult(store.get([queue_item_id, binding.key_version])),
+      requestResult(tx.objectStore(TRANSITION_STORE).getAll()),
+    ]);
+    assertQueueNotFrozen(transitions, binding);
     assert(current && sameIdentity(current, binding) && current.status === "accepted",
       "ACCEPTED_QUEUE_ITEM_CHANGED_DURING_VERIFICATION");
     assert(JSON.stringify(current.receipt) === JSON.stringify(item.receipt)
