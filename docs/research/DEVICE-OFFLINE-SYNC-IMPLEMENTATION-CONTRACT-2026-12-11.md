@@ -163,3 +163,17 @@ This addendum supersedes earlier statements in this contract that the signed syn
 - Existing `queue_items` rows are copied transactionally into the versioned store during upgrade; the original store is retained and is not rewritten or deleted.
 - Queue enqueue/read/list/status/receipt verification/deletion now operate on the exact device key version.
 - This permits old and successor ciphertext for the same batch ID to coexist during a future migration. The actual decrypt/re-encrypt/verify/journal workflow and server activation are still pending.
+
+
+## Latest implementation status — coordinated key rotation and retirement (2026-12-11)
+
+This addendum supersedes earlier statements in this document that staged key rotation, queue re-encryption, server activation and old-key retirement are still outstanding.
+
+- The feature branch now implements versioned local key slots and queue ciphertext records, local successor candidate creation/binding, per-item crash-safe queue migration, server proof verification and independent successor approval.
+- The activation route verifies a canonical migration manifest signed by the successor signing key and calls a service-role-only atomic database RPC. The RPC requires an active old version, an independently approved/proof-verified successor, exact device scope and no outstanding unconsumed/unexpired old-version sync challenges. Exact retry is idempotent only when activation evidence matches.
+- Migrated successor ciphertext is retained until sync acceptance is durably reconciled. The retry/recovery path restores missing local acceptance receipts from verified server receipts after interrupted client persistence.
+- Retirement verifies complete migration-journal coverage, target ciphertext digests, signed server receipts, successor-key decryption and payload digest binding. It removes old source rows, temporary successor copies and the old local key only after server-confirmed retirement; audit journal metadata remains.
+- Automated negative tests prove that missing approval, bad signature, incomplete retirement and lost local receipt persistence do not cause unsafe promotion or deletion. Latest Chromium run 48832522734 and CodeQL run 48832522882 passed on head 6af35bb9cd60487d730251a5a04702587a90c24a. The database security run 48832278349 passed on implementation commit 4e7bb8a8dde1f6bc7107736695cbe490452def7e.
+- A draft operational procedure is available at `DEVICE-INCIDENT-LOSS-AND-RECOVERY-PROCEDURE-DRAFT-v0.1.md`. It is a draft for VDC review, not an approved policy.
+
+These results do not establish live Supabase Auth/HTTP integration, physical Android/browser-profile acceptance, storage-eviction/restore drills, independent cryptographic review, privacy/ethics approval or production readiness. No hosted migration or Edge deployment has occurred. No real respondent data or fieldwork is authorised.
