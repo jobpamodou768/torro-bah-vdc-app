@@ -33,9 +33,10 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.67.1
 
       - name: Start isolated local Supabase stack
+        id: start-local
         shell: bash
         run: |
           supabase start --workdir tests/supabase-auth-rls > /tmp/research-supabase-start.log 2>&1 || {
@@ -61,6 +62,6 @@ jobs:
           node tests/supabase-auth-rls/acceptance.mjs
 
       - name: Stop isolated local Supabase stack
-        if: always()
+        if: always() && steps.start-local.outcome == 'success'
         shell: bash
         run: supabase stop --workdir tests/supabase-auth-rls --no-backup
