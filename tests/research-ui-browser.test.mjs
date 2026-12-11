@@ -134,7 +134,7 @@ window.supabase = {
         eq(){return this;},
         in(){return this;},
         order(){return this;},
-        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="research_studies"?(window.__mockStudies||[]):table==="research_device_registrations"?(window.__mockDeviceRegistrations||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
+        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="research_studies"?(window.__mockStudies||[]):table==="research_device_registrations"?(window.__mockDeviceRegistrations||[]):table==="research_device_sync_batches"?(window.__mockSyncBatches||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
         limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
@@ -483,6 +483,31 @@ test("Research module renders, checks access and hides management pages from enu
       "research-device-gateway/enrolment/start",
       "research-device-gateway/enrolment/verify"
     ]);
+
+    // An independently approved device exposes only encrypted queue metadata
+    // and server receipt history; it does not expose response contents.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"collect_research"}];
+      window.__mockUserId="synthetic-enumerator";
+      window.__mockDeviceRegistrations=[{
+        id:"mock-active-device-03",user_id:"synthetic-enumerator",vdc_id:"synthetic-vdc",
+        study_id:"synthetic-device-study",assignment_id:"mock-assignment-device",
+        device_label:"Approved Android",platform:"pwa",key_version:1,status:"active",
+        approved_at:new Date().toISOString(),created_at:new Date().toISOString(),
+        proof_verified_at:new Date().toISOString()
+      }];
+      window.__mockSyncBatches=[];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-enumerator"},vdcId:"synthetic-vdc",
+        roleCodes:["research_enumerator"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="offline"]').click();
+    await page.waitForFunction(()=>document.getElementById("researchOfflineMessage").innerText.includes("Queue metadata and server receipt history loaded"));
+    assert.match(await page.locator("#researchOfflineDevice").inputValue(),/mock-active-device-03/);
+    assert.match(await page.locator("#researchOfflineQueueSummary").innerText(),/No encrypted response batches/);
+    assert.match(await page.locator("#researchOfflineReceiptList").innerText(),/No server receipts/);
 
     // Device oversight is a separate permission and approval is performed by
     // a different authenticated VDC officer from the enrolled enumerator.
