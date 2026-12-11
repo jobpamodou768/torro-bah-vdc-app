@@ -100,3 +100,27 @@ All tests above must be wired into required CI workflows and pass on a clean dis
 ## Explicit non-goals
 
 This contract does not yet implement accepted production device registration, response capture, signed batch upload, server-side sync acceptance, reporting, AI processing or production deployment. The current development branch contains initial database registration/challenge tables and RPCs, an Edge enrolment proof gateway, P-256/HKDF/AES-GCM primitives, and an IndexedDB queue library. Synthetic database and mocked-handler HTTP tests pass, including valid and altered P-256 proofs; Playwright/Chromium persistence tests also pass. These components have not passed live Supabase HTTP integration, physical-device/browser-profile testing, cryptographic threat-model review or operational recovery acceptance. The contract defines the acceptance boundary so partial work cannot be mistaken for a secure completed system.
+
+
+## Implementation status addendum — 2026-12-11
+
+This addendum supersedes earlier statements in this contract that the signed sync endpoint, server acceptance transaction and queue/receipt client do not yet exist. It does not waive any release gate.
+
+### Present in the unmerged development branch
+
+- Device registration persistence, gateway-only enrolment challenge/proof RPCs, independent device approval/revocation, and a P-256 proof-verifying Edge gateway are implemented.
+- Signed sync challenge issuance and batch acceptance are implemented in the Edge gateway and service-role-only database transaction. The transaction binds the active device, user, VDC, study, assignment, fieldwork authorization, approved instrument, active consent, interview revision and response schema.
+- The client encrypts queued data in IndexedDB, signs a server-bound envelope, verifies the complete receipt binding and deletes ciphertext only after decrypting the original payload and recomputing its digest. Lost HTTP receipts are recovered from the durable server batch receipt rather than resending the batch.
+- Disposable CI run `48790442910` passed the PostgreSQL migration/security chain, gateway type-check, mocked-handler HTTP/P-256 signature tests, synthetic device lifecycle test, crypto parity, encrypted IndexedDB queue, signed sync/lost-receipt recovery, P-256 proof verification, SDK pin and syntax checks.
+- Synthetic database lifecycle tests explicitly reject batch acceptance after assignment revocation, one-way consent withdrawal or device revocation between challenge issuance and acceptance. Rejections leave the interview revision unchanged and the challenge unconsumed.
+- CodeQL run `48789807002` passed on gateway application code commit `bdcfe88e6e652174f1142defab2f76a02adb2b0e`; Chromium/Playwright run `48789367992` passed on commit `71fc79891464a05d7955dac55d492de5b24b741e`.
+
+### Remaining implementation and acceptance gates
+
+- **Key rotation is not implemented.** The current queue-key derivation binds the key version, but there is no accepted end-to-end key rotation/re-encryption workflow. Define rotation triggers, server registration transition, old/new key overlap, queued-ciphertext migration, rollback and audit semantics before adding code. Never discard the old key or ciphertext until all required batches are accepted and the new key has been independently verified.
+- **Lost-device/key recovery is not implemented.** No plaintext key escrow or automatic recovery bypass is permitted. Define a VDC-approved recovery and data-disposition procedure; prove that loss of IndexedDB/profile data cannot silently create a replacement identity that appears to retain access to old ciphertext.
+- **Storage-loss/eviction acceptance remains outstanding.** Automated tests cover encrypted persistence, reload and account isolation, but not a complete physical Android/browser-profile storage eviction, backup/restore or lost-profile drill.
+- Live Supabase Auth/HTTP integration, physical Android acceptance, revocation during real network interruptions, broader concurrency and failure recovery, independent cryptographic/threat-model review, data-protection/ethics review and formal governance approvals remain outstanding.
+- The feature branch remains draft and unmerged. No hosted migrations or Edge Function deployment have occurred. No respondent capture UI, real fieldwork, AI processing or publication is authorised.
+
+**Release decision remains unchanged:** this is a tested development foundation, not approval for production deployment or real respondent data collection.
