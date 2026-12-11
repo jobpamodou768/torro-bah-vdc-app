@@ -41,7 +41,7 @@ function toHex(value) {
   return [...new Uint8Array(value)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-async function createFixture({ loseFirstReceipt = false } = {}) {
+async function createFixture({ loseFirstReceipt = false, challengeError = null } = {}) {
   const keys = await initializeResearchOfflineDevice({
     identity, cryptoImpl, indexedDBImpl: indexedDB,
   });
@@ -83,6 +83,9 @@ async function createFixture({ loseFirstReceipt = false } = {}) {
       invoke: async (name, options = {}) => {
         if (name === "research-device-gateway/sync/challenge") {
           challengeCalls += 1;
+          if (challengeError) {
+            return { data: null, error: { message: challengeError } };
+          }
           assert.equal(options.body.batch_id, queueItemId);
           assert.equal(options.body.interview_id, interviewId);
           assert.deepEqual(options.body.answers, answers);
@@ -185,4 +188,31 @@ test("a lost HTTP receipt is recovered from the durable server batch without res
   assert.equal(result.status, "accepted");
   assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 1 });
   assert.deepEqual(await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB }), []);
+});
+
+
+test("a stale interview revision is quarantined for human conflict review and never auto-retried", async () => {
+  const fixture = await createFixture({ challengeError: "SYNC_REVISION_CONFLICT" });
+  await assert.rejects(
+    syncResearchOfflineQueueItem({
+      client: fixture.client, identity, queue_item_id: queueItemId,
+      cryptoImpl, indexedDBImpl: indexedDB,
+    }),
+    /SYNC_REVISION_CONFLICT/,
+  );
+
+  const conflicted = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
+  assert.equal(conflicted.length, 1);
+  assert.equal(conflicted[0].status, "conflict");
+  assert.equal(conflicted[0].error_code, "SYNC_REVISION_CONFLICT");
+  assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 0 });
+
+  await assert.rejects(
+    syncResearchOfflineQueueItem({
+      client: fixture.client, identity, queue_item_id: queueItemId,
+      cryptoImpl, indexedDBImpl: indexedDB,
+    }),
+    /QUEUE_ITEM_REQUIRES_CONFLICT_REVIEW/,
+  );
+  assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 0 });
 });
