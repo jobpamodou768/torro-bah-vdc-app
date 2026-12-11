@@ -6,6 +6,7 @@ const html = await readFile(new URL("../preview/index.html", import.meta.url), "
 const app = await readFile(new URL("../preview/app-v80.js", import.meta.url), "utf8");
 const moduleJs = await readFile(new URL("../preview/research-module.js", import.meta.url), "utf8");
 const deviceWorkspace = await readFile(new URL("../preview/research-device-workspace.js", import.meta.url), "utf8");
+const deviceSyncClient = await readFile(new URL("../preview/research-device-sync.mjs", import.meta.url), "utf8");
 const worker = await readFile(new URL("../preview/sw-v97.js", import.meta.url), "utf8");
 
 test("Research navigation is a separate VDC workspace panel", () => {
@@ -32,7 +33,7 @@ test("Research preview permits project setup but no respondent data-entry contro
   assert.match(panel, /researchStudyCode/);
   assert.match(panel, /no respondent-data entry/i);
   assert.match(panel, /disabled/i);
-  assert.match(panel, /encrypted IndexedDB queue engine and signed P-256 synchronisation gateway are implemented/i);
+  assert.match(panel, /encrypted IndexedDB queue engine, signed P-256 synchronisation gateway and receipt-recovering sync client are implemented/i);
   assert.match(panel, /Respondent entry and the user-facing queue/i);
   assert.match(panel, /Edge Function is not deployed to live Supabase/i);
   assert.match(panel, /Do not enter real respondent data/i);
@@ -112,13 +113,17 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v134"/);
+  assert.match(worker, /CACHE_PREFIX \+ "v135"/);
   assert.match(worker, /research-module\.js\?v=21/);
   assert.match(worker, /research-device-workspace\.js\?v=1/);
   assert.match(worker, /research-offline-queue\.mjs/);
   assert.match(worker, /research-device-crypto\.mjs/);
   assert.match(worker, /research-device-workspace\.js/);
-  assert.match(worker, /v134/);
+  assert.match(worker, /research-device-sync\.mjs/);
+  assert.match(deviceSyncClient, /syncResearchOfflineQueueItem/);
+  assert.match(deviceSyncClient, /findAcceptedReceipt/);
+  assert.match(deviceSyncClient, /SYNC_RECEIPT_DIGEST_BINDING_INVALID/);
+  assert.match(worker, /v135/);
   assert.match(app, /sw-v97\.js/);
 });
 
