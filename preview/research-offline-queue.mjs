@@ -1008,6 +1008,7 @@ export async function activateResearchOfflineDeviceKeyRotation({
       "OFFLINE_QUEUE_MIGRATION_INCOMPLETE");
     const sourceDigests = [];
     const targetDigests = [];
+    const targetSnapshots = [];
     for (const journal of journals) {
       const source = sourceItems.find((item) => item.queue_item_id === journal.queue_item_id);
       const target = allQueue.find((item) => item.queue_item_id === journal.queue_item_id
@@ -1016,10 +1017,17 @@ export async function activateResearchOfflineDeviceKeyRotation({
         && item.status === "migration_staged");
       assert(source && target
         && journal.source_digest === await sha256Hex(cryptoImpl, queueRecordDigest(source))
-        && journal.target_digest === await sha256Hex(cryptoImpl, queueRecordDigest(target)),
+        && journal.target_digest === await sha256Hex(cryptoImpl, queueRecordDigest(target))
+        && journal.source_ciphertext_digest === await sha256Hex(
+          cryptoImpl, queueCiphertextDigestEnvelope(source),
+        )
+        && journal.target_ciphertext_digest === await sha256Hex(
+          cryptoImpl, queueCiphertextDigestEnvelope(target),
+        ),
       "OFFLINE_QUEUE_MIGRATION_MANIFEST_SOURCE_TARGET_MISMATCH");
       sourceDigests.push({ queue_item_id: journal.queue_item_id, digest: journal.source_digest });
       targetDigests.push({ queue_item_id: journal.queue_item_id, digest: journal.target_digest });
+      targetSnapshots.push(target);
     }
     const sourceCiphertextDigest = await sha256Hex(
       cryptoImpl, canonicalizeResearchEnvelope(sourceDigests),
@@ -1093,25 +1101,46 @@ export async function activateResearchOfflineDeviceKeyRotation({
   const newBinding = identityFields({ ...binding, key_version: transition.key_version });
   const commitDb = await openResearchOfflineDatabase(indexedDBImpl);
   try {
-    const tx = commitDb.transaction([TRANSITION_STORE, QUEUE_STORE], "readwrite");
+    const tx = commitDb.transaction(
+      [TRANSITION_STORE, QUEUE_STORE, QUEUE_MIGRATION_STORE], "readwrite",
+    );
     const done = transactionDone(tx);
     const transitions = tx.objectStore(TRANSITION_STORE);
     const queue = tx.objectStore(QUEUE_STORE);
+    const journalStore = tx.objectStore(QUEUE_MIGRATION_STORE);
     const current = await requestResult(transitions.get(transition_id));
     assert(current
       && ["user_id", "vdc_id", "study_id", "assignment_id", "device_id"]
         .every((field) => current[field] === binding[field])
       && current.old_key_version === binding.key_version
       && current.state === "migrated", "OFFLINE_KEY_ROTATION_STATE_CHANGED_DURING_ACTIVATION");
-    const allQueue = await requestResult(queue.getAll());
-    for (const target of allQueue.filter((item) => item.device_id === binding.device_id
+    const [allQueue, allJournals] = await Promise.all([
+      requestResult(queue.getAll()),
+      requestResult(journalStore.getAll()),
+    ]);
+    const stagedTargets = allQueue.filter((item) => item.device_id === binding.device_id
       && item.key_version === transition.key_version
       && item.migration_transition_id === transition_id
-      && item.status === "migration_staged")) {
+      && item.status === "migration_staged");
+    assert(stagedTargets.length === targetSnapshots.length,
+      "OFFLINE_QUEUE_MIGRATION_TARGET_SET_CHANGED_DURING_ACTIVATION");
+    for (const target of stagedTargets) {
+      const snapshot = targetSnapshots.find((item) => item.queue_item_id === target.queue_item_id);
+      const journal = allJournals.find((item) => item.transition_id === transition_id
+        && item.queue_item_id === target.queue_item_id);
+      assert(snapshot && journal && journal.state === "staged"
+        && queueRecordDigest(target) === queueRecordDigest(snapshot)
+        && journal.target_ciphertext_digest === await sha256Hex(
+          cryptoImpl, queueCiphertextDigestEnvelope(target),
+        ),
+      "OFFLINE_QUEUE_MIGRATION_TARGET_CHANGED_DURING_ACTIVATION");
       target.status = target.migration_source_status;
-      delete target.migration_transition_id;
       delete target.migration_source_status;
       queue.put(target);
+      journal.state = "activated";
+      journal.activated_at = new Date().toISOString();
+      journal.activation_manifest_digest = manifest.manifest_digest;
+      journalStore.put(journal);
     }
     current.state = "activated";
     current.activation_receipt = {
