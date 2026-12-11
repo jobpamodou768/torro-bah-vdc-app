@@ -41,7 +41,7 @@ function toHex(value) {
   return [...new Uint8Array(value)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-async function createFixture({ loseFirstReceipt = false, challengeError = null } = {}) {
+async function createFixture({ loseFirstReceipt = false, challengeError = null, alterReceiptChallenge = false } = {}) {
   const keys = await initializeResearchOfflineDevice({
     identity, cryptoImpl, indexedDBImpl: indexedDB,
   });
@@ -112,7 +112,7 @@ async function createFixture({ loseFirstReceipt = false, challengeError = null }
           receipt = {
             receipt_version: 1,
             status: "accepted",
-            challenge_id: envelope.challenge_id,
+            challenge_id: alterReceiptChallenge ? "e3000000-0000-4000-8000-000000000099" : envelope.challenge_id,
             batch_id: queueItemId,
             interview_id: interviewId,
             device_id: identity.device_id,
@@ -167,6 +167,22 @@ test("signed offline sync verifies the server receipt before deleting ciphertext
   assert.equal(result.batch_id, queueItemId);
   assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 1 });
   assert.deepEqual(await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB }), []);
+});
+
+test("a receipt bound to a different challenge is rejected and ciphertext is preserved", async () => {
+  const fixture = await createFixture({ alterReceiptChallenge: true });
+  await assert.rejects(
+    syncResearchOfflineQueueItem({
+      client: fixture.client, identity, queue_item_id: queueItemId,
+      cryptoImpl, indexedDBImpl: indexedDB,
+    }),
+    /SYNC_RECEIPT_CHALLENGE_BINDING_INVALID/,
+  );
+  const remaining = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
+  assert.equal(remaining.length, 1);
+  assert.equal(remaining[0].status, "conflict");
+  assert.equal(remaining[0].last_error_code, "SYNC_RECEIPT_CHALLENGE_BINDING_INVALID");
+  assert.deepEqual(fixture.calls(), { challengeCalls: 1, acceptCalls: 1 });
 });
 
 test("a lost HTTP receipt is recovered from the durable server batch without resending", async () => {
