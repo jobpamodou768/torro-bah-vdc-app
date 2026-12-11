@@ -747,6 +747,18 @@ Deno.test("key rotation activation requires verified manifest and independent ap
     throw new Error("UNAPPROVED_SUCCESSOR_KEY_ACTIVATED");
   }
   harness.approveRotation();
+  const invalidSignature = await harness.handler(new Request("https://gateway.test/key-rotation/activate", {
+    method: "POST",
+    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    body: JSON.stringify({
+      device_id: DEVICE_ID, challenge_id: issued.challenge_id, manifest,
+      signature: activationSignature.slice(0, -1) + (activationSignature.endsWith("A") ? "B" : "A"),
+    }),
+  }));
+  if (invalidSignature.status !== 403 || Number(harness.activationCalls) !== 0
+    || Number(harness.device?.key_version) !== 1) {
+    throw new Error("INVALID_SUCCESSOR_SIGNATURE_REACHED_ACTIVATION_RPC");
+  }
   const activated = await harness.handler(request());
   if (activated.status !== 200 || Number(harness.activationCalls) !== 1 || Number(harness.device?.key_version) !== 2) {
     throw new Error("APPROVED_SUCCESSOR_KEY_ACTIVATION_FAILED:" + await activated.text());
