@@ -217,3 +217,133 @@ test("mobile-sized Chromium keeps encrypted queue operations available while off
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+
+test("real Chromium verifies accepted receipt against decrypted payload before queue deletion", async () => {
+  const server = createServer(async (req, res) => {
+    const path = new URL(req.url, "http://localhost").pathname;
+    if (path === "/") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.end("<!doctype html><html lang='en'><body>Receipt verification test</body></html>");
+      return;
+    }
+    const file = files.get(path);
+    if (!file) { res.writeHead(404); res.end("not found"); return; }
+    try {
+      res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" });
+      res.end(await readFile(file, "utf8"));
+    } catch { res.writeHead(500); res.end("file unavailable"); }
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.goto(`http://127.0.0.1:${server.address().port}`);
+    const result = await page.evaluate(async () => {
+      const queue = await import("/research-offline-queue.mjs");
+      const { canonicalizeResearchEnvelope } = await import("/research-device-crypto.mjs");
+      const identity = {
+        user_id: "receipt-browser-user",
+        vdc_id: "receipt-browser-vdc",
+        study_id: "receipt-browser-study",
+        assignment_id: "receipt-browser-assignment",
+        device_id: "receipt-browser-device-001",
+        key_version: 1,
+      };
+      const queueId = "receipt-browser-batch-001";
+      const answers = [{ question_id: "synthetic-q1", answer_status: "answered", answer_value: "synthetic-yes" }];
+      const payload = {
+        schema_version: 1,
+        interview_id: "receipt-browser-interview-001",
+        expected_revision: 1,
+        answers,
+      };
+      const digestBytes = await crypto.subtle.digest(
+        "SHA-256", new TextEncoder().encode(canonicalizeResearchEnvelope(answers)),
+      );
+      const digest = Array.from(new Uint8Array(digestBytes), byte => byte.toString(16).padStart(2, "0")).join("");
+      await queue.initializeResearchOfflineDevice({ identity });
+      await queue.enqueueResearchOfflineItem({
+        identity, queue_item_id: queueId, schema_version: 1, plaintext: JSON.stringify(payload),
+      });
+      await queue.updateResearchOfflineQueueStatus({ identity, queue_item_id: queueId, status: "sending" });
+      const receipt = {
+        receipt_version: 1,
+        challenge_id: "receipt-browser-challenge-001",
+        batch_id: queueId,
+        interview_id: payload.interview_id,
+        device_id: identity.device_id,
+        saved_count: answers.length,
+        previous_revision: 1,
+        new_revision: 2,
+        payload_sha256: digest,
+        accepted_at: new Date().toISOString(),
+        status: "accepted",
+      };
+      await queue.updateResearchOfflineQueueStatus({
+        identity, queue_item_id: queueId, status: "accepted", receipt,
+      });
+
+      const db = await queue.openResearchOfflineDatabase();
+      const tamperTx = db.transaction("queue_items", "readwrite");
+      const tamperDone = new Promise((resolve, reject) => {
+        tamperTx.oncomplete = resolve;
+        tamperTx.onerror = () => reject(tamperTx.error);
+        tamperTx.onabort = () => reject(tamperTx.error);
+      });
+      const store = tamperTx.objectStore("queue_items");
+      const row = await new Promise((resolve, reject) => {
+        const request = store.get(queueId);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      row.receipt.payload_sha256 = "0".repeat(64);
+      store.put(row);
+      await tamperDone;
+      db.close();
+
+      let tamperedReceiptRejected = false;
+      try {
+        await queue.removeAcceptedResearchOfflineItem({ identity, queue_item_id: queueId });
+      } catch (error) {
+        tamperedReceiptRejected = String(error.message).includes("SYNC_RECEIPT_DIGEST_BINDING_INVALID");
+      }
+      const retainedAfterTamper = (await queue.listResearchOfflineQueue({ identity }))
+        .some(item => item.queue_item_id === queueId && item.status === "accepted");
+
+      const restoreDb = await queue.openResearchOfflineDatabase();
+      const restoreTx = restoreDb.transaction("queue_items", "readwrite");
+      const restoreDone = new Promise((resolve, reject) => {
+        restoreTx.oncomplete = resolve;
+        restoreTx.onerror = () => reject(restoreTx.error);
+        restoreTx.onabort = () => reject(restoreTx.error);
+      });
+      const restoreStore = restoreTx.objectStore("queue_items");
+      const restoredRow = await new Promise((resolve, reject) => {
+        const request = restoreStore.get(queueId);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      restoredRow.receipt = receipt;
+      restoreStore.put(restoredRow);
+      await restoreDone;
+      restoreDb.close();
+
+      const removed = await queue.removeAcceptedResearchOfflineItem({ identity, queue_item_id: queueId });
+      const remaining = await queue.listResearchOfflineQueue({ identity });
+      return {
+        tamperedReceiptRejected,
+        retainedAfterTamper,
+        removed: removed.removed,
+        remainingCount: remaining.length,
+      };
+    });
+    assert.equal(result.tamperedReceiptRejected, true);
+    assert.equal(result.retainedAfterTamper, true);
+    assert.equal(result.removed, true);
+    assert.equal(result.remainingCount, 0);
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
