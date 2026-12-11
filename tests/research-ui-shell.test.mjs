@@ -60,6 +60,8 @@ test("Research access is role and permission gated and project services are back
   assert.match(deviceWorkspace, /invokeGateway\(client, "enrolment\/start"/);
   assert.match(deviceWorkspace, /invokeGateway\(client, "enrolment\/verify"/);
   assert.match(deviceWorkspace, /research_decide_device_registration/);
+  assert.match(deviceWorkspace, /manage_research_devices/);
+  assert.doesNotMatch(deviceWorkspace, /manage_research_enumerator_assignments/);
   assert.match(deviceWorkspace, /pending_approval/);
   assert.match(deviceWorkspace, /bindResearchOfflineDeviceRegistration/);
   assert.match(deviceWorkspace, /signResearchOfflineDeviceEnvelope/);
