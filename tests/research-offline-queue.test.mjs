@@ -123,6 +123,30 @@ test("queue status transitions expose retry count without exposing response cont
   });
   assert.equal(retry.status, "retryable_failure");
   assert.equal(retry.attempt_count, 1);
+  const retryAgain = await updateResearchOfflineQueueStatus({
+    identity,
+    queue_item_id: "synthetic-queue-item-0001",
+    status: "sending",
+    indexedDBImpl: indexedDB,
+  });
+  assert.equal(retryAgain.attempt_count, 2);
+  await updateResearchOfflineQueueStatus({
+    identity,
+    queue_item_id: "synthetic-queue-item-0001",
+    status: "conflict",
+    error_code: "STALE_REVISION",
+    indexedDBImpl: indexedDB,
+  });
+  await assert.rejects(
+    updateResearchOfflineQueueStatus({
+      identity,
+      queue_item_id: "synthetic-queue-item-0001",
+      status: "sending",
+      indexedDBImpl: indexedDB,
+    }),
+    /TRANSITION_INVALID/,
+  );
   const listed = await listResearchOfflineQueue({ identity, indexedDBImpl: indexedDB });
-  assert.equal(listed[0].last_error_code, "NETWORK_UNAVAILABLE");
+  assert.equal(listed[0].status, "conflict");
+  assert.equal(listed[0].last_error_code, "STALE_REVISION");
 });
