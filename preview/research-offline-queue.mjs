@@ -795,7 +795,16 @@ export async function migrateResearchOfflineQueueItem({
       && currentSource.attempt_count === source.attempt_count
       && JSON.stringify(currentSource.receipt ?? null) === JSON.stringify(source.receipt ?? null),
     "OFFLINE_QUEUE_SOURCE_CHANGED_DURING_MIGRATION");
-    assert(!currentTarget && !currentJournal, "OFFLINE_QUEUE_MIGRATION_TARGET_ALREADY_EXISTS");
+    if (currentTarget || currentJournal) {
+      assert(currentTarget && currentJournal
+        && currentJournal.source_digest === sourceDigest
+        && currentJournal.target_digest === targetDigest
+        && currentTarget.status === "migration_staged"
+        && currentTarget.migration_transition_id === transition_id,
+      "OFFLINE_QUEUE_MIGRATION_TARGET_ALREADY_EXISTS");
+      await writeDone;
+      return { queue_item_id, state: "staged", reused: true };
+    }
     writeTx.objectStore(QUEUE_STORE).add(targetRecord);
     writeTx.objectStore(QUEUE_MIGRATION_STORE).add(migrationJournal);
     await writeDone;
