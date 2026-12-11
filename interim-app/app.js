@@ -1578,14 +1578,23 @@ function buildBackupControls() {
     try {
       if (exportPass.value !== confirmPass.value) throw new Error("The two passphrases do not match.");
       const serialized = await TBBackup.createEncryptedBackup(exportPass.value);
-      const blob = new Blob([serialized], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = element("a");
       const backupStamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-      link.href = url; link.download = "torro-bah-vdc-encrypted-backup-" + backupStamp + ".tbvdcbackup";
-      document.body.append(link); link.click(); link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      exportFeedback.textContent = "Download requested. The app cannot confirm that your browser saved the file. Open Downloads, check the file size, and run a fresh preview with the passphrase to verify that it decrypts before relying on it. Keep the passphrase separately; the app cannot recover it.";
+      const fileName = "torro-bah-vdc-encrypted-backup-" + backupStamp + ".tbvdcbackup";
+      if (window.TorroBahBackupExport && typeof window.TorroBahBackupExport.saveBackup === "function") {
+        const saveResult = await window.TorroBahBackupExport.saveBackup({ fileName, data: serialized });
+        if (!saveResult || saveResult.verified !== true) {
+          throw new Error("Android did not confirm an exact read-back match. Do not rely on this backup file.");
+        }
+        exportFeedback.textContent = "Encrypted backup saved and verified by reading the file back from Android (" + saveResult.byteLength + " bytes). Still run Decrypt and preview with your passphrase before relying on it. Keep the passphrase separately.";
+      } else {
+        const blob = new Blob([serialized], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = element("a");
+        link.href = url; link.download = fileName;
+        document.body.append(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        exportFeedback.textContent = "Download requested. The app cannot confirm that your browser saved the file. Open Downloads, check the file size, and run a fresh preview with the passphrase to verify that it decrypts before relying on it. Keep the passphrase separately; the app cannot recover it.";
+      }
       exportPass.value = ""; confirmPass.value = "";
     } catch (error) { exportFeedback.textContent = error.message; }
     finally { exportButton.disabled = false; }
