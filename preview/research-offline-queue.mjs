@@ -293,6 +293,212 @@ export async function bindResearchOfflineDeviceRegistration({
   }
 }
 
+export async function createResearchOfflineKeyRotationCandidate({
+  identity,
+  cryptoImpl = globalThis.crypto,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const binding = identityFields(identity);
+  assert(cryptoImpl?.subtle && cryptoImpl?.getRandomValues, "WEBCRYPTO_UNAVAILABLE");
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const active = await readDeviceRecord(db, binding.device_id, binding.key_version);
+    assert(active && sameIdentity(active, binding), "OFFLINE_DEVICE_IDENTITY_MISMATCH");
+    assert(active.signingPrivateKey?.extractable === false
+      && active.agreementPrivateKey?.extractable === false,
+    "OFFLINE_PRIVATE_KEY_STORAGE_INVALID");
+
+    const keys = await generateResearchDeviceKeyPairs(cryptoImpl);
+    const transitionId = Array.from(cryptoImpl.getRandomValues(new Uint8Array(16)),
+      (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const candidate = {
+      transition_id: transitionId,
+      ...binding,
+      old_key_version: binding.key_version,
+      state: "candidate_keys_created",
+      agreementPrivateKey: keys.agreementPrivateKey,
+      signingPrivateKey: keys.signingPrivateKey,
+      agreementPublicJwk: keys.agreementPublicJwk,
+      signingPublicJwk: keys.signingPublicJwk,
+      kdfSalt: cryptoImpl.getRandomValues(new Uint8Array(32)),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    const tx = db.transaction(TRANSITION_STORE, "readwrite");
+    const done = transactionDone(tx);
+    const store = tx.objectStore(TRANSITION_STORE);
+    const existingTransitions = await requestResult(store.getAll());
+    assert(!existingTransitions.some((item) => item.device_id === binding.device_id
+      && !["aborted", "retired"].includes(item.state)),
+    "OFFLINE_KEY_ROTATION_ALREADY_IN_PROGRESS");
+    store.add(candidate);
+    await done;
+    return {
+      transition_id: transitionId,
+      previous_key_version: binding.key_version,
+      signingPublicJwk: keys.signingPublicJwk,
+      agreementPublicJwk: keys.agreementPublicJwk,
+      reused: false,
+    };
+  } finally {
+    db.close();
+  }
+}
+
+export async function bindResearchOfflineKeyRotationCandidate({
+  identity,
+  transition_id,
+  key_version_id,
+  key_version,
+  challenge_id,
+  challenge_expires_at,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const binding = identityFields(identity);
+  assert(typeof transition_id === "string" && transition_id.length >= 16
+    && transition_id.length <= 100, "OFFLINE_KEY_ROTATION_ID_INVALID");
+  assert(typeof key_version_id === "string" && key_version_id.length >= 8,
+    "OFFLINE_KEY_ROTATION_SERVER_VERSION_ID_INVALID");
+  assert(Number.isSafeInteger(key_version) && key_version > binding.key_version,
+    "OFFLINE_KEY_ROTATION_VERSION_INVALID");
+  assert(typeof challenge_id === "string" && challenge_id.length >= 8,
+    "OFFLINE_KEY_ROTATION_CHALLENGE_ID_INVALID");
+  assert(typeof challenge_expires_at === "string"
+    && Number.isFinite(Date.parse(challenge_expires_at))
+    && Date.parse(challenge_expires_at) > Date.now(),
+  "OFFLINE_KEY_ROTATION_CHALLENGE_EXPIRY_INVALID");
+
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const tx = db.transaction([TRANSITION_STORE, KEY_VERSION_STORE], "readwrite");
+    const done = transactionDone(tx);
+    const transitions = tx.objectStore(TRANSITION_STORE);
+    const versions = tx.objectStore(KEY_VERSION_STORE);
+    const candidate = await requestResult(transitions.get(transition_id));
+    assert(candidate && sameIdentity(candidate, binding)
+      && candidate.old_key_version === binding.key_version,
+    "OFFLINE_KEY_ROTATION_CANDIDATE_BINDING_INVALID");
+    if (candidate.state === "proof_pending") {
+      assert(candidate.key_version_id === key_version_id
+        && candidate.key_version === key_version
+        && candidate.challenge_id === challenge_id,
+      "OFFLINE_KEY_ROTATION_SERVER_BINDING_CONFLICT");
+      const existing = await requestResult(
+        versions.get([binding.device_id, key_version]),
+      );
+      assert(existing && existing.signingPrivateKey?.extractable === false
+        && existing.agreementPrivateKey?.extractable === false,
+      "OFFLINE_KEY_ROTATION_VERSION_SLOT_MISSING");
+      await done;
+      return {
+        device_id: binding.device_id,
+        key_version,
+        signingPublicJwk: existing.signingPublicJwk,
+        agreementPublicJwk: existing.agreementPublicJwk,
+        reused: true,
+      };
+    }
+    assert(candidate.state === "candidate_keys_created",
+      "OFFLINE_KEY_ROTATION_CANDIDATE_STATE_INVALID");
+    const existing = await requestResult(versions.get([binding.device_id, key_version]));
+    assert(!existing, "OFFLINE_KEY_ROTATION_VERSION_SLOT_ALREADY_EXISTS");
+    const successorIdentity = { ...binding, key_version };
+    const successor = {
+      ...successorIdentity,
+      agreementPrivateKey: candidate.agreementPrivateKey,
+      signingPrivateKey: candidate.signingPrivateKey,
+      agreementPublicJwk: candidate.agreementPublicJwk,
+      signingPublicJwk: candidate.signingPublicJwk,
+      kdfSalt: candidate.kdfSalt,
+      created_at: new Date().toISOString(),
+    };
+    versions.add(successor);
+    const journal = {
+      transition_id,
+      ...binding,
+      old_key_version: binding.key_version,
+      key_version,
+      key_version_id,
+      challenge_id,
+      challenge_expires_at,
+      state: "proof_pending",
+      agreementPublicJwk: candidate.agreementPublicJwk,
+      signingPublicJwk: candidate.signingPublicJwk,
+      created_at: candidate.created_at,
+      updated_at: new Date().toISOString(),
+    };
+    transitions.put(journal);
+    await done;
+    return {
+      device_id: binding.device_id,
+      key_version,
+      signingPublicJwk: successor.signingPublicJwk,
+      agreementPublicJwk: successor.agreementPublicJwk,
+      reused: false,
+    };
+  } finally {
+    db.close();
+  }
+}
+
+export async function readResearchOfflineKeyTransition({
+  transition_id,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  assert(typeof transition_id === "string" && transition_id.length >= 16,
+    "OFFLINE_KEY_ROTATION_ID_INVALID");
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const tx = db.transaction(TRANSITION_STORE, "readonly");
+    const done = transactionDone(tx);
+    const transition = await requestResult(tx.objectStore(TRANSITION_STORE).get(transition_id));
+    await done;
+    return transition ?? null;
+  } finally {
+    db.close();
+  }
+}
+
+export async function updateResearchOfflineKeyTransitionState({
+  transition_id,
+  next_state,
+  indexedDBImpl = globalThis.indexedDB,
+}) {
+  const transitions = {
+    proof_pending: ["proof_verified", "aborted"],
+    proof_verified: ["approved", "aborted"],
+    approved: ["migrating", "aborted"],
+    migrating: ["migrated", "aborted"],
+    migrated: ["activated", "aborted"],
+    activated: ["retired"],
+    candidate_keys_created: ["aborted"],
+  };
+  assert(typeof transition_id === "string" && transition_id.length >= 16,
+    "OFFLINE_KEY_ROTATION_ID_INVALID");
+  assert(typeof next_state === "string", "OFFLINE_KEY_ROTATION_STATE_INVALID");
+  const db = await openResearchOfflineDatabase(indexedDBImpl);
+  try {
+    const tx = db.transaction(TRANSITION_STORE, "readwrite");
+    const done = transactionDone(tx);
+    const store = tx.objectStore(TRANSITION_STORE);
+    const transition = await requestResult(store.get(transition_id));
+    assert(transition, "OFFLINE_KEY_ROTATION_TRANSITION_NOT_FOUND");
+    if (transition.state === next_state) {
+      await done;
+      return transition;
+    }
+    assert((transitions[transition.state] ?? []).includes(next_state),
+      "OFFLINE_KEY_ROTATION_STATE_TRANSITION_INVALID");
+    transition.state = next_state;
+    transition.updated_at = new Date().toISOString();
+    store.put(transition);
+    await done;
+    return transition;
+  } finally {
+    db.close();
+  }
+}
+
 export async function signResearchOfflineDeviceEnvelope({
   identity,
   signedEnvelope,
