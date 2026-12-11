@@ -1483,22 +1483,47 @@ export async function removeAcceptedResearchOfflineItem({
     )), (byte) => byte.toString(16).padStart(2, "0")).join("");
     assert(digest === item.receipt.payload_sha256.toLowerCase(),
       "SYNC_RECEIPT_DIGEST_BINDING_INVALID");
+    const itemCiphertextDigest = await sha256Hex(
+      cryptoImpl, queueCiphertextDigestEnvelope(item),
+    );
 
     // Re-check the exact receipt and ciphertext in a fresh write transaction
     // so a concurrent local mutation cannot swap the record between verify/delete.
-    const tx = db.transaction([QUEUE_STORE, TRANSITION_STORE], "readwrite");
+    const tx = db.transaction(
+      [QUEUE_STORE, TRANSITION_STORE, QUEUE_MIGRATION_STORE], "readwrite",
+    );
     const done = transactionDone(tx);
     const store = tx.objectStore(QUEUE_STORE);
-    const [current, transitions] = await Promise.all([
+    const journalStore = tx.objectStore(QUEUE_MIGRATION_STORE);
+    const [current, transitions, journals] = await Promise.all([
       requestResult(store.get([queue_item_id, binding.key_version])),
       requestResult(tx.objectStore(TRANSITION_STORE).getAll()),
+      requestResult(journalStore.getAll()),
     ]);
     assertQueueNotFrozen(transitions, binding);
     assert(current && sameIdentity(current, binding) && current.status === "accepted",
       "ACCEPTED_QUEUE_ITEM_CHANGED_DURING_VERIFICATION");
     assert(JSON.stringify(current.receipt) === JSON.stringify(item.receipt)
-      && current.ciphertext === item.ciphertext && current.iv === item.iv,
+      && current.ciphertext === item.ciphertext && current.iv === item.iv
+      && current.aad === item.aad
+      && current.migration_transition_id === item.migration_transition_id,
     "ACCEPTED_QUEUE_ITEM_CHANGED_DURING_VERIFICATION");
+    if (item.migration_transition_id) {
+      const journal = journals.find((entry) => entry.transition_id === item.migration_transition_id
+        && entry.queue_item_id === queue_item_id);
+      assert(journal && journal.state === "activated"
+        && journal.device_id === binding.device_id
+        && journal.new_key_version === binding.key_version
+        && journal.target_ciphertext_digest === itemCiphertextDigest,
+      "OFFLINE_MIGRATION_ACCEPTANCE_JOURNAL_BINDING_INVALID");
+      assert(!journal.acceptance_receipt
+        || canonicalizeResearchEnvelope(journal.acceptance_receipt)
+          === canonicalizeResearchEnvelope(verification.receipt),
+      "OFFLINE_MIGRATION_ACCEPTANCE_RECEIPT_CONFLICT");
+      journal.acceptance_receipt = verification.receipt;
+      journal.acceptance_verified_at = new Date().toISOString();
+      journalStore.put(journal);
+    }
     store.delete([queue_item_id, binding.key_version]);
     await done;
     return { queue_item_id, removed: true };
