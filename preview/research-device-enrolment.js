@@ -45,7 +45,7 @@
       section = el("section", undefined, "research-study-section");
       section.id = "researchDeviceEnrolmentWorkspace";
       section.append(el("h3", "Register this device"));
-      const note = el("p", "Only an enumerator with an active, approved fieldwork assignment can register a device. The device will remain pending until a separate authorised VDC device manager approves it. Private keys stay on this browser; they are not backed up or recoverable yet.", "notice warning");
+      const note = el("p", "Only an enumerator with an active, approved fieldwork assignment can register a device. The device will remain pending until a separate authorised VDC device manager approves it. Private keys stay on this browser. Interrupted enrolment can resume here while the saved keys remain; there is no backup or cross-device recovery.", "notice warning");
       section.append(note);
       const status = el("p", "Checking this device's enrolment readiness…", "notice");
       status.id = "researchDeviceEnrolmentStatus";
