@@ -106,3 +106,14 @@ The application write-path review for the four VDC tables confirms the following
 - `vdc_officer_report_events`: SELECT only. The event log is appended by a SECURITY DEFINER trigger.
 
 Draft PR #127 now contains migration `202612120002_restrict_vdc_officer_authenticated_table_privileges.sql` and PostgreSQL runtime assertions for allowed and denied authenticated operations. All five relevant workflows passed on PR #127 head `719c834bf780112a35996dcca58b393e5cbf307a`. PR #127 remains draft/unmerged, has no independent review, and has not been applied to Preview. The live ACL finding therefore remains outstanding until review and separate deployment authorization.
+
+
+## Hosted Preview protected workflow confirmation — 12 Dec 2026
+
+A read-only `pg_proc` catalogue check confirms the protected workflow functions relevant to the VDC ACL reduction:
+
+- `record_officer_appointment_decision`: SECURITY DEFINER, postgres owner, empty pinned search_path; executable by authenticated, not anon.
+- `submit_vdc_officer_report`, `resubmit_vdc_officer_report` and `review_vdc_officer_report`: SECURITY DEFINER, postgres owner, empty pinned search_path; executable by authenticated, not anon.
+- `log_vdc_officer_report_event`: SECURITY DEFINER, postgres owner, empty pinned search_path; not directly executable by anon/authenticated and invoked by the report-table trigger.
+
+This confirms the intended separation between direct client table operations and protected status-transition/event-writing paths. The catalogue check did not invoke these functions or change hosted state. The proposed ACL migration remains draft/unmerged and requires independent review and separate deployment authorization.
