@@ -48,7 +48,7 @@ window.supabase = {
         return {data:item?.id||null,error:null};
       }
       if (name === "research_record_participant_consent") {
-        const item={id:"mock-consent-"+((window.__mockConsents||[]).length+1),study_id:params?.p_study_id,fieldwork_authorization_id:params?.p_authorization_id,participant_ref:params?.p_participant_ref,consent_version:params?.p_consent_version,consent_decision:params?.p_decision,consent_method:params?.p_method,consented_at:"2026-12-09T00:15:00Z",withdrawn_at:null};
+        const item={id:"mock-consent-"+((window.__mockConsents||[]).length+1),study_id:params?.p_study_id,fieldwork_authorization_id:params?.p_authorization_id,recorded_by:window.__mockUserId,participant_ref:params?.p_participant_ref,consent_version:params?.p_consent_version,consent_decision:params?.p_decision,consent_method:params?.p_method,consented_at:"2026-12-09T00:15:00Z",withdrawn_at:null};
         (window.__mockConsents ||= []).push(item);return {data:item.id,error:null};
       }
       if (name === "research_withdraw_participant_consent") {
@@ -93,7 +93,7 @@ window.supabase = {
         eq(){return this;},
         in(){return this;},
         order(){return this;},
-        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);return Promise.resolve({data:rows,error:null}).then(resolve,reject);},
+        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);const error=window.__mockReadErrors?.[table]?{message:"synthetic read failure"}:null;return Promise.resolve({data:error?null:rows,error}).then(resolve,reject);},
         limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
@@ -395,7 +395,8 @@ test("Research module renders, checks access and hides management pages from enu
     await page.evaluate(async()=>{
       window.__mockPermissions=[{permission_code:"collect_research"}];
       window.__mockUserId="synthetic-enumerator";
-      window.__mockConsents=[];
+      window.__mockConsents=[{id:"mock-consent-expired",study_id:"old-study",fieldwork_authorization_id:"old-auth",recorded_by:"synthetic-enumerator",participant_ref:"PSEUDO-EXPIRED",consent_version:"v1",consent_decision:"agreed",consent_method:"written",consented_at:"2026-12-01T00:00:00Z",withdrawn_at:null}];
+      window.__mockEnumeratorAssignments.push({id:"mock-assignment-expired",study_id:"old-study",fieldwork_authorization_id:"old-auth",enumerator_user_id:"synthetic-enumerator",assignment_start:"2020-01-01",assignment_end:"2020-01-02",status:"active"});
       await window.initializeResearchModule({
         user:{id:"synthetic-enumerator"},vdcId:"synthetic-vdc",roleCodes:["research_enumerator"],
         supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
@@ -411,7 +412,9 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator("#researchParticipantConsentForm button[type=submit]").click();
     await page.waitForFunction(()=>document.getElementById("researchParticipantConsentMessage").innerText.includes("Success: participant consent decision recorded"));
     assert.match(await page.locator("#researchParticipantConsentList").innerText(),/PSEUDO-UI-001/);
-    await page.locator('#researchParticipantWithdrawalForm [name="consent_id"]').selectOption("mock-consent-1");
+    assert.doesNotMatch(await page.locator("#researchParticipantConsentList").innerText(),/PSEUDO-EXPIRED/);
+    assert.equal(await page.locator('#researchParticipantWithdrawalForm [name="consent_id"] option').count(),2);
+    await page.locator('#researchParticipantWithdrawalForm [name="consent_id"]').selectOption("mock-consent-2");
     await page.locator("#researchParticipantWithdrawalForm button[type=submit]").click();
     await page.waitForFunction(()=>document.getElementById("researchParticipantConsentMessage").innerText.includes("Success: participant withdrawal recorded"));
     assert.match(await page.locator("#researchParticipantConsentList").innerText(),/future_collection_only/);
@@ -431,6 +434,125 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator('[data-research-page="devices"]').isHidden(),true);
     assert.equal(await page.locator('[data-research-page="reports"]').isHidden(),true);
     assert.equal(await page.locator("#researchStudyWorkspace").isHidden(),true);
+
+    // Auditor can inspect the consent register but cannot record or withdraw consent.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"audit_research_history"}];
+      window.__mockUserId="synthetic-auditor";
+      window.__mockEnumeratorAssignments=[];
+      window.__mockConsents=[{
+        id:"mock-consent-auditor",study_id:"audit-study",fieldwork_authorization_id:"audit-auth",
+        recorded_by:"another-enumerator",participant_ref:"PSEUDO-AUDIT-001",
+        consent_version:"v1",consent_decision:"agreed",consent_method:"written",
+        consented_at:"2026-12-10T00:00:00Z",withdrawn_at:null
+      }];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-auditor"},vdcId:"synthetic-vdc",roleCodes:["auditor"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="fieldwork"]').click();
+    assert.equal(await page.locator("#researchParticipantConsentForm").isHidden(),true);
+    assert.equal(await page.locator("#researchParticipantWithdrawalForm").isHidden(),true);
+    assert.match(await page.locator("#researchParticipantConsentList").innerText(),/PSEUDO-AUDIT-001/);
+
+    // Reports-only role: no project, fieldwork, device or collection controls.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"view_research_reports"}];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-report-reader"},vdcId:"synthetic-vdc",roleCodes:["read_only"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    assert.equal(await page.locator('[data-research-page="reports"]').isVisible(),true);
+    for(const pageName of ["studies","governance","fieldwork","offline","devices","privacy"]){
+      assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
+        "Reports-only role must not see "+pageName+" page");
+    }
+    assert.equal(await page.locator("#researchStudyForm").isHidden(),true);
+    assert.equal(await page.locator("#researchFieldworkAuthorizationForm").isHidden(),true);
+
+    // Device-management-only role cannot create studies or access fieldwork/collection.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"manage_research_devices"}];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-device-manager"},vdcId:"synthetic-vdc",roleCodes:["read_only"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
+    for(const pageName of ["studies","governance","fieldwork","offline","reports","privacy"]){
+      assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
+        "Device-only role must not see "+pageName+" page");
+    }
+    assert.equal(await page.locator("#researchStudyForm").isHidden(),true);
+    assert.equal(await page.locator("#researchFieldworkAuthorizationForm").isHidden(),true);
+
+    // Research coordinator role receives its explicitly scoped device workspace,
+    // not project approval, governance, fieldwork or respondent collection.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[];
+      window.__mockUserId="synthetic-research-coordinator";
+      await window.initializeResearchModule({
+        user:{id:"synthetic-research-coordinator"},vdcId:"synthetic-vdc",roleCodes:["research_coordinator"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    assert.equal(await page.locator("#researchTab").isVisible(),true);
+    assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
+    for(const pageName of ["studies","governance","fieldwork","offline","reports","privacy"]){
+      assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
+        "Research coordinator role without additional permissions must not see "+pageName+" page");
+    }
+    assert.equal(await page.locator("#researchStudyForm").isHidden(),true);
+    assert.equal(await page.locator("#researchFieldworkAuthorizationForm").isHidden(),true);
+
+    // A read-only account with no Research permission receives no Research navigation.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-unprivileged-reader"},vdcId:"synthetic-vdc",roleCodes:["read_only"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    assert.equal(await page.locator("#researchTab").isHidden(),true);
+
+    // Assignment-only manager receives the assignment workspace, not data collection.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"manage_research_enumerator_assignments"}];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-assignment-manager"},vdcId:"synthetic-vdc",roleCodes:["read_only"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    assert.equal(await page.locator("#researchTab").isVisible(),true);
+    assert.equal(await page.locator('[data-research-page="fieldwork"]').isVisible(),true);
+    // Open the Fieldwork panel before asserting visibility of controls inside it.
+    await page.locator('[data-research-page="fieldwork"]').click();
+    await page.locator("#researchEnumeratorAssignmentForm").waitFor({state:"visible",timeout:5000});
+    assert.equal(await page.locator("#researchEnumeratorAssignmentForm").isVisible(),true);
+    for(const pageName of ["studies","governance","offline","devices","reports","privacy"]){
+      assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
+        "Assignment-only manager must not see "+pageName+" page");
+    }
+    assert.equal(await page.locator("#researchFieldworkAuthorizationForm").isHidden(),true);
+    // Consent-register read failure must fail closed and disable both entry and withdrawal.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"collect_research"}];
+      window.__mockUserId="synthetic-enumerator";
+      window.__mockConsents=[];
+      window.__mockReadErrors={research_participant_consents:true};
+      await window.initializeResearchModule({
+        user:{id:"synthetic-enumerator"},vdcId:"synthetic-vdc",roleCodes:["research_enumerator"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    await page.locator('[data-research-page="fieldwork"]').click();
+    await page.waitForFunction(()=>document.getElementById("researchParticipantConsentMessage").innerText.includes("consent register could not be loaded"));
+    assert.equal(await page.locator("#researchParticipantConsentForm").isHidden(),true);
+    assert.equal(await page.locator("#researchParticipantWithdrawalForm").isHidden(),true);
+    assert.equal(await page.locator("#researchParticipantConsentList").innerText(),"");
+
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
