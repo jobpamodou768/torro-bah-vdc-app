@@ -61,7 +61,8 @@ declare
  v_actor uuid:=auth.uid();
  v_draft public.research_calculation_drafts%rowtype;
  v_version public.research_indicator_versions%rowtype;
- v_quality public.research_calculation_draft_quality_receipts%rowtype;
+ v_quality jsonb;
+ v_quality_hash text;
  v_expected_count integer;
  v_supplied_count integer;
  v_matched_count integer;
@@ -98,14 +99,14 @@ begin
   is distinct from v_version.definition_digest then
   raise exception using errcode='55000',message='RESEARCH_SOURCE_EVIDENCE_INDICATOR_LINEAGE_INVALID';
  end if;
- select * into v_quality from public.research_calculation_draft_quality_receipts
- where vdc_id=p_vdc_id and draft_id=p_draft_id;
- if not found then
+ v_quality:=public.research_get_calculation_draft_quality(p_vdc_id,p_draft_id);
+ if v_quality is null or v_quality->'receipt' is null then
   raise exception using errcode='55000',message='RESEARCH_SOURCE_EVIDENCE_QUALITY_RECEIPT_MISSING';
  end if;
- if v_quality.receipt->>'draftEntryHash' is distinct from v_draft.entry_hash::text then
+ if v_quality#>>'{receipt,draftEntryHash}' is distinct from v_draft.entry_hash::text then
   raise exception using errcode='55000',message='RESEARCH_SOURCE_EVIDENCE_QUALITY_DRAFT_HASH_MISMATCH';
  end if;
+ v_quality_hash:=v_quality->>'receiptHash';
  if jsonb_typeof(p_evidence_items) is distinct from 'array'
   or coalesce(jsonb_array_length(p_evidence_items),0)=0 then
   raise exception using errcode='22023',message='RESEARCH_SOURCE_EVIDENCE_ITEMS_REQUIRED';
@@ -189,7 +190,7 @@ begin
   'reviewVersion','research-calculation-source-evidence-v1',
   'vdcId',p_vdc_id,'draftId',p_draft_id,'indicatorId',v_version.indicator_id,
   'indicatorVersionId',v_version.id,'draftEntryHash',v_draft.entry_hash,
-  'qualityReceiptHash',v_quality.receipt_hash,
+  'qualityReceiptHash',v_quality_hash,
   'reviewerId',v_actor,
   'reviewedAt',to_char(v_created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
   'evidenceReviewStatus','reviewed_not_authenticated',
@@ -208,7 +209,7 @@ begin
   quality_receipt_hash,evidence_digest,review,review_canonical,review_hash,created_at
  ) values(
   p_vdc_id,p_draft_id,v_version.indicator_id,v_version.id,v_actor,
-  v_quality.receipt_hash,v_evidence_digest,v_review,v_canonical,v_hash,v_created_at
+  v_quality_hash,v_evidence_digest,v_review,v_canonical,v_hash,v_created_at
  );
  return jsonb_build_object('review',v_review,'reviewHash',v_hash,'createdAt',v_created_at);
 end;
