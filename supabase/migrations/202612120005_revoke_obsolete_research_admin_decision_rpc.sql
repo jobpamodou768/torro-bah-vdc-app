@@ -8,9 +8,7 @@ begin
   if to_regprocedure(
     'public.research_governance_record_admin_decision(uuid,text,text,text,text,text,text,jsonb,date,date)'
   ) is not null then
-    revoke execute on function public.research_governance_record_admin_decision(
-      uuid,text,text,text,text,text,text,jsonb,date,date
-    ) from public, anon, authenticated, service_role;
+    execute 'revoke execute on function public.research_governance_record_admin_decision(uuid,text,text,text,text,text,text,jsonb,date,date) from public, anon, authenticated, service_role';
   end if;
 end
 $migration$;
