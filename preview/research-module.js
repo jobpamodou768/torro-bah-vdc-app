@@ -391,6 +391,7 @@
   const originalInitialize = window.initializeResearchModule;
   if (typeof originalInitialize !== "function" || window.__researchGovernanceExtensionLoaded) return;
   window.__researchGovernanceExtensionLoaded = true;
+  let governanceInitialization = 0;
 
   function node(tag, text, className) {
     const el = document.createElement(tag);
@@ -400,6 +401,7 @@
   }
 
   async function initialiseGovernance(context) {
+    const initialization = ++governanceInitialization;
     const panel = document.getElementById("research");
     const nav = panel?.querySelector(".research-subnav");
     if (!panel || !nav || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) return;
@@ -411,6 +413,7 @@
       const result = await client.rpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
       if (!result.error && Array.isArray(result.data)) permissions = result.data.map(x => x.permission_code);
     } catch { /* Backend RPCs remain the authority for every action. */ }
+    if (initialization !== governanceInitialization) return;
 
     const canManage = permissions.includes("manage_research_governance");
     const canEndorse = permissions.includes("approve_research_projects");
@@ -648,6 +651,7 @@
         save.disabled=true;
         try {
           const result=await client.rpc("research_governance_create",payload);
+          if (!isCurrent()) return;
           if(result.error){
             message.textContent="Draft was not saved. Check the decision code, required fields and permission.";
             message.dataset.state="error";
