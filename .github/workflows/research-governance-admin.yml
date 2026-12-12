@@ -63,6 +63,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install PostgreSQL client
         run: |
+          # The hosted runner may contain an unrelated Microsoft APT source that
+          # can return 403 and fail apt-get update before PostgreSQL is installed.
+          for source in /etc/apt/sources.list.d/*; do
+            if [ -f "$source" ] && grep -q 'packages.microsoft.com' "$source"; then
+              sudo rm -f "$source"
+            fi
+          done
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
       - name: Create disposable Supabase compatibility fixture
