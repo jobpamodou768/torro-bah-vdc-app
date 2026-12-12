@@ -154,6 +154,24 @@ begin
 end
 $check$;
 
+-- PostgreSQL global default ACLs are not schema-scoped. Prove that the
+-- supabase_admin change also affects a function created outside public.
+create schema vdc_default_privilege_probe;
+grant usage,create on schema vdc_default_privilege_probe to supabase_admin;
+set role supabase_admin;
+create function vdc_default_privilege_probe.future_admin_function()
+returns integer language sql as $fn$ select 1 $fn$;
+reset role;
+
+do $check$
+begin
+  if has_function_privilege('anon','vdc_default_privilege_probe.future_admin_function()','EXECUTE')
+    or has_function_privilege('authenticated','vdc_default_privilege_probe.future_admin_function()','EXECUTE') then
+    raise exception 'Global supabase_admin default EXECUTE remains inherited outside public';
+  end if;
+end
+$check$;
+
 -- The supabase_admin owner must also inherit the hardened defaults.
 set role supabase_admin;
 create table public.vdc_future_admin_table(id uuid);
