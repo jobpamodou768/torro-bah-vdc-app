@@ -1211,13 +1211,14 @@
         const authById=new Map(authorizations.map(a=>[a.id,a]));
         const activeAuthorizations=authorizations.filter(a=>a.status==="authorized"&&a.fieldwork_start<=today&&a.fieldwork_end>=today);
         const authorizationWarnings=authorizations.filter(a=>a.status==="authorized"
-          &&(!a.fieldwork_start||!a.fieldwork_end||a.fieldwork_start>a.fieldwork_end
+          &&(!a.fieldwork_start||!a.fieldwork_end||a.fieldwork_start>a.fieldwork_end||a.fieldwork_end<today
             ||!String(a.safeguards?.consent_protocol_ref||"").trim()));
         const activeAssignments=assignments.filter(a=>a.status==="active"&&a.assignment_start<=today&&a.assignment_end>=today);
         const assignmentWarnings=assignments.filter(a=>{
           if(a.status!=="active")return false;
           const authorization=authById.get(a.fieldwork_authorization_id);
           return !a.assignment_start||!a.assignment_end||a.assignment_start>a.assignment_end
+            ||a.assignment_start>today||a.assignment_end<today
             ||!String(a.training_evidence_ref||"").trim()||!String(a.safeguarding_check_ref||"").trim()
             ||!authorization||authorization.study_id!==a.study_id||authorization.status!=="authorized"
             ||authorization.fieldwork_start>today||authorization.fieldwork_end<today
