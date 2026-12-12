@@ -19,7 +19,7 @@ on:
       - "preview/research-ai-workspace.js"
       - "preview/research-safe-aggregation.mjs"
       - "tests/research-safe-aggregation.test.mjs"
-      - "tests/research-complementary-suppression.test.mjs tests/research-indicator-calculation.test.mjs"
+      - "tests/research-complementary-suppression.test.mjs"
       - "preview/research-indicator-calculation.mjs"
       - "tests/research-indicator-calculation.test.mjs"
       - "tests/research-ui-browser.test.mjs"
@@ -32,10 +32,13 @@ on:
       - "feature/research-indicator-catalogue-db-mainline-2026-12-12"
       - "feature/research-report-release-gates-2026-12-12"
       - "feature/research-safe-aggregation-foundation-2026-12-12"
+      - "feature/research-complementary-suppression-2026-12-12"
     paths:
       - "preview/research-safe-aggregation.mjs"
       - "tests/research-safe-aggregation.test.mjs"
       - "tests/research-complementary-suppression.test.mjs"
+      - "preview/research-indicator-calculation.mjs"
+      - "tests/research-indicator-calculation.test.mjs"
       - "preview/index.html"
       - "preview/app-v80.js"
       - "preview/sw-v97.js"
@@ -63,10 +66,12 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Run Research UI shell and indicator browser tests
-        run: node --test tests/research-ui-shell.test.mjs tests/research-indicator-ui-browser.test.mjs tests/research-ui-browser.test.mjs tests/research-sdk-version.test.mjs tests/research-safe-aggregation.test.mjs tests/research-complementary-suppression.test.mjs
+        run: node --test tests/research-ui-shell.test.mjs tests/research-indicator-ui-browser.test.mjs tests/research-ui-browser.test.mjs tests/research-sdk-version.test.mjs tests/research-safe-aggregation.test.mjs tests/research-complementary-suppression.test.mjs tests/research-indicator-calculation.test.mjs
       - name: Syntax-check Research module JavaScript
         run: node --check preview/research-module.js
       - name: Syntax-check Research AI workspace JavaScript
         run: node --check preview/research-ai-workspace.js
       - name: Syntax-check disclosure-safe aggregation module
         run: node --check preview/research-safe-aggregation.mjs
+      - name: Syntax-check deterministic indicator calculation module
+        run: node --check preview/research-indicator-calculation.mjs
