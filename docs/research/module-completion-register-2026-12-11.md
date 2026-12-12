@@ -231,3 +231,15 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [x] Confirmed that no dedicated research_manager role or approved Research Manager permission bundle is defined. This is a governance decision, not a missing test that should be solved by inventing a broad role.
 - [ ] If the VDC wants a Research Manager position, obtain formal approval for its purpose, accountable officer, exact permission codes, prohibited combinations, VDC scope, delegation, expiry and revocation before implementing and testing the bundle.
 - [ ] Remaining read-only permission combinations and canonical hosted-schema acceptance remain outstanding. Browser coverage is synthetic UI evidence only; backend RLS/Auth/JWT/PostgREST acceptance is still required.
+
+
+## 2026-12-12 grouped indicator, session and release-gate work — in review
+
+- [x] PR #130 adds the Research statistical-indicator catalogue database foundation, immutable metadata rule sets, indicator lifecycle controls, family-retirement concurrency protection and mandatory small-cell suppression threshold of at least five. Disposable PostgreSQL runtime and migration-version guard passed. This is not yet merged or deployed.
+- [x] PR #132 integrates the indicator workspace into the current Research UI and adds fail-closed VDC/session switching, abortable requests, stale-workspace clearing, duplicate-submit protection, exact Supabase SDK pinning, browser acceptance and CodeQL analysis. Browser acceptance and CodeQL passed on documentation-updated head 62251533292eb534b334fe9a35f42ed390a5d482 (runs 48984446572 and 48984446575). This is not yet merged or deployed.
+- [x] PR #134 defines staged statistics/report release gates, including disclosure review, independent technical review and Chairperson endorsement of the exact report version. It keeps report entry and publication disabled. Synthetic browser/shell acceptance passed on its recorded head; the PR remains stacked and unmerged.
+- [x] PR #135 restricts service-worker caching to an exact static-asset allowlist and retires the prior cache namespace. Synthetic browser/shell acceptance passed; no authenticated or dynamic application data is cached by the new fetch handler.
+- [x] PR #136 corrects stacked-branch CI triggers and path filters so the relevant Research browser/shell/SDK checks run against the feature chain. Its recorded workflow passed.
+- [x] PR #127's consolidated VDC privilege-hardening batch passed all five relevant workflows on head 4ee7b439938a3690a1a2972dfed12089d86dbafe, including Storage and GraphQL schema-scoped default-grant compatibility fixtures. It remains unmerged and unapplied to Preview.
+- [ ] These PRs have no independent approvals recorded in the latest review inventory. They must be reviewed and merged in dependency order; CI success is not independent security approval or hosted-schema acceptance.
+- [ ] The hosted Preview migration ledger still ends at 20261209173116. No migrations, Edge Functions, respondent-answer capture, live fieldwork, offline synchronization or publication were activated by this work.
