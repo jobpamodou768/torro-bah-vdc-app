@@ -10,8 +10,8 @@ const worker = await readFile(new URL("../preview/sw-v98.js", import.meta.url), 
 test("Research navigation is a separate VDC workspace panel", () => {
   assert.match(html, /data-tab="research" id="researchTab"/);
   assert.match(html, /<section id="research" class="panel"/);
-  assert.match(html, /research-module\.js\?v=16/);
-  assert.match(html, /research-module\.js\?v=16/);
+  assert.match(html, /research-module\\.js\\?v=16/);
+  assert.match(html, /research-module\\.js\\?v=16/);
   for (const page of ["overview", "studies", "indicators", "fieldwork", "offline", "devices", "reports", "quality", "ai_workspace", "privacy"]) {
     assert.match(html, new RegExp(`data-research-page="${page}"`));
     assert.match(html, new RegExp(`data-research-panel="${page}"`));
@@ -23,14 +23,25 @@ test("Research preview permits project setup but no respondent data-entry contro
   const end = html.indexOf('<section id="membership"', start);
   assert.ok(start >= 0 && end > start);
   const panel = html.slice(start, end);
-  const fieldwork = panel.match(/<section class="research-page" data-research-panel="fieldwork"[\s\S]*?<\/section>/)?.[0] || "";
-  const offline = panel.match(/<section class="research-page" data-research-panel="offline"[\s\S]*?<\/section>/)?.[0] || "";
+  const fieldwork = panel.match(/<section class="research-page" data-research-panel="fieldwork"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  const offline = panel.match(/<section class="research-page" data-research-panel="offline"[\\s\\S]*?<\\/section>/)?.[0] || "";
   assert.ok(fieldwork && offline, "fieldwork and offline pages must exist");
-  assert.doesNotMatch(fieldwork + offline, /<form\b|<input\b|<textarea\b|<select\b/i);
+  assert.doesNotMatch(fieldwork + offline, /<form\\b|<input\\b|<textarea\\b|<select\\b/i);
   assert.match(panel, /<form id="researchStudyForm"/);
   assert.match(panel, /researchStudyCode/);
   assert.match(panel, /no respondent-data entry/i);
   assert.match(panel, /disabled/i);
+});
+
+test("Statistics and public publication remain fail-closed until a governed release workflow exists", () => {
+  const start = html.indexOf('<section class="research-page" data-research-panel="reports"');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start, "statistics and reports page must exist");
+  const reports = html.slice(start, end + "</section>".length);
+  assert.match(reports, /No research statistics or reports are available in this Preview/i);
+  assert.match(reports, /Public release and Master Development Record integration remain disabled/i);
+  assert.doesNotMatch(reports, /<form\\b|<input\\b|<textarea\\b|<select\\b|publish|release now|approve publication/i);
+  assert.doesNotMatch(moduleJs, /research_publish_report|research_release_publication|approve_research_publications/i);
 });
 
 test("Research access is role and permission gated and project services are backend checked", () => {
@@ -40,18 +51,18 @@ test("Research access is role and permission gated and project services are back
   assert.match(moduleJs, /research_list_studies/);
   assert.match(moduleJs, /research_create_study/);
   assert.match(moduleJs, /researchStudyWorkspace/);
-  assert.match(moduleJs, /const client = context\.supabaseClient/);
-  assert.match(moduleJs, /tab\.hidden = !canView/);
-  assert.match(moduleJs, /group\.hidden = !canView/);
+  assert.match(moduleJs, /const client = context\\.supabaseClient/);
+  assert.match(moduleJs, /tab\\.hidden = !canView/);
+  assert.match(moduleJs, /group\\.hidden = !canView/);
   assert.match(moduleJs, /availablePages = new Set/);
-  assert.match(moduleJs, /granted\.has\("create_research_projects"\)/);
-  assert.match(moduleJs, /granted\.has\("collect_research"\)/);
-  assert.match(moduleJs, /button\.hidden = !allowed/);
-  assert.match(moduleJs, /studyWorkspace\.hidden = true/);
+  assert.match(moduleJs, /granted\\.has\\("create_research_projects"\\)/);
+  assert.match(moduleJs, /granted\\.has\\("collect_research"\\)/);
+  assert.match(moduleJs, /button\\.hidden = !allowed/);
+  assert.match(moduleJs, /studyWorkspace\\.hidden = true/);
 });
 
 test("Research module initializes after authenticated VDC context and before unrelated dashboard modules", () => {
-  const loginContextReady = app.indexOf("await Promise.race([\n      initializeUserContext(user)");
+  const loginContextReady = app.indexOf("await Promise.race([\\n      initializeUserContext(user)");
   const researchInit = app.indexOf("await window.initializeResearchModule?.({");
   const officerInit = app.indexOf("initializeOfficerOpportunities(),", researchInit);
   const membershipInit = app.indexOf("await initializeMembershipPanel()", researchInit);
@@ -59,21 +70,21 @@ test("Research module initializes after authenticated VDC context and before unr
   assert.ok(researchInit > loginContextReady, "Research must initialise after VDC context resolution");
   assert.ok(officerInit > researchInit, "Research must initialise before unrelated officer panels");
   assert.ok(membershipInit > researchInit, "Research must initialise before unrelated membership panels");
-  assert.match(app, /user, vdcId: currentVdcId,\s*roleCodes: Array\.from\(currentRoleCodes\), supabaseClient/);
+  assert.match(app, /user, vdcId: currentVdcId,\\s*roleCodes: Array\\.from\\(currentRoleCodes\\), supabaseClient/);
 });
 
 test("Governance Decision Register is dynamically permission-gated and refreshes account-bound handlers", () => {
   assert.match(moduleJs, /Governance Decision Register extension/);
   assert.match(moduleJs, /const isDelegate=/);
   assert.match(moduleJs, /data-research-panel="overview"/);
-  assert.match(moduleJs, /navButton.closest\(".nav-group"\)/);
+  assert.match(moduleJs, /navButton.closest\\("\\.nav-group"\\)/);
   assert.match(moduleJs, /manage_research_governance/);
-  assert.match(moduleJs, /availablePages\.add\("governance"\)/);
+  assert.match(moduleJs, /availablePages\\.add\\("\\governance"\\)/);
   assert.match(moduleJs, /research_governance_create/);
   assert.match(moduleJs, /research_governance_submit/);
   assert.match(moduleJs, /research_governance_endorse/);
   assert.match(moduleJs, /research_governance_reject/);
-  assert.match(moduleJs, /page\.__governanceAbortController\?\.abort\(\)/);
+  assert.match(moduleJs, /page\\.__governanceAbortController\\?\\.abort\\(\\)/);
   assert.match(moduleJs, /does not authorise fieldwork/i);
   assert.match(moduleJs, /request_research_fieldwork/);
   assert.match(moduleJs, /authorize_research_fieldwork/);
@@ -101,8 +112,8 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v128"/);
-  assert.match(worker, /research-module\.js\?v=16/);
-  assert.match(worker, /research-module\.js\?v=16/);
-  assert.match(app, /sw-v98\.js/);
+  assert.match(worker, /CACHE_PREFIX \\+ "v128"/);
+  assert.match(worker, /research-module\\.js\\?v=16/);
+  assert.match(worker, /research-module\\.js\\?v=16/);
+  assert.match(app, /sw-v98\\.js/);
 });
