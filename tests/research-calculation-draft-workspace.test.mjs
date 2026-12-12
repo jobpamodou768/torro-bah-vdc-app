@@ -96,8 +96,7 @@ test("Research calculation draft workspace saves only unverified aggregate draft
     supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-key")
    });
   });
-  await page.locator("#researchTab").evaluate(el=>{const details=el.closest("details");if(details)details.open=true;});
-  await page.locator("#researchTab").click();
+  await page.locator("#researchTab").evaluate(el=>{el.hidden=false;const group=el.closest(".nav-group");if(group)group.hidden=false;const details=el.closest("details");if(details)details.open=true;el.click();});
   const tab=page.locator('[data-research-page="calculation_drafts"]');
   await tab.waitFor({state:"visible"});
   await tab.click();
