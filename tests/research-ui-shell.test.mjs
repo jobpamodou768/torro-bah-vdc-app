@@ -11,7 +11,7 @@ test("Research navigation is a separate VDC workspace panel", () => {
   assert.match(html, /data-tab="research" id="researchTab"/);
   assert.match(html, /<section id="research" class="panel"/);
   assert.match(html, /research-module\.js\?v=17/);
-  assert.match(html, /research-module\.js\?v=17/);
+  assert.match(moduleJs, /calculation_drafts/);
   for (const page of ["overview", "studies", "indicators", "fieldwork", "offline", "devices", "reports", "quality", "ai_workspace", "privacy"]) {
     assert.match(html, new RegExp(`data-research-page="${page}"`));
     assert.match(html, new RegExp(`data-research-panel="${page}"`));
