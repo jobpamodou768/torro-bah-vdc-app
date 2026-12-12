@@ -162,3 +162,10 @@ All five relevant workflows passed on PR #127 head `1cafec0cb55b77079ce46e39bc0a
 ## Consolidated global function-default migration update — 12 Dec 2026
 
 PR #128 has been closed as superseded. Its unique change is now part of PR #127 migration `202612120001_revoke_anon_public_schema_default_privileges.sql`: global default PUBLIC EXECUTE is revoked for both `postgres` and `supabase_admin`. The consolidated PostgreSQL 17 test now checks future functions outside `public` for both owners, explicit named-role defaults in `graphql` and `graphql_public`, and preservation of the existing GraphQL endpoint's explicit PUBLIC and named-role grants. The VDC runtime guard and Research trigger-function guard pass on the consolidated branch. This remains draft and unapplied pending independent review.
+
+
+## Indicator-family concurrency hardening — 12 Dec 2026
+
+Self-review of the indicator lifecycle found that approval and retirement operations on different versions of the same indicator family could race while locking only individual version rows. PR #130 now adds migration `202612120003_research_indicator_family_retirement_concurrency_guard.sql`. Approval, submission, revision creation and retirement lock the individual version row and then the shared indicator-definition row in a consistent order. Approval, submission and revision creation fail closed once the family is retired; retirement marks the family retired only after confirming no other approved version remains under the shared lock.
+
+The disposable PostgreSQL 17 workflow now creates a pending submission and a draft revision before retiring the final approved version, then verifies that the pending approval, draft submission and later revision creation are rejected after retirement. The same workflow runs the migration-version uniqueness/device-order guard. The complete catalogue workflow and migration-version guard passed on PR #130 head `28b5d533fe72ff2504732837b14d28090a631e8c`. No hosted database was changed; independent review and hosted schema reconciliation remain outstanding.
