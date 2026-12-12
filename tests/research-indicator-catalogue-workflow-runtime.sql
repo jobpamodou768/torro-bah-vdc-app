@@ -551,6 +551,7 @@ begin
 
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_indicator_decide(v_vdc,v_revision,'approve','Revised indicator passed independent technical review.');
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
 
  
  -- Persist aggregate calculation drafts while the approved revision is active.
