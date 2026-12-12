@@ -182,3 +182,10 @@ A fresh read-only Preview inventory found two trigger-only functions still carry
 
 
 The latest PR #127 security-hardening head `1d7fee0ced60765230dc35df435a73ca42811605` passed all five relevant workflows. The expanded VDC PostgreSQL runtime test covers the four-table ACL matrix, membership-card sequence anon denial, trigger-only routine API denial and continued trigger execution, protected officer RPC/trigger compatibility, and preservation of service_role's required table privileges. The branch remains draft/unmerged, independently unreviewed and unapplied to hosted Preview.
+
+
+## Supabase Storage default-privilege compatibility test — 12 Dec 2026
+
+A further read-only Preview pg_default_acl inventory confirmed that the postgres owner has explicit schema-scoped function EXECUTE defaults for storage, granting anon, authenticated and service_role. PR #127's global PUBLIC EXECUTE change is intended to preserve these explicit schema-scoped grants. The PostgreSQL 17 regression fixture now creates a future function in a simulated storage schema under the postgres owner and asserts that the three named API-role grants remain effective after the global default change. All five PR #127 workflows passed on updated head 4ee7b439938a3690a1a2972dfed12089d86dbafe.
+
+This is a compatibility regression test, not a live Storage API integration test. The hosted migration ledger remains at 20261209173116; the VDC security migration is not applied. Independent review of Supabase-managed dependencies and separate deployment authorization remain required.
