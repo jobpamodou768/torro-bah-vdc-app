@@ -47,6 +47,20 @@ begin
  exception when sqlstate '22023' then null;
  end;
  begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-MISSING-TYPE','1.0','Missing question type',
+   'Question definitions must explicitly declare a supported type.',
+   '[{"id":"missing_type","label":"What is the service status?","required":false}]'::jsonb);
+  raise exception 'Question with missing type was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-MISSING-REQUIRED','1.0','Missing required flag',
+   'Question definitions must explicitly declare whether a question is required.',
+   '[{"id":"missing_required","label":"What is the service status?","type":"boolean"}]'::jsonb);
+  raise exception 'Question with missing required flag was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
   perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-AGG-TEXT','1.0','Bad aggregate text question',
    'Text answers must never be stored as aggregate-only.',
    '[{"id":"free_text","label":"What happened?","type":"text","required":false,"allow_decline":true,"storage_class":"aggregate_only","risk_level":"low","aggregation_justification":"This text should not qualify."}]'::jsonb);
