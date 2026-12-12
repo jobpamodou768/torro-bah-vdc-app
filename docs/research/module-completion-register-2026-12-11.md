@@ -273,3 +273,17 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [x] Disposable PostgreSQL runtime workflow passed both indicator schema/source-binding and authoring/review/submission/revision tests with invalid policy cases (run 48989537720); push runtime passed (run 48989533950); migration version guard passed (run 48989537716); trigger-function privilege test code passed (run 48989537735, runtime step still being checked at last update).
 - [ ] PR #143 remains open and draft, stacked on PR #142, unmerged and not deployed; no independent review is recorded.
 - [ ] This enforces policy metadata only. It does not yet assess respondent-derived quality because no respondent-response store or approved real-data collection pipeline is active. Manual aggregate drafts remain unverified and ineligible for publication.
+
+
+## 2026-12-12 independent calculation quality-assessment receipts — in review
+
+- [x] PR #144 adds a VDC-scoped, append-only quality receipt for each manually entered calculation draft; one receipt per draft.
+- [x] Assessment requires the existing independent Research reviewer permission and rejects self-review by the original calculation author.
+- [x] The reviewer must supply a reconciled aggregate classification for every exact approved source question. The database checks all associated source-binding IDs and persists their exact instrument/version/digest/question/role lineage.
+- [x] The database recalculates missing and invalid rates to four decimals, applies the immutable research-quality-v1 thresholds, and stores both pass and fail assessments.
+- [x] Receipts bind the indicator definition/policy digest, original calculation draft hash and sequence, reviewer identity, server timestamp, full policy rules, source lineage and SHA-256 receipt hash.
+- [x] Receipt table has RLS enabled, no direct API-role table grants, immutable update/delete trigger, and a protected read RPC for manager/reviewer/Auditor permissions.
+- [x] Every receipt is explicitly verificationStatus=not_verified, sourceOrigin=manual_aggregate_entry and publicationEligible=false. Passing policy checks do not prove respondent provenance.
+- [x] Disposable PostgreSQL workflow passed calculation-quality receipt tests and the complete Research indicator lifecycle suites (run 48990712950); migration version guard passed (run 48990742595); trigger-function privilege and runtime guard passed (run 48990742657).
+- [ ] PR #144 remains open, draft and unmerged; no independent review is recorded and no hosted Preview schema change occurred.
+- [ ] The new receipt RPC is not yet connected to the Calculation Drafts screen. The next UI integration step must keep manual aggregate input clearly labelled and must not enable export or publication.
