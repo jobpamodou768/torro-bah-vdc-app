@@ -12,8 +12,11 @@ on:
       - "feature/research-reproducible-calculations-2026-12-12"
       - "feature/research-data-quality-controls-2026-12-12"
       - "feature/research-calculation-history-integrity-2026-12-12"
+      - "feature/research-calculation-draft-backend-2026-12-12"
+      - "feature/research-quality-policy-enforcement-2026-12-12"
       - "feature/research-calculation-pipeline-integration-2026-12-12"
       - "feature/research-calculation-draft-backend-2026-12-12"
+      - "feature/research-quality-policy-enforcement-2026-12-12"
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
