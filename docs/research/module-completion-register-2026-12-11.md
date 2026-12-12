@@ -299,3 +299,16 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [x] Research browser/syntax workflow passed all 44 tests (run 48991112091).
 - [ ] PR #145 remains open, draft and unmerged; no independent review recorded. It is stacked on PR #144 and not live in hosted Preview.
 - [ ] Quality receipts still assess manually supplied aggregate counts. They do not prove respondent provenance or enable fieldwork, offline collection, export or publication.
+
+
+## 2026-12-12 source-evidence review receipt foundation — PR #146
+
+- [x] Adds a VDC-scoped immutable review receipt tied to the exact calculation draft hash and preceding quality receipt hash.
+- [x] Requires independent Research reviewer permission and rejects self-review by the calculation author.
+- [x] Requires evidence metadata for every exact approved source binding: reference, SHA-256 digest, locator, extraction method, custodian and period.
+- [x] Persists approved instrument/version/digest/question/source-role lineage and a canonical SHA-256 receipt.
+- [x] Exposes protected receipt reading for authorised manager, reviewer and Auditor roles; direct table access is revoked.
+- [x] Explicitly labels the review as reviewed_not_authenticated, respondent provenance not_verified and publicationEligible=false.
+- [ ] PR #146 is open, draft and unmerged. PostgreSQL runtime and trigger-privilege checks are running; migration-version guard has passed.
+- [ ] This is evidence metadata review only. The application does not fetch or authenticate the referenced files or verify their hashes against file bytes. It does not establish respondent-level provenance or prove manually supplied counts.
+- [ ] Next step: connect the evidence review to the Calculation Drafts UI with clear limitations, then separately design a trusted source ingestion path that can be tested without enabling real fieldwork.
