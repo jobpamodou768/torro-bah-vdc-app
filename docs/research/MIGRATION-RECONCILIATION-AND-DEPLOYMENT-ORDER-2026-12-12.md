@@ -67,9 +67,10 @@ The device migration files on main are `202612110001`, `202612110002`, and `2026
 
 ### D. VDC anonymous privilege hardening and officer search-path
 
-PRs #127/#128 are drafts:
+PR #127 is the canonical draft security-hardening batch; PR #128 has been closed as superseded after its unique changes were consolidated into #127:
 - #127 revokes existing anon privileges on four public VDC tables/sequences/functions and removes anon public-schema defaults for future objects.
-- #128 removes global default PUBLIC EXECUTE for functions created by `postgres` and `supabase_admin`. This is cross-schema, not limited to public; it requires independent review of Supabase-managed function-creation dependencies and future grants.
+- #127 also removes global default PUBLIC EXECUTE for functions created by both `postgres` and `supabase_admin`. This is cross-schema, not limited to public; it requires independent review of Supabase-managed function-creation dependencies and future grants.
+- #127 narrows authenticated direct grants on the four VDC officer tables to current UI operations, while preserving protected appointment/report RPCs and the report-event trigger.
 - The intentionally public membership-card QR verification RPC remains an explicit exception.
 - PR #129 renames the colliding officer search-path migration to `202612100020` and adds migration-version CI protection.
 
