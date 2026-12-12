@@ -7,6 +7,7 @@ on:
       - "feature/research-indicator-catalogue-ui-2026-12-10"
       - "feature/research-indicator-session-reliability-2026-12-10"
       - "feature/research-governance-session-safety-2026-12-12"
+      - "feature/research-fieldwork-session-safety-2026-12-12"
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
@@ -15,7 +16,8 @@ on:
       - "preview/research-module.css"
       - "tests/research-ui-shell.test.mjs"
       - "tests/research-indicator-ui-browser.test.mjs"
-      - "tests/research-governance-session-safety.test.mjs"
+      - "tests/research-governance-session-safety.test.mjs tests/research-fieldwork-session-safety.test.mjs"
+      - "tests/research-fieldwork-session-safety.test.mjs"
       - ".github/workflows/research-indicator-catalogue-ui.yml"
   pull_request:
     branches:
