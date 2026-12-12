@@ -487,6 +487,35 @@ test("Research module renders, checks access and hides management pages from enu
     }
     assert.equal(await page.locator("#researchStudyForm").isHidden(),true);
     assert.equal(await page.locator("#researchFieldworkAuthorizationForm").isHidden(),true);
+
+    // Research coordinator role receives its explicitly scoped device workspace,
+    // not project approval, governance, fieldwork or respondent collection.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[];
+      window.__mockUserId="synthetic-research-coordinator";
+      await window.initializeResearchModule({
+        user:{id:"synthetic-research-coordinator"},vdcId:"synthetic-vdc",roleCodes:["research_coordinator"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    assert.equal(await page.locator("#researchTab").isVisible(),true);
+    assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
+    for(const pageName of ["studies","governance","fieldwork","offline","reports","privacy"]){
+      assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
+        "Research coordinator role without additional permissions must not see "+pageName+" page");
+    }
+    assert.equal(await page.locator("#researchStudyForm").isHidden(),true);
+    assert.equal(await page.locator("#researchFieldworkAuthorizationForm").isHidden(),true);
+
+    // A read-only account with no Research permission receives no Research navigation.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-unprivileged-reader"},vdcId:"synthetic-vdc",roleCodes:["read_only"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    assert.equal(await page.locator("#researchTab").isHidden(),true);
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
