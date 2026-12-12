@@ -18,6 +18,7 @@ on:
       - "feature/research-source-evidence-review-ui-2026-12-12"
       - "fix/research-evidence-review-cache-test-2026-12-12"
       - "feature/research-device-oversight-ui-2026-12-12"
+      - "feature/research-device-key-vault-2026-12-12"
       - "feature/research-calculation-pipeline-integration-2026-12-12"
       - "feature/research-calculation-draft-backend-2026-12-12"
       - "feature/research-quality-policy-enforcement-2026-12-12"
@@ -29,9 +30,16 @@ on:
       - "preview/sw-v97.js"
       - "preview/sw-v98.js"
       - "preview/sw-v99.js"
+      - "preview/sw-v100.js"
+      - "preview/research-device-enrolment.js"
+      - "preview/research-device-key-vault.mjs"
       - "preview/research-module.js"
+      - "preview/research-device-enrolment.js"
       - "preview/research-device-management.js"
+      - "tests/research-device-key-vault.test.mjs"
+      - "preview/research-device-key-vault.mjs"
       - "tests/research-device-management-ui.test.mjs"
+      - "tests/research-device-key-vault.test.mjs"
       - "preview/research-module.css"
       - "preview/research-ai-workspace.js"
       - "preview/research-safe-aggregation.mjs"
@@ -65,7 +73,10 @@ on:
       - "feature/research-quality-receipt-ui-2026-12-12"
       - "feature/research-source-evidence-review-ui-2026-12-12"
       - "fix/research-evidence-review-cache-test-2026-12-12"
+      - "feature/research-device-oversight-ui-2026-12-12"
     paths:
+      - "preview/research-device-key-vault.mjs"
+      - "tests/research-device-key-vault.test.mjs"
       - "preview/research-data-quality.mjs"
       - "tests/research-data-quality.test.mjs"
       - "preview/research-safe-aggregation.mjs"
@@ -105,13 +116,17 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Run Research UI shell and indicator browser tests
-        run: node --test tests/research-ui-shell.test.mjs tests/research-calculation-draft-workspace.test.mjs tests/research-indicator-ui-browser.test.mjs tests/research-ui-browser.test.mjs tests/research-sdk-version.test.mjs tests/research-safe-aggregation.test.mjs tests/research-device-management-ui.test.mjs tests/research-complementary-suppression.test.mjs tests/research-indicator-calculation.test.mjs tests/research-data-quality.test.mjs tests/research-calculation-history.test.mjs tests/research-indicator-pipeline.test.mjs
+        run: node --test tests/research-ui-shell.test.mjs tests/research-calculation-draft-workspace.test.mjs tests/research-indicator-ui-browser.test.mjs tests/research-ui-browser.test.mjs tests/research-sdk-version.test.mjs tests/research-safe-aggregation.test.mjs tests/research-device-management-ui.test.mjs tests/research-device-key-vault.test.mjs tests/research-complementary-suppression.test.mjs tests/research-indicator-calculation.test.mjs tests/research-data-quality.test.mjs tests/research-calculation-history.test.mjs tests/research-indicator-pipeline.test.mjs
       - name: Syntax-check Research module JavaScript
         run: node --check preview/research-module.js
       - name: Syntax-check Research AI workspace JavaScript
         run: node --check preview/research-ai-workspace.js
       - name: Syntax-check Research device management JavaScript
         run: node --check preview/research-device-management.js
+      - name: Syntax-check Research device key vault
+        run: node --check preview/research-device-key-vault.mjs
+      - name: Syntax-check Research device enrolment
+        run: node --check preview/research-device-enrolment.js
       - name: Syntax-check disclosure-safe aggregation module
         run: node --check preview/research-safe-aggregation.mjs
       - name: Syntax-check deterministic indicator calculation module
