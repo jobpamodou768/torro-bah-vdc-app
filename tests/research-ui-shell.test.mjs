@@ -15,6 +15,8 @@ test("Research navigation is a separate VDC workspace panel", () => {
   assert.match(moduleJs, /function qualityPolicyError/);
   assert.match(moduleJs, /research_assess_calculation_draft_quality/);
   assert.match(moduleJs, /research_get_calculation_draft_quality/);
+  assert.match(moduleJs, /research_review_calculation_draft_source_evidence/);
+  assert.match(moduleJs, /research_get_calculation_draft_source_evidence_review/);
   assert.match(moduleJs, /research-quality-v1/);
   for (const page of ["overview", "studies", "indicators", "fieldwork", "offline", "devices", "reports", "quality", "ai_workspace", "privacy"]) {
     assert.match(html, new RegExp(`data-research-page="${page}"`));
