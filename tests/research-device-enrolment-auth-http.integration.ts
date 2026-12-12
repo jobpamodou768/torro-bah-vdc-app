@@ -490,6 +490,35 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     || !String(enrolRetryPayload.message ?? "").includes("already verified")) {
     throw new Error(`DEVICE_ENROLMENT_PROOF_RETRY_FAILED:${enrolRetry.status}:${JSON.stringify(enrolRetryPayload)}`);
   }
+  // The authenticated device owner may read their registration, but cannot
+  // mutate or delete it through the table REST API.
+  const clientWriteHeaders = {
+    apikey: anonKey,
+    authorization: `Bearer ${session.access_token}`,
+    "content-type": "application/json",
+    prefer: "return=representation",
+  };
+  const directDeviceUpdate = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}`,
+    { method: "PATCH", headers: clientWriteHeaders, body: JSON.stringify({ device_label: "CLIENT WRITE MUST BE DENIED" }) },
+  );
+  const directDeviceDelete = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}`,
+    { method: "DELETE", headers: clientWriteHeaders },
+  );
+  if (directDeviceUpdate.ok || directDeviceDelete.ok) {
+    throw new Error(`DIRECT_CLIENT_DEVICE_WRITE_NOT_DENIED:update=${directDeviceUpdate.status}:delete=${directDeviceDelete.status}`);
+  }
+  const clientWriteState = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=id,status,device_label`,
+    { headers: restHeaders },
+  );
+  const clientWriteRows = await clientWriteState.json();
+  if (!clientWriteState.ok || clientWriteRows[0]?.status !== "pending_approval"
+    || clientWriteRows[0]?.device_label === "CLIENT WRITE MUST BE DENIED") {
+    throw new Error(`DIRECT_CLIENT_DEVICE_WRITE_CHANGED_RECORD:${clientWriteState.status}:${JSON.stringify(clientWriteRows)}`);
+  }
+
   const enrolDeviceState = await fetch(
     `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=id,status,proof_verified_at,proof_verification_reference`,
     { headers: restHeaders },
