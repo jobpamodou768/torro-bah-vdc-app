@@ -35,7 +35,10 @@ test("device vault persists non-exportable CryptoKeys across a page reload witho
       const vault = createResearchDeviceKeyVault({databaseName:"test-device-vault"});
       const receipt = await vault.save({
         deviceId:"synthetic-device-1", userId:"synthetic-user", vdcId:"synthetic-vdc",
-        studyId:"synthetic-study", assignmentId:"synthetic-assignment", keyVersion:1,
+        studyId:"synthetic-study", assignmentId:"synthetic-assignment",
+        authorizationId:"synthetic-authorization", keyVersion:1,
+        signingPublicJwk:await crypto.subtle.exportKey("jwk",signing.publicKey),
+        agreementPublicJwk:await crypto.subtle.exportKey("jwk",agreement.publicKey),
         signingPrivateKey:signing.privateKey, agreementPrivateKey:agreement.privateKey
       });
       await vault.close();
@@ -112,7 +115,10 @@ test("device vault atomically rebinds temporary keys to the server-issued device
       const vault = createResearchDeviceKeyVault({databaseName:"test-device-vault-rebind"});
       await vault.save({
         deviceId:"pending-local-device",userId:"synthetic-user",vdcId:"synthetic-vdc",
-        studyId:"synthetic-study",assignmentId:"synthetic-assignment",keyVersion:1,
+        studyId:"synthetic-study",assignmentId:"synthetic-assignment",
+        authorizationId:"synthetic-authorization",keyVersion:1,
+        signingPublicJwk:await crypto.subtle.exportKey("jwk",signing.publicKey),
+        agreementPublicJwk:await crypto.subtle.exportKey("jwk",agreement.publicKey),
         signingPrivateKey:signing.privateKey,agreementPrivateKey:agreement.privateKey
       });
       const receipt = await vault.rebind("pending-local-device",{
@@ -138,6 +144,10 @@ test("device enrolment UI calls only the proof gateway and keeps fieldwork appro
   assert.ok(source.includes("research-device-enrolment-gateway/enrolment/start"));
   assert.ok(source.includes("research-device-enrolment-gateway/enrolment/verify"));
   assert.ok(source.includes("vault.rebind"));
+  assert.ok(source.includes("listPendingForUser"));
+  assert.ok(source.includes("Resume interrupted enrolment"));
+  assert.ok(source.includes("authorizationId"));
+  assert.ok(source.includes("challenge will not be bypassed"));
   assert.ok(source.includes("pending independent VDC approval"));
   assert.ok(source.includes('.from("research_device_registrations")'));
   assert.ok(source.includes('.eq("vdc_id", vdcId).eq("user_id", userId)'));
