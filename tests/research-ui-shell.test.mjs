@@ -123,5 +123,5 @@ test("PWA worker caches the Research UI assets under a new cache version", () =>
   assert.match(worker, /CACHE_PREFIX \+ "v134"/);
   assert.match(worker, /research-module\.js\?v=21/);
   assert.match(moduleJs, /calculation_drafts/);
-  assert.match(app, /sw-v99\.js/);
+  assert.match(app, /sw-v100\.js/);
 });
