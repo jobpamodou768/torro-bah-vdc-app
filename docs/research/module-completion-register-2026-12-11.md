@@ -267,6 +267,8 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [x] PR #143 adds a database trigger that rejects submission of an indicator unless its quality_rules object is the complete supported research-quality-v1 policy.
 - [x] The policy is pinned by the existing immutable indicator-version definition digest; it is not stored as a separate mutable policy catalogue.
 - [x] Required policy fields: minimum_valid_denominator (whole number >=5), maximum_missing_rate (0..1), maximum_invalid_rate (0..1), and minimum_valid_count (whole number >=5), plus exact policy_version.
+- [x] The Research indicator UI now checks the exact policy shape and ranges before starting metadata validation or submission; invalid policy blocks submission locally, while the database trigger remains authoritative.
+- [x] PWA cache refreshed to v129 and Research script asset to v18 so the new guard is not hidden by stale mobile cache.
 - [x] Unknown/missing keys, unsupported versions, non-integer minimum counts and out-of-range thresholds are rejected at the database boundary.
 - [x] Disposable PostgreSQL runtime workflow passed both indicator schema/source-binding and authoring/review/submission/revision tests with invalid policy cases (run 48989537720); push runtime passed (run 48989533950); migration version guard passed (run 48989537716); trigger-function privilege test code passed (run 48989537735, runtime step still being checked at last update).
 - [ ] PR #143 remains open and draft, stacked on PR #142, unmerged and not deployed; no independent review is recorded.
