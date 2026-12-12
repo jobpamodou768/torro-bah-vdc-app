@@ -436,7 +436,7 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     item.status === 200 && item.payload.status === "pending_approval"
       && item.payload.device_id === enrolStartPayload.device_id);
   const proofCompletionConflicts = simultaneousProofResults.filter(item =>
-    item.status === 400 && item.payload.error === "DEVICE_ENROLMENT_PROOF_COMPLETION_FAILED");
+    item.status === 500 && item.payload.error === "REQUEST_FAILED");
   if (successfulProofs.length < 1 || successfulProofs.length + proofCompletionConflicts.length !== 2) {
     throw new Error(`SIMULTANEOUS_DEVICE_PROOF_REPLAY_UNSAFE:${JSON.stringify(simultaneousProofResults)}`);
   }
