@@ -277,6 +277,23 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     || retriedStartPayload.challenge_id === enrolStartPayload.challenge_id) {
     throw new Error(`LOST_START_RESPONSE_RECOVERY_FAILED:${retriedStart.status}:${JSON.stringify(retriedStartPayload)}`);
   }
+  const expiredProofSignature = await signResearchP256Proof(
+    crypto, enrolKeys.signingPrivateKey, enrolStartPayload.signed_envelope,
+  );
+  const expiredProof = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/verify`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: enrolStartPayload.challenge_id,
+      nonce: enrolStartPayload.signed_envelope.nonce,
+      signature: expiredProofSignature,
+    }),
+  }));
+  const expiredProofPayload = await expiredProof.json();
+  if (expiredProof.status !== 400 || expiredProofPayload.error !== "DEVICE_ENROLMENT_CHALLENGE_INVALID") {
+    throw new Error(`EXPIRED_ENROLMENT_CHALLENGE_ACCEPTED:${expiredProof.status}:${JSON.stringify(expiredProofPayload)}`);
+  }
+
   enrolStartPayload = retriedStartPayload;
 
   // Five challenges per user/VDC/hour is a strict cap even when starts race.
@@ -304,6 +321,44 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   }
 
   const enrolSignature = await signResearchP256Proof(crypto, enrolKeys.signingPrivateKey, enrolStartPayload.signed_envelope);
+
+  // A different authenticated account cannot read this device or submit its
+  // proof, even if it is given the challenge ID and a mathematically valid signature.
+  const outsiderEmail = `research-outsider-${crypto.randomUUID()}@example.test`;
+  const outsiderPassword = `Test-${crypto.randomUUID()}-Aa9!`;
+  const outsiderCreate = await fetch(`${url}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: { apikey: serviceRoleKey, authorization: `Bearer ${serviceRoleKey}`, "content-type": "application/json" },
+    body: JSON.stringify({ email: outsiderEmail, password: outsiderPassword, email_confirm: true }),
+  });
+  if (!outsiderCreate.ok) throw new Error(`DEVICE_OUTSIDER_CREATE_FAILED:${await outsiderCreate.text()}`);
+  const outsiderSignIn = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    method: "POST", headers: { apikey: anonKey, "content-type": "application/json" },
+    body: JSON.stringify({ email: outsiderEmail, password: outsiderPassword }),
+  });
+  if (!outsiderSignIn.ok) throw new Error(`DEVICE_OUTSIDER_SIGNIN_FAILED:${await outsiderSignIn.text()}`);
+  const outsiderSession = await outsiderSignIn.json();
+  const outsiderDeviceRead = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=id`,
+    { headers: { apikey: anonKey, authorization: `Bearer ${outsiderSession.access_token}` } },
+  );
+  const outsiderDeviceRows = await outsiderDeviceRead.json();
+  if (!outsiderDeviceRead.ok || outsiderDeviceRows.length !== 0) {
+    throw new Error(`CROSS_ACCOUNT_DEVICE_READ_NOT_ISOLATED:${outsiderDeviceRead.status}:${JSON.stringify(outsiderDeviceRows)}`);
+  }
+  const wrongUserProof = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/verify`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${outsiderSession.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: enrolStartPayload.challenge_id,
+      nonce: enrolStartPayload.signed_envelope.nonce,
+      signature: enrolSignature,
+    }),
+  }));
+  const wrongUserProofPayload = await wrongUserProof.json();
+  if (wrongUserProof.status !== 400 || wrongUserProofPayload.error !== "DEVICE_ENROLMENT_CHALLENGE_INVALID") {
+    throw new Error(`CROSS_ACCOUNT_DEVICE_PROOF_NOT_ISOLATED:${wrongUserProof.status}:${JSON.stringify(wrongUserProofPayload)}`);
+  }
   const finishEnrolment = (proof = enrolSignature) => handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/verify`, {
     method: "POST",
     headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
