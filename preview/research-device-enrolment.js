@@ -157,6 +157,81 @@
     if (ownDevicesResult.error) {
       say("Your existing device status could not be checked. Recovery is locked; no new keys were created.", "warning");
     } else if (ownDevicesResult.data?.length) {
+    } else {
+      try {
+        const vaultModule = await import("./research-device-key-vault.mjs");
+        const localVault = vaultModule.createResearchDeviceKeyVault();
+        const interrupted = await localVault.listPendingForUser(userId, vdcId);
+        await localVault.close();
+        if (interrupted.length) {
+          let localRecovery = section.querySelector("#researchDeviceLocalRecovery");
+          if (!localRecovery) {
+            localRecovery = el("section", undefined, "research-study-section");
+            localRecovery.id = "researchDeviceLocalRecovery";
+            localRecovery.append(el("h4", "Interrupted device enrolment"));
+            section.insertBefore(localRecovery, form);
+          }
+          localRecovery.querySelectorAll("[data-local-recovery-row]").forEach(node => node.remove());
+          for (const local of interrupted) {
+            const assignment = assignments.find(item => item.id === local.assignmentId
+              && item.study_id === local.studyId
+              && item.fieldwork_authorization_id === local.authorizationId);
+            const row = el("div", undefined, "record-card");
+            row.dataset.localRecoveryRow = "true";
+            row.append(el("strong", "Unfinished device registration"));
+            row.append(el("p", "Saved keys found on this browser. No server approval has been granted."));
+            if (assignment && local.signingPublicJwk && local.agreementPublicJwk) {
+              const resume = el("button", "Resume interrupted enrolment", "secondary");
+              resume.type = "button";
+              resume.addEventListener("click", async () => {
+                resume.disabled = true;
+                let recoveryVault;
+                try {
+                  const current = await client.auth.getSession();
+                  if (current.error || current.data?.session?.user?.id !== userId) {
+                    throw new Error("Your sign-in session changed. Sign in again before recovery.");
+                  }
+                  const module = await import("./research-device-key-vault.mjs");
+                  recoveryVault = module.createResearchDeviceKeyVault();
+                  const saved = await recoveryVault.get(local.deviceId);
+                  if (!saved || saved.userId !== userId || saved.vdcId !== vdcId
+                    || saved.studyId !== local.studyId || saved.assignmentId !== local.assignmentId
+                    || saved.authorizationId !== local.authorizationId || saved.keyVersion !== local.keyVersion
+                    || !saved.signingPublicJwk || !saved.agreementPublicJwk) {
+                    throw new Error("The original key record is incomplete or does not match this account. Recovery is locked.");
+                  }
+                  assignmentSelect.value = local.assignmentId;
+                  section.querySelector("#researchDeviceLabel").value = "Recovered research device";
+                  pendingAttempt = {
+                    temporaryId: local.deviceId, deviceId: null, userId, vdcId,
+                    studyId: local.studyId, assignmentId: local.assignmentId,
+                    authorizationId: local.authorizationId,
+                    signingPrivateKey: saved.signingPrivateKey,
+                    signingPublicJwk: saved.signingPublicJwk,
+                    agreementPublicJwk: saved.agreementPublicJwk
+                  };
+                  form.hidden = false;
+                  submit.textContent = "Resume interrupted enrolment";
+                  say("Original saved keys matched. Retrying the existing server enrolment safely; a live challenge will not be bypassed.", "info");
+                  form.requestSubmit();
+                } catch (error) {
+                  say(error?.message || "Interrupted enrolment could not be resumed.", "warning");
+                  resume.disabled = false;
+                } finally {
+                  try { await recoveryVault?.close(); } catch {}
+                }
+              });
+              row.append(resume);
+            } else {
+              row.append(el("p", "The original assignment is no longer authorised, or saved public-key metadata is unavailable. Recovery is locked."));
+            }
+            localRecovery.append(row);
+          }
+        }
+      } catch {
+        say("Saved local enrolment recovery could not be checked. No new device keys were created.", "warning");
+      }
+    }
       let recovery = section.querySelector("#researchDeviceRecovery");
       if (!recovery) {
         recovery = el("section", undefined, "research-study-section");
@@ -282,7 +357,8 @@
           await vault.save({
             deviceId: temporaryId, userId, vdcId,
             studyId: selected.dataset.studyId,
-            assignmentId: selected.value, keyVersion: 1,
+            assignmentId: selected.value, authorizationId: selected.dataset.authorizationId, keyVersion: 1,
+            signingPublicJwk, agreementPublicJwk,
             signingPrivateKey: signing.privateKey,
             agreementPrivateKey: agreement.privateKey
           });
