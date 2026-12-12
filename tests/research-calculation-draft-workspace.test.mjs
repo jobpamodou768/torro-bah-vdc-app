@@ -62,7 +62,7 @@ test("Research calculation draft workspace saves only unverified aggregate draft
  const server=createServer(async(req,res)=>{
   try{
    const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname);
-   const relative=pathname==="/"?"index.html":pathname.replace(/^\\/+/, "");
+   const relative=pathname==="/"?"index.html":pathname.split("/").filter(Boolean).join("/");
    const target=resolve(root,relative);
    if(target!==root&&!target.startsWith(root+sep)){res.writeHead(403);res.end("Forbidden");return;}
    const body=await readFile(target);
