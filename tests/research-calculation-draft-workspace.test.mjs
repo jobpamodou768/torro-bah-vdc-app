@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -168,7 +169,9 @@ test("Research calculation draft workspace saves only unverified aggregate draft
    .filter({has:page.getByText("Independent source-evidence review")});
   await evidenceForm.waitFor({state:"visible"});
   await evidenceForm.locator('[name="evidenceReference"]').fill("REGISTER-2026-001");
-  await evidenceForm.locator('[name="evidenceSha256"]').fill("a".repeat(64));
+  await evidenceForm.locator('[name="evidenceFile"]').setInputFiles({
+   name:"register.pdf",mimeType:"application/pdf",buffer:Buffer.from("synthetic evidence file")
+  });
   await evidenceForm.locator('[name="evidenceLocator"]').fill("Page 2, row 4");
   await evidenceForm.locator('[name="sourceCustodian"]').fill("VDC records custodian");
   await evidenceForm.locator('[name="sourcePeriod"]').fill("2026 annual register");
@@ -182,7 +185,7 @@ test("Research calculation draft workspace saves only unverified aggregate draft
   assert.equal(evidenceCall.params.p_draft_id,"draft-1");
   assert.deepEqual(evidenceCall.params.p_evidence_items,[{
    sourceBindingId:"binding-1",evidenceReference:"REGISTER-2026-001",
-   evidenceSha256:"a".repeat(64),evidenceLocator:"Page 2, row 4",
+   evidenceSha256:createHash("sha256").update("synthetic evidence file").digest("hex"),evidenceLocator:"Page 2, row 4",
    extractionMethod:"tabulation",sourceCustodian:"VDC records custodian",
    sourcePeriod:"2026 annual register"
   }]);
