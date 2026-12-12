@@ -24,9 +24,15 @@ window.supabase = {
     if(name==="get_my_vdc_permissions")return {data:window.__calculationPermissions?.[params.target_vdc_id]||[],error:null};
     if(name==="research_list_studies")return {data:[],error:null};
     if(name==="research_list_calculation_drafts")return {data:window.__calculationDrafts||[],error:null};
+    if(name==="research_get_calculation_draft_quality")return {data:window.__qualityReceipts?.[params.p_draft_id]||null,error:null};
+    if(name==="research_assess_calculation_draft_quality") {
+     const receipt={receipt:{assessmentStatus:"pass",verificationStatus:"not_verified",publicationEligible:false,sourceOrigin:"manual_aggregate_entry",results:params.p_question_results},receiptHash:"c".repeat(64)};
+     (window.__qualityReceipts ||= {})[params.p_draft_id]=receipt;
+     return {data:receipt,error:null};
+    }
     if(name==="research_save_calculation_draft") {
      const receipt={calculationVersion:"research-calculation-v1",indicatorId:"indicator-1",indicatorVersionId:"version-1",operation:"ratio",numeratorCount:9,denominatorCount:10,value:90,sourceBindings:[{id:"binding-1"}]};
-     const payload={status:"draft_unverified",aggregateInputOrigin:"manual_aggregate_entry",calculationReceipt:receipt};
+     const payload={status:"draft_unverified",aggregateInputOrigin:"manual_aggregate_entry",actorId:"synthetic-manager",calculationReceipt:receipt};
      const saved={id:"draft-1",sequence:1,status:"draft_unverified",entryHash:"a".repeat(64),payload,createdAt:"2026-12-12T17:00:00.000Z"};
      window.__calculationDrafts=[saved];
      return {data:{id:saved.id,status:saved.status},error:null};
@@ -48,7 +54,9 @@ window.supabase = {
       ?[{id:"version-1",vdc_id:this.vdcId,indicator_id:"indicator-1",version_no:1,title:"Reliable water access",formula_spec:{operation:"ratio",scale:100,rounding:"one_decimal"},definition_digest:"b".repeat(64),status:"approved",created_at:"2026-12-12T00:00:00Z"}]
       :table==="research_indicator_definitions"
        ?[{id:"indicator-1",indicator_code:"WATER_ACCESS"}]
-       :[];
+       :table==="research_indicator_source_bindings"
+        ?[{id:"binding-1",indicator_version_id:"version-1",question_id:"water_reliability"}]
+        :[];
      return Promise.resolve({data:rows,error:null}).then(resolve,reject);
     }
    };
@@ -114,8 +122,41 @@ test("Research calculation draft workspace saves only unverified aggregate draft
   assert.equal(save.params.p_denominator_count,10);
   assert.equal(await page.getByText(/manual aggregate entry; not independently verified/).count(),1);
   assert.equal(await page.getByText(/Quality status: not verified · Publication eligibility: disabled/).count(),1);
+  assert.equal(await page.getByRole("button",{name:"Record independent quality assessment"}).count(),0,
+    "the calculation author/manager must not receive the independent review action");
   await page.getByRole("button",{name:"Verify history chain"}).click();
   await page.getByText(/History chain verified: 1 immutable draft record/).waitFor();
+
+  // A different, independently authorised reviewer sees the assessment form.
+  await page.evaluate(async()=>{
+   window.__calculationPermissions["vdc-one"]=[{permission_code:"review_research_indicators"}];
+   await window.initializeResearchModule({
+    user:{id:"synthetic-reviewer"},vdcId:"vdc-one",roleCodes:["chairperson"],
+    supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-key")
+   });
+  });
+  const reviewerTab=page.locator('[data-research-page="calculation_drafts"]');
+  await reviewerTab.waitFor({state:"attached"});
+  await reviewerTab.evaluate(el=>{el.hidden=false;const group=el.closest(".nav-group");if(group)group.hidden=false;const details=el.closest("details");if(details)details.open=true;});
+  await reviewerTab.click();
+  const qualityForm=page.locator('[data-research-panel="calculation_drafts"] form').filter({has:page.getByText("Independent aggregate quality assessment")});
+  await qualityForm.waitFor({state:"visible"});
+  await qualityForm.locator('[name="water_reliability__eligibleCount"]').fill("10");
+  await qualityForm.locator('[name="water_reliability__validCount"]').fill("10");
+  await qualityForm.locator('[name="water_reliability__missingCount"]').fill("0");
+  await qualityForm.locator('[name="water_reliability__invalidCount"]').fill("0");
+  await qualityForm.locator('[name="water_reliability__notApplicableCount"]').fill("0");
+  await qualityForm.getByRole("button",{name:"Record independent quality assessment"}).click();
+  await page.getByText(/Quality assessment saved: pass/).waitFor();
+  await page.getByText(/Quality assessment: pass/).waitFor();
+  await page.getByText(/Verification: not verified · Publication eligibility: disabled/).waitFor();
+  const assessmentCall=await page.evaluate(()=>window.__calculationRpcCalls.find(x=>x.name==="research_assess_calculation_draft_quality"));
+  assert.equal(assessmentCall.params.p_vdc_id,"vdc-one");
+  assert.equal(assessmentCall.params.p_draft_id,"draft-1");
+  assert.deepEqual(assessmentCall.params.p_question_results,[{
+   questionId:"water_reliability",sourceBindingIds:["binding-1"],
+   eligibleCount:10,validCount:10,missingCount:0,invalidCount:0,notApplicableCount:0
+  }]);
   assert.equal(errors.length,0,"browser errors: "+errors.join(" | "));
 
   await page.evaluate(async()=>{
