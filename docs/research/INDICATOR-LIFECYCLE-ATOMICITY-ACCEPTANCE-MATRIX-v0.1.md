@@ -15,6 +15,7 @@ The disposable PostgreSQL 17 runtime test verifies:
 - A rejected version cannot be retired as though it were approved.
 - Retirement without a meaningful written reason is denied and leaves the approved version unchanged.
 - A retired version cannot be reopened by creating another revision from it.
+- A retired indicator definition cannot receive a new draft revision through a remaining rejected sibling version.
 - Failed revision attempts do not leave extra version records.
 - Existing successful approval, rejection, revision, and retirement paths remain covered.
 

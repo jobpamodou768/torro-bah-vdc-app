@@ -4,7 +4,10 @@ on:
   push:
     branches:
       - "fix/research-delegate-capability-scope"
+      - "feature/research-security-hardening-2026-12-10"
     paths:
+      - "supabase/migrations/202612090010_research_governance_admin_record_hardening.sql"
+      - "supabase/migrations/202612090011_research_admin_authority_enforcement.sql"
       - "supabase/migrations/202612090012_research_delegate_capability_scope.sql"
       - "supabase/migrations/202612090013_research_delegate_authority_read_scope.sql"
       - "tests/research-governance-delegate-read-scope.sql"
@@ -12,6 +15,8 @@ on:
       - "preview/index.html"
       - "preview/sw-v96.js"
       - "tests/research-ui-shell.test.mjs"
+      - "tests/research-governance-admin-runtime.sql"
+      - "tests/research-governance-authority-enforcement.sql"
       - "tests/research-governance-authority-runtime.sql"
       - ".github/workflows/research-governance-admin.yml"
   pull_request:

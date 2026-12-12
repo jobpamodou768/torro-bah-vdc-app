@@ -4,20 +4,29 @@ on:
   push:
     branches:
       - "feature/research-indicator-catalogue-workflow-2026-12-10"
+      - "feature/research-security-hardening-2026-12-10"
     paths:
-      - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
-      - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
+      - "supabase/migrations/202612080001_research_project_creation.sql"
+      - "supabase/migrations/202612080002_research_project_separation_of_duties.sql"
+      - "supabase/migrations/2026120900*.sql"
+      - "supabase/migrations/20261210000*.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
+      - "tests/research-governance-authority-runtime.sql"
+      - "tests/research-security-posture-runtime.sql"
       - ".github/workflows/research-indicator-catalogue-workflow.yml"
   pull_request:
     branches:
       - main
     paths:
-      - "supabase/migrations/202612100001_research_indicator_catalogue_schema.sql"
-      - "supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql"
+      - "supabase/migrations/202612080001_research_project_creation.sql"
+      - "supabase/migrations/202612080002_research_project_separation_of_duties.sql"
+      - "supabase/migrations/2026120900*.sql"
+      - "supabase/migrations/20261210000*.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
+      - "tests/research-governance-authority-runtime.sql"
+      - "tests/research-security-posture-runtime.sql"
       - ".github/workflows/research-indicator-catalogue-workflow.yml"
   workflow_dispatch:
 
@@ -86,6 +95,10 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090008_research_instrument_registry_approval.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090009_research_instrument_question_labels.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090010_research_governance_admin_record_hardening.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090011_research_admin_authority_enforcement.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090012_research_delegate_capability_scope.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090013_research_delegate_authority_read_scope.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql
       - name: Apply indicator catalogue migrations
         env:
@@ -93,6 +106,12 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100001_research_indicator_catalogue_schema.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100002_research_indicator_catalogue_workflow.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100003_research_indicator_metadata_validation.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100004_research_indicator_retirement_family_guard.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100005_research_indicator_validation_history.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100006_research_indicator_rule_set_pinning.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100007_research_indicator_rule_set_rls.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100008_research_trigger_function_execute_restrictions.sql
       - name: Test indicator schema and source-binding safeguards
         env:
           PGPASSWORD: postgres

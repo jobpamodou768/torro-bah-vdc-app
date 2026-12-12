@@ -296,7 +296,7 @@ create or replace function public.research_indicator_create_revision(
 language plpgsql security definer set search_path=''
 as $function$
 declare v_actor uuid:=auth.uid(); v_source public.research_indicator_versions%rowtype;
- v_next integer; v_new uuid;
+ v_next integer; v_new uuid; v_definition_retired_at timestamptz;
 begin
  if v_actor is null or not public.has_vdc_permission('manage_research_indicators',p_vdc_id) then
   raise exception using errcode='42501',message='INDICATOR_REVISION_CREATE_NOT_AUTHORISED';
@@ -304,8 +304,15 @@ begin
  select * into v_source from public.research_indicator_versions
  where id=p_source_version_id and vdc_id=p_vdc_id and status in ('approved','rejected') for update;
  if not found then raise exception using errcode='22023',message='INDICATOR_SOURCE_VERSION_NOT_REVISIONABLE'; end if;
- perform 1 from public.research_indicator_definitions
+ select retired_at into v_definition_retired_at
+ from public.research_indicator_definitions
  where id=v_source.indicator_id and vdc_id=p_vdc_id for update;
+ if not found then
+  raise exception using errcode='22023',message='INDICATOR_DEFINITION_NOT_FOUND';
+ end if;
+ if v_definition_retired_at is not null then
+  raise exception using errcode='55000',message='RETIRED_INDICATOR_DEFINITION_CANNOT_BE_REVISED';
+ end if;
  select coalesce(max(version_no),0)+1 into v_next
  from public.research_indicator_versions
  where indicator_id=v_source.indicator_id and vdc_id=p_vdc_id;

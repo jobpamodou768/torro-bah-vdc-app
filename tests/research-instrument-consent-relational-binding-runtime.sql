@@ -100,6 +100,13 @@ begin
  select count(*) into v_count from public.research_participant_consents
  where id=v_consent and withdrawn_at is not null and withdrawal_scope='future_and_existing_data_review';
  if v_count<>1 then raise exception 'Withdrawal did not preserve original consent record'; end if;
+ -- Preserve the authenticated recorder separately from the reported request channel.
+ -- The channel is an attributed report, not independent identity verification.
+ select count(*) into v_count from public.research_participant_consent_events
+ where consent_id=v_consent and event_type='withdrawal_recorded'
+  and actor_user_id=v_enum and event_data->>'channel'='participant'
+  and event_data->>'scope'='future_and_existing_data_review';
+ if v_count<>1 then raise exception 'Withdrawal recorder and reported request channel were not retained separately'; end if;
 
  -- Re-consent is a new history record, never an overwrite of the withdrawn record.
  v_reconsent:=public.research_record_participant_consent(

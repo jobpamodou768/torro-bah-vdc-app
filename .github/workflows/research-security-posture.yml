@@ -1,0 +1,105 @@
+name: Research database security posture
+
+on:
+  push:
+    branches:
+      - "feature/research-security-hardening-2026-12-10"
+    paths:
+      - "supabase/migrations/**"
+      - "docs/research/SECURITY-HARDENING-2026-12-10.md"
+      - "index.html"
+      - "preview/index.html"
+      - "preview/app-v69.js"
+      - "tests/research-sdk-version.test.mjs"
+      - "tests/research-security-posture-runtime.sql"
+      - "tests/fixtures/**"
+      - ".github/workflows/research-security-posture.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/migrations/**"
+      - "index.html"
+      - "preview/index.html"
+      - "tests/research-sdk-version.test.mjs"
+      - "tests/research-security-posture-runtime.sql"
+      - "tests/fixtures/**"
+      - ".github/workflows/research-security-posture.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-security-posture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: research_security_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d research_security_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Create disposable Supabase compatibility fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-postgres-bootstrap.sql
+      - name: Install actual VDC permission engine and synthetic accounts
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-postgres-real-permission-engine.sql
+          psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/fixtures/research-governance-roles.sql
+      - name: Apply research project and governance migrations
+        env:
+          PGPASSWORD: postgres
+        run: |
+          for migration in \
+            202612080001_research_project_creation.sql \
+            202612080002_research_project_separation_of_duties.sql \
+            202612090001_research_governance_decision_register.sql \
+            202612090002_research_governance_read_permission_alignment.sql \
+            202612090003_research_fieldwork_authorization_gate.sql \
+            202612090004_research_fieldwork_revocation.sql \
+            202612090005_research_consent_withdrawal_safeguards.sql \
+            202612090006_research_enumerator_assignment_controls.sql \
+            202612090007_research_assigned_fieldwork_read_scope.sql \
+            202612090008_research_instrument_registry_approval.sql \
+            202612090009_research_instrument_question_labels.sql \
+            202612090010_research_governance_admin_record_hardening.sql \
+            202612090011_research_admin_authority_enforcement.sql \
+            202612090012_research_delegate_capability_scope.sql \
+            202612090013_research_delegate_authority_read_scope.sql \
+            202612090014_research_instrument_consent_relational_binding.sql \
+            202612100001_research_indicator_catalogue_schema.sql \
+            202612100002_research_indicator_catalogue_workflow.sql \
+            202612100003_research_indicator_metadata_validation.sql \
+            202612100004_research_indicator_retirement_family_guard.sql \
+            202612100005_research_indicator_validation_history.sql \
+            202612100006_research_indicator_rule_set_pinning.sql \
+            202612100007_research_indicator_rule_set_rls.sql \
+            202612100008_research_trigger_function_execute_restrictions.sql
+          do
+            psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
+          done
+      - name: Verify RLS, grants, SECURITY DEFINER search paths and function exposure
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_security_test -v ON_ERROR_STOP=1 -f tests/research-security-posture-runtime.sql
+      - name: Verify exact browser SDK version pins
+        run: node --test tests/research-sdk-version.test.mjs
+      - name: Verify legacy preview script syntax
+        run: node --check preview/app-v69.js
