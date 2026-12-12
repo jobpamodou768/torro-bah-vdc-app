@@ -69,6 +69,7 @@ declare
  v_precision integer:=0;
  v_value numeric;
  v_binding_count integer:=0;
+ v_all_binding_count integer:=0;
  v_numerator_sources integer:=0;
  v_denominator_sources integer:=0;
  v_sources jsonb:='[]'::jsonb;
@@ -146,15 +147,16 @@ begin
   raise exception using errcode='22003',message='RESEARCH_CALCULATION_RESULT_OUT_OF_RANGE';
  end if;
 
- select count(*),
-  count(*) filter(where b.source_role='numerator'),
+ select (select count(*) from public.research_indicator_source_bindings all_b
+   where all_b.vdc_id=p_vdc_id and all_b.indicator_version_id=v_item.id),
+  count(*),count(*) filter(where b.source_role='numerator'),
   count(*) filter(where b.source_role='denominator'),
   coalesce(jsonb_agg(jsonb_build_object(
    'id',b.id,'instrumentId',b.instrument_id,'instrumentVersion',b.instrument_version,
    'instrumentDigest',b.instrument_digest,'questionId',b.question_id,
    'sourceRole',b.source_role,'approved',true
   ) order by b.source_role,b.id),'[]'::jsonb)
- into v_binding_count,v_numerator_sources,v_denominator_sources,v_sources
+ into v_all_binding_count,v_binding_count,v_numerator_sources,v_denominator_sources,v_sources
  from public.research_indicator_source_bindings b
  join public.research_instruments i
   on i.id=b.instrument_id and i.vdc_id=b.vdc_id and i.study_id=b.study_id
@@ -164,7 +166,7 @@ begin
   and i.content_digest=b.instrument_digest
   and (select count(*) from jsonb_array_elements(i.question_schema) q(value)
        where q.value->>'id'=b.question_id)=1;
- if v_binding_count=0 or v_numerator_sources=0
+ if v_binding_count=0 or v_binding_count<>v_all_binding_count or v_numerator_sources=0
   or (v_operation='ratio' and v_denominator_sources=0) then
   raise exception using errcode='55000',message='RESEARCH_CALCULATION_APPROVED_SOURCE_BINDINGS_INCOMPLETE';
  end if;
