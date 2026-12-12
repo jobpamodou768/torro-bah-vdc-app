@@ -13,6 +13,7 @@ on:
       - "feature/research-data-quality-controls-2026-12-12"
       - "feature/research-calculation-history-integrity-2026-12-12"
       - "feature/research-calculation-pipeline-integration-2026-12-12"
+      - "feature/research-calculation-draft-backend-2026-12-12"
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
@@ -34,6 +35,7 @@ on:
       - "tests/research-ui-browser.test.mjs"
       - "tests/research-ui-shell.test.mjs"
       - "tests/research-indicator-ui-browser.test.mjs"
+      - "tests/research-calculation-draft-workspace.test.mjs"
       - ".github/workflows/research-indicator-catalogue-ui.yml"
   pull_request:
     branches:
@@ -43,6 +45,7 @@ on:
       - "feature/research-safe-aggregation-foundation-2026-12-12"
       - "feature/research-complementary-suppression-2026-12-12"
       - "feature/research-data-quality-controls-2026-12-12"
+      - "feature/research-calculation-history-integrity-2026-12-12"
     paths:
       - "preview/research-data-quality.mjs"
       - "tests/research-data-quality.test.mjs"
@@ -78,7 +81,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Run Research UI shell and indicator browser tests
-        run: node --test tests/research-ui-shell.test.mjs tests/research-indicator-ui-browser.test.mjs tests/research-ui-browser.test.mjs tests/research-sdk-version.test.mjs tests/research-safe-aggregation.test.mjs tests/research-complementary-suppression.test.mjs tests/research-indicator-calculation.test.mjs tests/research-data-quality.test.mjs tests/research-calculation-history.test.mjs tests/research-indicator-pipeline.test.mjs
+        run: node --test tests/research-ui-shell.test.mjs tests/research-calculation-draft-workspace.test.mjs tests/research-indicator-ui-browser.test.mjs tests/research-ui-browser.test.mjs tests/research-sdk-version.test.mjs tests/research-safe-aggregation.test.mjs tests/research-complementary-suppression.test.mjs tests/research-indicator-calculation.test.mjs tests/research-data-quality.test.mjs tests/research-calculation-history.test.mjs tests/research-indicator-pipeline.test.mjs
       - name: Syntax-check Research module JavaScript
         run: node --check preview/research-module.js
       - name: Syntax-check Research AI workspace JavaScript
