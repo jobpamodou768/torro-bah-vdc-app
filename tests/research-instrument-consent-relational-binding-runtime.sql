@@ -190,12 +190,34 @@ begin
  if v_assignment is null then raise exception 'Synthetic enumerator assignment failed'; end if;
 
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ begin
+  perform public.research_record_participant_consent(
+   v_vdc,v_study,v_auth,'PSEUDO-CI-NULL-DECISION','CONSENT-CI-01','v1',null,'written');
+  raise exception 'NULL consent decision was accepted';
+ exception when sqlstate '22023' then null; end;
+ begin
+  perform public.research_record_participant_consent(
+   v_vdc,v_study,v_auth,'PSEUDO-CI-NULL-METHOD','CONSENT-CI-01','v1','agreed',null);
+  raise exception 'NULL consent method was accepted';
+ exception when sqlstate '22023' then null; end;
  v_consent:=public.research_record_participant_consent(
   v_vdc,v_study,v_auth,'PSEUDO-CI-0001','CONSENT-CI-01','v1','agreed','written');
  select count(*) into v_count from public.research_participant_consents
  where id=v_consent and instrument_id=v_instrument and instrument_version='1.0'
   and instrument_digest=v_digest and consent_decision='agreed';
  if v_count<>1 then raise exception 'Consent is not bound to exact fieldwork instrument'; end if;
+
+ begin
+  perform public.research_withdraw_participant_consent(v_vdc,v_consent,null,'participant');
+  raise exception 'NULL withdrawal scope was accepted';
+ exception when sqlstate '22023' then null; end;
+ begin
+  perform public.research_withdraw_participant_consent(v_vdc,v_consent,'future_collection_only',null);
+  raise exception 'NULL withdrawal channel was accepted';
+ exception when sqlstate '22023' then null; end;
+ select count(*) into v_count from public.research_participant_consents
+ where id=v_consent and withdrawn_at is null;
+ if v_count<>1 then raise exception 'Invalid withdrawal attempt changed consent history'; end if;
 
  perform public.research_withdraw_participant_consent(
   v_vdc,v_consent,'future_and_existing_data_review','participant');
