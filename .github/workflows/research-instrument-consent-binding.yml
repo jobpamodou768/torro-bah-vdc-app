@@ -40,6 +40,8 @@ on:
       - "supabase/migrations/202612110009_research_device_key_rotation_activation.sql"
       - "tests/research-device-enrolment-foundation-runtime.sql"
       - "tests/research-device-sync-schema-runtime.sql"
+      - "tests/research-rpc-execute-privileges.sql"
+      - "scripts/research-schema-inventory.sql"
       - "supabase/functions/research-device-enrolment-gateway/**"
       - "supabase/functions/_shared/research-device-crypto.mjs"
       - ".github/workflows/research-instrument-consent-binding.yml"
@@ -169,3 +171,13 @@ jobs:
         run: deno check supabase/functions/research-device-enrolment-gateway/index.ts
       - name: Verify P-256 device enrolment proof and authorization gates
         run: deno test --allow-net supabase/functions/research-device-enrolment-gateway/index.test.ts
+      - name: Verify Research and device RPC EXECUTE grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f tests/research-rpc-execute-privileges.sql
+      - name: Generate read-only Research schema inventory in the disposable database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -At -v ON_ERROR_STOP=1 -f scripts/research-schema-inventory.sql \
+            | jq -e '(.relations | length) > 0 and (.functions | length) > 0 and (.policies | length) > 0' >/dev/null
