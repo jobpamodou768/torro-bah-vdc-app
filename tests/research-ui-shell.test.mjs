@@ -33,6 +33,17 @@ test("Research preview permits project setup but no respondent data-entry contro
   assert.match(panel, /disabled/i);
 });
 
+test("Statistics and public publication remain fail-closed until a governed release workflow exists", () => {
+  const start = html.indexOf('<section class="research-page" data-research-panel="reports"');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start, "statistics and reports page must exist");
+  const reports = html.slice(start, end + "</section>".length);
+  assert.match(reports, /No research statistics or reports are available in this Preview/i);
+  assert.match(reports, /Public release and Master Development Record integration remain disabled/i);
+  assert.doesNotMatch(reports, /<form\\b|<input\\b|<textarea\\b|<select\\b|publish|release now|approve publication/i);
+  assert.doesNotMatch(moduleJs, /research_publish_report|research_release_publication|approve_research_publications/i);
+});
+
 test("Research access is role and permission gated and project services are backend checked", () => {
   assert.match(moduleJs, /visibleRoles/);
   assert.match(moduleJs, /visiblePermissions/);
