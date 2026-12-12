@@ -228,7 +228,20 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.evaluate(()=>{window.__indicatorValidationResult={valid:true,status:"pass",blocking_count:0,warning_count:0,candidate_digest:"b".repeat(64),findings:[]};});
   await page.getByRole("button",{name:"Run metadata quality checks"}).click();
   await page.getByText(/Passed: metadata checks completed/).waitFor();
-  await page.evaluate(()=>{window.__indicatorValidationResult={valid:false,status:"blocked",blocking_count:1,warning_count:0,findings:[{code:"formula_operation_unsupported",severity:"block",message:"Unsupported formula operation."}]};});
+  const validationsBeforePolicyGuard=await page.evaluate(()=>window.__indicatorRpcCalls.filter(x=>x.name==="research_indicator_validate_draft").length);
+  await page.evaluate(()=>{
+   const version=window.__indicatorVersions.find(x=>x.id==="synthetic-indicator-version");
+   version.quality_rules={policy_version:"research-quality-v0",minimum_valid_denominator:10,maximum_missing_rate:0.1,maximum_invalid_rate:0.02,minimum_valid_count:10};
+  });
+  await page.getByRole("button",{name:"Submit for independent review"}).click();
+  await page.getByText(/Submission blocked: Unsupported quality policy version/).waitFor();
+  const validationsAfterPolicyGuard=await page.evaluate(()=>window.__indicatorRpcCalls.filter(x=>x.name==="research_indicator_validate_draft").length);
+  assert.equal(validationsAfterPolicyGuard,validationsBeforePolicyGuard,"invalid quality policy must be blocked before metadata RPC");
+  await page.evaluate(()=>{
+   const version=window.__indicatorVersions.find(x=>x.id==="synthetic-indicator-version");
+   version.quality_rules={policy_version:"research-quality-v1",minimum_valid_denominator:10,maximum_missing_rate:0.1,maximum_invalid_rate:0.02,minimum_valid_count:10};
+   window.__indicatorValidationResult={valid:false,status:"blocked",blocking_count:1,warning_count:0,findings:[{code:"formula_operation_unsupported",severity:"block",message:"Unsupported formula operation."}]};
+  });
   await page.getByRole("button",{name:"Submit for independent review"}).click();
   await page.getByText(/Submission blocked by metadata validation: Unsupported formula operation/).waitFor();
   const blockedSubmit=await page.evaluate(()=>window.__indicatorRpcCalls.some(x=>x.name==="research_indicator_submit"));
