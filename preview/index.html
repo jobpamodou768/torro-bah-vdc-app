@@ -379,8 +379,14 @@
 
       <section class="research-page" data-research-panel="devices" hidden aria-labelledby="researchDevicesHeading">
         <h3 id="researchDevicesHeading">Devices & recovery</h3>
-        <p class="hint">The security foundation supports device-bound signing keys, wrapped study keys, revocation safeguards and two-person recovery approval.</p>
-        <div class="research-locked-note">Device enrolment, officer approval, one-time recovery-code backup, recovery request/approval screens and replacement-device restore drills remain to be implemented.</div>
+        <p class="hint">Authorised device managers can independently review proof-verified device registrations, approve or reject pending devices, revoke active devices and inspect the VDC-scoped event history.</p>
+        <p id="researchDeviceManagementStatus" class="notice" role="status" aria-live="polite">Device oversight is checking your permissions.</p>
+        <button type="button" id="researchDeviceRefresh" class="secondary">Refresh device register</button>
+        <h4>Registered devices</h4>
+        <div id="researchDeviceRegister" class="research-study-list"></div>
+        <h4>Recent device audit events</h4>
+        <div id="researchDeviceAuditEvents" class="research-study-list"></div>
+        <div class="research-locked-note">New-device enrolment, recovery-code backup, two-person recovery requests, replacement-device restore and key-recovery drills are not available here. Offline respondent collection remains disabled.</div>
       </section>
 
       <section class="research-page" data-research-panel="reports" hidden aria-labelledby="researchReportsHeading">
@@ -1286,6 +1292,7 @@ window.addEventListener("unhandledrejection", function(event) {
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 <script defer src="research-ai-workspace.js?v=1"></script>
 <script defer src="research-module.js?v=21"></script>
+<script defer src="research-device-management.js?v=1"></script>
 
 
   <dialog id="officerAppointmentReviewDialog" aria-labelledby="officerAppointmentReviewTitle">
