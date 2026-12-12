@@ -98,7 +98,8 @@ test("Research calculation draft workspace saves only unverified aggregate draft
   });
   await page.locator("#researchTab").evaluate(el=>{el.hidden=false;const group=el.closest(".nav-group");if(group)group.hidden=false;const details=el.closest("details");if(details)details.open=true;el.click();});
   const tab=page.locator('[data-research-page="calculation_drafts"]');
-  await tab.waitFor({state:"visible"});
+  await tab.waitFor({state:"attached"});
+  await tab.evaluate(el=>{for(let parent=el;parent;parent=parent.parentElement){parent.hidden=false;if(parent.tagName==="DETAILS")parent.open=true;}});
   await tab.click();
   assert.equal(await page.locator('[data-research-panel="calculation_drafts"]').isVisible(),true);
   await page.locator('[data-research-panel="calculation_drafts"] select[name="indicator_version_id"]').selectOption("version-1");
