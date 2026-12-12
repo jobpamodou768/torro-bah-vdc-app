@@ -940,15 +940,23 @@
   }
 
 
+  let enumeratorAssignmentInitialization=0;
   async function initializeEnumeratorAssignmentControls(context){
+    const initialization=++enumeratorAssignmentInitialization;
     const client=context?.supabaseClient,vdcId=context?.vdcId,userId=context?.user?.id;
     if(!client||!vdcId||!userId)return;
     let permissions=[];
     try{const p=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});if(!p.error&&Array.isArray(p.data))permissions=p.data.map(x=>x.permission_code);}catch{}
+    if(initialization!==enumeratorAssignmentInitialization)return;
     const canManage=permissions.includes("manage_research_enumerator_assignments");
     const canAudit=permissions.includes("audit_research_history");
-    if(!canManage&&!canAudit)return;
     const panel=document.querySelector('[data-research-panel="fieldwork"]');
+    if(!canManage&&!canAudit){
+      const existing=panel?.querySelector("#researchEnumeratorAssignmentWorkspace");
+      existing?.__assignmentAbortController?.abort();
+      if(existing)existing.hidden=true;
+      return;
+    }
     if(!panel)return;
     let section=panel.querySelector("#researchEnumeratorAssignmentWorkspace");
     if(!section){
@@ -980,6 +988,10 @@
     const form=section.querySelector("#researchEnumeratorAssignmentForm");
     const status=section.querySelector("#researchEnumeratorAssignmentMessage");
     const list=section.querySelector("#researchEnumeratorAssignmentList");
+    const isCurrent=()=>!controller.signal.aborted
+      &&section.__assignmentAbortController===controller
+      &&document.querySelector('[data-research-panel="fieldwork"]')===panel;
+    section.hidden=false;
     form.hidden=!canManage;
     form.addEventListener("submit",async event=>{
       event.preventDefault();if(!canManage)return;
@@ -997,18 +1009,28 @@
           p_safeguarding_ref:String(v.get("safeguarding_check_ref")||"").trim(),
           p_action:"assign",p_reason:null
         });
+        if(!isCurrent())return;
         if(result.error){status.textContent="Assignment not saved. Check that the member has an active approved VDC account, the fieldwork authorization is current, and evidence references are valid.";status.dataset.state="error";return;}
-        form.reset();await loadAssignments();status.textContent="Success: enumerator assignment recorded. Respondent data entry remains locked.";status.dataset.state="success";
-      }catch{status.textContent="Assignment could not be confirmed. Refresh the register before retrying.";status.dataset.state="error";}
+        form.reset();const refreshed=await loadAssignments();if(isCurrent()&&refreshed){status.textContent="Success: enumerator assignment recorded. Respondent data entry remains locked.";status.dataset.state="success";}
+      }catch{if(isCurrent()){status.textContent="Assignment could not be confirmed. Refresh the register before retrying.";status.dataset.state="error";}}
       finally{submit.disabled=false;}
     },{signal:controller.signal});
     async function loadAssignments(){
-      const [authResult,memberResult,assignmentResult]=await Promise.all([
+      let authResult,memberResult,assignmentResult;
+      try {
+        [authResult,memberResult,assignmentResult]=await Promise.all([
         client.from("research_fieldwork_authorizations").select("id,study_id,request_no,fieldwork_start,fieldwork_end,status").eq("vdc_id",vdcId).eq("status","authorized"),
         canManage?client.from("members").select("user_id,full_name").eq("vdc_id",vdcId).eq("status","approved"):Promise.resolve({data:[],error:null}),
         client.from("research_enumerator_assignments").select("id,study_id,fieldwork_authorization_id,enumerator_user_id,assignment_start,assignment_end,training_evidence_ref,safeguarding_check_ref,status,status_reason,created_at").eq("vdc_id",vdcId).order("created_at",{ascending:false})
-      ]);
-      if(assignmentResult.error){status.textContent="Enumerator assignments could not be loaded. Check VDC access.";status.dataset.state="warning";return;}
+        ]);
+      } catch {
+        if(isCurrent()){list.replaceChildren();form.hidden=true;status.textContent="Enumerator eligibility and assignment records could not be verified. Refresh before taking action.";status.dataset.state="error";}
+        return false;
+      }
+      if(!isCurrent())return false;
+      if(assignmentResult.error||authResult.error||(canManage&&memberResult.error)){
+        list.replaceChildren();form.hidden=true;status.textContent="Enumerator eligibility, authorized fieldwork or assignment records could not be verified. Assignment actions are locked.";status.dataset.state="error";return false;
+      }
       const authSelect=form.elements.namedItem("authorization_id"),memberSelect=form.elements.namedItem("enumerator_user_id");
       if(authSelect){
         authSelect.replaceChildren(element("option","Choose authorized fieldwork"));authSelect.options[0].value="";
@@ -1020,7 +1042,17 @@
         if(!memberResult.error)for(const m of memberResult.data||[]){if(!m.user_id)continue;const o=element("option",(m.full_name||"Approved member")+" · "+m.user_id.slice(0,8));o.value=m.user_id;memberSelect.append(o);}
       }
       const rows=assignmentResult.data||[],ids=rows.map(x=>x.id);let events=[];
-      if(ids.length){const h=await client.from("research_enumerator_assignment_events").select("assignment_id,actor_user_id,event_type,event_data,occurred_at").eq("vdc_id",vdcId).in("assignment_id",ids).order("occurred_at",{ascending:true});if(!h.error)events=h.data||[];}
+      if(ids.length){
+        try {
+          const h=await client.from("research_enumerator_assignment_events").select("assignment_id,actor_user_id,event_type,event_data,occurred_at").eq("vdc_id",vdcId).in("assignment_id",ids).order("occurred_at",{ascending:true});
+          if(!isCurrent())return false;
+          if(h.error){list.replaceChildren();status.textContent="Assignment audit history could not be verified. Actions are locked until it can be loaded.";status.dataset.state="error";return false;}
+          events=h.data||[];
+        } catch {
+          if(isCurrent()){list.replaceChildren();status.textContent="Assignment audit history could not be verified. Actions are locked until it can be loaded.";status.dataset.state="error";}
+          return false;
+        }
+      }
       list.replaceChildren();
       if(!rows.length)list.append(element("p","No enumerators have been assigned.","hint"));
       for(const item of rows){
@@ -1041,14 +1073,17 @@
               if(reason===null)return;if(action!=="reinstate"&&(reason.trim().length<5||reason.trim().length>2000)){status.textContent="A reason of 5–2,000 characters is required.";status.dataset.state="warning";return;}
               if(!window.confirm("Confirm "+action+" for this enumerator assignment?"))return;
               button.disabled=true;
-              const result=await client.rpc("research_manage_enumerator_assignment",{
+              let result;
+              try { result=await client.rpc("research_manage_enumerator_assignment",{
                 p_vdc_id:vdcId,p_study_id:item.study_id,p_authorization_id:item.id,
                 p_enumerator_user_id:null,p_start:null,p_end:null,p_training_ref:null,p_safeguarding_ref:null,
                 p_action:action,p_reason:reason?.trim()||null
-              });
+              }); }
+              catch { if(isCurrent()){button.disabled=false;status.textContent="Assignment status could not be confirmed because the connection failed. Refresh before retrying.";status.dataset.state="error";}return; }
+              if(!isCurrent())return;
               button.disabled=false;
               if(result.error){status.textContent="Assignment status was not changed. Check authorization and current fieldwork dates.";status.dataset.state="error";return;}
-              await loadAssignments();status.textContent="Success: enumerator assignment "+action+"d and audit history updated.";status.dataset.state="success";
+              const refreshed=await loadAssignments();if(isCurrent()&&refreshed){status.textContent="Success: enumerator assignment "+action+"d and audit history updated.";status.dataset.state="success";}
             },{signal:controller.signal});
             card.append(button);
           }
@@ -1057,7 +1092,9 @@
         for(const ev of events.filter(x=>x.assignment_id===item.id)){history.append(element("li",(ev.occurred_at?new Date(ev.occurred_at).toLocaleString():"Time unavailable")+" · "+ev.event_type+" · "+ev.actor_user_id));}
         card.append(element("h5","Assignment audit history"),history);list.append(card);
       }
+      if(!isCurrent())return false;
       status.textContent="Enumerator assignment register loaded. Data entry remains disabled.";status.dataset.state="success";
+      return true;
     }
     if(canManage)await loadAssignments();else await loadAssignments();
   }
