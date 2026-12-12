@@ -596,6 +596,13 @@ test("Research module renders, checks access and hides management pages from enu
     assert.match(generatedPrompt,/Budget ceiling or cost notes \(GMD\): 50000/);
     assert.match(generatedPrompt,/Do not invent statistics/);
     assert.match(await page.locator("#researchAiMessage").innerText(),/Nothing has been sent to an AI service/);
+    await page.evaluate(()=>{
+      Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{window.__copiedResearchPrompt=text;}}});
+    });
+    await page.locator("#researchAiCopy").click();
+    await page.waitForFunction(()=>Boolean(window.__copiedResearchPrompt));
+    assert.equal(await page.evaluate(()=>window.__copiedResearchPrompt),generatedPrompt);
+    assert.match(await page.locator("#researchAiMessage").innerText(),/Prompt copied/);
     await page.locator("#researchAiTask").selectOption("questionnaire");
     await page.locator("#researchAiGenerate").click();
     assert.match(await page.locator("#researchAiPrompt").inputValue(),/stable machine-friendly identifier/);
