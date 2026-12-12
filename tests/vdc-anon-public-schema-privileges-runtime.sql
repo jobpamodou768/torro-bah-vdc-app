@@ -147,8 +147,9 @@ begin
   if has_sequence_privilege('anon','public.vdc_future_postgres_sequence','USAGE') then
     raise exception 'Post-migration postgres sequence inherited anonymous USAGE';
   end if;
-  if has_function_privilege('anon','public.vdc_future_postgres_function()','EXECUTE') then
-    raise exception 'Post-migration postgres function inherited anonymous EXECUTE';
+  if has_function_privilege('anon','public.vdc_future_postgres_function()','EXECUTE')
+    or has_function_privilege('authenticated','public.vdc_future_postgres_function()','EXECUTE') then
+    raise exception 'Post-migration postgres function inherited API-role EXECUTE';
   end if;
 end
 $check$;
@@ -171,6 +172,10 @@ begin
   end if;
   select proacl into v_acl from pg_proc
   where oid='public.vdc_future_admin_function()'::regprocedure;
+  if has_function_privilege('anon','public.vdc_future_admin_function()','EXECUTE')
+    or has_function_privilege('authenticated','public.vdc_future_admin_function()','EXECUTE') then
+    raise exception 'Supabase-admin future function inherited API-role EXECUTE';
+  end if;
   if exists(select 1 from aclexplode(v_acl) a
     where a.grantee='anon'::regrole and a.privilege_type='EXECUTE') then
     raise exception 'Supabase-admin future function inherited a direct anonymous grant';
