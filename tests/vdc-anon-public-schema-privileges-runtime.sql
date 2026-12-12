@@ -160,6 +160,23 @@ end
 $check$;
 
 -- PostgreSQL global default ACLs are not schema-scoped. Prove that the
+-- postgres change also affects a function created outside public.
+create schema vdc_postgres_default_privilege_probe;
+grant usage,create on schema vdc_postgres_default_privilege_probe to postgres;
+create function vdc_postgres_default_privilege_probe.future_postgres_function()
+returns integer language sql as $ select 1 $;
+
+do $check$
+begin
+  if has_function_privilege('anon','vdc_postgres_default_privilege_probe.future_postgres_function()','EXECUTE')
+    or has_function_privilege('authenticated','vdc_postgres_default_privilege_probe.future_postgres_function()','EXECUTE')
+    or has_function_privilege('service_role','vdc_postgres_default_privilege_probe.future_postgres_function()','EXECUTE') then
+    raise exception 'Global postgres default EXECUTE remains inherited outside public';
+  end if;
+end
+$check$;
+
+-- PostgreSQL global default ACLs are not schema-scoped. Prove that the
 -- supabase_admin change also affects a function created outside public.
 create schema vdc_default_privilege_probe;
 grant usage,create on schema vdc_default_privilege_probe to supabase_admin;
