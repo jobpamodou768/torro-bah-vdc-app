@@ -1270,9 +1270,15 @@
 const previous=window.initializeResearchModule;
 if(typeof previous!=="function"||window.__researchInstrumentUiLoaded)return;
 window.__researchInstrumentUiLoaded=true;
+let researchInstrumentInitialization=0;
 const make=(tag,attrs={},text="")=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k==="class")n.className=v;else n.setAttribute(k,v);}if(text)n.textContent=text;return n;};
 window.initializeResearchModule=async function(context={}){
+ const initialization=++researchInstrumentInitialization;
+ const priorHost=document.getElementById("researchInstrumentWorkspace");
+ priorHost?.__researchInstrumentAbortController?.abort();
+ priorHost?.remove();
  await previous(context);
+ if(initialization!==researchInstrumentInitialization)return;
  const client=context.supabaseClient,vdcId=context.vdcId,userId=context.user?.id;
  if(!client||!vdcId||!userId)return;
  const parent=document.getElementById("researchStudyWorkspace");
@@ -1280,9 +1286,9 @@ window.initializeResearchModule=async function(context={}){
  let permissions=[];
  try{const p=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});if(p.error)return;permissions=(p.data||[]).map(x=>x.permission_code);}
  catch{return;}
+ if(initialization!==researchInstrumentInitialization)return;
  const manage=permissions.includes("manage_research_instruments"),approve=permissions.includes("approve_research_instruments"),audit=permissions.includes("audit_research_history");
  if(!manage&&!approve&&!audit)return;
- document.getElementById("researchInstrumentWorkspace")?.remove();
  let host=null;
  if(!host){
   host=make("section",{id:"researchInstrumentWorkspace",class:"research-instrument-workspace"});
@@ -1303,12 +1309,17 @@ window.initializeResearchModule=async function(context={}){
   host.append(form,make("p",{id:"researchInstrumentMessage",class:"notice",role:"status"}),make("h4",{},"Questionnaire register"),make("div",{id:"researchInstrumentList",class:"research-study-list"}));
   parent.append(host);
  }
+ const controller=new AbortController();host.__researchInstrumentAbortController=controller;
+ const isCurrent=()=>!controller.signal.aborted
+  &&host.__researchInstrumentAbortController===controller
+  &&parent.contains(host)
+  &&initialization===researchInstrumentInitialization;
  const form=host.querySelector("#researchInstrumentForm"),study=form.elements.namedItem("study_id"),questions=host.querySelector("#researchInstrumentQuestions"),message=host.querySelector("#researchInstrumentMessage"),list=host.querySelector("#researchInstrumentList");
  form.hidden=!manage;host.querySelector("#researchInstrumentAddQuestion").hidden=!manage;
  const say=(t,state="info")=>{message.textContent=t;message.dataset.state=state;};
  let studies=[];
- try{const res=await client.rpc("research_list_studies",{p_vdc_id:vdcId});if(res.error)throw res.error;studies=(res.data||[]).filter(x=>x.status==="approved");study.replaceChildren(make("option",{value:""},"Choose approved project"));for(const s of studies)study.append(make("option",{value:s.id},(s.study_code||"")+" · "+s.title));}
- catch{say("Approved project list unavailable. No instrument can be created.","warning");}
+ try{const res=await client.rpc("research_list_studies",{p_vdc_id:vdcId});if(!isCurrent())return;if(res.error)throw res.error;studies=(res.data||[]).filter(x=>x.status==="approved");study.replaceChildren(make("option",{value:""},"Choose approved project"));for(const s of studies)study.append(make("option",{value:s.id},(s.study_code||"")+" · "+s.title));}
+ catch{if(isCurrent()){form.hidden=true;say("Approved project list unavailable. No instrument can be created.","error");}}
  function addQuestion(){
   if(questions.children.length>=100){say("Maximum 100 questions per version.","warning");return;}
   const box=make("fieldset",{class:"research-question-editor"});box.append(make("legend",{},"Question "+(questions.children.length+1)));
@@ -1316,25 +1327,30 @@ window.initializeResearchModule=async function(context={}){
   add("Question wording","label","textarea",300);const id=add("Question ID (lowercase)","id","text",40);id.pattern="[a-z][a-z0-9_]{1,39}";
   const type=make("select",{name:"type"});for(const t of ["text","integer","decimal","boolean","single_choice","multi_choice","date"])type.append(make("option",{value:t},t));const tl=make("label",{},"Answer type");tl.append(type);box.append(tl);
   const req=make("input",{type:"checkbox",name:"required",checked:"checked"});const rl=make("label",{},"Required question");rl.prepend(req);box.append(rl);
-  const opts=add("Choice options (one per line)","options","textarea",3000);opts.required=false;opts.hidden=true;type.addEventListener("change",()=>opts.hidden=!["single_choice","multi_choice"].includes(type.value));
-  const rm=make("button",{type:"button"},"Remove question");rm.addEventListener("click",()=>{box.remove();[...questions.children].forEach((q,i)=>q.querySelector("legend").textContent="Question "+(i+1));});box.append(rm);questions.append(box);
+  const opts=add("Choice options (one per line)","options","textarea",3000);opts.required=false;opts.hidden=true;type.addEventListener("change",()=>opts.hidden=!["single_choice","multi_choice"].includes(type.value),{signal:controller.signal});
+  const rm=make("button",{type:"button"},"Remove question");rm.addEventListener("click",()=>{box.remove();[...questions.children].forEach((q,i)=>q.querySelector("legend").textContent="Question "+(i+1));},{signal:controller.signal});box.append(rm);questions.append(box);
  }
  if(manage){if(!questions.children.length)addQuestion();host.querySelector("#researchInstrumentAddQuestion").onclick=addQuestion;}
  async function refresh(){
-  list.replaceChildren();const res=await client.from("research_instruments").select("id,study_id,instrument_code,instrument_version,title,purpose,question_schema,status,created_by,approved_at,approval_note").eq("vdc_id",vdcId).order("created_at",{ascending:false});
-  if(res.error){say("Questionnaire register could not be loaded.","warning");return;}
+  list.replaceChildren();
+  let res;
+  try{res=await client.from("research_instruments").select("id,study_id,instrument_code,instrument_version,title,purpose,question_schema,status,created_by,approved_at,approval_note").eq("vdc_id",vdcId).order("created_at",{ascending:false});}
+  catch{if(isCurrent())say("Questionnaire register could not be verified because the connection failed. Refresh before taking action.","error");return false;}
+  if(!isCurrent())return false;
+  if(res.error){say("Questionnaire register could not be loaded. Actions are locked until access is restored.","error");return false;}
   const rows=res.data||[];if(!rows.length)list.append(make("p",{class:"hint"},"No questionnaire versions have been created."));
   for(const item of rows){
    const card=make("article",{class:"research-study-card"});card.append(make("h4",{},item.title),make("p",{class:"research-study-meta"},item.instrument_code+" · v"+item.instrument_version+" · "+item.status),make("p",{},item.purpose),make("p",{class:"research-study-meta"},(item.question_schema||[]).length+" questions"));
    const questionReview=make("ol",{class:"research-instrument-question-review"});for(const q of item.question_schema||[]){const detail=make("li",{},q.label+" · "+q.type+" · "+(q.required?"Required":"Optional"));if(Array.isArray(q.options)&&q.options.length)detail.append(make("small",{},"Options: "+q.options.join(", ")));questionReview.append(detail);}card.append(questionReview);
    if(item.approval_note)card.append(make("p",{},"Decision note: "+item.approval_note));
-   if(manage&&item.created_by===userId&&item.status==="draft"){const b=make("button",{type:"button",class:"primary"},"Submit for approval");b.onclick=async()=>{b.disabled=true;const x=await client.rpc("research_submit_instrument",{p_vdc_id:vdcId,p_instrument_id:item.id});if(x.error){say("Submission failed. Check the draft and access.","error");b.disabled=false;return;}await refresh();say("Questionnaire submitted for independent Chairperson approval.","success");};card.append(b);}
-   if(approve&&!manage&&item.status==="submitted"&&item.created_by!==userId){const note=make("textarea",{rows:"2",maxlength:"2000","aria-label":"Approval note or rejection reason"});note.placeholder="Rejection requires a written reason (at least 5 characters).";const yes=make("button",{type:"button",class:"primary"},"Approve questionnaire");yes.onclick=async()=>{yes.disabled=true;const x=await client.rpc("research_decide_instrument",{p_vdc_id:vdcId,p_instrument_id:item.id,p_decision:"approve",p_note:note.value.trim()||null});if(x.error){say("Approval not recorded; backend authority check failed.","error");yes.disabled=false;return;}await refresh();say("Questionnaire approved and decision logged.","success");};const no=make("button",{type:"button",class:"danger"},"Reject with reason");no.onclick=async()=>{if(note.value.trim().length<5){say("A written rejection reason of at least 5 characters is required.","warning");return;}no.disabled=true;const x=await client.rpc("research_decide_instrument",{p_vdc_id:vdcId,p_instrument_id:item.id,p_decision:"reject",p_note:note.value.trim()});if(x.error){say("Rejection not recorded. Check authority and status.","error");no.disabled=false;return;}await refresh();say("Questionnaire rejected; written reason retained.","success");};card.append(note,yes,no);}
+   if(manage&&item.created_by===userId&&item.status==="draft"){const b=make("button",{type:"button",class:"primary"},"Submit for approval");b.onclick=async()=>{if(!isCurrent())return;b.disabled=true;try{const x=await client.rpc("research_submit_instrument",{p_vdc_id:vdcId,p_instrument_id:item.id});if(!isCurrent())return;if(x.error){say("Submission failed. Check the draft and access.","error");b.disabled=false;return;}const refreshed=await refresh();if(isCurrent()&&refreshed)say("Questionnaire submitted for independent Chairperson approval.","success");}catch{if(isCurrent()){say("Submission could not be confirmed because the connection failed. Refresh before retrying.","error");b.disabled=false;}}};card.append(b);}
+   if(approve&&!manage&&item.status==="submitted"&&item.created_by!==userId){const note=make("textarea",{rows:"2",maxlength:"2000","aria-label":"Approval note or rejection reason"});note.placeholder="Rejection requires a written reason (at least 5 characters).";const yes=make("button",{type:"button",class:"primary"},"Approve questionnaire");yes.onclick=async()=>{if(!isCurrent())return;yes.disabled=true;try{const x=await client.rpc("research_decide_instrument",{p_vdc_id:vdcId,p_instrument_id:item.id,p_decision:"approve",p_note:note.value.trim()||null});if(!isCurrent())return;if(x.error){say("Approval not recorded; backend authority check failed.","error");yes.disabled=false;return;}const refreshed=await refresh();if(isCurrent()&&refreshed)say("Questionnaire approved and decision logged.","success");}catch{if(isCurrent()){say("Approval could not be confirmed because the connection failed. Refresh before retrying.","error");yes.disabled=false;}}};const no=make("button",{type:"button",class:"danger"},"Reject with reason");no.onclick=async()=>{if(!isCurrent())return;if(note.value.trim().length<5){say("A written rejection reason of at least 5 characters is required.","warning");return;}no.disabled=true;try{const x=await client.rpc("research_decide_instrument",{p_vdc_id:vdcId,p_instrument_id:item.id,p_decision:"reject",p_note:note.value.trim()});if(!isCurrent())return;if(x.error){say("Rejection not recorded. Check authority and status.","error");no.disabled=false;return;}const refreshed=await refresh();if(isCurrent()&&refreshed)say("Questionnaire rejected; written reason retained.","success");}catch{if(isCurrent()){say("Rejection could not be confirmed because the connection failed. Refresh before retrying.","error");no.disabled=false;}}};card.append(note,yes,no);}
    if(audit)card.append(make("small",{class:"research-study-meta"},"Auditor history view · read-only"));list.append(card);
   }
   if(audit&&!manage&&!approve)say("Auditor access is read-only.","success");
+  return true;
  }
- if(manage&&!form.dataset.bound){form.dataset.bound="true";form.addEventListener("submit",async e=>{e.preventDefault();const v=new FormData(form),schema=[...questions.children].map(q=>{const get=n=>q.querySelector('[name="'+n+'"]');const x={id:get("id").value.trim(),label:get("label").value.trim(),type:get("type").value,required:get("required").checked};if(["single_choice","multi_choice"].includes(x.type))x.options=get("options").value.split("\n").map(z=>z.trim()).filter(Boolean);return x;});if(!study.value||!schema.length||schema.some(x=>x.label.length<3||x.label.length>300||!/^[a-z][a-z0-9_]{1,39}$/.test(x.id))||new Set(schema.map(x=>x.id)).size!==schema.length){say("Choose an approved project and provide clear wording plus unique valid IDs for every question.","warning");return;}const b=form.querySelector('[type="submit"]');b.disabled=true;say("Saving questionnaire draft...");try{const x=await client.rpc("research_create_instrument",{p_vdc_id:vdcId,p_study_id:study.value,p_code:String(v.get("instrument_code")).trim().toUpperCase(),p_version:String(v.get("instrument_version")).trim(),p_title:String(v.get("title")).trim(),p_purpose:String(v.get("purpose")).trim(),p_question_schema:schema});if(x.error){say("Draft not saved. Check required fields, approved project and version uniqueness.","error");return;}form.reset();questions.replaceChildren();addQuestion();await refresh();say("Questionnaire draft saved. Submit it when ready for independent approval.","success");}catch{say("Connection error prevented saving. Refresh before retrying.","error");}finally{b.disabled=false;}});}
+ if(manage&&!form.dataset.bound){form.dataset.bound="true";form.addEventListener("submit",async e=>{e.preventDefault();const v=new FormData(form),schema=[...questions.children].map(q=>{const get=n=>q.querySelector('[name="'+n+'"]');const x={id:get("id").value.trim(),label:get("label").value.trim(),type:get("type").value,required:get("required").checked};if(["single_choice","multi_choice"].includes(x.type))x.options=get("options").value.split("\n").map(z=>z.trim()).filter(Boolean);return x;});if(!study.value||!schema.length||schema.some(x=>x.label.length<3||x.label.length>300||!/^[a-z][a-z0-9_]{1,39}$/.test(x.id))||new Set(schema.map(x=>x.id)).size!==schema.length){say("Choose an approved project and provide clear wording plus unique valid IDs for every question.","warning");return;}const b=form.querySelector('[type="submit"]');b.disabled=true;say("Saving questionnaire draft...");try{const x=await client.rpc("research_create_instrument",{p_vdc_id:vdcId,p_study_id:study.value,p_code:String(v.get("instrument_code")).trim().toUpperCase(),p_version:String(v.get("instrument_version")).trim(),p_title:String(v.get("title")).trim(),p_purpose:String(v.get("purpose")).trim(),p_question_schema:schema});if(!isCurrent())return;if(x.error){say("Draft not saved. Check required fields, approved project and version uniqueness.","error");return;}form.reset();questions.replaceChildren();addQuestion();const refreshed=await refresh();if(isCurrent()&&refreshed)say("Questionnaire draft saved. Submit it when ready for independent approval.","success");}catch{if(isCurrent())say("Connection error prevented saving. Refresh before retrying.","error");}finally{b.disabled=false;}},{signal:controller.signal});}
  await refresh();
 };
 })();
