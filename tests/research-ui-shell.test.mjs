@@ -111,6 +111,19 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
   assert.match(moduleJs, /allow_decline/);
 });
 
+test("PWA worker caches only explicit static assets and never arbitrary same-origin data", () => {
+  assert.match(worker, /STATIC_ASSET_URLS = new Set\\(FILES\\.map/);
+  assert.match(worker, /!STATIC_ASSET_URLS\\.has\\(requestUrl\\.href\\)/);
+  assert.match(worker, /if \\(event\\.request\\.method !== "GET" \\|\\| requestUrl\\.origin !== self\\.location\\.origin/);
+  assert.match(worker, /if \\(event\\.request\\.method[\\s\\S]*?return;[\\s\\S]*?event\\.respondWith/);
+  const offlineStart = html.indexOf('<section class="research-page" data-research-panel="offline"');
+  const offlineEnd = html.indexOf("</section>", offlineStart);
+  const offline = html.slice(offlineStart, offlineEnd + "</section>".length);
+  assert.match(offline, /isolated legacy offline-sync prototype/i);
+  assert.match(offline, /not integrated with the current Research data model/i);
+  assert.match(offline, /not an accepted collection workflow/i);
+});
+
 test("PWA worker caches the Research UI assets under a new cache version", () => {
   assert.match(worker, /CACHE_PREFIX \+ "v128"/);
   assert.match(worker, /research-module\.js\?v=16/);
