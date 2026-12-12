@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,6 +30,12 @@ window.supabase = {
      const receipt={receipt:{assessmentStatus:"pass",verificationStatus:"not_verified",publicationEligible:false,sourceOrigin:"manual_aggregate_entry",results:params.p_question_results},receiptHash:"c".repeat(64)};
      (window.__qualityReceipts ||= {})[params.p_draft_id]=receipt;
      return {data:receipt,error:null};
+    }
+    if(name==="research_get_calculation_draft_source_evidence_review")return {data:window.__sourceEvidenceReviews?.[params.p_draft_id]||null,error:null};
+    if(name==="research_review_calculation_draft_source_evidence") {
+     const review={review:{evidenceReviewStatus:"reviewed_not_authenticated",respondentProvenanceStatus:"not_verified",publicationEligible:false,sourceOrigin:"manual_aggregate_entry",evidenceCount:params.p_evidence_items.length},reviewHash:"d".repeat(64)};
+     (window.__sourceEvidenceReviews ||= {})[params.p_draft_id]=review;
+     return {data:review,error:null};
     }
     if(name==="research_save_calculation_draft") {
      const receipt={calculationVersion:"research-calculation-v1",indicatorId:"indicator-1",indicatorVersionId:"version-1",operation:"ratio",numeratorCount:9,denominatorCount:10,value:90,sourceBindings:[{id:"binding-1"}]};
@@ -156,6 +163,31 @@ test("Research calculation draft workspace saves only unverified aggregate draft
   assert.deepEqual(assessmentCall.params.p_question_results,[{
    questionId:"water_reliability",sourceBindingIds:["binding-1"],
    eligibleCount:10,validCount:10,missingCount:0,invalidCount:0,notApplicableCount:0
+  }]);
+
+  const evidenceForm=page.locator('[data-research-panel="calculation_drafts"] form')
+   .filter({has:page.getByText("Independent source-evidence review")});
+  await evidenceForm.waitFor({state:"visible"});
+  await evidenceForm.locator('[name="evidenceReference"]').fill("REGISTER-2026-001");
+  await evidenceForm.locator('[name="evidenceFile"]').setInputFiles({
+   name:"register.pdf",mimeType:"application/pdf",buffer:Buffer.from("synthetic evidence file")
+  });
+  await evidenceForm.locator('[name="evidenceLocator"]').fill("Page 2, row 4");
+  await evidenceForm.locator('[name="sourceCustodian"]').fill("VDC records custodian");
+  await evidenceForm.locator('[name="sourcePeriod"]').fill("2026 annual register");
+  await evidenceForm.locator('[name="extractionMethod"]').selectOption("tabulation");
+  await evidenceForm.getByRole("button",{name:"Record source-evidence review"}).click();
+  await page.getByText(/Evidence review saved/).waitFor();
+  await page.getByText(/Source evidence: reviewed_not_authenticated/).waitFor();
+  await page.getByText(/Respondent provenance: not verified · Publication eligibility: disabled/).waitFor();
+  const evidenceCall=await page.evaluate(()=>window.__calculationRpcCalls.find(x=>x.name==="research_review_calculation_draft_source_evidence"));
+  assert.equal(evidenceCall.params.p_vdc_id,"vdc-one");
+  assert.equal(evidenceCall.params.p_draft_id,"draft-1");
+  assert.deepEqual(evidenceCall.params.p_evidence_items,[{
+   sourceBindingId:"binding-1",evidenceReference:"REGISTER-2026-001",
+   evidenceSha256:createHash("sha256").update("synthetic evidence file").digest("hex"),evidenceLocator:"Page 2, row 4",
+   extractionMethod:"tabulation",sourceCustodian:"VDC records custodian",
+   sourcePeriod:"2026 annual register"
   }]);
   assert.equal(errors.length,0,"browser errors: "+errors.join(" | "));
 
