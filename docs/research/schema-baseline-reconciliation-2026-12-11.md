@@ -96,3 +96,30 @@ This is a local disposable stack with a minimal synthetic core schema, not a ful
 ## Evidence and limitations
 
 The inventory was collected through read-only Supabase migration/table/catalog queries and GitHub repository file listings on 2026-12-11. The available Supabase connector exposes migration history, table metadata and SQL catalog queries, but not a single canonical `pg_dump --schema-only` export operation. Catalog queries can support a structured reconstruction, but they must not be represented as a complete canonical export until all schema objects and dependencies are reconciled.
+
+
+## 2026-12-12 fresh read-only catalog verification
+
+A second read-only catalog inspection was completed against the active **Torro Bah Finance Preview** project on 2026-12-12. It queried PostgreSQL metadata only; it did not read application rows, Auth users, secrets, Storage object contents or Vault values, and made no schema or data changes.
+
+### Confirmed current state
+
+- Migration ledger remains at **96 entries**. The latest recorded migration is `20261209173116` (`research_delegate_authority_read_scope`). No later Research migration from the current development branch is recorded in the preview.
+- The preview contains **14 Research tables**. RLS is enabled on all 14; `FORCE ROW LEVEL SECURITY` is enabled on **0** of them. This is a catalog fact, not a claim that ordinary application roles can bypass RLS; owner and privileged-role behavior must be considered separately in acceptance.
+- The catalog currently exposes **14 Research policies**, **7 distinct Research trigger names**, and **30 Research-related functions** under the query's name filter.
+- The three-way instrument binding is still absent from the hosted preview: `research_instruments.content_digest`, the `instrument_id` / `instrument_version` / `instrument_digest` fields on fieldwork authorizations, and the corresponding fields on participant consents were not found. The only matching binding-related column found in that targeted check was `research_instruments.instrument_version`.
+- The participant-consent table still has the full unique constraint on `(vdc_id, study_id, participant_ref)`; the active-consent partial unique index needed for the tested withdrawal/re-consent history is not present.
+- The preview's migration tail still ends at the 2026-12-09 delegated-authority read-scope migration. Therefore the branch's relational instrument binding, newer consent lock-order, current-authorization read-scope, privacy-classification, offline-deadline and trigger-ACL safeguards remain unapplied to the hosted preview.
+- The Storage catalog currently reports seven policies on `storage.objects`. These are baseline objects that must be included in a complete cross-system reconciliation; the focused Research inventory does not certify all Storage bucket and policy behavior.
+
+### Reconciliation conclusion
+
+The new read-only check independently confirms the previously recorded critical Research schema drift. The preview is **not** a safe target for replaying the repository migration set, and the branch migration chain is **not** accepted as a hosted-schema baseline. No attempt was made to repair the migration ledger, add missing columns, change constraints, alter RLS, or apply migrations.
+
+### What remains before a canonical baseline can be accepted
+
+1. A complete schema-only export is still required to capture all public and private schema objects and relevant managed-schema policies/grants in one consistent snapshot, including exact definitions and dependencies. The catalog queries above are targeted verification, not a substitute for that export.
+2. The prepared manual-only recovery workflow still requires the owner's explicit approval of the read-only hosted connection method and confirmation that the repository may hold the protected `SUPABASE_DB_URL` secret. No such workflow was created or run.
+3. After an authorised export, compare object definitions—not filenames alone—and produce a reviewed, reproducible schema-only baseline before attempting disposable migration replay.
+4. Keep respondent-response capture, offline synchronization, fieldwork activation, hosted migration and deployment disabled until their separate release gates pass.
+
