@@ -96,14 +96,14 @@ begin
  select * into v_item
  from public.research_indicator_versions
  where id=p_indicator_version_id and vdc_id=p_vdc_id and status='approved'
- for key share;
+ for share;
  if not found then
   raise exception using errcode='55000',message='RESEARCH_CALCULATION_REQUIRES_APPROVED_INDICATOR_VERSION';
  end if;
  select * into v_definition
  from public.research_indicator_definitions
  where id=v_item.indicator_id and vdc_id=p_vdc_id
- for key share;
+ for share;
  if not found or v_definition.retired_at is not null then
   raise exception using errcode='55000',message='RESEARCH_CALCULATION_INDICATOR_FAMILY_NOT_ACTIVE';
  end if;
