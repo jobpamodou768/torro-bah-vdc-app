@@ -7,14 +7,21 @@ on:
       - "feature/research-indicator-catalogue-ui-2026-12-10"
       - "feature/research-indicator-session-reliability-mainline-2026-12-12"
       - "feature/research-ai-privacy-confirmation-2026-12-12"
+      - "feature/research-report-release-gates-2026-12-12"
+      - "fix/research-pwa-static-cache-allowlist-2026-12-12"
+      - "fix/research-stacked-pr-ci-coverage-2026-12-12"
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
       - "preview/sw-v97.js"
+      - "preview/sw-v98.js"
       - "preview/research-module.js"
       - "preview/research-module.css"
       - "preview/research-ai-workspace.js"
       - "tests/research-ui-browser.test.mjs"
+      - "tests/research-sdk-version.test.mjs"
+      - "docs/research/research-statistics-publication-release-design-2026-12-12.md"
+      - "docs/research/module-completion-register-2026-12-11.md"
       - "tests/research-ui-shell.test.mjs"
       - "tests/research-indicator-ui-browser.test.mjs"
       - ".github/workflows/research-indicator-catalogue-ui.yml"
@@ -22,6 +29,10 @@ on:
     branches:
       - main
       - "feature/research-indicator-catalogue-db-mainline-2026-12-12"
+      - "feature/research-indicator-session-reliability-rebased-2026-12-12"
+      - "feature/research-ai-privacy-confirmation-2026-12-12"
+      - "feature/research-report-release-gates-2026-12-12"
+      - "fix/research-pwa-static-cache-allowlist-2026-12-12"
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
