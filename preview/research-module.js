@@ -2450,7 +2450,8 @@ window.initializeResearchModule=async function(context={}){
             node("small", "Recorded " + String(entry.createdAt || "")
               + " · " + String(receipt.sourceBindings?.length || 0) + " approved source binding(s)"),
             node("small", "History hash: " + String(entry.entryHash || "").slice(0, 16) + "…"),
-            node("small", "Source origin: manual aggregate entry; not independently verified.")
+            node("small", "Source origin: manual aggregate entry; not independently verified."),
+            node("small", "Quality status: not verified · Publication eligibility: disabled.")
           );
           register.append(card);
         });
