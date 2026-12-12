@@ -154,7 +154,7 @@ set role supabase_admin;
 create table public.vdc_future_admin_table(id uuid);
 create sequence public.vdc_future_admin_sequence;
 create function public.vdc_future_admin_function()
-returns integer language sql as $ select 1 $;
+returns integer language sql as $fn$ select 1 $fn$;
 reset role;
 
 do $
