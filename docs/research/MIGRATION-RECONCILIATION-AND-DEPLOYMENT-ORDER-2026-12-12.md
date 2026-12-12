@@ -103,3 +103,18 @@ Do not apply PR #128's global default change until its cross-schema compatibilit
 - PR #116–#118 tests passed on their respective commits; they are closed and on main.
 - PR #127 and #128 latest relevant runtime/privilege workflows passed; both remain draft.
 - PR #129 migration-version guard and three other relevant workflows passed on its recorded head; it remains draft pending review.
+
+## Mainline UI and security extraction update — 12 Dec 2026
+
+The selective mainline integration of PR #69/#70's remaining UI/session and browser-security work is now in draft PR #131, stacked on PR #130:
+- Current mainline Research shell and preview/research-module.js were retained; the older full shell/module was not copied over.
+- Indicator catalogue navigation and panel were added to the current shell.
+- Session lifecycle protections were ported selectively: stale-workspace clearing, abortable requests, fail-closed session/VDC transitions, rejected-request handling and duplicate-submit protection.
+- The PWA module/cache version was refreshed and the current shell acceptance test updated.
+- Browser Supabase SDK references are pinned to 2.120.0 with a regression test.
+- CodeQL JavaScript/TypeScript analysis and weekly GitHub Actions Dependabot configuration were ported.
+- The UI/browser acceptance workflow and JavaScript syntax check passed on PR #131 head c30208d6d7711f863c2de01266ee8f505e323175; CodeQL analysis also completed successfully on that head.
+- Current governance-admin, consent-binding and browser workflows/tests were already newer on the mainline port than their PR #70 counterparts. They were deliberately retained rather than overwritten.
+- The old validation-history workflow was not copied because it contains obsolete branch triggers and migration/test paths; its lifecycle atomicity assertions are already exercised by the current catalogue workflow runtime test. A current lifecycle acceptance matrix and updated release-gate audit were added instead.
+
+PR #131 remains draft, unmerged and without an independent review. PR #129 and #130 remain prerequisites in the stack. The successful checks do not authorize hosted migration or release activation.
