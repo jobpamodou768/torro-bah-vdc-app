@@ -886,8 +886,8 @@
     if(!client||!vdcId||!userId)return;
     let permissions=[];
     try{const p=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});if(!p.error&&Array.isArray(p.data))permissions=p.data.map(x=>x.permission_code);}catch{}
-    const canManage=permissions.includes("manage_research_enumerator_assignments");
-    const canAudit=permissions.includes("audit_research_history");
+    const canManage=permissions.includes("manage_research_enumerator_assignments") || activeResearchPermissions.has("manage_research_enumerator_assignments");
+    const canAudit=permissions.includes("audit_research_history") || activeResearchPermissions.has("audit_research_history");
     if(!canManage&&!canAudit)return;
     const panel=document.querySelector('[data-research-panel="fieldwork"]');
     if(!panel)return;
