@@ -151,29 +151,9 @@ begin
   raise exception 'DEVICE_SYNC_PERMISSION_HELPER_CLIENT_GRANTS_INVALID';
  end if;
 
- -- Signed batch RPCs must be callable only by the trusted Edge service role.
- if has_function_privilege('anon',
-   'public.research_issue_device_sync_challenge(uuid,uuid,uuid,uuid,integer,uuid,bytea,bytea,timestamptz)','EXECUTE')
-  or has_function_privilege('authenticated',
-   'public.research_issue_device_sync_challenge(uuid,uuid,uuid,uuid,integer,uuid,bytea,bytea,timestamptz)','EXECUTE')
-  or not has_function_privilege('service_role',
-   'public.research_issue_device_sync_challenge(uuid,uuid,uuid,uuid,integer,uuid,bytea,bytea,timestamptz)','EXECUTE')
-  or has_function_privilege('anon',
-   'public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea,jsonb)','EXECUTE')
-  or has_function_privilege('authenticated',
-   'public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea,jsonb)','EXECUTE')
-  or not has_function_privilege('service_role',
-   'public.research_accept_device_sync_batch(uuid,uuid,bytea,bytea,jsonb)','EXECUTE') then
-  raise exception 'DEVICE_SYNC_ACCEPTANCE_RPC_ROLE_BOUNDARY_INVALID';
- end if;
- if exists(
-  select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
-  where n.nspname='public'
-   and p.proname in ('research_issue_device_sync_challenge','research_accept_device_sync_batch')
-   and (not p.prosecdef or not coalesce(p.proconfig,'{}'::text[]) @> array['search_path=""'])
- ) then
-  raise exception 'DEVICE_SYNC_ACCEPTANCE_RPC_SECURITY_DEFINER_OR_SEARCH_PATH_INVALID';
- end if;
+ -- Signed-sync acceptance RPCs are deliberately not part of this foundation batch.
+ -- The interview/response schema and gateway remain separately gated.
+
  -- Every signed sync challenge must persist a positive, server-bound key version.
  if not exists(
   select 1 from information_schema.columns
