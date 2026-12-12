@@ -211,6 +211,7 @@
           };
         }
 
+        gatewayStartAttempted = true;
         const startResponse = await fetch(
           supabaseUrl.replace(/\/$/, "") + "/functions/v1/research-device-enrolment-gateway/enrolment/start",
           {
@@ -231,7 +232,6 @@
             })
           }
         );
-        gatewayStartAttempted = true;
         const startPayload = await startResponse.json().catch(() => ({}));
         if (!startResponse.ok || !startPayload.device_id || !startPayload.signed_envelope) {
           throw new Error(startPayload.error || "The enrolment request was not accepted. No approval was granted.");
@@ -299,7 +299,7 @@
         submit.disabled = false;
         try { await vault?.close(); } catch {}
       }
-    });;
+    });
   }
 
   window.initializeResearchModule = async function (context = {}) {
