@@ -313,8 +313,6 @@
     activeResearchVdcId = vdcId;
     activeResearchUserId = user.id;
     activeResearchPermissions = granted;
-    // UI extensions reuse the permissions already resolved by the core module; backend RPCs still authorize every action.
-    window.getResearchModulePermissionCodes = () => new Set(activeResearchPermissions);
 
     const canCreate = granted.has("create_research_projects");
     const canApprove = granted.has("approve_research_projects");
@@ -888,9 +886,8 @@
     if(!client||!vdcId||!userId)return;
     let permissions=[];
     try{const p=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});if(!p.error&&Array.isArray(p.data))permissions=p.data.map(x=>x.permission_code);}catch{}
-    const resolvedPermissions=window.getResearchModulePermissionCodes?.() || new Set();
-    const canManage=permissions.includes("manage_research_enumerator_assignments") || resolvedPermissions.has("manage_research_enumerator_assignments");
-    const canAudit=permissions.includes("audit_research_history") || resolvedPermissions.has("audit_research_history");
+    const canManage=permissions.includes("manage_research_enumerator_assignments");
+    const canAudit=permissions.includes("audit_research_history");
     if(!canManage&&!canAudit)return;
     const panel=document.querySelector('[data-research-panel="fieldwork"]');
     if(!panel)return;
