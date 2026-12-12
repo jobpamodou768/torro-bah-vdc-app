@@ -1,0 +1,41 @@
+name: Approved-member account provisioning regression
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  approved-member-account-provisioning:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create disposable membership schema and existing trigger binding
+        run: psql -v ON_ERROR_STOP=1 -f tests/approved-member-account-provisioning-fixture.sql
+      - name: Apply provisioning migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261203220000_provision_accounts_for_approved_members.sql
+      - name: Verify approval, backfill, idempotency and unlinked-member behavior
+        run: psql -v ON_ERROR_STOP=1 -f tests/approved-member-account-provisioning-runtime.sql
