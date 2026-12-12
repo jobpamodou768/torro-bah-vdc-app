@@ -138,7 +138,10 @@ begin
   v_custodian:=nullif(btrim(v_item->>'sourceCustodian'),'');
   v_period:=nullif(btrim(v_item->>'sourcePeriod'),'');
   if v_reference is null or length(v_reference)>500
-   or v_sha is null or v_sha !~ '^[0-9a-f]{64}   or v_custodian is null or length(v_custodian)>180
+   or v_sha is null or v_sha !~ '^[0-9a-f]{64}$'
+   or v_locator is null or length(v_locator)>500
+   or v_method is null or v_method not in ('manual_transcription','tabulation','administrative_register','published_dataset','other_documented')
+   or v_custodian is null or length(v_custodian)>180
    or v_period is null or length(v_period)>120 then
    raise exception using errcode='22023',message='RESEARCH_SOURCE_EVIDENCE_METADATA_INVALID';
   end if;
