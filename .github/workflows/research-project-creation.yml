@@ -84,7 +84,9 @@ jobs:
       - name: Run project creation contracts and browser tests
         run: node --test tests/research-project-creation.test.mjs tests/research-ui-shell.test.mjs tests/research-ui-browser.test.mjs
       - name: Syntax-check Research project UI
-        run: node --check preview/research-module.js
+        run: |
+          node --check preview/research-module.js
+          node --check preview/research-ai-workspace.js
 
   postgres-runtime:
     runs-on: ubuntu-latest
