@@ -104,8 +104,8 @@ test("rejects invalid counts, zero denominator, invalid scale and precision", ()
   assert.throws(() => calculateResearchIndicator({ ...base, numeratorCount: -1, denominatorCount: 2 }), /non-negative/);
   assert.throws(() => calculateResearchIndicator({ ...base, numeratorCount: 1.5, denominatorCount: 2 }), /non-negative/);
   assert.throws(() => calculateResearchIndicator({ ...base, denominatorCount: Number.MAX_SAFE_INTEGER + 1 }), /non-negative/);
-  assert.throws(() => calculateResearchIndicator({ ...base, denominatorCount: 2, formulaSpec: { operation: "ratio", scaleFactor: 0, precision: 2 } }), /scaleFactor/);
-  assert.throws(() => calculateResearchIndicator({ ...base, denominatorCount: 2, formulaSpec: { operation: "ratio", scaleFactor: 100, precision: 7 } }), /precision/);
+  assert.throws(() => calculateResearchIndicator({ ...base, denominatorCount: 2, indicatorVersion: { ...version, formulaSpec: { operation: "ratio", scaleFactor: 0, precision: 2 } } }), /scaleFactor/);
+  assert.throws(() => calculateResearchIndicator({ ...base, denominatorCount: 2, indicatorVersion: { ...version, formulaSpec: { operation: "ratio", scaleFactor: 100, precision: 7 } } }), /precision/);
 });
 
 test("does not mutate caller-owned indicator metadata or source bindings", () => {
