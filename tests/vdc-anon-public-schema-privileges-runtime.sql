@@ -139,24 +139,32 @@ create sequence public.vdc_future_postgres_sequence;
 create function public.vdc_future_postgres_function()
 returns integer language sql as $$ select 1 $$;
 
-if has_table_privilege('anon','public.vdc_future_postgres_table','SELECT')
-  or has_sequence_privilege('anon','public.vdc_future_postgres_sequence','USAGE')
-  or has_function_privilege('anon','public.vdc_future_postgres_function()','EXECUTE') then
-  raise exception 'Post-migration postgres object inherited anonymous access';
-end if;
+do $
+begin
+  if has_table_privilege('anon','public.vdc_future_postgres_table','SELECT')
+    or has_sequence_privilege('anon','public.vdc_future_postgres_sequence','USAGE')
+    or has_function_privilege('anon','public.vdc_future_postgres_function()','EXECUTE') then
+    raise exception 'Post-migration postgres object inherited anonymous access';
+  end if;
+end
+$;
 
 -- The supabase_admin owner must also inherit the hardened defaults.
 set role supabase_admin;
 create table public.vdc_future_admin_table(id uuid);
 create sequence public.vdc_future_admin_sequence;
 create function public.vdc_future_admin_function()
-returns integer language sql as $$ select 1 $$;
+returns integer language sql as $ select 1 $;
 reset role;
 
-if has_table_privilege('anon','public.vdc_future_admin_table','SELECT')
-  or has_sequence_privilege('anon','public.vdc_future_admin_sequence','USAGE')
-  or has_function_privilege('anon','public.vdc_future_admin_function()','EXECUTE') then
-  raise exception 'Post-migration supabase_admin object inherited anonymous access';
-end if;
+do $
+begin
+  if has_table_privilege('anon','public.vdc_future_admin_table','SELECT')
+    or has_sequence_privilege('anon','public.vdc_future_admin_sequence','USAGE')
+    or has_function_privilege('anon','public.vdc_future_admin_function()','EXECUTE') then
+    raise exception 'Post-migration supabase_admin object inherited anonymous access';
+  end if;
+end
+$;
 
 rollback;
