@@ -6,6 +6,8 @@ begin;
 do $seed$
 declare
  v_rules jsonb;
+ v_expected_digest text;
+ v_existing public.research_indicator_metadata_rule_sets%rowtype;
 begin
  select rule_definitions into v_rules
  from public.research_indicator_metadata_rule_sets
@@ -16,9 +18,24 @@ begin
  v_rules:=jsonb_set(v_rules,'{rules}',v_rules->'rules'||jsonb_build_array(
   jsonb_build_object('code','small_cell_threshold_invalid','dimension','disclosure','severity','block')
  ));
+ v_expected_digest:=encode(extensions.digest(convert_to(v_rules::text,'UTF8'),'sha256'),'hex');
  insert into public.research_indicator_metadata_rule_sets(rule_set_version,rule_definitions,rule_set_digest)
- values('metadata-rules-v2',v_rules,encode(extensions.digest(convert_to(v_rules::text,'UTF8'),'sha256'),'hex'))
+ values('metadata-rules-v2',v_rules,v_expected_digest)
  on conflict(rule_set_version) do nothing;
+
+ -- An existing immutable row is acceptable only when it is exactly the
+ -- canonical v2 definition derived above. Never silently accept a stale or
+ -- pre-seeded rule set merely because its version key already exists.
+ select * into v_existing
+ from public.research_indicator_metadata_rule_sets
+ where rule_set_version='metadata-rules-v2';
+ if not found
+  or v_existing.rule_definitions is distinct from v_rules
+  or v_existing.rule_set_digest is distinct from v_expected_digest
+  or v_existing.rule_set_digest is distinct from
+     encode(extensions.digest(convert_to(v_existing.rule_definitions::text,'UTF8'),'sha256'),'hex') then
+  raise exception using errcode='55000',message='INDICATOR_METADATA_RULE_SET_V2_INTEGRITY_MISMATCH';
+ end if;
 end;
 $seed$;
 
