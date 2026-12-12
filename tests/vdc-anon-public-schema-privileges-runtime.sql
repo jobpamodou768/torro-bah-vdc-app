@@ -164,7 +164,7 @@ $check$;
 create schema vdc_postgres_default_privilege_probe;
 grant usage,create on schema vdc_postgres_default_privilege_probe to postgres;
 create function vdc_postgres_default_privilege_probe.future_postgres_function()
-returns integer language sql as $ select 1 $;
+returns integer language sql as $pg$ select 1 $pg$;
 
 do $check$
 begin
