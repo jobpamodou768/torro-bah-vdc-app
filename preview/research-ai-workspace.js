@@ -25,7 +25,23 @@
     return String(document.getElementById(id)?.value||"").trim();
   }
 
+  function privacyConfirmed(){
+    const confirmation=document.getElementById("researchAiPrivacyConfirm");
+    const output=document.getElementById("researchAiPrompt");
+    const message=document.getElementById("researchAiMessage");
+    if(!confirmation?.checked){
+      if(output)output.value="";
+      if(message){
+        message.textContent="Before generating or copying, confirm that these planning notes contain no participant personal or sensitive information.";
+        message.dataset.state="warning";
+      }
+      return false;
+    }
+    return true;
+  }
+
   function buildPrompt(){
+    if(!privacyConfirmed())return "";
     const task=document.getElementById("researchAiTask")?.value||"proposal";
     const fields=[
       ["Working title",value("researchAiTitle")],
@@ -81,8 +97,9 @@
   async function copyPrompt(){
     const output=document.getElementById("researchAiPrompt");
     const message=document.getElementById("researchAiMessage");
-    if(!output||!message)return;
+    if(!output||!message||!privacyConfirmed())return;
     const prompt=output.value.trim()||buildPrompt();
+    if(!prompt)return;
     try{
       if(navigator.clipboard?.writeText){
         await navigator.clipboard.writeText(prompt);
