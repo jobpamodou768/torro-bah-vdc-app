@@ -17,6 +17,22 @@ begin
   raise exception 'Legacy string options did not pass safe normalization and validation';
  end if;
 
+ if public.research_validate_question_schema(
+  '[{"id":"missing_type","label":"Question without a type","required":true}]'::jsonb) then
+  raise exception 'Missing question type was accepted'; end if;
+ if public.research_validate_question_schema(
+  '[{"id":"missing_required","label":"Question without required flag","type":"text"}]'::jsonb) then
+  raise exception 'Missing required flag was accepted'; end if;
+ if public.research_validate_question_schema(
+  '[{"id":"null_type","label":"Question with null type","type":null,"required":true}]'::jsonb) then
+  raise exception 'NULL question type was accepted'; end if;
+ if public.research_validate_question_schema(
+  '[{"id":"null_required","label":"Question with null required flag","type":"text","required":null}]'::jsonb) then
+  raise exception 'NULL required flag was accepted'; end if;
+ if public.research_validate_question_schema(
+  '[{"id":"null_allow_decline","label":"Question with null decline flag","type":"text","required":true,"allow_decline":null}]'::jsonb) then
+  raise exception 'NULL allow_decline flag was accepted'; end if;
+
  if not public.research_validate_question_answer(
   jsonb_build_object('type','single_choice','required',true,'options',v_legacy->0->'options'),
   to_jsonb('opt_'||substr(md5('Piped'),1,24))) then
