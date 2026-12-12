@@ -1,7 +1,7 @@
 # Research & Statistics module completion register
 
 **Snapshot date:** 2026-12-12  
-**Branch:** `main` (current mainline evidence through PR #119)  
+**Branch:** `main` (current mainline evidence through PR #122)  
 **Release status:** In development. Not approved for live respondent-data collection or deployment.
 
 This register distinguishes implemented security foundations from features that are still incomplete. “CI-tested” means synthetic data in disposable test environments; it does not mean deployed or accepted against the hosted VDC application.
@@ -187,4 +187,16 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [x] PR #119 merged a real local Supabase Auth/JWT/PostgREST consent acceptance harness applying migrations 202612100016–202612100019. It verifies enumerator-only register visibility, cross-enumerator/VDC isolation, expired/revoked fieldwork denial, manager withdrawal after closure and Auditor access.
 - [ ] All these are repository and disposable-local test results only. The device Edge Function is not deployed, the hosted preview has not been migrated, and no real device has been enrolled.
 - [ ] No device-management permission is assigned to a real officer role until the VDC approves the exact permission mapping.
-- [ ] PR #104 remains an older stacked draft with preview/schema-inventory work still requiring separate reconciliation. PR #105 remains draft and blocked for respondent-response persistence and signed offline synchronization.
+- [ ] PR #104 has been closed as superseded after all its unique preview, Auth/RLS, ACL and schema-inventory work was ported to mainline. PR #105 remains draft and blocked for respondent-response persistence and signed offline synchronization.
+
+
+## 2026-12-12 Research preview, RPC ACL and inventory safeguards — merged
+
+- [x] PR #121 aligned the Research preview with assignment-management permissions, fail-closed consent/authorization/register loading, enumerator-own-record display and current assignment/authorization checks. Chromium tests cover Auditor read-only, reports-only, device-only, coordinator, unprivileged and assignment-only access, plus simulated consent-register failure.
+- [x] PR #121 also repaired the older project-creation PostgreSQL workflow so its expanded consent runtime suite applies the current migration sequence (202612100011, 014 and 016–019) before testing.
+- [x] PR #122 added a runtime EXECUTE ACL matrix for Research public RPCs, internal trigger/helper functions and service-role-only device enrolment/key activation RPCs.
+- [x] PR #122 added governance administrative RPC/trigger ACL regression coverage and the read-only Research catalog inventory script.
+- [x] PR #122 CI verified the inventory script against disposable PostgreSQL. A separate read-only run against the hosted preview captured 14 Research relations, 14 policies, 210 table-grant entries and 35 Research/helper functions.
+- [ ] This inventory is not a full database schema-only export. The hosted preview still has 96 migration-ledger entries ending at `20261209173116`; the repository has 42 SQL migration files on main. The 2026-12-12 Research/device migrations remain unapplied to hosted preview.
+- [ ] PR #104 is closed as superseded. PR #105 remains a draft for respondent-response persistence and signed offline synchronization, blocked by the full governance, schema-baseline and release gates.
+- [ ] No hosted migration, Edge Function deployment, respondent-answer capture, offline synchronization activation or real fieldwork has occurred.
