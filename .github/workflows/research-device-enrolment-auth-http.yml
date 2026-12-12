@@ -1,0 +1,54 @@
+name: Research device enrolment Auth and PostgREST integration
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/research-device-enrolment-gateway/**"
+      - "supabase/functions/_shared/research-device-crypto.mjs"
+      - "tests/research-device-enrolment-auth-http.integration.ts"
+      - "tests/supabase-device-enrolment/**"
+      - ".github/workflows/research-device-enrolment-auth-http.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-supabase-device-enrolment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Start isolated local Supabase Auth and PostgREST
+        working-directory: tests/supabase-device-enrolment
+        run: supabase start -x studio,mailpit,storage-api,realtime,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Install local synthetic enrolment schema
+        working-directory: tests/supabase-device-enrolment
+        env:
+          PGPASSWORD: postgres
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54342/postgres" -v ON_ERROR_STOP=1 -f bootstrap.sql
+      - name: Export local Auth and PostgREST credentials
+        working-directory: tests/supabase-device-enrolment
+        run: |
+          {
+            echo "SUPABASE_URL=http://127.0.0.1:54341"
+            echo "SUPABASE_ANON_KEY=$(supabase status -o env | sed -n 's/^ANON_KEY=//p' | tr -d '"')"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY=//p' | tr -d '"')"
+          } >> "$GITHUB_ENV"
+      - name: Exercise enrolment gateway through real local Auth and PostgREST
+        run: deno test --allow-net --allow-env tests/research-device-enrolment-auth-http.integration.ts
+      - name: Stop isolated local Supabase stack
+        if: always()
+        working-directory: tests/supabase-device-enrolment
+        run: supabase stop --no-backup
