@@ -650,6 +650,20 @@ begin
   raise exception 'Passing quality receipt did not preserve its unverified release status: %',v_quality_receipt;
  end if;
 
+ -- Reconciled counts are mandatory; a malformed total must fail before a receipt is stored.
+ v_question_results:=jsonb_build_array(jsonb_build_object(
+  'questionId','water_reliability','sourceBindingIds',v_binding_ids,
+  'eligibleCount',10,'validCount',9,'missingCount',4,'invalidCount',1,'notApplicableCount',0
+ ));
+ v_denied:=false;
+ begin
+  perform public.research_assess_calculation_draft_quality(
+   v_vdc,(v_second->>'id')::uuid,v_question_results
+  );
+ exception when invalid_parameter_value then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Non-reconciling quality counts were accepted'; end if;
+
  -- Persist a failing assessment too; failures are evidence, not discarded attempts.
  v_question_results:=jsonb_build_array(jsonb_build_object(
   'questionId','water_reliability','sourceBindingIds',v_binding_ids,
@@ -709,6 +723,18 @@ begin
  exception when insufficient_privilege then v_denied:=true;
  end;
  if not v_denied then raise exception 'Cross-VDC calculation draft read was allowed'; end if;
+ v_denied:=false;
+ begin
+  perform public.research_get_calculation_draft_quality(v_vdc,(v_first->>'id')::uuid);
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Cross-VDC quality receipt read was allowed'; end if;
+ v_denied:=false;
+ begin
+  execute 'select count(*) from public.research_calculation_draft_quality_receipts' into v_count;
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Authenticated role can directly read protected quality receipt table'; end if;
  v_denied:=false;
  begin
   execute 'select count(*) from public.research_calculation_drafts' into v_count;
@@ -1000,6 +1026,21 @@ begin
  exception when sqlstate '55000' then v_blocked:=true;
  end;
  if not v_blocked then raise exception 'Calculation draft history accepted a delete'; end if;
+
+ select id into v_id from public.research_calculation_draft_quality_receipts limit 1;
+ if v_id is null then raise exception 'Quality receipt fixture was not persisted'; end if;
+ v_blocked:=false;
+ begin
+  update public.research_calculation_draft_quality_receipts set receipt_hash=repeat('f',64) where id=v_id;
+ exception when sqlstate '55000' then v_blocked:=true;
+ end;
+ if not v_blocked then raise exception 'Quality receipt history accepted an update'; end if;
+ v_blocked:=false;
+ begin
+  delete from public.research_calculation_draft_quality_receipts where id=v_id;
+ exception when sqlstate '55000' then v_blocked:=true;
+ end;
+ if not v_blocked then raise exception 'Quality receipt history accepted a delete'; end if;
 end
 $calculation_draft_immutability$;
 
