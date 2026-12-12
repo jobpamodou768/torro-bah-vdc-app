@@ -1,0 +1,178 @@
+# Research & Statistics module completion register
+
+**Snapshot date:** 2026-12-11  
+**Branch:** `feature/research-consent-governance-combined-validation-2026-12-10`  
+**Release status:** In development. Not approved for live respondent-data collection or deployment.
+
+This register distinguishes implemented security foundations from features that are still incomplete. “CI-tested” means synthetic data in disposable test environments; it does not mean deployed or accepted against the hosted VDC application.
+
+## Implemented and covered by automated tests
+
+- [x] Study proposal, submission, independent approval/rejection and audit history.
+- [x] Research governance decision register and Chairperson endorsement/rejection workflow.
+- [x] Delegated administrative authority with VDC scope, dates, separation of duties, revocation and immutable audit history.
+- [x] Questionnaire/instrument registry with versioning, independent approval and immutable approved content.
+- [x] Stable question and option identifiers and server-side schema/answer validation primitives.
+- [x] Question privacy classification and explicit offline-upload deadline safeguards.
+- [x] Exact relational instrument binding in the development migrations: fieldwork authorization and consent records reference the approved instrument version and digest.
+- [x] Fieldwork authorization gate and Chairperson revocation workflow.
+- [x] Enumerator assignment, eligibility and date-window controls.
+- [x] Consent capture, participant withdrawal, append-only consent history and manager withdrawal after fieldwork closes.
+- [x] Assignment/authorization lock ordering and current-assignment checks for consent and withdrawal.
+- [x] Consent register privacy: enumerators see only their own consent records under a current assignment and authorized fieldwork; cross-enumerator and cross-VDC access is denied.
+- [x] RPC and trigger-function EXECUTE privilege regression checks.
+- [x] Playwright regression coverage for consent UI scoping, fail-closed behavior and auditor read-only access.
+- [x] Isolated local Supabase Auth/JWT/PostgREST test harness using synthetic users and the VDC permission-engine function implementation, including actual consent capture with approved instrument digest binding, denied capture under expired fieldwork and consent withdrawal.
+
+## Partially implemented — integration and acceptance still required
+
+- [ ] Complete role-by-role browser acceptance for all Research pages, including Secretary General, Chairperson, Auditor, Research Manager, enumerator and read-only roles. (Secretary General, Chairperson, Auditor, Enumerator, reports-only and device-management-only browser coverage is CI-tested; Research Manager and remaining read-only role combinations still require acceptance.)
+- [ ] End-to-end integration of study, instrument, governance, fieldwork and consent screens against the reconciled hosted schema.
+- [ ] Offline collection interface, encrypted local queue, retry handling, conflict resolution, signed synchronization and receipts. Existing work is a security foundation and synthetic test groundwork, not a connected collection workflow.
+- [ ] Device enrolment, device-bound key lifecycle, revocation interface and two-person recovery workflow. Existing work is a security foundation; enrolment and recovery drills remain incomplete.
+- [ ] Privacy notice and participant-facing explanation workflow.
+- [ ] Retention schedule, deletion workflow, anonymisation/pseudonymisation review and documented ethical-review process.
+- [ ] Data-quality dashboard and validation/reconciliation workflow.
+
+## Not yet complete
+
+- [ ] AI Research Workspace with safe, VDC-scoped assistance for methodology, instruments, analysis and reporting.
+- [ ] Statistics and reporting engine with small-group suppression and disclosure controls.
+- [ ] Chairperson final publication endorsement, public release workflow and publication history.
+- [ ] Approved Research outputs integrated into the VDC Master Development Record.
+- [ ] Full actual-hosted-schema Auth/JWT/PostgREST acceptance across all Research tables and roles.
+- [ ] Canonical schema-only baseline reconciliation for the hosted preview project.
+
+## Explicitly disabled release features
+
+- [ ] Respondent-answer storage and capture endpoints.
+- [ ] Live questionnaire interviewing and fieldwork activation.
+- [ ] Offline response queue and synchronization activation.
+- [ ] Public statistics/report publication.
+
+These remain disabled until the schema baseline is reconciled, security and privacy controls are accepted, ethical and governance requirements are documented, and a separate release decision is approved.
+
+## Remaining release gates
+
+1. Recover and reconcile the canonical schema-only baseline. Do not replay the incomplete repository migration set or reset the hosted preview.
+2. Rebuild a reproducible disposable database from that baseline and apply the migration chain in order.
+3. Extend real Supabase Auth/JWT/PostgREST tests from the consent workflow to every Research table, RPC and role.
+4. Complete end-to-end UI and integration acceptance across all relevant roles.
+5. Complete privacy, retention, deletion, anonymisation, ethical-review and publication governance requirements.
+6. Complete offline synchronization, device enrolment, revocation and recovery drills.
+7. Conduct final security review and record evidence for each acceptance criterion.
+8. Obtain explicit approval before enabling respondent-response capture, activating fieldwork or deploying changes to a hosted environment.
+
+## Current branch and hosted environment boundary
+
+- PR #104 remains draft and unmerged.
+- All recent automated tests use synthetic data in disposable CI databases or a disposable local Supabase stack.
+- No hosted database migrations have been applied during this work.
+- The hosted preview's migration history and schema still differ from the repository; the differences are recorded in `schema-baseline-reconciliation-2026-12-11.md`.
+- No respondent-response tables, answer-capture RPCs or Edge Functions have been created.
+
+
+## 2026-12-12 grouped validation update
+
+- [x] Corrected the PostgreSQL-client setup in the three Research CI workflows so an unrelated Microsoft APT repository failure does not block test-environment preparation.
+- [x] Re-ran the combined relational instrument and consent safeguards workflow successfully. GitHub Actions run: [48915779737](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48915779737).
+- [x] Successful PostgreSQL runtime job applied the migration sequence and passed the integrated regression covering exact instrument binding, VDC isolation, withdrawal, re-consent, upload deadlines, privacy classification, stable option identifiers and server-side answer-validation primitives.
+- [ ] This is synthetic disposable-environment CI evidence only. It does not constitute hosted-schema acceptance, production deployment approval, ethical approval or authorization for real fieldwork.
+- [ ] PR #105's separate respondent-response schema work remains draft and blocked from merge/deployment until the consent-governance chain is integrated and the combined acceptance suite is rerun. Do not enable respondent capture or fieldwork.
+
+
+## 2026-12-12 least-privilege browser acceptance update
+
+- [x] Added browser regression coverage proving a reports-only role cannot access study, governance, fieldwork, offline, device-management or privacy pages and cannot access study-creation or fieldwork-authorization forms.
+- [x] Added browser regression coverage proving a device-management-only role cannot access study, governance, fieldwork, offline, reports or privacy pages and cannot access study-creation or fieldwork-authorization forms.
+- [x] Both jobs passed on commit `40fbcfbaa1f2b58b36d914fd8af89c8e4fd98c26`: PostgreSQL runtime (including integrated consent/instrument safeguards) and static/browser acceptance. GitHub Actions run: [48916027579](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916027579).
+- [ ] Evidence is limited to synthetic users and disposable CI infrastructure. Remaining Research Manager/read-only combinations, hosted schema acceptance and all release gates remain outstanding; no deployment or live fieldwork is authorized.
+
+
+## 2026-12-12 coordinator and unprivileged-access acceptance
+
+- [x] Browser regression confirms the Research Coordinator role is limited to its permitted device workspace and cannot access project, governance, fieldwork, offline, reports or privacy pages, nor study creation or fieldwork authorization forms.
+- [x] Browser regression confirms an unprivileged read-only account with no Research permission does not receive Research navigation.
+- [x] PostgreSQL runtime and static/browser jobs both passed on commit `83043e4e6be0fa88149802f490adc91411aff37c`. GitHub Actions run: [48916187673](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916187673).
+- [ ] These results use synthetic identities and disposable CI infrastructure only. Hosted-schema acceptance, remaining role combinations, release review and operational sign-off remain outstanding. No hosted deployment or live fieldwork is authorized.
+
+## 2026-12-12 enumerator assignment acceptance — unresolved
+
+- [x] PostgreSQL runtime checks passed on commit `39855aed4d78ded9da1bd20ef63d1756e1ce9862`; the relational instrument/consent safeguards and governance administrative authority workflows also passed their respective CI jobs.
+- [ ] The assignment-only browser acceptance is not yet passing: the Research Fieldwork page is visible to the synthetic permission, but the enumerator assignment form remains hidden. The browser failure is being treated as an unresolved permission/UI integration defect, not waived or marked complete.
+- [ ] The browser test must demonstrate that a user with only `manage_research_enumerator_assignments` can see and use only the assignment workspace, while remaining unable to access fieldwork authorization, studies, governance, offline, device, report and privacy management.
+- [ ] No hosted deployment, respondent-response capture or live fieldwork is authorized.
+
+- [x] Diagnosed the browser timeout: the test asserted that a control inside the Fieldwork panel was visible without first opening that panel. The application correctly kept the inactive panel hidden; this was a test-navigation omission, not evidence that the permission check failed.
+- [x] Corrected the browser test to open the Fieldwork page before checking the assignment form. Removed an unnecessary client-side global permission exposure; the assignment extension continues to rely on its own backend permission RPC.
+- [ ] The corrected browser test and the latest grouped database/governance checks are awaiting CI results. Assignment-only acceptance remains unconfirmed until those runs pass.
+
+
+## 2026-12-12 grouped validation completion — PR #104 head 3f1e46b
+
+- [x] Assignment-only Research permission browser acceptance passed: user with only `manage_research_enumerator_assignments` can reach the Fieldwork assignment workspace; inactive-panel visibility is handled correctly by opening the panel before checking its form. Workflow run: [48916959844](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916959844).
+- [x] Project-creation PostgreSQL runtime and static/browser regression jobs passed on commit `3f1e46ba4c82aa4e0a17b6639633e9d5d0643f44`, workflow run [48916959844](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916959844).
+- [x] Governance administrative-authority PostgreSQL runtime checks passed on the same commit, workflow run [48916959843](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916959843).
+- [x] Isolated local Supabase Auth/JWT/PostgREST integration passed: exact consent RLS migration applied; synthetic Auth sign-in, JWT identity and PostgREST RLS tests passed. Workflow run [48916959842](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916959842).
+- [x] The earlier relational consent/instrument safeguards, governance and browser acceptance results remain green; the assignment-only visibility test failure is resolved by correcting the test navigation, without exposing a client-side global permission helper.
+- [ ] This validation remains limited to synthetic users and disposable CI databases/stacks. It is not a full hosted-schema clone or hosted-schema acceptance. Remaining role combinations, end-to-end hosted integration, canonical schema baseline reconciliation, privacy/retention/ethics, offline/device operational drills and final release review remain outstanding.
+- [ ] PR #104 remains open, draft and unmerged. No hosted migration, respondent-response capture, live interviewing, fieldwork activation or deployment is authorized. PR #105 remains blocked behind the consent-governance dependency and release gates.
+
+
+## 2026-12-12 hosted schema drift re-verification — read-only
+
+- [x] Rechecked the active Torro Bah Finance Preview catalog without modifying the database or reading application rows, Auth user records, secrets, Storage objects or Vault values.
+- [x] Confirmed 96 migration-ledger entries; latest recorded migration remains `20261209173116` (`research_delegate_authority_read_scope`).
+- [x] Confirmed 14/14 Research tables have RLS enabled; none has FORCE ROW LEVEL SECURITY. Catalog shows 14 Research policies, 7 distinct Research trigger names and 30 Research-related functions under the query filter.
+- [x] Reconfirmed that hosted instrument content digest and relational instrument binding fields are missing, and the old full participant-reference unique constraint remains. The tested withdrawal/re-consent partial unique index is not present.
+- [x] Added the findings and limitations to `schema-baseline-reconciliation-2026-12-11.md` in commit `0f8d41624a24a19ec535ac68b5648c2f20fc343c`.
+- [ ] Canonical baseline remains incomplete: targeted catalog queries are not a complete schema-only export. The manual-only protected-connection workflow is still gated on explicit owner approval and confirmation that the repository may hold the protected `SUPABASE_DB_URL` secret.
+- [ ] No hosted schema changes, migration replay, respondent-response capture, fieldwork activation or deployment. PR #104 remains draft; PR #105 remains blocked by its consent-governance dependency and release gates.
+
+
+
+## 2026-12-12 role-scope clarification
+
+- [x] Reviewed the current Research UI permission gates and browser acceptance scenarios after the schema re-verification.
+- [x] Confirmed that the current application code defines explicit Research permission codes and role contexts for Secretary General, Chairperson, Research Coordinator, Research Enumerator and Auditor, alongside permission-scoped read-only/device/assignment cases.
+- [x] No dedicated `research_manager` role or approved Research Manager permission bundle is currently defined in the inspected application code. The earlier “Research Manager” acceptance item must therefore not be satisfied by inventing a broad role or silently granting permissions.
+- [ ] Close this role-acceptance item through a documented, VDC-approved permission matrix: identify the intended Research Manager position (if the VDC wants one), approve its exact least-privilege permission bundle, then add browser and backend tests for that bundle. Until then, continue validating existing permission-scoped roles individually.
+- [ ] Canonical hosted schema recovery remains separately blocked on explicit approval for the manual-only read-only connection method; the current preview's critical schema drift is confirmed and unchanged.
+
+
+
+- [x] Added `docs/research/research-role-permission-acceptance-matrix-2026-12-12.md` to document existing permission-scoped browser scenarios and the unresolved Research Manager role-definition gate. Commit: `353208e80c669b88c6980c539fb881da03cf77a5`. This is documentation only; it does not assign permissions or change application access.
+
+
+
+## 2026-12-12 mainline security batch — merged
+
+The following mainline-based changes have been merged and passed their stated disposable PostgreSQL/browser checks:
+
+- [x] Trigger-only Research function EXECUTE restrictions and regression coverage (PR #107).
+- [x] Explicit rejection of NULL governance-authority decisions (PR #108).
+- [x] Stable questionnaire option identifiers and server-side answer-validation primitives, including required/type validation (PR #109).
+- [x] Explicit rejection of NULL consent decisions/methods and withdrawal scope/channel (PR #110).
+- [x] Enumerator assignment eligibility, consent/withdrawal row locking and consistent assignment-before-authorization lock ordering (PR #111).
+- [x] Fieldwork revocation, cross-VDC consent denial and continued governance-manager withdrawal rights after fieldwork closure (PR #112).
+- [x] Instrument approval separation, written rejection reasons, NULL-decision rejection and immutable rejection history tests (PR #113).
+- [x] Enumerator consent-read privacy: own records only under current assignment/authorization; VDC manager and Auditor scopes preserved (PR #114).
+
+These are repository/mainline and disposable-CI results. They have **not** been deployed to the hosted preview. The hosted preview remains schema-drifted and must not be treated as release-ready.
+
+## 2026-12-12 membership approval trigger verification
+
+- [x] Read-only hosted catalog inspection confirmed that `public.membership_applications` has an enabled `applications_register_approved_member` AFTER UPDATE OF `application_status` trigger bound to `public.register_approved_applicant()`.
+- [x] The hosted function is SECURITY DEFINER with an empty search_path.
+- [x] The migration in PR #10 replaces the function used by this already-existing hosted trigger; it does not create a new trigger. The earlier concern that the trigger might be absent from the hosted project is resolved by the catalog evidence.
+- [x] The disposable CI fixture explicitly models that pre-existing trigger and its runtime test verifies approval creates the linked member and pending account, repeated approval is idempotent, and an unlinked applicant receives no login account.
+- [ ] The repository's checked-in migrations do not reconstruct the original core `membership_applications` table/trigger baseline. This remains part of the wider canonical schema-baseline recovery, not a reason to add a duplicate trigger to the current hosted project.
+- [ ] No hosted writes or schema changes were made during verification.
+
+## 2026-12-12 release boundary reaffirmed
+
+- PR #104 remains an older stacked draft; it is not a current mainline release candidate.
+- PR #105 remains a draft on a long dependency chain. Its respondent-response schema and signed offline-sync work are not merged or deployed.
+- Hosted preview migration history remains at 96 entries, latest `20261209173116`; repository now contains 42 SQL migration files. Counts and filename comparisons are inventory indicators only, not schema equivalence.
+- Canonical schema-only export/reconciliation, full hosted Auth/JWT/PostgREST acceptance, complete role acceptance, privacy/retention/ethics governance, offline/device operational drills and explicit release approval remain outstanding.
+- No respondent-answer capture, real fieldwork, offline synchronization activation or hosted deployment is authorized.
