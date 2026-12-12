@@ -260,3 +260,14 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [ ] These are manually entered aggregate drafts, not respondent-derived or independently quality-verified results. The client-side data-quality assessment is not yet backed by a trusted server-side aggregate-source pipeline or persisted as an approved quality receipt.
 - [ ] The Statistics & Reports page remains locked/explanatory. Technical report review, disclosure review across multiple releases, Chairperson endorsement of the exact report version, controlled release and publication history are not enabled. No draft from this register is eligible for reports, export, Master Development Record integration or publication.
 - [ ] No respondent-answer storage, real fieldwork, offline response collection, hosted Supabase schema change, Edge Function deployment or publication activation occurred. Hosted schema-baseline reconciliation and explicit release authorization remain prerequisites.
+
+
+## 2026-12-12 immutable Research quality-policy enforcement — in review
+
+- [x] PR #143 adds a database trigger that rejects submission of an indicator unless its quality_rules object is the complete supported research-quality-v1 policy.
+- [x] The policy is pinned by the existing immutable indicator-version definition digest; it is not stored as a separate mutable policy catalogue.
+- [x] Required policy fields: minimum_valid_denominator (whole number >=5), maximum_missing_rate (0..1), maximum_invalid_rate (0..1), and minimum_valid_count (whole number >=5), plus exact policy_version.
+- [x] Unknown/missing keys, unsupported versions, non-integer minimum counts and out-of-range thresholds are rejected at the database boundary.
+- [x] Disposable PostgreSQL runtime workflow passed both indicator schema/source-binding and authoring/review/submission/revision tests with invalid policy cases (run 48989537720); push runtime passed (run 48989533950); migration version guard passed (run 48989537716); trigger-function privilege test code passed (run 48989537735, runtime step still being checked at last update).
+- [ ] PR #143 remains open and draft, stacked on PR #142, unmerged and not deployed; no independent review is recorded.
+- [ ] This enforces policy metadata only. It does not yet assess respondent-derived quality because no respondent-response store or approved real-data collection pipeline is active. Manual aggregate drafts remain unverified and ineligible for publication.
