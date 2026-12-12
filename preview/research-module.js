@@ -697,6 +697,7 @@
   const previousInitialize = window.initializeResearchModule;
   if (typeof previousInitialize !== "function" || window.__researchFieldworkGateLoaded) return;
   window.__researchFieldworkGateLoaded = true;
+  let fieldworkInitialization = 0;
 
   function element(tag, text, className) {
     const el = document.createElement(tag);
@@ -706,6 +707,7 @@
   }
 
   async function initializeFieldworkGate(context) {
+    const initialization = ++fieldworkInitialization;
     const client = context?.supabaseClient;
     const vdcId = context?.vdcId;
     const userId = context?.user?.id;
@@ -715,6 +717,7 @@
       const result = await client.rpc("get_my_vdc_permissions", {target_vdc_id:vdcId});
       if (!result.error && Array.isArray(result.data)) permissions = result.data.map(x=>x.permission_code);
     } catch { /* RPCs remain the authority for every write. */ }
+    if (initialization !== fieldworkInitialization) return;
     const canRequest = permissions.includes("request_research_fieldwork");
     const canAuthorize = permissions.includes("authorize_research_fieldwork");
     const canAudit = permissions.includes("audit_research_history");
@@ -768,6 +771,9 @@
     workspace.__fieldworkAbortController?.abort();
     const controller=new AbortController();
     workspace.__fieldworkAbortController=controller;
+    const isCurrent=()=>!controller.signal.aborted
+      &&workspace.__fieldworkAbortController===controller
+      &&document.querySelector('[data-research-panel="fieldwork"]')===panel;
     const form=workspace.querySelector("#researchFieldworkAuthorizationForm");
     const message=workspace.querySelector("#researchFieldworkAuthorizationMessage");
     const list=workspace.querySelector("#researchFieldworkAuthorizationList");
@@ -797,24 +803,38 @@
           p_request_no:String(v.get("request_no")||"").trim().toUpperCase(),
           p_fieldwork_start:start,p_fieldwork_end:end,p_safeguards:safeguards
         });
+        if(!isCurrent())return;
         if(result.error){message.textContent="Request was not recorded. Confirm that the project is approved and all references and dates are valid.";message.dataset.state="error";return;}
         form.reset();
         message.textContent="Success: fieldwork authorization request submitted for independent Chairperson review.";
         message.dataset.state="success";
         await loadRequests();
-      }catch{message.textContent="The request could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}
+      }catch{if(isCurrent()){message.textContent="The request could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}}
       finally{button.disabled=false;}
     },{signal:controller.signal});
 
     async function loadRequests(){
       message.textContent="Loading fieldwork authorization requests...";
-      const result=await client.from("research_fieldwork_authorizations")
-        .select("id,study_id,request_no,fieldwork_start,fieldwork_end,safeguards,status,requested_by,requested_at,decided_by,decided_at,decision_note,rejection_reason,revocation_reason")
-        .eq("vdc_id",vdcId).order("requested_at",{ascending:false});
-      if(result.error){message.textContent="Authorization records could not be loaded. Check the account's VDC access.";message.dataset.state="warning";return;}
+      let result;
+      try {
+        result=await client.from("research_fieldwork_authorizations")
+          .select("id,study_id,request_no,fieldwork_start,fieldwork_end,safeguards,status,requested_by,requested_at,decided_by,decided_at,decision_note,rejection_reason,revocation_reason")
+          .eq("vdc_id",vdcId).order("requested_at",{ascending:false});
+      } catch {
+        if(isCurrent()){list.replaceChildren();message.textContent="Authorization records could not be verified because the connection failed. Refresh before taking action.";message.dataset.state="error";}
+        return;
+      }
+      if(!isCurrent())return;
+      if(result.error){list.replaceChildren();message.textContent="Authorization records could not be loaded. Check the account's VDC access.";message.dataset.state="warning";return;}
       let studies=[];
-      const studyResult=await client.rpc("research_list_studies",{p_vdc_id:vdcId});
-      if(!studyResult.error&&Array.isArray(studyResult.data)) studies=studyResult.data;
+      let studyResult;
+      try { studyResult=await client.rpc("research_list_studies",{p_vdc_id:vdcId}); }
+      catch { if(isCurrent()){list.replaceChildren();message.textContent="Approved project references could not be verified. The fieldwork register is locked until refresh.";message.dataset.state="error";}return; }
+      if(!isCurrent())return;
+      if(studyResult.error||!Array.isArray(studyResult.data)){
+        list.replaceChildren();message.textContent="Approved project status could not be verified. The fieldwork register is locked until the project service is available.";message.dataset.state="error";return;
+      }
+      studies=studyResult.data;
       const approved=studies.filter(x=>x.status==="approved");
       const select=form.elements.namedItem("study_id");
       if(select){
@@ -827,10 +847,17 @@
       const ids=(result.data||[]).map(x=>x.id);
       let events=[];
       if(ids.length){
-        const history=await client.from("research_fieldwork_authorization_events")
-          .select("authorization_id,actor_user_id,event_type,event_data,occurred_at")
-          .eq("vdc_id",vdcId).in("authorization_id",ids).order("occurred_at",{ascending:true});
-        if(!history.error) events=history.data||[];
+        try {
+          const history=await client.from("research_fieldwork_authorization_events")
+            .select("authorization_id,actor_user_id,event_type,event_data,occurred_at")
+            .eq("vdc_id",vdcId).in("authorization_id",ids).order("occurred_at",{ascending:true});
+          if(!isCurrent())return;
+          if(!history.error) events=history.data||[];
+          else {list.replaceChildren();message.textContent="The authorization audit history could not be verified. Refresh before taking action.";message.dataset.state="error";return;}
+        } catch {
+          if(isCurrent()){list.replaceChildren();message.textContent="The authorization audit history could not be verified. Refresh before taking action.";message.dataset.state="error";}
+          return;
+        }
       }
       list.replaceChildren();
       if(!result.data?.length) list.append(element("p","No fieldwork authorization requests have been submitted.","hint"));
@@ -863,11 +890,14 @@
             if(reason.trim().length<5||reason.trim().length>2000){message.textContent="A revocation reason of 5–2,000 characters is required.";message.dataset.state="warning";return;}
             if(!window.confirm("Revoke this fieldwork authorization? This will be retained in the audit history."))return;
             revoke.disabled=true;
-            const decision=await client.rpc("research_revoke_fieldwork",{p_vdc_id:vdcId,p_authorization_id:item.id,p_reason:reason.trim()});
+            let decision;
+            try { decision=await client.rpc("research_revoke_fieldwork",{p_vdc_id:vdcId,p_authorization_id:item.id,p_reason:reason.trim()}); }
+            catch { if(isCurrent()){revoke.disabled=false;message.textContent="Revocation could not be confirmed because the connection failed. Refresh before retrying.";message.dataset.state="error";}return; }
+            if(!isCurrent())return;
             revoke.disabled=false;
             if(decision.error){message.textContent="Revocation was not recorded. Check your authority and the authorization status.";message.dataset.state="error";return;}
             message.textContent="Success: fieldwork authorization revoked and reason recorded.";message.dataset.state="success";await loadRequests();
-          });
+          },{signal:controller.signal});
           card.append(revoke);
         }
         if(item.status==="pending_review"&&canAuthorize&&item.requested_by!==userId){
@@ -875,11 +905,14 @@
           approve.addEventListener("click",async()=>{
             if(!window.confirm("Authorize this fieldwork request after independently checking all supporting evidence? This does not enable respondent data entry."))return;
             approve.disabled=true;
-            const decision=await client.rpc("research_decide_fieldwork",{p_vdc_id:vdcId,p_authorization_id:item.id,p_authorize:true,p_note:null});
+            let decision;
+            try { decision=await client.rpc("research_decide_fieldwork",{p_vdc_id:vdcId,p_authorization_id:item.id,p_authorize:true,p_note:null}); }
+            catch { if(isCurrent()){approve.disabled=false;message.textContent="Authorization could not be confirmed because the connection failed. Refresh before retrying.";message.dataset.state="error";}return; }
+            if(!isCurrent())return;
             approve.disabled=false;
             if(decision.error){message.textContent="Authorization was not recorded. Check your authority and the request status.";message.dataset.state="error";return;}
             message.textContent="Success: fieldwork authorization decision recorded.";message.dataset.state="success";await loadRequests();
-          });
+          },{signal:controller.signal});
           const reject=element("button","Reject with written reason");reject.type="button";reject.className="danger";
           reject.addEventListener("click",async()=>{
             const reason=window.prompt("Enter the written reason for rejecting this request (at least 5 characters).");
@@ -887,15 +920,19 @@
             if(reason.trim().length<5||reason.trim().length>2000){message.textContent="A written rejection reason of 5–2,000 characters is required.";message.dataset.state="warning";return;}
             if(!window.confirm("Record this rejection and its written reason?"))return;
             reject.disabled=true;
-            const decision=await client.rpc("research_decide_fieldwork",{p_vdc_id:vdcId,p_authorization_id:item.id,p_authorize:false,p_note:reason.trim()});
+            let decision;
+            try { decision=await client.rpc("research_decide_fieldwork",{p_vdc_id:vdcId,p_authorization_id:item.id,p_authorize:false,p_note:reason.trim()}); }
+            catch { if(isCurrent()){reject.disabled=false;message.textContent="Rejection could not be confirmed because the connection failed. Refresh before retrying.";message.dataset.state="error";}return; }
+            if(!isCurrent())return;
             reject.disabled=false;
             if(decision.error){message.textContent="Rejection was not recorded. Check your authority and the request status.";message.dataset.state="error";return;}
             message.textContent="Success: fieldwork request rejected and reason recorded.";message.dataset.state="success";await loadRequests();
-          });
+          },{signal:controller.signal});
           card.append(approve,reject);
         }
         list.append(card);
       }
+      if(!isCurrent())return;
       message.textContent="Fieldwork authorization register loaded. Respondent data collection remains disabled.";
       message.dataset.state="success";
     }
