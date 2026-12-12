@@ -40,6 +40,8 @@ on:
       - "supabase/migrations/202612110009_research_device_key_rotation_activation.sql"
       - "tests/research-device-enrolment-foundation-runtime.sql"
       - "tests/research-device-sync-schema-runtime.sql"
+      - "supabase/functions/research-device-enrolment-gateway/**"
+      - "supabase/functions/_shared/research-device-crypto.mjs"
       - ".github/workflows/research-instrument-consent-binding.yml"
   workflow_dispatch:
 
@@ -159,3 +161,11 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-schema-runtime.sql
+      - name: Install Deno for the isolated device enrolment gateway
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check isolated device enrolment gateway
+        run: deno check supabase/functions/research-device-enrolment-gateway/index.ts
+      - name: Verify P-256 device enrolment proof and authorization gates
+        run: deno test --allow-net supabase/functions/research-device-enrolment-gateway/index.test.ts
