@@ -74,7 +74,7 @@ test("requires canonical timestamps, actor, receipt lineage and correct genesis"
 
 test("only links a passing quality assessment and rejects malformed history input", async () => {
   await assert.rejects(entry(1, undefined, { qualityAssessment: { ...quality, overallStatus: "fail" } }), /passing quality/);
-  assert.throws(() => verifyCalculationHistory(null), /array/);
+  await assert.rejects(verifyCalculationHistory(null), /array/);
   const first = await entry(1);
   const broken = await verifyCalculationHistory([{ ...first, entryHash: "invalid" }]);
   assert.equal(broken.valid, false);
