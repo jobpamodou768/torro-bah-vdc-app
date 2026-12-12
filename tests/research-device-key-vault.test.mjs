@@ -135,10 +135,10 @@ test("device vault atomically rebinds temporary keys to the server-issued device
 
 test("device enrolment UI calls only the proof gateway and keeps fieldwork approval separate", async () => {
   const source = await readFile(new URL("../preview/research-device-enrolment.js", import.meta.url), "utf8");
-  assert.match(source, /research-device-enrolment-gateway\\/enrolment\\/start/);
-  assert.match(source, /research-device-enrolment-gateway\\/enrolment\\/verify/);
-  assert.match(source, /vault\\.rebind/);
-  assert.match(source, /pending independent VDC approval/);
-  assert.doesNotMatch(source, /from\\(["']research_device_registrations["']\\)\\s*\\.(insert|upsert|update)/);
-  assert.doesNotMatch(source, /respondent|interview\\s+data-entry/i);
+  assert.ok(source.includes("research-device-enrolment-gateway/enrolment/start"));
+  assert.ok(source.includes("research-device-enrolment-gateway/enrolment/verify"));
+  assert.ok(source.includes("vault.rebind"));
+  assert.ok(source.includes("pending independent VDC approval"));
+  assert.ok(!source.includes('.from("research_device_registrations")'));
+  assert.ok(!/respondent|interview\\s+data-entry/i.test(source));
 });
