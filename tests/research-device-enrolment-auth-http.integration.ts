@@ -424,11 +424,26 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   if (badEnrolProof.status !== 400 || badEnrolPayload.error !== "DEVICE_PROOF_SIGNATURE_FORMAT_INVALID") {
     throw new Error(`INVALID_ENROLMENT_PROOF_NOT_REJECTED:${badEnrolProof.status}:${JSON.stringify(badEnrolPayload)}`);
   }
-  const enrolVerified = await finishEnrolment();
-  const enrolVerifiedPayload = await enrolVerified.json();
-  if (enrolVerified.status !== 200 || enrolVerifiedPayload.status !== "pending_approval"
-    || enrolVerifiedPayload.device_id !== enrolStartPayload.device_id) {
-    throw new Error(`DEVICE_ENROLMENT_PROOF_HTTP_FAILED:${enrolVerified.status}:${JSON.stringify(enrolVerifiedPayload)}`);
+  // Race two valid submissions for the same one-time challenge. PostgreSQL
+  // must permit only one proof transition; the other request may observe the
+  // completed state and receive the gateway's safe idempotent response.
+  const simultaneousProofs = await Promise.all([finishEnrolment(), finishEnrolment()]);
+  const simultaneousProofResults = await Promise.all(simultaneousProofs.map(async response => ({
+    status: response.status,
+    payload: await response.json(),
+  })));
+  const successfulProofs = simultaneousProofResults.filter(item =>
+    item.status === 200 && item.payload.status === "pending_approval"
+      && item.payload.device_id === enrolStartPayload.device_id);
+  const proofCompletionConflicts = simultaneousProofResults.filter(item =>
+    item.status === 400 && item.payload.error === "DEVICE_ENROLMENT_PROOF_COMPLETION_FAILED");
+  if (successfulProofs.length < 1 || successfulProofs.length + proofCompletionConflicts.length !== 2) {
+    throw new Error(`SIMULTANEOUS_DEVICE_PROOF_REPLAY_UNSAFE:${JSON.stringify(simultaneousProofResults)}`);
+  }
+  const freshProofSuccesses = successfulProofs.filter(item =>
+    String(item.payload.message ?? "").includes("Independent VDC approval is still required"));
+  if (freshProofSuccesses.length !== 1) {
+    throw new Error(`SIMULTANEOUS_DEVICE_PROOF_TRANSITION_COUNT_INVALID:${JSON.stringify(simultaneousProofResults)}`);
   }
   const duplicateRegisteredStart = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/start`, {
     method: "POST",
