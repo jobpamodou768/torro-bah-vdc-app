@@ -141,10 +141,14 @@ returns integer language sql as $$ select 1 $$;
 
 do $check$
 begin
-  if has_table_privilege('anon','public.vdc_future_postgres_table','SELECT')
-    or has_sequence_privilege('anon','public.vdc_future_postgres_sequence','USAGE')
-    or has_function_privilege('anon','public.vdc_future_postgres_function()','EXECUTE') then
-    raise exception 'Post-migration postgres object inherited anonymous access';
+  if has_table_privilege('anon','public.vdc_future_postgres_table','SELECT') then
+    raise exception 'Post-migration postgres table inherited anonymous SELECT';
+  end if;
+  if has_sequence_privilege('anon','public.vdc_future_postgres_sequence','USAGE') then
+    raise exception 'Post-migration postgres sequence inherited anonymous USAGE';
+  end if;
+  if has_function_privilege('anon','public.vdc_future_postgres_function()','EXECUTE') then
+    raise exception 'Post-migration postgres function inherited anonymous EXECUTE';
   end if;
 end
 $check$;
