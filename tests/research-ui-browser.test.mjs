@@ -434,6 +434,7 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator('[data-research-page="devices"]').isHidden(),true);
     assert.equal(await page.locator('[data-research-page="reports"]').isHidden(),true);
     assert.equal(await page.locator('[data-research-page="quality"]').isHidden(),true);
+    assert.equal(await page.locator('[data-research-page="ai_workspace"]').isHidden(),true);
     assert.equal(await page.locator("#researchStudyWorkspace").isHidden(),true);
 
     // Auditor can inspect the consent register but cannot record or withdraw consent.
@@ -453,6 +454,7 @@ test("Research module renders, checks access and hides management pages from enu
       });
     });
     assert.equal(await page.locator('[data-research-page="quality"]').isVisible(),true);
+    assert.equal(await page.locator('[data-research-page="ai_workspace"]').isHidden(),true);
     await page.locator('[data-research-page="fieldwork"]').click();
     assert.equal(await page.locator("#researchParticipantConsentForm").isHidden(),true);
     assert.equal(await page.locator("#researchParticipantWithdrawalForm").isHidden(),true);
@@ -499,7 +501,7 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator("#researchQualitySummary").innerText(),"");
     assert.equal(await page.locator("#researchQualityWarnings").innerText(),"");
     await page.evaluate(()=>{window.__mockReadErrors={};});
-    for(const pageName of ["studies","governance","fieldwork","offline","devices","privacy"]){
+    for(const pageName of ["studies","governance","fieldwork","offline","devices","privacy","ai_workspace"]){
       assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
         "Reports-only role must not see "+pageName+" page");
     }
@@ -515,7 +517,7 @@ test("Research module renders, checks access and hides management pages from enu
       });
     });
     assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
-    for(const pageName of ["studies","governance","fieldwork","offline","reports","privacy","quality"]){
+    for(const pageName of ["studies","governance","fieldwork","offline","reports","privacy","quality","ai_workspace"]){
       assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
         "Device-only role must not see "+pageName+" page");
     }
@@ -534,7 +536,7 @@ test("Research module renders, checks access and hides management pages from enu
     });
     assert.equal(await page.locator("#researchTab").isVisible(),true);
     assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
-    for(const pageName of ["studies","governance","fieldwork","offline","reports","privacy","quality"]){
+    for(const pageName of ["studies","governance","fieldwork","offline","reports","privacy","quality","ai_workspace"]){
       assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
         "Research coordinator role without additional permissions must not see "+pageName+" page");
     }
@@ -565,11 +567,39 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('[data-research-page="fieldwork"]').click();
     await page.locator("#researchEnumeratorAssignmentForm").waitFor({state:"visible",timeout:5000});
     assert.equal(await page.locator("#researchEnumeratorAssignmentForm").isVisible(),true);
-    for(const pageName of ["studies","governance","offline","devices","reports","privacy","quality"]){
+    for(const pageName of ["studies","governance","offline","devices","reports","privacy","quality","ai_workspace"]){
       assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
         "Assignment-only manager must not see "+pageName+" page");
     }
     assert.equal(await page.locator("#researchFieldworkAuthorizationForm").isHidden(),true);
+
+    // Research project creators can build a prompt locally; no AI API is called.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"create_research_projects"}];
+      window.__mockUserId="synthetic-research-planner";
+      await window.initializeResearchModule({
+        user:{id:"synthetic-research-planner"},vdcId:"synthetic-vdc",roleCodes:["research_coordinator"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    assert.equal(await page.locator('[data-research-page="ai_workspace"]').isVisible(),true);
+    await page.locator('[data-research-page="ai_workspace"]').click();
+    await page.locator("#researchAiTask").selectOption("proposal");
+    await page.locator("#researchAiTitle").fill("Torro Bah Water Access Study");
+    await page.locator("#researchAiProblem").fill("Some communities report seasonal difficulty accessing safe water.");
+    await page.locator("#researchAiPurpose").fill("Assess water access and identify practical improvements.");
+    await page.locator("#researchAiBudget").fill("50000");
+    await page.locator("#researchAiGenerate").click();
+    const generatedPrompt=await page.locator("#researchAiPrompt").inputValue();
+    assert.match(generatedPrompt,/Torro Bah Water Access Study/);
+    assert.match(generatedPrompt,/seasonal difficulty accessing safe water/);
+    assert.match(generatedPrompt,/Budget ceiling or cost notes \(GMD\): 50000/);
+    assert.match(generatedPrompt,/Do not invent statistics/);
+    assert.match(await page.locator("#researchAiMessage").innerText(),/Nothing has been sent to an AI service/);
+    await page.locator("#researchAiTask").selectOption("questionnaire");
+    await page.locator("#researchAiGenerate").click();
+    assert.match(await page.locator("#researchAiPrompt").inputValue(),/stable machine-friendly identifier/);
+
     // Consent-register read failure must fail closed and disable both entry and withdrawal.
     await page.evaluate(async()=>{
       window.__mockPermissions=[{permission_code:"collect_research"}];
