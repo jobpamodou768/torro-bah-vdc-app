@@ -70,3 +70,12 @@ These remain disabled until the schema baseline is reconciled, security and priv
 - No hosted database migrations have been applied during this work.
 - The hosted preview's migration history and schema still differ from the repository; the differences are recorded in `schema-baseline-reconciliation-2026-12-11.md`.
 - No respondent-response tables, answer-capture RPCs or Edge Functions have been created.
+
+
+## 2026-12-12 grouped validation update
+
+- [x] Corrected the PostgreSQL-client setup in the three Research CI workflows so an unrelated Microsoft APT repository failure does not block test-environment preparation.
+- [x] Re-ran the combined relational instrument and consent safeguards workflow successfully. GitHub Actions run: [48915779737](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48915779737).
+- [x] Successful PostgreSQL runtime job applied the migration sequence and passed the integrated regression covering exact instrument binding, VDC isolation, withdrawal, re-consent, upload deadlines, privacy classification, stable option identifiers and server-side answer-validation primitives.
+- [ ] This is synthetic disposable-environment CI evidence only. It does not constitute hosted-schema acceptance, production deployment approval, ethical approval or authorization for real fieldwork.
+- [ ] PR #105's separate respondent-response schema work remains draft and blocked from merge/deployment until the consent-governance chain is integrated and the combined acceptance suite is rerun. Do not enable respondent capture or fieldwork.
