@@ -1,0 +1,31 @@
+name: Supabase migration version guard
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "tests/supabase-migration-version.test.mjs"
+      - ".github/workflows/supabase-migration-version-guard.yml"
+  push:
+    branches:
+      - "fix/unique-supabase-migration-versions-2026-12-12"
+    paths:
+      - "supabase/migrations/**"
+      - "tests/supabase-migration-version.test.mjs"
+      - ".github/workflows/supabase-migration-version-guard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migration-version-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify unique migration versions and device migration order
+        run: node --test tests/supabase-migration-version.test.mjs
