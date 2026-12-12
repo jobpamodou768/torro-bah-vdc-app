@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
 
 const migrationsDir = 'supabase/migrations';
 const migrationFiles = readdirSync(migrationsDir)
