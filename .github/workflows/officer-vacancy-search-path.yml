@@ -1,0 +1,44 @@
+name: Officer vacancy SECURITY DEFINER search_path regression
+
+on:
+  push:
+    branches:
+      - "work/vdc-security-hardening-mainline-*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  officer-vacancy-search-path:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create disposable function catalogue fixture
+        run: psql -v ON_ERROR_STOP=1 -f tests/officer-vacancy-search-path-fixture.sql
+      - name: Apply search_path hardening migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612110001_pin_officer_vacancy_rpc_search_path.sql
+      - name: Verify SECURITY DEFINER functions are pinned to an empty search_path
+        run: psql -v ON_ERROR_STOP=1 -f tests/officer-vacancy-search-path.sql
