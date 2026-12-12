@@ -83,7 +83,7 @@ PR #127 now includes `202612120002_restrict_vdc_officer_authenticated_table_priv
 - officer reports: SELECT/INSERT/UPDATE (draft editing; status transitions use dedicated RPCs);
 - report events: SELECT only (trigger-appended event history).
 
-The PostgreSQL runtime test checks both positive and negative table privileges. All five relevant PR #127 workflows passed on head `719c834bf780112a35996dcca58b393e5cbf307a`. This is repository-only and remains draft/unmerged with no independent review. Preview grants remain unchanged; include this migration in the VDC hardening deployment group only after review and separate authorization.
+The PostgreSQL runtime test checks both positive and negative table privileges. All five relevant PR #127 workflows passed on head `1cafec0cb55b77079ce46e39bc0a5c4eeb57f9c8`. This is repository-only and remains draft/unmerged with no independent review. Preview grants remain unchanged; include this migration in the VDC hardening deployment group only after review and separate authorization.
 
 ## Required order before any Preview deployment
 
@@ -149,3 +149,10 @@ This reduces one compatibility ambiguity in the proposed migration but does not 
 
 
 The current Preview also contains one Supabase-managed function in `graphql_public`: `graphql(operationName text, query text, variables jsonb, extensions jsonb)`, owned by `supabase_admin`. Its current ACL explicitly includes PUBLIC EXECUTE and named anon/authenticated/service_role EXECUTE. This is an existing endpoint, distinct from defaults for future functions. PR #128 does not revoke existing function ACLs; its runtime fixture now verifies that an existing GraphQL endpoint's explicit PUBLIC and named-role grants survive, while future functions receive only their explicit schema-scoped grants and no inherited global PUBLIC EXECUTE. The endpoint's continued operation remains part of the independent Supabase compatibility review.
+
+
+## Expanded ACL runtime workflow preservation tests — 12 Dec 2026
+
+The latest PR #127 PostgreSQL 17 fixture now checks the complete authenticated privilege matrix, complete anonymous denial (including TRIGGER, REFERENCES and MAINTAIN), and preservation of service_role's existing full table privileges. It also simulates authenticated use of protected SECURITY DEFINER appointment/report RPCs after direct UPDATE revocation, and confirms a SECURITY DEFINER report trigger can append event history after authenticated direct INSERT is revoked. The fixture checks that the RPCs remain authenticated-only and the trigger function is not directly executable by API roles.
+
+All five relevant workflows passed on PR #127 head `1cafec0cb55b77079ce46e39bc0a5c4eeb57f9c8`. The migration remains draft/unmerged, independently unreviewed and unapplied to Preview.
