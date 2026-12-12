@@ -88,6 +88,23 @@ begin
   end;
   if not v_denied then raise exception 'Auditor proposed delegated authority'; end if;
 
+  -- NULL is not a rejection decision and must not create a rejected record without a reason.
+  perform set_config('request.jwt.claim.sub',v_chair::text,true);
+  v_denied := false;
+  begin
+    perform public.research_governance_authority_decide(v_vdc,v_authority,null,null);
+  exception when sqlstate '22023' then v_denied := true;
+  end;
+  if not v_denied then raise exception 'NULL authority decision was accepted'; end if;
+
+  -- A failed NULL decision must leave the proposal pending and create no event.
+  select count(*) into v_count from public.research_governance_authorities
+  where id=v_authority and status='pending_approval' and rejection_reason is null;
+  if v_count<>1 then raise exception 'NULL decision changed authority state'; end if;
+  select count(*) into v_count from public.research_governance_authority_events
+  where authority_id=v_authority and event_type in ('approved','rejected');
+  if v_count<>0 then raise exception 'NULL decision created an approval/rejection event'; end if;
+
   -- Chairperson, independent from proposer and delegate, approves.
   perform set_config('request.jwt.claim.sub',v_chair::text,true);
   perform public.research_governance_authority_decide(v_vdc,v_authority,true,null);
