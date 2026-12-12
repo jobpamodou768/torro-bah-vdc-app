@@ -1150,20 +1150,28 @@
   }
 
   async function initializeResearchQualityWorkspace(context={}){
-    const client=activeResearchClient,vdcId=activeResearchVdcId;
+    const client=context?.supabaseClient,vdcId=context?.vdcId;
     if(!client||!vdcId)return;
-    const permissions=activeResearchPermissions;
-    const canView=permissions.has("view_research_reports")||permissions.has("review_research")
-      ||permissions.has("audit_research")||permissions.has("audit_research_history")
-      ||permissions.has("create_research_projects")||permissions.has("approve_research_projects")
-      ||context?.roleCodes?.includes("research_auditor");
+    const tab=document.querySelector('[data-research-page="quality"]');
     const panel=document.querySelector('[data-research-panel="quality"]');
-    if(!panel||!canView)return;
+    if(!tab||tab.hidden||!panel)return;
     const message=panel.querySelector("#researchQualityMessage");
     const summary=panel.querySelector("#researchQualitySummary");
     const warnings=panel.querySelector("#researchQualityWarnings");
     const refresh=panel.querySelector("#researchQualityRefresh");
     if(!message||!summary||!warnings)return;
+    const permissionResult=await client.rpc("get_my_vdc_permissions",{p_vdc_id:vdcId});
+    if(permissionResult.error){
+      message.textContent="Quality dashboard permission could not be verified. No metadata is displayed.";
+      message.dataset.state="error";summary.replaceChildren();warnings.replaceChildren();return;
+    }
+    const permissions=new Set((permissionResult.data||[]).map(x=>x.permission_code));
+    const roles=new Set(context?.roleCodes||[]);
+    const canView=permissions.has("view_research_reports")||permissions.has("review_research")
+      ||permissions.has("audit_research")||permissions.has("audit_research_history")
+      ||permissions.has("create_research_projects")||permissions.has("approve_research_projects")
+      ||roles.has("research_auditor");
+    if(!canView)return;
 
     const load=async()=>{
       message.textContent="Checking VDC study, questionnaire and fieldwork metadata...";
