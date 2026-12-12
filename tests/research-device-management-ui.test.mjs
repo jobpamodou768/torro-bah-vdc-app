@@ -10,7 +10,7 @@ const moduleJs = await readFile(new URL("../preview/research-device-management.j
 test("device oversight UI is loaded and its asset is cached by the current PWA worker", () => {
   assert.match(html, /research-device-management\.js\?v=1/);
   assert.match(app, /serviceWorker\.register\("\.\/sw-v100\.js"/);
-  assert.match(worker, /CACHE_PREFIX \+ "v133"/);
+  assert.match(worker, /CACHE_PREFIX \+ "v134"/);
   assert.match(worker, /research-device-management\.js\?v=1/);
 });
 
