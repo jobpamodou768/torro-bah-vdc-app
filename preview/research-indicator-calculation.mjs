@@ -108,7 +108,7 @@ export function calculateResearchIndicator({
     if (roundedUnits > BigInt(SAFE_INTEGER_MAX)) {
       throw new RangeError("Calculated result exceeds the safe numeric range");
     }
-    value = Number(roundedUnits) / Number(factor);
+    value = Number(roundedUnits) / (10 ** precision);
   }
 
   const receipt = Object.freeze({
