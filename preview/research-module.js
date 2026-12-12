@@ -2556,7 +2556,6 @@ window.initializeResearchModule=async function(context={}){
                 groups.forEach(group => {
                   const section = node("fieldset");
                   section.append(node("legend", "Question: " + group.questionId));
-                  group.ids.forEach(() => {});
                   fields.forEach(([field, label]) => {
                     const inputLabel = node("label", label);
                     const input = node("input");
