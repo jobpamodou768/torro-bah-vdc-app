@@ -78,7 +78,18 @@ export function createResearchDeviceKeyVault(options = {}) {
       validatePrivateKey(input.signingPrivateKey, "ECDSA", "sign");
       validatePrivateKey(input.agreementPrivateKey, "ECDH", "deriveBits");
       const db = await open();
-      const record = { ...identity, signingPrivateKey: input.signingPrivateKey,
+      const authorizationId = input.authorizationId;
+      if (typeof authorizationId !== "string" || !authorizationId.trim() || authorizationId.length > 120) {
+        fail("DEVICE_KEY_VAULT_AUTHORIZATION_INVALID");
+      }
+      const validatePublicJwk = jwk => jwk && jwk.kty === "EC" && jwk.crv === "P-256"
+        && typeof jwk.x === "string" && typeof jwk.y === "string";
+      if (!validatePublicJwk(input.signingPublicJwk) || !validatePublicJwk(input.agreementPublicJwk)) {
+        fail("DEVICE_KEY_VAULT_PUBLIC_KEY_INVALID");
+      }
+      const record = { ...identity, authorizationId,
+        signingPublicJwk: input.signingPublicJwk, agreementPublicJwk: input.agreementPublicJwk,
+        signingPrivateKey: input.signingPrivateKey,
         agreementPrivateKey: input.agreementPrivateKey, savedAt: new Date().toISOString() };
       const tx = db.transaction(STORE_NAME, "readwrite");
       tx.objectStore(STORE_NAME).put(record);
@@ -118,6 +129,26 @@ export function createResearchDeviceKeyVault(options = {}) {
       const stored = await this.get(identity.deviceId);
       validateRecord(stored);
       return { deviceId: stored.deviceId, keyVersion: stored.keyVersion, savedAt: stored.savedAt };
+    },
+    async listPendingForUser(userId, vdcId) {
+      if (typeof userId !== "string" || !userId.trim()
+        || typeof vdcId !== "string" || !vdcId.trim()) fail("DEVICE_KEY_VAULT_SCOPE_REQUIRED");
+      const db = await open();
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const records = await requestResult(tx.objectStore(STORE_NAME).getAll());
+      await transactionDone(tx);
+      return records.filter(record => record.userId === userId && record.vdcId === vdcId
+        && record.deviceId.startsWith("pending-"))
+        .map(record => {
+          validateRecord(record);
+          return {
+            deviceId: record.deviceId, userId: record.userId, vdcId: record.vdcId,
+            studyId: record.studyId, assignmentId: record.assignmentId,
+            authorizationId: record.authorizationId, keyVersion: record.keyVersion,
+            signingPublicJwk: record.signingPublicJwk,
+            agreementPublicJwk: record.agreementPublicJwk, savedAt: record.savedAt
+          };
+        });
     },
     async get(deviceId) {
       if (typeof deviceId !== "string" || !deviceId.trim()) fail("DEVICE_KEY_VAULT_DEVICE_ID_REQUIRED");
