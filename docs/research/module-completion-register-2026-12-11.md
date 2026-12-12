@@ -95,3 +95,10 @@ These remain disabled until the schema baseline is reconciled, security and priv
 - [x] Browser regression confirms an unprivileged read-only account with no Research permission does not receive Research navigation.
 - [x] PostgreSQL runtime and static/browser jobs both passed on commit `83043e4e6be0fa88149802f490adc91411aff37c`. GitHub Actions run: [48916187673](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916187673).
 - [ ] These results use synthetic identities and disposable CI infrastructure only. Hosted-schema acceptance, remaining role combinations, release review and operational sign-off remain outstanding. No hosted deployment or live fieldwork is authorized.
+
+## 2026-12-12 enumerator assignment acceptance — unresolved
+
+- [x] PostgreSQL runtime checks passed on commit `39855aed4d78ded9da1bd20ef63d1756e1ce9862`; the relational instrument/consent safeguards and governance administrative authority workflows also passed their respective CI jobs.
+- [ ] The assignment-only browser acceptance is not yet passing: the Research Fieldwork page is visible to the synthetic permission, but the enumerator assignment form remains hidden. The browser failure is being treated as an unresolved permission/UI integration defect, not waived or marked complete.
+- [ ] The browser test must demonstrate that a user with only `manage_research_enumerator_assignments` can see and use only the assignment workspace, while remaining unable to access fieldwork authorization, studies, governance, offline, device, report and privacy management.
+- [ ] No hosted deployment, respondent-response capture or live fieldwork is authorized.
