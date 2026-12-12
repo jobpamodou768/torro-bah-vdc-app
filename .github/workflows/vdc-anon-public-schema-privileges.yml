@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "supabase/migrations/202612120001_revoke_anon_public_schema_default_privileges.sql"
+      - "supabase/migrations/202612120005_revoke_obsolete_research_admin_decision_rpc.sql"
       - "supabase/migrations/202612120002_restrict_vdc_officer_authenticated_table_privileges.sql"
       - "supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql"
       - "supabase/migrations/202612100013_revoke_member_role_trigger_execute.sql"
@@ -14,6 +15,7 @@ on:
   pull_request:
     paths:
       - "supabase/migrations/202612120001_revoke_anon_public_schema_default_privileges.sql"
+      - "supabase/migrations/202612120005_revoke_obsolete_research_admin_decision_rpc.sql"
       - "supabase/migrations/202612120002_restrict_vdc_officer_authenticated_table_privileges.sql"
       - "supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql"
       - "supabase/migrations/202612100013_revoke_member_role_trigger_execute.sql"
