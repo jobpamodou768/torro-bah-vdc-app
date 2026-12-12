@@ -527,6 +527,7 @@ test("Research module renders, checks access and hides management pages from enu
     });
     assert.equal(await page.locator("#researchTab").isVisible(),true);
     assert.equal(await page.locator('[data-research-page="fieldwork"]').isVisible(),true);
+    await page.locator("#researchEnumeratorAssignmentForm").waitFor({state:"visible",timeout:5000});
     assert.equal(await page.locator("#researchEnumeratorAssignmentForm").isVisible(),true);
     for(const pageName of ["studies","governance","offline","devices","reports","privacy"]){
       assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
