@@ -136,8 +136,15 @@ begin
  if exists(
   select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public'
-   and p.proname in ('research_complete_device_enrolment_proof','research_decide_device_registration')
-   and not coalesce(p.proconfig,'{}'::text[]) @> array['search_path=""']
+   and p.proname in (
+    'research_complete_device_enrolment_proof',
+    'research_decide_device_registration',
+    'research_stage_device_key_rotation',
+    'research_complete_device_key_rotation_proof',
+    'research_decide_device_key_rotation',
+    'research_activate_device_key_rotation'
+   )
+   and (not p.prosecdef or not coalesce(p.proconfig,'{}'::text[]) @> array['search_path=""'])
  ) then
   raise exception 'DEVICE_SYNC_RPC_SEARCH_PATH_NOT_PINNED';
  end if;
@@ -197,10 +204,14 @@ begin
  if has_function_privilege('anon','public.research_stage_device_key_rotation(uuid,uuid,integer,jsonb,text,jsonb,text,bytea,timestamptz)','EXECUTE')
   or has_function_privilege('authenticated','public.research_stage_device_key_rotation(uuid,uuid,integer,jsonb,text,jsonb,text,bytea,timestamptz)','EXECUTE')
   or not has_function_privilege('service_role','public.research_stage_device_key_rotation(uuid,uuid,integer,jsonb,text,jsonb,text,bytea,timestamptz)','EXECUTE')
+  or has_function_privilege('anon','public.research_complete_device_key_rotation_proof(uuid,uuid,bytea,text,text,text)','EXECUTE')
   or has_function_privilege('authenticated','public.research_complete_device_key_rotation_proof(uuid,uuid,bytea,text,text,text)','EXECUTE')
   or not has_function_privilege('service_role','public.research_complete_device_key_rotation_proof(uuid,uuid,bytea,text,text,text)','EXECUTE')
   or has_function_privilege('anon','public.research_decide_device_key_rotation(uuid,uuid,integer,text,text)','EXECUTE')
-  or not has_function_privilege('authenticated','public.research_decide_device_key_rotation(uuid,uuid,integer,text,text)','EXECUTE') then
+  or not has_function_privilege('authenticated','public.research_decide_device_key_rotation(uuid,uuid,integer,text,text)','EXECUTE')
+  or has_function_privilege('anon','public.research_activate_device_key_rotation(uuid,uuid,integer,integer,text,bigint,text)','EXECUTE')
+  or has_function_privilege('authenticated','public.research_activate_device_key_rotation(uuid,uuid,integer,integer,text,bigint,text)','EXECUTE')
+  or not has_function_privilege('service_role','public.research_activate_device_key_rotation(uuid,uuid,integer,integer,text,bigint,text)','EXECUTE') then
   raise exception 'DEVICE_KEY_ROTATION_RPC_ROLE_BOUNDARY_INVALID';
  end if;
  if not exists(select 1 from information_schema.columns
