@@ -31,7 +31,7 @@ window.supabase = {
    if(name==="research_list_studies") return {data:[],error:null};
    if(name==="research_indicator_create_draft") {
     (window.__indicatorDefinitions ||= []).push({id:"synthetic-indicator-definition",indicator_code:params.p_indicator_code,created_by:"synthetic-indicator-author",created_at:"2026-12-10T00:00:00Z"});
-    (window.__indicatorVersions ||= []).push({id:"synthetic-indicator-version",vdc_id:params.p_vdc_id,indicator_id:"synthetic-indicator-definition",version_no:1,title:params.p_title,domain_code:params.p_domain_code,definition_text:params.p_definition_text,unit_code:params.p_unit_code,numerator_definition:params.p_numerator_definition,denominator_definition:params.p_denominator_definition,population_definition:params.p_population_definition,reference_period:params.p_reference_period,geography_level:params.p_geography_level,status:"draft",created_by:"synthetic-indicator-author"});
+    (window.__indicatorVersions ||= []).push({id:"synthetic-indicator-version",vdc_id:params.p_vdc_id,indicator_id:"synthetic-indicator-definition",version_no:1,title:params.p_title,domain_code:params.p_domain_code,definition_text:params.p_definition_text,unit_code:params.p_unit_code,numerator_definition:params.p_numerator_definition,denominator_definition:params.p_denominator_definition,population_definition:params.p_population_definition,reference_period:params.p_reference_period,geography_level:params.p_geography_level,status:"draft",quality_rules:params.p_quality_rules,created_by:"synthetic-indicator-author"});
     return {data:"synthetic-indicator-version",error:null};
    }
    if(name==="research_indicator_update_draft") {
@@ -163,7 +163,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.locator('#researchIndicatorCreateForm [name="reference_period"]').fill("annual");
   await page.locator('#researchIndicatorCreateForm [name="disaggregation_schema"]').fill('["sex"]');
   await page.locator('#researchIndicatorCreateForm [name="missing_value_rules"]').fill('{"missing":"exclude","refused":"exclude","not_applicable":"exclude"}');
-  await page.locator('#researchIndicatorCreateForm [name="quality_rules"]').fill('{"minimum_valid_denominator":10}');
+  await page.locator('#researchIndicatorCreateForm [name="quality_rules"]').fill('{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02,"minimum_valid_count":10}');
   const disclosureField=page.locator('#researchIndicatorCreateForm [name="disclosure_rules"]');
   const defaultDisclosure=JSON.parse(await disclosureField.inputValue());
   assert.equal(defaultDisclosure.small_cell_suppression,true);
