@@ -91,18 +91,18 @@
     async function load() {
       if (!await sessionMatches()) {
         controller.abort();
-        return;
+        return false;
       }
       say("Checking device-management permission…");
       let permissions;
       try { permissions = await readPermissions(); }
-      catch { say("Device permissions could not be verified. Management is locked.", "error"); return; }
+      catch { say("Device permissions could not be verified. Management is locked.", "error"); return false; }
       if (!current(run, controller)) return;
       if (!permissions.includes("manage_research_devices")) {
         list.replaceChildren(el("p", "Device oversight requires the separately assigned manage_research_devices permission.", "research-locked-note"));
         events.replaceChildren();
         say("This account does not have device-management permission.", "warning");
-        return;
+        return false;
       }
 
       const [deviceResult, eventResult] = await Promise.all([
@@ -117,11 +117,11 @@
       if (deviceResult.error || !Array.isArray(deviceResult.data)) {
         list.replaceChildren();
         say("Device register could not be loaded. No management actions are available.", "error");
-        return;
+        return false;
       }
       list.replaceChildren();
       if (!deviceResult.data.length) list.append(el("p", "No device registrations are recorded for this VDC."));
-      else deviceResult.data.forEach(device => list.append(makeCard(device, true)));
+      else deviceResult.data.forEach(device => list.append(makeCard(device, !eventResult.error && Array.isArray(eventResult.data))));
 
       events.replaceChildren();
       if (eventResult.error || !Array.isArray(eventResult.data)) {
@@ -139,7 +139,12 @@
           events.append(row);
         });
       }
-      say("Device register refreshed. Approval requires independently verified proof and an active approved assignment; the database rechecks both.", "success");
+      if (eventResult.error || !Array.isArray(eventResult.data)) {
+        say("Device register loaded, but audit history is unavailable. Decisions are locked until audit history can be reviewed.", "warning");
+        return false;
+      }
+      say("Device register and audit history refreshed. Approval requires independently verified proof and an active approved assignment; the database rechecks both.", "success");
+      return true;
     }
 
     async function decide(device, decision, reason) {
@@ -181,8 +186,8 @@
         say("The device decision was not confirmed by the server. Refresh the register before retrying.", "error");
         return;
       }
-      await load();
-      if (!current(run, controller)) return;
+      const refreshed = await load();
+      if (!refreshed || !current(run, controller)) return;
       const verify = await client.from("research_device_registrations")
         .select("id,status").eq("id", device.id).eq("vdc_id", vdcId).maybeSingle();
       const expected = decision === "approve" ? "active" : decision === "reject" ? "rejected" : "revoked";
