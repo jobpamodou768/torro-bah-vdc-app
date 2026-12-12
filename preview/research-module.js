@@ -1202,7 +1202,7 @@
         for(const instrument of instruments){
           const questions=Array.isArray(instrument.question_schema)?instrument.question_schema:[];
           const ids=new Set();
-          let invalid=!questions.length;
+          let invalid=!String(instrument.title||"").trim()||!String(instrument.purpose||"").trim()||!questions.length;
           for(const question of questions){
             const id=String(question?.id||"").trim();
             if(!/^[a-z][a-z0-9_]{1,39}$/.test(id)||ids.has(id))invalid=true;
