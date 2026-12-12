@@ -2295,8 +2295,8 @@ window.initializeResearchModule=async function(context={}){
     }
 
     const canManage = permissions.includes("manage_research_indicators");
-    const canRead = canManage || permissions.includes("review_research_indicators")
-      || permissions.includes("audit_research_history");
+    const canReview = permissions.includes("review_research_indicators");
+    const canRead = canManage || canReview || permissions.includes("audit_research_history");
     if (!canRead) {
       setStatus(message, "This account does not have permission to view Research calculation drafts.", "warning");
       return;
@@ -2462,12 +2462,38 @@ window.initializeResearchModule=async function(context={}){
           register.replaceChildren(node("p", "The saved draft register could not be verified. No cached records are shown.", "hint"));
           return;
         }
+        let bindingsByVersion = new Map();
+        let bindingsAvailable = false;
+        if (canReview && result.data.length) {
+          try {
+            const bindingsResult = await client.from("research_indicator_source_bindings")
+              .select("id,indicator_version_id,question_id")
+              .eq("vdc_id", vdcId).abortSignal(controller.signal);
+            if (controller.signal.aborted || run !== generation) return;
+            if (!bindingsResult.error && Array.isArray(bindingsResult.data)) {
+              bindingsAvailable = true;
+              bindingsResult.data.forEach(binding => {
+                if (!bindingsByVersion.has(binding.indicator_version_id)) {
+                  bindingsByVersion.set(binding.indicator_version_id, new Map());
+                }
+                const byQuestion = bindingsByVersion.get(binding.indicator_version_id);
+                if (!byQuestion.has(binding.question_id)) byQuestion.set(binding.question_id, []);
+                byQuestion.get(binding.question_id).push(binding.id);
+              });
+              bindingsByVersion.forEach(byQuestion => {
+                byQuestion.forEach(ids => ids.sort());
+              });
+            }
+          } catch {
+            bindingsAvailable = false;
+          }
+        }
         register.replaceChildren();
         if (!result.data.length) {
           register.append(node("p", "No calculation drafts have been saved for this VDC."));
           return;
         }
-        result.data.forEach(entry => {
+        for (const entry of result.data) {
           const payload = entry.payload || {};
           const receipt = payload.calculationReceipt || {};
           const version = versionMap.get(receipt.indicatorVersionId);
@@ -2487,8 +2513,125 @@ window.initializeResearchModule=async function(context={}){
             node("small", "Source origin: manual aggregate entry; not independently verified."),
             node("small", "Quality status: not verified · Publication eligibility: disabled.")
           );
+
+          let qualityLookup;
+          try {
+            qualityLookup = await call("research_get_calculation_draft_quality", {
+              p_vdc_id: vdcId, p_draft_id: entry.id
+            });
+          } catch {
+            qualityLookup = { error: true };
+          }
+          if (controller.signal.aborted || run !== generation) return;
+          if (qualityLookup.error) {
+            card.append(node("p", "Quality receipt status could not be checked. Independent assessment remains locked.", "hint"));
+          } else if (qualityLookup.data?.receipt) {
+            const savedReceipt = qualityLookup.data.receipt;
+            card.append(
+              node("p", "Quality assessment: " + String(savedReceipt.assessmentStatus || "unknown"), "notice"),
+              node("small", "Verification: not verified · Publication eligibility: disabled."),
+              node("small", "Quality receipt hash: " + String(qualityLookup.data.receiptHash || "").slice(0, 16) + "…")
+            );
+          } else if (canReview && payload.actorId !== context?.user?.id) {
+            if (!bindingsAvailable) {
+              card.append(node("p", "Approved source bindings could not be checked. Independent quality assessment is unavailable.", "hint"));
+            } else {
+              const byQuestion = bindingsByVersion.get(receipt.indicatorVersionId) || new Map();
+              const groups = Array.from(byQuestion, ([questionId, ids]) => ({ questionId, ids }));
+              if (!groups.length) {
+                card.append(node("p", "No approved source questions are available for independent quality assessment.", "hint"));
+              } else {
+                const qualityForm = node("form", undefined, "research-study-form");
+                qualityForm.append(
+                  node("h5", "Independent aggregate quality assessment"),
+                  node("p", "Enter the aggregate classification for each approved source question. These figures are still manually supplied and will remain unverified.", "hint")
+                );
+                const fields = [
+                  ["eligibleCount", "Eligible cases"],
+                  ["validCount", "Valid cases"],
+                  ["missingCount", "Missing cases"],
+                  ["invalidCount", "Invalid cases"],
+                  ["notApplicableCount", "Not applicable"]
+                ];
+                groups.forEach(group => {
+                  const section = node("fieldset");
+                  section.append(node("legend", "Question: " + group.questionId));
+                  group.ids.forEach(() => {});
+                  fields.forEach(([field, label]) => {
+                    const inputLabel = node("label", label);
+                    const input = node("input");
+                    input.type = "number";
+                    input.name = group.questionId + "__" + field;
+                    input.min = "0";
+                    input.step = "1";
+                    input.required = true;
+                    inputLabel.append(input);
+                    section.append(inputLabel);
+                  });
+                  qualityForm.append(section);
+                });
+                const assessButton = node("button", "Record independent quality assessment", "primary");
+                assessButton.type = "submit";
+                qualityForm.append(assessButton);
+                qualityForm.addEventListener("submit", async event => {
+                  event.preventDefault();
+                  const questionResults = [];
+                  for (const group of groups) {
+                    const counts = {};
+                    for (const [field] of fields) {
+                      const input = qualityForm.elements.namedItem(group.questionId + "__" + field);
+                      const value = input?.value === "" ? NaN : Number(input?.value);
+                      if (!Number.isSafeInteger(value) || value < 0) {
+                        setStatus(message, "Enter non-negative whole-number quality counts for every source question.", "warning");
+                        return;
+                      }
+                      counts[field] = value;
+                    }
+                    if (counts.validCount + counts.missingCount + counts.invalidCount
+                      + counts.notApplicableCount !== counts.eligibleCount) {
+                      setStatus(message, "Quality counts must reconcile exactly to eligible cases for " + group.questionId + ".", "warning");
+                      return;
+                    }
+                    questionResults.push({
+                      questionId: group.questionId,
+                      sourceBindingIds: group.ids,
+                      ...counts
+                    });
+                  }
+                  if (!window.confirm("Record this independent policy assessment? The supplied aggregate figures will remain unverified and cannot be published.")) return;
+                  assessButton.disabled = true;
+                  setStatus(message, "Applying the approved quality policy and recording an immutable reviewer receipt...");
+                  try {
+                    const assessed = await call("research_assess_calculation_draft_quality", {
+                      p_vdc_id: vdcId,
+                      p_draft_id: entry.id,
+                      p_question_results: questionResults
+                    });
+                    if (controller.signal.aborted || run !== generation) return;
+                    if (assessed.error || !assessed.data?.receipt) {
+                      setStatus(message, "The quality assessment was not saved. Check reviewer authority, source bindings and reconciled counts.", "error");
+                      assessButton.disabled = false;
+                      return;
+                    }
+                    const assessmentStatus = assessed.data.receipt.assessmentStatus;
+                    setStatus(message, "Quality assessment saved: " + assessmentStatus
+                      + ". Source provenance remains unverified; publication remains disabled.", "success");
+                    await loadDrafts();
+                  } catch {
+                    if (!controller.signal.aborted && run === generation) {
+                      setStatus(message, "The quality receipt could not be confirmed. Refresh the register before retrying.", "error");
+                      assessButton.disabled = false;
+                    }
+                  }
+                }, { signal: controller.signal });
+                card.append(qualityForm);
+              }
+            }
+          } else if (canReview && payload.actorId === context?.user?.id) {
+            card.append(node("small", "The original calculation author cannot independently assess this draft."));
+          }
           register.append(card);
-        });
+        }
       } catch {
         if (!controller.signal.aborted && run === generation) {
           register.replaceChildren(node("p", "The saved draft register could not be reached. No cached records are shown.", "hint"));
