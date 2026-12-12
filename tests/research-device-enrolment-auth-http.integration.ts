@@ -277,8 +277,139 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     || retriedStartPayload.challenge_id === enrolStartPayload.challenge_id) {
     throw new Error(`LOST_START_RESPONSE_RECOVERY_FAILED:${retriedStart.status}:${JSON.stringify(retriedStartPayload)}`);
   }
+  const expiredProofSignature = await signResearchP256Proof(
+    crypto, enrolKeys.signingPrivateKey, enrolStartPayload.signed_envelope,
+  );
+  const expiredProof = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/verify`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: enrolStartPayload.challenge_id,
+      nonce: enrolStartPayload.signed_envelope.nonce,
+      signature: expiredProofSignature,
+    }),
+  }));
+  const expiredProofPayload = await expiredProof.json();
+  if (expiredProof.status !== 400 || expiredProofPayload.error !== "DEVICE_ENROLMENT_CHALLENGE_INVALID") {
+    throw new Error(`EXPIRED_ENROLMENT_CHALLENGE_ACCEPTED:${expiredProof.status}:${JSON.stringify(expiredProofPayload)}`);
+  }
+
   enrolStartPayload = retriedStartPayload;
+
+  const duplicateActiveStart = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/start`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: vdcId, study_id: enrolStudyId,
+      fieldwork_authorization_id: enrolAuthorizationId, assignment_id: enrolAssignmentId,
+      device_label: "Synthetic HTTP duplicate device", platform: "android",
+      signing_public_jwk: enrolKeys.signingPublicJwk, agreement_public_jwk: enrolKeys.agreementPublicJwk,
+    }),
+  }));
+  const duplicateActivePayload = await duplicateActiveStart.json();
+  if (duplicateActiveStart.status !== 409
+    || duplicateActivePayload.error !== "DEVICE_ENROLMENT_CHALLENGE_ALREADY_ACTIVE") {
+    throw new Error(`ACTIVE_CHALLENGE_DUPLICATE_NOT_BLOCKED:${duplicateActiveStart.status}:${JSON.stringify(duplicateActivePayload)}`);
+  }
+
   const enrolSignature = await signResearchP256Proof(crypto, enrolKeys.signingPrivateKey, enrolStartPayload.signed_envelope);
+
+  // A different authenticated account cannot read this device or submit its
+  // proof, even if it is given the challenge ID and a mathematically valid signature.
+  const outsiderEmail = `research-outsider-${crypto.randomUUID()}@example.test`;
+  const outsiderPassword = `Test-${crypto.randomUUID()}-Aa9!`;
+  const outsiderCreate = await fetch(`${url}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: { apikey: serviceRoleKey, authorization: `Bearer ${serviceRoleKey}`, "content-type": "application/json" },
+    body: JSON.stringify({ email: outsiderEmail, password: outsiderPassword, email_confirm: true }),
+  });
+  if (!outsiderCreate.ok) throw new Error(`DEVICE_OUTSIDER_CREATE_FAILED:${await outsiderCreate.text()}`);
+  const outsiderSignIn = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    method: "POST", headers: { apikey: anonKey, "content-type": "application/json" },
+    body: JSON.stringify({ email: outsiderEmail, password: outsiderPassword }),
+  });
+  if (!outsiderSignIn.ok) throw new Error(`DEVICE_OUTSIDER_SIGNIN_FAILED:${await outsiderSignIn.text()}`);
+  const outsiderSession = await outsiderSignIn.json();
+
+  // Give this second account legitimate audit access in a different VDC.
+  // It must still be unable to read the original VDC's device registration.
+  const auditPermissionLookup = await fetch(
+    `${url}/rest/v1/permissions?permission_code=eq.audit_research_history&select=id`,
+    { headers: restHeaders },
+  );
+  if (!auditPermissionLookup.ok) {
+    throw new Error(`CROSS_VDC_AUDIT_PERMISSION_LOOKUP_FAILED:${await auditPermissionLookup.text()}`);
+  }
+  const auditPermissionRows = await auditPermissionLookup.json();
+  let auditPermissionId = auditPermissionRows[0]?.id as string | undefined;
+  if (!auditPermissionId) {
+    auditPermissionId = crypto.randomUUID();
+    const createAuditPermission = await fetch(`${url}/rest/v1/permissions`, {
+      method: "POST", headers: restHeaders,
+      body: JSON.stringify({ id: auditPermissionId, permission_code: "audit_research_history" }),
+    });
+    if (!createAuditPermission.ok) {
+      throw new Error(`CROSS_VDC_AUDIT_PERMISSION_CREATE_FAILED:${await createAuditPermission.text()}`);
+    }
+  }
+  const outsiderMemberId = crypto.randomUUID();
+  const outsiderRoleId = crypto.randomUUID();
+  const outsiderRoleAssignmentId = crypto.randomUUID();
+  const outsiderOtherVdcRows = [
+    ["members", { id: outsiderMemberId, user_id: outsiderSession.user.id, status: "approved", vdc_id: otherVdcId }],
+    ["user_accounts", { id: outsiderSession.user.id, member_id: outsiderMemberId, account_status: "active" }],
+    ["roles", { id: outsiderRoleId, role_code: `synthetic_other_vdc_auditor_${crypto.randomUUID()}`, is_active: true }],
+    ["role_permissions", { role_id: outsiderRoleId, permission_id: auditPermissionId }],
+    ["member_role_assignments", {
+      id: outsiderRoleAssignmentId, member_id: outsiderMemberId, role_id: outsiderRoleId,
+      vdc_id: otherVdcId, is_active: true, start_date: "2026-01-01", end_date: null,
+    }],
+  ] as Array<[string, Record<string, unknown>]>;
+  for (const [table, row] of outsiderOtherVdcRows) {
+    const seeded = await fetch(`${url}/rest/v1/${table}`, {
+      method: "POST", headers: restHeaders, body: JSON.stringify(row),
+    });
+    if (!seeded.ok) {
+      throw new Error(`CROSS_VDC_AUDITOR_FIXTURE_FAILED:${table}:${await seeded.text()}`);
+    }
+  }
+  const outsiderAuditScope = await fetch(`${url}/rest/v1/rpc/has_vdc_permission`, {
+    method: "POST",
+    headers: { apikey: anonKey, authorization: `Bearer ${outsiderSession.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({ p_permission_code: "audit_research_history", p_vdc_id: otherVdcId }),
+  });
+  const outsiderAuditScopeResult = await outsiderAuditScope.json();
+  const outsiderWrongVdcScope = await fetch(`${url}/rest/v1/rpc/has_vdc_permission`, {
+    method: "POST",
+    headers: { apikey: anonKey, authorization: `Bearer ${outsiderSession.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({ p_permission_code: "audit_research_history", p_vdc_id: vdcId }),
+  });
+  const outsiderWrongVdcScopeResult = await outsiderWrongVdcScope.json();
+  if (!outsiderAuditScope.ok || outsiderAuditScopeResult !== true
+    || !outsiderWrongVdcScope.ok || outsiderWrongVdcScopeResult !== false) {
+    throw new Error(`CROSS_VDC_AUDITOR_PERMISSION_SCOPE_FAILED:other=${JSON.stringify(outsiderAuditScopeResult)}:target=${JSON.stringify(outsiderWrongVdcScopeResult)}`);
+  }
+  const outsiderDeviceRead = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=id`,
+    { headers: { apikey: anonKey, authorization: `Bearer ${outsiderSession.access_token}` } },
+  );
+  const outsiderDeviceRows = await outsiderDeviceRead.json();
+  if (!outsiderDeviceRead.ok || outsiderDeviceRows.length !== 0) {
+    throw new Error(`CROSS_ACCOUNT_DEVICE_READ_NOT_ISOLATED:${outsiderDeviceRead.status}:${JSON.stringify(outsiderDeviceRows)}`);
+  }
+  const wrongUserProof = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/verify`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${outsiderSession.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      challenge_id: enrolStartPayload.challenge_id,
+      nonce: enrolStartPayload.signed_envelope.nonce,
+      signature: enrolSignature,
+    }),
+  }));
+  const wrongUserProofPayload = await wrongUserProof.json();
+  if (wrongUserProof.status !== 400 || wrongUserProofPayload.error !== "DEVICE_ENROLMENT_CHALLENGE_INVALID") {
+    throw new Error(`CROSS_ACCOUNT_DEVICE_PROOF_NOT_ISOLATED:${wrongUserProof.status}:${JSON.stringify(wrongUserProofPayload)}`);
+  }
   const finishEnrolment = (proof = enrolSignature) => handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/verify`, {
     method: "POST",
     headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
@@ -293,18 +424,101 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   if (badEnrolProof.status !== 400 || badEnrolPayload.error !== "DEVICE_PROOF_SIGNATURE_FORMAT_INVALID") {
     throw new Error(`INVALID_ENROLMENT_PROOF_NOT_REJECTED:${badEnrolProof.status}:${JSON.stringify(badEnrolPayload)}`);
   }
-  const enrolVerified = await finishEnrolment();
-  const enrolVerifiedPayload = await enrolVerified.json();
-  if (enrolVerified.status !== 200 || enrolVerifiedPayload.status !== "pending_approval"
-    || enrolVerifiedPayload.device_id !== enrolStartPayload.device_id) {
-    throw new Error(`DEVICE_ENROLMENT_PROOF_HTTP_FAILED:${enrolVerified.status}:${JSON.stringify(enrolVerifiedPayload)}`);
+  // Race two valid submissions for the same one-time challenge. PostgreSQL
+  // must permit only one proof transition; the other request may observe the
+  // completed state and receive the gateway's safe idempotent response.
+  const simultaneousProofs = await Promise.all([finishEnrolment(), finishEnrolment()]);
+  const simultaneousProofResults = await Promise.all(simultaneousProofs.map(async response => ({
+    status: response.status,
+    payload: await response.json(),
+  })));
+  const successfulProofs = simultaneousProofResults.filter(item =>
+    item.status === 200 && item.payload.status === "pending_approval"
+      && item.payload.device_id === enrolStartPayload.device_id);
+  const proofCompletionConflicts = simultaneousProofResults.filter(item =>
+    item.status === 500 && item.payload.error === "REQUEST_FAILED");
+  if (successfulProofs.length < 1 || successfulProofs.length + proofCompletionConflicts.length !== 2) {
+    throw new Error(`SIMULTANEOUS_DEVICE_PROOF_REPLAY_UNSAFE:${JSON.stringify(simultaneousProofResults)}`);
   }
+  const freshProofSuccesses = successfulProofs.filter(item =>
+    String(item.payload.message ?? "").includes("Independent VDC approval is still required"));
+  if (freshProofSuccesses.length !== 1) {
+    throw new Error(`SIMULTANEOUS_DEVICE_PROOF_TRANSITION_COUNT_INVALID:${JSON.stringify(simultaneousProofResults)}`);
+  }
+  const duplicateRegisteredStart = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/start`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: vdcId, study_id: enrolStudyId,
+      fieldwork_authorization_id: enrolAuthorizationId, assignment_id: enrolAssignmentId,
+      device_label: "Synthetic HTTP duplicate device", platform: "android",
+      signing_public_jwk: enrolKeys.signingPublicJwk, agreement_public_jwk: enrolKeys.agreementPublicJwk,
+    }),
+  }));
+  const duplicateRegisteredPayload = await duplicateRegisteredStart.json();
+  if (duplicateRegisteredStart.status !== 409
+    || duplicateRegisteredPayload.error !== "DEVICE_KEY_ALREADY_REGISTERED") {
+    throw new Error(`REGISTERED_DEVICE_KEY_DUPLICATE_NOT_BLOCKED:${duplicateRegisteredStart.status}:${JSON.stringify(duplicateRegisteredPayload)}`);
+  }
+  // Five challenges per user/VDC/hour is a strict cap even when starts race.
+  // Two challenges already exist above, so only three of these five distinct
+  // concurrent key pairs may be admitted; the other two must receive HTTP 429.
+  const concurrentStarts = await Promise.all(Array.from({ length: 5 }, async (_, index) => {
+    const keys = await generateResearchDeviceKeyPairs(crypto);
+    const response = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/start`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        vdc_id: vdcId, study_id: enrolStudyId,
+        fieldwork_authorization_id: enrolAuthorizationId, assignment_id: enrolAssignmentId,
+        device_label: `Synthetic concurrent test device ${index + 1}`, platform: "android",
+        signing_public_jwk: keys.signingPublicJwk, agreement_public_jwk: keys.agreementPublicJwk,
+      }),
+    }));
+    return { status: response.status, payload: await response.json() };
+  }));
+  const admittedStarts = concurrentStarts.filter(item => item.status === 201);
+  const limitedStarts = concurrentStarts.filter(item => item.status === 429
+    && item.payload.error === "DEVICE_ENROLMENT_RATE_LIMITED");
+  if (admittedStarts.length !== 3 || limitedStarts.length !== 2) {
+    throw new Error(`CONCURRENT_ENROLMENT_RATE_LIMIT_FAILED:admitted=${admittedStarts.length}:limited=${limitedStarts.length}:${JSON.stringify(concurrentStarts)}`);
+  }
+
   const enrolRetry = await finishEnrolment();
   const enrolRetryPayload = await enrolRetry.json();
   if (enrolRetry.status !== 200 || enrolRetryPayload.status !== "pending_approval"
     || !String(enrolRetryPayload.message ?? "").includes("already verified")) {
     throw new Error(`DEVICE_ENROLMENT_PROOF_RETRY_FAILED:${enrolRetry.status}:${JSON.stringify(enrolRetryPayload)}`);
   }
+  // The authenticated device owner may read their registration, but cannot
+  // mutate or delete it through the table REST API.
+  const clientWriteHeaders = {
+    apikey: anonKey,
+    authorization: `Bearer ${session.access_token}`,
+    "content-type": "application/json",
+    prefer: "return=representation",
+  };
+  const directDeviceUpdate = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}`,
+    { method: "PATCH", headers: clientWriteHeaders, body: JSON.stringify({ device_label: "CLIENT WRITE MUST BE DENIED" }) },
+  );
+  const directDeviceDelete = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}`,
+    { method: "DELETE", headers: clientWriteHeaders },
+  );
+  if (directDeviceUpdate.ok || directDeviceDelete.ok) {
+    throw new Error(`DIRECT_CLIENT_DEVICE_WRITE_NOT_DENIED:update=${directDeviceUpdate.status}:delete=${directDeviceDelete.status}`);
+  }
+  const clientWriteState = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=id,status,device_label`,
+    { headers: restHeaders },
+  );
+  const clientWriteRows = await clientWriteState.json();
+  if (!clientWriteState.ok || clientWriteRows[0]?.status !== "pending_approval"
+    || clientWriteRows[0]?.device_label === "CLIENT WRITE MUST BE DENIED") {
+    throw new Error(`DIRECT_CLIENT_DEVICE_WRITE_CHANGED_RECORD:${clientWriteState.status}:${JSON.stringify(clientWriteRows)}`);
+  }
+
   const enrolDeviceState = await fetch(
     `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=id,status,proof_verified_at,proof_verification_reference`,
     { headers: restHeaders },
@@ -346,6 +560,14 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
         p_decision: decision, p_reason: reason,
       }),
     });
+  // A user with audit authority in another VDC must not be able to decide
+  // this VDC's device registration.
+  const crossVdcApproval = await decideDevice(outsiderSession.access_token, "approve", "Unauthorised cross-VDC attempt");
+  const crossVdcApprovalPayload = await crossVdcApproval.json();
+  if (crossVdcApproval.status !== 403
+    || crossVdcApprovalPayload.message !== "DEVICE_MANAGEMENT_NOT_AUTHORISED") {
+    throw new Error(`CROSS_VDC_DEVICE_APPROVAL_NOT_BLOCKED:${crossVdcApproval.status}:${JSON.stringify(crossVdcApprovalPayload)}`);
+  }
   const selfApproval = await decideDevice(session.access_token, "approve", null);
   const selfApprovalPayload = await selfApproval.json();
   if (selfApproval.status !== 403 || selfApprovalPayload.message !== "DEVICE_SELF_APPROVAL_NOT_ALLOWED") {
@@ -384,6 +606,46 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     });
     if (!seeded.ok) throw new Error(`DEVICE_APPROVER_ROLE_FIXTURE_FAILED:${await seeded.text()}`);
   }
+  // A manager cannot approve a device whose proof has not been verified.
+  // Use a separate concurrent-start fixture, leaving the primary device flow
+  // intact for the successful approval/revocation checks below.
+  const unverifiedDeviceId = admittedStarts[0]?.payload?.device_id;
+  if (!unverifiedDeviceId) throw new Error("UNVERIFIED_DEVICE_APPROVAL_FIXTURE_MISSING");
+  const prematureFixtureApproval = await fetch(`${url}/rest/v1/rpc/research_decide_device_registration`, {
+    method: "POST",
+    headers: { apikey: anonKey, authorization: `Bearer ${approverSession.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      p_vdc_id: vdcId, p_device_id: unverifiedDeviceId,
+      p_decision: "approve", p_reason: "Synthetic premature approval attempt",
+    }),
+  });
+  const prematureFixturePayload = await prematureFixtureApproval.json();
+  if (prematureFixtureApproval.status !== 400
+    || prematureFixturePayload.message !== "VERIFIED_DEVICE_PROOF_REQUIRED_BEFORE_APPROVAL") {
+    throw new Error(`UNVERIFIED_DEVICE_APPROVAL_NOT_BLOCKED:${prematureFixtureApproval.status}:${JSON.stringify(prematureFixturePayload)}`);
+  }
+  const rejectUnverifiedDevice = await fetch(`${url}/rest/v1/rpc/research_decide_device_registration`, {
+    method: "POST",
+    headers: { apikey: anonKey, authorization: `Bearer ${approverSession.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      p_vdc_id: vdcId, p_device_id: unverifiedDeviceId,
+      p_decision: "reject", p_reason: "Synthetic unverified device rejection",
+    }),
+  });
+  const rejectUnverifiedPayload = await rejectUnverifiedDevice.json();
+  if (!rejectUnverifiedDevice.ok || rejectUnverifiedPayload !== unverifiedDeviceId) {
+    throw new Error(`UNVERIFIED_DEVICE_REJECTION_FAILED:${rejectUnverifiedDevice.status}:${JSON.stringify(rejectUnverifiedPayload)}`);
+  }
+  const rejectedUnverifiedState = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${unverifiedDeviceId}&select=status,approval_reason`,
+    { headers: restHeaders },
+  );
+  const rejectedUnverifiedRows = await rejectedUnverifiedState.json();
+  if (!rejectedUnverifiedState.ok || rejectedUnverifiedRows[0]?.status !== "rejected"
+    || rejectedUnverifiedRows[0]?.approval_reason !== "Synthetic unverified device rejection") {
+    throw new Error(`UNVERIFIED_DEVICE_REJECTION_NOT_PERSISTED:${rejectedUnverifiedState.status}:${JSON.stringify(rejectedUnverifiedRows)}`);
+  }
+
   const independentApproval = await decideDevice(approverSession.access_token, "approve", "Synthetic independent approval");
   const independentApprovalPayload = await independentApproval.json();
   if (!independentApproval.ok || independentApprovalPayload !== enrolStartPayload.device_id) {
