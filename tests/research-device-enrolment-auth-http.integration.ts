@@ -577,6 +577,46 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     });
     if (!seeded.ok) throw new Error(`DEVICE_APPROVER_ROLE_FIXTURE_FAILED:${await seeded.text()}`);
   }
+  // A manager cannot approve a device whose proof has not been verified.
+  // Use a separate concurrent-start fixture, leaving the primary device flow
+  // intact for the successful approval/revocation checks below.
+  const unverifiedDeviceId = admittedStarts[0]?.payload?.device_id;
+  if (!unverifiedDeviceId) throw new Error("UNVERIFIED_DEVICE_APPROVAL_FIXTURE_MISSING");
+  const prematureFixtureApproval = await fetch(`${url}/rest/v1/rpc/research_decide_device_registration`, {
+    method: "POST",
+    headers: { apikey: anonKey, authorization: `Bearer ${approverSession.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      p_vdc_id: vdcId, p_device_id: unverifiedDeviceId,
+      p_decision: "approve", p_reason: "Synthetic premature approval attempt",
+    }),
+  });
+  const prematureFixturePayload = await prematureFixtureApproval.json();
+  if (prematureFixtureApproval.status !== 400
+    || prematureFixturePayload.message !== "VERIFIED_DEVICE_PROOF_REQUIRED_BEFORE_APPROVAL") {
+    throw new Error(`UNVERIFIED_DEVICE_APPROVAL_NOT_BLOCKED:${prematureFixtureApproval.status}:${JSON.stringify(prematureFixturePayload)}`);
+  }
+  const rejectUnverifiedDevice = await fetch(`${url}/rest/v1/rpc/research_decide_device_registration`, {
+    method: "POST",
+    headers: { apikey: anonKey, authorization: `Bearer ${approverSession.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      p_vdc_id: vdcId, p_device_id: unverifiedDeviceId,
+      p_decision: "reject", p_reason: "Synthetic unverified device rejection",
+    }),
+  });
+  const rejectUnverifiedPayload = await rejectUnverifiedDevice.json();
+  if (!rejectUnverifiedDevice.ok || rejectUnverifiedPayload !== unverifiedDeviceId) {
+    throw new Error(`UNVERIFIED_DEVICE_REJECTION_FAILED:${rejectUnverifiedDevice.status}:${JSON.stringify(rejectUnverifiedPayload)}`);
+  }
+  const rejectedUnverifiedState = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${unverifiedDeviceId}&select=status,approval_reason`,
+    { headers: restHeaders },
+  );
+  const rejectedUnverifiedRows = await rejectedUnverifiedState.json();
+  if (!rejectedUnverifiedState.ok || rejectedUnverifiedRows[0]?.status !== "rejected"
+    || rejectedUnverifiedRows[0]?.approval_reason !== "Synthetic unverified device rejection") {
+    throw new Error(`UNVERIFIED_DEVICE_REJECTION_NOT_PERSISTED:${rejectedUnverifiedState.status}:${JSON.stringify(rejectedUnverifiedRows)}`);
+  }
+
   const independentApproval = await decideDevice(approverSession.access_token, "approve", "Synthetic independent approval");
   const independentApprovalPayload = await independentApproval.json();
   if (!independentApproval.ok || independentApprovalPayload !== enrolStartPayload.device_id) {
