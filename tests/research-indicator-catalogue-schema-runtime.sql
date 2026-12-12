@@ -117,4 +117,33 @@ begin
  end if;
 end
 $test$;
+
+do $rule_set_integrity$
+declare
+ v_rules jsonb;
+ v_stored_digest text;
+ v_expected_digest text;
+begin
+ select rule_definitions,rule_set_digest
+ into v_rules,v_stored_digest
+ from public.research_indicator_metadata_rule_sets
+ where rule_set_version='metadata-rules-v2';
+ if not found then
+  raise exception 'Immutable metadata-rules-v2 catalogue entry is missing';
+ end if;
+ v_expected_digest:=encode(extensions.digest(convert_to(v_rules::text,'UTF8'),'sha256'),'hex');
+ if v_stored_digest is distinct from v_expected_digest then
+  raise exception 'metadata-rules-v2 digest does not match its immutable rule definitions';
+ end if;
+ if not exists(
+  select 1 from jsonb_array_elements(v_rules->'rules') as rule(value)
+  where rule.value->>'code'='small_cell_threshold_invalid'
+    and rule.value->>'dimension'='disclosure'
+    and rule.value->>'severity'='block'
+ ) then
+  raise exception 'metadata-rules-v2 is missing its blocking small-cell threshold rule';
+ end if;
+end
+$rule_set_integrity$;
+
 rollback;
