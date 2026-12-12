@@ -64,7 +64,7 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     throw new Error(`INVALID_BEARER_TOKEN_NOT_REJECTED:${unauthenticated.status}`);
   }
 
-  const denied = await handler(new Request(`${url}/functions/v1/research-device-gateway/enrolment/start`, {
+  const denied = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/start`, {
     method: "POST",
     headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
     body: JSON.stringify(body),
@@ -232,7 +232,7 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   const enrolKeys = await generateResearchDeviceKeyPairs(crypto);
   const enrolSigningFingerprint = await researchPublicKeyFingerprint(crypto, enrolKeys.signingPublicJwk);
   const enrolAgreementFingerprint = await researchPublicKeyFingerprint(crypto, enrolKeys.agreementPublicJwk);
-  const startEnrolment = await handler(new Request(`${url}/functions/v1/research-device-gateway/enrolment/start`, {
+  const startEnrolment = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/start`, {
     method: "POST",
     headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
     body: JSON.stringify({
@@ -248,7 +248,7 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     throw new Error(`DEVICE_ENROLMENT_START_HTTP_FAILED:${startEnrolment.status}:${JSON.stringify(enrolStartPayload)}`);
   }
   const enrolSignature = await signResearchP256Proof(crypto, enrolKeys.signingPrivateKey, enrolStartPayload.signed_envelope);
-  const finishEnrolment = (proof = enrolSignature) => handler(new Request(`${url}/functions/v1/research-device-gateway/enrolment/verify`, {
+  const finishEnrolment = (proof = enrolSignature) => handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/verify`, {
     method: "POST",
     headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
     body: JSON.stringify({
