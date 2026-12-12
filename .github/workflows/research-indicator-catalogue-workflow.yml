@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "feature/research-indicator-catalogue-db-mainline-2026-12-12"
+      - "feature/research-calculation-draft-backend-2026-12-12"
     paths:
       - "supabase/migrations/202612080001_research_project_creation.sql"
       - "supabase/migrations/202612080002_research_project_separation_of_duties.sql"
@@ -11,8 +12,10 @@ on:
       - "supabase/migrations/20261210000*.sql"
       - "supabase/migrations/202612120003_research_indicator_family_retirement_concurrency_guard.sql"
       - "supabase/migrations/202612120004_research_indicator_small_cell_threshold_guard.sql"
+      - "supabase/migrations/202612120005_research_calculation_draft_persistence.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
+      - "supabase/migrations/202612120005_research_calculation_draft_persistence.sql"
       - "tests/research-governance-authority-runtime.sql"
       - "tests/research-security-posture-runtime.sql"
       - "tests/supabase-migration-version.test.mjs"
@@ -120,6 +123,7 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100007_research_indicator_rule_set_rls.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612120003_research_indicator_family_retirement_concurrency_guard.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612120004_research_indicator_small_cell_threshold_guard.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612120005_research_calculation_draft_persistence.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100010_research_question_privacy_classification.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100011_research_question_option_identifiers.sql
