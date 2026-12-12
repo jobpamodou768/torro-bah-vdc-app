@@ -87,3 +87,11 @@ These remain disabled until the schema baseline is reconciled, security and priv
 - [x] Added browser regression coverage proving a device-management-only role cannot access study, governance, fieldwork, offline, reports or privacy pages and cannot access study-creation or fieldwork-authorization forms.
 - [x] Both jobs passed on commit `40fbcfbaa1f2b58b36d914fd8af89c8e4fd98c26`: PostgreSQL runtime (including integrated consent/instrument safeguards) and static/browser acceptance. GitHub Actions run: [48916027579](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916027579).
 - [ ] Evidence is limited to synthetic users and disposable CI infrastructure. Remaining Research Manager/read-only combinations, hosted schema acceptance and all release gates remain outstanding; no deployment or live fieldwork is authorized.
+
+
+## 2026-12-12 coordinator and unprivileged-access acceptance
+
+- [x] Browser regression confirms the Research Coordinator role is limited to its permitted device workspace and cannot access project, governance, fieldwork, offline, reports or privacy pages, nor study creation or fieldwork authorization forms.
+- [x] Browser regression confirms an unprivileged read-only account with no Research permission does not receive Research navigation.
+- [x] PostgreSQL runtime and static/browser jobs both passed on commit `83043e4e6be0fa88149802f490adc91411aff37c`. GitHub Actions run: [48916187673](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916187673).
+- [ ] These results use synthetic identities and disposable CI infrastructure only. Hosted-schema acceptance, remaining role combinations, release review and operational sign-off remain outstanding. No hosted deployment or live fieldwork is authorized.
