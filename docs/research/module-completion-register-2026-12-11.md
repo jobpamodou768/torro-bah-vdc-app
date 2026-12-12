@@ -102,3 +102,7 @@ These remain disabled until the schema baseline is reconciled, security and priv
 - [ ] The assignment-only browser acceptance is not yet passing: the Research Fieldwork page is visible to the synthetic permission, but the enumerator assignment form remains hidden. The browser failure is being treated as an unresolved permission/UI integration defect, not waived or marked complete.
 - [ ] The browser test must demonstrate that a user with only `manage_research_enumerator_assignments` can see and use only the assignment workspace, while remaining unable to access fieldwork authorization, studies, governance, offline, device, report and privacy management.
 - [ ] No hosted deployment, respondent-response capture or live fieldwork is authorized.
+
+- [x] Diagnosed the browser timeout: the test asserted that a control inside the Fieldwork panel was visible without first opening that panel. The application correctly kept the inactive panel hidden; this was a test-navigation omission, not evidence that the permission check failed.
+- [x] Corrected the browser test to open the Fieldwork page before checking the assignment form. Removed an unnecessary client-side global permission exposure; the assignment extension continues to rely on its own backend permission RPC.
+- [ ] The corrected browser test and the latest grouped database/governance checks are awaiting CI results. Assignment-only acceptance remains unconfirmed until those runs pass.
