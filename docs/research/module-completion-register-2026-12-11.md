@@ -231,3 +231,17 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [x] Confirmed that no dedicated research_manager role or approved Research Manager permission bundle is defined. This is a governance decision, not a missing test that should be solved by inventing a broad role.
 - [ ] If the VDC wants a Research Manager position, obtain formal approval for its purpose, accountable officer, exact permission codes, prohibited combinations, VDC scope, delegation, expiry and revocation before implementing and testing the bundle.
 - [ ] Remaining read-only permission combinations and canonical hosted-schema acceptance remain outstanding. Browser coverage is synthetic UI evidence only; backend RLS/Auth/JWT/PostgREST acceptance is still required.
+
+
+## 2026-12-12 grouped indicator, disclosure and reproducible-calculation foundations — in review
+
+- [x] PR #137 added a pure aggregate-only count disclosure guard with minimum cell size 5 and total suppression when any category is hidden. Synthetic CI passed (run 48985078604).
+- [x] PR #138 added complementary suppression for a single two-way row/column table and withholds affected margins and grand total. Synthetic CI passed (run 48985250087).
+- [x] PR #139 added deterministic count/ratio calculation receipts bound to approved immutable indicator definitions, exact questionnaire source bindings and integer rounding. Synthetic CI passed (run 48985725148).
+- [x] PR #140 added aggregate-only data-quality assessment against approved immutable quality-policy thresholds, exact instrument/question lineage and count reconciliation. CI passed after correcting one expected-flags assertion (run 48986140398).
+- [x] PR #141 now groups the calculation, quality, orchestration and history work: quality must pass before calculation; every indicator source binding must match the quality-assessed instrument/question; history links the calculation receipt and SHA-256 digest of the complete quality assessment; sequential entries are hash-linked and tampering/reordering is detectable. Browser, synthetic integration and syntax workflow passed (run 48986587055).
+- [ ] PRs #137–#141 remain open draft pull requests with no independent reviews recorded. They are not merged or deployed.
+- [ ] The disclosure helpers protect small cells and direct subtraction within one two-way table only. They do not constitute general protection against arbitrary linear combinations, overlapping/repeated releases or high-dimensional differencing; a broader disclosure review is still required before real publication.
+- [ ] Calculation history is tamper-evident, not tamper-proof. Trusted backend persistence, append-only enforcement, protected chain head, authenticated actor and trusted server timestamp are still required.
+- [ ] These modules accept aggregate counts only and are not connected to respondent-level records, hosted Supabase, exports or publication. No real-data fieldwork, offline response collection or public release is authorized.
+- [ ] The broader release gates remain: independent review/merge, migration and schema-baseline reconciliation, actual-hosted Auth/JWT/PostgREST acceptance, formal governance/consent approvals, and Chairperson endorsement of the exact final report version and disclosure-review receipt.
