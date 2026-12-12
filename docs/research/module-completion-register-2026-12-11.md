@@ -129,3 +129,13 @@ These remain disabled until the schema baseline is reconciled, security and priv
 - [ ] Canonical baseline remains incomplete: targeted catalog queries are not a complete schema-only export. The manual-only protected-connection workflow is still gated on explicit owner approval and confirmation that the repository may hold the protected `SUPABASE_DB_URL` secret.
 - [ ] No hosted schema changes, migration replay, respondent-response capture, fieldwork activation or deployment. PR #104 remains draft; PR #105 remains blocked by its consent-governance dependency and release gates.
 
+
+
+## 2026-12-12 role-scope clarification
+
+- [x] Reviewed the current Research UI permission gates and browser acceptance scenarios after the schema re-verification.
+- [x] Confirmed that the current application code defines explicit Research permission codes and role contexts for Secretary General, Chairperson, Research Coordinator, Research Enumerator and Auditor, alongside permission-scoped read-only/device/assignment cases.
+- [x] No dedicated `research_manager` role or approved Research Manager permission bundle is currently defined in the inspected application code. The earlier “Research Manager” acceptance item must therefore not be satisfied by inventing a broad role or silently granting permissions.
+- [ ] Close this role-acceptance item through a documented, VDC-approved permission matrix: identify the intended Research Manager position (if the VDC wants one), approve its exact least-privilege permission bundle, then add browser and backend tests for that bundle. Until then, continue validating existing permission-scoped roles individually.
+- [ ] Canonical hosted schema recovery remains separately blocked on explicit approval for the manual-only read-only connection method; the current preview's critical schema drift is confirmed and unchanged.
+
