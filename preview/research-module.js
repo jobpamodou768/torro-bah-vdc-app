@@ -1006,7 +1006,7 @@
         });
         if(!isCurrent())return;
         if(result.error){status.textContent="Assignment not saved. Check that the member has an active approved VDC account, the fieldwork authorization is current, and evidence references are valid.";status.dataset.state="error";return;}
-        form.reset();await loadAssignments();if(isCurrent()){status.textContent="Success: enumerator assignment recorded. Respondent data entry remains locked.";status.dataset.state="success";}
+        form.reset();const refreshed=await loadAssignments();if(isCurrent()&&refreshed){status.textContent="Success: enumerator assignment recorded. Respondent data entry remains locked.";status.dataset.state="success";}
       }catch{if(isCurrent()){status.textContent="Assignment could not be confirmed. Refresh the register before retrying.";status.dataset.state="error";}}
       finally{submit.disabled=false;}
     },{signal:controller.signal});
@@ -1020,11 +1020,11 @@
         ]);
       } catch {
         if(isCurrent()){list.replaceChildren();form.hidden=true;status.textContent="Enumerator eligibility and assignment records could not be verified. Refresh before taking action.";status.dataset.state="error";}
-        return;
+        return false;
       }
-      if(!isCurrent())return;
+      if(!isCurrent())return false;
       if(assignmentResult.error||authResult.error||(canManage&&memberResult.error)){
-        list.replaceChildren();form.hidden=true;status.textContent="Enumerator eligibility, authorized fieldwork or assignment records could not be verified. Assignment actions are locked.";status.dataset.state="error";return;
+        list.replaceChildren();form.hidden=true;status.textContent="Enumerator eligibility, authorized fieldwork or assignment records could not be verified. Assignment actions are locked.";status.dataset.state="error";return false;
       }
       const authSelect=form.elements.namedItem("authorization_id"),memberSelect=form.elements.namedItem("enumerator_user_id");
       if(authSelect){
@@ -1040,12 +1040,12 @@
       if(ids.length){
         try {
           const h=await client.from("research_enumerator_assignment_events").select("assignment_id,actor_user_id,event_type,event_data,occurred_at").eq("vdc_id",vdcId).in("assignment_id",ids).order("occurred_at",{ascending:true});
-          if(!isCurrent())return;
-          if(h.error){list.replaceChildren();status.textContent="Assignment audit history could not be verified. Actions are locked until it can be loaded.";status.dataset.state="error";return;}
+          if(!isCurrent())return false;
+          if(h.error){list.replaceChildren();status.textContent="Assignment audit history could not be verified. Actions are locked until it can be loaded.";status.dataset.state="error";return false;}
           events=h.data||[];
         } catch {
           if(isCurrent()){list.replaceChildren();status.textContent="Assignment audit history could not be verified. Actions are locked until it can be loaded.";status.dataset.state="error";}
-          return;
+          return false;
         }
       }
       list.replaceChildren();
@@ -1078,7 +1078,7 @@
               if(!isCurrent())return;
               button.disabled=false;
               if(result.error){status.textContent="Assignment status was not changed. Check authorization and current fieldwork dates.";status.dataset.state="error";return;}
-              await loadAssignments();if(isCurrent()){status.textContent="Success: enumerator assignment "+action+"d and audit history updated.";status.dataset.state="success";}
+              const refreshed=await loadAssignments();if(isCurrent()&&refreshed){status.textContent="Success: enumerator assignment "+action+"d and audit history updated.";status.dataset.state="success";}
             },{signal:controller.signal});
             card.append(button);
           }
@@ -1087,8 +1087,9 @@
         for(const ev of events.filter(x=>x.assignment_id===item.id)){history.append(element("li",(ev.occurred_at?new Date(ev.occurred_at).toLocaleString():"Time unavailable")+" · "+ev.event_type+" · "+ev.actor_user_id));}
         card.append(element("h5","Assignment audit history"),history);list.append(card);
       }
-      if(!isCurrent())return;
+      if(!isCurrent())return false;
       status.textContent="Enumerator assignment register loaded. Data entry remains disabled.";status.dataset.state="success";
+      return true;
     }
     if(canManage)await loadAssignments();else await loadAssignments();
   }
