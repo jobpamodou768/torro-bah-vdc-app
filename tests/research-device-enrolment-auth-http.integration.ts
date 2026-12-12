@@ -531,6 +531,14 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
         p_decision: decision, p_reason: reason,
       }),
     });
+  // A user with audit authority in another VDC must not be able to decide
+  // this VDC's device registration.
+  const crossVdcApproval = await decideDevice(outsiderSession.access_token, "approve", "Unauthorised cross-VDC attempt");
+  const crossVdcApprovalPayload = await crossVdcApproval.json();
+  if (crossVdcApproval.status !== 403
+    || crossVdcApprovalPayload.message !== "DEVICE_MANAGEMENT_NOT_AUTHORISED") {
+    throw new Error(`CROSS_VDC_DEVICE_APPROVAL_NOT_BLOCKED:${crossVdcApproval.status}:${JSON.stringify(crossVdcApprovalPayload)}`);
+  }
   const selfApproval = await decideDevice(session.access_token, "approve", null);
   const selfApprovalPayload = await selfApproval.json();
   if (selfApproval.status !== 403 || selfApprovalPayload.message !== "DEVICE_SELF_APPROVAL_NOT_ALLOWED") {
