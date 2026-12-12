@@ -91,7 +91,7 @@ test("device vault atomically rebinds temporary keys to the server-issued device
   const server = createServer(async (req, res) => {
     try {
       const pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
-      const target = resolve(previewRoot, pathname.replace(/^\\/+/, ""));
+      const target = resolve(previewRoot, pathname.replace(/^\/+/, ""));
       if (target !== previewRoot && !target.startsWith(previewRoot + sep)) {
         res.writeHead(403); res.end("Forbidden"); return;
       }
