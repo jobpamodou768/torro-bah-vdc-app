@@ -111,8 +111,23 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
   assert.match(moduleJs, /allow_decline/);
 });
 
+test("PWA worker caches only explicit static assets and never arbitrary same-origin data", () => {
+  assert.ok(worker.includes("const STATIC_ASSET_URLS = new Set(FILES.map"));
+  assert.ok(worker.includes("|| !STATIC_ASSET_URLS.has(requestUrl.href)) return;"));
+  assert.ok(worker.includes('const CACHE = CACHE_PREFIX + "v129";'));
+  const guard = worker.indexOf("!STATIC_ASSET_URLS.has(requestUrl.href)");
+  const respond = worker.indexOf("event.respondWith", guard);
+  assert.ok(guard >= 0 && respond > guard, "non-manifest requests must return before cache handling");
+  const offlineStart = html.indexOf('<section class="research-page" data-research-panel="offline"');
+  const offlineEnd = html.indexOf("</section>", offlineStart);
+  const offline = html.slice(offlineStart, offlineEnd + "</section>".length);
+  assert.match(offline, /isolated legacy offline-sync prototype/i);
+  assert.match(offline, /not integrated with the current Research data model/i);
+  assert.match(offline, /not an accepted collection workflow/i);
+});
+
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v128"/);
+  assert.match(worker, /CACHE_PREFIX \+ "v129"/);
   assert.match(worker, /research-module\.js\?v=16/);
   assert.match(worker, /research-module\.js\?v=16/);
   assert.match(app, /sw-v98\.js/);
