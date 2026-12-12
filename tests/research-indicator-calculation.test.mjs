@@ -7,7 +7,8 @@ const version = {
   indicatorId: "indicator-1",
   versionNo: 2,
   status: "approved",
-  definitionDigest: "a".repeat(64)
+  definitionDigest: "a".repeat(64),
+  formulaSpec: { operation: "count" }
 };
 const bindings = [
   {
@@ -34,7 +35,6 @@ test("calculates a count and records immutable indicator and source lineage", ()
   const receipt = calculateResearchIndicator({
     indicatorVersion: version,
     sourceBindings: [bindings[0]],
-    formula: { operation: "count" },
     numeratorCount: 17
   });
   assert.equal(receipt.value, 17);
@@ -48,9 +48,8 @@ test("calculates a count and records immutable indicator and source lineage", ()
 
 test("calculates a ratio using exact integer rounding and explicit scale", () => {
   const receipt = calculateResearchIndicator({
-    indicatorVersion: version,
+    indicatorVersion: { ...version, formulaSpec: { operation: "ratio", scaleFactor: 100, precision: 2 } },
     sourceBindings: bindings,
-    formula: { operation: "ratio", scaleFactor: 100, precision: 2 },
     numeratorCount: 1,
     denominatorCount: 3
   });
@@ -62,9 +61,8 @@ test("calculates a ratio using exact integer rounding and explicit scale", () =>
 
 test("rounds half upward deterministically and supports non-percent ratios", () => {
   const receipt = calculateResearchIndicator({
-    indicatorVersion: version,
+    indicatorVersion: { ...version, formulaSpec: { operation: "ratio", scaleFactor: 1, precision: 2 } },
     sourceBindings: bindings,
-    formula: { operation: "ratio", scaleFactor: 1, precision: 2 },
     numeratorCount: 1,
     denominatorCount: 8
   });
@@ -74,40 +72,40 @@ test("rounds half upward deterministically and supports non-percent ratios", () 
 test("rejects unapproved versions, missing or malformed lineage and missing formula", () => {
   assert.throws(() => calculateResearchIndicator({
     indicatorVersion: { ...version, status: "draft" },
-    sourceBindings: bindings, formula: { operation: "count" }, numeratorCount: 1
+    sourceBindings: bindings, numeratorCount: 1
   }), /approved immutable/);
   assert.throws(() => calculateResearchIndicator({
     indicatorVersion: { ...version, definitionDigest: "bad" },
-    sourceBindings: bindings, formula: { operation: "count" }, numeratorCount: 1
+    sourceBindings: bindings, numeratorCount: 1
   }), /lineage/);
   assert.throws(() => calculateResearchIndicator({
-    indicatorVersion: version, sourceBindings: [], formula: { operation: "count" }, numeratorCount: 1
+    indicatorVersion: version, sourceBindings: [], numeratorCount: 1
   }), /source binding/);
   assert.throws(() => calculateResearchIndicator({
     indicatorVersion: version, sourceBindings: [{ ...bindings[0], approved: false }],
-    formula: { operation: "count" }, numeratorCount: 1
+    numeratorCount: 1
   }), /approved exact questionnaire/);
   assert.throws(() => calculateResearchIndicator({
     indicatorVersion: version, sourceBindings: [bindings[0], bindings[0]],
-    formula: { operation: "count" }, numeratorCount: 1
+    numeratorCount: 1
   }), /unique/);
   assert.throws(() => calculateResearchIndicator({
-    indicatorVersion: version, sourceBindings: bindings, formula: {}, numeratorCount: 1
+    indicatorVersion: { ...version, formulaSpec: {} }, sourceBindings: bindings, numeratorCount: 1
   }), /Supported calculation/);
 });
 
 test("rejects invalid counts, zero denominator, invalid scale and precision", () => {
   const base = {
-    indicatorVersion: version, sourceBindings: bindings,
-    formula: { operation: "ratio", scaleFactor: 100, precision: 2 },
+    indicatorVersion: { ...version, formulaSpec: { operation: "ratio", scaleFactor: 100, precision: 2 } },
+    sourceBindings: bindings,
     numeratorCount: 1, denominatorCount: 0
   };
   assert.throws(() => calculateResearchIndicator(base), /zero denominator/);
   assert.throws(() => calculateResearchIndicator({ ...base, numeratorCount: -1, denominatorCount: 2 }), /non-negative/);
   assert.throws(() => calculateResearchIndicator({ ...base, numeratorCount: 1.5, denominatorCount: 2 }), /non-negative/);
   assert.throws(() => calculateResearchIndicator({ ...base, denominatorCount: Number.MAX_SAFE_INTEGER + 1 }), /non-negative/);
-  assert.throws(() => calculateResearchIndicator({ ...base, denominatorCount: 2, formula: { operation: "ratio", scaleFactor: 0, precision: 2 } }), /scaleFactor/);
-  assert.throws(() => calculateResearchIndicator({ ...base, denominatorCount: 2, formula: { operation: "ratio", scaleFactor: 100, precision: 7 } }), /precision/);
+  assert.throws(() => calculateResearchIndicator({ ...base, denominatorCount: 2, formulaSpec: { operation: "ratio", scaleFactor: 0, precision: 2 } }), /scaleFactor/);
+  assert.throws(() => calculateResearchIndicator({ ...base, denominatorCount: 2, formulaSpec: { operation: "ratio", scaleFactor: 100, precision: 7 } }), /precision/);
 });
 
 test("does not mutate caller-owned indicator metadata or source bindings", () => {
@@ -116,7 +114,7 @@ test("does not mutate caller-owned indicator metadata or source bindings", () =>
   calculateResearchIndicator({
     indicatorVersion: inputVersion,
     sourceBindings: inputBindings,
-    formula: { operation: "ratio", scaleFactor: 100, precision: 1 },
+    
     numeratorCount: 4,
     denominatorCount: 5
   });
