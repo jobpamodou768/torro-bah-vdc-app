@@ -6,7 +6,20 @@ declare
   v_status text;
   v_security_definer boolean;
   v_search_path text[];
+  v_trigger_count integer;
 begin
+  -- Confirm the fixture models the existing production trigger binding.
+  select count(*) into v_trigger_count
+  from pg_trigger t
+  where t.tgrelid = 'public.membership_applications'::regclass
+    and t.tgname = 'applications_register_approved_member'
+    and t.tgfoid = 'public.register_approved_applicant()'::regprocedure
+    and t.tgenabled = 'O'
+    and not t.tgisinternal;
+  if v_trigger_count <> 1 then
+    raise exception 'Expected exactly one enabled membership-approval trigger bound to register_approved_applicant()';
+  end if;
+
   -- Backfill creates a pending account without changing membership status.
   select account_status into v_status
   from public.user_accounts
