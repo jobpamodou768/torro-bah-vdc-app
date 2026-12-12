@@ -11,7 +11,7 @@ declare
  v_enum uuid:='1a000000-0000-4000-8000-000000000010';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
  v_study uuid; v_instrument uuid; v_auth uuid; v_assignment uuid;
- v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz; v_question jsonb;
+ v_consent uuid; v_reconsent uuid; v_manager_consent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz; v_question jsonb;
  v_denied boolean; v_function_def text; v_withdrawal_def text;
  v_schema jsonb:='[
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
@@ -245,6 +245,28 @@ begin
   and instrument_digest=v_digest and consent_decision='agreed';
  if v_count<>1 then raise exception 'Consent is not bound to exact fieldwork instrument'; end if;
 
+ -- A VDC-scoped enumerator cannot capture or withdraw consent across VDC boundaries.
+ v_denied:=false;
+ begin
+  perform public.research_record_participant_consent(
+   v_other,v_study,v_auth,'PSEUDO-CI-CROSS-VDC','CONSENT-CI-01','v1','agreed','written');
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Cross-VDC consent capture was accepted'; end if;
+ select count(*) into v_count from public.research_participant_consents
+ where participant_ref='PSEUDO-CI-CROSS-VDC';
+ if v_count<>0 then raise exception 'Cross-VDC consent attempt persisted a record'; end if;
+ v_denied:=false;
+ begin
+  perform public.research_withdraw_participant_consent(
+   v_other,v_consent,'future_collection_only','participant');
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Cross-VDC consent withdrawal was accepted'; end if;
+ select count(*) into v_count from public.research_participant_consents
+ where id=v_consent and withdrawn_at is null;
+ if v_count<>1 then raise exception 'Cross-VDC withdrawal attempt changed the original consent'; end if;
+
  v_withdrawal_def:=pg_get_functiondef('public.research_withdraw_participant_consent(uuid,uuid,text,text)'::regprocedure);
  if position('from public.research_enumerator_assignments' in v_withdrawal_def)=0
   or position('from public.research_fieldwork_authorizations' in v_withdrawal_def)=0
@@ -289,22 +311,59 @@ begin
  set assignment_start=current_date, assignment_end=current_date+7 where id=v_assignment;
  set local role authenticated;
 
- -- An enumerator cannot withdraw through a revoked fieldwork authorization.
- reset role;
- update public.research_fieldwork_authorizations set status='revoked' where id=v_auth;
- set local role authenticated;
+ -- Create a second consent to prove managers can still honour participant rights after closure.
+ v_manager_consent:=public.research_record_participant_consent(
+  v_vdc,v_study,v_auth,'PSEUDO-CI-MANAGER-WITHDRAW','CONSENT-CI-01','v1','agreed','written');
+
+ -- Revoke fieldwork through the actual governance RPC, not a direct table update.
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ perform public.research_revoke_fieldwork(v_vdc,v_auth,'Synthetic CI fieldwork closure.');
+ select count(*) into v_count from public.research_fieldwork_authorizations
+ where id=v_auth and status='revoked' and revocation_reason='Synthetic CI fieldwork closure.';
+ if v_count<>1 then raise exception 'Fieldwork revocation RPC did not revoke the authorization'; end if;
+ select count(*) into v_count from public.research_fieldwork_authorization_events
+ where authorization_id=v_auth and event_type='revoked';
+ if v_count<>1 then raise exception 'Fieldwork revocation event was not recorded'; end if;
+
+ -- Revoked authorization blocks new consent capture and enumerator withdrawal.
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
  v_denied:=false;
  begin
+  perform public.research_record_participant_consent(
+   v_vdc,v_study,v_auth,'PSEUDO-CI-REVOKED-AUTH','CONSENT-CI-01','v1','agreed','written');
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Revoked authorization accepted new consent capture'; end if;
+ select count(*) into v_count from public.research_participant_consents
+ where vdc_id=v_vdc and study_id=v_study and participant_ref='PSEUDO-CI-REVOKED-AUTH';
+ if v_count<>0 then raise exception 'Revoked authorization attempt persisted a consent record'; end if;
+ v_denied:=false;
+ begin
   perform public.research_withdraw_participant_consent(v_vdc,v_consent,'future_collection_only','participant');
- exception when insufficient_privilege then v_denied:=true; end;
- if not v_denied then raise exception 'Revoked fieldwork authorization could withdraw consent'; end if;
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Revoked fieldwork authorization allowed enumerator withdrawal'; end if;
  select count(*) into v_count from public.research_participant_consents
  where id=v_consent and withdrawn_at is null;
- if v_count<>1 then raise exception 'Revoked authorization attempt changed consent history'; end if;
+ if v_count<>1 then raise exception 'Revoked authorization attempt changed enumerator consent history'; end if;
+
+ -- A designated VDC manager may still record withdrawal after fieldwork closes.
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ if not public.has_vdc_permission('manage_research_enumerator_assignments',v_vdc) then
+  raise exception 'Synthetic Secretary General lacks the VDC withdrawal-management permission';
+ end if;
+ perform public.research_withdraw_participant_consent(
+  v_vdc,v_manager_consent,'future_and_existing_data_review','participant');
+ select count(*) into v_count from public.research_participant_consents
+ where id=v_manager_consent and withdrawn_at is not null
+  and withdrawal_scope='future_and_existing_data_review';
+ if v_count<>1 then raise exception 'VDC manager could not preserve withdrawal rights after fieldwork closure'; end if;
+
+ -- Restore the disposable authorization so the remaining lifecycle assertions can proceed.
  reset role;
  update public.research_fieldwork_authorizations set status='authorized' where id=v_auth;
  set local role authenticated;
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
 
  begin
   perform public.research_withdraw_participant_consent(v_vdc,v_consent,null,'participant');
