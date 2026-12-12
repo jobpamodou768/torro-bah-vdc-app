@@ -27,7 +27,7 @@ This register distinguishes implemented security foundations from features that 
 
 ## Partially implemented — integration and acceptance still required
 
-- [ ] Complete role-by-role browser acceptance for all Research pages, including Secretary General, Chairperson, Auditor, Research Manager, enumerator and read-only roles. (Secretary General, Chairperson, Auditor, Enumerator, reports-only, device-management-only, assignment-only and Research Coordinator browser coverage is CI-tested; Research Manager and remaining read-only role combinations still require acceptance.)
+- [ ] Complete role-by-role browser acceptance for all Research pages and remaining read-only combinations. Secretary General, Chairperson, Auditor, Enumerator, reports-only, device-management-only, assignment-only and Research Coordinator browser coverage is CI-tested. No dedicated Research Manager role or approved permission bundle currently exists; do not invent one or mark it accepted. If the VDC wants that position, its governing authority must approve the exact least-privilege permission bundle before adding browser and backend tests. See research-role-permission-acceptance-matrix-2026-12-12.md.
 - [ ] End-to-end integration of study, instrument, governance, fieldwork and consent screens against the reconciled hosted schema.
 - [ ] Offline collection interface, encrypted local queue, retry handling, conflict resolution, signed synchronization and receipts. Signed-sync acceptance and respondent-response persistence remain separate, blocked work; no offline answer collection is enabled.
 - [ ] Complete device enrolment operations, device-bound key lifecycle, revocation interface and two-person recovery workflow. The database foundation, P-256 proof gateway and local Auth/PostgREST integration are CI-tested, but the Edge Function is not deployed, no officer role has been granted device-management permission, and real-device enrolment/revocation/recovery drills remain incomplete.
@@ -223,3 +223,11 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [ ] The confirmation is a user reminder, not an automated personal-data detector. Users must still inspect content before copying it externally.
 - [ ] Any live AI API integration, external provider review, data-processing terms, retention controls and VDC authorization remain separate future work.
 - [ ] This change is UI and synthetic-test only. No hosted database, respondent data, fieldwork, publication or deployment was enabled.
+ 
+## 2026-12-12 Research role-definition clarification
+
+- [x] Reviewed the current Research UI permission gates and browser acceptance scenarios against the role/permission matrix.
+- [x] Confirmed that the application tests explicit VDC-scoped permission contexts for Secretary General, Chairperson, Research Coordinator, Research Enumerator and Auditor, plus reports-only, device-only, assignment-only and unprivileged read-only cases.
+- [x] Confirmed that no dedicated research_manager role or approved Research Manager permission bundle is defined. This is a governance decision, not a missing test that should be solved by inventing a broad role.
+- [ ] If the VDC wants a Research Manager position, obtain formal approval for its purpose, accountable officer, exact permission codes, prohibited combinations, VDC scope, delegation, expiry and revocation before implementing and testing the bundle.
+- [ ] Remaining read-only permission combinations and canonical hosted-schema acceptance remain outstanding. Browser coverage is synthetic UI evidence only; backend RLS/Auth/JWT/PostgREST acceptance is still required.
