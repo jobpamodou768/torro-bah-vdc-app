@@ -9,7 +9,7 @@
     "create_research_projects","approve_research_projects","audit_research_history",
     "manage_research","collect_research","review_research",
     "view_research_reports","audit_research","manage_research_devices",
-    "request_research_fieldwork","authorize_research_fieldwork"
+    "manage_research_enumerator_assignments","request_research_fieldwork","authorize_research_fieldwork"
   ]);
 
   let availablePages = new Set(["overview"]);
@@ -320,6 +320,7 @@
     const canCollect = roles.has("research_enumerator") || granted.has("collect_research");
     const canRequestFieldwork = granted.has("request_research_fieldwork");
     const canAuthorizeFieldwork = granted.has("authorize_research_fieldwork");
+    const canManageEnumeratorAssignments = granted.has("manage_research_enumerator_assignments");
     const canManageDevices = roles.has("research_coordinator") || granted.has("manage_research_devices");
     const canReviewReports = roles.has("research_auditor") || granted.has("review_research")
       || granted.has("view_research_reports") || granted.has("audit_research")
@@ -329,7 +330,7 @@
     if (canCreate || canApprove || canAudit) availablePages.add("studies");
     // Keep the dynamically added Governance tab in the base page allow-list.
     if (canCreate || canApprove || canAudit || granted.has("manage_research_governance")) availablePages.add("governance");
-    if (canCollect || canRequestFieldwork || canAuthorizeFieldwork || canAudit) availablePages.add("fieldwork");
+    if (canCollect || canRequestFieldwork || canAuthorizeFieldwork || canManageEnumeratorAssignments || canAudit) availablePages.add("fieldwork");
     if (canCollect) availablePages.add("offline");
     if (canCreate || canManageDevices) availablePages.add("devices");
     if (canReviewReports) availablePages.add("reports");
@@ -1061,19 +1062,28 @@
       const [assignmentsResult,authorizationResult,consentsResult]=await Promise.all([
         client.from("research_enumerator_assignments").select("id,study_id,fieldwork_authorization_id,enumerator_user_id,assignment_start,assignment_end,status").eq("vdc_id",vdcId),
         client.from("research_fieldwork_authorizations").select("id,study_id,safeguards,status,fieldwork_start,fieldwork_end").eq("vdc_id",vdcId),
-        client.from("research_participant_consents").select("id,study_id,fieldwork_authorization_id,participant_ref,consent_version,consent_decision,consent_method,consented_at,withdrawn_at,withdrawal_scope,withdrawal_channel").eq("vdc_id",vdcId).order("consented_at",{ascending:false})
+        client.from("research_participant_consents").select("id,study_id,fieldwork_authorization_id,recorded_by,participant_ref,consent_version,consent_decision,consent_method,consented_at,withdrawn_at,withdrawal_scope,withdrawal_channel").eq("vdc_id",vdcId).order("consented_at",{ascending:false})
       ]);
-      if(assignmentsResult.error){message.textContent="Assigned fieldwork access could not be checked.";message.dataset.state="warning";return;}
+      if(assignmentsResult.error||authorizationResult.error||consentsResult.error){
+        form.hidden=true;withdrawal.hidden=true;list.replaceChildren();
+        const reason=assignmentsResult.error?"Assigned fieldwork access could not be checked.":authorizationResult.error?"Fieldwork authorization and consent protocol could not be verified.":"The consent register could not be loaded; consent entry and withdrawal are locked until it can be checked.";
+        message.textContent=reason;message.dataset.state="error";return;
+      }
       const allAssignments=assignmentsResult.data||[];
       activeAssignments=allAssignments.filter(a=>a.enumerator_user_id===userId&&a.status==="active"
         &&a.assignment_start<=new Date().toISOString().slice(0,10)&&a.assignment_end>=new Date().toISOString().slice(0,10));
       const auths=authorizationResult.data||[];
+      const today=new Date().toISOString().slice(0,10);
+      activeAssignments=activeAssignments.filter(a=>{
+        const auth=auths.find(x=>x.id===a.fieldwork_authorization_id);
+        return auth&&auth.status==="authorized"&&auth.fieldwork_start<=today&&auth.fieldwork_end>=today;
+      });
       assignmentSelect.replaceChildren();
       assignmentSelect.append(element("option","Choose an active assignment"));
       assignmentSelect.options[0].value="";
       for(const a of activeAssignments){
         const auth=auths.find(x=>x.id===a.fieldwork_authorization_id);
-        if(!auth||auth.status!=="authorized"||auth.fieldwork_start>new Date().toISOString().slice(0,10)||auth.fieldwork_end<new Date().toISOString().slice(0,10))continue;
+        if(!auth||auth.status!=="authorized"||auth.fieldwork_start>today||auth.fieldwork_end<today)continue;
         const option=element("option","Study "+a.study_id.slice(0,8)+" · "+a.assignment_start+" to "+a.assignment_end);
         option.value=a.id;option.dataset.protocol=String(auth.safeguards?.consent_protocol_ref||"");option.dataset.study=a.study_id;option.dataset.authorization=a.fieldwork_authorization_id;
         assignmentSelect.append(option);
@@ -1081,17 +1091,19 @@
       assignmentSelect.onchange=()=>{protocol.value=assignmentSelect.selectedOptions[0]?.dataset.protocol||"";};
       const canRecord=assignmentSelect.options.length>1;
       form.hidden=!canRecord;
-      availableConsents=consentsResult.error?[]:(consentsResult.data||[]);
-      const canWithdraw=canManage||activeAssignments.length>0;
+      availableConsents=consentsResult.data||[];
+      const canWithdraw=canManage||(canEnumerate&&activeAssignments.length>0);
       withdrawal.hidden=!canWithdraw;
+      const visibleConsents=(canManage||canAudit)?availableConsents:availableConsents.filter(c=>
+        c.recorded_by===userId&&activeAssignments.some(a=>a.study_id===c.study_id&&a.fieldwork_authorization_id===c.fieldwork_authorization_id));
       consentSelect.replaceChildren();
       consentSelect.append(element("option","Choose an active consent record"));consentSelect.options[0].value="";
-      for(const c of availableConsents.filter(x=>x.consent_decision==="agreed"&&!x.withdrawn_at)){
+      for(const c of visibleConsents.filter(x=>x.consent_decision==="agreed"&&!x.withdrawn_at)){
         const option=element("option",c.participant_ref+" · "+c.consent_version);option.value=c.id;consentSelect.append(option);
       }
       list.replaceChildren();
-      if(!availableConsents.length)list.append(element("p","No participant consent records have been recorded.","hint"));
-      for(const c of availableConsents){
+      if(!visibleConsents.length)list.append(element("p","No participant consent records are available within your current access scope.","hint"));
+      for(const c of visibleConsents){
         const card=element("article",undefined,"research-study-card");
         card.append(element("h5",c.participant_ref));
         card.append(element("p","Decision: "+c.consent_decision+" · Version: "+c.consent_version+" · Method: "+c.consent_method));
