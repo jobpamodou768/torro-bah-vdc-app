@@ -48,9 +48,11 @@ grant execute on all functions in schema public to anon,authenticated,service_ro
 alter default privileges for role postgres in schema public grant all on tables to anon;
 alter default privileges for role postgres in schema public grant all on sequences to anon;
 alter default privileges for role postgres in schema public grant execute on functions to anon;
+alter default privileges for role postgres in schema public grant execute on functions to authenticated,service_role;
 alter default privileges for role supabase_admin in schema public grant all on tables to anon;
 alter default privileges for role supabase_admin in schema public grant all on sequences to anon;
 alter default privileges for role supabase_admin in schema public grant execute on functions to anon;
+alter default privileges for role supabase_admin in schema public grant execute on functions to authenticated,service_role;
 
 -- Apply the existing trigger-only ACL fixes and the new anonymous default-grant hardening.
 \ir ../supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql
@@ -147,9 +149,12 @@ begin
   if has_sequence_privilege('anon','public.vdc_future_postgres_sequence','USAGE') then
     raise exception 'Post-migration postgres sequence inherited anonymous USAGE';
   end if;
-  if has_function_privilege('anon','public.vdc_future_postgres_function()','EXECUTE')
-    or has_function_privilege('authenticated','public.vdc_future_postgres_function()','EXECUTE') then
-    raise exception 'Post-migration postgres function inherited API-role EXECUTE';
+  if has_function_privilege('anon','public.vdc_future_postgres_function()','EXECUTE') then
+    raise exception 'Post-migration postgres function inherited anonymous EXECUTE';
+  end if;
+  if not has_function_privilege('authenticated','public.vdc_future_postgres_function()','EXECUTE')
+    or not has_function_privilege('service_role','public.vdc_future_postgres_function()','EXECUTE') then
+    raise exception 'Post-migration postgres function lost expected schema-specific API-role EXECUTE';
   end if;
 end
 $check$;
@@ -166,7 +171,8 @@ reset role;
 do $check$
 begin
   if has_function_privilege('anon','vdc_default_privilege_probe.future_admin_function()','EXECUTE')
-    or has_function_privilege('authenticated','vdc_default_privilege_probe.future_admin_function()','EXECUTE') then
+    or has_function_privilege('authenticated','vdc_default_privilege_probe.future_admin_function()','EXECUTE')
+    or has_function_privilege('service_role','vdc_default_privilege_probe.future_admin_function()','EXECUTE') then
     raise exception 'Global supabase_admin default EXECUTE remains inherited outside public';
   end if;
 end
@@ -190,9 +196,12 @@ begin
   end if;
   select proacl into v_acl from pg_proc
   where oid='public.vdc_future_admin_function()'::regprocedure;
-  if has_function_privilege('anon','public.vdc_future_admin_function()','EXECUTE')
-    or has_function_privilege('authenticated','public.vdc_future_admin_function()','EXECUTE') then
-    raise exception 'Supabase-admin future function inherited API-role EXECUTE';
+  if has_function_privilege('anon','public.vdc_future_admin_function()','EXECUTE') then
+    raise exception 'Supabase-admin future function inherited anonymous EXECUTE';
+  end if;
+  if not has_function_privilege('authenticated','public.vdc_future_admin_function()','EXECUTE')
+    or not has_function_privilege('service_role','public.vdc_future_admin_function()','EXECUTE') then
+    raise exception 'Supabase-admin future function lost expected schema-specific API-role EXECUTE';
   end if;
   if exists(select 1 from aclexplode(v_acl) a
     where a.grantee='anon'::regrole and a.privilege_type='EXECUTE') then
