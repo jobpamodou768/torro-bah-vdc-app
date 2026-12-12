@@ -2164,3 +2164,332 @@ window.initializeResearchModule=async function(context={}){
     await initialise(context);
   };
 })();
+
+
+// Protected calculation-draft workspace. This intentionally records only
+// manually supplied aggregate counts as draft_unverified; it is not a report
+// engine and cannot activate respondent collection or publication.
+(function () {
+  "use strict";
+  const previousInitialize = window.initializeResearchModule;
+  if (typeof previousInitialize !== "function" || window.__researchCalculationDraftWorkspaceLoaded) return;
+  window.__researchCalculationDraftWorkspaceLoaded = true;
+  let generation = 0;
+  let activeKey = null;
+  let activeController = null;
+
+  function node(tag, text, className) {
+    const item = document.createElement(tag);
+    if (text !== undefined && text !== null) item.textContent = String(text);
+    if (className) item.className = className;
+    return item;
+  }
+  function setStatus(element, message, state) {
+    if (!element) return;
+    element.textContent = message;
+    element.dataset.state = state || "info";
+  }
+
+  async function initialiseCalculationDrafts(context, run) {
+    const research = document.getElementById("research");
+    const nav = research?.querySelector(".research-subnav");
+    if (!research || !nav) return;
+    const key = context?.user?.id && context?.vdcId
+      ? JSON.stringify([context.user.id, context.vdcId]) : null;
+    activeController?.abort();
+    activeController = null;
+
+    let tab = nav.querySelector('[data-research-page="calculation_drafts"]');
+    if (!tab) {
+      tab = node("button", "Calculation drafts");
+      tab.type = "button";
+      tab.dataset.researchPage = "calculation_drafts";
+      tab.setAttribute("aria-selected", "false");
+      nav.append(tab);
+    }
+    let page = research.querySelector('[data-research-panel="calculation_drafts"]');
+    if (!page) {
+      page = node("section");
+      page.className = "research-page";
+      page.dataset.researchPanel = "calculation_drafts";
+      page.hidden = true;
+      research.append(page);
+    }
+    tab.hidden = true;
+    page.hidden = true;
+    page.replaceChildren();
+
+    if (!key || !context?.supabaseClient) {
+      activeKey = null;
+      return;
+    }
+    activeKey = key;
+    const controller = new AbortController();
+    activeController = controller;
+    const client = context.supabaseClient;
+    const vdcId = context.vdcId;
+    const call = async (name, args) => {
+      const request = client.rpc(name, args);
+      return await (typeof request?.abortSignal === "function"
+        ? request.abortSignal(controller.signal) : request);
+    };
+
+    const heading = node("h3", "Research calculation drafts");
+    const explanation = node("p",
+      "Save calculations against approved indicator definitions. Entries made here are manually supplied aggregates and remain unverified drafts. They are not official statistics or publication-ready reports.",
+      "hint");
+    const message = node("p", "Checking Research calculation permissions...", "notice");
+    message.id = "researchCalculationDraftMessage";
+    message.setAttribute("role", "status");
+    const workspace = node("div");
+    page.append(heading, explanation, message, workspace);
+
+    let permissions = [];
+    try {
+      const result = await call("get_my_vdc_permissions", { target_vdc_id: vdcId });
+      if (controller.signal.aborted || run !== generation) return;
+      if (result.error || !Array.isArray(result.data)) {
+        setStatus(message, "Permissions could not be verified. Calculation drafts remain locked.", "error");
+        return;
+      }
+      permissions = result.data.map(row => row.permission_code).filter(Boolean);
+    } catch {
+      if (!controller.signal.aborted && run === generation) {
+        setStatus(message, "The permission service could not be reached. Calculation drafts remain locked.", "error");
+      }
+      return;
+    }
+
+    const canManage = permissions.includes("manage_research_indicators");
+    const canRead = canManage || permissions.includes("review_research_indicators")
+      || permissions.includes("audit_research_history");
+    if (!canRead) {
+      setStatus(message, "This account does not have permission to view Research calculation drafts.", "warning");
+      return;
+    }
+    tab.hidden = false;
+    if (tab.dataset.calculationDraftBound !== "true") {
+      tab.dataset.calculationDraftBound = "true";
+      tab.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        research.querySelectorAll("[data-research-page]").forEach(button => {
+          const active = button === tab;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-selected", String(active));
+        });
+        research.querySelectorAll("[data-research-panel]").forEach(section => {
+          section.hidden = section !== page;
+        });
+        page.hidden = false;
+      }, true);
+    }
+
+    const versionMap = new Map();
+    let versions = [];
+    let definitions = [];
+    if (canManage) {
+      try {
+        const [versionResult, definitionResult] = await Promise.all([
+          client.from("research_indicator_versions")
+            .select("id,indicator_id,version_no,title,formula_spec,definition_digest")
+            .eq("vdc_id", vdcId).eq("status", "approved")
+            .order("created_at", { ascending: false }).abortSignal(controller.signal),
+          client.from("research_indicator_definitions")
+            .select("id,indicator_code").eq("vdc_id", vdcId)
+            .abortSignal(controller.signal)
+        ]);
+        if (controller.signal.aborted || run !== generation) return;
+        if (versionResult.error || definitionResult.error) {
+          setStatus(message, "Approved indicator versions could not be verified. No calculation can be saved.", "error");
+          return;
+        }
+        versions = versionResult.data || [];
+        definitions = definitionResult.data || [];
+        const codeById = new Map(definitions.map(item => [item.id, item.indicator_code]));
+        versions.forEach(version => versionMap.set(version.id, {
+          ...version, indicatorCode: codeById.get(version.indicator_id) || version.indicator_id
+        }));
+      } catch {
+        if (!controller.signal.aborted && run === generation) {
+          setStatus(message, "Approved indicator versions could not be loaded. No calculation can be saved.", "error");
+        }
+        return;
+      }
+    }
+
+    if (canManage) {
+      const form = node("form", undefined, "research-study-form");
+      const title = node("h4", "Save a manual aggregate calculation draft");
+      const versionLabel = node("label", "Approved indicator version");
+      const versionSelect = node("select");
+      versionSelect.name = "indicator_version_id";
+      versionSelect.required = true;
+      versionSelect.append(node("option", "Select an approved indicator version"));
+      versions.forEach(version => {
+        const option = node("option", versionMap.get(version.id).indicatorCode
+          + " · v" + version.version_no + " · " + version.title);
+        option.value = version.id;
+        versionSelect.append(option);
+      });
+      const numeratorLabel = node("label", "Numerator / count");
+      const numerator = node("input");
+      numerator.type = "number"; numerator.name = "numerator_count";
+      numerator.min = "0"; numerator.step = "1"; numerator.required = true;
+      const denominatorLabel = node("label", "Denominator (required for ratio indicators)");
+      const denominator = node("input");
+      denominator.type = "number"; denominator.name = "denominator_count";
+      denominator.min = "1"; denominator.step = "1";
+      const formulaNote = node("p", "Select an approved indicator to see its calculation method.", "hint");
+      const submit = node("button", "Save unverified draft", "primary");
+      submit.type = "submit";
+      const disclosure = node("p",
+        "Do not enter names, contact details, respondent IDs, individual answers or confidential records. Only aggregate counts are accepted. The saved draft cannot be approved, exported or published.",
+        "hint");
+      form.append(title, versionLabel, versionSelect, numeratorLabel, numerator,
+        denominatorLabel, denominator, formulaNote, disclosure, submit);
+      workspace.append(form);
+
+      function updateFormula() {
+        const selected = versionMap.get(versionSelect.value);
+        const operation = selected?.formula_spec?.operation;
+        denominator.disabled = operation !== "ratio";
+        denominator.required = operation === "ratio";
+        formulaNote.textContent = selected
+          ? "Approved formula: " + String(operation || "unsupported")
+            + (operation === "ratio" ? " · scale " + String(selected.formula_spec.scale ?? selected.formula_spec.scaleFactor ?? "not specified")
+              + " · rounding " + String(selected.formula_spec.rounding ?? selected.formula_spec.precision ?? "not specified") : "")
+          : "Select an approved indicator to see its calculation method.";
+      }
+      versionSelect.addEventListener("change", updateFormula);
+      updateFormula();
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const selected = versionMap.get(versionSelect.value);
+        if (!selected) {
+          setStatus(message, "Select an approved indicator version.", "warning");
+          return;
+        }
+        const operation = selected.formula_spec?.operation;
+        const numeratorValue = Number(numerator.value);
+        const denominatorValue = denominator.value === "" ? null : Number(denominator.value);
+        if (!Number.isSafeInteger(numeratorValue) || numeratorValue < 0
+          || (operation === "ratio" && (!Number.isSafeInteger(denominatorValue) || denominatorValue < 1))
+          || (operation === "count" && denominatorValue !== null)
+          || !["count", "ratio"].includes(operation)) {
+          setStatus(message, "Enter valid whole-number counts for the selected formula.", "warning");
+          return;
+        }
+        if (!window.confirm("Save these manually supplied aggregate counts as an UNVERIFIED draft? This is not an official statistic and cannot be published.")) return;
+        submit.disabled = true;
+        setStatus(message, "Saving the calculation draft through the protected VDC database service...");
+        try {
+          const result = await call("research_save_calculation_draft", {
+            p_vdc_id: vdcId,
+            p_indicator_version_id: selected.id,
+            p_numerator_count: numeratorValue,
+            p_denominator_count: denominatorValue
+          });
+          if (controller.signal.aborted || run !== generation) return;
+          if (result.error || !result.data?.id) {
+            setStatus(message, "The calculation draft was not saved. Verify your permission, indicator approval and source bindings before retrying.", "error");
+            return;
+          }
+          form.reset();
+          updateFormula();
+          setStatus(message, "Saved successfully as an unverified calculation draft. It is not an approved result or a published statistic.", "success");
+          await loadDrafts();
+        } catch {
+          if (!controller.signal.aborted && run === generation) {
+            setStatus(message, "The database connection failed. Refresh the draft register before retrying to avoid duplicates.", "error");
+          }
+        } finally {
+          if (!controller.signal.aborted && run === generation) submit.disabled = false;
+        }
+      });
+    }
+
+    const registerHeading = node("h4", "Saved calculation draft register");
+    const register = node("div");
+    const verify = node("button", "Verify history chain");
+    verify.type = "button";
+    verify.className = "secondary";
+    workspace.append(registerHeading, verify, register);
+
+    async function loadDrafts() {
+      register.replaceChildren(node("p", "Loading saved calculation drafts..."));
+      try {
+        const result = await call("research_list_calculation_drafts", {
+          p_vdc_id: vdcId, p_limit: 50
+        });
+        if (controller.signal.aborted || run !== generation) return;
+        if (result.error || !Array.isArray(result.data)) {
+          register.replaceChildren(node("p", "The saved draft register could not be verified. No cached records are shown.", "hint"));
+          return;
+        }
+        register.replaceChildren();
+        if (!result.data.length) {
+          register.append(node("p", "No calculation drafts have been saved for this VDC."));
+          return;
+        }
+        result.data.forEach(entry => {
+          const payload = entry.payload || {};
+          const receipt = payload.calculationReceipt || {};
+          const version = versionMap.get(receipt.indicatorVersionId);
+          const card = node("article", undefined, "research-study-card");
+          card.append(
+            node("h4", (version?.indicatorCode || receipt.indicatorId || "Indicator")
+              + " · " + (version ? "v" + version.version_no : "version")),
+            node("p", "Run #" + entry.sequence + " · " + String(entry.status || "unknown")),
+            node("p", "Result: " + String(receipt.value ?? "not available")
+              + " · " + String(receipt.operation || "unknown") + " calculation"),
+            node("p", "Aggregate inputs: " + String(receipt.numeratorCount ?? "—")
+              + (receipt.denominatorCount === null || receipt.denominatorCount === undefined
+                ? "" : " / " + String(receipt.denominatorCount))),
+            node("small", "Recorded " + String(entry.createdAt || "")
+              + " · " + String(receipt.sourceBindings?.length || 0) + " approved source binding(s)"),
+            node("small", "History hash: " + String(entry.entryHash || "").slice(0, 16) + "…"),
+            node("small", "Source origin: manual aggregate entry; not independently verified.")
+          );
+          register.append(card);
+        });
+      } catch {
+        if (!controller.signal.aborted && run === generation) {
+          register.replaceChildren(node("p", "The saved draft register could not be reached. No cached records are shown.", "hint"));
+        }
+      }
+    }
+
+    verify.addEventListener("click", async () => {
+      verify.disabled = true;
+      setStatus(message, "Verifying the server-side append-only calculation history...");
+      try {
+        const result = await call("research_verify_calculation_draft_chain", { p_vdc_id: vdcId });
+        if (controller.signal.aborted || run !== generation) return;
+        if (result.error || !result.data) {
+          setStatus(message, "History verification could not be completed.", "error");
+        } else if (result.data.valid === true) {
+          setStatus(message, "History chain verified: " + String(result.data.verifiedEntries)
+            + " immutable draft record(s). This verifies integrity, not the truth of manually entered counts.", "success");
+        } else {
+          setStatus(message, "History integrity check failed: " + String(result.data.error || "unknown error"), "error");
+        }
+      } catch {
+        if (!controller.signal.aborted && run === generation) setStatus(message, "History verification failed because the connection was interrupted.", "error");
+      } finally {
+        if (!controller.signal.aborted && run === generation) verify.disabled = false;
+      }
+    });
+
+    setStatus(message, "Database permissions verified. Manual aggregate drafts remain unverified and cannot be published.", "success");
+    await loadDrafts();
+  }
+
+  window.initializeResearchModule = async function(context = {}) {
+    const run = ++generation;
+    await previousInitialize(context);
+    if (run !== generation) return;
+    await initialiseCalculationDrafts(context, run);
+  };
+})();
