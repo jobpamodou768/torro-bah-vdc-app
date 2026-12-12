@@ -107,12 +107,12 @@
       client.from("research_enumerator_assignments")
         .select("id,study_id,fieldwork_authorization_id,assignment_start,assignment_end,status")
         .eq("vdc_id", vdcId).eq("enumerator_user_id", userId).eq("status", "active")
-        .lte("assignment_start", today).gte("assignment_end", today),
+        ,
       client.from("research_studies").select("id,title,status").eq("vdc_id", vdcId),
       client.from("research_fieldwork_authorizations")
         .select("id,study_id,request_no,fieldwork_start,fieldwork_end,status")
         .eq("vdc_id", vdcId).eq("status", "authorized")
-        .lte("fieldwork_start", today).gte("fieldwork_end", today)
+        
     ]);
     if (assignmentResult.error || studyResult.error || authorizationResult.error) {
       form.hidden = true;
@@ -120,8 +120,8 @@
       return;
     }
     const studies = new Map((studyResult.data || []).map(row => [row.id, row]));
-    const authorizations = new Map((authorizationResult.data || []).map(row => [row.id, row]));
-    const assignments = (assignmentResult.data || []).filter(row => {
+    const authorizations = new Map((authorizationResult.data || []).filter(row => row.fieldwork_start <= today && row.fieldwork_end >= today).map(row => [row.id, row]));
+    const assignments = (assignmentResult.data || []).filter(row => row.assignment_start <= today && row.assignment_end >= today).filter(row => {
       const study = studies.get(row.study_id);
       const auth = authorizations.get(row.fieldwork_authorization_id);
       return study && ["approved", "active"].includes(study.status)
