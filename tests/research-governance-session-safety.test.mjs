@@ -18,7 +18,7 @@ test("governance listeners are removed when the session workspace is replaced", 
   assert.match(governance, /page\.__governanceAbortController\?\.abort\(\)/);
   assert.match(governance, /const isCurrent = \(\) => !controller\.signal\.aborted/);
   const listeners = [...governance.matchAll(/\.addEventListener\(/g)];
-  assert.equal(listeners.length, 3, "submit, endorse/reject and tab handlers should be explicitly accounted for");
+  assert.equal(listeners.length, 5, "form, submit, endorse, reject and tab handlers should be explicitly accounted for");
   assert.match(governance, /submit\.addEventListener\([\s\S]*?\},\{signal:controller\.signal\}\)/);
   assert.match(governance, /approve\.addEventListener\([\s\S]*?\},\{signal:controller\.signal\}\)/);
   assert.match(governance, /reject\.addEventListener\([\s\S]*?\},\{signal:controller\.signal\}\)/);
