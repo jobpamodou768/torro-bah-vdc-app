@@ -113,6 +113,7 @@ test("Research calculation draft workspace saves only unverified aggregate draft
   assert.equal(save.params.p_numerator_count,9);
   assert.equal(save.params.p_denominator_count,10);
   assert.equal(await page.getByText(/manual aggregate entry; not independently verified/).count(),1);
+  assert.equal(await page.getByText(/Quality status: not verified · Publication eligibility: disabled/).count(),1);
   await page.getByRole("button",{name:"Verify history chain"}).click();
   await page.getByText(/History chain verified: 1 immutable draft record/).waitFor();
   assert.equal(errors.length,0,"browser errors: "+errors.join(" | "));
