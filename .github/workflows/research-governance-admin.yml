@@ -21,6 +21,7 @@ on:
       - "supabase/migrations/202612090010_research_governance_admin_record_hardening.sql"
       - "supabase/migrations/202612090011_research_admin_authority_enforcement.sql"
       - "supabase/migrations/202612090012_research_delegate_capability_scope.sql"
+      - "supabase/migrations/202612100015_research_authority_null_decision_validation.sql"
       - "tests/research-governance-authority-enforcement.sql"
       - "tests/research-governance-authority-runtime.sql"
       - "tests/research-governance-admin-runtime.sql"
@@ -110,6 +111,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/research-governance-authority-enforcement.sql
+      - name: Apply NULL authority-decision validation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100015_research_authority_null_decision_validation.sql
       - name: Test delegated authority lifecycle, separation of duties and revocation
         env:
           PGPASSWORD: postgres
