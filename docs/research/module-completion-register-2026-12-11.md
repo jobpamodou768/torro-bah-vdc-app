@@ -139,3 +139,7 @@ These remain disabled until the schema baseline is reconciled, security and priv
 - [ ] Close this role-acceptance item through a documented, VDC-approved permission matrix: identify the intended Research Manager position (if the VDC wants one), approve its exact least-privilege permission bundle, then add browser and backend tests for that bundle. Until then, continue validating existing permission-scoped roles individually.
 - [ ] Canonical hosted schema recovery remains separately blocked on explicit approval for the manual-only read-only connection method; the current preview's critical schema drift is confirmed and unchanged.
 
+
+
+- [x] Added `docs/research/research-role-permission-acceptance-matrix-2026-12-12.md` to document existing permission-scoped browser scenarios and the unresolved Research Manager role-definition gate. Commit: `353208e80c669b88c6980c539fb881da03cf77a5`. This is documentation only; it does not assign permissions or change application access.
+
