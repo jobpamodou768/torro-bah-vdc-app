@@ -18,6 +18,8 @@
   let activeResearchVdcId = null;
   let activeResearchUserId = null;
   let activeResearchPermissions = new Set();
+  let activeResearchAbortController = null;
+  let researchInitializationGeneration = 0;
 
   function setPage(page) {
     if (!availablePages.has(page)) page = "overview";
@@ -48,7 +50,8 @@
     node.dataset.state = state;
   }
 
-  async function approveStudy(studyId, button) {
+  async function approveStudy(studyId, button, isCurrent) {
+    if (!isCurrent()) return;
     if (!activeResearchClient || !activeResearchVdcId
       || !activeResearchPermissions.has("approve_research_projects")) return;
     if (!window.confirm("Approve this research project? Approval records your decision and cannot be silently reversed.")) return;
@@ -59,6 +62,7 @@
         p_vdc_id: activeResearchVdcId,
         p_study_id: studyId
       });
+      if (!isCurrent()) return;
       if (error) {
         studiesMessage(
           error.message?.includes("SELF_APPROVAL")
@@ -68,8 +72,9 @@
         );
         return;
       }
-      await loadStudies();
-      studiesMessage("Project approval recorded successfully.", "success");
+      const refreshed = await loadStudies(isCurrent);
+      if (!isCurrent()) return;
+      studiesMessage(refreshed ? "Project approval recorded successfully." : "Approval may have been recorded, but the project register could not be refreshed. Verify before retrying.", refreshed ? "success" : "warning");
     } catch {
       studiesMessage("A connection error prevented approval. Refresh the project list before retrying.", "error");
     } finally {
@@ -77,7 +82,8 @@
     }
   }
 
-  async function rejectStudy(studyId, button) {
+  async function rejectStudy(studyId, button, isCurrent) {
+    if (!isCurrent()) return;
     if (!activeResearchClient || !activeResearchVdcId
       || !activeResearchPermissions.has("approve_research_projects")) return;
     const reason = window.prompt("Enter the written reason for rejecting this research project (at least 5 characters):");
@@ -95,6 +101,7 @@
         p_study_id: studyId,
         p_reason: reason.trim()
       });
+      if (!isCurrent()) return;
       if (error) {
         studiesMessage(
           error.message?.includes("SELF_DECISION")
@@ -104,8 +111,9 @@
         );
         return;
       }
-      await loadStudies();
-      studiesMessage("Project rejection and written reason recorded successfully.", "success");
+      const refreshed = await loadStudies(isCurrent);
+      if (!isCurrent()) return;
+      studiesMessage(refreshed ? "Project rejection and written reason recorded successfully." : "Rejection may have been recorded, but the project register could not be refreshed. Verify before retrying.", refreshed ? "success" : "warning");
     } catch {
       studiesMessage("A connection error prevented rejection. Refresh the project list before retrying.", "error");
     } finally {
@@ -113,7 +121,7 @@
     }
   }
 
-  function renderStudies(studies) {
+  function renderStudies(studies, isCurrent) {
     const list = document.getElementById("researchStudiesList");
     if (!list) return;
     list.replaceChildren();
@@ -149,28 +157,37 @@
         approve.type = "button";
         approve.className = "primary";
         approve.textContent = "Review and approve";
-        approve.addEventListener("click", () => approveStudy(study.id, approve));
+        approve.addEventListener("click", () => approveStudy(study.id, approve, isCurrent));
         card.append(approve);
         const reject = document.createElement("button");
         reject.type = "button";
         reject.className = "danger";
         reject.textContent = "Reject with written reason";
-        reject.addEventListener("click", () => rejectStudy(study.id, reject));
+        reject.addEventListener("click", () => rejectStudy(study.id, reject, isCurrent));
         card.append(reject);
       }
       list.append(card);
     }
   }
 
-  async function loadStudies() {
+  async function loadStudies(isCurrent = () => true) {
     const workspace = document.getElementById("researchStudyWorkspace");
     const locked = document.getElementById("researchStudiesLockedNote");
     if (!activeResearchClient || !activeResearchVdcId) return false;
 
     studiesMessage("Checking project access and loading projects...");
-    const { data, error } = await activeResearchClient.rpc("research_list_studies", {
-      p_vdc_id: activeResearchVdcId
-    });
+    let result;
+    try {
+      result = await activeResearchClient.rpc("research_list_studies", { p_vdc_id: activeResearchVdcId });
+    } catch {
+      if (!isCurrent()) return false;
+      if (workspace) workspace.hidden = true;
+      if (locked) locked.hidden = false;
+      studiesMessage("Research project services could not be reached. No project action is enabled.", "warning");
+      return false;
+    }
+    if (!isCurrent()) return false;
+    const { data, error } = result;
     if (error) {
       if (workspace) workspace.hidden = true;
       if (locked) locked.hidden = false;
@@ -183,7 +200,7 @@
     if (locked) locked.hidden = true;
     const form = document.getElementById("researchStudyForm");
     if (form) form.hidden = !activeResearchPermissions.has("create_research_projects");
-    renderStudies(data);
+    renderStudies(data, isCurrent);
     const canCreate = activeResearchPermissions.has("create_research_projects");
     const canApprove = activeResearchPermissions.has("approve_research_projects");
     const canAudit = activeResearchPermissions.has("audit_research_history");
@@ -198,13 +215,14 @@
     return true;
   }
 
-  function bindStudyCreationForm() {
+  function bindStudyCreationForm(controller, isCurrent) {
     const form = document.getElementById("researchStudyForm");
     if (!form || form.dataset.bound === "true") return;
     form.dataset.bound = "true";
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
+      if (!isCurrent()) return;
       if (!activeResearchClient || !activeResearchVdcId
         || !activeResearchPermissions.has("create_research_projects")) {
         studiesMessage("This account is not authorised to submit research projects.", "warning");
@@ -252,6 +270,7 @@
           p_start_date: startDate,
           p_end_date: endDate
         });
+        if (!isCurrent()) return;
         if (error) {
           studiesMessage(
             error.code === "23505" ? "That project code is already in use. Choose a different code."
@@ -264,18 +283,28 @@
           studiesMessage("The service returned no project reference. Refresh the project list before retrying.", "error");
           return;
         }
+        const refreshed = await loadStudies(isCurrent);
+        if (!isCurrent()) return;
+        if (!refreshed) {
+          studiesMessage("The project may have been submitted, but the register could not be refreshed. Verify before retrying.", "warning");
+          return;
+        }
         form.reset();
-        await loadStudies();
         studiesMessage("Research project submitted and awaiting independent Chairperson approval.", "success");
       } catch {
         studiesMessage("A connection error prevented submission. Check the project list before retrying.", "error");
       } finally {
-        if (button) button.disabled = false;
+        if (button && isCurrent()) button.disabled = false;
       }
-    });
+    }, { signal: controller.signal });
   }
 
   async function initializeResearchModule(context = {}) {
+    const generation = ++researchInitializationGeneration;
+    activeResearchAbortController?.abort();
+    const controller = new AbortController();
+    activeResearchAbortController = controller;
+    const isCurrent = () => generation === researchInitializationGeneration && !controller.signal.aborted;
     const tab = document.getElementById("researchTab");
     const panel = document.getElementById("research");
     const group = tab?.closest(".nav-group");
@@ -284,6 +313,11 @@
     const vdcId = context.vdcId;
     const roleCodes = Array.isArray(context.roleCodes) ? context.roleCodes : [];
     if (!tab || !panel || !client || !user?.id || !vdcId) {
+      activeResearchClient = null;
+      activeResearchVdcId = null;
+      activeResearchUserId = null;
+      activeResearchPermissions = new Set();
+      if (panel) panel.querySelectorAll("[data-research-panel]").forEach(node => node.hidden = true);
       if (tab) tab.hidden = true;
       if (group) group.hidden = true;
       return;
@@ -298,17 +332,30 @@
       if (group) group.hidden = false;
     }
 
+    if (panel) panel.querySelectorAll("[data-research-panel]").forEach(node => node.hidden = true);
+    const studyWorkspaceBeforeCheck = document.getElementById("researchStudyWorkspace");
+    const studyLockedBeforeCheck = document.getElementById("researchStudiesLockedNote");
+    if (studyWorkspaceBeforeCheck) studyWorkspaceBeforeCheck.hidden = true;
+    if (studyLockedBeforeCheck) studyLockedBeforeCheck.hidden = false;
     let granted = new Set();
     try {
-      const { data, error } = await client.rpc("get_my_vdc_permissions", {
-        target_vdc_id: vdcId
-      });
-      if (!error && Array.isArray(data)) {
-        granted = new Set(data.map(row => row.permission_code).filter(Boolean));
+      const { data, error } = await client.rpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
+      if (!isCurrent()) return;
+      if (error || !Array.isArray(data)) {
+        if (tab) tab.hidden = true;
+        if (group) group.hidden = true;
+        status("Research permissions could not be verified. The workspace remains locked.", "warning");
+        return;
       }
+      granted = new Set(data.map(row => row.permission_code).filter(Boolean));
     } catch {
-      // All sensitive project operations are checked again by backend RPCs.
+      if (!isCurrent()) return;
+      if (tab) tab.hidden = true;
+      if (group) group.hidden = true;
+      status("Research permissions could not be verified. The workspace remains locked.", "warning");
+      return;
     }
+    if (!isCurrent()) return;
 
     activeResearchClient = client;
     activeResearchVdcId = vdcId;
@@ -344,19 +391,19 @@
 
     if (panel.dataset.researchInitialized !== "true") {
       panel.querySelectorAll("[data-research-page]").forEach(button => {
-        button.addEventListener("click", () => setPage(button.dataset.researchPage));
+        button.addEventListener("click", () => { if (isCurrent()) setPage(button.dataset.researchPage); }, { signal: controller.signal });
       });
       panel.dataset.researchInitialized = "true";
     }
     setPage("overview");
-    bindStudyCreationForm();
+    bindStudyCreationForm(controller, isCurrent);
     const studyWorkspace = document.getElementById("researchStudyWorkspace");
     const studyLockedNote = document.getElementById("researchStudiesLockedNote");
     if (studyWorkspace) studyWorkspace.hidden = true;
     if (studyLockedNote) studyLockedNote.hidden = false;
 
     status("Checking Research access. Respondent data collection remains disabled until its own safeguards and approvals are completed.", "warning");
-    if (canCreate || canApprove || canAudit) await loadStudies();
+    if (canCreate || canApprove || canAudit) await loadStudies(isCurrent);
     else status("No research project permission is assigned to this account.", "warning");
   }
 
