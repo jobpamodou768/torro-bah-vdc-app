@@ -232,6 +232,7 @@
         <button type="button" data-research-page="devices" aria-selected="false">Devices & recovery</button>
         <button type="button" data-research-page="reports" aria-selected="false">Statistics & reports</button>
         <button type="button" data-research-page="quality" aria-selected="false">Quality & readiness</button>
+        <button type="button" data-research-page="ai_workspace" aria-selected="false">AI planning workspace</button>
         <button type="button" data-research-page="privacy" aria-selected="false">Privacy & security</button>
       </nav>
 
@@ -343,6 +344,52 @@
         <button type="button" id="researchQualityRefresh" class="secondary">Refresh quality checks</button>
         <div id="researchQualitySummary" class="research-overview-grid"></div>
         <div id="researchQualityWarnings" class="research-study-list"></div>
+      </section>
+
+      <section class="research-page" data-research-panel="ai_workspace" hidden aria-labelledby="researchAiWorkspaceHeading">
+        <h3 id="researchAiWorkspaceHeading">AI Research Planning Workspace</h3>
+        <p class="hint">Build a structured prompt for ChatGPT or another AI assistant. This Preview does not call an AI API, does not need an API key and does not send or save your inputs. You choose whether to copy the prompt to an external AI tool.</p>
+        <div class="research-locked-note">Never include respondent names, phone numbers, member IDs, health information or other personal/sensitive participant data. AI output is a draft only and must be reviewed by the VDC and relevant ethical/governance authorities.</div>
+        <div class="research-form-grid">
+          <label for="researchAiTask">What are you preparing?</label>
+          <select id="researchAiTask">
+            <option value="proposal">Research proposal</option>
+            <option value="questionnaire">Questionnaire and instrument outline</option>
+            <option value="consent">Participant information and consent protocol</option>
+            <option value="sampling">Sampling and methodology plan</option>
+            <option value="fieldwork">Fieldwork and enumerator plan</option>
+            <option value="data_management">Data management and privacy plan</option>
+            <option value="budget">Budget and implementation timeline</option>
+          </select>
+          <label for="researchAiTitle">Working title</label>
+          <input id="researchAiTitle" type="text" maxlength="180" placeholder="Enter the proposed research title">
+          <label for="researchAiVdc">VDC / study area</label>
+          <input id="researchAiVdc" type="text" maxlength="180" value="Torro Bah VDC, Lower Baddib District, North Bank Region, The Gambia">
+          <label for="researchAiProblem">Problem or community need</label>
+          <textarea id="researchAiProblem" rows="3" maxlength="3000" placeholder="Describe the issue without including personal participant information."></textarea>
+          <label for="researchAiPurpose">Purpose and objectives</label>
+          <textarea id="researchAiPurpose" rows="3" maxlength="3000" placeholder="State the purpose and the main objectives."></textarea>
+          <label for="researchAiPopulation">Target population / groups</label>
+          <textarea id="researchAiPopulation" rows="2" maxlength="1800" placeholder="Describe groups in general terms, not named individuals."></textarea>
+          <label for="researchAiMethod">Proposed methods or approach</label>
+          <textarea id="researchAiMethod" rows="3" maxlength="3000" placeholder="Describe possible methods, sampling, data sources or activities."></textarea>
+          <label for="researchAiOutputs">Expected outputs and practical use</label>
+          <textarea id="researchAiOutputs" rows="2" maxlength="1800" placeholder="What decisions, plans or community benefits should the research support?"></textarea>
+          <label for="researchAiRisks">Ethical, privacy and safeguarding concerns</label>
+          <textarea id="researchAiRisks" rows="3" maxlength="2500" placeholder="Describe risks and protections in general terms. Do not enter sensitive participant details."></textarea>
+          <label for="researchAiBudget">Budget ceiling or cost notes (GMD)</label>
+          <input id="researchAiBudget" type="text" maxlength="300" placeholder="Optional estimate or budget ceiling in GMD">
+          <label for="researchAiConstraints">Other constraints or questions</label>
+          <textarea id="researchAiConstraints" rows="2" maxlength="1800" placeholder="Timing, local languages, accessibility, resources or questions for review."></textarea>
+        </div>
+        <div class="button-row">
+          <button type="button" id="researchAiGenerate">Generate AI prompt</button>
+          <button type="button" id="researchAiCopy" class="secondary">Copy prompt</button>
+        </div>
+        <p id="researchAiMessage" class="notice" role="status" aria-live="polite">Your inputs stay in this page until you choose to copy the prompt.</p>
+        <label for="researchAiPrompt">Generated prompt</label>
+        <textarea id="researchAiPrompt" rows="16" readonly placeholder="Your structured AI prompt will appear here."></textarea>
+        <div class="research-locked-note">Review all generated material for accuracy, feasibility, local relevance, privacy, consent, safeguarding and VDC approval. Never treat AI output as an approved research instrument or fieldwork authorization.</div>
       </section>
 
       <section class="research-page" data-research-panel="privacy" hidden aria-labelledby="researchPrivacyHeading">
@@ -1178,6 +1225,7 @@ window.addEventListener("unhandledrejection", function(event) {
 <script src="qr-canvas-adapter.js"></script>
 <script defer src="app-v80.js"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
+<script defer src="research-ai-workspace.js?v=1"></script>
 <script defer src="research-module.js?v=15"></script>
 
 
