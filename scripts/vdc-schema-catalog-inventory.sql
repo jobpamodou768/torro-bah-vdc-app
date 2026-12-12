@@ -181,8 +181,7 @@ SELECT jsonb_build_object(
     ) ORDER BY n.nspname,t.typname), '[]'::jsonb)
     FROM pg_type t
     JOIN user_schemas n ON n.oid=t.typnamespace
-    WHERE t.typtype IN ('d','e','c','r')
-      AND t.typname NOT LIKE '\\_%'
+    WHERE t.typtype IN ('d','e','c','r') AND t.typelem=0
   ),
   'storage_policies', (
     SELECT coalesce(jsonb_agg(jsonb_build_object(
