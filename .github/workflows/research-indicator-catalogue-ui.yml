@@ -16,6 +16,7 @@ on:
       - "feature/research-quality-policy-enforcement-2026-12-12"
       - "feature/research-quality-receipt-ui-2026-12-12"
       - "feature/research-source-evidence-review-ui-2026-12-12"
+      - "fix/research-evidence-review-cache-test-2026-12-12"
       - "feature/research-calculation-pipeline-integration-2026-12-12"
       - "feature/research-calculation-draft-backend-2026-12-12"
       - "feature/research-quality-policy-enforcement-2026-12-12"
