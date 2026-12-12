@@ -1,7 +1,7 @@
 # Research & Statistics module completion register
 
 **Snapshot date:** 2026-12-12  
-**Branch:** `main` (current mainline evidence through PR #122)  
+**Branch:** `main` (current mainline evidence through PR #124)  
 **Release status:** In development. Not approved for live respondent-data collection or deployment.
 
 This register distinguishes implemented security foundations from features that are still incomplete. “CI-tested” means synthetic data in disposable test environments; it does not mean deployed or accepted against the hosted VDC application.
@@ -22,11 +22,12 @@ This register distinguishes implemented security foundations from features that 
 - [x] Consent register privacy: enumerators see only their own consent records under a current assignment and authorized fieldwork; cross-enumerator and cross-VDC access is denied.
 - [x] RPC and trigger-function EXECUTE privilege regression checks.
 - [x] Playwright regression coverage for consent UI scoping, fail-closed behavior and auditor read-only access.
+- [x] Metadata-only Research Quality & Readiness dashboard for study completeness, questionnaire structure/independent approval, fieldwork consent-protocol/date checks and assignment evidence/authorization alignment. It is VDC- and permission-scoped and does not read respondent answers.
 - [x] Isolated local Supabase Auth/JWT/PostgREST test harness using synthetic users and the VDC permission-engine function implementation, including actual consent capture with approved instrument digest binding, denied capture under expired fieldwork and consent withdrawal.
 
 ## Partially implemented — integration and acceptance still required
 
-- [ ] Complete role-by-role browser acceptance for all Research pages, including Secretary General, Chairperson, Auditor, Research Manager, enumerator and read-only roles. (Secretary General, Chairperson, Auditor, Enumerator, reports-only and device-management-only browser coverage is CI-tested; Research Manager and remaining read-only role combinations still require acceptance.)
+- [ ] Complete role-by-role browser acceptance for all Research pages, including Secretary General, Chairperson, Auditor, Research Manager, enumerator and read-only roles. (Secretary General, Chairperson, Auditor, Enumerator, reports-only, device-management-only, assignment-only and Research Coordinator browser coverage is CI-tested; Research Manager and remaining read-only role combinations still require acceptance.)
 - [ ] End-to-end integration of study, instrument, governance, fieldwork and consent screens against the reconciled hosted schema.
 - [ ] Offline collection interface, encrypted local queue, retry handling, conflict resolution, signed synchronization and receipts. Signed-sync acceptance and respondent-response persistence remain separate, blocked work; no offline answer collection is enabled.
 - [ ] Complete device enrolment operations, device-bound key lifecycle, revocation interface and two-person recovery workflow. The database foundation, P-256 proof gateway and local Auth/PostgREST integration are CI-tested, but the Edge Function is not deployed, no officer role has been granted device-management permission, and real-device enrolment/revocation/recovery drills remain incomplete.
@@ -200,3 +201,13 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [ ] This inventory is not a full database schema-only export. The hosted preview still has 96 migration-ledger entries ending at `20261209173116`; the repository has 42 SQL migration files on main. The 2026-12-12 Research/device migrations remain unapplied to hosted preview.
 - [ ] PR #104 is closed as superseded. PR #105 remains a draft for respondent-response persistence and signed offline synchronization, blocked by the full governance, schema-baseline and release gates.
 - [ ] No hosted migration, Edge Function deployment, respondent-answer capture, offline synchronization activation or real fieldwork has occurred.
+
+
+## 2026-12-12 Research quality dashboard — merged
+
+- [x] PR #124 added the metadata-only Quality & Readiness page to Preview.
+- [x] The dashboard checks study metadata completeness, questionnaire structure and independent approval, authorized fieldwork dates/consent-protocol reference, and assignment evidence/date alignment.
+- [x] Browser tests verify report/audit access, role restrictions, visible warning counts and fail-closed behavior when metadata queries fail.
+- [ ] The dashboard is not a privacy certification, ethics approval, disclosure-risk assessment or fieldwork authorization. It deliberately does not assess question-level privacy classification until the hosted schema baseline is reconciled.
+- [ ] Dashboard counts are limited to records visible under the current user's RLS permissions. A zero count is not proof that no VDC records exist.
+- [ ] PR #124 is Preview-only. No hosted schema change, respondent capture, offline sync, deployment or fieldwork activation occurred.
