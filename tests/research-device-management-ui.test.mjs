@@ -51,6 +51,6 @@ test("stale sessions cannot keep device controls active", () => {
   assert.match(moduleJs, /activeController\?\.abort\(\)/);
   assert.match(moduleJs, /client\.auth\.getSession\(\)/);
   assert.match(moduleJs, /client\.auth\.onAuthStateChange/);
-  assert.match(moduleJs, /controller\.signal\.abort/);
+  assert.match(moduleJs, /controller\\.abort\\(\\)/);
   assert.match(moduleJs, /current\(run, controller\)/);
 });
