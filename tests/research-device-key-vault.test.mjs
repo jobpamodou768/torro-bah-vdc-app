@@ -72,7 +72,7 @@ test("device vault persists non-exportable CryptoKeys across a page reload witho
       userId:"synthetic-user",vdcId:"synthetic-vdc",keyVersion:1,
       signingExtractable:false,agreementExtractable:false,
       signingAlgorithm:"ECDSA",agreementAlgorithm:"ECDH",
-      signatureLength:64,privateExportResult:"InvalidAccessException",removed:true
+      signatureLength:64,privateExportResult:"InvalidAccessError",removed:true
     });
   } finally {
     await browser?.close();
