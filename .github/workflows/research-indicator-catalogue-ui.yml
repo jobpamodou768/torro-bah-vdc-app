@@ -125,6 +125,8 @@ jobs:
         run: node --check preview/research-device-management.js
       - name: Syntax-check Research device key vault
         run: node --check preview/research-device-key-vault.mjs
+      - name: Syntax-check Research device enrolment
+        run: node --check preview/research-device-enrolment.js
       - name: Syntax-check disclosure-safe aggregation module
         run: node --check preview/research-safe-aggregation.mjs
       - name: Syntax-check deterministic indicator calculation module
