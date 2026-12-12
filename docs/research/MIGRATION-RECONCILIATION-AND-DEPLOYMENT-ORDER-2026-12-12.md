@@ -118,3 +118,14 @@ The selective mainline integration of PR #69/#70's remaining UI/session and brow
 - The old validation-history workflow was not copied because it contains obsolete branch triggers and migration/test paths; its lifecycle atomicity assertions are already exercised by the current catalogue workflow runtime test. A current lifecycle acceptance matrix and updated release-gate audit were added instead.
 
 PR #131 remains draft, unmerged and without an independent review. PR #129 and #130 remain prerequisites in the stack. The successful checks do not authorize hosted migration or release activation.
+
+
+## Fresh read-only Preview ACL confirmation — 12 Dec 2026
+
+A second live catalog pass against project `vnzqwjzqbijilppzanod` confirms the ledger still ends at `20261209173116`. The four public VDC tables targeted by PR #127 still have direct anon SELECT/INSERT/UPDATE/DELETE privileges in Preview: `vdc_custom_positions`, `vdc_officer_appointments`, `vdc_officer_report_events` and `vdc_officer_reports`. RLS is enabled on all four and the current policies contain authenticated-only predicates; no anon policies were returned. This is an outstanding ACL-hardening item, not evidence that anon has already read or changed rows.
+
+The same four tables also show direct authenticated CRUD grants. Their current RLS policies are narrower than those grants: custom positions are permission-gated; appointments allow insert/select only; report events allow select only; officer reports allow scoped insert/select and constrained draft updates. Review whether the authenticated table grants should be narrowed to the minimum operations required, rather than relying on RLS alone. Do not remove legitimate authenticated workflows without validating the application paths and policy semantics.
+
+The public QR verifier `verify_vdc_membership_card(text)` remains explicitly executable by anon, authenticated and service_role, with SECURITY DEFINER and empty `search_path`. This is the deliberate exception retained by PR #127. The catalog check found no evidence of a blanket anonymous grant being intentionally needed for other RPCs.
+
+No Preview DDL/DML was performed. PR #127 remains a draft and its migration has not been applied. The ACL observation has also been recorded in the PR #131 release-gate audit.
