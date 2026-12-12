@@ -80,3 +80,17 @@ These checks are branch/commit-specific. A later code change requires the releva
 This audit does not authorize hosted database changes, Edge Function deployment, respondent-data entry, real-data fieldwork, offline collection, AI processing of identifiable research data, cross-VDC aggregation or public statistical publication.
 
 A separate governance decision and documented end-to-end acceptance are required before any of those activities begin.
+
+
+## Fresh hosted Preview ACL observation — 12 Dec 2026
+
+A new read-only catalog check was performed against the intended Preview project `vnzqwjzqbijilppzanod`:
+
+- The migration ledger still ends at `20261209173116`; no later Research or VDC hardening migration is recorded.
+- All 60 public tables currently report RLS enabled; the 14 Research tables are among them.
+- The four VDC tables targeted by draft PR #127 — `vdc_custom_positions`, `vdc_officer_appointments`, `vdc_officer_report_events` and `vdc_officer_reports` — still report direct anon SELECT, INSERT, UPDATE and DELETE privileges in the hosted catalog.
+- The same four tables also report direct authenticated CRUD grants. Their current authenticated RLS policies are narrower and VDC/actor-scoped: custom positions are permission-gated; appointments are insert/select only; report events are select-only; officer reports are limited to authoring/review states and role/confidentiality scope. The direct grants remain broader than the policy intent and should be reconciled deliberately, not assumed safe merely because RLS is enabled.
+- No anonymous policies were returned for these four tables; their current anon grants therefore remain an unnecessary exposure surface even though RLS is enabled.
+- The public membership-card verifier `verify_vdc_membership_card(text)` remains SECURITY DEFINER with an empty `search_path`, and is explicitly executable by anon, authenticated and service_role. This is the intentional QR-verification exception preserved by PR #127; it is not a blanket grant to other functions.
+
+**Interpretation:** PR #127's intended hardening is still needed in Preview and has not been deployed. The read-only check does not prove a data breach or that anonymous callers can see rows; RLS remains enabled and no anon policies were present. It does prove the direct ACL cleanup is outstanding. Do not change hosted grants until the migration and its role/policy effects receive independent review and separate deployment authorization.
