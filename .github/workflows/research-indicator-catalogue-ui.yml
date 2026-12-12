@@ -28,9 +28,11 @@ on:
       - main
       - "feature/research-indicator-catalogue-db-mainline-2026-12-12"
       - "feature/research-report-release-gates-2026-12-12"
+      - "feature/research-safe-aggregation-foundation-2026-12-12"
     paths:
       - "preview/research-safe-aggregation.mjs"
       - "tests/research-safe-aggregation.test.mjs"
+      - "tests/research-complementary-suppression.test.mjs"
       - "preview/index.html"
       - "preview/app-v80.js"
       - "preview/sw-v97.js"
