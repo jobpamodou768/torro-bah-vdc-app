@@ -105,7 +105,7 @@ The application write-path review for the four VDC tables confirms the following
 - `vdc_officer_reports`: SELECT, INSERT and UPDATE for draft editing; submission, resubmission and review use dedicated RPCs.
 - `vdc_officer_report_events`: SELECT only. The event log is appended by a SECURITY DEFINER trigger.
 
-Draft PR #127 now contains migration `202612120002_restrict_vdc_officer_authenticated_table_privileges.sql` and PostgreSQL runtime assertions for allowed and denied authenticated operations. All five relevant workflows passed on PR #127 head `719c834bf780112a35996dcca58b393e5cbf307a`. PR #127 remains draft/unmerged, has no independent review, and has not been applied to Preview. The live ACL finding therefore remains outstanding until review and separate deployment authorization.
+Draft PR #127 now contains migration `202612120002_restrict_vdc_officer_authenticated_table_privileges.sql` and PostgreSQL runtime assertions for allowed and denied authenticated operations. All five relevant workflows passed on PR #127 head `1cafec0cb55b77079ce46e39bc0a5c4eeb57f9c8`. PR #127 remains draft/unmerged, has no independent review, and has not been applied to Preview. The live ACL finding therefore remains outstanding until review and separate deployment authorization.
 
 
 ## Hosted Preview protected workflow confirmation — 12 Dec 2026
@@ -117,3 +117,10 @@ A read-only `pg_proc` catalogue check confirms the protected workflow functions 
 - `log_vdc_officer_report_event`: SECURITY DEFINER, postgres owner, empty pinned search_path; not directly executable by anon/authenticated and invoked by the report-table trigger.
 
 This confirms the intended separation between direct client table operations and protected status-transition/event-writing paths. The catalogue check did not invoke these functions or change hosted state. The proposed ACL migration remains draft/unmerged and requires independent review and separate deployment authorization.
+
+
+## Expanded ACL runtime workflow preservation tests — 12 Dec 2026
+
+The latest PR #127 PostgreSQL 17 fixture now checks the complete authenticated privilege matrix, complete anonymous denial (including TRIGGER, REFERENCES and MAINTAIN), and preservation of service_role's existing full table privileges. It also simulates authenticated use of protected SECURITY DEFINER appointment/report RPCs after direct UPDATE revocation, and confirms a SECURITY DEFINER report trigger can append event history after authenticated direct INSERT is revoked. The fixture checks that the RPCs remain authenticated-only and the trigger function is not directly executable by API roles.
+
+All five relevant workflows passed on PR #127 head `1cafec0cb55b77079ce46e39bc0a5c4eeb57f9c8`. The migration remains draft/unmerged, independently unreviewed and unapplied to Preview.
