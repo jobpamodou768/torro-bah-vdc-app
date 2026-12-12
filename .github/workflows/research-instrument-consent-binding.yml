@@ -23,6 +23,9 @@ on:
       - "supabase/migrations/202612100010_research_question_privacy_classification.sql"
       - "supabase/migrations/202612100011_research_question_option_identifiers.sql"
       - "supabase/migrations/202612100014_research_consent_null_input_validation.sql"
+      - "supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql"
+      - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
+      - "supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql"
       - "preview/research-module.js"
       - "tests/research-instrument-consent-relational-binding-runtime.sql"
       - "tests/research-question-option-identifiers-runtime.sql"
@@ -106,6 +109,9 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100010_research_question_privacy_classification.sql
           psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100011_research_question_option_identifiers.sql
           psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100014_research_consent_null_input_validation.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100017_research_consent_assignment_row_lock.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql
       - name: Check research UI and service worker JavaScript syntax
         run: |
           node --check preview/research-module.js
