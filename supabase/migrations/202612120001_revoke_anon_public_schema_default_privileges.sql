@@ -43,10 +43,10 @@ $block$;
 
 -- PostgreSQL's built-in PUBLIC EXECUTE default is global, not schema-scoped.
 -- Revoke it for both roles that create application objects. This deliberately
--- makes future functions private by default across schemas; callers must receive
--- explicit EXECUTE grants. This avoids anon/authenticated inheriting PUBLIC access
--- when supabase_admin creates a function in public. Review platform-managed
--- function dependencies before applying this migration to a hosted project.
+-- removes inherited PUBLIC EXECUTE across schemas. Existing schema-specific grants
+-- (including authenticated/service_role grants in public) remain in force; anon's
+-- schema-specific defaults are revoked above. Other callers need explicit grants.
+-- Review platform-managed function dependencies before hosted application.
 alter default privileges for role postgres revoke execute on functions from public;
 alter default privileges for role supabase_admin revoke execute on functions from public;
 
