@@ -149,11 +149,18 @@
     if (form.dataset.bound === "true") return;
     form.dataset.bound = "true";
 
+    let pendingAttempt = null;
     form.addEventListener("submit", async event => {
       event.preventDefault();
       if (submit.disabled) return;
       const selected = assignmentSelect.selectedOptions[0];
       if (!selected?.value || !form.reportValidity()) return;
+      if (pendingAttempt && (pendingAttempt.assignmentId !== selected.value
+        || pendingAttempt.studyId !== selected.dataset.studyId
+        || pendingAttempt.authorizationId !== selected.dataset.authorizationId)) {
+        say("A device enrolment is already in progress for another assignment. Complete or resolve that attempt before changing assignments.", "warning");
+        return;
+      }
       if (!window.isSecureContext || !crypto?.subtle || !window.indexedDB) {
         say("This browser does not provide secure WebCrypto and IndexedDB in this context. No device keys were created.", "error");
         return;
@@ -161,6 +168,7 @@
       submit.disabled = true;
       let vault;
       let temporaryId;
+      let gatewayStartAttempted = false;
       try {
         const sessionResult = await client.auth.getSession();
         const session = sessionResult.data?.session;
@@ -171,28 +179,37 @@
         const supabaseUrl = config.supabaseUrl;
         const publishableKey = config.supabasePublishableKey;
         if (!supabaseUrl || !publishableKey) throw new Error("Secure service configuration is unavailable.");
-
-        const signing = await crypto.subtle.generateKey(
-          { name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]
-        );
-        const agreement = await crypto.subtle.generateKey(
-          { name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]
-        );
-        if (signing.privateKey.extractable || agreement.privateKey.extractable) {
-          throw new Error("The browser did not create non-exportable private keys. Enrolment stopped.");
-        }
-        const signingPublicJwk = await crypto.subtle.exportKey("jwk", signing.publicKey);
-        const agreementPublicJwk = await crypto.subtle.exportKey("jwk", agreement.publicKey);
-        temporaryId = "pending-" + crypto.randomUUID();
         const vaultModule = await import("./research-device-key-vault.mjs");
         vault = vaultModule.createResearchDeviceKeyVault();
-        await vault.save({
-          deviceId: temporaryId, userId, vdcId,
-          studyId: selected.dataset.studyId,
-          assignmentId: selected.value, keyVersion: 1,
-          signingPrivateKey: signing.privateKey,
-          agreementPrivateKey: agreement.privateKey
-        });
+
+        if (!pendingAttempt) {
+          const signing = await crypto.subtle.generateKey(
+            { name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]
+          );
+          const agreement = await crypto.subtle.generateKey(
+            { name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]
+          );
+          if (signing.privateKey.extractable || agreement.privateKey.extractable) {
+            throw new Error("The browser did not create non-exportable private keys. Enrolment stopped.");
+          }
+          const signingPublicJwk = await crypto.subtle.exportKey("jwk", signing.publicKey);
+          const agreementPublicJwk = await crypto.subtle.exportKey("jwk", agreement.publicKey);
+          temporaryId = "pending-" + crypto.randomUUID();
+          await vault.save({
+            deviceId: temporaryId, userId, vdcId,
+            studyId: selected.dataset.studyId,
+            assignmentId: selected.value, keyVersion: 1,
+            signingPrivateKey: signing.privateKey,
+            agreementPrivateKey: agreement.privateKey
+          });
+          pendingAttempt = {
+            temporaryId, deviceId: null, userId, vdcId,
+            studyId: selected.dataset.studyId, assignmentId: selected.value,
+            authorizationId: selected.dataset.authorizationId,
+            signingPrivateKey: signing.privateKey,
+            signingPublicJwk, agreementPublicJwk
+          };
+        }
 
         const startResponse = await fetch(
           supabaseUrl.replace(/\/$/, "") + "/functions/v1/research-device-enrolment-gateway/enrolment/start",
@@ -204,35 +221,43 @@
               authorization: "Bearer " + session.access_token
             },
             body: JSON.stringify({
-              vdc_id: vdcId, study_id: selected.dataset.studyId,
-              fieldwork_authorization_id: selected.dataset.authorizationId,
-              assignment_id: selected.value,
+              vdc_id: vdcId, study_id: pendingAttempt.studyId,
+              fieldwork_authorization_id: pendingAttempt.authorizationId,
+              assignment_id: pendingAttempt.assignmentId,
               device_label: section.querySelector("#researchDeviceLabel").value.trim(),
               platform: section.querySelector("#researchDevicePlatform").value,
-              signing_public_jwk: signingPublicJwk,
-              agreement_public_jwk: agreementPublicJwk
+              signing_public_jwk: pendingAttempt.signingPublicJwk,
+              agreement_public_jwk: pendingAttempt.agreementPublicJwk
             })
           }
         );
+        gatewayStartAttempted = true;
         const startPayload = await startResponse.json().catch(() => ({}));
         if (!startResponse.ok || !startPayload.device_id || !startPayload.signed_envelope) {
           throw new Error(startPayload.error || "The enrolment request was not accepted. No approval was granted.");
         }
-        await vault.rebind(temporaryId, {
-          deviceId: startPayload.device_id, userId, vdcId,
-          studyId: selected.dataset.studyId, assignmentId: selected.value, keyVersion: 1
-        });
-        temporaryId = null;
+        if (pendingAttempt.deviceId && pendingAttempt.deviceId !== startPayload.device_id) {
+          throw new Error("The server returned a different device identity. Enrolment is locked for review.");
+        }
+        if (!pendingAttempt.deviceId) {
+          await vault.rebind(pendingAttempt.temporaryId, {
+            deviceId: startPayload.device_id, userId, vdcId,
+            studyId: pendingAttempt.studyId, assignmentId: pendingAttempt.assignmentId, keyVersion: 1
+          });
+          pendingAttempt.deviceId = startPayload.device_id;
+          pendingAttempt.temporaryId = null;
+        }
+
         const envelope = startPayload.signed_envelope;
         const signature = await crypto.subtle.sign(
           { name: "ECDSA", hash: "SHA-256" },
-          signing.privateKey,
+          pendingAttempt.signingPrivateKey,
           new TextEncoder().encode(canonicalJson(envelope))
         );
         const latestSession = await client.auth.getSession();
         if (latestSession.error || latestSession.data?.session?.user?.id !== userId
           || latestSession.data?.session?.access_token !== session.access_token) {
-          throw new Error("Your session changed during enrolment. The proof was not submitted.");
+          throw new Error("Your session changed during enrolment. The proof was not submitted; retry after confirming your sign-in.");
         }
         const verifyResponse = await fetch(
           supabaseUrl.replace(/\/$/, "") + "/functions/v1/research-device-enrolment-gateway/enrolment/verify",
@@ -252,21 +277,29 @@
         );
         const verifyPayload = await verifyResponse.json().catch(() => ({}));
         if (!verifyResponse.ok || verifyPayload.status !== "pending_approval"
-          || verifyPayload.device_id !== startPayload.device_id) {
-          throw new Error(verifyPayload.error || "The proof could not be confirmed. The device remains unapproved; keep this browser data and contact a device manager.");
+          || verifyPayload.device_id !== pendingAttempt.deviceId) {
+          throw new Error(verifyPayload.error || "The proof could not be confirmed. Retry this same enrolment; the saved keys will be reused.");
         }
+        pendingAttempt = null;
         say("Device proof verified. Your device is now pending independent VDC approval. Fieldwork is not enabled by this step.", "success");
         form.hidden = true;
       } catch (error) {
-        if (temporaryId && vault) {
-          try { await vault.remove(temporaryId); } catch {}
+        if (pendingAttempt?.temporaryId && vault && !gatewayStartAttempted) {
+          try { await vault.remove(pendingAttempt.temporaryId); } catch {}
+          pendingAttempt = null;
         }
-        say(error?.message || "Device enrolment failed safely. No approval or fieldwork access was granted.", "error");
+        if (pendingAttempt) {
+          say((error?.message || "Device proof was not confirmed.")
+            + " Your existing key pair is retained. Retry using the same assignment; do not clear this browser's site data.", "warning");
+          submit.textContent = "Retry this device enrolment";
+        } else {
+          say(error?.message || "Device enrolment failed safely. No approval or fieldwork access was granted.", "error");
+        }
       } finally {
         submit.disabled = false;
         try { await vault?.close(); } catch {}
       }
-    });
+    });;
   }
 
   window.initializeResearchModule = async function (context = {}) {
