@@ -296,6 +296,22 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
 
   enrolStartPayload = retriedStartPayload;
 
+  const duplicateActiveStart = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/start`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: vdcId, study_id: enrolStudyId,
+      fieldwork_authorization_id: enrolAuthorizationId, assignment_id: enrolAssignmentId,
+      device_label: "Synthetic HTTP duplicate device", platform: "android",
+      signing_public_jwk: enrolKeys.signingPublicJwk, agreement_public_jwk: enrolKeys.agreementPublicJwk,
+    }),
+  }));
+  const duplicateActivePayload = await duplicateActiveStart.json();
+  if (duplicateActiveStart.status !== 409
+    || duplicateActivePayload.error !== "DEVICE_ENROLMENT_CHALLENGE_ALREADY_ACTIVE") {
+    throw new Error(`ACTIVE_CHALLENGE_DUPLICATE_NOT_BLOCKED:${duplicateActiveStart.status}:${JSON.stringify(duplicateActivePayload)}`);
+  }
+
   // Five challenges per user/VDC/hour is a strict cap even when starts race.
   // Two challenges already exist above, so only three of these five distinct
   // concurrent key pairs may be admitted; the other two must receive HTTP 429.
@@ -378,6 +394,21 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   if (enrolVerified.status !== 200 || enrolVerifiedPayload.status !== "pending_approval"
     || enrolVerifiedPayload.device_id !== enrolStartPayload.device_id) {
     throw new Error(`DEVICE_ENROLMENT_PROOF_HTTP_FAILED:${enrolVerified.status}:${JSON.stringify(enrolVerifiedPayload)}`);
+  }
+  const duplicateRegisteredStart = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/start`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: vdcId, study_id: enrolStudyId,
+      fieldwork_authorization_id: enrolAuthorizationId, assignment_id: enrolAssignmentId,
+      device_label: "Synthetic HTTP duplicate device", platform: "android",
+      signing_public_jwk: enrolKeys.signingPublicJwk, agreement_public_jwk: enrolKeys.agreementPublicJwk,
+    }),
+  }));
+  const duplicateRegisteredPayload = await duplicateRegisteredStart.json();
+  if (duplicateRegisteredStart.status !== 409
+    || duplicateRegisteredPayload.error !== "DEVICE_KEY_ALREADY_REGISTERED") {
+    throw new Error(`REGISTERED_DEVICE_KEY_DUPLICATE_NOT_BLOCKED:${duplicateRegisteredStart.status}:${JSON.stringify(duplicateRegisteredPayload)}`);
   }
   const enrolRetry = await finishEnrolment();
   const enrolRetryPayload = await enrolRetry.json();
