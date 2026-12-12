@@ -373,6 +373,22 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
       throw new Error(`CROSS_VDC_AUDITOR_FIXTURE_FAILED:${table}:${await seeded.text()}`);
     }
   }
+  const outsiderAuditScope = await fetch(`${url}/rest/v1/rpc/has_vdc_permission`, {
+    method: "POST",
+    headers: { apikey: anonKey, authorization: `Bearer ${outsiderSession.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({ p_permission_code: "audit_research_history", p_vdc_id: otherVdcId }),
+  });
+  const outsiderAuditScopeResult = await outsiderAuditScope.json();
+  const outsiderWrongVdcScope = await fetch(`${url}/rest/v1/rpc/has_vdc_permission`, {
+    method: "POST",
+    headers: { apikey: anonKey, authorization: `Bearer ${outsiderSession.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({ p_permission_code: "audit_research_history", p_vdc_id: vdcId }),
+  });
+  const outsiderWrongVdcScopeResult = await outsiderWrongVdcScope.json();
+  if (!outsiderAuditScope.ok || outsiderAuditScopeResult !== true
+    || !outsiderWrongVdcScope.ok || outsiderWrongVdcScopeResult !== false) {
+    throw new Error(`CROSS_VDC_AUDITOR_PERMISSION_SCOPE_FAILED:other=${JSON.stringify(outsiderAuditScopeResult)}:target=${JSON.stringify(outsiderWrongVdcScopeResult)}`);
+  }
   const outsiderDeviceRead = await fetch(
     `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=id`,
     { headers: { apikey: anonKey, authorization: `Bearer ${outsiderSession.access_token}` } },
