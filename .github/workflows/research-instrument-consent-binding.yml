@@ -32,6 +32,14 @@ on:
       - "tests/research-instrument-consent-relational-binding-runtime.sql"
       - "tests/research-question-option-identifiers-runtime.sql"
       - "tests/fixtures/research-governance-roles.sql"
+      - "supabase/migrations/202612110001_research_device_sync_persistence.sql"
+      - "supabase/migrations/202612110002_research_device_enrolment_rpc.sql"
+      - "supabase/migrations/202612110006_research_device_manager_rls_alignment.sql"
+      - "supabase/migrations/202612110007_research_sync_challenge_key_version.sql"
+      - "supabase/migrations/202612110008_research_device_key_rotation_registry.sql"
+      - "supabase/migrations/202612110009_research_device_key_rotation_activation.sql"
+      - "tests/research-device-enrolment-foundation-runtime.sql"
+      - "tests/research-device-sync-schema-runtime.sql"
       - ".github/workflows/research-instrument-consent-binding.yml"
   workflow_dispatch:
 
@@ -116,6 +124,16 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100017_research_consent_assignment_row_lock.sql
           psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql
           psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql
+      - name: Apply device registration and key lifecycle foundation
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612110001_research_device_sync_persistence.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612110002_research_device_enrolment_rpc.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612110006_research_device_manager_rls_alignment.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612110007_research_sync_challenge_key_version.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612110008_research_device_key_rotation_registry.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612110009_research_device_key_rotation_activation.sql
       - name: Check research UI and service worker JavaScript syntax
         run: |
           node --check preview/research-module.js
@@ -133,3 +151,11 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f tests/research-consent-read-scope-runtime.sql
+      - name: Test device enrolment, independent approval and staged key rotation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f tests/research-device-enrolment-foundation-runtime.sql
+      - name: Test device registry RLS, grants and least-privilege role assignment
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f tests/research-device-sync-schema-runtime.sql
