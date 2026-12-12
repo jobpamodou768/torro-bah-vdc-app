@@ -91,7 +91,7 @@ test("rejects unapproved versions, missing or malformed lineage and missing form
   }), /unique/);
   assert.throws(() => calculateResearchIndicator({
     indicatorVersion: { ...version, formulaSpec: {} }, sourceBindings: bindings, numeratorCount: 1
-  }), /Supported calculation/);
+  }), /supported formula specification/);
 });
 
 test("rejects invalid counts, zero denominator, invalid scale and precision", () => {
