@@ -9,7 +9,7 @@ set search_path=''
 as $function$
 declare
  v_rules jsonb:=new.quality_rules;
- v_number numeric;
+ v_key_count integer;
 begin
  if new.status not in ('submitted','approved') then
   return new;
@@ -19,9 +19,12 @@ begin
   return new;
  end if;
 
- if jsonb_typeof(v_rules)<>'object'
-  or jsonb_object_length(v_rules)<>5
-  or v_rules->>'policy_version'<>'research-quality-v1'
+ if jsonb_typeof(v_rules) is distinct from 'object' then
+  raise exception using errcode='23514',
+   message='RESEARCH_QUALITY_POLICY_INVALID: policy must be a JSON object';
+ end if;
+ select count(*) into v_key_count from jsonb_object_keys(v_rules);
+ if v_key_count<>5 or v_rules->>'policy_version'<>'research-quality-v1'
   or jsonb_typeof(v_rules->'minimum_valid_denominator')<>'number'
   or jsonb_typeof(v_rules->'maximum_missing_rate')<>'number'
   or jsonb_typeof(v_rules->'maximum_invalid_rate')<>'number'
