@@ -100,8 +100,11 @@ begin
  end if;
  select * into v_quality from public.research_calculation_draft_quality_receipts
  where vdc_id=p_vdc_id and draft_id=p_draft_id;
- if not found or v_quality.receipt->>'draftEntryHash' is distinct from v_draft.entry_hash then
-  raise exception using errcode='55000',message='RESEARCH_SOURCE_EVIDENCE_QUALITY_RECEIPT_REQUIRED';
+ if not found then
+  raise exception using errcode='55000',message='RESEARCH_SOURCE_EVIDENCE_QUALITY_RECEIPT_MISSING';
+ end if;
+ if v_quality.receipt->>'draftEntryHash' is distinct from v_draft.entry_hash::text then
+  raise exception using errcode='55000',message='RESEARCH_SOURCE_EVIDENCE_QUALITY_DRAFT_HASH_MISMATCH';
  end if;
  if jsonb_typeof(p_evidence_items) is distinct from 'array'
   or coalesce(jsonb_array_length(p_evidence_items),0)=0 then
