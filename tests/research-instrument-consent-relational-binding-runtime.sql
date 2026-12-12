@@ -328,10 +328,10 @@ begin
   perform public.research_withdraw_participant_consent(v_vdc,v_consent,'future_collection_only','participant');
  exception when insufficient_privilege then v_denied:=true; end;
  if not v_denied then raise exception 'Not-yet-active assignment could withdraw consent'; end if;
+ reset role;
  select count(*) into v_count from public.research_participant_consents
  where id=v_consent and withdrawn_at is null;
  if v_count<>1 then raise exception 'Not-yet-active assignment attempt changed consent history'; end if;
- reset role;
  update public.research_enumerator_assignments set assignment_start=current_date where id=v_assignment;
  set local role authenticated;
 
@@ -346,10 +346,10 @@ begin
   perform public.research_withdraw_participant_consent(v_vdc,v_consent,'future_collection_only','participant');
  exception when insufficient_privilege then v_denied:=true; end;
  if not v_denied then raise exception 'Expired assignment could withdraw consent'; end if;
+ reset role;
  select count(*) into v_count from public.research_participant_consents
  where id=v_consent and withdrawn_at is null;
  if v_count<>1 then raise exception 'Expired assignment attempt changed consent history'; end if;
- reset role;
  update public.research_enumerator_assignments
  set assignment_start=current_date, assignment_end=current_date+7 where id=v_assignment;
  set local role authenticated;
@@ -386,9 +386,11 @@ begin
  exception when insufficient_privilege then v_denied:=true;
  end;
  if not v_denied then raise exception 'Revoked fieldwork authorization allowed enumerator withdrawal'; end if;
+ reset role;
  select count(*) into v_count from public.research_participant_consents
  where id=v_consent and withdrawn_at is null;
  if v_count<>1 then raise exception 'Revoked authorization attempt changed enumerator consent history'; end if;
+ set local role authenticated;
 
  -- A designated VDC manager may still record withdrawal after fieldwork closes.
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
