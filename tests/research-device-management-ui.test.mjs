@@ -4,12 +4,12 @@ import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../preview/index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../preview/app-v80.js", import.meta.url), "utf8");
-const worker = await readFile(new URL("../preview/sw-v99.js", import.meta.url), "utf8");
+const worker = await readFile(new URL("../preview/sw-v100.js", import.meta.url), "utf8");
 const moduleJs = await readFile(new URL("../preview/research-device-management.js", import.meta.url), "utf8");
 
 test("device oversight UI is loaded and its asset is cached by the current PWA worker", () => {
   assert.match(html, /research-device-management\.js\?v=1/);
-  assert.match(app, /serviceWorker\.register\("\.\/sw-v99\.js"/);
+  assert.match(app, /serviceWorker\.register\("\.\/sw-v100\.js"/);
   assert.match(worker, /CACHE_PREFIX \+ "v133"/);
   assert.match(worker, /research-device-management\.js\?v=1/);
 });
