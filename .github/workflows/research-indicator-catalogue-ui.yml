@@ -12,6 +12,7 @@ on:
       - "feature/research-participant-consent-session-safety-2026-12-12"
       - "feature/research-questionnaire-session-safety-2026-12-12"
       - "feature/research-delegated-authority-session-safety-2026-12-12"
+      - "feature/research-core-study-session-safety-2026-12-12"
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
@@ -61,6 +62,6 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Run Research UI shell and indicator browser tests
-        run: node --test tests/research-ui-shell.test.mjs tests/research-indicator-ui-browser.test.mjs tests/research-governance-session-safety.test.mjs tests/research-fieldwork-session-safety.test.mjs tests/research-enumerator-session-safety.test.mjs tests/research-participant-consent-session-safety.test.mjs tests/research-questionnaire-session-safety.test.mjs tests/research-delegated-authority-session-safety.test.mjs
+        run: node --test tests/research-ui-shell.test.mjs tests/research-indicator-ui-browser.test.mjs tests/research-governance-session-safety.test.mjs tests/research-fieldwork-session-safety.test.mjs tests/research-enumerator-session-safety.test.mjs tests/research-participant-consent-session-safety.test.mjs tests/research-questionnaire-session-safety.test.mjs tests/research-delegated-authority-session-safety.test.mjs tests/research-core-study-session-safety.test.mjs
       - name: Syntax-check Research module JavaScript
         run: node --check preview/research-module.js
