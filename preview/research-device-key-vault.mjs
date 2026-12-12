@@ -90,6 +90,35 @@ export function createResearchDeviceKeyVault(options = {}) {
         || stored.keyVersion !== identity.keyVersion) fail("DEVICE_KEY_VAULT_READBACK_MISMATCH");
       return { deviceId: stored.deviceId, keyVersion: stored.keyVersion, savedAt: stored.savedAt };
     },
+    async rebind(previousDeviceId, nextIdentity) {
+      if (typeof previousDeviceId !== "string" || !previousDeviceId.trim()) fail("DEVICE_KEY_VAULT_DEVICE_ID_REQUIRED");
+      const identity = validateIdentity(nextIdentity);
+      const db = await open();
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const store = tx.objectStore(STORE_NAME);
+      const previous = await requestResult(store.get(previousDeviceId));
+      if (!previous) {
+        tx.abort();
+        fail("DEVICE_KEY_VAULT_PENDING_KEY_NOT_FOUND");
+      }
+      if (previous.userId !== identity.userId || previous.vdcId !== identity.vdcId
+        || previous.studyId !== identity.studyId || previous.assignmentId !== identity.assignmentId
+        || previous.keyVersion !== identity.keyVersion) {
+        tx.abort();
+        fail("DEVICE_KEY_VAULT_REBIND_SCOPE_MISMATCH");
+      }
+      if (previousDeviceId !== identity.deviceId && await requestResult(store.get(identity.deviceId))) {
+        tx.abort();
+        fail("DEVICE_KEY_VAULT_DEVICE_ALREADY_EXISTS");
+      }
+      const record = { ...previous, deviceId: identity.deviceId };
+      store.put(record);
+      if (previousDeviceId !== identity.deviceId) store.delete(previousDeviceId);
+      await transactionDone(tx);
+      const stored = await this.get(identity.deviceId);
+      validateRecord(stored);
+      return { deviceId: stored.deviceId, keyVersion: stored.keyVersion, savedAt: stored.savedAt };
+    },
     async get(deviceId) {
       if (typeof deviceId !== "string" || !deviceId.trim()) fail("DEVICE_KEY_VAULT_DEVICE_ID_REQUIRED");
       const db = await open();
