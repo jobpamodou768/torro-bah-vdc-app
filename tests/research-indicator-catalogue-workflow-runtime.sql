@@ -26,6 +26,7 @@ declare
  v_instrument_digest text; v_definition_digest text; v_status text; v_count integer; v_retired timestamptz;
  v_validation jsonb; v_detail text; v_validation_run uuid;
  v_signature text; v_function_def text;
+ v_first jsonb; v_second jsonb; v_list jsonb; v_verified jsonb; v_denied boolean;
  v_binding_num uuid; v_binding_den uuid; v_event_id uuid; v_rule_set_digest text;
  v_schema jsonb:='[
   {"id":"water_reliability","label":"Is water reliably available?","type":"boolean","required":true},
@@ -551,6 +552,65 @@ begin
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_indicator_decide(v_vdc,v_revision,'approve','Revised indicator passed independent technical review.');
 
+ 
+ -- Persist aggregate calculation drafts while the approved revision is active.
+ -- These are manual aggregates and must remain unverified, never publication-ready.
+ v_first:=public.research_save_calculation_draft(v_vdc,v_revision,9,10);
+ if v_first->>'status'<>'draft_unverified'
+  or (v_first#>>'{payload,calculationReceipt,value}')::numeric<>90.0
+  or (v_first->>'sequence')::integer<>1 then
+  raise exception 'First server-side calculation draft is incorrect: %',v_first;
+ end if;
+ v_second:=public.research_save_calculation_draft(v_vdc,v_revision,2,10);
+ if (v_second->>'sequence')::integer<>2
+  or (v_second->>'previousHash')<>(v_first->>'entryHash')
+  or (v_second#>>'{payload,calculationReceipt,value}')::numeric<>20.0 then
+  raise exception 'Second calculation draft did not continue the VDC hash chain: %',v_second;
+ end if;
+ v_verified:=public.research_verify_calculation_draft_chain(v_vdc);
+ if coalesce((v_verified->>'valid')::boolean,false) is not true
+  or (v_verified->>'verifiedEntries')::integer<>2 then
+  raise exception 'Server-side calculation chain verification failed: %',v_verified;
+ end if;
+
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ v_list:=public.research_list_calculation_drafts(v_vdc,10);
+ if jsonb_array_length(v_list)<>2
+  or v_list->0->>'status'<>'draft_unverified' then
+  raise exception 'Auditor cannot read the calculation draft register: %',v_list;
+ end if;
+ v_verified:=public.research_verify_calculation_draft_chain(v_vdc);
+ if coalesce((v_verified->>'valid')::boolean,false) is not true then
+  raise exception 'Auditor cannot verify calculation draft chain';
+ end if;
+ v_denied:=false;
+ begin
+  perform public.research_save_calculation_draft(v_vdc,v_revision,1,2);
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Auditor was allowed to create a calculation draft'; end if;
+
+ select m.user_id into v_other_user
+ from public.members m
+ join public.member_role_assignments a on a.member_id=m.id and a.vdc_id=v_other_vdc
+ join public.roles r on r.id=a.role_id and r.role_code='secretary_general'
+ where m.vdc_id=v_other_vdc and a.is_active=true limit 1;
+ if v_other_user is null then raise exception 'Second-VDC secretary fixture is missing'; end if;
+ perform set_config('request.jwt.claim.sub',v_other_user::text,true);
+ v_denied:=false;
+ begin
+  perform public.research_list_calculation_drafts(v_vdc,10);
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Cross-VDC calculation draft read was allowed'; end if;
+ v_denied:=false;
+ begin
+  execute 'select count(*) from public.research_calculation_drafts' into v_count;
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Authenticated role can directly read protected calculation draft table'; end if;
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_revision_rejected:=public.research_indicator_create_revision(v_vdc,v_revision);
  perform public.research_indicator_bind_source(v_vdc,v_revision_rejected,v_instrument,v_study,'1.0',v_instrument_digest,'water_reliability','numerator');
@@ -814,94 +874,6 @@ begin
 end
 $test$;
  
--- Persist and verify server-calculated aggregate drafts. The submitted counts
--- are manually entered aggregates, so the immutable status must remain unverified.
-do $calculation_drafts$
-declare
- v_vdc uuid:='20000000-0000-4000-8000-000000000002';
- v_other_vdc uuid:='21000000-0000-4000-8000-000000000021';
- v_sg uuid:='10000000-0000-4000-8000-000000000001';
- v_auditor uuid:='14000000-0000-4000-8000-000000000014';
- v_version uuid;
- v_other_user uuid;
- v_first jsonb;
- v_second jsonb;
- v_list jsonb;
- v_verified jsonb;
- v_denied boolean;
- v_count integer;
-begin
- select v.id into v_version
- from public.research_indicator_versions v
- where v.vdc_id=v_vdc and v.status='approved' and v.version_no=2
-  and exists(select 1 from public.research_indicator_source_bindings b
-   where b.vdc_id=v.vdc_id and b.indicator_version_id=v.id and b.source_role='numerator')
-  and exists(select 1 from public.research_indicator_source_bindings b
-   where b.vdc_id=v.vdc_id and b.indicator_version_id=v.id and b.source_role='denominator')
- order by v.created_at desc limit 1;
- if v_version is null then raise exception 'No approved synthetic ratio indicator with exact source bindings is available'; end if;
-
- perform set_config('request.jwt.claim.sub',v_sg::text,true);
- v_first:=public.research_save_calculation_draft(v_vdc,v_version,9,10);
- if v_first->>'status'<>'draft_unverified'
-  or (v_first#>>'{payload,calculationReceipt,value}')::numeric<>90.0
-  or (v_first->>'sequence')::integer<>1 then
-  raise exception 'First server-side calculation draft is incorrect: %',v_first;
- end if;
- v_second:=public.research_save_calculation_draft(v_vdc,v_version,2,10);
- if (v_second->>'sequence')::integer<>2
-  or v_second->>'previousHash'<>v_first->>'entryHash'
-  or (v_second#>>'{payload,calculationReceipt,value}')::numeric<>20.0 then
-  raise exception 'Second calculation draft did not continue the VDC hash chain: %',v_second;
- end if;
-
- v_verified:=public.research_verify_calculation_draft_chain(v_vdc);
- if coalesce((v_verified->>'valid')::boolean,false) is not true
-  or (v_verified->>'verifiedEntries')::integer<>2 then
-  raise exception 'Server-side calculation chain verification failed: %',v_verified;
- end if;
-
- perform set_config('request.jwt.claim.sub',v_auditor::text,true);
- v_list:=public.research_list_calculation_drafts(v_vdc,10);
- if jsonb_array_length(v_list)<>2
-  or v_list->0->>'status'<>'draft_unverified' then
-  raise exception 'Auditor cannot read the calculation draft register: %',v_list;
- end if;
- v_verified:=public.research_verify_calculation_draft_chain(v_vdc);
- if coalesce((v_verified->>'valid')::boolean,false) is not true then
-  raise exception 'Auditor cannot verify calculation draft chain';
- end if;
-
- v_denied:=false;
- begin
-  perform public.research_save_calculation_draft(v_vdc,v_version,1,2);
- exception when insufficient_privilege then v_denied:=true;
- end;
- if not v_denied then raise exception 'Auditor was allowed to create a calculation draft'; end if;
-
- select m.user_id into v_other_user
- from public.members m
- join public.member_role_assignments a on a.member_id=m.id and a.vdc_id=v_other_vdc
- join public.roles r on r.id=a.role_id and r.role_code='secretary_general'
- where m.vdc_id=v_other_vdc and a.is_active=true limit 1;
- if v_other_user is null then raise exception 'Second-VDC secretary fixture is missing'; end if;
- perform set_config('request.jwt.claim.sub',v_other_user::text,true);
- v_denied:=false;
- begin
-  perform public.research_list_calculation_drafts(v_vdc,10);
- exception when insufficient_privilege then v_denied:=true;
- end;
- if not v_denied then raise exception 'Cross-VDC calculation draft read was allowed'; end if;
-
- v_denied:=false;
- begin
-  execute 'select count(*) from public.research_calculation_drafts' into v_count;
- exception when insufficient_privilege then v_denied:=true;
- end;
- if not v_denied then raise exception 'Authenticated role can directly read protected calculation draft table'; end if;
-end
-$calculation_drafts$;
-
 reset role;
 do $calculation_draft_immutability$
 declare
