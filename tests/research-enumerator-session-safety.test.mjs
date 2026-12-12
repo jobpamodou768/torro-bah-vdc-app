@@ -16,6 +16,7 @@ test("enumerator assignment initialization rejects stale permission responses", 
 
 test("enumerator assignment handlers are tied to the active workspace", () => {
   assert.match(assignments, /section\.__assignmentAbortController\?\.abort\(\)/);
+  assert.match(assignments, /existing\?\.__assignmentAbortController\?\.abort\(\)/);
   assert.match(assignments, /const isCurrent=\(\)=>!controller\.signal\.aborted/);
   const listeners = [...assignments.matchAll(/\.addEventListener\(/g)];
   assert.equal(listeners.length, 3, "assignment submit, authorization selector and status action handlers should be accounted for");
