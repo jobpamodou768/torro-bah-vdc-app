@@ -94,3 +94,15 @@ A new read-only catalog check was performed against the intended Preview project
 - The public membership-card verifier `verify_vdc_membership_card(text)` remains SECURITY DEFINER with an empty `search_path`, and is explicitly executable by anon, authenticated and service_role. This is the intentional QR-verification exception preserved by PR #127; it is not a blanket grant to other functions.
 
 **Interpretation:** PR #127's intended hardening is still needed in Preview and has not been deployed. The read-only check does not prove a data breach or that anonymous callers can see rows; RLS remains enabled and no anon policies were present. It does prove the direct ACL cleanup is outstanding. Do not change hosted grants until the migration and its role/policy effects receive independent review and separate deployment authorization.
+
+
+## Authenticated VDC officer ACL reconciliation — repository-only change (12 Dec 2026)
+
+The application write-path review for the four VDC tables confirms the following direct operations in the current `preview/app-v80.js` runtime:
+
+- `vdc_custom_positions`: SELECT and INSERT only. The RLS policy includes an UPDATE rule, but no current application update call exists; direct UPDATE is therefore withheld until an update feature is implemented and tested.
+- `vdc_officer_appointments`: SELECT and INSERT only. Appointment approval/rejection uses the authorised review workflow rather than direct table UPDATE.
+- `vdc_officer_reports`: SELECT, INSERT and UPDATE for draft editing; submission, resubmission and review use dedicated RPCs.
+- `vdc_officer_report_events`: SELECT only. The event log is appended by a SECURITY DEFINER trigger.
+
+Draft PR #127 now contains migration `202612120002_restrict_vdc_officer_authenticated_table_privileges.sql` and PostgreSQL runtime assertions for allowed and denied authenticated operations. All five relevant workflows passed on PR #127 head `719c834bf780112a35996dcca58b393e5cbf307a`. PR #127 remains draft/unmerged, has no independent review, and has not been applied to Preview. The live ACL finding therefore remains outstanding until review and separate deployment authorization.
