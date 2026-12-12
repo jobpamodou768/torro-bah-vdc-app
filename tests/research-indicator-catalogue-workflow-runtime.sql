@@ -28,6 +28,7 @@ declare
  v_signature text; v_function_def text;
  v_first jsonb; v_second jsonb; v_list jsonb; v_verified jsonb; v_denied boolean;
  v_binding_ids jsonb; v_question_results jsonb; v_quality_receipt jsonb;
+ v_evidence_items jsonb; v_evidence_review jsonb;
  v_binding_num uuid; v_binding_den uuid; v_event_id uuid; v_rule_set_digest text;
  v_schema jsonb:='[
   {"id":"water_reliability","label":"Is water reliably available?","type":"boolean","required":true},
@@ -650,6 +651,51 @@ begin
   raise exception 'Passing quality receipt did not preserve its unverified release status: %',v_quality_receipt;
  end if;
 
+ -- Evidence metadata must cover every exact approved source binding, and an
+ -- independent reviewer records the review without claiming source authenticity.
+ select jsonb_agg(jsonb_build_object(
+  'sourceBindingId',b.id,
+  'evidenceReference','SYNTHETIC-REGISTER-'||b.id::text,
+  'evidenceSha256',repeat('a',64),
+  'evidenceLocator','Synthetic test fixture, row 1',
+  'extractionMethod','tabulation',
+  'sourceCustodian','Synthetic fixture custodian',
+  'sourcePeriod','2026-01'
+ ) order by b.id) into v_evidence_items
+ from public.research_indicator_source_bindings b
+ where b.vdc_id=v_vdc and b.indicator_version_id=v_revision;
+ if jsonb_array_length(v_evidence_items)<>2 then
+  raise exception 'Source evidence fixture does not cover both approved bindings';
+ end if;
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_denied:=false;
+ begin
+  perform public.research_review_calculation_draft_source_evidence(
+   v_vdc,(v_first->>'id')::uuid,v_evidence_items
+  );
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Calculation author reviewed own source evidence'; end if;
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ v_evidence_review:=public.research_review_calculation_draft_source_evidence(
+  v_vdc,(v_first->>'id')::uuid,v_evidence_items
+ );
+ if v_evidence_review#>>'{review,evidenceReviewStatus}'<>'reviewed_not_authenticated'
+  or v_evidence_review#>>'{review,respondentProvenanceStatus}'<>'not_verified'
+  or (v_evidence_review#>>'{review,publicationEligible}')::boolean is not false
+  or (v_evidence_review#>>'{review,evidenceCount}')::integer<>2
+  or length(v_evidence_review->>'reviewHash')<>64 then
+  raise exception 'Source evidence review incorrectly implies authenticated provenance: %',v_evidence_review;
+ end if;
+ v_denied:=false;
+ begin
+  perform public.research_review_calculation_draft_source_evidence(
+   v_vdc,(v_first->>'id')::uuid,v_evidence_items
+  );
+ exception when sqlstate '55000' then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Duplicate source evidence review was accepted'; end if;
+
  -- Reconciled counts are mandatory; a malformed total must fail before a receipt is stored.
  v_question_results:=jsonb_build_array(jsonb_build_object(
   'questionId','water_reliability','sourceBindingIds',v_binding_ids,
@@ -663,6 +709,16 @@ begin
  exception when invalid_parameter_value then v_denied:=true;
  end;
  if not v_denied then raise exception 'Non-reconciling quality counts were accepted'; end if;
+
+ -- Every approved binding requires evidence metadata; partial evidence cannot be reviewed.
+ v_denied:=false;
+ begin
+  perform public.research_review_calculation_draft_source_evidence(
+   v_vdc,(v_second->>'id')::uuid,jsonb_build_array(v_evidence_items->0)
+  );
+ exception when invalid_parameter_value then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Incomplete source evidence set was accepted'; end if;
 
  -- Persist a failing assessment too; failures are evidence, not discarded attempts.
  v_question_results:=jsonb_build_array(jsonb_build_object(
@@ -691,6 +747,11 @@ begin
  if v_quality_receipt#>>'{receipt,assessmentStatus}'<>'pass'
   or v_quality_receipt#>>'{receipt,verificationStatus}'<>'not_verified' then
   raise exception 'Auditor cannot read quality receipt or receipt status changed: %',v_quality_receipt;
+ end if;
+ v_evidence_review:=public.research_get_calculation_draft_source_evidence_review(v_vdc,(v_first->>'id')::uuid);
+ if v_evidence_review#>>'{review,evidenceReviewStatus}'<>'reviewed_not_authenticated'
+  or v_evidence_review#>>'{review,respondentProvenanceStatus}'<>'not_verified' then
+  raise exception 'Auditor cannot read source evidence review or review status changed: %',v_evidence_review;
  end if;
  v_list:=public.research_list_calculation_drafts(v_vdc,10);
  if jsonb_array_length(v_list)<>2
@@ -729,6 +790,18 @@ begin
  exception when insufficient_privilege then v_denied:=true;
  end;
  if not v_denied then raise exception 'Cross-VDC quality receipt read was allowed'; end if;
+ v_denied:=false;
+ begin
+  perform public.research_get_calculation_draft_source_evidence_review(v_vdc,(v_first->>'id')::uuid);
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Cross-VDC source evidence review read was allowed'; end if;
+ v_denied:=false;
+ begin
+  execute 'select count(*) from public.research_calculation_source_evidence_reviews' into v_count;
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Authenticated role can directly read source evidence review table'; end if;
  v_denied:=false;
  begin
   execute 'select count(*) from public.research_calculation_draft_quality_receipts' into v_count;
@@ -1026,6 +1099,21 @@ begin
  exception when sqlstate '55000' then v_blocked:=true;
  end;
  if not v_blocked then raise exception 'Calculation draft history accepted a delete'; end if;
+
+ select id into v_id from public.research_calculation_source_evidence_reviews limit 1;
+ if v_id is null then raise exception 'Source evidence review fixture was not persisted'; end if;
+ v_blocked:=false;
+ begin
+  update public.research_calculation_source_evidence_reviews set review_hash=repeat('f',64) where id=v_id;
+ exception when sqlstate '55000' then v_blocked:=true;
+ end;
+ if not v_blocked then raise exception 'Source evidence review accepted an update'; end if;
+ v_blocked:=false;
+ begin
+  delete from public.research_calculation_source_evidence_reviews where id=v_id;
+ exception when sqlstate '55000' then v_blocked:=true;
+ end;
+ if not v_blocked then raise exception 'Source evidence review accepted a delete'; end if;
 
  select id into v_id from public.research_calculation_draft_quality_receipts limit 1;
  if v_id is null then raise exception 'Quality receipt fixture was not persisted'; end if;
