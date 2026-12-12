@@ -22,6 +22,10 @@ on:
       - "supabase/migrations/202612090011_research_admin_authority_enforcement.sql"
       - "supabase/migrations/202612090012_research_delegate_capability_scope.sql"
       - "supabase/migrations/202612100015_research_authority_null_decision_validation.sql"
+      - "supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql"
+      - "tests/research-governance-admin-execute-privileges.sql"
+      - "supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql"
+      - "tests/research-governance-admin-execute-privileges.sql"
       - "tests/research-governance-authority-enforcement.sql"
       - "tests/research-governance-authority-runtime.sql"
       - "tests/research-governance-admin-runtime.sql"
@@ -115,6 +119,14 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100015_research_authority_null_decision_validation.sql
+      - name: Restrict direct EXECUTE on governance trigger function
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql
+      - name: Verify governance RPC and trigger EXECUTE ACLs
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_governance_test -v ON_ERROR_STOP=1 -f tests/research-governance-admin-execute-privileges.sql
       - name: Test delegated authority lifecycle, separation of duties and revocation
         env:
           PGPASSWORD: postgres
