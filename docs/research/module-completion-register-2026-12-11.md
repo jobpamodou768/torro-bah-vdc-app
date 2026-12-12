@@ -26,7 +26,7 @@ This register distinguishes implemented security foundations from features that 
 
 ## Partially implemented — integration and acceptance still required
 
-- [ ] Complete role-by-role browser acceptance for all Research pages, including Secretary General, Chairperson, Auditor, Research Manager, enumerator and read-only roles.
+- [ ] Complete role-by-role browser acceptance for all Research pages, including Secretary General, Chairperson, Auditor, Research Manager, enumerator and read-only roles. (Secretary General, Chairperson, Auditor, Enumerator, reports-only and device-management-only browser coverage is CI-tested; Research Manager and remaining read-only role combinations still require acceptance.)
 - [ ] End-to-end integration of study, instrument, governance, fieldwork and consent screens against the reconciled hosted schema.
 - [ ] Offline collection interface, encrypted local queue, retry handling, conflict resolution, signed synchronization and receipts. Existing work is a security foundation and synthetic test groundwork, not a connected collection workflow.
 - [ ] Device enrolment, device-bound key lifecycle, revocation interface and two-person recovery workflow. Existing work is a security foundation; enrolment and recovery drills remain incomplete.
@@ -79,3 +79,11 @@ These remain disabled until the schema baseline is reconciled, security and priv
 - [x] Successful PostgreSQL runtime job applied the migration sequence and passed the integrated regression covering exact instrument binding, VDC isolation, withdrawal, re-consent, upload deadlines, privacy classification, stable option identifiers and server-side answer-validation primitives.
 - [ ] This is synthetic disposable-environment CI evidence only. It does not constitute hosted-schema acceptance, production deployment approval, ethical approval or authorization for real fieldwork.
 - [ ] PR #105's separate respondent-response schema work remains draft and blocked from merge/deployment until the consent-governance chain is integrated and the combined acceptance suite is rerun. Do not enable respondent capture or fieldwork.
+
+
+## 2026-12-12 least-privilege browser acceptance update
+
+- [x] Added browser regression coverage proving a reports-only role cannot access study, governance, fieldwork, offline, device-management or privacy pages and cannot access study-creation or fieldwork-authorization forms.
+- [x] Added browser regression coverage proving a device-management-only role cannot access study, governance, fieldwork, offline, reports or privacy pages and cannot access study-creation or fieldwork-authorization forms.
+- [x] Both jobs passed on commit `40fbcfbaa1f2b58b36d914fd8af89c8e4fd98c26`: PostgreSQL runtime (including integrated consent/instrument safeguards) and static/browser acceptance. GitHub Actions run: [48916027579](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916027579).
+- [ ] Evidence is limited to synthetic users and disposable CI infrastructure. Remaining Research Manager/read-only combinations, hosted schema acceptance and all release gates remain outstanding; no deployment or live fieldwork is authorized.
