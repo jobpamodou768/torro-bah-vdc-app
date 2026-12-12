@@ -650,6 +650,10 @@ begin
   or length(v_quality_receipt->>'receiptHash')<>64 then
   raise exception 'Passing quality receipt did not preserve its unverified release status: %',v_quality_receipt;
  end if;
+ v_quality_receipt:=public.research_get_calculation_draft_quality(v_vdc,(v_first->>'id')::uuid);
+ if v_quality_receipt is null or v_quality_receipt->'receipt' is null then
+  raise exception 'New quality receipt was not persisted and readable by its authorised reviewer';
+ end if;
 
  -- Evidence metadata must cover every exact approved source binding, and an
  -- independent reviewer records the review without claiming source authenticity.
