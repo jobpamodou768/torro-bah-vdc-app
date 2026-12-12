@@ -9,7 +9,7 @@
     "create_research_projects","approve_research_projects","audit_research_history",
     "manage_research","collect_research","review_research",
     "view_research_reports","audit_research","manage_research_devices",
-    "request_research_fieldwork","authorize_research_fieldwork"
+    "manage_research_enumerator_assignments","request_research_fieldwork","authorize_research_fieldwork"
   ]);
 
   let availablePages = new Set(["overview"]);
@@ -320,6 +320,7 @@
     const canCollect = roles.has("research_enumerator") || granted.has("collect_research");
     const canRequestFieldwork = granted.has("request_research_fieldwork");
     const canAuthorizeFieldwork = granted.has("authorize_research_fieldwork");
+    const canManageEnumeratorAssignments = granted.has("manage_research_enumerator_assignments");
     const canManageDevices = roles.has("research_coordinator") || granted.has("manage_research_devices");
     const canReviewReports = roles.has("research_auditor") || granted.has("review_research")
       || granted.has("view_research_reports") || granted.has("audit_research")
@@ -329,7 +330,7 @@
     if (canCreate || canApprove || canAudit) availablePages.add("studies");
     // Keep the dynamically added Governance tab in the base page allow-list.
     if (canCreate || canApprove || canAudit || granted.has("manage_research_governance")) availablePages.add("governance");
-    if (canCollect || canRequestFieldwork || canAuthorizeFieldwork || canAudit) availablePages.add("fieldwork");
+    if (canCollect || canRequestFieldwork || canAuthorizeFieldwork || canManageEnumeratorAssignments || canAudit) availablePages.add("fieldwork");
     if (canCollect) availablePages.add("offline");
     if (canCreate || canManageDevices) availablePages.add("devices");
     if (canReviewReports) availablePages.add("reports");
