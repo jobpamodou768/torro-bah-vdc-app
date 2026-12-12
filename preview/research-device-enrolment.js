@@ -159,7 +159,7 @@
     }
     if (!ownDevicesResult.error) {
       try {
-        const vaultModule = await import("./research-device-key-vault.mjs");
+        const vaultModule = await import("./research-device-key-vault.mjs?v=2");
         const localVault = vaultModule.createResearchDeviceKeyVault();
         const interrupted = await localVault.listPendingForUser(userId, vdcId);
         await localVault.close();
@@ -191,7 +191,7 @@
                   if (current.error || current.data?.session?.user?.id !== userId) {
                     throw new Error("Your sign-in session changed. Sign in again before recovery.");
                   }
-                  const module = await import("./research-device-key-vault.mjs");
+                  const module = await import("./research-device-key-vault.mjs?v=2");
                   recoveryVault = module.createResearchDeviceKeyVault();
                   const saved = await recoveryVault.get(local.deviceId);
                   if (!saved || saved.userId !== userId || saved.vdcId !== vdcId
@@ -259,7 +259,7 @@
               resume.disabled = true;
               let recoveryVault;
               try {
-                const vaultModule = await import("./research-device-key-vault.mjs");
+                const vaultModule = await import("./research-device-key-vault.mjs?v=2");
                 recoveryVault = vaultModule.createResearchDeviceKeyVault();
                 const saved = await recoveryVault.get(device.id);
                 if (!saved || saved.userId !== userId || saved.vdcId !== vdcId
@@ -339,7 +339,7 @@
         const supabaseUrl = config.supabaseUrl;
         const publishableKey = config.supabasePublishableKey;
         if (!supabaseUrl || !publishableKey) throw new Error("Secure service configuration is unavailable.");
-        const vaultModule = await import("./research-device-key-vault.mjs");
+        const vaultModule = await import("./research-device-key-vault.mjs?v=2");
         vault = vaultModule.createResearchDeviceKeyVault();
 
         if (!pendingAttempt) {
