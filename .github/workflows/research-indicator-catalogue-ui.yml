@@ -9,6 +9,7 @@ on:
       - "feature/research-ai-privacy-confirmation-2026-12-12"
       - "feature/research-safe-aggregation-foundation-2026-12-12"
       - "feature/research-complementary-suppression-2026-12-12"
+      - "feature/research-reproducible-calculations-2026-12-12"
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
@@ -18,7 +19,9 @@ on:
       - "preview/research-ai-workspace.js"
       - "preview/research-safe-aggregation.mjs"
       - "tests/research-safe-aggregation.test.mjs"
-      - "tests/research-complementary-suppression.test.mjs"
+      - "tests/research-complementary-suppression.test.mjs tests/research-indicator-calculation.test.mjs"
+      - "preview/research-indicator-calculation.mjs"
+      - "tests/research-indicator-calculation.test.mjs"
       - "tests/research-ui-browser.test.mjs"
       - "tests/research-ui-shell.test.mjs"
       - "tests/research-indicator-ui-browser.test.mjs"
