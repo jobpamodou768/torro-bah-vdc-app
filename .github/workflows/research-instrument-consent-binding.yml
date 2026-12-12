@@ -10,6 +10,7 @@ on:
       - "supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql"
       - "supabase/migrations/202612100010_research_question_privacy_classification.sql"
       - "preview/research-module.js"
+      - "preview/research-ai-workspace.js"
       - "preview/app-v80.js"
       - "preview/sw-v98.js"
       - "tests/research-instrument-consent-relational-binding-runtime.sql"
@@ -141,6 +142,7 @@ jobs:
       - name: Check research UI and service worker JavaScript syntax
         run: |
           node --check preview/research-module.js
+          node --check preview/research-ai-workspace.js
           node --check preview/app-v80.js
           node --check preview/sw-v98.js
       - name: Test exact instrument binding, VDC isolation, withdrawal, re-consent, upload deadline and privacy classification
