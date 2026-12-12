@@ -487,6 +487,7 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator('[data-research-page="reports"]').isVisible(),true);
     assert.equal(await page.locator('[data-research-page="quality"]').isVisible(),true);
     await page.locator('[data-research-page="quality"]').click();
+    await page.locator("#researchQualityRefresh").click();
     await page.waitForFunction(()=>document.getElementById("researchQualityMessage").innerText.includes("Metadata-only check completed"));
     assert.match(await page.locator("#researchQualitySummary").innerText(),/Studies[\s\S]*2/);
     assert.match(await page.locator("#researchQualitySummary").innerText(),/Questionnaires[\s\S]*2/);
