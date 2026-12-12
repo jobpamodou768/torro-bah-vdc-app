@@ -129,3 +129,10 @@ The same four tables also show direct authenticated CRUD grants. Their current R
 The public QR verifier `verify_vdc_membership_card(text)` remains explicitly executable by anon, authenticated and service_role, with SECURITY DEFINER and empty `search_path`. This is the deliberate exception retained by PR #127. The catalog check found no evidence of a blanket anonymous grant being intentionally needed for other RPCs.
 
 No Preview DDL/DML was performed. PR #127 remains a draft and its migration has not been applied. The ACL observation has also been recorded in the PR #131 release-gate audit.
+
+
+## Global versus schema-scoped function defaults — additional Preview evidence
+
+A read-only `pg_default_acl` inventory shows that the Preview has schema-specific function EXECUTE defaults for `supabase_admin` in `graphql` and `graphql_public`, including explicit entries for anon, authenticated and service_role. Those are distinct from the global PUBLIC EXECUTE default. PR #128 removes the global PUBLIC default but is intended to preserve these named-role schema-specific defaults. Its PostgreSQL 17 regression fixture now models both GraphQL schemas, creates future functions as `supabase_admin`, and asserts that the named API-role grants survive while broad PUBLIC EXECUTE does not.
+
+This reduces one compatibility ambiguity in the proposed migration but does not replace a platform-owner review of Supabase-managed functions, current function ACLs, and any schemas or services not represented by the fixture. PR #128 remains draft and unapplied.
