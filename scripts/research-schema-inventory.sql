@@ -1,6 +1,7 @@
 -- Read-only Research schema inventory for baseline reconciliation.
 -- This script reads PostgreSQL catalog metadata only. It does not read application rows,
--- Auth user records, secrets, Storage object contents, or Vault values.
+-- Auth user records, secrets, Storage object contents, or Vault values. It is a Research-scope
+-- inventory aid, not a complete database schema-only export or a migration-ledger repair tool.
 -- Run in the target Supabase SQL editor/connector with catalog visibility.
 
 select jsonb_build_object(
