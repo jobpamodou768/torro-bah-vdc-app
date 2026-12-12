@@ -106,3 +106,14 @@ These remain disabled until the schema baseline is reconciled, security and priv
 - [x] Diagnosed the browser timeout: the test asserted that a control inside the Fieldwork panel was visible without first opening that panel. The application correctly kept the inactive panel hidden; this was a test-navigation omission, not evidence that the permission check failed.
 - [x] Corrected the browser test to open the Fieldwork page before checking the assignment form. Removed an unnecessary client-side global permission exposure; the assignment extension continues to rely on its own backend permission RPC.
 - [ ] The corrected browser test and the latest grouped database/governance checks are awaiting CI results. Assignment-only acceptance remains unconfirmed until those runs pass.
+
+
+## 2026-12-12 grouped validation completion — PR #104 head 3f1e46b
+
+- [x] Assignment-only Research permission browser acceptance passed: user with only `manage_research_enumerator_assignments` can reach the Fieldwork assignment workspace; inactive-panel visibility is handled correctly by opening the panel before checking its form. Workflow run: [48916959844](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916959844).
+- [x] Project-creation PostgreSQL runtime and static/browser regression jobs passed on commit `3f1e46ba4c82aa4e0a17b6639633e9d5d0643f44`, workflow run [48916959844](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916959844).
+- [x] Governance administrative-authority PostgreSQL runtime checks passed on the same commit, workflow run [48916959843](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916959843).
+- [x] Isolated local Supabase Auth/JWT/PostgREST integration passed: exact consent RLS migration applied; synthetic Auth sign-in, JWT identity and PostgREST RLS tests passed. Workflow run [48916959842](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48916959842).
+- [x] The earlier relational consent/instrument safeguards, governance and browser acceptance results remain green; the assignment-only visibility test failure is resolved by correcting the test navigation, without exposing a client-side global permission helper.
+- [ ] This validation remains limited to synthetic users and disposable CI databases/stacks. It is not a full hosted-schema clone or hosted-schema acceptance. Remaining role combinations, end-to-end hosted integration, canonical schema baseline reconciliation, privacy/retention/ethics, offline/device operational drills and final release review remain outstanding.
+- [ ] PR #104 remains open, draft and unmerged. No hosted migration, respondent-response capture, live interviewing, fieldwork activation or deployment is authorized. PR #105 remains blocked behind the consent-governance dependency and release gates.
