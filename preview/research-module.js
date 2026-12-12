@@ -1219,8 +1219,9 @@
           const authorization=authById.get(a.fieldwork_authorization_id);
           return !a.assignment_start||!a.assignment_end||a.assignment_start>a.assignment_end
             ||!String(a.training_evidence_ref||"").trim()||!String(a.safeguarding_check_ref||"").trim()
-            ||!authorization||authorization.status!=="authorized"
-            ||authorization.fieldwork_start>today||authorization.fieldwork_end<today;
+            ||!authorization||authorization.study_id!==a.study_id||authorization.status!=="authorized"
+            ||authorization.fieldwork_start>today||authorization.fieldwork_end<today
+            ||a.assignment_start<authorization.fieldwork_start||a.assignment_end>authorization.fieldwork_end;
         });
         const cards=[
           ["Studies",String(studies.length),studyWarnings.length+" need metadata or approval review."],
@@ -1248,7 +1249,10 @@
           item.append(element("p",detail));
           warnings.append(item);
         }
-        message.textContent="Metadata-only quality check completed. No respondent answers, participant identifiers or personal details were read.";
+        if(!studies.length&&!instruments.length&&!authorizations.length&&!assignments.length){
+          warnings.append(element("p","No metadata records are visible under the current permission scope. This does not prove that no VDC records exist.","notice"));
+        }
+        message.textContent="Metadata-only check completed. Counts reflect records visible under your current VDC permissions; no respondent answers, participant identifiers or personal details were read.";
         message.dataset.state=issues.length?"warning":"success";
       }catch{
         summary.replaceChildren();warnings.replaceChildren();
