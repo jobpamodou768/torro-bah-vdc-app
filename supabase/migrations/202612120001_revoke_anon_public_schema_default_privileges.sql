@@ -37,12 +37,13 @@ begin
       'alter default privileges for role %I in schema public revoke execute on functions from anon',
       v_owner
     );
-    execute format(
-      'alter default privileges for role %I in schema public revoke execute on functions from public',
-      v_owner
-    );
   end loop;
 end
-$$;
+$;
+
+-- PostgreSQL's built-in PUBLIC EXECUTE default is global, not schema-scoped.
+-- Revoke it for the application migration owner. Supabase-managed
+-- supabase_admin global defaults are deliberately left unchanged.
+alter default privileges for role postgres revoke execute on functions from public;
 
 commit;
