@@ -133,6 +133,7 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612120005_research_calculation_draft_persistence.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612120006_research_indicator_quality_policy_guard.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612120007_research_calculation_quality_receipts.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612120008_research_calculation_source_evidence_review.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100010_research_question_privacy_classification.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100011_research_question_option_identifiers.sql
