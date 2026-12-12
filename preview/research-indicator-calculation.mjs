@@ -68,12 +68,14 @@ function validateLineage(version, bindings, operation) {
 export function calculateResearchIndicator({
   indicatorVersion,
   sourceBindings,
-  formula,
   numeratorCount,
   denominatorCount
 }) {
+  // Formula settings come from the approved immutable version itself; callers
+  // cannot substitute a different operation or rounding rule at calculation time.
+  const formula = indicatorVersion?.formulaSpec;
   if (!formula || !["count", "ratio"].includes(formula.operation)) {
-    throw new TypeError("Supported calculation operations are count and ratio");
+    throw new TypeError("Approved indicator version must contain a supported formula specification");
   }
   const operation = formula.operation;
   const bindings = validateLineage(indicatorVersion, sourceBindings, operation);
