@@ -10,7 +10,7 @@ declare
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_enum uuid:='1a000000-0000-4000-8000-000000000010';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
- v_study uuid; v_instrument uuid; v_auth uuid; v_assignment uuid;
+ v_study uuid; v_instrument uuid; v_review_instrument uuid; v_auth uuid; v_assignment uuid;
  v_consent uuid; v_reconsent uuid; v_manager_consent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz; v_question jsonb;
  v_denied boolean; v_function_def text; v_withdrawal_def text;
  v_schema jsonb:='[
@@ -131,6 +131,49 @@ begin
   raise exception 'Approved instrument status rollback succeeded';
  exception when sqlstate '55000' then null; end;
  set local role authenticated;
+
+ -- Instrument approval must be independent, explicit and reasoned on rejection.
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_review_instrument:=public.research_create_instrument(v_vdc,v_study,'REL-INST-REVIEW-01','1.0',
+  'Synthetic instrument approval negative tests','Test independent approval and rejection validation.',v_schema);
+ perform public.research_submit_instrument(v_vdc,v_review_instrument);
+ v_denied:=false;
+ begin
+  perform public.research_decide_instrument(v_vdc,v_review_instrument,'approve','Self approval must fail.');
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Instrument creator was able to approve their own instrument'; end if;
+
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ v_denied:=false;
+ begin
+  perform public.research_decide_instrument(v_vdc,v_review_instrument,'reject',null);
+ exception when sqlstate '22023' then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Instrument rejection without a written reason was accepted'; end if;
+ select count(*) into v_count from public.research_instruments
+ where id=v_review_instrument and status='submitted';
+ if v_count<>1 then raise exception 'Invalid rejection attempt changed instrument status'; end if;
+
+ v_denied:=false;
+ begin
+  perform public.research_decide_instrument(v_vdc,v_review_instrument,null,'Missing decision');
+ exception when sqlstate '22023' then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'NULL instrument decision was accepted'; end if;
+ select count(*) into v_count from public.research_instruments
+ where id=v_review_instrument and status='submitted';
+ if v_count<>1 then raise exception 'NULL decision changed instrument status'; end if;
+
+ perform public.research_decide_instrument(v_vdc,v_review_instrument,'reject',
+  'Please revise the consent wording and safeguards.');
+ select count(*) into v_count from public.research_instruments
+ where id=v_review_instrument and status='rejected'
+  and approval_note='Please revise the consent wording and safeguards.';
+ if v_count<>1 then raise exception 'Valid instrument rejection was not recorded with its reason'; end if;
+ select count(*) into v_count from public.research_instrument_events
+ where instrument_id=v_review_instrument and event_type='instrument_rejected';
+ if v_count<>1 then raise exception 'Instrument rejection event was not recorded'; end if;
 
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_safeguards:=jsonb_build_object(
