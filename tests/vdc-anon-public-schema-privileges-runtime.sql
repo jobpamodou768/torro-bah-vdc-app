@@ -64,6 +64,16 @@ alter default privileges for role supabase_admin in schema public grant all on s
 alter default privileges for role supabase_admin in schema public grant execute on functions to anon;
 alter default privileges for role supabase_admin in schema public grant execute on functions to authenticated,service_role;
 
+-- Model the already-existing Supabase GraphQL entry point. Its explicit
+-- PUBLIC grant must remain intact: the migration changes future defaults,
+-- not the ACL of this existing platform-managed function.
+set role supabase_admin;
+create function graphql_public.graphql(
+  "operationName" text, query text, variables jsonb, extensions jsonb
+) returns jsonb language sql as $fn$ select '{}'::jsonb $fn$;
+reset role;
+grant execute on function graphql_public.graphql(text,text,jsonb,jsonb) to public;
+
 -- Apply the existing trigger-only ACL fixes and the new anonymous default-grant hardening.
 \ir ../supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql
 \ir ../supabase/migrations/202612100013_revoke_member_role_trigger_execute.sql
@@ -143,7 +153,28 @@ begin
     and d.defaclobjtype='f' and a.grantee=0 and a.privilege_type='EXECUTE';
   if v_count<>0 then raise exception 'Global PUBLIC default EXECUTE remains for an application object owner'; end if;
 end
-$$;
+$;
+
+-- Existing Supabase GraphQL endpoint ACLs must not be changed by a
+-- default-privilege migration. This intentionally retains its explicit PUBLIC
+-- grant as well as the schema-specific named API-role grants.
+do $check$
+declare
+  v_acl aclitem[];
+begin
+  if not has_function_privilege('anon','graphql_public.graphql(text,text,jsonb,jsonb)','EXECUTE')
+    or not has_function_privilege('authenticated','graphql_public.graphql(text,text,jsonb,jsonb)','EXECUTE')
+    or not has_function_privilege('service_role','graphql_public.graphql(text,text,jsonb,jsonb)','EXECUTE') then
+    raise exception 'Existing Supabase GraphQL entry point lost its API-role EXECUTE access';
+  end if;
+  select proacl into v_acl from pg_proc
+  where oid='graphql_public.graphql(text,text,jsonb,jsonb)'::regprocedure;
+  if not exists(select 1 from aclexplode(v_acl) a
+    where a.grantee=0 and a.privilege_type='EXECUTE') then
+    raise exception 'Existing Supabase GraphQL PUBLIC EXECUTE grant was unexpectedly removed';
+  end if;
+end
+$check$;
 
 -- New objects created by postgres must not inherit anon or PUBLIC access.
 create table public.vdc_future_postgres_table(id uuid);
