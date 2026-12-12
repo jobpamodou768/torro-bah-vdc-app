@@ -121,7 +121,7 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
   assert.match(worker, /CACHE_PREFIX \+ "v132"/);
-  assert.match(worker, /research-module\.js\?v=20/);
+  assert.match(worker, /research-module\.js\?v=21/);
   assert.match(moduleJs, /calculation_drafts/);
   assert.match(app, /sw-v98\.js/);
 });
