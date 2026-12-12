@@ -124,3 +124,17 @@ This confirms the intended separation between direct client table operations and
 The latest PR #127 PostgreSQL 17 fixture now checks the complete authenticated privilege matrix, complete anonymous denial (including TRIGGER, REFERENCES and MAINTAIN), and preservation of service_role's existing full table privileges. It also simulates authenticated use of protected SECURITY DEFINER appointment/report RPCs after direct UPDATE revocation, and confirms a SECURITY DEFINER report trigger can append event history after authenticated direct INSERT is revoked. The fixture checks that the RPCs remain authenticated-only and the trigger function is not directly executable by API roles.
 
 All five relevant workflows passed on PR #127 head `1cafec0cb55b77079ce46e39bc0a5c4eeb57f9c8`. The migration remains draft/unmerged, independently unreviewed and unapplied to Preview.
+
+
+## Consolidated global function-default correction — 12 Dec 2026
+
+The global PostgreSQL default PUBLIC EXECUTE correction formerly isolated in draft PR #128 has been consolidated into PR #127's canonical migration `202612120001_revoke_anon_public_schema_default_privileges.sql`. It now revokes the global default PUBLIC EXECUTE privilege for functions created by both `postgres` and `supabase_admin`, while separately revoking schema-scoped anonymous defaults in `public`.
+
+The merged runtime fixture models and verifies:
+- both owners' global defaults are removed;
+- future functions created outside `public` do not inherit EXECUTE for anon/authenticated/service_role absent an explicit schema grant;
+- explicit `graphql` and `graphql_public` schema defaults for anon/authenticated/service_role remain effective for future Supabase-managed functions;
+- the existing `graphql_public.graphql` endpoint keeps its pre-existing PUBLIC and named-role EXECUTE grants; and
+- the four-table VDC direct privilege matrix and protected officer RPC/trigger paths remain intact.
+
+The global change affects future functions across schemas, so actual Supabase-managed dependencies still require independent review before hosted application. No Preview changes have been made.
