@@ -16,7 +16,7 @@ revoke all on function public.verify_vdc_membership_card(text) from public;
 grant execute on function public.verify_vdc_membership_card(text)
   to anon, authenticated, service_role;
 
-do $$
+do $block$
 declare
   v_owner name;
 begin
@@ -39,7 +39,7 @@ begin
     );
   end loop;
 end
-$;
+$block$;
 
 -- PostgreSQL's built-in PUBLIC EXECUTE default is global, not schema-scoped.
 -- Revoke it for the application migration owner. Supabase-managed
