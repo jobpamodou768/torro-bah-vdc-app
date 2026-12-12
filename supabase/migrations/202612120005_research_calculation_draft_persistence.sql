@@ -28,7 +28,10 @@ create table if not exists public.research_calculation_drafts (
  unique(vdc_id,entry_hash),
  foreign key(indicator_version_id,vdc_id,indicator_id)
   references public.research_indicator_versions(id,vdc_id,indicator_id) on delete restrict,
- check (payload_canonical<>'')
+ check (payload_canonical<>''),
+ check (payload->>'status'='draft_unverified'
+  and payload->>'qualityStatus'='not_verified'
+  and payload->>'publicationEligible'='false')
 );
 
 create index if not exists research_calculation_drafts_vdc_time_idx
@@ -197,6 +200,8 @@ begin
  v_payload:=jsonb_build_object(
   'historyVersion','research-calculation-draft-history-v1',
   'status','draft_unverified',
+  'qualityStatus','not_verified',
+  'publicationEligible',false,
   'aggregateInputOrigin','manual_aggregate_entry',
   'vdcId',p_vdc_id,
   'indicatorId',v_item.indicator_id,
