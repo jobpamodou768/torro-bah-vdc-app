@@ -108,8 +108,8 @@ jobs:
         run: |
           # Remove the optional Microsoft apt feed: it intermittently returns 403
           # on the Ubuntu runner and is not needed for PostgreSQL client packages.
-          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f \\
-            \( -iname '*microsoft*' -o -iname '*msprod*' \) -delete
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f -iname '*microsoft*' -delete
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f -iname '*msprod*' -delete
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
       - name: Create disposable Supabase compatibility fixture
