@@ -117,3 +117,15 @@ These remain disabled until the schema baseline is reconciled, security and priv
 - [x] The earlier relational consent/instrument safeguards, governance and browser acceptance results remain green; the assignment-only visibility test failure is resolved by correcting the test navigation, without exposing a client-side global permission helper.
 - [ ] This validation remains limited to synthetic users and disposable CI databases/stacks. It is not a full hosted-schema clone or hosted-schema acceptance. Remaining role combinations, end-to-end hosted integration, canonical schema baseline reconciliation, privacy/retention/ethics, offline/device operational drills and final release review remain outstanding.
 - [ ] PR #104 remains open, draft and unmerged. No hosted migration, respondent-response capture, live interviewing, fieldwork activation or deployment is authorized. PR #105 remains blocked behind the consent-governance dependency and release gates.
+
+
+## 2026-12-12 hosted schema drift re-verification — read-only
+
+- [x] Rechecked the active Torro Bah Finance Preview catalog without modifying the database or reading application rows, Auth user records, secrets, Storage objects or Vault values.
+- [x] Confirmed 96 migration-ledger entries; latest recorded migration remains `20261209173116` (`research_delegate_authority_read_scope`).
+- [x] Confirmed 14/14 Research tables have RLS enabled; none has FORCE ROW LEVEL SECURITY. Catalog shows 14 Research policies, 7 distinct Research trigger names and 30 Research-related functions under the query filter.
+- [x] Reconfirmed that hosted instrument content digest and relational instrument binding fields are missing, and the old full participant-reference unique constraint remains. The tested withdrawal/re-consent partial unique index is not present.
+- [x] Added the findings and limitations to `schema-baseline-reconciliation-2026-12-11.md` in commit `0f8d41624a24a19ec535ac68b5648c2f20fc343c`.
+- [ ] Canonical baseline remains incomplete: targeted catalog queries are not a complete schema-only export. The manual-only protected-connection workflow is still gated on explicit owner approval and confirmation that the repository may hold the protected `SUPABASE_DB_URL` secret.
+- [ ] No hosted schema changes, migration replay, respondent-response capture, fieldwork activation or deployment. PR #104 remains draft; PR #105 remains blocked by its consent-governance dependency and release gates.
+
