@@ -1,0 +1,57 @@
+name: VDC anonymous public-schema privilege guard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/202612120001_revoke_anon_public_schema_default_privileges.sql"
+      - "supabase/migrations/202612120002_restrict_vdc_officer_authenticated_table_privileges.sql"
+      - "supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql"
+      - "supabase/migrations/202612100013_revoke_member_role_trigger_execute.sql"
+      - "tests/vdc-anon-public-schema-privileges-runtime.sql"
+      - "scripts/vdc-schema-catalog-inventory.sql"
+      - ".github/workflows/vdc-anon-public-schema-privileges.yml"
+  pull_request:
+    paths:
+      - "supabase/migrations/202612120001_revoke_anon_public_schema_default_privileges.sql"
+      - "supabase/migrations/202612120002_restrict_vdc_officer_authenticated_table_privileges.sql"
+      - "supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql"
+      - "supabase/migrations/202612100013_revoke_member_role_trigger_execute.sql"
+      - "tests/vdc-anon-public-schema-privileges-runtime.sql"
+      - "scripts/vdc-schema-catalog-inventory.sql"
+      - ".github/workflows/vdc-anon-public-schema-privileges.yml"
+
+jobs:
+  postgres-runtime:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: vdc_security_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d vdc_security_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f -iname '*microsoft*' -delete
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f -iname '*msprod*' -delete
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Verify anonymous grants and default privileges are hardened
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d vdc_security_test -v ON_ERROR_STOP=1 -f tests/vdc-anon-public-schema-privileges-runtime.sql
+      - name: Verify full catalog inventory query
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d vdc_security_test -At -v ON_ERROR_STOP=1 -f scripts/vdc-schema-catalog-inventory.sql \
+            | jq -e '(.relations | length) > 0 and (.default_privileges | type == "array") and (.security_summary | has("anon_default_privileges"))' >/dev/null
