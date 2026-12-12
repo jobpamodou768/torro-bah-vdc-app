@@ -78,7 +78,6 @@ declare
  v_canonical text;
  v_hash text;
  v_created_at timestamptz:=clock_timestamp();
- v_count integer;
 begin
  if v_actor is null or not public.has_vdc_permission('review_research_indicators',p_vdc_id) then
   raise exception using errcode='42501',message='RESEARCH_CALCULATION_QUALITY_REVIEW_NOT_AUTHORISED';
@@ -105,11 +104,11 @@ begin
 
  v_policy:=v_version.quality_rules;
  v_policy_digest:=v_version.definition_digest;
- if v_policy->>'policy_version'<>'research-quality-v1'
-  or jsonb_typeof(v_policy->'minimum_valid_denominator')<>'number'
-  or jsonb_typeof(v_policy->'minimum_valid_count')<>'number'
-  or jsonb_typeof(v_policy->'maximum_missing_rate')<>'number'
-  or jsonb_typeof(v_policy->'maximum_invalid_rate')<>'number' then
+ if v_policy->>'policy_version' is distinct from 'research-quality-v1'
+  or jsonb_typeof(v_policy->'minimum_valid_denominator') is distinct from 'number'
+  or jsonb_typeof(v_policy->'minimum_valid_count') is distinct from 'number'
+  or jsonb_typeof(v_policy->'maximum_missing_rate') is distinct from 'number'
+  or jsonb_typeof(v_policy->'maximum_invalid_rate') is distinct from 'number' then
   raise exception using errcode='55000',message='RESEARCH_CALCULATION_QUALITY_POLICY_INVALID';
  end if;
 
