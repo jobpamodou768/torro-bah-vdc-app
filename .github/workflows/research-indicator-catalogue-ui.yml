@@ -30,6 +30,7 @@ on:
       - "preview/sw-v99.js"
       - "preview/research-module.js"
       - "preview/research-device-management.js"
+      - "tests/research-device-management-ui.test.mjs"
       - "preview/research-module.css"
       - "preview/research-ai-workspace.js"
       - "preview/research-safe-aggregation.mjs"
