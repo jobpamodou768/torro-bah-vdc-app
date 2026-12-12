@@ -558,6 +558,8 @@ begin
  -- These are manual aggregates and must remain unverified, never publication-ready.
  v_first:=public.research_save_calculation_draft(v_vdc,v_revision,9,10);
  if v_first->>'status'<>'draft_unverified'
+  or v_first#>>'{payload,qualityStatus}'<>'not_verified'
+  or (v_first#>>'{payload,publicationEligible}')::boolean is not false
   or (v_first#>>'{payload,calculationReceipt,value}')::numeric<>90.0
   or (v_first->>'sequence')::integer<>1 then
   raise exception 'First server-side calculation draft is incorrect: %',v_first;
