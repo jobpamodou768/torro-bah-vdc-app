@@ -40,13 +40,15 @@ begin
  insert into public.research_indicator_versions(
   vdc_id,indicator_id,version_no,title,domain_code,definition_text,unit_code,
   numerator_definition,denominator_definition,population_definition,reference_period,
-  created_by
+  quality_rules,created_by
  ) values (
   v_vdc,v_indicator,1,'Households with reliable water access','water',
   'Proportion of households reporting reliable access to their primary water source.','percent',
   'Number of surveyed households reporting reliable water access.',
   'Number of surveyed households with a valid response to the water reliability question.',
-  'Households within the VDC covered by the approved study.','annual',v_sg
+  'Households within the VDC covered by the approved study.','annual',
+  '{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02,"minimum_valid_count":10}'::jsonb,
+  v_sg
  ) returning id into v_version;
 
  insert into public.research_indicator_source_bindings(
