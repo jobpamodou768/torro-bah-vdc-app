@@ -2573,7 +2573,6 @@ window.initializeResearchModule=async function(context={}){
                     fieldset.append(node("legend", binding.questionId + " · binding " + binding.sourceBindingId));
                     const fields = [
                       ["evidenceReference", "Evidence reference"],
-                      ["evidenceSha256", "Evidence file SHA-256 (64 lowercase hexadecimal characters)"],
                       ["evidenceLocator", "Page, row or record locator"],
                       ["sourceCustodian", "Source custodian"],
                       ["sourcePeriod", "Source reporting period"]
@@ -2585,17 +2584,20 @@ window.initializeResearchModule=async function(context={}){
                       input.name = name;
                       input.type = "text";
                       input.required = true;
-                      input.maxLength = name === "sourceCustodian" ? 180 : 500;
-                      if (name === "evidenceSha256") {
-                        input.maxLength = 64;
-                        input.minLength = 64;
-                        input.pattern = "[0-9a-f]{64}";
-                        input.autocomplete = "off";
-                      }
+                      input.maxLength = name === "sourceCustodian" || name === "sourcePeriod" ? 180 : 500;
                       wrapper.append(input);
                       fieldset.append(wrapper);
                       controls[name] = input;
                     });
+                    const fileLabel = node("label", "Supporting evidence file (hashed locally; never uploaded)");
+                    const fileInput = node("input");
+                    fileInput.name = "evidenceFile";
+                    fileInput.type = "file";
+                    fileInput.accept = ".pdf,.csv,.xlsx,.xls,.docx,.doc,.png,.jpg,.jpeg,.txt";
+                    fileInput.required = true;
+                    fileLabel.append(fileInput);
+                    fieldset.append(fileLabel);
+                    controls.evidenceFile = fileInput;
                     const methodLabel = node("label", "Extraction method");
                     const methodSelect = node("select");
                     methodSelect.name = "extractionMethod";
@@ -2624,18 +2626,35 @@ window.initializeResearchModule=async function(context={}){
                     event.preventDefault();
                     const evidenceItems = [];
                     for (const controls of evidenceControls) {
+                      const file = controls.evidenceFile.files?.[0];
+                      if (!file || file.size <= 0 || file.size > 20 * 1024 * 1024) {
+                        setStatus(message, "Select a non-empty evidence file no larger than 20 MB for local digest verification.", "warning");
+                        return;
+                      }
+                      if (!window.crypto?.subtle) {
+                        setStatus(message, "This browser cannot calculate a secure SHA-256 digest. Use a supported secure browser; no manual hash is accepted.", "error");
+                        return;
+                      }
+                      let evidenceSha256;
+                      try {
+                        const digest = await window.crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+                        evidenceSha256 = Array.from(new Uint8Array(digest),
+                          byte => byte.toString(16).padStart(2, "0")).join("");
+                      } catch {
+                        setStatus(message, "The selected evidence file could not be hashed locally.", "error");
+                        return;
+                      }
                       const item = {
                         sourceBindingId: controls.sourceBindingId,
                         evidenceReference: controls.evidenceReference.value.trim(),
-                        evidenceSha256: controls.evidenceSha256.value.trim(),
+                        evidenceSha256,
                         evidenceLocator: controls.evidenceLocator.value.trim(),
                         extractionMethod: controls.extractionMethod.value,
                         sourceCustodian: controls.sourceCustodian.value.trim(),
                         sourcePeriod: controls.sourcePeriod.value.trim()
                       };
-                      if (!item.evidenceReference || !/^[0-9a-f]{64}$/.test(item.evidenceSha256)
-                        || !item.evidenceLocator || !item.sourceCustodian || !item.sourcePeriod) {
-                        setStatus(message, "Complete every evidence field and provide a valid 64-character lowercase SHA-256 digest.", "warning");
+                      if (!item.evidenceReference || !item.evidenceLocator || !item.sourceCustodian || !item.sourcePeriod) {
+                        setStatus(message, "Complete the evidence reference, locator, custodian and reporting period for every source binding.", "warning");
                         return;
                       }
                       evidenceItems.push(item);
