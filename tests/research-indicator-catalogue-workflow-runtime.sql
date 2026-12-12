@@ -591,12 +591,14 @@ begin
  end;
  if not v_denied then raise exception 'Auditor was allowed to create a calculation draft'; end if;
 
+ reset role;
  select m.user_id into v_other_user
  from public.members m
  join public.member_role_assignments a on a.member_id=m.id and a.vdc_id=v_other_vdc
  join public.roles r on r.id=a.role_id and r.role_code='secretary_general'
  where m.vdc_id=v_other_vdc and a.is_active=true limit 1;
  if v_other_user is null then raise exception 'Second-VDC secretary fixture is missing'; end if;
+ set local role authenticated;
  perform set_config('request.jwt.claim.sub',v_other_user::text,true);
  v_denied:=false;
  begin
