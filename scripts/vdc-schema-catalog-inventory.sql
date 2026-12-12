@@ -262,15 +262,15 @@ SELECT jsonb_build_object(
     'anon_default_privileges', (
       SELECT coalesce(jsonb_agg(jsonb_build_object(
         'owner',pg_get_userbyid(d.defaclrole),
-        'schema',n.nspname,
+        'schema',CASE WHEN d.defaclnamespace=0 THEN '* GLOBAL *' ELSE n.nspname END,
         'object_type',d.defaclobjtype,
         'privilege',a.privilege_type
-      ) ORDER BY pg_get_userbyid(d.defaclrole),n.nspname,d.defaclobjtype,a.privilege_type), '[]'::jsonb)
+      ) ORDER BY pg_get_userbyid(d.defaclrole),d.defaclnamespace,d.defaclobjtype,a.privilege_type), '[]'::jsonb)
       FROM pg_default_acl d
       LEFT JOIN pg_namespace n ON n.oid=d.defaclnamespace
       CROSS JOIN LATERAL aclexplode(d.defaclacl) a
       WHERE a.grantee=(SELECT oid FROM pg_roles WHERE rolname='anon')
-        AND d.defaclnamespace='public'::regnamespace
+        AND (d.defaclnamespace=0 OR (n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema'))
     )
   )
 ) AS vdc_schema_inventory;
