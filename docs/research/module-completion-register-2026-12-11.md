@@ -287,3 +287,15 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [x] Disposable PostgreSQL workflow passed calculation-quality receipt tests and the complete Research indicator lifecycle suites (run 48990712950); migration version guard passed (run 48990742595); trigger-function privilege and runtime guard passed (run 48990742657).
 - [ ] PR #144 remains open, draft and unmerged; no independent review is recorded and no hosted Preview schema change occurred.
 - [ ] The new receipt RPC is not yet connected to the Calculation Drafts screen. The next UI integration step must keep manual aggregate input clearly labelled and must not enable export or publication.
+
+
+## 2026-12-12 Calculation Drafts quality receipt UI connection — in review
+
+- [x] PR #145 connects the independent quality assessment receipt RPCs to the Calculation Drafts workspace.
+- [x] Manager/reviewer/Auditor users can see an existing receipt and its pass/fail status, receipt hash and explicit not-verified/publication-disabled state.
+- [x] Only accounts with review_research_indicators receive the assessment form; the original calculation author is not offered self-review.
+- [x] The UI loads the exact VDC-scoped source question/binding groups, requires counts for every source question, checks whole-number inputs and exact count reconciliation, then submits to the protected assessment RPC.
+- [x] Browser test covers manager/reviewer separation, source-binding payload, passing receipt display, history verification and VDC/session clearing.
+- [x] Research browser/syntax workflow passed all 44 tests (run 48991112091).
+- [ ] PR #145 remains open, draft and unmerged; no independent review recorded. It is stacked on PR #144 and not live in hosted Preview.
+- [ ] Quality receipts still assess manually supplied aggregate counts. They do not prove respondent provenance or enable fieldwork, offline collection, export or publication.
