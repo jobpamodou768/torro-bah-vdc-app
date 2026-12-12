@@ -29,6 +29,7 @@ on:
       - "preview/research-module.js"
       - "tests/research-instrument-consent-relational-binding-runtime.sql"
       - "tests/research-question-option-identifiers-runtime.sql"
+      - "tests/fixtures/research-governance-roles.sql"
       - ".github/workflows/research-instrument-consent-binding.yml"
   workflow_dispatch:
 
