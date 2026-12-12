@@ -20,7 +20,8 @@ const quality = {
   assessmentVersion: "research-data-quality-v1",
   overallStatus: "pass",
   qualityPolicyId: "quality-policy-1",
-  qualityPolicyDigest: "c".repeat(64)
+  qualityPolicyDigest: "c".repeat(64),
+  results: []
 };
 const at = "2026-12-12T15:00:00.000Z";
 
