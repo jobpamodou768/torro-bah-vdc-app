@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../preview/index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../preview/app-v80.js", import.meta.url), "utf8");
 const moduleJs = await readFile(new URL("../preview/research-module.js", import.meta.url), "utf8");
-const worker = await readFile(new URL("../preview/sw-v98.js", import.meta.url), "utf8");
+const worker = await readFile(new URL("../preview/sw-v99.js", import.meta.url), "utf8");
 
 test("Research navigation is a separate VDC workspace panel", () => {
   assert.match(html, /data-tab="research" id="researchTab"/);
@@ -120,8 +120,8 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v132"/);
+  assert.match(worker, /CACHE_PREFIX \+ "v133"/);
   assert.match(worker, /research-module\.js\?v=21/);
   assert.match(moduleJs, /calculation_drafts/);
-  assert.match(app, /sw-v98\.js/);
+  assert.match(app, /sw-v99\.js/);
 });
