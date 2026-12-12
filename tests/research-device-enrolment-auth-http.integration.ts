@@ -242,11 +242,42 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
       signing_public_jwk: enrolKeys.signingPublicJwk, agreement_public_jwk: enrolKeys.agreementPublicJwk,
     }),
   }));
-  const enrolStartPayload = await startEnrolment.json();
+  let enrolStartPayload = await startEnrolment.json();
   if (startEnrolment.status !== 201 || enrolStartPayload.status !== "pending_proof"
     || !enrolStartPayload.device_id || !enrolStartPayload.challenge_id) {
     throw new Error(`DEVICE_ENROLMENT_START_HTTP_FAILED:${startEnrolment.status}:${JSON.stringify(enrolStartPayload)}`);
   }
+
+  // Simulate a browser that lost the first successful start response. Expire
+  // its challenge in the local test database, then retry with the exact same
+  // saved key pair. The gateway must return the same pending device, not a duplicate.
+  const expiredCreatedAt = new Date(Date.now() - 6 * 60 * 1000).toISOString();
+  const expiredAt = new Date(Date.now() - 1000).toISOString();
+  const expireLostResponseChallenge = await fetch(
+    `${url}/rest/v1/research_device_enrolment_challenges?id=eq.${enrolStartPayload.challenge_id}`,
+    { method: "PATCH", headers: restHeaders,
+      body: JSON.stringify({ created_at: expiredCreatedAt, expires_at: expiredAt }) },
+  );
+  if (!expireLostResponseChallenge.ok) {
+    throw new Error(`LOST_START_CHALLENGE_EXPIRY_FIXTURE_FAILED:${await expireLostResponseChallenge.text()}`);
+  }
+  const retriedStart = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/start`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: vdcId, study_id: enrolStudyId,
+      fieldwork_authorization_id: enrolAuthorizationId, assignment_id: enrolAssignmentId,
+      device_label: "Synthetic HTTP test device", platform: "android",
+      signing_public_jwk: enrolKeys.signingPublicJwk, agreement_public_jwk: enrolKeys.agreementPublicJwk,
+    }),
+  }));
+  const retriedStartPayload = await retriedStart.json();
+  if (retriedStart.status !== 201 || retriedStartPayload.status !== "pending_proof"
+    || retriedStartPayload.device_id !== enrolStartPayload.device_id
+    || retriedStartPayload.challenge_id === enrolStartPayload.challenge_id) {
+    throw new Error(`LOST_START_RESPONSE_RECOVERY_FAILED:${retriedStart.status}:${JSON.stringify(retriedStartPayload)}`);
+  }
+  enrolStartPayload = retriedStartPayload;
   const enrolSignature = await signResearchP256Proof(crypto, enrolKeys.signingPrivateKey, enrolStartPayload.signed_envelope);
   const finishEnrolment = (proof = enrolSignature) => handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/verify`, {
     method: "POST",
