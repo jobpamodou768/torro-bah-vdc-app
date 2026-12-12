@@ -1100,16 +1100,25 @@
   }
 
 
+  let participantConsentInitialization=0;
   async function initializeParticipantConsentWorkspace(context){
+    const initialization=++participantConsentInitialization;
     const client=context?.supabaseClient,vdcId=context?.vdcId,userId=context?.user?.id;
     if(!client||!vdcId||!userId)return;
     let permissions=[];
     try{const p=await client.rpc("get_my_vdc_permissions",{target_vdc_id:vdcId});if(!p.error&&Array.isArray(p.data))permissions=p.data.map(x=>x.permission_code);}catch{}
+    if(initialization!==participantConsentInitialization)return;
     const canManage=permissions.includes("manage_research_enumerator_assignments");
     const canAudit=permissions.includes("audit_research_history");
     const canEnumerate=permissions.includes("collect_research")||context?.roleCodes?.includes("research_enumerator");
-    if(!canManage&&!canAudit&&!canEnumerate)return;
-    const panel=document.querySelector('[data-research-panel="fieldwork"]');if(!panel)return;
+    const panel=document.querySelector('[data-research-panel="fieldwork"]');
+    if(!canManage&&!canAudit&&!canEnumerate){
+      const existing=panel?.querySelector("#researchParticipantConsentWorkspace");
+      existing?.__consentAbortController?.abort();
+      if(existing)existing.hidden=true;
+      return;
+    }
+    if(!panel)return;
     let section=panel.querySelector("#researchParticipantConsentWorkspace");
     if(!section){
       section=element("section");section.id="researchParticipantConsentWorkspace";section.className="research-study-section";
@@ -1149,18 +1158,31 @@
       section.append(form,withdrawal,element("h5","Consent and withdrawal register"),list);panel.append(section);
     }
     section.__consentAbortController?.abort();const controller=new AbortController();section.__consentAbortController=controller;
+    const isCurrent=()=>!controller.signal.aborted
+      &&section.__consentAbortController===controller
+      &&document.querySelector('[data-research-panel="fieldwork"]')===panel;
+    section.hidden=false;
     const form=section.querySelector("#researchParticipantConsentForm"),withdrawal=section.querySelector("#researchParticipantWithdrawalForm");
     const message=section.querySelector("#researchParticipantConsentMessage"),list=section.querySelector("#researchParticipantConsentList");
     const protocol=form.elements.namedItem("protocol_ref"),assignmentSelect=form.elements.namedItem("assignment_id"),consentSelect=withdrawal.elements.namedItem("consent_id");
     form.hidden=true;withdrawal.hidden=true;
     let activeAssignments=[],availableConsents=[];
     async function loadConsentWorkspace(){
-      const [assignmentsResult,authorizationResult,consentsResult]=await Promise.all([
+      let assignmentsResult,authorizationResult,consentsResult;
+      try {
+        [assignmentsResult,authorizationResult,consentsResult]=await Promise.all([
         client.from("research_enumerator_assignments").select("id,study_id,fieldwork_authorization_id,enumerator_user_id,assignment_start,assignment_end,status").eq("vdc_id",vdcId),
         client.from("research_fieldwork_authorizations").select("id,study_id,safeguards,status,fieldwork_start,fieldwork_end").eq("vdc_id",vdcId),
         client.from("research_participant_consents").select("id,study_id,fieldwork_authorization_id,participant_ref,consent_version,consent_decision,consent_method,consented_at,withdrawn_at,withdrawal_scope,withdrawal_channel").eq("vdc_id",vdcId).order("consented_at",{ascending:false})
-      ]);
-      if(assignmentsResult.error){message.textContent="Assigned fieldwork access could not be checked.";message.dataset.state="warning";return;}
+        ]);
+      } catch {
+        if(isCurrent()){form.hidden=true;withdrawal.hidden=true;list.replaceChildren();message.textContent="Consent, assignment and authorization records could not be verified. Consent and withdrawal actions are locked.";message.dataset.state="error";}
+        return false;
+      }
+      if(!isCurrent())return false;
+      if(assignmentsResult.error||authorizationResult.error||consentsResult.error){
+        form.hidden=true;withdrawal.hidden=true;list.replaceChildren();message.textContent="Consent, assignment or fieldwork authorization records could not be verified. Consent and withdrawal actions are locked.";message.dataset.state="error";return false;
+      }
       const allAssignments=assignmentsResult.data||[];
       activeAssignments=allAssignments.filter(a=>a.enumerator_user_id===userId&&a.status==="active"
         &&a.assignment_start<=new Date().toISOString().slice(0,10)&&a.assignment_end>=new Date().toISOString().slice(0,10));
@@ -1175,10 +1197,10 @@
         option.value=a.id;option.dataset.protocol=String(auth.safeguards?.consent_protocol_ref||"");option.dataset.study=a.study_id;option.dataset.authorization=a.fieldwork_authorization_id;
         assignmentSelect.append(option);
       }
-      assignmentSelect.onchange=()=>{protocol.value=assignmentSelect.selectedOptions[0]?.dataset.protocol||"";};
+      assignmentSelect.addEventListener("change",()=>{protocol.value=assignmentSelect.selectedOptions[0]?.dataset.protocol||"";},{signal:controller.signal});
       const canRecord=assignmentSelect.options.length>1;
       form.hidden=!canRecord;
-      availableConsents=consentsResult.error?[]:(consentsResult.data||[]);
+      availableConsents=consentsResult.data||[];
       const canWithdraw=canManage||activeAssignments.length>0;
       withdrawal.hidden=!canWithdraw;
       consentSelect.replaceChildren();
@@ -1198,6 +1220,7 @@
       }
       message.textContent=canRecord?"Active assigned fieldwork verified. Record consent before any questionnaire activity.":canManage?"No active enumerator assignment is available for consent recording.":"No current enumerator assignment is available; consent entry is locked.";
       message.dataset.state=canRecord?"success":"warning";
+      return true;
     }
     form.addEventListener("submit",async event=>{
       event.preventDefault();const v=new FormData(form),option=assignmentSelect.selectedOptions[0];
@@ -1210,9 +1233,10 @@
           p_protocol_ref:protocol.value,p_consent_version:String(v.get("consent_version")||"").trim(),
           p_decision:String(v.get("decision")||""),p_method:String(v.get("method")||"")
         });
+        if(!isCurrent())return;
         if(result.error){message.textContent="Consent was not recorded. Check the pseudonymous reference, active assignment, protocol and fieldwork authorization.";message.dataset.state="error";return;}
-        form.reset();await loadConsentWorkspace();message.textContent="Success: participant consent decision recorded. No questionnaire answers have been collected.";message.dataset.state="success";
-      }catch{message.textContent="Consent could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}
+        form.reset();const refreshed=await loadConsentWorkspace();if(isCurrent()&&refreshed){message.textContent="Success: participant consent decision recorded. No questionnaire answers have been collected.";message.dataset.state="success";}
+      }catch{if(isCurrent()){message.textContent="Consent could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}}
       finally{submit.disabled=false;}
     },{signal:controller.signal});
     withdrawal.addEventListener("submit",async event=>{
@@ -1224,9 +1248,10 @@
           p_vdc_id:vdcId,p_consent_id:String(v.get("consent_id")||""),
           p_scope:String(v.get("scope")||""),p_channel:String(v.get("channel")||"")
         });
+        if(!isCurrent())return;
         if(result.error){message.textContent="Withdrawal was not recorded. Check your assignment or Secretary General authority.";message.dataset.state="error";return;}
-        await loadConsentWorkspace();message.textContent="Success: participant withdrawal recorded and retained in the audit history.";message.dataset.state="success";
-      }catch{message.textContent="Withdrawal could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}
+        const refreshed=await loadConsentWorkspace();if(isCurrent()&&refreshed){message.textContent="Success: participant withdrawal recorded and retained in the audit history.";message.dataset.state="success";}
+      }catch{if(isCurrent()){message.textContent="Withdrawal could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}}
       finally{submit.disabled=false;}
     },{signal:controller.signal});
     await loadConsentWorkspace();
