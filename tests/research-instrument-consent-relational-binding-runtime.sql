@@ -21,6 +21,16 @@ declare
  ]'::jsonb;
  v_safeguards jsonb;
 begin
+ -- This workflow uses v_enum only as an enumerator; remove its synthetic
+ -- governance assignments locally so assignment checks cannot be bypassed.
+ reset role;
+ delete from public.member_role_assignments
+ where member_id=(select id from public.members where user_id=v_enum);
+ set local role authenticated;
+ perform set_config('request.jwt.claim.sub',v_enum::text,true);
+ if public.has_vdc_permission('manage_research_enumerator_assignments',v_vdc) then
+  raise exception 'Synthetic enumerator fixture unexpectedly has assignment-management permission';
+ end if;
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_study:=public.research_create_study(v_vdc,'REL-BIND-CI','Relational binding synthetic study',
   'Synthetic CI study for exact instrument binding and consent history safeguards.',null,null,null);
@@ -262,7 +272,8 @@ begin
 
  -- An expired enumerator assignment cannot withdraw consent.
  reset role;
- update public.research_enumerator_assignments set assignment_end=current_date-1 where id=v_assignment;
+ update public.research_enumerator_assignments
+ set assignment_start=current_date-7, assignment_end=current_date-1 where id=v_assignment;
  set local role authenticated;
  perform set_config('request.jwt.claim.sub',v_enum::text,true);
  v_denied:=false;
@@ -274,7 +285,8 @@ begin
  where id=v_consent and withdrawn_at is null;
  if v_count<>1 then raise exception 'Expired assignment attempt changed consent history'; end if;
  reset role;
- update public.research_enumerator_assignments set assignment_end=current_date+7 where id=v_assignment;
+ update public.research_enumerator_assignments
+ set assignment_start=current_date, assignment_end=current_date+7 where id=v_assignment;
  set local role authenticated;
 
  -- An enumerator cannot withdraw through a revoked fieldwork authorization.
