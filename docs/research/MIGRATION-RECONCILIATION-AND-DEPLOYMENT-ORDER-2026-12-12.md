@@ -75,6 +75,16 @@ PRs #127/#128 are drafts:
 
 Do not apply PR #128's global default change until its cross-schema compatibility implications are independently reviewed.
 
+### E. Authenticated VDC officer table privileges
+
+PR #127 now includes `202612120002_restrict_vdc_officer_authenticated_table_privileges.sql` after its anonymous/default-privilege migration. The migration revokes broad direct anon/authenticated privileges from four VDC tables and restores only the current application operations for authenticated users:
+- custom positions: SELECT/INSERT (UPDATE is withheld because no current UI update call exists, despite an UPDATE RLS policy);
+- officer appointments: SELECT/INSERT (review/approval uses the authorised workflow);
+- officer reports: SELECT/INSERT/UPDATE (draft editing; status transitions use dedicated RPCs);
+- report events: SELECT only (trigger-appended event history).
+
+The PostgreSQL runtime test checks both positive and negative table privileges. All five relevant PR #127 workflows passed on head `719c834bf780112a35996dcca58b393e5cbf307a`. This is repository-only and remains draft/unmerged with no independent review. Preview grants remain unchanged; include this migration in the VDC hardening deployment group only after review and separate authorization.
+
 ## Required order before any Preview deployment
 
 1. **Repository integrity:** merge/reconcile the unique migration-version correction only after its review; verify the full migration directory and the remote ledger use unique, canonical versions.
