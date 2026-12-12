@@ -46,6 +46,7 @@ test("fails when missingness, invalid responses or valid-count thresholds exceed
   assert.equal(report.overallStatus, "fail");
   assert.deepEqual(report.results[0].flags, [
     "missing_rate_exceeds_policy",
+    "invalid_rate_exceeds_policy",
     "valid_count_below_policy"
   ]);
 });
