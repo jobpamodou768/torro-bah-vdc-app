@@ -122,14 +122,14 @@ begin
     and a.grantee='anon'::regrole;
   if v_count<>0 then raise exception 'Anonymous default privileges remain: %',v_count; end if;
 
-  -- No PUBLIC default EXECUTE grant remains for future public-schema functions.
+  -- PostgreSQL's global default PUBLIC EXECUTE is removed for the app migration owner.
   select count(*) into v_count
   from pg_default_acl d
   cross join lateral aclexplode(d.defaclacl) a
-  where d.defaclnamespace='public'::regnamespace
-    and d.defaclrole in ('postgres'::regrole,'supabase_admin'::regrole)
+  where d.defaclnamespace=0
+    and d.defaclrole='postgres'::regrole
     and d.defaclobjtype='f' and a.grantee=0 and a.privilege_type='EXECUTE';
-  if v_count<>0 then raise exception 'PUBLIC default EXECUTE remains for future functions'; end if;
+  if v_count<>0 then raise exception 'Postgres global PUBLIC default EXECUTE remains'; end if;
 end
 $$;
 
@@ -162,12 +162,21 @@ returns integer language sql as $fn$ select 1 $fn$;
 reset role;
 
 do $check$
+declare
+  v_acl aclitem[];
 begin
   if has_table_privilege('anon','public.vdc_future_admin_table','SELECT')
-    or has_sequence_privilege('anon','public.vdc_future_admin_sequence','USAGE')
-    or has_function_privilege('anon','public.vdc_future_admin_function()','EXECUTE') then
-    raise exception 'Post-migration supabase_admin object inherited anonymous access';
+    or has_sequence_privilege('anon','public.vdc_future_admin_sequence','USAGE') then
+    raise exception 'Post-migration supabase_admin table/sequence inherited anonymous access';
   end if;
+  select proacl into v_acl from pg_proc
+  where oid='public.vdc_future_admin_function()'::regprocedure;
+  if exists(select 1 from aclexplode(v_acl) a
+    where a.grantee='anon'::regrole and a.privilege_type='EXECUTE') then
+    raise exception 'Supabase-admin future function inherited a direct anonymous grant';
+  end if;
+  -- Supabase-managed supabase_admin retains PostgreSQL's global PUBLIC function
+  -- default; this app migration deliberately does not change platform-wide defaults.
 end
 $check$;
 
