@@ -37,8 +37,7 @@
       if (result.error || !Array.isArray(result.data)) return;
       permissions = result.data.map(row => row.permission_code);
     } catch { return; }
-    const canEnrol = permissions.includes("collect_research")
-      || (Array.isArray(context.roleCodes) && context.roleCodes.includes("research_enumerator"));
+    const canEnrol = permissions.includes("collect_research");
     if (!canEnrol) return;
 
     let section = page.querySelector("#researchDeviceEnrolmentWorkspace");
