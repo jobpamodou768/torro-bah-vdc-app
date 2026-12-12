@@ -615,6 +615,10 @@ test("Research module renders, checks access and hides management pages from enu
     assert.match(await page.locator("#researchAiMessage").innerText(),/confirm that these planning notes contain no participant personal or sensitive information/i);
     await page.locator("#researchAiPrivacyConfirm").check();
     await page.locator("#researchAiTask").selectOption("questionnaire");
+    assert.equal(await page.locator("#researchAiPrivacyConfirm").isChecked(),false);
+    assert.equal(await page.locator("#researchAiPrompt").inputValue(),"");
+    assert.match(await page.locator("#researchAiMessage").innerText(),/planning notes changed/i);
+    await page.locator("#researchAiPrivacyConfirm").check();
     await page.locator("#researchAiGenerate").click();
     assert.match(await page.locator("#researchAiPrompt").inputValue(),/stable machine-friendly identifier/);
 
