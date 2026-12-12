@@ -809,7 +809,7 @@
         message.textContent="Success: fieldwork authorization request submitted for independent Chairperson review.";
         message.dataset.state="success";
         await loadRequests();
-      }catch{message.textContent="The request could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}
+      }catch{if(isCurrent()){message.textContent="The request could not be confirmed. Refresh the register before retrying.";message.dataset.state="error";}}
       finally{button.disabled=false;}
     },{signal:controller.signal});
 
@@ -825,13 +825,16 @@
         return;
       }
       if(!isCurrent())return;
-      if(result.error){message.textContent="Authorization records could not be loaded. Check the account's VDC access.";message.dataset.state="warning";return;}
+      if(result.error){list.replaceChildren();message.textContent="Authorization records could not be loaded. Check the account's VDC access.";message.dataset.state="warning";return;}
       let studies=[];
       let studyResult;
       try { studyResult=await client.rpc("research_list_studies",{p_vdc_id:vdcId}); }
       catch { if(isCurrent()){list.replaceChildren();message.textContent="Approved project references could not be verified. The fieldwork register is locked until refresh.";message.dataset.state="error";}return; }
       if(!isCurrent())return;
-      if(!studyResult.error&&Array.isArray(studyResult.data)) studies=studyResult.data;
+      if(studyResult.error||!Array.isArray(studyResult.data)){
+        list.replaceChildren();message.textContent="Approved project status could not be verified. The fieldwork register is locked until the project service is available.";message.dataset.state="error";return;
+      }
+      studies=studyResult.data;
       const approved=studies.filter(x=>x.status==="approved");
       const select=form.elements.namedItem("study_id");
       if(select){
