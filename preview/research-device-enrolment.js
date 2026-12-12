@@ -156,8 +156,8 @@
       .in("status", ["pending_proof", "pending_approval", "active", "rejected", "revoked"]);
     if (ownDevicesResult.error) {
       say("Your existing device status could not be checked. Recovery is locked; no new keys were created.", "warning");
-    } else if (ownDevicesResult.data?.length) {
-    } else {
+    }
+    if (!ownDevicesResult.error) {
       try {
         const vaultModule = await import("./research-device-key-vault.mjs");
         const localVault = vaultModule.createResearchDeviceKeyVault();
@@ -232,6 +232,7 @@
         say("Saved local enrolment recovery could not be checked. No new device keys were created.", "warning");
       }
     }
+    if (ownDevicesResult.data?.length) {
       let recovery = section.querySelector("#researchDeviceRecovery");
       if (!recovery) {
         recovery = el("section", undefined, "research-study-section");
