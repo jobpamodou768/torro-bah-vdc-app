@@ -146,10 +146,94 @@
       return;
     }
     say("Your active assignment is available. The server will independently recheck all study, instrument, membership and authorisation requirements.", "success");
+    let pendingAttempt = null;
+
+    // Resume only registrations owned by this signed-in user. RLS independently
+    // enforces this scope; public JWKs are read from the server, never private keys.
+    const ownDevicesResult = await client.from("research_device_registrations")
+      .select("id,user_id,vdc_id,study_id,fieldwork_authorization_id,assignment_id,device_label,platform,key_version,status,proof_signing_public_key_jwk,public_key_jwk")
+      .eq("vdc_id", vdcId).eq("user_id", userId)
+      .in("status", ["pending_proof", "pending_approval", "active", "rejected", "revoked"]);
+    if (ownDevicesResult.error) {
+      say("Your existing device status could not be checked. Recovery is locked; no new keys were created.", "warning");
+    } else if (ownDevicesResult.data?.length) {
+      let recovery = section.querySelector("#researchDeviceRecovery");
+      if (!recovery) {
+        recovery = el("section", undefined, "research-study-section");
+        recovery.id = "researchDeviceRecovery";
+        recovery.append(el("h4", "Your registered research devices"));
+        section.insertBefore(recovery, form);
+      }
+      recovery.querySelectorAll("[data-device-recovery-row]").forEach(node => node.remove());
+      for (const device of ownDevicesResult.data) {
+        const row = el("div", undefined, "record-card");
+        row.dataset.deviceRecoveryRow = "true";
+        const title = el("strong", device.device_label || "Research device");
+        const detail = el("p", "Status: " + device.status.replaceAll("_", " ")
+          + " · Platform: " + device.platform + " · Key version: " + device.key_version);
+        row.append(title, detail);
+        if (device.status === "pending_proof") {
+          const assignment = assignments.find(item => item.id === device.assignment_id
+            && item.study_id === device.study_id
+            && item.fieldwork_authorization_id === device.fieldwork_authorization_id);
+          if (assignment) {
+            const resume = el("button", "Resume saved device proof", "secondary");
+            resume.type = "button";
+            resume.addEventListener("click", async () => {
+              resume.disabled = true;
+              let recoveryVault;
+              try {
+                const vaultModule = await import("./research-device-key-vault.mjs");
+                recoveryVault = vaultModule.createResearchDeviceKeyVault();
+                const saved = await recoveryVault.get(device.id);
+                if (!saved || saved.userId !== userId || saved.vdcId !== vdcId
+                  || saved.studyId !== device.study_id || saved.assignmentId !== device.assignment_id
+                  || saved.keyVersion !== device.key_version) {
+                  throw new Error("The matching private key is not available in this browser. Recovery is locked.");
+                }
+                const sessionCheck = await client.auth.getSession();
+                if (sessionCheck.error || sessionCheck.data?.session?.user?.id !== userId) {
+                  throw new Error("Your sign-in session changed. Sign in again before resuming.");
+                }
+                assignmentSelect.value = device.assignment_id;
+                section.querySelector("#researchDeviceLabel").value = device.device_label || "My research device";
+                section.querySelector("#researchDevicePlatform").value = device.platform;
+                pendingAttempt = {
+                  temporaryId: null, deviceId: device.id, userId, vdcId,
+                  studyId: device.study_id, assignmentId: device.assignment_id,
+                  authorizationId: device.fieldwork_authorization_id,
+                  signingPrivateKey: saved.signingPrivateKey,
+                  signingPublicJwk: device.proof_signing_public_key_jwk,
+                  agreementPublicJwk: device.public_key_jwk
+                };
+                form.hidden = false;
+                submit.textContent = "Resume saved device proof";
+                say("Saved device key matched. Requesting a fresh server challenge; approval remains separate.", "info");
+                form.requestSubmit();
+              } catch (error) {
+                say(error?.message || "Saved device proof could not be resumed.", "warning");
+                resume.disabled = false;
+              } finally {
+                try { await recoveryVault?.close(); } catch {}
+              }
+            });
+            row.append(resume);
+          } else {
+            row.append(el("p", "The original assignment is no longer currently authorised. Proof recovery is locked."));
+          }
+        } else if (device.status === "pending_approval") {
+          row.append(el("p", "Proof is verified. A separate authorised VDC manager must decide; this account cannot approve its own device."));
+        } else if (device.status === "active") {
+          row.append(el("p", "Approved by the VDC. This status alone does not activate fieldwork or respondent-data collection."));
+        } else {
+          row.append(el("p", "This device is " + device.status + ". It cannot be resumed."));
+        }
+        recovery.append(row);
+      }
+    }
+
     if (form.dataset.bound === "true") return;
     form.dataset.bound = "true";
-
-    let pendingAttempt = null;
     form.addEventListener("submit", async event => {
       event.preventDefault();
       if (submit.disabled) return;
