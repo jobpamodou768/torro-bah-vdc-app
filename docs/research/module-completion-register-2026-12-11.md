@@ -1,7 +1,7 @@
 # Research & Statistics module completion register
 
-**Snapshot date:** 2026-12-11  
-**Branch:** `feature/research-consent-governance-combined-validation-2026-12-10`  
+**Snapshot date:** 2026-12-12  
+**Branch:** `main` (current mainline evidence through PR #119)  
 **Release status:** In development. Not approved for live respondent-data collection or deployment.
 
 This register distinguishes implemented security foundations from features that are still incomplete. “CI-tested” means synthetic data in disposable test environments; it does not mean deployed or accepted against the hosted VDC application.
@@ -28,8 +28,8 @@ This register distinguishes implemented security foundations from features that 
 
 - [ ] Complete role-by-role browser acceptance for all Research pages, including Secretary General, Chairperson, Auditor, Research Manager, enumerator and read-only roles. (Secretary General, Chairperson, Auditor, Enumerator, reports-only and device-management-only browser coverage is CI-tested; Research Manager and remaining read-only role combinations still require acceptance.)
 - [ ] End-to-end integration of study, instrument, governance, fieldwork and consent screens against the reconciled hosted schema.
-- [ ] Offline collection interface, encrypted local queue, retry handling, conflict resolution, signed synchronization and receipts. Existing work is a security foundation and synthetic test groundwork, not a connected collection workflow.
-- [ ] Device enrolment, device-bound key lifecycle, revocation interface and two-person recovery workflow. Existing work is a security foundation; enrolment and recovery drills remain incomplete.
+- [ ] Offline collection interface, encrypted local queue, retry handling, conflict resolution, signed synchronization and receipts. Signed-sync acceptance and respondent-response persistence remain separate, blocked work; no offline answer collection is enabled.
+- [ ] Complete device enrolment operations, device-bound key lifecycle, revocation interface and two-person recovery workflow. The database foundation, P-256 proof gateway and local Auth/PostgREST integration are CI-tested, but the Edge Function is not deployed, no officer role has been granted device-management permission, and real-device enrolment/revocation/recovery drills remain incomplete.
 - [ ] Privacy notice and participant-facing explanation workflow.
 - [ ] Retention schedule, deletion workflow, anonymisation/pseudonymisation review and documented ethical-review process.
 - [ ] Data-quality dashboard and validation/reconciliation workflow.
@@ -56,10 +56,10 @@ These remain disabled until the schema baseline is reconciled, security and priv
 
 1. Recover and reconcile the canonical schema-only baseline. Do not replay the incomplete repository migration set or reset the hosted preview.
 2. Rebuild a reproducible disposable database from that baseline and apply the migration chain in order.
-3. Extend real Supabase Auth/JWT/PostgREST tests from the consent workflow to every Research table, RPC and role.
+3. Extend real Supabase Auth/JWT/PostgREST tests to every Research table, RPC and role. Consent lifecycle and device enrolment now have local integration harnesses; full role/table coverage remains outstanding.
 4. Complete end-to-end UI and integration acceptance across all relevant roles.
 5. Complete privacy, retention, deletion, anonymisation, ethical-review and publication governance requirements.
-6. Complete offline synchronization, device enrolment, revocation and recovery drills.
+6. Complete signed offline synchronization and real-device enrolment, revocation and recovery drills; approve the exact device-manager role mapping before assigning that permission.
 7. Conduct final security review and record evidence for each acceptance criterion.
 8. Obtain explicit approval before enabling respondent-response capture, activating fieldwork or deploying changes to a hosted environment.
 
@@ -69,7 +69,7 @@ These remain disabled until the schema baseline is reconciled, security and priv
 - All recent automated tests use synthetic data in disposable CI databases or a disposable local Supabase stack.
 - No hosted database migrations have been applied during this work.
 - The hosted preview's migration history and schema still differ from the repository; the differences are recorded in `schema-baseline-reconciliation-2026-12-11.md`.
-- No respondent-response tables, answer-capture RPCs or Edge Functions have been created.
+- No respondent-response tables or answer-capture RPCs have been created. A device-enrolment-only Edge Function is present in the repository but has not been deployed; it has no respondent-answer or sync routes.
 
 
 ## 2026-12-12 grouped validation update
@@ -176,3 +176,15 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - Hosted preview migration history remains at 96 entries, latest `20261209173116`; repository now contains 42 SQL migration files. Counts and filename comparisons are inventory indicators only, not schema equivalence.
 - Canonical schema-only export/reconciliation, full hosted Auth/JWT/PostgREST acceptance, complete role acceptance, privacy/retention/ethics governance, offline/device operational drills and explicit release approval remain outstanding.
 - No respondent-answer capture, real fieldwork, offline synchronization activation or hosted deployment is authorized.
+
+
+## 2026-12-12 device enrolment and Auth integration batch — merged
+
+- [x] PR #116 merged the device registry, enrolment challenges, device events, sync receipt metadata, gateway-only enrolment RPCs, independent device approval/revocation and staged device key-version lifecycle.
+- [x] The device foundation uses a dedicated `manage_research_devices` permission and VDC-scoped RLS. The migration does not assign that permission to Secretary General or any other officer automatically. The disposable tests grant it only to a synthetic role.
+- [x] PR #117 merged a separate Edge Function with only `/enrolment/start` and `/enrolment/verify` routes. It checks authenticated identity, current collection permission, exact assignment, authorized fieldwork, approved study/instrument, active membership and P-256 proof.
+- [x] PR #118 merged a real local Supabase GoTrue/Auth + PostgREST integration test for enrolment proof, self-approval denial, independent approval and reasoned revocation.
+- [x] PR #119 merged a real local Supabase Auth/JWT/PostgREST consent acceptance harness applying migrations 202612100016–202612100019. It verifies enumerator-only register visibility, cross-enumerator/VDC isolation, expired/revoked fieldwork denial, manager withdrawal after closure and Auditor access.
+- [ ] All these are repository and disposable-local test results only. The device Edge Function is not deployed, the hosted preview has not been migrated, and no real device has been enrolled.
+- [ ] No device-management permission is assigned to a real officer role until the VDC approves the exact permission mapping.
+- [ ] PR #104 remains an older stacked draft with preview/schema-inventory work still requiring separate reconciliation. PR #105 remains draft and blocked for respondent-response persistence and signed offline synchronization.

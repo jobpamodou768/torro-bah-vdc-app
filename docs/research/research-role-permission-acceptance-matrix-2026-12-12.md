@@ -9,6 +9,7 @@
 - Keep permission bundles narrow and separate creation, independent approval, fieldwork authorization, assignment, collection, reporting, device management and audit.
 - Do not infer a new role's permissions from its title.
 - Browser tests with synthetic permissions demonstrate UI visibility and interaction only. Backend RLS/RPC tests remain necessary for database enforcement.
+- The `manage_research_devices` permission exists in the backend foundation, but it is not automatically assigned to Secretary General or any other officer. A real VDC role assignment requires an explicitly approved permission mapping.
 
 ## Existing tested permission contexts
 
@@ -43,3 +44,10 @@ Only then should the approved bundle be added to role configuration and tested i
 - Verify each existing permission context against the canonical hosted schema after that baseline is safely recovered.
 - Add explicit negative tests for any currently uncovered permission combinations; do not invent a role to fill a test gap.
 - Keep respondent-answer capture and fieldwork activation disabled until all release gates and a separate approval are complete.
+
+
+## Device-manager assignment gate
+
+The backend permission code `manage_research_devices` and its VDC-scoped read policies are present and CI-tested. The migration intentionally does not seed this permission onto the Secretary General role or any other production role. The local test assigns it only to a synthetic disposable role to verify the manager path.
+
+Before a real officer receives device-management access, the VDC must approve the position, exact permission bundle, separation-of-duties rule (no self-approval), VDC scope, delegation, expiry and revocation. Until then, no officer is assumed to be a device manager.
