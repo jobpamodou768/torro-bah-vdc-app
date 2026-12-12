@@ -1,0 +1,82 @@
+# Research & Statistics Release-Gate Audit — 12 December 2026
+
+## Purpose and release boundary
+
+This is a current engineering acceptance snapshot. It distinguishes repository work and automated tests from hosted deployment and governance authorization.
+
+**Decision: the Research module remains a protected development environment. It is not accepted for real respondent data, fieldwork, offline collection, AI processing of respondent data, statistical publication or production deployment.**
+
+## Current repository work verified
+
+- VDC-scoped Research project creation and approval controls.
+- Governance decision register with separate proposal and Chairperson endorsement actions.
+- Fieldwork request, authorization and revocation controls.
+- Enumerator assignment controls and participant consent recording/withdrawal safeguards.
+- Relational binding of approved instrument identity, version and content digest.
+- Versioned statistical indicator catalogue, source binding, metadata validation history, rule-set controls and retirement safeguards.
+- Database security-posture runtime checks for RLS, grants, scoped read policies, SECURITY DEFINER search paths and explicit authenticated RPC exposure.
+- Indicator catalogue interface selectively integrated into the current Research shell.
+- Session/VDC-switch protections, abortable requests, stale-workspace clearing, request-error handling and duplicate-submit protection.
+- Browser SDK version pinning and regression test.
+- CodeQL JavaScript/TypeScript analysis and weekly GitHub Actions dependency updates.
+
+## Latest automated validation snapshot
+
+On the latest PR #131 head recorded for this audit:
+
+- Research UI shell and indicator browser acceptance: passed.
+- Research module JavaScript syntax check: passed.
+- Browser SDK exact-version regression: passed.
+- CodeQL JavaScript/TypeScript analysis: passed.
+- PR #130 PostgreSQL 17 indicator catalogue schema/workflow and security-posture checks: passed on the recorded tested code tree.
+- PR #129 migration-version guard and related regression checks: passed on the recorded tested code tree.
+
+These checks are branch/commit-specific. A later code change requires the relevant checks to run again.
+
+## Remaining release gates
+
+### 1. Independent review and repository consolidation
+
+- PRs #129, #130 and #131 remain draft/unmerged and require independent review.
+- Review the migration-version corrections, indicator schema/workflow and security posture, UI session lifecycle, browser coverage, SDK pin and CodeQL configuration.
+- Review remaining platform-wide hardening PRs #127 and #128 separately. In particular, #128 changes global function execution defaults across schemas and requires compatibility review.
+- Triage any CodeQL alerts in GitHub Code Scanning; a successful analysis run is not the same as alert triage.
+
+### 2. Hosted Preview reconciliation
+
+- The intended project is Torro Bah Finance Preview, Supabase project `vnzqwjzqbijilppzanod`.
+- The latest read-only ledger observation recorded in the migration reconciliation document ends at `20261209173116`.
+- Compare each unapplied migration's SQL and resulting schema against the actual hosted objects. Similar migration names or timestamps are not proof of equivalence.
+- Do not edit the migration ledger manually or apply migrations merely to make it match repository history.
+- Any hosted migration requires a separately reviewed, ordered plan and explicit authorization.
+
+### 3. Offline device and sync acceptance
+
+- The Offline page is not an accepted respondent-data capture workflow.
+- Static PWA asset caching is not encrypted respondent-data storage.
+- Device enrolment/key-lifecycle foundations and an isolated Edge Function exist in repository work, but are not equivalent to a fully deployed, accepted offline collection/sync system.
+- Encrypted local storage, account/VDC-bound queue lifecycle, signed batch transport, replay-safe retries, conflict handling, revocation, restore/recovery and end-to-end acceptance remain release gates.
+
+### 4. Statistics, reporting and publication
+
+- Indicator metadata approval is not statistical calculation or publication approval.
+- A future statistics pipeline must implement validation, privacy-safe aggregation, disclosure controls, small-cell suppression and VDC isolation.
+- Reports require independent technical review and the Chairperson's final publication endorsement, with an immutable decision trail.
+- No publication activation is authorized.
+
+### 5. AI Research Workspace
+
+- AI-generated text or analysis must remain a draft and cannot approve studies, instruments, fieldwork, consent or publication.
+- Before processing research data, define permitted data classes, minimisation/redaction, VDC access, provider retention/training terms, user confirmation, cost limits, audit history and a non-AI fallback.
+- No identifiable respondent data may be sent to an AI provider by default.
+
+### 6. Ethics and operational readiness
+
+- Privacy notice, retention/deletion schedule, anonymisation, participant withdrawal handling, independent ethical review, field procedures and officer training remain operational release gates.
+- The consent withdrawal channel is caller-reported unless independently verified; the system must distinguish the reported requester, authenticated recorder and any actual verification evidence.
+
+## Explicitly not authorized
+
+This audit does not authorize hosted database changes, Edge Function deployment, respondent-data entry, real-data fieldwork, offline collection, AI processing of identifiable research data, cross-VDC aggregation or public statistical publication.
+
+A separate governance decision and documented end-to-end acceptance are required before any of those activities begin.
