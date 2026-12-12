@@ -334,7 +334,7 @@
     if (canCreate || canApprove || canAudit || granted.has("manage_research_governance")) availablePages.add("governance");
     if (canCollect || canRequestFieldwork || canAuthorizeFieldwork || canManageEnumeratorAssignments || canAudit) availablePages.add("fieldwork");
     if (canCollect) availablePages.add("offline");
-    if (canCreate || canManageDevices || canCollect) availablePages.add("devices");
+    if (canCreate || canManageDevices || granted.has("collect_research")) availablePages.add("devices");
     if (canReviewReports) availablePages.add("reports");
     if (canViewQuality) availablePages.add("quality");
     if (canUseAiWorkspace) availablePages.add("ai_workspace");
