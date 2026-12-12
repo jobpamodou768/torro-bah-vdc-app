@@ -1539,6 +1539,35 @@ window.initializeResearchModule=async function(context={}){
     node.textContent = text;
     node.dataset.state = state || "info";
   }
+  function qualityPolicyError(policy) {
+    if (!policy || typeof policy !== "object" || Array.isArray(policy)) {
+      return "Quality policy must be a JSON object.";
+    }
+    const required = [
+      "maximum_invalid_rate", "maximum_missing_rate", "minimum_valid_count",
+      "minimum_valid_denominator", "policy_version"
+    ];
+    const keys = Object.keys(policy).sort();
+    if (keys.length !== required.length || keys.some((key, index) => key !== required[index])) {
+      return "Use exactly the five required research-quality-v1 policy fields.";
+    }
+    if (policy.policy_version !== "research-quality-v1") {
+      return "Unsupported quality policy version. Use research-quality-v1.";
+    }
+    for (const field of ["minimum_valid_count", "minimum_valid_denominator"]) {
+      if (!Number.isSafeInteger(policy[field]) || policy[field] < 5 || policy[field] > 2147483647) {
+        return field + " must be a whole number of at least five.";
+      }
+    }
+    for (const field of ["maximum_missing_rate", "maximum_invalid_rate"]) {
+      if (typeof policy[field] !== "number" || !Number.isFinite(policy[field])
+        || policy[field] < 0 || policy[field] > 1) {
+        return field + " must be a number between zero and one.";
+      }
+    }
+    return null;
+  }
+
   function parseJsonField(form, name, expectedType) {
     const raw = String(new FormData(form).get(name) || "").trim();
     const value = JSON.parse(raw);
@@ -1920,6 +1949,11 @@ window.initializeResearchModule=async function(context={}){
               if (sourceRows.length === 0 || !sourceRows.some(s => s.source_role === "numerator")
                 || (version.denominator_definition && !sourceRows.some(s => s.source_role === "denominator"))) {
                 setMessage(message, "Bind the required numerator and denominator questions before submission.", "warning");
+                return;
+              }
+              const policyError = qualityPolicyError(version.quality_rules);
+              if (policyError) {
+                setMessage(message, "Submission blocked: " + policyError, "warning");
                 return;
               }
               submit.disabled = true;

@@ -31,7 +31,7 @@ window.supabase = {
    if(name==="research_list_studies") return {data:[],error:null};
    if(name==="research_indicator_create_draft") {
     (window.__indicatorDefinitions ||= []).push({id:"synthetic-indicator-definition",indicator_code:params.p_indicator_code,created_by:"synthetic-indicator-author",created_at:"2026-12-10T00:00:00Z"});
-    (window.__indicatorVersions ||= []).push({id:"synthetic-indicator-version",vdc_id:params.p_vdc_id,indicator_id:"synthetic-indicator-definition",version_no:1,title:params.p_title,domain_code:params.p_domain_code,definition_text:params.p_definition_text,unit_code:params.p_unit_code,numerator_definition:params.p_numerator_definition,denominator_definition:params.p_denominator_definition,population_definition:params.p_population_definition,reference_period:params.p_reference_period,geography_level:params.p_geography_level,status:"draft",created_by:"synthetic-indicator-author"});
+    (window.__indicatorVersions ||= []).push({id:"synthetic-indicator-version",vdc_id:params.p_vdc_id,indicator_id:"synthetic-indicator-definition",version_no:1,title:params.p_title,domain_code:params.p_domain_code,definition_text:params.p_definition_text,unit_code:params.p_unit_code,numerator_definition:params.p_numerator_definition,denominator_definition:params.p_denominator_definition,population_definition:params.p_population_definition,reference_period:params.p_reference_period,geography_level:params.p_geography_level,status:"draft",quality_rules:params.p_quality_rules,created_by:"synthetic-indicator-author"});
     return {data:"synthetic-indicator-version",error:null};
    }
    if(name==="research_indicator_update_draft") {
@@ -163,7 +163,7 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.locator('#researchIndicatorCreateForm [name="reference_period"]').fill("annual");
   await page.locator('#researchIndicatorCreateForm [name="disaggregation_schema"]').fill('["sex"]');
   await page.locator('#researchIndicatorCreateForm [name="missing_value_rules"]').fill('{"missing":"exclude","refused":"exclude","not_applicable":"exclude"}');
-  await page.locator('#researchIndicatorCreateForm [name="quality_rules"]').fill('{"minimum_valid_denominator":10}');
+  await page.locator('#researchIndicatorCreateForm [name="quality_rules"]').fill('{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02,"minimum_valid_count":10}');
   const disclosureField=page.locator('#researchIndicatorCreateForm [name="disclosure_rules"]');
   const defaultDisclosure=JSON.parse(await disclosureField.inputValue());
   assert.equal(defaultDisclosure.small_cell_suppression,true);
@@ -228,7 +228,20 @@ test("Indicator catalogue is permission-gated and can submit a draft through the
   await page.evaluate(()=>{window.__indicatorValidationResult={valid:true,status:"pass",blocking_count:0,warning_count:0,candidate_digest:"b".repeat(64),findings:[]};});
   await page.getByRole("button",{name:"Run metadata quality checks"}).click();
   await page.getByText(/Passed: metadata checks completed/).waitFor();
-  await page.evaluate(()=>{window.__indicatorValidationResult={valid:false,status:"blocked",blocking_count:1,warning_count:0,findings:[{code:"formula_operation_unsupported",severity:"block",message:"Unsupported formula operation."}]};});
+  const validationsBeforePolicyGuard=await page.evaluate(()=>window.__indicatorRpcCalls.filter(x=>x.name==="research_indicator_validate_draft").length);
+  await page.evaluate(()=>{
+   const version=window.__indicatorVersions.find(x=>x.id==="synthetic-indicator-version");
+   version.quality_rules={policy_version:"research-quality-v0",minimum_valid_denominator:10,maximum_missing_rate:0.1,maximum_invalid_rate:0.02,minimum_valid_count:10};
+  });
+  await page.getByRole("button",{name:"Submit for independent review"}).click();
+  await page.getByText(/Submission blocked: Unsupported quality policy version/).waitFor();
+  const validationsAfterPolicyGuard=await page.evaluate(()=>window.__indicatorRpcCalls.filter(x=>x.name==="research_indicator_validate_draft").length);
+  assert.equal(validationsAfterPolicyGuard,validationsBeforePolicyGuard,"invalid quality policy must be blocked before metadata RPC");
+  await page.evaluate(()=>{
+   const version=window.__indicatorVersions.find(x=>x.id==="synthetic-indicator-version");
+   version.quality_rules={policy_version:"research-quality-v1",minimum_valid_denominator:10,maximum_missing_rate:0.1,maximum_invalid_rate:0.02,minimum_valid_count:10};
+   window.__indicatorValidationResult={valid:false,status:"blocked",blocking_count:1,warning_count:0,findings:[{code:"formula_operation_unsupported",severity:"block",message:"Unsupported formula operation."}]};
+  });
   await page.getByRole("button",{name:"Submit for independent review"}).click();
   await page.getByText(/Submission blocked by metadata validation: Unsupported formula operation/).waitFor();
   const blockedSubmit=await page.evaluate(()=>window.__indicatorRpcCalls.some(x=>x.name==="research_indicator_submit"));

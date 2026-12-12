@@ -24,7 +24,7 @@ declare
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_study uuid; v_instrument uuid; v_version uuid; v_revision uuid; v_revision_rejected uuid; v_pending uuid; v_unsubmitted uuid;
  v_instrument_digest text; v_definition_digest text; v_status text; v_count integer; v_retired timestamptz;
- v_validation jsonb; v_detail text; v_validation_run uuid;
+ v_validation jsonb; v_detail text; v_validation_run uuid; v_bad_policy jsonb;
  v_signature text; v_function_def text;
  v_first jsonb; v_second jsonb; v_list jsonb; v_verified jsonb; v_denied boolean;
  v_binding_num uuid; v_binding_den uuid; v_event_id uuid; v_rule_set_digest text;
@@ -34,7 +34,7 @@ declare
  ]'::jsonb;
  v_disagg jsonb:='["sex","community"]'::jsonb;
  v_missing jsonb:='{"missing":"exclude","refused":"exclude","not_applicable":"exclude"}'::jsonb;
- v_quality jsonb:='{"minimum_valid_denominator":10}'::jsonb;
+ v_quality jsonb:='{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02,"minimum_valid_count":10}'::jsonb;
  v_disclosure jsonb:='{"small_cell_suppression":true,"minimum_cell_size":5}'::jsonb;
  v_formula jsonb:='{"operation":"ratio","scale":100,"rounding":"one_decimal"}'::jsonb;
 begin
@@ -457,6 +457,47 @@ begin
  where vdc_id=v_vdc and indicator_version_id=v_version and status='blocked';
  if v_count<2 then raise exception 'Blocked validation attempts were not retained in history'; end if;
 
+ -- The approved indicator's immutable quality_rules are its policy source.
+ -- Invalid policy versions, missing thresholds and unsafe limits must fail
+ -- at the database submission boundary even if generic metadata validation passes.
+ foreach v_bad_policy in array array[
+  '{"policy_version":"research-quality-v0","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02,"minimum_valid_count":10}'::jsonb,
+  '{"policy_version":"research-quality-v1","minimum_valid_denominator":4,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02,"minimum_valid_count":10}'::jsonb,
+  '{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":1.1,"maximum_invalid_rate":0.02,"minimum_valid_count":10}'::jsonb,
+  '{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":-0.01,"minimum_valid_count":10}'::jsonb,
+  '{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02,"minimum_valid_count":4}'::jsonb,
+  '{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02}'::jsonb
+ ] loop
+  perform public.research_indicator_update_draft(
+   v_vdc,v_version,'Households with reliable water','water',
+   'Share of households reporting reliable access to their primary water source.','percent',
+   'Households reporting reliable water access.',
+   'Households with a valid answer to the water reliability question.',
+   'Households in the VDC covered by the approved study.','annual','vdc',
+   v_disagg,v_missing,v_bad_policy,v_disclosure,'METHOD-WATER-01',v_formula
+  );
+  begin
+   perform public.research_indicator_submit(v_vdc,v_version);
+   raise exception 'Invalid quality policy was accepted: %',v_bad_policy;
+  exception when check_violation then
+   get stacked diagnostics v_detail=message_text;
+   if v_detail not like 'RESEARCH_QUALITY_POLICY_INVALID:%' then raise; end if;
+  end;
+ end loop;
+
+ perform public.research_indicator_update_draft(
+  v_vdc,v_version,'Households with reliable water','water',
+  'Share of households reporting reliable access to their primary water source.','percent',
+  'Households reporting reliable water access.',
+  'Households with a valid answer to the water reliability question.',
+  'Households in the VDC covered by the approved study.','annual','vdc',
+  v_disagg,v_missing,v_quality,v_disclosure,'METHOD-WATER-01',v_formula
+ );
+ v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
+ if coalesce((v_validation->>'valid')::boolean,false) is not true then
+  raise exception 'Restored quality policy did not pass metadata validation: %',v_validation;
+ end if;
+ v_validation_run:=(v_validation->>'validation_run_id')::uuid;
  perform public.research_indicator_submit(v_vdc,v_version);
  select count(*) into v_count from public.research_indicator_events
  where vdc_id=v_vdc and indicator_version_id=v_version and event_type='version_submitted'
