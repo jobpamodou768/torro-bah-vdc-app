@@ -25,6 +25,12 @@ window.supabase = {
     if(name==="research_list_studies")return {data:[],error:null};
     if(name==="research_list_calculation_drafts")return {data:window.__calculationDrafts||[],error:null};
     if(name==="research_get_calculation_draft_quality")return {data:window.__qualityReceipts?.[params.p_draft_id]||null,error:null};
+    if(name==="research_get_calculation_draft_source_evidence_review")return {data:window.__sourceEvidenceReviews?.[params.p_draft_id]||null,error:null};
+    if(name==="research_review_calculation_draft_source_evidence") {
+     const review={review:{evidenceReviewStatus:"reviewed_not_authenticated",respondentProvenanceStatus:"not_verified",publicationEligible:false,evidenceCount:params.p_evidence_items.length,evidence:params.p_evidence_items},reviewHash:"d".repeat(64)};
+     (window.__sourceEvidenceReviews ||= {})[params.p_draft_id]=review;
+     return {data:review,error:null};
+    }
     if(name==="research_assess_calculation_draft_quality") {
      const receipt={receipt:{assessmentStatus:"pass",verificationStatus:"not_verified",publicationEligible:false,sourceOrigin:"manual_aggregate_entry",results:params.p_question_results},receiptHash:"c".repeat(64)};
      (window.__qualityReceipts ||= {})[params.p_draft_id]=receipt;
@@ -150,6 +156,30 @@ test("Research calculation draft workspace saves only unverified aggregate draft
   await page.getByText(/Quality assessment saved: pass/).waitFor();
   await page.getByText(/Quality assessment: pass/).waitFor();
   await page.getByText(/Verification: not verified · Publication eligibility: disabled/).waitFor();
+  const evidenceForm=page.locator('[data-research-panel="calculation_drafts"] form').filter({has:page.getByText("Independent source-evidence review")});
+  await evidenceForm.waitFor({state:"visible"});
+  await evidenceForm.locator('[name="binding-1__evidenceReference"]').fill("SYNTHETIC-REGISTER-1");
+  await evidenceForm.locator('[name="binding-1__evidenceSha256"]').fill("a".repeat(64));
+  await evidenceForm.locator('[name="binding-1__evidenceLocator"]').fill("Synthetic fixture, row 1");
+  await evidenceForm.locator('[name="binding-1__sourceCustodian"]').fill("Synthetic custodian");
+  await evidenceForm.locator('[name="binding-1__sourcePeriod"]').fill("2026-01");
+  await evidenceForm.locator('[name="binding-1__extractionMethod"]').selectOption("tabulation");
+  await evidenceForm.getByRole("button",{name:"Record source-evidence review"}).click();
+  await page.getByText(/Source-evidence review recorded/).waitFor();
+  await page.getByText(/Source evidence: reviewed_not_authenticated/).waitFor();
+  await page.getByText(/Respondent provenance: not verified · Publication eligibility: disabled/).waitFor();
+  const evidenceCall=await page.evaluate(()=>window.__calculationRpcCalls.find(x=>x.name==="research_review_calculation_draft_source_evidence"));
+  assert.equal(evidenceCall.params.p_vdc_id,"vdc-one");
+  assert.equal(evidenceCall.params.p_draft_id,"draft-1");
+  assert.deepEqual(evidenceCall.params.p_evidence_items,[{
+    sourceBindingId:"binding-1",
+    evidenceReference:"SYNTHETIC-REGISTER-1",
+    evidenceSha256:"a".repeat(64),
+    evidenceLocator:"Synthetic fixture, row 1",
+    sourceCustodian:"Synthetic custodian",
+    sourcePeriod:"2026-01",
+    extractionMethod:"tabulation"
+  }]);
   const assessmentCall=await page.evaluate(()=>window.__calculationRpcCalls.find(x=>x.name==="research_assess_calculation_draft_quality"));
   assert.equal(assessmentCall.params.p_vdc_id,"vdc-one");
   assert.equal(assessmentCall.params.p_draft_id,"draft-1");

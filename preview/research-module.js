@@ -2532,6 +2532,143 @@ window.initializeResearchModule=async function(context={}){
               node("small", "Verification: not verified · Publication eligibility: disabled."),
               node("small", "Quality receipt hash: " + String(qualityLookup.data.receiptHash || "").slice(0, 16) + "…")
             );
+
+            let evidenceLookup;
+            try {
+              evidenceLookup = await call("research_get_calculation_draft_source_evidence_review", {
+                p_vdc_id: vdcId, p_draft_id: entry.id
+              });
+            } catch {
+              evidenceLookup = { error: true };
+            }
+            if (controller.signal.aborted || run !== generation) return;
+            if (evidenceLookup.error) {
+              card.append(node("p", "Source-evidence review status could not be checked. No further review action is available.", "hint"));
+            } else if (evidenceLookup.data?.review) {
+              const savedReview = evidenceLookup.data.review;
+              card.append(
+                node("p", "Source evidence: " + String(savedReview.evidenceReviewStatus || "unknown"), "notice"),
+                node("small", "Respondent provenance: not verified · Publication eligibility: disabled."),
+                node("small", "Evidence items reviewed: " + String(savedReview.evidenceCount ?? 0)),
+                node("small", "Evidence review hash: " + String(evidenceLookup.data.reviewHash || "").slice(0, 16) + "…"),
+                node("p", "This records a review of declared evidence references only. It does not authenticate files or prove the source figures.", "hint")
+              );
+            } else if (canReview && payload.actorId !== context?.user?.id) {
+              const byQuestion = bindingsByVersion.get(receipt.indicatorVersionId) || new Map();
+              const groups = Array.from(byQuestion, ([questionId, ids]) => ({ questionId, ids }));
+              if (!bindingsAvailable || !groups.length) {
+                card.append(node("p", "Approved source bindings could not be verified. Source-evidence review remains locked.", "hint"));
+              } else {
+                const evidenceForm = node("form", undefined, "research-study-form");
+                evidenceForm.append(
+                  node("h5", "Independent source-evidence review"),
+                  node("p", "For each approved source binding, record the evidence reference, SHA-256 digest, location within the source, extraction method, custodian and period. Do not upload or enter respondent identities or individual answers. The system records these details but does not fetch or authenticate the files.", "hint")
+                );
+                const evidenceFields = [];
+                groups.forEach(group => group.ids.forEach(bindingId => {
+                  const section = node("fieldset");
+                  section.append(node("legend", "Question " + group.questionId + " · source binding " + bindingId));
+                  const fields = [
+                    ["evidenceReference", "Evidence reference"],
+                    ["evidenceSha256", "Evidence SHA-256 (64 lowercase hexadecimal characters)"],
+                    ["evidenceLocator", "Evidence location / page / row"],
+                    ["sourceCustodian", "Source custodian"],
+                    ["sourcePeriod", "Source period"]
+                  ];
+                  const controls = {};
+                  fields.forEach(([name, label]) => {
+                    const inputLabel = node("label", label);
+                    const input = node("input");
+                    input.name = bindingId + "__" + name;
+                    input.required = true;
+                    input.maxLength = name === "evidenceReference" || name === "evidenceLocator" ? 500
+                      : name === "sourceCustodian" ? 180 : name === "sourcePeriod" ? 120 : 64;
+                    if (name === "evidenceSha256") {
+                      input.autocomplete = "off";
+                      input.inputMode = "text";
+                      input.pattern = "[0-9a-f]{64}";
+                    }
+                    inputLabel.append(input);
+                    section.append(inputLabel);
+                    controls[name] = input;
+                  });
+                  const methodLabel = node("label", "Extraction method");
+                  const method = node("select");
+                  method.name = bindingId + "__extractionMethod";
+                  method.required = true;
+                  [
+                    ["", "Select method"],
+                    ["manual_transcription", "Manual transcription"],
+                    ["tabulation", "Tabulation"],
+                    ["administrative_register", "Administrative register"],
+                    ["published_dataset", "Published dataset"],
+                    ["other_documented", "Other documented method"]
+                  ].forEach(([value, label]) => {
+                    const option = node("option", label);
+                    option.value = value;
+                    method.append(option);
+                  });
+                  methodLabel.append(method);
+                  section.append(methodLabel);
+                  controls.extractionMethod = method;
+                  evidenceFields.push({ sourceBindingId: bindingId, controls });
+                  evidenceForm.append(section);
+                }));
+                const reviewButton = node("button", "Record source-evidence review", "primary");
+                reviewButton.type = "submit";
+                evidenceForm.append(
+                  node("p", "The resulting receipt will be labelled reviewed, not authenticated. Respondent provenance remains unverified and publication remains disabled.", "hint"),
+                  reviewButton
+                );
+                evidenceForm.addEventListener("submit", async event => {
+                  event.preventDefault();
+                  const evidenceItems = [];
+                  for (const item of evidenceFields) {
+                    const value = {};
+                    for (const [name, control] of Object.entries(item.controls)) {
+                      value[name] = control.value.trim();
+                      if (!value[name]) {
+                        setStatus(message, "Complete every source-evidence field before submitting.", "warning");
+                        control.focus();
+                        return;
+                      }
+                    }
+                    if (!/^[0-9a-f]{64}$/.test(value.evidenceSha256)) {
+                      setStatus(message, "Each evidence SHA-256 must contain exactly 64 lowercase hexadecimal characters.", "warning");
+                      item.controls.evidenceSha256.focus();
+                      return;
+                    }
+                    evidenceItems.push({ sourceBindingId: item.sourceBindingId, ...value });
+                  }
+                  if (!window.confirm("Record an independent review of these evidence references? This does not authenticate the files, prove respondent provenance or enable publication.")) return;
+                  reviewButton.disabled = true;
+                  setStatus(message, "Recording the independent source-evidence review receipt...");
+                  try {
+                    const reviewed = await call("research_review_calculation_draft_source_evidence", {
+                      p_vdc_id: vdcId,
+                      p_draft_id: entry.id,
+                      p_evidence_items: evidenceItems
+                    });
+                    if (controller.signal.aborted || run !== generation) return;
+                    if (reviewed.error || !reviewed.data?.review) {
+                      setStatus(message, "The source-evidence review was not saved. Check independent reviewer permission and complete approved source-binding coverage.", "error");
+                      reviewButton.disabled = false;
+                      return;
+                    }
+                    setStatus(message, "Source-evidence review recorded. Evidence files and respondent provenance remain unauthenticated; publication remains disabled.", "success");
+                    await loadDrafts();
+                  } catch {
+                    if (!controller.signal.aborted && run === generation) {
+                      setStatus(message, "The source-evidence receipt could not be confirmed. Refresh the register before retrying.", "error");
+                      reviewButton.disabled = false;
+                    }
+                  }
+                }, { signal: controller.signal });
+                card.append(evidenceForm);
+              }
+            } else if (canReview && payload.actorId === context?.user?.id) {
+              card.append(node("small", "The original calculation author cannot independently review its source evidence."));
+            }
           } else if (canReview && payload.actorId !== context?.user?.id) {
             if (!bindingsAvailable) {
               card.append(node("p", "Approved source bindings could not be checked. Independent quality assessment is unavailable.", "hint"));

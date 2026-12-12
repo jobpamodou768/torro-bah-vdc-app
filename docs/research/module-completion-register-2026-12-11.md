@@ -299,3 +299,28 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [x] Research browser/syntax workflow passed all 44 tests (run 48991112091).
 - [ ] PR #145 remains open, draft and unmerged; no independent review recorded. It is stacked on PR #144 and not live in hosted Preview.
 - [ ] Quality receipts still assess manually supplied aggregate counts. They do not prove respondent provenance or enable fieldwork, offline collection, export or publication.
+
+
+## 2026-12-12 source-evidence review receipt foundation — PR #146
+
+- [x] Adds a VDC-scoped immutable review receipt tied to the exact calculation draft hash and preceding quality receipt hash.
+- [x] Requires independent Research reviewer permission and rejects self-review by the calculation author.
+- [x] Requires evidence metadata for every exact approved source binding: reference, SHA-256 digest, locator, extraction method, custodian and period.
+- [x] Persists approved instrument/version/digest/question/source-role lineage and a canonical SHA-256 receipt.
+- [x] Exposes protected receipt reading for authorised manager, reviewer and Auditor roles; direct table access is revoked.
+- [x] Explicitly labels the review as reviewed_not_authenticated, respondent provenance not_verified and publicationEligible=false.
+- [ ] PR #146 is open, draft and unmerged. PostgreSQL runtime and trigger-privilege checks are running; migration-version guard has passed.
+- [ ] This is evidence metadata review only. The application does not fetch or authenticate the referenced files or verify their hashes against file bytes. It does not establish respondent-level provenance or prove manually supplied counts.
+- [ ] Next step: connect the evidence review to the Calculation Drafts UI with clear limitations, then separately design a trusted source ingestion path that can be tested without enabling real fieldwork.
+
+
+## 2026-12-12 Calculation Drafts source-evidence UI connection — PR #146
+
+- [x] Calculation Drafts now retrieves the protected source-evidence review receipt after an independent quality receipt exists.
+- [x] For a different user with the existing independent Research reviewer permission, the UI collects evidence reference, 64-character SHA-256 value, locator, extraction method, source custodian and source period for every approved source binding.
+- [x] UI calls the protected VDC-scoped review RPC and reloads the register to display the immutable review receipt and its hash.
+- [x] Original calculation authors are not offered the evidence-review action. Unavailable binding or receipt reads fail closed.
+- [x] UI states that this records declared evidence metadata only; it does not fetch/authenticate files, establish respondent provenance or prove aggregate truth. Respondent provenance remains not verified and publication remains disabled.
+- [x] Browser acceptance test extended with synthetic evidence metadata, RPC payload assertions and review receipt display. PWA static cache refreshed to v131 and Research module script to v20.
+- [ ] Latest CI at commit 3a966b7b0519dd8e01b186d256dac2db3fa02b4b: migration-version guard and trigger-function privilege guard passed; PostgreSQL runtime and Research browser acceptance were running at the time of this register update.
+- [ ] PR #146 remains draft and unmerged, with no independent review. No hosted Supabase schema changes or deployment.

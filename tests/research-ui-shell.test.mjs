@@ -5,12 +5,12 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../preview/index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../preview/app-v80.js", import.meta.url), "utf8");
 const moduleJs = await readFile(new URL("../preview/research-module.js", import.meta.url), "utf8");
-const worker = await readFile(new URL("../preview/sw-v98.js", import.meta.url), "utf8");
+const worker = await readFile(new URL("../preview/sw-v131.js", import.meta.url), "utf8");
 
 test("Research navigation is a separate VDC workspace panel", () => {
   assert.match(html, /data-tab="research" id="researchTab"/);
   assert.match(html, /<section id="research" class="panel"/);
-  assert.match(html, /research-module\.js\?v=19/);
+  assert.match(html, /research-module\.js\?v=20/);
   assert.match(moduleJs, /calculation_drafts/);
   assert.match(moduleJs, /function qualityPolicyError/);
   assert.match(moduleJs, /research_assess_calculation_draft_quality/);
@@ -116,8 +116,8 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v130"/);
-  assert.match(worker, /research-module\.js\?v=19/);
+  assert.match(worker, /CACHE_PREFIX \+ "v131"/);
+  assert.match(worker, /research-module\.js\?v=20/);
   assert.match(moduleJs, /calculation_drafts/);
-  assert.match(app, /sw-v98\.js/);
+  assert.match(app, /sw-v131\.js/);
 });

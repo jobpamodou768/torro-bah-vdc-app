@@ -7,6 +7,8 @@ on:
       - "feature/research-calculation-draft-backend-2026-12-12"
       - "feature/research-quality-policy-enforcement-2026-12-12"
       - "feature/research-quality-assessment-receipts-2026-12-12"
+      - "feature/research-quality-receipt-ui-2026-12-12"
+      - "feature/research-source-evidence-review-2026-12-12"
     paths:
       - "supabase/migrations/202612080001_research_project_creation.sql"
       - "supabase/migrations/202612080002_research_project_separation_of_duties.sql"
@@ -17,6 +19,7 @@ on:
       - "supabase/migrations/202612120005_research_calculation_draft_persistence.sql"
       - "supabase/migrations/202612120006_research_indicator_quality_policy_guard.sql"
       - "supabase/migrations/202612120007_research_calculation_quality_receipts.sql"
+      - "supabase/migrations/202612120008_research_calculation_source_evidence_review.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
       - "tests/research-governance-authority-runtime.sql"
@@ -28,6 +31,8 @@ on:
       - main
       - "feature/research-calculation-history-integrity-2026-12-12"
       - "feature/research-calculation-draft-backend-2026-12-12"
+      - "feature/research-quality-receipt-ui-2026-12-12"
+      - "feature/research-source-evidence-review-2026-12-12"
       - "feature/research-quality-policy-enforcement-2026-12-12"
     paths:
       - "supabase/migrations/202612080001_research_project_creation.sql"
@@ -133,6 +138,7 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612120005_research_calculation_draft_persistence.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612120006_research_indicator_quality_policy_guard.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612120007_research_calculation_quality_receipts.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612120008_research_calculation_source_evidence_review.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100010_research_question_privacy_classification.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100011_research_question_option_identifiers.sql
