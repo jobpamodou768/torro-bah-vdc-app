@@ -12,6 +12,16 @@ $$;
 
 grant usage on schema public to anon,authenticated,service_role,supabase_admin;
 
+-- Model the explicit Supabase-managed schema defaults that must survive a
+-- global PUBLIC EXECUTE revocation. These are distinct, schema-scoped grants.
+create schema graphql;
+create schema graphql_public;
+grant usage,create on schema graphql,graphql_public to supabase_admin;
+alter default privileges for role supabase_admin in schema graphql
+  grant execute on functions to anon,authenticated,service_role;
+alter default privileges for role supabase_admin in schema graphql_public
+  grant execute on functions to anon,authenticated,service_role;
+
 create table public.vdc_custom_positions(id uuid primary key default gen_random_uuid());
 create table public.vdc_officer_appointments(id uuid primary key default gen_random_uuid());
 create table public.vdc_officer_report_events(id uuid primary key default gen_random_uuid());
@@ -192,6 +202,39 @@ begin
     or has_function_privilege('service_role','vdc_default_privilege_probe.future_admin_function()','EXECUTE') then
     raise exception 'Global supabase_admin default EXECUTE remains inherited outside public';
   end if;
+end
+$check$;
+
+-- Global PUBLIC EXECUTE revocation must not erase explicit schema-scoped
+-- API-role grants used by Supabase-managed GraphQL schemas.
+set role supabase_admin;
+create function graphql.future_graphql_function()
+returns integer language sql as $fn$ select 1 $fn$;
+create function graphql_public.future_graphql_public_function()
+returns integer language sql as $fn$ select 1 $fn$;
+reset role;
+
+do $check$
+declare
+  v_acl aclitem[];
+  v_signature text;
+begin
+  foreach v_signature in array array[
+    'graphql.future_graphql_function()',
+    'graphql_public.future_graphql_public_function()'
+  ] loop
+    if not has_function_privilege('anon',v_signature,'EXECUTE')
+      or not has_function_privilege('authenticated',v_signature,'EXECUTE')
+      or not has_function_privilege('service_role',v_signature,'EXECUTE') then
+      raise exception 'Explicit GraphQL schema-specific API grants were lost for %',v_signature;
+    end if;
+    execute format('select proacl from pg_proc where oid=%L::regprocedure',v_signature)
+      into v_acl;
+    if exists(select 1 from aclexplode(v_acl) a
+      where a.grantee=0 and a.privilege_type='EXECUTE') then
+      raise exception 'Broad PUBLIC EXECUTE remains on %',v_signature;
+    end if;
+  end loop;
 end
 $check$;
 
