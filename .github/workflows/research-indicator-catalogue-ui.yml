@@ -19,8 +19,6 @@ on:
       - "tests/research-safe-aggregation.test.mjs"
       - "tests/research-ui-browser.test.mjs"
       - "tests/research-ui-shell.test.mjs"
-      - "preview/research-safe-aggregation.mjs"
-      - "tests/research-safe-aggregation.test.mjs"
       - "tests/research-indicator-ui-browser.test.mjs"
       - ".github/workflows/research-indicator-catalogue-ui.yml"
   pull_request:
@@ -29,6 +27,8 @@ on:
       - "feature/research-indicator-catalogue-db-mainline-2026-12-12"
       - "feature/research-report-release-gates-2026-12-12"
     paths:
+      - "preview/research-safe-aggregation.mjs"
+      - "tests/research-safe-aggregation.test.mjs"
       - "preview/index.html"
       - "preview/app-v80.js"
       - "preview/sw-v97.js"
