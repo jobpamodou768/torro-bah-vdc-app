@@ -19,6 +19,8 @@ on:
       - "fix/research-evidence-review-cache-test-2026-12-12"
       - "feature/research-device-oversight-ui-2026-12-12"
       - "feature/research-device-key-vault-2026-12-12"
+      - "feature/research-device-key-vault-2026-12-12"
+      - "feature/research-device-restart-recovery-2026-12-12"
       - "feature/research-calculation-pipeline-integration-2026-12-12"
       - "feature/research-calculation-draft-backend-2026-12-12"
       - "feature/research-quality-policy-enforcement-2026-12-12"
@@ -76,6 +78,7 @@ on:
       - "feature/research-device-oversight-ui-2026-12-12"
     paths:
       - "preview/research-device-key-vault.mjs"
+      - "preview/research-device-enrolment.js"
       - "tests/research-device-key-vault.test.mjs"
       - "preview/research-data-quality.mjs"
       - "tests/research-data-quality.test.mjs"

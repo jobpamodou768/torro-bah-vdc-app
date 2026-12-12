@@ -34,21 +34,27 @@ test("device vault persists non-exportable CryptoKeys across a page reload witho
       const agreement = await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},false,["deriveBits"]);
       const vault = createResearchDeviceKeyVault({databaseName:"test-device-vault"});
       const receipt = await vault.save({
-        deviceId:"synthetic-device-1", userId:"synthetic-user", vdcId:"synthetic-vdc",
-        studyId:"synthetic-study", assignmentId:"synthetic-assignment", keyVersion:1,
+        deviceId:"pending-local-device", userId:"synthetic-user", vdcId:"synthetic-vdc",
+        studyId:"synthetic-study", assignmentId:"synthetic-assignment",
+        authorizationId:"synthetic-authorization", keyVersion:1,
+        signingPublicJwk:await crypto.subtle.exportKey("jwk",signing.publicKey),
+        agreementPublicJwk:await crypto.subtle.exportKey("jwk",agreement.publicKey),
         signingPrivateKey:signing.privateKey, agreementPrivateKey:agreement.privateKey
       });
       await vault.close();
       return receipt;
     });
-    assert.equal(saved.deviceId, "synthetic-device-1");
+    assert.equal(saved.deviceId, "pending-local-device");
     await page.close();
     page = await context.newPage();
     await page.goto("http://127.0.0.1:4178/research-device-key-vault.mjs");
     const restored = await page.evaluate(async () => {
       const { createResearchDeviceKeyVault } = await import("/research-device-key-vault.mjs");
       const vault = createResearchDeviceKeyVault({databaseName:"test-device-vault"});
-      const record = await vault.get("synthetic-device-1");
+      const record = await vault.get("pending-local-device");
+      const pendingForOwner = await vault.listPendingForUser("synthetic-user", "synthetic-vdc");
+      const pendingForOtherUser = await vault.listPendingForUser("other-user", "synthetic-vdc");
+      const pendingForOtherVdc = await vault.listPendingForUser("synthetic-user", "other-vdc");
       const signature = await crypto.subtle.sign(
         {name:"ECDSA",hash:"SHA-256"}, record.signingPrivateKey, new TextEncoder().encode("vault-persistence-check")
       );
@@ -61,10 +67,14 @@ test("device vault persists non-exportable CryptoKeys across a page reload witho
         agreementExtractable:record.agreementPrivateKey.extractable,
         signingAlgorithm:record.signingPrivateKey.algorithm.name,
         agreementAlgorithm:record.agreementPrivateKey.algorithm.name,
-        signatureLength:signature.byteLength, privateExportResult:exportedPrivateKey
+        signatureLength:signature.byteLength, privateExportResult:exportedPrivateKey,
+        pendingCount:pendingForOwner.length, otherUserCount:pendingForOtherUser.length,
+        otherVdcCount:pendingForOtherVdc.length,
+        pendingAuthorizationId:pendingForOwner[0]?.authorizationId,
+        pendingHasPublicKeys:!!pendingForOwner[0]?.signingPublicJwk && !!pendingForOwner[0]?.agreementPublicJwk
       };
-      await vault.remove("synthetic-device-1");
-      const removed = await vault.get("synthetic-device-1");
+      await vault.remove("pending-local-device");
+      const removed = await vault.get("pending-local-device");
       await vault.close();
       return {...result,removed:removed===null};
     });
@@ -72,7 +82,9 @@ test("device vault persists non-exportable CryptoKeys across a page reload witho
       userId:"synthetic-user",vdcId:"synthetic-vdc",keyVersion:1,
       signingExtractable:false,agreementExtractable:false,
       signingAlgorithm:"ECDSA",agreementAlgorithm:"ECDH",
-      signatureLength:64,privateExportResult:"InvalidAccessError",removed:true
+      signatureLength:64,privateExportResult:"InvalidAccessError",removed:true,
+      pendingCount:1,otherUserCount:0,otherVdcCount:0,
+      pendingAuthorizationId:"synthetic-authorization",pendingHasPublicKeys:true
     });
   } finally {
     await browser?.close();
@@ -112,7 +124,10 @@ test("device vault atomically rebinds temporary keys to the server-issued device
       const vault = createResearchDeviceKeyVault({databaseName:"test-device-vault-rebind"});
       await vault.save({
         deviceId:"pending-local-device",userId:"synthetic-user",vdcId:"synthetic-vdc",
-        studyId:"synthetic-study",assignmentId:"synthetic-assignment",keyVersion:1,
+        studyId:"synthetic-study",assignmentId:"synthetic-assignment",
+        authorizationId:"synthetic-authorization",keyVersion:1,
+        signingPublicJwk:await crypto.subtle.exportKey("jwk",signing.publicKey),
+        agreementPublicJwk:await crypto.subtle.exportKey("jwk",agreement.publicKey),
         signingPrivateKey:signing.privateKey,agreementPrivateKey:agreement.privateKey
       });
       const receipt = await vault.rebind("pending-local-device",{
@@ -138,7 +153,17 @@ test("device enrolment UI calls only the proof gateway and keeps fieldwork appro
   assert.ok(source.includes("research-device-enrolment-gateway/enrolment/start"));
   assert.ok(source.includes("research-device-enrolment-gateway/enrolment/verify"));
   assert.ok(source.includes("vault.rebind"));
+  assert.ok(source.includes("listPendingForUser"));
+  assert.ok(source.includes("Resume interrupted enrolment"));
+  assert.ok(source.includes("authorizationId"));
+  assert.ok(source.includes("challenge will not be bypassed"));
   assert.ok(source.includes("pending independent VDC approval"));
-  assert.ok(!source.includes('.from("research_device_registrations")'));
+  assert.ok(source.includes('.from("research_device_registrations")'));
+  assert.ok(source.includes('.eq("vdc_id", vdcId).eq("user_id", userId)'));
+  assert.ok(source.includes('device.status === "pending_proof"'));
+  assert.ok(source.includes('saved.signingPrivateKey'));
+  assert.ok(source.includes('device.proof_signing_public_key_jwk'));
+  assert.ok(source.includes('pending_approval'));
+  assert.ok(source.includes('does not activate fieldwork'));
   assert.ok(!/respondent|interview\\s+data-entry/i.test(source));
 });
