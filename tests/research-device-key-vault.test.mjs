@@ -86,3 +86,59 @@ test("device vault refuses missing IndexedDB rather than silently using weaker s
   assert.match(source, /extractable !== false/);
   assert.match(source, /DEVICE_KEY_VAULT_READBACK_MISMATCH/);
 });
+
+test("device vault atomically rebinds temporary keys to the server-issued device identity", {timeout:60000}, async () => {
+  const server = createServer(async (req, res) => {
+    try {
+      const pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
+      const target = resolve(previewRoot, pathname.replace(/^\\/+/, ""));
+      if (target !== previewRoot && !target.startsWith(previewRoot + sep)) {
+        res.writeHead(403); res.end("Forbidden"); return;
+      }
+      res.writeHead(200, { "Content-Type": mime[extname(target)] || "application/octet-stream" });
+      res.end(await readFile(target));
+    } catch { res.writeHead(404); res.end("Not found"); }
+  });
+  await new Promise(resolveListen => server.listen(4179, "127.0.0.1", resolveListen));
+  let browser;
+  try {
+    browser = await chromium.launch({headless:true,args:["--no-sandbox"]});
+    const page = await browser.newPage();
+    await page.goto("http://127.0.0.1:4179/research-device-key-vault.mjs");
+    const result = await page.evaluate(async () => {
+      const { createResearchDeviceKeyVault } = await import("/research-device-key-vault.mjs");
+      const signing = await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},false,["sign","verify"]);
+      const agreement = await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},false,["deriveBits"]);
+      const vault = createResearchDeviceKeyVault({databaseName:"test-device-vault-rebind"});
+      await vault.save({
+        deviceId:"pending-local-device",userId:"synthetic-user",vdcId:"synthetic-vdc",
+        studyId:"synthetic-study",assignmentId:"synthetic-assignment",keyVersion:1,
+        signingPrivateKey:signing.privateKey,agreementPrivateKey:agreement.privateKey
+      });
+      const receipt = await vault.rebind("pending-local-device",{
+        deviceId:"server-device-123",userId:"synthetic-user",vdcId:"synthetic-vdc",
+        studyId:"synthetic-study",assignmentId:"synthetic-assignment",keyVersion:1
+      });
+      const oldRecord = await vault.get("pending-local-device");
+      const newRecord = await vault.get("server-device-123");
+      await vault.close();
+      return {receipt,oldRecordIsAbsent:oldRecord===null,privateKeyStillNonExtractable:newRecord.signingPrivateKey.extractable===false};
+    });
+    assert.equal(result.receipt.deviceId,"server-device-123");
+    assert.equal(result.oldRecordIsAbsent,true);
+    assert.equal(result.privateKeyStillNonExtractable,true);
+  } finally {
+    await browser?.close();
+    await new Promise(resolveClose => server.close(resolveClose));
+  }
+});
+
+test("device enrolment UI calls only the proof gateway and keeps fieldwork approval separate", async () => {
+  const source = await readFile(new URL("../preview/research-device-enrolment.js", import.meta.url), "utf8");
+  assert.match(source, /research-device-enrolment-gateway\\/enrolment\\/start/);
+  assert.match(source, /research-device-enrolment-gateway\\/enrolment\\/verify/);
+  assert.match(source, /vault\\.rebind/);
+  assert.match(source, /pending independent VDC approval/);
+  assert.doesNotMatch(source, /from\\(["']research_device_registrations["']\\)\\s*\\.(insert|upsert|update)/);
+  assert.doesNotMatch(source, /respondent|interview\\s+data-entry/i);
+});
