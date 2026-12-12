@@ -278,6 +278,31 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     throw new Error(`LOST_START_RESPONSE_RECOVERY_FAILED:${retriedStart.status}:${JSON.stringify(retriedStartPayload)}`);
   }
   enrolStartPayload = retriedStartPayload;
+
+  // Five challenges per user/VDC/hour is a strict cap even when starts race.
+  // Two challenges already exist above, so only three of these five distinct
+  // concurrent key pairs may be admitted; the other two must receive HTTP 429.
+  const concurrentStarts = await Promise.all(Array.from({ length: 5 }, async (_, index) => {
+    const keys = await generateResearchDeviceKeyPairs(crypto);
+    const response = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/start`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        vdc_id: vdcId, study_id: enrolStudyId,
+        fieldwork_authorization_id: enrolAuthorizationId, assignment_id: enrolAssignmentId,
+        device_label: `Synthetic concurrent test device ${index + 1}`, platform: "android",
+        signing_public_jwk: keys.signingPublicJwk, agreement_public_jwk: keys.agreementPublicJwk,
+      }),
+    }));
+    return { status: response.status, payload: await response.json() };
+  }));
+  const admittedStarts = concurrentStarts.filter(item => item.status === 201);
+  const limitedStarts = concurrentStarts.filter(item => item.status === 429
+    && item.payload.error === "DEVICE_ENROLMENT_RATE_LIMITED");
+  if (admittedStarts.length !== 3 || limitedStarts.length !== 2) {
+    throw new Error(`CONCURRENT_ENROLMENT_RATE_LIMIT_FAILED:admitted=${admittedStarts.length}:limited=${limitedStarts.length}:${JSON.stringify(concurrentStarts)}`);
+  }
+
   const enrolSignature = await signResearchP256Proof(crypto, enrolKeys.signingPrivateKey, enrolStartPayload.signed_envelope);
   const finishEnrolment = (proof = enrolSignature) => handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/verify`, {
     method: "POST",
