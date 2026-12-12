@@ -143,8 +143,12 @@ begin
  end if;
 
 
- if not has_function_privilege('service_role','public.has_vdc_permission(text,uuid)','EXECUTE') then
-  raise exception 'DEVICE_SYNC_PERMISSION_RECHECK_NOT_AVAILABLE_TO_GATEWAY';
+ -- The gateway checks collection permission with the caller's authenticated JWT.
+ -- Privileged device RPCs re-check assignment/authorization inside SECURITY DEFINER
+ -- database functions; service_role does not need direct permission-helper EXECUTE.
+ if has_function_privilege('anon','public.has_vdc_permission(text,uuid)','EXECUTE')
+  or not has_function_privilege('authenticated','public.has_vdc_permission(text,uuid)','EXECUTE') then
+  raise exception 'DEVICE_SYNC_PERMISSION_HELPER_CLIENT_GRANTS_INVALID';
  end if;
 
  -- Signed batch RPCs must be callable only by the trusted Edge service role.
