@@ -15,10 +15,17 @@ grant usage on schema public to anon,authenticated,service_role,supabase_admin;
 -- Supabase-managed schema-scoped API grants must survive global PUBLIC revocation.
 create schema graphql;
 create schema graphql_public;
+create schema storage;
 grant usage,create on schema graphql,graphql_public to supabase_admin;
+grant usage,create on schema storage to postgres;
 alter default privileges for role supabase_admin in schema graphql
   grant execute on functions to anon,authenticated,service_role;
 alter default privileges for role supabase_admin in schema graphql_public
+  grant execute on functions to anon,authenticated,service_role;
+
+-- Supabase Storage uses its own schema-scoped defaults under postgres.
+-- These explicit API-role grants must survive the global PUBLIC default change.
+alter default privileges for role postgres in schema storage
   grant execute on functions to anon,authenticated,service_role;
 
 -- Model an existing GraphQL endpoint with an explicit PUBLIC grant before migration.
@@ -411,6 +418,21 @@ begin
       raise exception 'Explicit GraphQL schema API grants were lost for %',v_signature;
     end if;
   end loop;
+end
+$check$;
+
+-- Supabase Storage's explicit schema-scoped API grants must remain
+-- effective after the global PUBLIC EXECUTE default is revoked.
+create function storage.future_storage_function()
+returns integer language sql as $fn$ select 1 $fn$;
+
+do $check$
+begin
+  if not has_function_privilege('anon','storage.future_storage_function()','EXECUTE')
+    or not has_function_privilege('authenticated','storage.future_storage_function()','EXECUTE')
+    or not has_function_privilege('service_role','storage.future_storage_function()','EXECUTE') then
+    raise exception 'Supabase Storage schema-scoped API EXECUTE defaults were lost';
+  end if;
 end
 $check$;
 
