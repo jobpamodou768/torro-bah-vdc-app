@@ -47,13 +47,14 @@ These are related but not interchangeable. Review their SQL preconditions, RPC s
 
 PR #69 (indicator session reliability) and PR #70 (security hardening/catalogue) are drafts stacked on older feature branches, not mainline PRs. A comparison found the PR #69 base branch diverged from main (240 commits ahead / 29 behind at audit time). Do not merge or rebase the entire branch stack blindly.
 
-The catalogue migrations are split across that stack:
-- PR #69 branch: `202612100001_research_indicator_catalogue_schema.sql` and `202612100003`–`202612100006` indicator metadata/retirement/history/rule-set migrations.
-- PR #70: `202612100002_research_indicator_catalogue_workflow.sql`, `202612100007_research_indicator_rule_set_rls.sql`, and `202612100008_research_trigger_function_execute_restrictions.sql`.
+The catalogue database migration chain has now been selectively ported to mainline in draft PR #130, stacked on this migration-version cleanup branch:
+- PR #130 includes migrations `202612100001`–`202612100007`, catalogue schema/workflow runtime tests, and the Research security-posture runtime test.
+- It deliberately excludes `202612100008_research_trigger_function_execute_restrictions.sql` because that overlaps the canonical mainline `202612100012_revoke_research_authority_trigger_execute.sql`.
+- PR #130's PostgreSQL 17 catalogue workflow passed, including schema/source-binding, authoring/review/revision, and security-posture checks. Its other four relevant CI workflows and migration-version guard also passed.
 
-The catalogue workflow depends on its schema and preceding catalogue migrations. Porting only PR #70's workflow migration is unsafe. Port the catalogue as a complete dependency chain, including UI/session reliability and security tests, onto a fresh mainline branch after resolving API/schema conflicts.
+The remaining PR #69 session-reliability UI changes are not yet ported. PR #69's three-file UI change sits on a much older stack that changes the Research HTML/CSS shell and app version. Mainline already has a different, newer Research module shell, so blindly copying `preview/index.html`, `app-v80.js`, or the full feature-branch UI would risk overwriting newer work. The UI/session changes require a selective merge against the current mainline Research module and its DOM contract.
 
-PR #70's `100008` also revokes EXECUTE on `research_governance_authority_event_immutable()`. This overlaps the newer mainline `202612100012_revoke_research_authority_trigger_execute.sql`. Retain one canonical authority-trigger revocation in the final deployment plan; do not apply both as independent steps. Mainline `202612100013` additionally restricts `validate_member_role_assignment()`.
+PR #70 also contains SDK pinning, CodeQL and additional security hardening. These should be ported selectively after the indicator UI integration, not by merging the diverged stack wholesale. Mainline `202612100013` additionally restricts `validate_member_role_assignment()` and remains covered by its dedicated trigger-function privilege workflow.
 
 ### C. Device enrolment and key lifecycle
 
@@ -79,7 +80,7 @@ Do not apply PR #128's global default change until its cross-schema compatibilit
 1. **Repository integrity:** merge/reconcile the unique migration-version correction only after its review; verify the full migration directory and the remote ledger use unique, canonical versions.
 2. **Baseline reconciliation:** obtain/compare a canonical schema-only baseline and inspect every migration against the actual Preview objects. The ledger's normalized names are not proof of equivalent SQL.
 3. **Governance/consent batch:** relational instrument binding, question/privacy metadata, consent validation and concurrency/read-scope safeguards; run PostgreSQL and real local Supabase Auth/RLS tests.
-4. **Indicator catalogue batch:** first port PR #69/#70's complete schema → metadata/rules → workflow/history/RLS chain to mainline; reconcile duplicate trigger revocation; run browser, PostgreSQL, session/VDC isolation and CodeQL checks.
+4. **Indicator catalogue batch:** review and integrate PR #130's mainline database migration chain; then selectively port the remaining UI/session-reliability and SDK/CodeQL/security changes. Run browser, PostgreSQL, session/VDC isolation and CodeQL checks.
 5. **Device foundation batch:** apply device persistence before enrolment RPC and subsequent RLS/key lifecycle migrations; run PostgreSQL and local Auth/PostgREST integration tests. Keep gateway deployment separate.
 6. **VDC anonymous privilege batch:** apply #127 only after its full catalog/runtime review; evaluate #128's global cross-schema default change separately with a compatibility inventory.
 7. **Post-deployment verification:** re-run catalog, RLS, ACL, SECURITY DEFINER search_path, cross-VDC isolation, Auth/RPC and workflow acceptance checks; compare the resulting schema and migration ledger.
@@ -87,8 +88,8 @@ Do not apply PR #128's global default change until its cross-schema compatibilit
 
 ## Current blockers — do not silently waive
 
-- No independent reviewer has approved PRs #69, #70, #127, #128 or #129.
-- PR #69/#70 branch stack is materially diverged from main and must be ported/reconciled, not merged wholesale.
+- No independent reviewer has approved PRs #69, #70, #127, #128, #129 or #130.
+- PR #69/#70 branch stack is materially diverged from main; the database migration subset is now ported in #130, but the UI/session-reliability and remaining security/SDK/CodeQL changes still need selective mainline integration.
 - The hosted Preview migration ledger and repository migration filenames use differing version/name conventions; exact schema/body reconciliation remains necessary.
 - The latest Preview has not received the post-9-Dec migration batches.
 - PR #128 changes global function defaults across schemas and needs platform compatibility review.
