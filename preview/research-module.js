@@ -391,6 +391,7 @@
   const originalInitialize = window.initializeResearchModule;
   if (typeof originalInitialize !== "function" || window.__researchGovernanceExtensionLoaded) return;
   window.__researchGovernanceExtensionLoaded = true;
+  let governanceInitialization = 0;
 
   function node(tag, text, className) {
     const el = document.createElement(tag);
@@ -400,6 +401,7 @@
   }
 
   async function initialiseGovernance(context) {
+    const initialization = ++governanceInitialization;
     const panel = document.getElementById("research");
     const nav = panel?.querySelector(".research-subnav");
     if (!panel || !nav || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) return;
@@ -411,6 +413,7 @@
       const result = await client.rpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
       if (!result.error && Array.isArray(result.data)) permissions = result.data.map(x => x.permission_code);
     } catch { /* Backend RPCs remain the authority for every action. */ }
+    if (initialization !== governanceInitialization) return;
 
     const canManage = permissions.includes("manage_research_governance");
     const canEndorse = permissions.includes("approve_research_projects");
@@ -486,6 +489,9 @@
     page.__governanceAbortController?.abort();
     const controller = new AbortController();
     page.__governanceAbortController = controller;
+    const isCurrent = () => !controller.signal.aborted
+      && page.__governanceAbortController === controller
+      && document.getElementById("research") === panel;
 
     tab.hidden = !canView;
     page.hidden = true;
@@ -497,9 +503,21 @@
 
     async function load() {
       message.textContent = "Loading VDC governance decisions...";
-      const { data, error } = await client.from("research_governance_decisions")
-        .select("id,decision_code,title,decision_text,rationale,evidence,status,proposed_by,submitted_at,endorsed_by,endorsed_at,endorsement_note,rejection_reason,effective_from,effective_until,version_no,created_at")
-        .eq("vdc_id",vdcId).order("decision_code",{ascending:true}).order("version_no",{ascending:false});
+      let decisionResult;
+      try {
+        decisionResult = await client.from("research_governance_decisions")
+          .select("id,decision_code,title,decision_text,rationale,evidence,status,proposed_by,submitted_at,endorsed_by,endorsed_at,endorsement_note,rejection_reason,effective_from,effective_until,version_no,created_at")
+          .eq("vdc_id",vdcId).order("decision_code",{ascending:true}).order("version_no",{ascending:false});
+      } catch {
+        if (isCurrent()) {
+          list.replaceChildren();
+          message.textContent = "The governance register could not be verified because the connection failed. Refresh before taking action.";
+          message.dataset.state = "error";
+        }
+        return;
+      }
+      if (!isCurrent()) return;
+      const { data, error } = decisionResult;
       if (error) {
         message.textContent = "The governance register could not be loaded. Check account access and database connectivity.";
         message.dataset.state = "warning";
@@ -508,14 +526,21 @@
       let auditEvents = [];
       let auditLoadError = false;
       if (Array.isArray(data) && data.length) {
-        const eventResult = await client.from("research_governance_events")
-          .select("id,decision_id,actor_user_id,event_type,event_data,occurred_at")
-          .eq("vdc_id",vdcId)
-          .in("decision_id",data.map(item => item.id))
-          .order("occurred_at",{ascending:true});
-        if (!eventResult.error && Array.isArray(eventResult.data)) auditEvents = eventResult.data;
-        else auditLoadError = true;
+        try {
+          const eventResult = await client.from("research_governance_events")
+            .select("id,decision_id,actor_user_id,event_type,event_data,occurred_at")
+            .eq("vdc_id",vdcId)
+            .in("decision_id",data.map(item => item.id))
+            .order("occurred_at",{ascending:true});
+          if (!isCurrent()) return;
+          if (!eventResult.error && Array.isArray(eventResult.data)) auditEvents = eventResult.data;
+          else auditLoadError = true;
+        } catch {
+          if (!isCurrent()) return;
+          auditLoadError = true;
+        }
       }
+      if (!isCurrent()) return;
       message.textContent = canManage
         ? "You may prepare and submit proposals. The Chairperson must independently endorse or reject them."
         : canEndorse
@@ -558,12 +583,15 @@
           submit.addEventListener("click",async()=>{
             if (!window.confirm("Submit this proposal for independent Chairperson review?")) return;
             submit.disabled=true;
-            const result=await client.rpc("research_governance_submit",{p_vdc_id:vdcId,p_decision_id:item.id});
+            let result;
+            try { result=await client.rpc("research_governance_submit",{p_vdc_id:vdcId,p_decision_id:item.id}); }
+            catch { if (isCurrent()) { submit.disabled=false; message.textContent="Submission could not be confirmed because the connection failed. Refresh the register before retrying."; message.dataset.state="error"; } return; }
+            if (!isCurrent()) return;
             submit.disabled=false;
             if(result.error){message.textContent="Submission was not recorded. Refresh and check the proposal status.";message.dataset.state="error";return;}
             message.textContent="Proposal submitted for independent review.";
             await load();
-          });
+          },{signal:controller.signal});
           card.append(submit);
         }
         if (item.status==="submitted" && canEndorse && item.proposed_by!==userId) {
@@ -572,12 +600,15 @@
           approve.addEventListener("click",async()=>{
             if (!window.confirm("Endorse this governance proposal? This records your independent decision.")) return;
             approve.disabled=true;
-            const result=await client.rpc("research_governance_endorse",{p_vdc_id:vdcId,p_decision_id:item.id,p_note:note.value.trim()||null});
+            let result;
+            try { result=await client.rpc("research_governance_endorse",{p_vdc_id:vdcId,p_decision_id:item.id,p_note:note.value.trim()||null}); }
+            catch { if (isCurrent()) { approve.disabled=false; message.textContent="Endorsement could not be confirmed because the connection failed. Refresh before retrying."; message.dataset.state="error"; } return; }
+            if (!isCurrent()) return;
             approve.disabled=false;
             if(result.error){message.textContent="Endorsement was not recorded. Check authority and proposal status.";message.dataset.state="error";return;}
             message.textContent="Governance endorsement recorded.";
             await load();
-          });
+          },{signal:controller.signal});
           const reject=node("button","Reject with written reason"); reject.type="button"; reject.className="danger";
           reject.addEventListener("click",async()=>{
             const reason=window.prompt("Enter the written reason for rejection (at least 5 characters).");
@@ -585,12 +616,15 @@
             if(reason.trim().length<5||reason.trim().length>2000){message.textContent="A rejection reason of 5–2,000 characters is required.";message.dataset.state="warning";return;}
             if(!window.confirm("Record this rejection and written reason?"))return;
             reject.disabled=true;
-            const result=await client.rpc("research_governance_reject",{p_vdc_id:vdcId,p_decision_id:item.id,p_reason:reason.trim()});
+            let result;
+            try { result=await client.rpc("research_governance_reject",{p_vdc_id:vdcId,p_decision_id:item.id,p_reason:reason.trim()}); }
+            catch { if (isCurrent()) { reject.disabled=false; message.textContent="Rejection could not be confirmed because the connection failed. Refresh before retrying."; message.dataset.state="error"; } return; }
+            if (!isCurrent()) return;
             reject.disabled=false;
             if(result.error){message.textContent="Rejection was not recorded. Check authority and proposal status.";message.dataset.state="error";return;}
             message.textContent="Rejection and written reason recorded.";
             await load();
-          });
+          },{signal:controller.signal});
           card.append(note,approve,reject);
         }
         list.append(card);
@@ -617,6 +651,7 @@
         save.disabled=true;
         try {
           const result=await client.rpc("research_governance_create",payload);
+          if (!isCurrent()) return;
           if(result.error){
             message.textContent="Draft was not saved. Check the decision code, required fields and permission.";
             message.dataset.state="error";
