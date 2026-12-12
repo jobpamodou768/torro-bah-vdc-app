@@ -493,6 +493,12 @@ test("Research module renders, checks access and hides management pages from enu
     assert.match(await page.locator("#researchQualitySummary").innerText(),/Questionnaires[\s\S]*2/);
     assert.match(await page.locator("#researchQualityWarnings").innerText(),/Study study-wa/);
     assert.match(await page.locator("#researchQualityWarnings").innerText(),/Questionnaire instrume/);
+    await page.evaluate(()=>{window.__mockReadErrors={research_studies:true};});
+    await page.locator("#researchQualityRefresh").click();
+    await page.waitForFunction(()=>document.getElementById("researchQualityMessage").innerText.includes("Quality checks could not read all required VDC metadata"));
+    assert.equal(await page.locator("#researchQualitySummary").innerText(),"");
+    assert.equal(await page.locator("#researchQualityWarnings").innerText(),"");
+    await page.evaluate(()=>{window.__mockReadErrors={};});
     for(const pageName of ["studies","governance","fieldwork","offline","devices","privacy"]){
       assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
         "Reports-only role must not see "+pageName+" page");
