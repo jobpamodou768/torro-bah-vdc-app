@@ -21,8 +21,10 @@ on:
       - "supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql"
       - "supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql"
       - "supabase/migrations/202612100010_research_question_privacy_classification.sql"
+      - "supabase/migrations/202612100011_research_question_option_identifiers.sql"
       - "preview/research-module.js"
       - "tests/research-instrument-consent-relational-binding-runtime.sql"
+      - "tests/research-question-option-identifiers-runtime.sql"
       - ".github/workflows/research-instrument-consent-binding.yml"
   workflow_dispatch:
 
@@ -101,6 +103,7 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql
           psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100010_research_question_privacy_classification.sql
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100011_research_question_option_identifiers.sql
       - name: Check research UI and service worker JavaScript syntax
         run: |
           node --check preview/research-module.js
@@ -110,3 +113,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f tests/research-instrument-consent-relational-binding-runtime.sql
+      - name: Test stable option identifiers and server-side answer validation primitives
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_binding_test -v ON_ERROR_STOP=1 -f tests/research-question-option-identifiers-runtime.sql
