@@ -88,6 +88,17 @@ create function public.verify_vdc_membership_card(card_token text)
 returns text language sql stable security definer set search_path=''
 as $fn$ select 'VALID'::text $fn$;
 
+-- Legacy Research admin-decision RPC: retained only as a disabled compatibility
+-- stub. It must not be directly callable by any API role.
+create function public.research_governance_record_admin_decision(
+  uuid,text,text,text,text,text,text,jsonb,date,date
+) returns uuid
+language plpgsql security definer set search_path=''
+as $fn$ begin
+  raise exception using errcode='42501',
+    message='RESEARCH_ADMIN_RECORD_REQUIRES_VERIFIED_AUTHORITY_ID';
+end $fn$;
+
 -- Model the protected officer RPC/trigger paths that must survive direct table
 -- privilege reduction. The owner is postgres and the functions pin search_path.
 create function public.test_record_officer_appointment_decision(p_id uuid)
@@ -143,6 +154,7 @@ alter default privileges for role supabase_admin in schema public grant execute 
 \ir ../supabase/migrations/202612100013_revoke_member_role_trigger_execute.sql
 \ir ../supabase/migrations/202612120001_revoke_anon_public_schema_default_privileges.sql
 \ir ../supabase/migrations/202612120002_restrict_vdc_officer_authenticated_table_privileges.sql
+\ir ../supabase/migrations/202612120005_revoke_obsolete_research_admin_decision_rpc.sql
 
 begin;
 
@@ -267,6 +279,15 @@ begin
     or not has_function_privilege('authenticated','public.verify_vdc_membership_card(text)','EXECUTE')
     or not has_function_privilege('service_role','public.verify_vdc_membership_card(text)','EXECUTE') then
     raise exception 'Explicit public membership-card verification grants were not preserved';
+  end if;
+
+  if has_function_privilege('anon',
+       'public.research_governance_record_admin_decision(uuid,text,text,text,text,text,text,jsonb,date,date)','EXECUTE')
+    or has_function_privilege('authenticated',
+       'public.research_governance_record_admin_decision(uuid,text,text,text,text,text,text,jsonb,date,date)','EXECUTE')
+    or has_function_privilege('service_role',
+       'public.research_governance_record_admin_decision(uuid,text,text,text,text,text,text,jsonb,date,date)','EXECUTE') then
+    raise exception 'Obsolete Research admin-decision stub remains executable by an API role';
   end if;
 
   select p.proacl into v_function_acl
