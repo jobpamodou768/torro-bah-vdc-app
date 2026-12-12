@@ -93,7 +93,7 @@ window.supabase = {
         eq(){return this;},
         in(){return this;},
         order(){return this;},
-        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);const error=window.__mockReadErrors?.[table]?{message:"synthetic read failure"}:null;return Promise.resolve({data:error?null:rows,error}).then(resolve,reject);},
+        then(resolve,reject){const rows=table==="research_governance_events"?(window.__mockGovernanceEvents||[]):table==="research_fieldwork_authorizations"?(window.__mockFieldworkAuthorizations||[]):table==="research_fieldwork_authorization_events"?(window.__mockFieldworkEvents||[]):table==="research_enumerator_assignments"?(window.__mockEnumeratorAssignments||[]):table==="research_enumerator_assignment_events"?(window.__mockEnumeratorEvents||[]):table==="research_participant_consents"?(window.__mockConsents||[]):table==="research_participant_consent_events"?(window.__mockConsentEvents||[]):table==="research_instruments"?(window.__mockInstruments||[]):table==="research_studies"?(window.__mockStudies||[]):table==="members"?(window.__mockMembers||[]):(window.__mockGovernanceDecisions||[]);const error=window.__mockReadErrors?.[table]?{message:"synthetic read failure"}:null;return Promise.resolve({data:error?null:rows,error}).then(resolve,reject);},
         limit: async () => ({data:[],error:{message:"Research table not installed in isolated UI smoke test"}})
       };
       return query;
@@ -433,6 +433,7 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator('[data-research-page="offline"]').isVisible(),true);
     assert.equal(await page.locator('[data-research-page="devices"]').isHidden(),true);
     assert.equal(await page.locator('[data-research-page="reports"]').isHidden(),true);
+    assert.equal(await page.locator('[data-research-page="quality"]').isHidden(),true);
     assert.equal(await page.locator("#researchStudyWorkspace").isHidden(),true);
 
     // Auditor can inspect the consent register but cannot record or withdraw consent.
@@ -451,6 +452,7 @@ test("Research module renders, checks access and hides management pages from enu
         supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
       });
     });
+    assert.equal(await page.locator('[data-research-page="quality"]').isVisible(),true);
     await page.locator('[data-research-page="fieldwork"]').click();
     assert.equal(await page.locator("#researchParticipantConsentForm").isHidden(),true);
     assert.equal(await page.locator("#researchParticipantWithdrawalForm").isHidden(),true);
@@ -464,7 +466,32 @@ test("Research module renders, checks access and hides management pages from enu
         supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
       });
     });
+    await page.evaluate(()=>{
+      window.__mockStudies=[
+        {id:"study-good",title:"Forest resources",purpose:"Measure forest resources.",methodology:"Household and plot survey.",start_date:"2026-01-01",end_date:"2027-12-31",status:"approved"},
+        {id:"study-warning",title:"",purpose:"",methodology:"",start_date:"2027-12-31",end_date:"2026-01-01",status:"draft"}
+      ];
+      window.__mockInstruments=[
+        {id:"instrument-good",study_id:"study-good",instrument_code:"FOREST-01",instrument_version:"1.0",title:"Forest questionnaire",purpose:"Collect forest metadata.",question_schema:[{id:"q_name",label:"Tree name",type:"text",required:true},{id:"q_type",label:"Tree type",type:"single_choice",required:true,options:["A","B"]}],status:"approved",created_by:"creator",approved_by:"reviewer"},
+        {id:"instrument-warning",study_id:"study-warning",instrument_code:"FOREST-02",instrument_version:"1.0",title:"",purpose:"",question_schema:[{label:"Missing id and type"}],status:"draft",created_by:"creator",approved_by:null}
+      ];
+      window.__mockFieldworkAuthorizations=[
+        {id:"auth-good",study_id:"study-good",status:"authorized",fieldwork_start:"2026-01-01",fieldwork_end:"2027-12-31",safeguards:{consent_protocol_ref:"PROTO-001"}},
+        {id:"auth-warning",study_id:"study-warning",status:"authorized",fieldwork_start:"2026-01-01",fieldwork_end:"2027-12-31",safeguards:{}}
+      ];
+      window.__mockEnumeratorAssignments=[
+        {id:"assignment-good",study_id:"study-good",fieldwork_authorization_id:"auth-good",status:"active",assignment_start:"2026-01-01",assignment_end:"2027-12-31",training_evidence_ref:"TRAIN-001",safeguarding_check_ref:"SAFE-001"},
+        {id:"assignment-warning",study_id:"study-warning",fieldwork_authorization_id:"auth-warning",status:"active",assignment_start:"2026-01-01",assignment_end:"2027-12-31",training_evidence_ref:"",safeguarding_check_ref:""}
+      ];
+    });
     assert.equal(await page.locator('[data-research-page="reports"]').isVisible(),true);
+    assert.equal(await page.locator('[data-research-page="quality"]').isVisible(),true);
+    await page.locator('[data-research-page="quality"]').click();
+    await page.waitForFunction(()=>document.getElementById("researchQualityMessage").innerText.includes("Metadata-only quality check completed"));
+    assert.match(await page.locator("#researchQualitySummary").innerText(),/Studies[\s\S]*2/);
+    assert.match(await page.locator("#researchQualitySummary").innerText(),/Questionnaires[\s\S]*2/);
+    assert.match(await page.locator("#researchQualityWarnings").innerText(),/Study study-wa/);
+    assert.match(await page.locator("#researchQualityWarnings").innerText(),/Questionnaire instrume/);
     for(const pageName of ["studies","governance","fieldwork","offline","devices","privacy"]){
       assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
         "Reports-only role must not see "+pageName+" page");
@@ -481,7 +508,7 @@ test("Research module renders, checks access and hides management pages from enu
       });
     });
     assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
-    for(const pageName of ["studies","governance","fieldwork","offline","reports","privacy"]){
+    for(const pageName of ["studies","governance","fieldwork","offline","reports","privacy","quality"]){
       assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
         "Device-only role must not see "+pageName+" page");
     }
@@ -500,7 +527,7 @@ test("Research module renders, checks access and hides management pages from enu
     });
     assert.equal(await page.locator("#researchTab").isVisible(),true);
     assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
-    for(const pageName of ["studies","governance","fieldwork","offline","reports","privacy"]){
+    for(const pageName of ["studies","governance","fieldwork","offline","reports","privacy","quality"]){
       assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
         "Research coordinator role without additional permissions must not see "+pageName+" page");
     }
@@ -531,7 +558,7 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator('[data-research-page="fieldwork"]').click();
     await page.locator("#researchEnumeratorAssignmentForm").waitFor({state:"visible",timeout:5000});
     assert.equal(await page.locator("#researchEnumeratorAssignmentForm").isVisible(),true);
-    for(const pageName of ["studies","governance","offline","devices","reports","privacy"]){
+    for(const pageName of ["studies","governance","offline","devices","reports","privacy","quality"]){
       assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
         "Assignment-only manager must not see "+pageName+" page");
     }
