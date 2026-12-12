@@ -139,6 +139,12 @@ test("device enrolment UI calls only the proof gateway and keeps fieldwork appro
   assert.ok(source.includes("research-device-enrolment-gateway/enrolment/verify"));
   assert.ok(source.includes("vault.rebind"));
   assert.ok(source.includes("pending independent VDC approval"));
-  assert.ok(!source.includes('.from("research_device_registrations")'));
+  assert.ok(source.includes('.from("research_device_registrations")'));
+  assert.ok(source.includes('.eq("vdc_id", vdcId).eq("user_id", userId)'));
+  assert.ok(source.includes('device.status === "pending_proof"'));
+  assert.ok(source.includes('saved.signingPrivateKey'));
+  assert.ok(source.includes('device.proof_signing_public_key_jwk'));
+  assert.ok(source.includes('pending_approval'));
+  assert.ok(source.includes('does not activate fieldwork'));
   assert.ok(!/respondent|interview\\s+data-entry/i.test(source));
 });
