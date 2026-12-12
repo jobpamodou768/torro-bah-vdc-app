@@ -224,7 +224,7 @@
         } else if (device.status === "pending_approval") {
           row.append(el("p", "Proof is verified. A separate authorised VDC manager must decide; this account cannot approve its own device."));
         } else if (device.status === "active") {
-          row.append(el("p", "Approved by the VDC. This status alone does not activate fieldwork or respondent-data collection."));
+          row.append(el("p", "Approved by the VDC. This status alone does not activate fieldwork or field interviews."));
         } else {
           row.append(el("p", "This device is " + device.status + ". It cannot be resumed."));
         }
