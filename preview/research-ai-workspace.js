@@ -25,7 +25,23 @@
     return String(document.getElementById(id)?.value||"").trim();
   }
 
+  function privacyConfirmed(){
+    const confirmation=document.getElementById("researchAiPrivacyConfirm");
+    const output=document.getElementById("researchAiPrompt");
+    const message=document.getElementById("researchAiMessage");
+    if(!confirmation?.checked){
+      if(output)output.value="";
+      if(message){
+        message.textContent="Before generating or copying, confirm that these planning notes contain no participant personal or sensitive information.";
+        message.dataset.state="warning";
+      }
+      return false;
+    }
+    return true;
+  }
+
   function buildPrompt(){
+    if(!privacyConfirmed())return "";
     const task=document.getElementById("researchAiTask")?.value||"proposal";
     const fields=[
       ["Working title",value("researchAiTitle")],
@@ -81,8 +97,9 @@
   async function copyPrompt(){
     const output=document.getElementById("researchAiPrompt");
     const message=document.getElementById("researchAiMessage");
-    if(!output||!message)return;
+    if(!output||!message||!privacyConfirmed())return;
     const prompt=output.value.trim()||buildPrompt();
+    if(!prompt)return;
     try{
       if(navigator.clipboard?.writeText){
         await navigator.clipboard.writeText(prompt);
@@ -104,6 +121,29 @@
     if(!tab||tab.hidden)return;
     const generate=document.getElementById("researchAiGenerate");
     const copy=document.getElementById("researchAiCopy");
+    const confirmation=document.getElementById("researchAiPrivacyConfirm");
+    const watchedFields=[
+      "researchAiTask","researchAiTitle","researchAiVdc","researchAiProblem",
+      "researchAiPurpose","researchAiPopulation","researchAiMethod","researchAiOutputs",
+      "researchAiRisks","researchAiBudget","researchAiConstraints"
+    ];
+    watchedFields.forEach(id=>{
+      const field=document.getElementById(id);
+      if(!field||field.dataset.privacyGuardBound)return;
+      field.dataset.privacyGuardBound="true";
+      const invalidateConfirmation=()=>{
+        const output=document.getElementById("researchAiPrompt");
+        const message=document.getElementById("researchAiMessage");
+        if(!confirmation?.checked&&!output?.value)return;
+        if(confirmation)confirmation.checked=false;
+        if(output)output.value="";
+        if(message){
+          message.textContent="Your planning notes changed. Review them again and confirm they contain no participant personal or sensitive information before generating or copying.";
+          message.dataset.state="warning";
+        }
+      };
+      field.addEventListener(field.tagName==="SELECT"?"change":"input",invalidateConfirmation);
+    });
     if(generate&&!generate.dataset.bound){
       generate.dataset.bound="true";
       generate.addEventListener("click",buildPrompt);

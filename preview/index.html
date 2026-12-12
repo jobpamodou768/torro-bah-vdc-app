@@ -435,6 +435,12 @@
           <label for="researchAiConstraints">Other constraints or questions</label>
           <textarea id="researchAiConstraints" rows="2" maxlength="1800" placeholder="Timing, local languages, accessibility, resources or questions for review."></textarea>
         </div>
+        <div class="research-locked-note">
+          <label for="researchAiPrivacyConfirm"><input id="researchAiPrivacyConfirm" type="checkbox">
+            I confirm that the information above contains no participant names, phone numbers, member IDs, health information or other personal/sensitive respondent data.
+          </label>
+          <p class="hint">This is a reminder, not an automatic privacy scanner. Check every field yourself before generating or copying the prompt.</p>
+        </div>
         <div class="button-row">
           <button type="button" id="researchAiGenerate">Generate AI prompt</button>
           <button type="button" id="researchAiCopy" class="secondary">Copy prompt</button>
