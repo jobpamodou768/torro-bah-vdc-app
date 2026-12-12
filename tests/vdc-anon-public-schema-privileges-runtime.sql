@@ -153,7 +153,7 @@ begin
     and d.defaclobjtype='f' and a.grantee=0 and a.privilege_type='EXECUTE';
   if v_count<>0 then raise exception 'Global PUBLIC default EXECUTE remains for an application object owner'; end if;
 end
-$;
+$$;
 
 -- Existing Supabase GraphQL endpoint ACLs must not be changed by a
 -- default-privilege migration. This intentionally retains its explicit PUBLIC
