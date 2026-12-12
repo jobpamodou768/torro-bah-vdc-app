@@ -833,7 +833,7 @@ declare
 begin
  select v.id into v_version
  from public.research_indicator_versions v
- where v.vdc_id=v_vdc and v.status='approved'
+ where v.vdc_id=v_vdc and v.status='approved' and v.version_no=2
   and exists(select 1 from public.research_indicator_source_bindings b
    where b.vdc_id=v.vdc_id and b.indicator_version_id=v.id and b.source_role='numerator')
   and exists(select 1 from public.research_indicator_source_bindings b
