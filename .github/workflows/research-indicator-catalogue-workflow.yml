@@ -15,7 +15,6 @@ on:
       - "supabase/migrations/202612120005_research_calculation_draft_persistence.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
-      - "supabase/migrations/202612120005_research_calculation_draft_persistence.sql"
       - "tests/research-governance-authority-runtime.sql"
       - "tests/research-security-posture-runtime.sql"
       - "tests/supabase-migration-version.test.mjs"
@@ -23,11 +22,13 @@ on:
   pull_request:
     branches:
       - main
+      - "feature/research-calculation-history-integrity-2026-12-12"
     paths:
       - "supabase/migrations/202612080001_research_project_creation.sql"
       - "supabase/migrations/202612080002_research_project_separation_of_duties.sql"
       - "supabase/migrations/2026120900*.sql"
       - "supabase/migrations/20261210000*.sql"
+      - "supabase/migrations/202612120005_research_calculation_draft_persistence.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
       - "tests/research-governance-authority-runtime.sql"
