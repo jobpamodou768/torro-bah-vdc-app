@@ -1162,7 +1162,13 @@
     const warnings=panel.querySelector("#researchQualityWarnings");
     const refresh=panel.querySelector("#researchQualityRefresh");
     if(!message||!summary||!warnings)return;
-    const permissionResult=await client.rpc("get_my_vdc_permissions",{p_vdc_id:vdcId});
+    let permissionResult;
+    try{
+      permissionResult=await client.rpc("get_my_vdc_permissions",{p_vdc_id:vdcId});
+    }catch{
+      message.textContent="Quality dashboard permission could not be verified. No metadata is displayed.";
+      message.dataset.state="error";summary.replaceChildren();warnings.replaceChildren();return;
+    }
     if(permissionResult.error){
       message.textContent="Quality dashboard permission could not be verified. No metadata is displayed.";
       message.dataset.state="error";summary.replaceChildren();warnings.replaceChildren();return;
