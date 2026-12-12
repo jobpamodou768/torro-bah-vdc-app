@@ -105,7 +105,7 @@ The application write-path review for the four VDC tables confirms the following
 - `vdc_officer_reports`: SELECT, INSERT and UPDATE for draft editing; submission, resubmission and review use dedicated RPCs.
 - `vdc_officer_report_events`: SELECT only. The event log is appended by a SECURITY DEFINER trigger.
 
-Draft PR #127 now contains migration `202612120002_restrict_vdc_officer_authenticated_table_privileges.sql` and PostgreSQL runtime assertions for allowed and denied authenticated operations. All five relevant workflows passed on PR #127 head `1cafec0cb55b77079ce46e39bc0a5c4eeb57f9c8`. PR #127 remains draft/unmerged, has no independent review, and has not been applied to Preview. The live ACL finding therefore remains outstanding until review and separate deployment authorization.
+Draft PR #127 now contains migration `202612120002_restrict_vdc_officer_authenticated_table_privileges.sql` and PostgreSQL runtime assertions for allowed and denied authenticated operations. All five relevant workflows passed on PR #127 head `56abb8ac21edab9a138bf0055c0c2665cf9c8aab`. PR #127 remains draft/unmerged, has no independent review, and has not been applied to Preview. The live ACL finding therefore remains outstanding until review and separate deployment authorization.
 
 
 ## Hosted Preview protected workflow confirmation — 12 Dec 2026
@@ -123,7 +123,7 @@ This confirms the intended separation between direct client table operations and
 
 The latest PR #127 PostgreSQL 17 fixture now checks the complete authenticated privilege matrix, complete anonymous denial (including TRIGGER, REFERENCES and MAINTAIN), and preservation of service_role's existing full table privileges. It also simulates authenticated use of protected SECURITY DEFINER appointment/report RPCs after direct UPDATE revocation, and confirms a SECURITY DEFINER report trigger can append event history after authenticated direct INSERT is revoked. The fixture checks that the RPCs remain authenticated-only and the trigger function is not directly executable by API roles.
 
-All five relevant workflows passed on PR #127 head `1cafec0cb55b77079ce46e39bc0a5c4eeb57f9c8`. The migration remains draft/unmerged, independently unreviewed and unapplied to Preview.
+All five relevant workflows passed on PR #127 head `56abb8ac21edab9a138bf0055c0c2665cf9c8aab`. The migration remains draft/unmerged, independently unreviewed and unapplied to Preview.
 
 
 ## Consolidated global function-default correction — 12 Dec 2026
@@ -138,3 +138,10 @@ The merged runtime fixture models and verifies:
 - the four-table VDC direct privilege matrix and protected officer RPC/trigger paths remain intact.
 
 The global change affects future functions across schemas, so actual Supabase-managed dependencies still require independent review before hosted application. No Preview changes have been made.
+
+
+## Consolidated global function-default compatibility result — 12 Dec 2026
+
+The global function-default change previously tracked separately in PR #128 is now consolidated in PR #127 and PR #128 is closed as superseded. The canonical migration revokes global default PUBLIC EXECUTE for both `postgres` and `supabase_admin`. PostgreSQL 17 runtime coverage now includes both owners' future functions outside `public`, preserves explicit named-role defaults in `graphql` and `graphql_public`, and verifies the existing `graphql_public.graphql` endpoint retains its explicit PUBLIC and named API-role ACLs. The VDC ACL runtime guard and Research trigger-function guard passed on the consolidated PR #127 head `56abb8ac21edab9a138bf0055c0c2665cf9c8aab`.
+
+This is still repository/CI evidence only. It does not establish the safety of every Supabase-managed dependency or authorize hosted migration. Independent review remains required.
