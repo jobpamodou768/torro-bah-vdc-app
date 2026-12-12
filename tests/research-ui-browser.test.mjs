@@ -455,6 +455,38 @@ test("Research module renders, checks access and hides management pages from enu
     assert.equal(await page.locator("#researchParticipantConsentForm").isHidden(),true);
     assert.equal(await page.locator("#researchParticipantWithdrawalForm").isHidden(),true);
     assert.match(await page.locator("#researchParticipantConsentList").innerText(),/PSEUDO-AUDIT-001/);
+
+    // Reports-only role: no project, fieldwork, device or collection controls.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"view_research_reports"}];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-report-reader"},vdcId:"synthetic-vdc",roleCodes:["read_only"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    assert.equal(await page.locator('[data-research-page="reports"]').isVisible(),true);
+    for(const pageName of ["studies","governance","fieldwork","offline","devices","privacy"]){
+      assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
+        "Reports-only role must not see "+pageName+" page");
+    }
+    assert.equal(await page.locator("#researchStudyForm").isHidden(),true);
+    assert.equal(await page.locator("#researchFieldworkAuthorizationForm").isHidden(),true);
+
+    // Device-management-only role cannot create studies or access fieldwork/collection.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"manage_research_devices"}];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-device-manager"},vdcId:"synthetic-vdc",roleCodes:["read_only"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    assert.equal(await page.locator('[data-research-page="devices"]').isVisible(),true);
+    for(const pageName of ["studies","governance","fieldwork","offline","reports","privacy"]){
+      assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
+        "Device-only role must not see "+pageName+" page");
+    }
+    assert.equal(await page.locator("#researchStudyForm").isHidden(),true);
+    assert.equal(await page.locator("#researchFieldworkAuthorizationForm").isHidden(),true);
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
