@@ -28,7 +28,14 @@ create table if not exists public.research_calculation_drafts (
  unique(vdc_id,entry_hash),
  foreign key(indicator_version_id,vdc_id,indicator_id)
   references public.research_indicator_versions(id,vdc_id,indicator_id) on delete restrict,
- check (payload_canonical<>''),
+ check (payload_canonical=payload::text),
+ check (entry_hash=encode(extensions.digest(convert_to(payload_canonical,'UTF8'),'sha256'),'hex')),
+ check (payload->>'actorId'=actor_user_id::text),
+ check (payload->>'vdcId'=vdc_id::text),
+ check (payload->>'indicatorId'=indicator_id::text),
+ check (payload->>'indicatorVersionId'=indicator_version_id::text),
+ check ((payload->>'sequence')::bigint=chain_sequence),
+ check (payload->>'previousHash'=previous_hash),
  check (payload->>'status'='draft_unverified'
   and payload->>'qualityStatus'='not_verified'
   and payload->>'publicationEligible'='false')
