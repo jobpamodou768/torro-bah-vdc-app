@@ -1,0 +1,52 @@
+name: Research trigger function privilege guard
+
+on:
+  push:
+    branches:
+      - "feature/research-trigger-rpc-execute-hardening-2026-12-10"
+    paths:
+      - "supabase/migrations/**"
+      - "tests/research-trigger-function-privileges.test.mjs"
+      - ".github/workflows/research-trigger-function-privileges.yml"
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "tests/research-trigger-function-privileges.test.mjs"
+      - ".github/workflows/research-trigger-function-privileges.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trigger-function-privileges:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: trigger_acl_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d trigger_acl_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify trigger function execute restrictions
+        run: node --test tests/research-trigger-function-privileges.test.mjs
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Verify direct API calls are denied while existing triggers still execute
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d trigger_acl_test -v ON_ERROR_STOP=1 -f tests/research-trigger-function-privileges-runtime.sql
