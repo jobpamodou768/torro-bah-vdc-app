@@ -951,7 +951,12 @@
     const canManage=permissions.includes("manage_research_enumerator_assignments");
     const canAudit=permissions.includes("audit_research_history");
     const panel=document.querySelector('[data-research-panel="fieldwork"]');
-    if(!canManage&&!canAudit){panel?.querySelector("#researchEnumeratorAssignmentWorkspace")?.setAttribute("hidden","");return;}
+    if(!canManage&&!canAudit){
+      const existing=panel?.querySelector("#researchEnumeratorAssignmentWorkspace");
+      existing?.__assignmentAbortController?.abort();
+      if(existing)existing.hidden=true;
+      return;
+    }
     if(!panel)return;
     let section=panel.querySelector("#researchEnumeratorAssignmentWorkspace");
     if(!section){
