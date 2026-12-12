@@ -9,6 +9,7 @@ on:
       - "preview/**"
       - "tests/research-ui-browser.test.mjs"
       - "supabase/migrations/20261209000*.sql"
+      - "supabase/migrations/202612100010_research_question_privacy_classification.sql"
       - "tests/research-fieldwork-authorization-runtime.sql"
       - "tests/research-consent-withdrawal-runtime.sql"
       - "tests/research-enumerator-assignment-runtime.sql"
@@ -32,6 +33,7 @@ on:
     paths:
       - "preview/index.html"
       - "preview/app-v80.js"
+      - "preview/sw-v98.js"
       - "preview/research-module.css"
       - "preview/styles.css"
       - "preview/research-module.js"
@@ -170,7 +172,13 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql
-      - name: Verify relational instrument binding, re-consent history and response-collection lock
+      - name: Apply explicit offline upload deadline and question privacy safeguards
         env:
           PGPASSWORD: postgres
-        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-instrument-consent-binding-runtime.sql
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql
+          psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100010_research_question_privacy_classification.sql
+      - name: Verify relational binding, consent history, upload deadlines and question privacy rules
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-instrument-consent-relational-binding-runtime.sql

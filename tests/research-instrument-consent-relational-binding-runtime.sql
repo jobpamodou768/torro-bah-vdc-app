@@ -11,10 +11,12 @@ declare
  v_enum uuid:='1a000000-0000-4000-8000-000000000010';
  v_auditor uuid:='14000000-0000-4000-8000-000000000014';
  v_study uuid; v_instrument uuid; v_auth uuid; v_assignment uuid;
- v_consent uuid; v_reconsent uuid; v_count integer; v_digest text;
+ v_consent uuid; v_reconsent uuid; v_no_grace_auth uuid; v_count integer; v_digest text; v_deadline timestamptz; v_question jsonb;
  v_schema jsonb:='[
   {"id":"water_source","label":"What is the household main water source?","type":"single_choice","required":true,"options":["piped","well","borehole"]},
-  {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true}
+  {"id":"reliable_access","label":"Is water reliably available?","type":"boolean","required":true},
+  {"id":"income_band","label":"Which synthetic income band applies?","type":"single_choice","required":false,"allow_decline":true,"storage_class":"protected_encrypted","sensitivity_category":"financial","sensitivity_justification":"Income bands can reveal household financial circumstances.","risk_level":"high","options":["low","medium","high"]},
+  {"id":"water_reliability_aggregate","label":"Is water service reliable overall?","type":"boolean","required":true,"allow_decline":true,"storage_class":"aggregate_only","sensitivity_category":"none","risk_level":"low","aggregation_justification":"Low-risk binary service indicator used only in grouped totals."}
  ]'::jsonb;
  v_safeguards jsonb;
 begin
@@ -27,6 +29,79 @@ begin
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_instrument:=public.research_create_instrument(v_vdc,v_study,'REL-INST-01','1.0',
   'Synthetic approved questionnaire','Validate exact questionnaire version binding in CI.',v_schema);
+ select question_schema->0 into v_question from public.research_instruments where id=v_instrument;
+ if v_question->>'storage_class' is distinct from 'protected_encrypted'
+  or v_question->>'sensitivity_category' is distinct from 'none'
+  or v_question->>'allow_decline' is distinct from 'true'
+  or v_question->>'risk_level' is distinct from 'moderate' then
+  raise exception 'Unclassified questions were not safely normalised to protected encrypted storage'; end if;
+ select count(*) into v_count from public.research_instruments
+ where id=v_instrument and question_schema->2->>'sensitivity_category'='financial'
+  and question_schema->3->>'storage_class'='aggregate_only';
+ if v_count<>1 then raise exception 'Valid sensitive or aggregate-only classifications were not retained'; end if;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-UNKNOWN-FIELD','1.0','Unknown schema field',
+   'Unrecognised fields cannot smuggle unreviewed values into an instrument.',
+   '[{"id":"safe_question","label":"What is the service status?","type":"boolean","required":false,"hidden_value":"unreviewed"}]'::jsonb);
+  raise exception 'Unrecognised question schema field was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-MISSING-TYPE','1.0','Missing question type',
+   'Question definitions must explicitly declare a supported type.',
+   '[{"id":"missing_type","label":"What is the service status?","required":false}]'::jsonb);
+  raise exception 'Question with missing type was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-MISSING-REQUIRED','1.0','Missing required flag',
+   'Question definitions must explicitly declare whether a question is required.',
+   '[{"id":"missing_required","label":"What is the service status?","type":"boolean"}]'::jsonb);
+  raise exception 'Question with missing required flag was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-AGG-TEXT','1.0','Bad aggregate text question',
+   'Text answers must never be stored as aggregate-only.',
+   '[{"id":"free_text","label":"What happened?","type":"text","required":false,"allow_decline":true,"storage_class":"aggregate_only","risk_level":"low","aggregation_justification":"This text should not qualify."}]'::jsonb);
+  raise exception 'Aggregate-only free-text question was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-SENSITIVE-REQ','1.0','Required sensitive question',
+   'Sensitive questions cannot be mandatory.',
+   '[{"id":"health_flag","label":"Synthetic health status?","type":"boolean","required":true,"allow_decline":true,"storage_class":"protected_encrypted","sensitivity_category":"health","sensitivity_justification":"Health information is sensitive."}]'::jsonb);
+  raise exception 'Required sensitive question was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-SENSITIVE-NO-REASON','1.0','Sensitive without rationale',
+   'Sensitive questions require a documented justification.',
+   '[{"id":"health_flag","label":"Synthetic health status?","type":"boolean","required":false,"allow_decline":true,"storage_class":"protected_encrypted","sensitivity_category":"health"}]'::jsonb);
+  raise exception 'Sensitive question without a justification was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-SENSITIVE-NODECLINE','1.0','Sensitive cannot be declined',
+   'Sensitive questions must always permit a participant to decline.',
+   '[{"id":"health_flag","label":"Synthetic health status?","type":"boolean","required":false,"allow_decline":false,"storage_class":"protected_encrypted","sensitivity_category":"health","sensitivity_justification":"Health information is sensitive."}]'::jsonb);
+  raise exception 'Sensitive question that disallows decline was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-SENSITIVE-AGG','1.0','Sensitive aggregate question',
+   'Sensitive answers cannot be aggregate-only.',
+   '[{"id":"health_flag","label":"Synthetic health status?","type":"boolean","required":false,"allow_decline":true,"storage_class":"aggregate_only","sensitivity_category":"health","sensitivity_justification":"Health information is sensitive.","risk_level":"low","aggregation_justification":"This cannot override sensitivity."}]'::jsonb);
+  raise exception 'Sensitive aggregate-only question was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'REL-BAD-AGG-RISK','1.0','High risk aggregate question',
+   'Aggregate-only must be explicitly low risk.',
+   '[{"id":"choice","label":"Select a synthetic category","type":"single_choice","required":false,"allow_decline":true,"storage_class":"aggregate_only","sensitivity_category":"none","risk_level":"high","aggregation_justification":"This is not low risk.","options":["a","b"]}]'::jsonb);
+  raise exception 'High-risk aggregate-only question was accepted';
+ exception when sqlstate '22023' then null;
+ end;
  perform public.research_submit_instrument(v_vdc,v_instrument);
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_decide_instrument(v_vdc,v_instrument,'approve','Reviewed for synthetic CI.');
@@ -75,10 +150,37 @@ begin
  exception when sqlstate '22023' then null; end;
  v_safeguards:=jsonb_set(v_safeguards,'{approved_instrument_ref}',to_jsonb(v_instrument::text));
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
- perform public.research_decide_fieldwork(v_vdc,v_auth,true,'Independent approval after exact instrument check.');
+ -- A deadline equal to or earlier than the fieldwork-end boundary must be rejected.
+ begin
+  perform public.research_decide_fieldwork(v_vdc,v_auth,true,'Invalid deadline test.',
+   ((current_date+8)::timestamp at time zone 'UTC'));
+  raise exception 'Deadline at the fieldwork-end boundary was accepted';
+ exception when sqlstate '22023' then null; end;
+ -- A past deadline must also be rejected without changing the pending request.
+ begin
+  perform public.research_decide_fieldwork(v_vdc,v_auth,true,'Past deadline test.',now()-interval '1 hour');
+  raise exception 'Past upload deadline was accepted';
+ exception when sqlstate '22023' then null; end;
+ v_deadline:=((current_date+9)::timestamp at time zone 'UTC');
+ perform public.research_decide_fieldwork(v_vdc,v_auth,true,'Independent approval after exact instrument check.',v_deadline);
  select count(*) into v_count from public.research_fieldwork_authorizations
- where id=v_auth and status='authorized' and instrument_digest=v_digest;
- if v_count<>1 then raise exception 'Authorized fieldwork does not retain approved instrument binding'; end if;
+ where id=v_auth and status='authorized' and instrument_digest=v_digest
+  and offline_upload_deadline_at=v_deadline;
+ if v_count<>1 then raise exception 'Authorized fieldwork did not retain the explicit UTC upload deadline'; end if;
+ select count(*) into v_count from public.research_fieldwork_authorization_events
+ where authorization_id=v_auth and event_type='authorized'
+  and (event_data->>'offline_upload_deadline_at')::timestamptz=v_deadline;
+ if v_count<>1 then raise exception 'Explicit upload deadline is missing from immutable authorization history'; end if;
+
+ -- Omitted deadline means no post-expiry upload grace; no default grace is inferred.
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_no_grace_auth:=public.research_request_fieldwork(v_vdc,v_study,'REL-FW-NOGRACE',
+  current_date,current_date+1,v_safeguards);
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ perform public.research_decide_fieldwork(v_vdc,v_no_grace_auth,true,'Approved without offline upload grace.');
+ select count(*) into v_count from public.research_fieldwork_authorizations
+ where id=v_no_grace_auth and status='authorized' and offline_upload_deadline_at is null;
+ if v_count<>1 then raise exception 'Missing deadline did not default to no upload grace'; end if;
 
  -- Assign a real synthetic approved VDC member as enumerator.
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
