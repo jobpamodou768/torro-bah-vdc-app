@@ -327,6 +327,7 @@
       || canApprove || canAudit;
     const canViewAudit = roles.has("research_auditor") || granted.has("audit_research") || canAudit;
     const canViewQuality = canReviewReports || canCreate || canApprove || canAudit;
+    const canUseAiWorkspace = canCreate || granted.has("manage_research");
     availablePages = new Set(["overview"]);
     if (canCreate || canApprove || canAudit) availablePages.add("studies");
     // Keep the dynamically added Governance tab in the base page allow-list.
@@ -336,6 +337,7 @@
     if (canCreate || canManageDevices) availablePages.add("devices");
     if (canReviewReports) availablePages.add("reports");
     if (canViewQuality) availablePages.add("quality");
+    if (canUseAiWorkspace) availablePages.add("ai_workspace");
     if (canViewAudit) availablePages.add("privacy");
     const canView = availablePages.size > 1
       || roleCodes.some(role => visibleRoles.has(role))
@@ -1282,6 +1284,9 @@
     await initializeEnumeratorAssignmentControls(context);
     await initializeParticipantConsentWorkspace(context);
     await initializeResearchQualityWorkspace(context);
+    if(typeof window.initializeResearchAiWorkspace==="function"){
+      await window.initializeResearchAiWorkspace(context);
+    }
   };
 })();
 
