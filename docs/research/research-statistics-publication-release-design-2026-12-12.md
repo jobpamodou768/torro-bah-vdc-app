@@ -40,7 +40,7 @@ Implement reporting in separately testable stages. Each stage must preserve VDC 
    - A reviewer checks source eligibility, calculation reproducibility, data quality, disclosure controls, interpretation and limitations.
    - Any correction creates a new version; previously reviewed versions remain immutable.
 6. **Governance endorsement**
-   - The Chairperson (or a formally approved independent delegate, if governance policy permits) reviews the exact report version and its disclosure-review receipt.
+   - The Chairperson reviews and endorses the exact report version and its disclosure-review receipt. Delegation is not part of this release design; any change to the Chairperson's final endorsement authority requires a separate formal VDC governance decision.
    - The endorser must not be the report creator. Record the decision, written note, actor, time and exact content digest.
    - Project approval or a general governance decision endorsement must not be treated as publication endorsement.
 7. **Controlled release**
