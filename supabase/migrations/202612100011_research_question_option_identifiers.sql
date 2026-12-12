@@ -57,8 +57,9 @@ begin
   qid:=q->>'id'; qtype:=q->>'type'; qlabel:=q->>'label';
   if qid is null or qid !~ '^[a-z][a-z0-9_]{1,39}$' or qid=any(seen) then return false; end if;
   if qlabel is null or length(btrim(qlabel)) not between 3 and 300 then return false; end if;
-  if qtype not in ('text','integer','decimal','boolean','single_choice','multi_choice','date') then return false; end if;
-  if jsonb_typeof(q->'required')<>'boolean' or jsonb_typeof(q->'allow_decline')<>'boolean' then return false; end if;
+  if qtype is null or qtype not in ('text','integer','decimal','boolean','single_choice','multi_choice','date') then return false; end if;
+  if jsonb_typeof(q->'required') is distinct from 'boolean'
+   or jsonb_typeof(q->'allow_decline') is distinct from 'boolean' then return false; end if;
   v_storage:=q->>'storage_class';
   v_sensitivity:=q->>'sensitivity_category';
   v_risk:=q->>'risk_level';
