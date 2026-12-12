@@ -516,6 +516,23 @@ test("Research module renders, checks access and hides management pages from enu
       });
     });
     assert.equal(await page.locator("#researchTab").isHidden(),true);
+
+    // Assignment-only manager receives the assignment workspace, not data collection.
+    await page.evaluate(async()=>{
+      window.__mockPermissions=[{permission_code:"manage_research_enumerator_assignments"}];
+      await window.initializeResearchModule({
+        user:{id:"synthetic-assignment-manager"},vdcId:"synthetic-vdc",roleCodes:["read_only"],
+        supabaseClient:window.supabase.createClient("https://synthetic.supabase.co","synthetic-anon")
+      });
+    });
+    assert.equal(await page.locator("#researchTab").isVisible(),true);
+    assert.equal(await page.locator('[data-research-page="fieldwork"]').isVisible(),true);
+    assert.equal(await page.locator("#researchEnumeratorAssignmentForm").isVisible(),true);
+    for(const pageName of ["studies","governance","offline","devices","reports","privacy"]){
+      assert.equal(await page.locator('[data-research-page="'+pageName+'"]').isHidden(),true,
+        "Assignment-only manager must not see "+pageName+" page");
+    }
+    assert.equal(await page.locator("#researchFieldworkAuthorizationForm").isHidden(),true);
     assert.deepEqual(pageErrors,[]);
   }finally{
     if(browser)await browser.close();
