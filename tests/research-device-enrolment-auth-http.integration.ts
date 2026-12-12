@@ -330,6 +330,49 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   });
   if (!outsiderSignIn.ok) throw new Error(`DEVICE_OUTSIDER_SIGNIN_FAILED:${await outsiderSignIn.text()}`);
   const outsiderSession = await outsiderSignIn.json();
+
+  // Give this second account legitimate audit access in a different VDC.
+  // It must still be unable to read the original VDC's device registration.
+  const auditPermissionLookup = await fetch(
+    `${url}/rest/v1/permissions?permission_code=eq.audit_research_history&select=id`,
+    { headers: restHeaders },
+  );
+  if (!auditPermissionLookup.ok) {
+    throw new Error(`CROSS_VDC_AUDIT_PERMISSION_LOOKUP_FAILED:${await auditPermissionLookup.text()}`);
+  }
+  const auditPermissionRows = await auditPermissionLookup.json();
+  let auditPermissionId = auditPermissionRows[0]?.id as string | undefined;
+  if (!auditPermissionId) {
+    auditPermissionId = crypto.randomUUID();
+    const createAuditPermission = await fetch(`${url}/rest/v1/permissions`, {
+      method: "POST", headers: restHeaders,
+      body: JSON.stringify({ id: auditPermissionId, permission_code: "audit_research_history" }),
+    });
+    if (!createAuditPermission.ok) {
+      throw new Error(`CROSS_VDC_AUDIT_PERMISSION_CREATE_FAILED:${await createAuditPermission.text()}`);
+    }
+  }
+  const outsiderMemberId = crypto.randomUUID();
+  const outsiderRoleId = crypto.randomUUID();
+  const outsiderRoleAssignmentId = crypto.randomUUID();
+  const outsiderOtherVdcRows = [
+    ["members", { id: outsiderMemberId, user_id: outsiderSession.user.id, status: "approved", vdc_id: otherVdcId }],
+    ["user_accounts", { id: outsiderSession.user.id, member_id: outsiderMemberId, account_status: "active" }],
+    ["roles", { id: outsiderRoleId, role_code: `synthetic_other_vdc_auditor_${crypto.randomUUID()}`, is_active: true }],
+    ["role_permissions", { role_id: outsiderRoleId, permission_id: auditPermissionId }],
+    ["member_role_assignments", {
+      id: outsiderRoleAssignmentId, member_id: outsiderMemberId, role_id: outsiderRoleId,
+      vdc_id: otherVdcId, is_active: true, start_date: "2026-01-01", end_date: null,
+    }],
+  ] as Array<[string, Record<string, unknown>]>;
+  for (const [table, row] of outsiderOtherVdcRows) {
+    const seeded = await fetch(`${url}/rest/v1/${table}`, {
+      method: "POST", headers: restHeaders, body: JSON.stringify(row),
+    });
+    if (!seeded.ok) {
+      throw new Error(`CROSS_VDC_AUDITOR_FIXTURE_FAILED:${table}:${await seeded.text()}`);
+    }
+  }
   const outsiderDeviceRead = await fetch(
     `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=id`,
     { headers: { apikey: anonKey, authorization: `Bearer ${outsiderSession.access_token}` } },
